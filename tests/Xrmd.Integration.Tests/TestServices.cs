@@ -48,6 +48,23 @@ public static class TestServices
             NewUninstaller(sp, ops, importer), NewPromoter(sp, ops, importer), sp.GetRequiredService<AccessMessages>());
     }
 
+    /// <summary>
+    /// <see cref="NewOrganizationService(IServiceProvider, Guid, Guid?, Xrmd.Files.FileColumnService?, ILogger{Xrmd.Pipeline.CustomApis.CustomApiAuthoring}?)"/>
+    /// in a Web API change set (#130): the <see cref="ChangeSet"/> on the service's own executor, not begun yet.
+    /// </summary>
+    public static (OrganizationService Service, ChangeSet ChangeSet) NewOrganizationServiceInChangeSet(IServiceProvider sp, Guid objectId)
+    {
+        var (ops, executor) = NewCore(sp);
+        var factory = sp.GetRequiredService<IDbConnectionFactory>();
+        var importer = NewImporter(sp, ops, executor);
+        var changeSet = new ChangeSet(factory, executor);
+        return (new OrganizationService(factory,
+            new CallerResolver(factory, new StubUser(objectId), sp.GetRequiredService<SecurityCache>()), ops, executor,
+            sp.GetRequiredService<MetadataOperations>(), importer, NewExporter(sp),
+            sp.GetRequiredService<AuditMessages>(), sp.GetRequiredService<FieldSecurity>(), sp.GetRequiredService<AutoNumberMessages>(),
+            NewUninstaller(sp, ops, importer), NewPromoter(sp, ops, importer), sp.GetRequiredService<AccessMessages>(), changeSet), changeSet);
+    }
+
     /// <summary>A <see cref="SolutionPromoter"/> on the host's singletons, <paramref name="core"/> and <paramref name="importer"/>.</summary>
     public static SolutionPromoter NewPromoter(IServiceProvider sp, IPipelineCore core, SolutionImporter importer)
     {

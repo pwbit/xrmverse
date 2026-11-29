@@ -6,13 +6,17 @@ using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
-using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
 using Xrmd.Pipeline;
+using Xrmd.Pipeline.Merge;
 using Xrmd.Query.FetchXml;
+using Record = Xrmd.Model.Records.Record;
+using Request = Xrmd.Model.Messages.Request;
 
 namespace Xrmd.Integration.Tests;
 
@@ -91,6 +95,111 @@ public sealed class PipelineModelBoundaryTests(XrmdFixture fx) : IAsyncLifetime
         await Admin.UpdateAsync(new Entity("organization", organization) { ["isauditenabled"] = enabled });
     }
 
+    // ---- S.2e3c3b2a, Decision 3: the model entry --------------------------------------------------------------------
+
+    private async Task<Xrmd.Model.Messages.Response> ExecuteModelAsync(Request request, SdkMirror? mirror = null, bool withParent = false)
+    {
+        var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
+        await using var scope = fx.App.Services.CreateAsyncScope();
+        var parent = withParent ? new StepContext() : null;
+        var invocation = new InvocationContext(caller, caller.UserId, 1, parent, null, Guid.NewGuid()) { Mirror = mirror };
+        return await scope.ServiceProvider.GetRequiredService<PipelineExecutor>().ExecuteModelAsync(request, invocation, default);
+    }
+
+    /// <summary>
+    /// A paired model request runs as its SDK twin does: the row is stored, the caller's own Entity holds the step's value, the answer's
+    /// SDK twin is a CreateResponse, the request the run sees is the caller's own model instance and the mirror wrote no more than the
+    /// same Create through the SDK entry (no second read of the request).
+    /// </summary>
+    [Fact]
+    public async Task Model_entry_runs_the_paired_sdk_request()
+    {
+        await StepAsync("SetAttributePlugin", "Create", Account, 20, "telephone1=x");
+        var entity = new Entity(Account) { ["name"] = $"mdl-{_run}-a" };
+        var sdk = new CreateRequest { Target = entity };
+        var mirror = new SdkMirror();
+        var model = mirror.In(sdk)!;
+        SdkMirror.Register(model, mirror);
+
+        var answer = await ExecuteModelAsync(model, mirror);
+
+        entity["telephone1"].Should().Be("x", "the step's value is in the caller's own Entity");
+        mirror.TryGetSdk(answer, out var twin).Should().BeTrue();
+        twin.Should().BeOfType<CreateResponse>();
+        var id = ((CreateResponse)twin!).id;
+        (await ColumnAsync("SELECT name FROM data.account WHERE accountid = @id", id)).Should().Equal($"mdl-{_run}-a");
+        mirror.TryGetSdk(model, out var held).Should().BeTrue();
+        held.Should().BeSameAs(sdk, "the pairing is the caller's");
+
+        var fresh = new SdkMirror();
+        await ExecuteAsync(new CreateRequest { Target = new Entity(Account) { ["name"] = $"mdl-{_run}-b" } }, fresh);
+        mirror.SyncCount.Should().Be(fresh.SyncCount, "the request crossed once");
+    }
+
+    /// <summary>The request the run sees at stage 20 is the caller's model instance, not a second read of its twin.</summary>
+    [Fact]
+    public async Task Model_entry_runs_the_callers_own_model_request()
+    {
+        await StepAsync("SetAttributePlugin", "Create", Account, 20, "telephone1=x");
+        var model = new Request { Name = "Create", Parameters = { ["Target"] = new Record(Account) { ["name"] = $"mdl-{_run}-own" } } };
+        var mirror = new SdkMirror();
+        var seen = new List<Request>();
+        PipelineExecutor.StageChecked.Value = r => seen.Add(r);
+        try { await ExecuteModelAsync(model, mirror); }
+        finally { PipelineExecutor.StageChecked.Value = null; }
+
+        seen.Should().ContainSingle().Which.Should().BeSameAs(model);
+    }
+
+    /// <summary>A model request without a twin is written out once into the typed SDK request of its name.</summary>
+    [Fact]
+    public async Task Model_entry_writes_out_an_unpaired_request()
+    {
+        await Admin.CreateAsync(new Entity(Account) { ["name"] = $"mdl-{_run}-q" });
+        var request = new Request
+        {
+            Name = "RetrieveMultiple",
+            Parameters = { ["Query"] = new RecordQuery { EntityName = Account, Columns = new Xrmd.Model.Records.ColumnSelection { AllColumns = true } } },
+        };
+        var mirror = new SdkMirror();
+
+        var answer = await ExecuteModelAsync(request, mirror);
+
+        answer.Results["EntityCollection"].Should().BeOfType<Xrmd.Model.Records.RecordCollection>()
+            .Which.Records.Select(r => r.Attributes.TryGetValue("name", out var name) ? name : null)
+            .Should().Contain($"mdl-{_run}-q");
+        mirror.TryGetSdk(request, out var twin).Should().BeTrue();
+        twin.Should().BeOfType<RetrieveMultipleRequest>();
+    }
+
+    /// <summary>The create-only mark on the crossed model request reaches stage 30: an existing row answers 412.</summary>
+    [Fact]
+    public async Task Model_entry_keeps_the_create_only_mark()
+    {
+        var id = await Admin.CreateAsync(new Entity(Account) { ["name"] = $"mdl-{_run}-up" });
+        var request = new Request { Name = "Upsert", Parameters = { ["Target"] = new Record(Account, id) { ["name"] = "again" } } };
+        StandardUpsert.MarkCreateOnly(request);
+
+        var act = () => ExecuteModelAsync(request);
+
+        var fault = (await act.Should().ThrowAsync<Xrmd.Core.Errors.XrmdFaultException>()).Which;
+        fault.HttpStatus.Should().Be(412);
+        fault.ErrorCode.Should().Be(Xrmd.Core.Errors.ErrorCodes.DuplicateRecord);
+        fault.Message.Should().Be($"A record of 'account' with the id {id} already exists.");
+        (await ColumnAsync("SELECT name FROM data.account WHERE accountid = @id", id)).Should().Equal($"mdl-{_run}-up");
+    }
+
+    [Fact]
+    public async Task Model_entry_refuses_a_parent_context()
+    {
+        var request = new Request { Name = "Create", Parameters = { ["Target"] = new Record(Account) { ["name"] = "x" } } };
+
+        var act = () => ExecuteModelAsync(request, new SdkMirror(), withParent: true);
+
+        (await act.Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be(
+            "The model entry of the pipeline takes no parent context: a call from a running plug-in or workflow uses the SDK entry.");
+    }
+
     // ---- Review Focus 1: request identity at stage 30 ---------------------------------------------------------------
 
     /// <summary>
@@ -111,13 +220,16 @@ public sealed class PipelineModelBoundaryTests(XrmdFixture fx) : IAsyncLifetime
         await StepAsync("ContextDumpPlugin", "RetrieveMultiple", Account, 20, "-");
         await StepAsync("ContextDumpPlugin", "RetrieveMultiple", Account, 40, "-");
         var mirror = new SdkMirror();
-        var request = new RetrieveMultipleModelRequest(FetchXmlParser.Parse(fetch));
+        var model = FetchXmlParser.Parse(fetch);
+        var request = OrganizationService.QueryRequest(model);
 
-        var rows = (EntityCollection)(await ExecuteAsync(request, mirror)).Results["EntityCollection"];
+        var answer = await ExecuteModelAsync(request, mirror);
 
-        rows.Entities.Select(e => e.GetAttributeValue<string>("name")).Should().Equal($"bnd-{_run}-a", $"bnd-{_run}-b");
-        request.UsesModel.Should().BeTrue("the placeholder query is still the request's own");
-        mirror.TryGetModel(request, out _).Should().BeTrue("the request crossed the mirror and kept its instance");
+        var rows = (Xrmd.Model.Records.RecordCollection)answer.Results["EntityCollection"]!;
+        rows.Records.Select(e => (string?)e["name"]).Should().Equal($"bnd-{_run}-a", $"bnd-{_run}-b");
+        QueryModelHint.Of(request).Should().BeSameAs(model, "the placeholder query is still the request's own");
+        mirror.TryGetSdk(request, out var twin).Should().BeTrue("the request crossed the mirror and kept its instance");
+        twin.Should().BeOfType<RetrieveMultipleRequest>();
     }
 
     /// <summary>

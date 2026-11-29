@@ -236,11 +236,12 @@ What stays on the SDK, and the step that moves it:
 
 | Still on the SDK | Moves in |
 |---|---|
-| The held window of the bridged messages | With their bodies (S.2e3c3b2, S.2e4, S.2f) |
+| The held window of the bridged messages | With their bodies (S.2e3c3b2b, S.2e4, S.2f) |
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | `PrivilegeCatalog` and `SecurityCache`, which implement the SDK-typed metadata hooks `IEntityCreatedHandler` and `IEntityDeletedHandler` | With the metadata writes |
-| `OrganizationService`, `RetrieveMultipleModelRequest` and `MetadataOperations` (RetrieveEntity, RetrieveAttribute and the metadata reads) | S.2e3c3b2 |
+| `MetadataOperations` (RetrieveEntity, RetrieveAttribute and the metadata reads) | S.2e3c3b2b |
+| The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | Mail, Elastic, Duplicates, Solutions and Rollups, and their bridges | S.2e4 |
 | Files and Audit, and the bridges that reach them | S.2f |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
@@ -443,13 +444,13 @@ the Web API, S.2h for MCP and Host).
 
 The SDK usage count of Core is 55 and that of Abstractions is 8; Pipeline stays 30. S.2e3c1 moves the other core messages, S.2e3c2a the guard and the Security row rules (S.2e3c2b the rest of stage 20, done), and
 S.2e3c3b the SDK edge of the core: S.2e3c3b1 removes the core entry adapter and the SDK extension methods and puts the SDK crossing in one
-explicit boundary, S.2e3c3b2 moves `OrganizationService` and `RetrieveMultipleModelRequest`.
+explicit boundary, S.2e3c3b2a moves the organization service onto the model, S.2e3c3b2b the metadata reads.
 
 ### The other core messages on the model (S.2e3c1)
 
 S.2e3c is split in three: S.2e3c1 moves the other core messages, S.2e3c2 moves Security (S.2e3c2a the stage-20 guard and the row rules, S.2e3c2b the rest of stage 20 and the
-marks), and S.2e3c3b moves the SDK edge of the core (S.2e3c3b1 the entry adapter, the extension methods and their callers, S.2e3c3b2
-`OrganizationService`, `RetrieveMultipleModelRequest` and `MetadataOperations`). S.2e3c1 moves the core-owned messages onto `Request`, `Record` and `TableDefinition`. External contracts do not change:
+marks), and S.2e3c3b moves the SDK edge of the core (S.2e3c3b1 the entry adapter, the extension methods and their callers, S.2e3c3b2a
+the organization service, S.2e3c3b2b `MetadataOperations` and the metadata reads). S.2e3c1 moves the core-owned messages onto `Request`, `Record` and `TableDefinition`. External contracts do not change:
 the response goldens (86 files and `mutation.txt`), the row, plug-in context, remote context, metadata and row parameter goldens are
 byte-identical to the code before S.2e3c1, and so are the fault texts and the CLR types a caller or a plug-in sees.
 
@@ -477,7 +478,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   - Rollups: CalculateRollupField (S.2e4);
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
-  - Metadata: RetrieveEntity, RetrieveAttribute and the metadata reads of `MetadataOperations.Retrieve` (S.2e3c3b2).
+  - Metadata: RetrieveEntity, RetrieveAttribute and the metadata reads of `MetadataOperations.Retrieve` (S.2e3c3b2b).
 
   A bridged message still runs on the held SDK request, with the same response instance and in-place changes as before
   (`mutation.txt` pins this). `CoreHandOff.HandlerRequest` fires only for bridged messages.
@@ -660,7 +661,6 @@ endpoint and mail scenarios and the real-time workflow owner.
   | `RegistrationValidator.ValidateAsync(string, Entity, Entity?, …)` | `SolutionImporter` (S.2g) |
   | `ServiceEndpointRules.EndpointProblem(Entity, bool)` | `ServiceEndpointRulesTests` |
   | `WebhookSecrets.TakeAsync(Entity, …)` | `UpsertInterleavingTests` (PostgreSQL) |
-  | `StandardUpsert.MarkCreateOnly(OrganizationRequest)`, `IsCreateOnly(OrganizationRequest)` | `OrganizationService` (S.2e3c3b2) |
 
   The twins only the pipeline called are removed, including the SDK `DemandValidProcessWrite` and the SDK forms of the custom API
   `Before*` members. `CustomApiAuthoring.AfterDeleteAsync` sends model requests and has no twin.
@@ -689,8 +689,8 @@ endpoint and mail scenarios and the real-time workflow owner.
 - **Marks on the model request.** `InnerExecution.Mark(Request, InnerKind)` and `KindOf(Request)` and
   `StandardUpsert.MarkCreateOnly(Request)` and `IsCreateOnly(Request)` key the model request; `InnerExecution.cs` names no SDK type.
   `RunInnerAsync` passes an `InnerRun(Kind, SecretsFrom)` to a private `ExecuteAsync`, and `RunAsync` marks the model request right
-  after the crossing. The SDK form of the create-only mark keeps its own table, and `RunAsync` copies it onto the model request at the
-  crossing (`StandardUpsert.CopyCreateOnly`), as it copies `AuditActionHint`. The create-only guard of an Upsert runs
+  after the crossing. The SDK form of the create-only mark was removed in S.2e3c3b2a (the organization service marks the model request, see
+  [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)). The create-only guard of an Upsert runs
   `AuthorizeAsync(Request, …)` on the model Target after the stage-20 checks and writes that Target out when the guard changed it.
 - **`AnswersOnModel`.** `IPipelineCore.AnswersOnModel(string messageName)` is true for a core message that is not in
   `CoreSdkMessages.Bridged` (`CoreOperations`, case-insensitive; the test wrappers delegate). `Run.CoreOnModel` is computed once in
@@ -716,8 +716,8 @@ The view is transitional. The other modules move to the model in S.2d to S.2h, a
 
 S.2e3c3 is split in two. S.2e3c3a (this section) moves stage 30 of standard Upsert and of the bulk messages onto the model, which
 S.2e3c2b left on the held window. S.2e3c3b moves the SDK edge of the core and is split in two (see [The core's SDK boundary](#the-cores-sdk-boundary-s2e3c3b1)):
-S.2e3c3b1 the core entry adapter and the SDK extension methods (removed, their callers moved), S.2e3c3b2 `OrganizationService`,
-`RetrieveMultipleModelRequest`, `MetadataOperations` and the metadata reads in `CoreSdkMessages.Bridged`. S.2e3c3a and S.2e3c3b do not depend on each other. External contracts do not
+S.2e3c3b1 the core entry adapter and the SDK extension methods (removed, their callers moved), S.2e3c3b2a `OrganizationService`
+(done), S.2e3c3b2b `MetadataOperations` and the metadata reads in `CoreSdkMessages.Bridged`. S.2e3c3a and S.2e3c3b do not depend on each other. External contracts do not
 change: the responses (CLR types included), faults (codes, texts and order), stored rows, plug-in contexts, asynchronous payloads and the
 in-place changes to the caller's request (column order and shared instances included) are the same as before. The goldens of earlier
 steps are byte-identical, and 25 new goldens in `tests/fixtures/merge-golden/` (`MergeGoldenTests`, written on the code before the step)
@@ -742,8 +742,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
 
   | SDK member | Callers |
   |---|---|
-  | `BulkTargets.TargetList`, `Read(OrganizationRequest)`, `TableOf`, `DemandOneTable(TargetList, …)`, `TableNameOf`, `IdOf(EntityMetadata, …)`, `DemandDistinctIds`, `Prepare`, `Response` | `OrganizationService`, `ElasticBulkMessages` (S.2e3c3b2, S.2e4), and the pipeline's primary entity and bulk response |
-  | `StandardUpsert.MarkCreateOnly(OrganizationRequest)`, `IsCreateOnly(OrganizationRequest)`, `CopyCreateOnly(OrganizationRequest, Request)` and the table they key | `OrganizationService` (S.2e3c3b2), `RunAsync` |
+  | `BulkTargets.TargetList`, `Read(OrganizationRequest)`, `TableOf`, `DemandOneTable(TargetList, …)`, `TableNameOf`, `IdOf(EntityMetadata, …)`, `DemandDistinctIds`, `Prepare`, `Response` | the organization service's SDK edge (S.2f), `ElasticBulkMessages` (S.2e4), and the pipeline's primary entity and bulk response |
 
   The SDK members that only stage 30 called are removed: `StandardUpsert.ExecuteAsync`, `Applies` and `Copy` on SDK types,
   `BulkStage.ExecuteAsync` and `Applies` on SDK types, and `BulkTargets.TargetIds(OrganizationRequest, …)`. One rule remains for the
@@ -770,7 +769,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
   `StageChecksAsync`, which writes the request out once when a check changed it. `HoldAtCoreAsync` of a merge run neither writes the
   model out nor calls `CoreHandOff.Hold`: the SDK request is already current, because the guard, the checks and the create-only guard
   write out what they change. The held window now opens only for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) and
-  for the bridged messages (S.2e3c3b2, S.2e4, S.2f). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
+  for the bridged messages (S.2e3c3b2b, S.2e4, S.2f). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
   level (`HeldLevels`, `SyncBoundaries`), and the read-back in `ReleaseCore` after stage 30. The merge level is registered in `AtCore`
   for them (`HeldAtCore`, `OwnsAtCore`). They keep today's semantics for SDK instances the caller shares: an inner step that changes in
   place an `OptionSetValue` held by several rows (or by the caller's Upsert Target and the copy) changes the caller's objects as before,
@@ -800,9 +799,9 @@ type any more, and `BulkTargets.cs` became SDK-free as its SDK half moved into `
 ### The core's SDK boundary (S.2e3c3b1)
 
 S.2e3c3b is split in two. S.2e3c3b1 (this section) takes the SDK out of the core's entry and puts the crossing in one explicit class.
-S.2e3c3b2 moves what is left of the core's SDK edge: `OrganizationService`, `RetrieveMultipleModelRequest`, the `StandardUpsert` SDK
-create-only mark and the metadata reads (RetrieveEntity, RetrieveAttribute, `MetadataOperations.Retrieve`, still bridged). S.2e3c3b2
-builds on S.2e3c3b1. External contracts do not change: the responses (CLR types included), faults, stored rows, plug-in contexts and
+S.2e3c3b2 moves what is left of the core's SDK edge, in two parts: S.2e3c3b2a (done, see [The organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a))
+`OrganizationService`, `RetrieveMultipleModelRequest` and the `StandardUpsert` SDK create-only mark, and S.2e3c3b2b the metadata reads
+(RetrieveEntity, RetrieveAttribute, `MetadataOperations.Retrieve`, still bridged). S.2e3c3b2a builds on S.2e3c3b1. External contracts do not change: the responses (CLR types included), faults, stored rows, plug-in contexts and
 the in-place changes to the caller's request and its `Entity` are the same as before; the goldens are byte-identical.
 
 - **The split.** Before, the core's entry adapter (`src/Xrmd.Core/Sdk/CoreOperations.Sdk.cs`) and the `PipelineCoreSdk` extension methods
@@ -815,7 +814,7 @@ the in-place changes to the caller's request and its `Entity` are the same as be
   nothing and write nothing out, so a model caller converts less than before: no registration, no pairing, no write-out. What still
   crosses in the core is the bridge (`CoreSdkMessages`, unchanged: a bridged message crosses with the request's chain mirror, and a
   caller without a mirror still gets the response read in) and the SDK twins that `OrganizationService` and the Web API call
-  (`CoreOperations.Records.Sdk.cs`, `AccessMessages.Sdk.cs`; S.2e3c3b2, S.2f). The model contract tests
+  (`CoreOperations.Records.Sdk.cs`, `AccessMessages.Sdk.cs`; S.2f). The model contract tests
   (`PipelineCoreModelTests.Model_path_*` and the model part of `Nested_request_from_the_core_keeps_the_cascade_mark`) were rewritten
   to this contract; no SDK caller sees a difference.
 - **The boundary.** Two layers:
@@ -838,8 +837,9 @@ the in-place changes to the caller's request and its `Entity` are the same as be
   Assign-by-key rule stays in the boundary unchanged.
 - **The query model hint.** The adapter attached the Web API's query model when the RetrieveMultiple's SDK twin was a
   `RetrieveMultipleModelRequest` still on its placeholder. That class is internal to the core, so the check moved next to it:
-  `RetrieveMultipleModelRequest.AttachHint(Request)`, called by the core's `ExecuteCoreAsync` for a canonical RetrieveMultiple. It goes
-  with the class in S.2e3c3b2.
+  `RetrieveMultipleModelRequest.AttachHint(Request)`, called by the core's `ExecuteCoreAsync` for a canonical RetrieveMultiple. The class and `AttachHint`
+  were removed in S.2e3c3b2a: the Web API's query is a model request with `QueryModelHint` attached (see
+  [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)).
 - **The callers.** A caller that only issues a request it builds itself moved to the model; a caller whose request is made of SDK objects
   it holds for other reasons calls the boundary (the converter at its module's edge, until its own step):
 
@@ -856,6 +856,58 @@ the in-place changes to the caller's request and its `Entity` are the same as be
   boundary file counts in Pipeline) and that of Pipeline stays 23, because the boundary file holds what the extension methods held;
   Workflows is 28 (from 29: `ActionMessages` no longer names the SDK); Admin 20, Solution 20, Abstractions 8 and Security 6 do not change. The budget is the CI integration shards
   within 10% of the nearest comparable green run on `main` (sum and slowest shard).
+
+### The organization service on the model (S.2e3c3b2a)
+
+S.2e3c3b2 is split in two. S.2e3c3b2a (this section) moves the organization service's pipeline edge, S.2e3c3b2b (next) the metadata reads.
+External contracts do not change: the responses (the same instances and CLR types), faults (codes, texts and order), stored rows,
+plug-in contexts, asynchronous payloads and the in-place changes to the caller's `Entity` and request are the same as before; the
+goldens are byte-identical.
+
+- **The split.** `OrganizationService` is a partial class in two parts, so that what is not SDK crosses once and no part both reads
+  and writes the SDK by accident:
+
+  | Part | Holds |
+  |---|---|
+  | `src/Xrmd.Core/OrganizationService.cs` (names no SDK type) | the migration lock rules (`LockFreeMessages`, `DemandNotLocked`, `OwnTransactionMessages`), `UnreadableColumnsAsync`, the caller and organization id, the change-set rule for elastic tables, `QueryRequest(QueryModel)` and the run of a model request: `RunAsync(Request, ct)` resolves the caller, takes the change-set session and calls `PipelineExecutor.ExecuteModelAsync` |
+  | `src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs` (`: IOrganizationService`) | every public SDK member with its signature; the SDK preparation in its old order (parameter reads and their texts, `ValidateWrite`, `EntityOf`, the rollup, unmasked-data and duplicate-detection rules, the elastic parameters, `BulkTargets.Prepare`, the elastic bulk fan-out); the branches whose collaborators are still SDK (solutions, audit, auto-numbers, metadata writes and reads, time zones, access, WhoAmI, InitializeFrom and others); the shaping of the response on the typed SDK response; and the private `RunAsync(OrganizationRequest, bool createOnly, ct)` |
+
+  The SDK request each branch builds is the one it built before (the caller's own request in the default branch), so the pipeline's
+  SDK request and every view's `InputParameters` are the same objects as before. The request now crosses before the caller is
+  resolved, and that moves no fault: the mirror's read of a request raises none (a `RolePrivilege` depth is cast by value, not range
+  checked, and a null element stays null; the core refuses them later with today's 400), so a caller that is not a member still gets
+  its 403 first (`Non_member_caller_is_refused_whatever_the_request_carries`). A request the pipeline then refuses (an unknown message)
+  has been read in once, with no visible effect.
+- **The model entry.** `PipelineExecutor.ExecuteModelAsync(Request, InvocationContext, ct) : Task<Response>`
+  (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`, its signature names no SDK type) takes a request that is already a model request. A
+  parent context is refused (`InvalidOperationException`: a call from a running plug-in or workflow uses the SDK entry until S.2i).
+  The mirror is the invocation's, else the one registered for the request, else a new one; the SDK request is the request's twin in
+  that mirror, or a typed request paired and written out once. The run continues with the crossed request (the private `ExecuteAsync`
+  takes it, so it is not read in twice and the marks on it survive). The answer is the model response paired with the typed SDK
+  response, or the pipeline's own shell of it. The SDK `ExecuteAsync` is unchanged for its other callers.
+- **Responses.** The SDK edge answers with the SDK twin of the model response, never a write-out: an unread shell gives the pipeline's
+  own typed response unconverted, and a paired model response is not written over its twin. A response without a twin is a server bug
+  (`InvalidOperationException`). The shaping (`(Guid)response.Results["id"]`, `(Entity)response.Results["Entity"]`, the session token)
+  stays on that typed response, so a Retrieve or RetrieveMultiple converts no row more than before. Shaping on the model would read
+  every row in and write it out again; it moves with the callers that read model records (S.2f).
+- **The create-only mark.** `UpsertAsync(target, createOnly, ...)` passes the flag as a parameter, and the SDK `RunAsync` marks the
+  crossed model request with `StandardUpsert.MarkCreateOnly(Request)`. The SDK members `MarkCreateOnly(OrganizationRequest)`,
+  `IsCreateOnly(OrganizationRequest)` and `CopyCreateOnly` and their table are removed. The elastic refusal in a change set now runs on
+  the model request (`RefuseElasticInChangeSet(Request)`, over its `Target` or `Targets`); an elastic bulk message fans out at the edge
+  first, so its `Targets` branch is defensive.
+- **The Web API's query.** `RetrieveMultipleAsync(QueryModel, ct)` keeps its signature. The SDK-free
+  `OrganizationService.QueryRequest(QueryModel)` (internal, so the integration tests build the same request) makes a model
+  RetrieveMultiple whose `Query` is a placeholder `RecordQuery` naming the entity (what a plug-in sees) and attaches the query model
+  beside it with `QueryModelHint.Attach(Request, QueryModel, RecordQuery)`; the SDK edge registers a mirror for it and runs it. The
+  core runs the model query only while `Query` is still that placeholder instance (`QueryModelHint.Of`, a reference check): a plug-in
+  that replaces `Query` wins, one that edits the placeholder in place is ignored, as before. `RetrieveMultipleModelRequest` and
+  `AttachHint` are removed.
+- **Counts and cost.** Each call reads the caller's request in once, as the pipeline did, and writes nothing more out; a Web API
+  query writes its placeholder out instead of reading it in. SetState is one read more than before: the edge reads the caller's
+  `SetStateRequest` in, and the pipeline then reads its rebuilt Update in, with no visible effect. No response is converted. The SDK
+  usage count of Core is 47 (from 48: `RetrieveMultipleModelRequest.cs` left it; `OrganizationService.cs` left it and `Sdk/OrganizationService.Sdk.cs` entered it) and that of
+  Pipeline stays 23; Admin 20, Solution 20, Workflows 28, Abstractions 8 and Security 6 do not change. The budget is the CI
+  integration shards within 10% of the S.2e3c3b1 run (sum 121:24, slowest shard 37:47). S.2e3c3b2b (the metadata reads) is next.
 
 ## Tests on PostgreSQL
 

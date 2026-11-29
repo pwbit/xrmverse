@@ -26,7 +26,7 @@ public class SdkMirrorTests
     /// <summary>Stands in for a typed response subclass.</summary>
     private sealed class TypedResponse : OrganizationResponse;
 
-    /// <summary>Shaped like the core's RetrieveMultiple request that carries a front-end query beside a placeholder.</summary>
+    /// <summary>Shaped like the former RetrieveMultipleModelRequest (removed in S.2e3c3b2a), a request that carries a front-end query beside a placeholder.</summary>
     private sealed class PlaceholderRequest : OrganizationRequest
     {
         public PlaceholderRequest()

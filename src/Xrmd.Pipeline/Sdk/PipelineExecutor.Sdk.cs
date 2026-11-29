@@ -150,7 +150,40 @@ public sealed partial class PipelineExecutor
     /// <see cref="InvocationContext.Mirror"/> (a server bug), server values on a message other than Create, or a migration scope is
     /// active.</exception>
     public Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, InvocationContext invocation, CancellationToken ct) =>
-        ExecuteAsync(request, invocation, null, ct);
+        ExecuteAsync(request, invocation, null, null, ct);
+
+    /// <summary>
+    /// The model entry of the pipeline (S.2e3c3b2a, Decision 3): runs the model request <paramref name="request"/> the organization
+    /// service built, through the same stages as <see cref="ExecuteAsync(OrganizationRequest, InvocationContext, CancellationToken)"/>,
+    /// without reading it in a second time: the request that reaches stage 30 is the caller's own instance, with the marks on it
+    /// (create-only, query hint). Its SDK twin is the one the mirror holds, else a typed request of its name written out once.
+    /// Precondition: a paired request's SDK twin must be current (as right after <c>mirror.In</c>); the model entry does not write it out.
+    /// </summary>
+    /// <returns>The model twin of the SDK response (an unread shell when nothing converted it).</returns>
+    /// <exception cref="XrmdFaultException">The faults of the SDK entry
+    /// (<see cref="ExecuteAsync(OrganizationRequest, InvocationContext, CancellationToken)"/>).</exception>
+    /// <exception cref="NotSupportedException">The message is neither a core message nor a custom <c>sdkmessage</c>, or a refused
+    /// activity or note message, as for the SDK entry.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="InvocationContext.Parent"/> is set, <see cref="InvocationContext.Mirror"/> is
+    /// given and the request is already registered with a different mirror (<see cref="SdkMirror.Register"/>), or any of the conditions of the SDK entry.</exception>
+    public async Task<Response> ExecuteModelAsync(Request request, InvocationContext invocation, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(invocation);
+        if (invocation.Parent is not null)
+            throw new InvalidOperationException(
+                "The model entry of the pipeline takes no parent context: a call from a running plug-in or workflow uses the SDK entry.");
+        var mirror = invocation.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
+        invocation = invocation with { Mirror = mirror };
+        SdkMirror.Register(request, mirror);
+        if (!mirror.TryGetSdk(request, out var twin) || twin is not OrganizationRequest sdk)
+        {
+            mirror.Pair(request, CoreResponses.TypedRequest(request.Name));
+            sdk = mirror.Out(request)!;
+        }
+        var response = await ExecuteAsync(sdk, invocation, null, request, ct);
+        return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
+    }
 
     /// <summary>
     /// What makes a run an inner execution (#76, ruling B4; S.2e3c2b, Decision 7): its <see cref="InnerKind"/>, marked on the model request
@@ -164,7 +197,7 @@ public sealed partial class PipelineExecutor
     /// (<see cref="RunInnerAsync"/>) or as an ordinary one (null).
     /// </summary>
     private async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, InvocationContext invocation, InnerRun? inner,
-        CancellationToken ct)
+        Request? crossed, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(invocation);
@@ -215,9 +248,9 @@ public sealed partial class PipelineExecutor
         if (parent is not null) PluginContextAdapter.Sync(parent, mirror);
         try
         {
-            if (invocation.Session is { } session) return await RunAsync(request, invocation, session, customAction, api, action, inner, ct);
+            if (invocation.Session is { } session) return await RunAsync(request, invocation, session, customAction, api, action, inner, crossed, ct);
             await using var conn = await factory.OpenAsync(ct);
-            return await RunAsync(request, invocation, new DataSession(conn, null), customAction, api, action, inner, ct);
+            return await RunAsync(request, invocation, new DataSession(conn, null), customAction, api, action, inner, crossed, ct);
         }
         finally
         {
@@ -264,7 +297,8 @@ public sealed partial class PipelineExecutor
     /// whose output arguments are the response. <c>ExecuteWorkflow</c>'s stage 30 is <see cref="IWorkflowPipelineHook.ExecuteWorkflowAsync"/> (W21).
     /// </remarks>
     private async Task<OrganizationResponse> RunAsync(OrganizationRequest request, InvocationContext invocation,
-        DataSession session, bool customAction, CustomApiDefinition? api, ActionDefinition? action, InnerRun? inner, CancellationToken ct)
+        DataSession session, bool customAction, CustomApiDefinition? api, ActionDefinition? action, InnerRun? inner, Request? crossed,
+        CancellationToken ct)
     {
         // Plan 4.1c: a plug-in or workflow that changed a reserved shared variable makes no request with it changed (its own step fails
         // after it returns; a request it makes before that, outside a transaction at stage 10, would otherwise be written).
@@ -275,11 +309,12 @@ public sealed partial class PipelineExecutor
         // From here to the boundary, only the guard (written out below), the views of the steps and hooks (each read back) and the
         // process-write check (read back after it) change the SDK request.
         var mirror = invocation.Mirror!;
-        var model = mirror.In(request)!;
+        // S.2e3c3b2a (Decision 3): a request that crossed already (the model entry) is the model request, not read in again.
+        var model = crossed ?? mirror.In(request)!;
         // S.2e3b (Decision 6): the audit action is a mark on the SDK request; the core on the model reads it on the model request.
         if (AuditActionHint.Of(request) is { } auditAction) AuditActionHint.Mark(model, auditAction);
-        // S.2e3c2b (Decision 7): so are the create-only mark of an Upsert (set by its caller on the SDK request) and the inner kind.
-        StandardUpsert.CopyCreateOnly(request, model);
+        // S.2e3c2b (Decision 7): so is the inner kind. The create-only mark of an Upsert is on the model request only (S.2e3c3b2a,
+        // Decision 5): the organization service marks the request it crosses and hands to the model entry (`crossed`).
         if (inner is not null) InnerExecution.Mark(model, inner.Kind);
         // Decision 6: the mail secrets an Upsert's stage 20 took out of its model Target belong to its inner Create or Update.
         if (inner?.SecretsFrom is { } secretsFrom && model.Parameters.TryGetValue(Target, out var innerTarget) && innerTarget is Record carried)
@@ -676,7 +711,7 @@ public sealed partial class PipelineExecutor
         InnerRequest.Value?.Invoke(request);
         var response = await ExecuteAsync(request,
             run.Invocation with { Session = run.Session, Parent = run.Context.Clone(MainOperation), ServerSetValues = null },
-            new InnerRun(kind, outerTarget), ct);
+            new InnerRun(kind, outerTarget), null, ct);
         return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
     }
 

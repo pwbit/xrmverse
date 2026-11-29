@@ -41,15 +41,14 @@ public sealed partial class CoreOperations
     /// <remarks>
     /// S.2e3c3b1 (Decision 2): every message enters the model dispatch (<see cref="ExecuteMessageAsync"/>) under its canonical name,
     /// and the answer is the dispatch's own: a model response for a message on the model, the bridge's for a bridged one (or a name
-    /// that is no core message). The query model a front end built (<see cref="RetrieveMultipleModelRequest.AttachHint"/>, Decision 5)
-    /// is attached to a RetrieveMultiple first.
+    /// that is no core message). The query model a front end built rides beside the
+    /// request (<see cref="QueryModelHint"/>).
     /// </remarks>
     public async Task<Response> ExecuteCoreAsync(Request request, CoreCall call, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(call);
         var canonical = CoreMessages.TryGetValue(request.Name ?? "", out var name) ? name : request.Name ?? "";
-        if (canonical == "RetrieveMultiple") RetrieveMultipleModelRequest.AttachHint(request);
         return await ExecuteMessageAsync(request, canonical, call, ct);
     }
 

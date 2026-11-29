@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
@@ -9,7 +8,7 @@ using Xrmd.Metadata.Sdk;
 
 // S.2e3c3a Decision 4: the SDK halves of the merge stages (standard Upsert and bulk), for the callers still on the SDK:
 // OrganizationService and ElasticBulkMessages (S.2e3c3b, S.2e4) and the pipeline's own SDK edge (the primary entity of a bulk
-// request and its typed response; the create-only mark of an SDK Upsert request, which RunAsync carries onto the model request).
+// request and its typed response). The create-only mark of an Upsert is on the model request only (S.2e3c3b2a, Decision 5).
 // Each member keeps its old name, signature and texts; the texts come from the private helpers of the model half, so both halves
 // fault alike. They go with the SDK view (S.2i).
 
@@ -182,38 +181,6 @@ namespace Xrmd.Pipeline.Bulk
             var converted = new UpsertResponse { ResponseName = "Upsert" };
             if (response is not null) converted.Results.AddRange(response.Results);
             return converted;
-        }
-    }
-}
-
-namespace Xrmd.Pipeline.Merge
-{
-    public static partial class StandardUpsert
-    {
-        private static readonly ConditionalWeakTable<OrganizationRequest, object> CreateOnly = new();
-
-        /// <summary>
-        /// Marks <paramref name="request"/> (an <c>Upsert</c>) as create-only (Web API <c>If-None-Match: *</c>, ruling B11). The mark
-        /// lives beside the request, never in its parameters, so a client cannot send it.
-        /// </summary>
-        public static void MarkCreateOnly(OrganizationRequest request)
-        {
-            ArgumentNullException.ThrowIfNull(request);
-            CreateOnly.AddOrUpdate(request, new object());
-        }
-
-        /// <summary>True when <paramref name="request"/> was marked by <see cref="MarkCreateOnly(OrganizationRequest)"/>.</summary>
-        public static bool IsCreateOnly(OrganizationRequest request) => CreateOnly.TryGetValue(request, out _);
-
-        /// <summary>
-        /// At the crossing of <paramref name="sdk"/> into its model twin <paramref name="model"/> (S.2e3c2b, Decision 7): the create-only
-        /// mark of the SDK request, set by its caller (<see cref="MarkCreateOnly(OrganizationRequest)"/>), follows onto the model request.
-        /// </summary>
-        internal static void CopyCreateOnly(OrganizationRequest sdk, Xrmd.Model.Messages.Request model)
-        {
-            ArgumentNullException.ThrowIfNull(sdk);
-            ArgumentNullException.ThrowIfNull(model);
-            if (IsCreateOnly(sdk)) MarkCreateOnly(model);
         }
     }
 }

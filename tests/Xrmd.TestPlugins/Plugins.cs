@@ -989,7 +989,8 @@ namespace Xrmd.TestPlugins
 
     /// <summary>
     /// Post-operation Retrieve/RetrieveMultiple: <c>"attr=value"</c> sets the attribute on <c>BusinessEntity</c> and on
-    /// every entity of <c>BusinessEntityCollection</c>.
+    /// every entity of <c>BusinessEntityCollection</c>; <c>"replace:marker"</c> (Retrieve) replaces <c>BusinessEntity</c> by a new entity
+    /// of the same table and id holding only <c>marker</c>.
     /// </summary>
     public class OutputEditorPlugin : IPlugin
     {
@@ -1000,6 +1001,15 @@ namespace Xrmd.TestPlugins
         public void Execute(IServiceProvider serviceProvider)
         {
             var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            if (_config.StartsWith("replace:", StringComparison.Ordinal))
+            {
+                // S.2e3c3b2a: puts a NEW entity (same table and id, only the marker attribute) into OutputParameters["BusinessEntity"].
+                var held = (Entity)context.OutputParameters["BusinessEntity"];
+                var replacement = new Entity(held.LogicalName, held.Id);
+                replacement["marker"] = _config.Substring("replace:".Length);
+                context.OutputParameters["BusinessEntity"] = replacement;
+                return;
+            }
             var i = _config.IndexOf('=');
             var name = _config.Substring(0, i);
             var value = _config.Substring(i + 1);
@@ -1235,6 +1245,41 @@ namespace Xrmd.TestPlugins
             var i = column.IndexOf('=');
             e[column.Substring(0, i)] = column.Substring(i + 1);
             return e;
+        }
+    }
+
+    /// <summary>
+    /// S.2e3c3b2a probes of the query a RetrieveMultiple step sees (register it on PreOperation). Configuration <c>"replace|{fetchxml}"</c>
+    /// sets <c>InputParameters["Query"]</c> to a new <see cref="FetchExpression"/> of the text; <c>"edit|{attribute}"</c> adds the
+    /// condition <c>attribute = "no-such-value"</c> to the criteria of the held query in place; <c>"capture|{key}"</c> hands the held
+    /// <c>InputParameters["Query"]</c> instance to the process (<c>AppDomain.SetData(key, query)</c>), so that a test can dump it.
+    /// </summary>
+    public class QueryPlugin : IPlugin
+    {
+        private readonly string _config;
+
+        public QueryPlugin(string unsecure, string secure) { _config = unsecure; }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var i = _config.IndexOf('|');
+            var mode = _config.Substring(0, i);
+            var argument = _config.Substring(i + 1);
+            switch (mode)
+            {
+                case "replace":
+                    context.InputParameters["Query"] = new FetchExpression(argument);
+                    break;
+                case "edit":
+                    ((QueryExpression)context.InputParameters["Query"]).Criteria.AddCondition(argument, ConditionOperator.Equal, "no-such-value");
+                    break;
+                case "capture":
+                    AppDomain.CurrentDomain.SetData(argument, context.InputParameters["Query"]);
+                    break;
+                default:
+                    throw new InvalidPluginExecutionException("Unknown mode " + mode);
+            }
         }
     }
 

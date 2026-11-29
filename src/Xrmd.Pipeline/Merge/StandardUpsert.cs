@@ -17,10 +17,10 @@ namespace Xrmd.Pipeline.Merge;
 /// </summary>
 /// <remarks>
 /// S.2e3c3a (Decisions 3 and 4): the stage runs on the pipeline's model request (<see cref="Record"/>, <see cref="TableDefinition"/>).
-/// The SDK create-only mark that callers outside the pipeline still set is in <c>Sdk/MergeStages.Sdk.cs</c>. <see cref="CarryParameters"/>
+/// The create-only mark is on the model request only (S.2e3c3b2a, Decision 5). <see cref="CarryParameters"/>
 /// is the one rule for the parameters of an inner request, shared by the Upsert and the bulk stage (<see cref="BulkStage"/>).
 /// </remarks>
-public static partial class StandardUpsert
+public static class StandardUpsert
 {
     /// <summary>The create-only marks of the model requests the pipeline runs (S.2e3c2b, Decision 7).</summary>
     private static readonly ConditionalWeakTable<Request, object> ModelCreateOnly = new();
@@ -70,8 +70,9 @@ public static partial class StandardUpsert
     }
 
     /// <summary>
-    /// Marks the model request <paramref name="request"/> (an <c>Upsert</c>) as create-only (S.2e3c2b, Decision 7): the mark the
-    /// pipeline reads at stage 30, beside the request as the SDK one.
+    /// Marks the model request <paramref name="request"/> (an <c>Upsert</c>) as create-only (S.2e3c2b, Decision 7; Web API
+    /// <c>If-None-Match: *</c>, ruling B11): the mark the pipeline reads at stage 30. It lives beside the request, never in its
+    /// parameters, so a client cannot send it; the organization service sets it on the request it crosses (S.2e3c3b2a, Decision 5).
     /// </summary>
     public static void MarkCreateOnly(Request request)
     {

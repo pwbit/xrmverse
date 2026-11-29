@@ -78,16 +78,20 @@ public sealed class CoreRequestMarksTests(XrmdFixture fx)
     }
 
     [Fact]
-    public void Query_model_hint_is_kept_beside_the_request()
+    public void Query_model_hint_holds_while_the_placeholder_does()
     {
-        var request = new ModelRequest { Name = "RetrieveMultiple" };
+        var placeholder = new Xrmd.Model.Query.RecordQuery { EntityName = "account" };
+        var request = new ModelRequest { Name = "RetrieveMultiple", Parameters = { ["Query"] = placeholder } };
         QueryModelHint.Of(request).Should().BeNull();
         var model = Xrmd.Query.FetchXml.FetchXmlParser.Parse("<fetch><entity name=\"account\"><all-attributes /></entity></fetch>");
 
-        QueryModelHint.Attach(request, model);
+        QueryModelHint.Attach(request, model, placeholder);
 
         QueryModelHint.Of(request).Should().BeSameAs(model);
-        QueryModelHint.Of(new ModelRequest { Name = "RetrieveMultiple" }).Should().BeNull("the mark is per request instance");
+        var twin = new ModelRequest { Name = "RetrieveMultiple", Parameters = { ["Query"] = placeholder } };
+        QueryModelHint.Of(twin).Should().BeNull("the mark is per request instance");
+        request.Parameters["Query"] = new Xrmd.Model.Query.RecordQuery { EntityName = "account" };
+        QueryModelHint.Of(request).Should().BeNull("another query replaced the placeholder");
     }
 
     // ---- marks through the pipeline ---------------------------------------------------------------------------------
