@@ -42,6 +42,8 @@
     <!-- Plan 2.12a: the fixture solution with calculated columns and their XAML fixtures. -->
     <Compile Include="..\Shared\CalculatedSolutionFixture.cs" Link="Shared\CalculatedSolutionFixture.cs" />
     <None Include="..\fixtures\calculated\*.xaml" LinkBase="fixtures\calculated" CopyToOutputDirectory="PreserveNewest" />
+    <!-- S.2e3c3b2b1: the metadata corpus instances of ExportedSettingsOutcomeTests, found as MetadataCorpus finds them. -->
+    <None Include="..\fixtures\metadata-golden\full\*.json" LinkBase="fixtures\metadata-golden\full" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Import Project="..\TestPlugins.props" />

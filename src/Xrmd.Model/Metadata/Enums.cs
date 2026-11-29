@@ -43,6 +43,13 @@ public enum LookupDisplayFormat { None = 0, Connection = 1, Regarding = 2, Text 
 [WireType("OptionSetType")]
 public enum ChoiceSetKind { Picklist = 0, State = 1, Status = 2, Boolean = 3 }
 
+/// <summary>
+/// What a read of every table fills (RetrieveAllEntities): the values of the SDK's entity filters, by name. <see cref="Entity"/>
+/// (the default) is the table alone; <see cref="Privileges"/> fills nothing more.
+/// </summary>
+[Flags]
+public enum MetadataFilters { Entity = 1, Default = 1, Attributes = 2, Privileges = 4, Relationships = 8, All = 15 }
+
 [Flags]
 [WireType("OwnershipTypes")]
 public enum TableOwnership { None = 0, UserOwned = 1, TeamOwned = 2, BusinessOwned = 4, OrganizationOwned = 8, BusinessParented = 16, Filtered = 32 }

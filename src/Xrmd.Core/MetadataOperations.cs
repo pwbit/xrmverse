@@ -83,10 +83,12 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
 
     private PublisherPrefixRule Prefixes => prefixes;
 
-    private static readonly HashSet<string> ReadMessages = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "RetrieveRelationship", "RetrieveOptionSet", "RetrieveAllOptionSets", "RetrieveAllEntities",
-    };
+    /// <summary>
+    /// The reads of <see cref="MetadataReads.Messages"/> this class answers (<see cref="Retrieve"/>): all but RetrieveEntity and
+    /// RetrieveAttribute, which the core answers (<see cref="CoreOperations.RetrieveEntity"/>, <see cref="CoreOperations.RetrieveAttribute"/>).
+    /// </summary>
+    private static readonly HashSet<string> ReadMessages = new(
+        MetadataReads.Messages.Where(m => m is not ("RetrieveEntity" or "RetrieveAttribute")), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The metadata messages (writes, publish and reads).</summary>
     public static IEnumerable<string> Messages => WriteMessages.Keys.Concat(ReadMessages);
@@ -1016,7 +1018,8 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     /// Answers the metadata reads from the published cache, with copies: RetrieveRelationship (<c>Name</c> or
     /// <c>MetadataId</c>; a one-to-many relationship without a saved row has no MetadataId), RetrieveOptionSet (<c>Name</c>
     /// or <c>MetadataId</c>), RetrieveAllOptionSets, RetrieveAllEntities (<c>EntityFilters</c>: the attributes with
-    /// <see cref="EntityFilters.Attributes"/>, the relationships with <see cref="EntityFilters.Relationships"/>).
+    /// <see cref="EntityFilters.Attributes"/>, the relationships with <see cref="EntityFilters.Relationships"/>). The SDK wrapper of
+    /// <see cref="MetadataReads"/> (<see cref="ReadSdk{T}"/>).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown component.</exception>
     /// <exception cref="NotSupportedException">Not a metadata read.</exception>
@@ -1027,50 +1030,51 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
         var name = ReadMessages.TryGetValue(request.RequestName ?? "", out var canonical)
             ? canonical
             : throw new NotSupportedException($"Request '{request.RequestName}' is not a metadata read.");
-        switch (name)
+        return name switch
         {
-            case "RetrieveRelationship":
-            {
-                var relationship = ByNameOrId(request, store.GetRelationship,
-                    id => store.GetManyToManyRelationships().Cast<RelationshipMetadataBase>()
-                        .Concat(store.GetOneToManyRelationships()).FirstOrDefault(r => r.MetadataId == id), "relationship");
-                return new RetrieveRelationshipResponse
-                {
-                    ResponseName = name, Results = { ["RelationshipMetadata"] = MetadataSerializer.Clone(relationship) },
-                };
-            }
-            case "RetrieveOptionSet":
-            {
-                var optionSet = ByNameOrId(request, store.GetOptionSet,
-                    id => store.GetAllOptionSets().FirstOrDefault(o => o.MetadataId == id), "optionset");
-                return new RetrieveOptionSetResponse { ResponseName = name, Results = { ["OptionSetMetadata"] = MetadataSerializer.Clone(optionSet) } };
-            }
-            case "RetrieveAllOptionSets":
-                return new RetrieveAllOptionSetsResponse
-                {
-                    ResponseName = name,
-                    Results = { ["OptionSetMetadata"] = store.GetAllOptionSets().Select(MetadataSerializer.Clone).ToArray() },
-                };
-            default: // RetrieveAllEntities
-                var filters = request.Parameters.TryGetValue("EntityFilters", out var f) && f is EntityFilters given ? given : EntityFilters.Entity;
-                var entities = store.GetAllEntities().Select(e =>
-                {
-                    var copy = ExportedSettings.Entity(store, e, attributes: filters.HasFlag(EntityFilters.Attributes));
-                    if (filters.HasFlag(EntityFilters.Relationships))
-                        copy.SetRelationships(store.GetOneToManyRelationships(), store.GetManyToManyRelationships());
-                    return copy;
-                }).ToArray();
-                return new RetrieveAllEntitiesResponse { ResponseName = name, Results = { ["EntityMetadata"] = entities } };
-        }
+            "RetrieveRelationship" => ReadSdk<RetrieveRelationshipResponse>(store, request),
+            "RetrieveOptionSet" => ReadSdk<RetrieveOptionSetResponse>(store, request),
+            "RetrieveAllOptionSets" => ReadSdk<RetrieveAllOptionSetsResponse>(store, request),
+            _ => ReadSdk<RetrieveAllEntitiesResponse>(store, request),
+        };
     }
 
-    /// <summary>The component named by the request's <c>Name</c>, else by its <c>MetadataId</c>.</summary>
-    private static T ByNameOrId<T>(OrganizationRequest request, Func<string, T?> byName, Func<Guid, T?> byId, string kind) where T : class
+    /// <summary>
+    /// The SDK form of a metadata read (S.2e3c3b2b1, Decision 5): the model request (the request's name and each parameter by key, in
+    /// order, an <see cref="EntityFilters"/> as the <see cref="Xrmd.Model.Metadata.MetadataFilters"/> of the same value, any other value
+    /// as it is), <see cref="MetadataReads"/>, then the typed response <typeparamref name="T"/> named as the model response, whose
+    /// results are their SDK forms (<see cref="SdkMetadataBridge.ToSdkResult"/>).
+    /// </summary>
+    /// <remarks>
+    /// The edge fix of the SDK twins of <see cref="ExportedSettings"/> (S.2e3c3b2b1, Decision 2): the bridge writes no null, so a
+    /// property a kept empty element made null on the model copy and that the SDK type's constructor sets (<c>AttributeType</c>,
+    /// <c>AttributeTypeName</c>, a file column's <c>IsValidForCreate</c>/<c>IsValidForUpdate</c>) is set back to null on the SDK copy,
+    /// as the read showed it before; a stored null still comes back as the constructor default.
+    /// </remarks>
+    internal static T ReadSdk<T>(IMetadataStore store, OrganizationRequest request) where T : OrganizationResponse, new()
     {
-        if (request.Parameters.TryGetValue("Name", out var n) && n is string { Length: > 0 } name)
-            return byName(name) ?? throw NotFound($"Could not find {kind} with Name '{name}'.");
-        if (request.Parameters.TryGetValue("MetadataId", out var i) && i is Guid id && id != Guid.Empty)
-            return byId(id) ?? throw NotFound($"Could not find {kind} with MetadataId '{id}'.");
-        throw XrmdFaultException.InvalidArgument($"Request '{request.RequestName}' needs a Name or a MetadataId.");
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(request);
+        var model = new Xrmd.Model.Messages.Request { Name = request.RequestName };
+        foreach (var (key, value) in request.Parameters)
+            model.Parameters[key] = value is EntityFilters filters ? (Xrmd.Model.Metadata.MetadataFilters)(int)filters : value;
+        var nulled = new List<ExportedSettings.NulledSettings>();
+        var response = MetadataReads.Execute(store, model, nulled);
+        var sdk = new T { ResponseName = response.Name };
+        foreach (var (key, value) in response.Results) sdk.Results[key] = SdkMetadataBridge.ToSdkResult(value);
+        foreach (var value in sdk.Results.Values)
+            switch (value)
+            {
+                case EntityMetadata entity:
+                    ExportedSettings.RestoreNulls(entity, nulled.Single());
+                    break;
+                case EntityMetadata[] entities:
+                    for (var i = 0; i < entities.Length; i++) ExportedSettings.RestoreNulls(entities[i], nulled[i]);
+                    break;
+                case AttributeMetadata attribute:
+                    ExportedSettings.RestoreNulls(attribute, nulled.Single().Properties);
+                    break;
+            }
+        return sdk;
     }
 }

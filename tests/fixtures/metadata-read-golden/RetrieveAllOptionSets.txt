@@ -1,0 +1,154 @@
+=== RetrieveAllOptionSets (a) OrganizationService.ExecuteAsync ===
+--- request ---
+Request: RetrieveAllOptionSetsRequest
+  RequestName: String:"RetrieveAllOptionSets"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    RetrieveAsIfPublished: Boolean:True
+--- response ---
+Type: Microsoft.Xrm.Sdk.Messages.RetrieveAllOptionSetsResponse
+ResponseName: RetrieveAllOptionSets
+Results: OptionSetMetadata
+Result type: Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase[]
+Length: 23
+Names: activityparty_participationtypemask,appmodulecomponent_componenttype,appmodulecomponent_rootcomponentbehavior,appmodule_navigationtype,audit_action,audit_operation,customapifieldtype,customapi_allowedcustomprocessingsteptype,customapi_bindingtype,field_security_permission_readunmasked,field_security_permission_type,new_crgoptions,organization_currencydisplayoption,organization_currencyformatcode,serviceendpoint_authtype,serviceendpoint_connectionmode,serviceendpoint_contract,serviceendpoint_messagecharset,serviceendpoint_messageformat,serviceendpoint_userclaim,systemform_formactivationstate,transactioncurrency_currencytype,xrmverse_colorscheme
+new_crgoptions: OptionSetMetadata
+  Description: null
+  DisplayName: Label
+    LocalizedLabels: LocalizedLabelCollection[1]
+      [0]: LocalizedLabel
+        HasChanged: null
+        IsManaged: null
+        Label: String:"Core golden options"
+        LanguageCode: Int32:1033
+        MetadataId: null
+    UserLocalizedLabel: null
+  ExternalTypeName: null
+  HasChanged: null
+  IntroducedVersion: null
+  IsCustomOptionSet: null
+  IsCustomizable: null
+  IsGlobal: Boolean:True
+  IsManaged: null
+  MetadataId: Guid:{id1}
+  Name: String:"new_crgoptions"
+  OptionSetType: OptionSetType:Picklist
+  Options: OptionMetadataCollection[2]
+    [0]: OptionMetadata
+      Color: null
+      Description: null
+      ExternalValue: String:""
+      HasChanged: null
+      IsHidden: Boolean:False
+      IsManaged: null
+      Label: Label
+        LocalizedLabels: LocalizedLabelCollection[1]
+          [0]: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"One"
+            LanguageCode: Int32:1033
+            MetadataId: null
+        UserLocalizedLabel: null
+      MetadataId: null
+      ParentValues: null
+      Tag: null
+      Value: Int32:1
+    [1]: OptionMetadata
+      Color: null
+      Description: null
+      ExternalValue: String:""
+      HasChanged: null
+      IsHidden: Boolean:False
+      IsManaged: null
+      Label: Label
+        LocalizedLabels: LocalizedLabelCollection[1]
+          [0]: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Two"
+            LanguageCode: Int32:1033
+            MetadataId: null
+        UserLocalizedLabel: null
+      MetadataId: null
+      ParentValues: null
+      Tag: null
+      Value: Int32:2
+  ParentOptionSetName: null
+=== RetrieveAllOptionSets (b) CoreSdkBoundary.ExecuteNonPipelineAsync ===
+--- request ---
+Request: RetrieveAllOptionSetsRequest
+  RequestName: String:"RetrieveAllOptionSets"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    RetrieveAsIfPublished: Boolean:True
+--- response ---
+Type: Microsoft.Xrm.Sdk.Messages.RetrieveAllOptionSetsResponse
+ResponseName: RetrieveAllOptionSets
+Results: OptionSetMetadata
+Result type: Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase[]
+Length: 23
+Names: activityparty_participationtypemask,appmodulecomponent_componenttype,appmodulecomponent_rootcomponentbehavior,appmodule_navigationtype,audit_action,audit_operation,customapifieldtype,customapi_allowedcustomprocessingsteptype,customapi_bindingtype,field_security_permission_readunmasked,field_security_permission_type,new_crgoptions,organization_currencydisplayoption,organization_currencyformatcode,serviceendpoint_authtype,serviceendpoint_connectionmode,serviceendpoint_contract,serviceendpoint_messagecharset,serviceendpoint_messageformat,serviceendpoint_userclaim,systemform_formactivationstate,transactioncurrency_currencytype,xrmverse_colorscheme
+new_crgoptions: OptionSetMetadata
+  Description: null
+  DisplayName: Label
+    LocalizedLabels: LocalizedLabelCollection[1]
+      [0]: LocalizedLabel
+        HasChanged: null
+        IsManaged: null
+        Label: String:"Core golden options"
+        LanguageCode: Int32:1033
+        MetadataId: null
+    UserLocalizedLabel: null
+  ExternalTypeName: null
+  HasChanged: null
+  IntroducedVersion: null
+  IsCustomOptionSet: null
+  IsCustomizable: null
+  IsGlobal: Boolean:True
+  IsManaged: null
+  MetadataId: Guid:{id1}
+  Name: String:"new_crgoptions"
+  OptionSetType: OptionSetType:Picklist
+  Options: OptionMetadataCollection[2]
+    [0]: OptionMetadata
+      Color: null
+      Description: null
+      ExternalValue: String:""
+      HasChanged: null
+      IsHidden: Boolean:False
+      IsManaged: null
+      Label: Label
+        LocalizedLabels: LocalizedLabelCollection[1]
+          [0]: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"One"
+            LanguageCode: Int32:1033
+            MetadataId: null
+        UserLocalizedLabel: null
+      MetadataId: null
+      ParentValues: null
+      Tag: null
+      Value: Int32:1
+    [1]: OptionMetadata
+      Color: null
+      Description: null
+      ExternalValue: String:""
+      HasChanged: null
+      IsHidden: Boolean:False
+      IsManaged: null
+      Label: Label
+        LocalizedLabels: LocalizedLabelCollection[1]
+          [0]: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Two"
+            LanguageCode: Int32:1033
+            MetadataId: null
+        UserLocalizedLabel: null
+      MetadataId: null
+      ParentValues: null
+      Tag: null
+      Value: Int32:2
+  ParentOptionSetName: null

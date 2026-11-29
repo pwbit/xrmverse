@@ -86,4 +86,36 @@ public sealed class SdkMetadataBridgeTests
         SdkMetadataBridge.ToModel(choiceSet).Should().BeOfType<ChoiceSet>();
         SdkMetadataBridge.ToSdk(SdkMetadataBridge.ToModel(choiceSet)).Should().BeOfType<OptionSetMetadata>();
     }
+
+    /// <summary>S.2e3c3b2b1, Decision 5: the SDK form of a read's result keeps the array types the SDK responses held.</summary>
+    [Fact]
+    public void To_sdk_result_keeps_the_array_types()
+    {
+        var tables = new TableDefinition[] { new() { LogicalName = "a", SchemaName = "A" }, new() { LogicalName = "b", SchemaName = "B" } };
+        var entities = SdkMetadataBridge.ToSdkResult(tables).Should().BeOfType<EntityMetadata[]>().Subject;
+        entities.Select(e => e.LogicalName).Should().Equal("a", "b");
+
+        var choiceSets = new ChoiceSetBase[] { new ChoiceSet { Name = "os" }, new BooleanChoiceSet { Name = "two" } };
+        var optionSets = SdkMetadataBridge.ToSdkResult(choiceSets).Should().BeOfType<OptionSetMetadataBase[]>().Subject;
+        optionSets.Select(o => o.GetType()).Should().Equal(typeof(OptionSetMetadata), typeof(BooleanOptionSetMetadata));
+
+        SdkMetadataBridge.ToSdkResult(new TableDefinition { LogicalName = "a", SchemaName = "A" }).Should().BeOfType<EntityMetadata>();
+        SdkMetadataBridge.ToSdkResult(new TextColumn { LogicalName = "name" }).Should().BeOfType<StringAttributeMetadata>();
+        SdkMetadataBridge.ToSdkResult(new ManyToManyRelationship { SchemaName = "a_b" }).Should().BeOfType<ManyToManyRelationshipMetadata>();
+        SdkMetadataBridge.ToSdkResult(new ChoiceSet { Name = "os" }).Should().BeOfType<OptionSetMetadata>();
+
+        const string text = "text";
+        SdkMetadataBridge.ToSdkResult(text).Should().BeSameAs(text);
+        SdkMetadataBridge.ToSdkResult(null).Should().BeNull();
+    }
+
+    /// <summary>S.2e3c3b2b1, Decision 4: <see cref="MetadataFilters"/> has the values of the SDK's entity filters, member by member.</summary>
+    [Fact]
+    public void Metadata_filters_have_the_sdk_values()
+    {
+        var names = Enum.GetNames<EntityFilters>();
+        names.Should().BeEquivalentTo(Enum.GetNames<MetadataFilters>());
+        foreach (var name in names)
+            ((int)Enum.Parse<MetadataFilters>(name)).Should().Be((int)Enum.Parse<EntityFilters>(name), name);
+    }
 }

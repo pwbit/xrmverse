@@ -202,31 +202,20 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
 
     /// <summary>
     /// RetrieveEntity by <c>LogicalName</c>: a copy of the whole definition whatever the filters, with the relationships
-    /// derived from lookups and its many-to-many relationships.
+    /// derived from lookups and its many-to-many relationships. The SDK wrapper of <see cref="MetadataReads"/>
+    /// (<see cref="MetadataOperations.ReadSdk{T}"/>).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 without <c>LogicalName</c>; 404 for an unknown entity.</exception>
-    public RetrieveEntityResponse RetrieveEntity(OrganizationRequest request)
-    {
-        // The store's instances are shared: hand out a copy.
-        var entity = ExportedSettings.Entity(store, EntityDefinition(StringParameter(request, "LogicalName")));
-        entity.SetRelationships(store.GetOneToManyRelationships(), store.GetManyToManyRelationships());
-        return new RetrieveEntityResponse { ResponseName = "RetrieveEntity", Results = { ["EntityMetadata"] = entity } };
-    }
+    public RetrieveEntityResponse RetrieveEntity(OrganizationRequest request) =>
+        MetadataOperations.ReadSdk<RetrieveEntityResponse>(store, request);
 
-    /// <summary>RetrieveAttribute by <c>EntityLogicalName</c> and <c>LogicalName</c>: a copy of the attribute's definition.</summary>
+    /// <summary>
+    /// RetrieveAttribute by <c>EntityLogicalName</c> and <c>LogicalName</c>: a copy of the attribute's definition. The SDK wrapper of
+    /// <see cref="MetadataReads"/> (<see cref="MetadataOperations.ReadSdk{T}"/>).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown entity or attribute.</exception>
-    public RetrieveAttributeResponse RetrieveAttribute(OrganizationRequest request)
-    {
-        var entity = EntityDefinition(StringParameter(request, "EntityLogicalName"));
-        var name = StringParameter(request, "LogicalName");
-        var attribute = entity.Attributes?.FirstOrDefault(a => a.LogicalName == name)
-            ?? throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"Could not find attribute {name} of entity {entity.LogicalName}.", 404);
-        return new RetrieveAttributeResponse { ResponseName = "RetrieveAttribute", Results = { ["AttributeMetadata"] = ExportedSettings.Attribute(store, entity.LogicalName, attribute) } };
-    }
-
-    private EntityMetadata EntityDefinition(string logicalName) =>
-        store.GetEntity(logicalName)
-        ?? throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"Could not find an entity with name {logicalName}.", 404);
+    public RetrieveAttributeResponse RetrieveAttribute(OrganizationRequest request) =>
+        MetadataOperations.ReadSdk<RetrieveAttributeResponse>(store, request);
 
     private static string StringParameter(OrganizationRequest request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is string { Length: > 0 } text

@@ -91,7 +91,7 @@ public static class MetadataRequestRules
     private const string CalculatedFormula = "FormulaDefinition";
 
     /// <summary>
-    /// The column properties that neither <see cref="ExportedSettings.AttributeDefaults"/> nor the store model, with the only
+    /// The column properties that neither <see cref="ExportedSettings.AttributeDefaults(AttributeMetadata)"/> nor the store model, with the only
     /// value the export writes for them (null: none; the export has no element for it): the <c>DisplayMask</c> bits the
     /// export writes as <c>ValidForAdvancedFind|ValidForForm|ValidForGrid</c> and the read flag are true; the deprecation and
     /// inheritance markers, the column number and the linked attribute are not written at all. (The <c>CanBeSecuredFor*</c>

@@ -38,4 +38,23 @@ public static class SdkMetadataBridge
 
     public static RelationshipMetadataBase ToSdk(RelationshipDefinition relationship) =>
         MetadataSerializer.DeserializeRelationship(MetadataJson.SerializeRelationship(relationship));
+
+    /// <summary>
+    /// The SDK form of a result of a model metadata read (S.2e3c3b2b1): a <see cref="TableDefinition"/> as an
+    /// <see cref="EntityMetadata"/>, a <see cref="TableDefinition"/> array as an <see cref="EntityMetadata"/> array, a
+    /// <see cref="ColumnDefinition"/> as an <see cref="AttributeMetadata"/>, a <see cref="RelationshipDefinition"/> as a
+    /// <see cref="RelationshipMetadataBase"/>, a <see cref="ChoiceSetBase"/> as an <see cref="OptionSetMetadataBase"/> and a
+    /// <see cref="ChoiceSetBase"/> array as an <see cref="OptionSetMetadataBase"/> array (the arrays of exactly these element
+    /// types, as the SDK responses held them); any other value as it is (the same instance).
+    /// </summary>
+    public static object? ToSdkResult(object? model) => model switch
+    {
+        TableDefinition table => ToSdk(table),
+        TableDefinition[] tables => Array.ConvertAll(tables, t => ToSdk(t)),
+        ColumnDefinition column => ToSdk(column),
+        RelationshipDefinition relationship => ToSdk(relationship),
+        ChoiceSetBase choiceSet => ToSdk(choiceSet),
+        ChoiceSetBase[] choiceSets => Array.ConvertAll(choiceSets, c => ToSdk(c)),
+        _ => model,
+    };
 }

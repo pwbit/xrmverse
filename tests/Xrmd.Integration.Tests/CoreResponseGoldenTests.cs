@@ -507,6 +507,9 @@ internal sealed class CoreScenarioKit : IAsyncDisposable
 
     public OrganizationService Admin => TestServices.NewOrganizationService(Services, Fx.AdminObjectId);
 
+    /// <summary>An HTTP client of the host this kit runs on (its own when <c>ownDatabase</c>), for the Web API.</summary>
+    public HttpClient CreateClient() => (_ownApp ?? Fx.App).CreateClient();
+
     /// <summary>A kit on the shared database, or on a database of its own (<paramref name="ownDatabase"/>).</summary>
     public static async Task<CoreScenarioKit> StartAsync(XrmdFixture fx, bool ownDatabase)
     {
