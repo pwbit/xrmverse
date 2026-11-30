@@ -38,7 +38,7 @@ public sealed class ExporterTests : IDisposable
         env.Add("teammembership", "teammembershipid", false, true, ("systemuserid", "Uniqueidentifier", ["systemuser"]), ("teamid", "Uniqueidentifier", ["team"]))
             .Rows.Add($$"""{"teammembershipid":"{{G(8, 0)}}","systemuserid":"{{G(5, 0)}}","teamid":"{{G(7, 0)}}"}""");
         env.ManyToMany.Add("teammembership");
-        env.Add("queue", "queueid", false, false);
+        env.Add("queueitem", "queueitemid", false, false);
         env.Add("asyncoperation", "asyncoperationid", false, false);
         env.Add("msdyn_project", "msdyn_projectid", true, false);
         extra?.Invoke(env);
@@ -74,7 +74,7 @@ public sealed class ExporterTests : IDisposable
         manifest.Tables.Single(t => t.LogicalName == "systemuser").Chunks.Should().Equal("security/systemuser/00001.jsonl.gz");
         manifest.Tables.Single(t => t.LogicalName == "account").Chunks.Should().Equal("data/account/00001.jsonl.gz");
         manifest.Relationships.Should().ContainSingle().Which.Should().BeEquivalentTo(new PackageRelationship("xv_account_contact", 1, ["nn/xv_account_contact/00001.jsonl.gz"]));
-        manifest.Warnings.Should().Contain(w => w.Code == "not-supported-yet" && w.Message.Contains("queue: 42"));
+        manifest.Warnings.Should().Contain(w => w.Code == "not-supported-yet" && w.Message.Contains("queueitem: 42"));
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
         reader.Manifest.Entries.Select(e => e.Path).Should().Contain([$"files/xv_project/xv_doc/{G(3, 0)}", SchemaDelta.SourcePath, SchemaDelta.UnsupportedPath]);
@@ -127,12 +127,31 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Queues_and_their_members_are_exported()
+    {
+        // The server gives no default queue to a user written by a migration: every queue of the source, private ones included, is carried.
+        var env = Environment(extra: e =>
+        {
+            e.Add("queue", "queueid", false, false, ("name", "String", []), ("queueviewtype", "Picklist", []))
+                .Rows.AddRange([$$"""{"queueid":"{{G(12, 0)}}","name":"<Anna>","queueviewtype":1}""", $$"""{"queueid":"{{G(12, 1)}}","name":"Support","queueviewtype":0}"""]);
+            e.Add("queuemembership", "queuemembershipid", false, true, ("queueid", "Uniqueidentifier", ["queue"]), ("systemuserid", "Uniqueidentifier", ["systemuser"]))
+                .Rows.Add($$"""{"queuemembershipid":"{{G(13, 0)}}","queueid":"{{G(12, 1)}}","systemuserid":"{{G(5, 0)}}"}""");
+            e.ManyToMany.Add("queuemembership");
+        });
+        var manifest = await Run(env, Path.Combine(_root, "pkg"));
+
+        manifest.Tables.Single(t => t.LogicalName == "queue").Records.Should().Be(2);
+        manifest.Relationships.Should().Contain(r => r.SchemaName == "queuemembership" && r.Pairs == 1);
+        manifest.Warnings.Should().NotContain(w => w.Message.StartsWith("queue:", StringComparison.Ordinal) || w.Message.StartsWith("queuemembership", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Not_supported_yet_tables_are_counted_not_exported()
     {
         var env = Environment();
         var manifest = await Run(env, Path.Combine(_root, "pkg"));
-        Fetches(env, "queues").Should().BeEmpty();
-        manifest.Tables.Should().NotContain(t => t.LogicalName == "queue");
+        Fetches(env, "queueitems").Should().BeEmpty();
+        manifest.Tables.Should().NotContain(t => t.LogicalName == "queueitem");
         manifest.Warnings.Single(w => w.Code == "not-supported-yet").Message.Should().Contain("42");
     }
 
@@ -340,11 +359,28 @@ public sealed class ExporterTests : IDisposable
         var env = Environment();
         env.Add("lead", "leadid", false, false);
         env.Add("delveactionhub", "delveactionhubid", false, false);
+        env.Add("zz_uncountable", "zz_uncountableid", false, false);
         env.CountFailsFor.Add("delveactionhub");
+        env.CountFailsFor.Add("zz_uncountable");
+        env.Counts["lead"] = 0;
         var manifest = await Run(env, Path.Combine(_root, "pkg"));
 
+        // A refused batch is halved until the refusal is down to single tables: lead, asked with them, is counted.
         manifest.Warnings.Where(w => w.Code == "table-not-in-xrmverse").Should().ContainSingle()
-            .Which.Message.Should().Contain("delveactionhub").And.Contain("lead");
+            .Which.Message.Should().StartWith("2 table(s)").And.Contain("delveactionhub").And.Contain("zz_uncountable").And.NotContain("lead");
+    }
+
+    [Fact]
+    public async Task One_uncountable_table_does_not_hide_the_rows_of_the_others()
+    {
+        var env = Environment();
+        env.Add("lead", "leadid", false, false);
+        env.Add("delveactionhub", "delveactionhubid", false, false);
+        env.CountFailsFor.Add("delveactionhub");
+        env.Counts["lead"] = 7;
+        var manifest = await Run(env, Path.Combine(_root, "pkg"), Options with { ArchiveCandidates = false });
+
+        manifest.Warnings.Should().Contain(w => w.Code == "table-not-in-xrmverse" && w.Message == "lead: 7 record(s) not migrated (the table does not exist in xrmverse)");
     }
 
     [Fact]
@@ -574,7 +610,7 @@ public sealed class ExporterTests : IDisposable
     public async Task An_included_catalog_table_is_not_a_candidate()
     {
         var env = QuoteEnvironment();
-        var manifest = await Run(env, Path.Combine(_root, "pkg"), Options with { Include = ["queue", "asyncoperation"] });
+        var manifest = await Run(env, Path.Combine(_root, "pkg"), Options with { Include = ["queueitem", "asyncoperation"] });
         manifest.ArchiveCandidates.Select(t => t.LogicalName).Should().Equal("quote");
     }
 

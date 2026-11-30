@@ -380,22 +380,37 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
         var counts = new Dictionary<string, long>(StringComparer.Ordinal);
         var uncounted = new List<string>();
         foreach (var batch in Unmigrated(tables).Chunk(CountBatch))
-        {
-            Dictionary<string, long> answer;
-            try
-            {
-                answer = await CountAsync(batch, ct);
-            }
-            catch (DataverseException)
-            {
-                uncounted.AddRange(batch);
-                continue;
-            }
-            foreach (var name in batch)
-                if (answer.TryGetValue(name, out var c)) counts[name] = c;
-                else uncounted.Add(name);
-        }
+            await CountSplittingAsync(batch, counts, uncounted, ct);
         return (_unmigrated = (counts, uncounted)).Value;
+    }
+
+    /// <summary>
+    /// Counts <paramref name="batch"/>. Dataverse refuses the whole request for one table it cannot count (a virtual table its metadata
+    /// does not mark as such: 400; a table the user may not read: 403), so a refused batch is halved until the refusal is down to single
+    /// tables: only those stay uncounted.
+    /// </summary>
+    private async Task CountSplittingAsync(IReadOnlyList<string> batch, Dictionary<string, long> counts, List<string> uncounted, CancellationToken ct)
+    {
+        Dictionary<string, long> answer;
+        try
+        {
+            answer = await CountAsync(batch, ct);
+        }
+        catch (DataverseException e) when (e.Status is not null)
+        {
+            if (batch.Count == 1)
+            {
+                uncounted.Add(batch[0]);
+                return;
+            }
+            var half = batch.Count / 2;
+            await CountSplittingAsync(batch.Take(half).ToList(), counts, uncounted, ct);
+            await CountSplittingAsync(batch.Skip(half).ToList(), counts, uncounted, ct);
+            return;
+        }
+        foreach (var name in batch)
+            if (answer.TryGetValue(name, out var c)) counts[name] = c;
+            else uncounted.Add(name);
     }
 
     /// <summary>

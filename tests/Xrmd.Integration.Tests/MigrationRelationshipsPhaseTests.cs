@@ -96,6 +96,36 @@ public sealed class MigrationRelationshipsPhaseTests(XrmdFixture fx) : IDisposab
     }
 
     [Fact]
+    public async Task Queues_keep_their_ids_and_members_and_users_point_to_their_own_queue()
+    {
+        // The server gives no default queue to a user written by a migration: the source's queues come with the package, the private
+        // queue of each user among them, its systemuser.queueid deferred until the queue is written.
+        Guid root = Guid.NewGuid(), ada = Guid.NewGuid(), adaQueue = Guid.NewGuid(), support = Guid.NewGuid();
+        await using var h = MigrationPhaseHarness.Start(fx);
+        await h.RunAsync(Build(_root, p => p
+            .Security("businessunit", "businessunitid", Record(root, ("name", new StringValue("Contoso"))))
+            .Security("systemuser", "systemuserid", Record(ada, ("fullname", new StringValue("Ada Example")), ("domainname", new StringValue("ada@example.com")),
+                ("businessunitid", Ref("businessunit", root)), ("queueid", Ref("queue", adaQueue))))
+            .Table("queue", "queueid",
+            [
+                Record(adaQueue, ("name", new StringValue("<Ada Example>")), ("queueviewtype", new OptionValue(1)), ("ownerid", Ref("systemuser", ada))),
+                Record(support, ("name", new StringValue("Support")), ("queueviewtype", new OptionValue(0)), ("ownerid", Ref("systemuser", ada))),
+            ])
+            .Relationship("queuemembership_association",
+            [
+                Record(Guid.NewGuid(), ("queueid", new GuidValue(adaQueue)), ("systemuserid", new GuidValue(ada))),
+                Record(Guid.NewGuid(), ("queueid", new GuidValue(support)), ("systemuserid", new GuidValue(ada))),
+            ])),
+            null, AllPhases);
+
+        (await h.ScalarAsync("SELECT queueid FROM data.systemuser WHERE systemuserid = @id", ("@id", ada))).Should().Be(adaQueue);
+        (await h.ScalarAsync("SELECT COUNT(*) FROM data.queue WHERE ownerid = @id", ("@id", ada))).Should().Be(2, "no default queue is added to the imported ones");
+        (await h.ScalarAsync("SELECT queueviewtype FROM data.queue WHERE queueid = @id", ("@id", support))).Should().Be(0);
+        (await h.ScalarAsync("SELECT COUNT(*) FROM data.queuemembership WHERE systemuserid = @id", ("@id", ada))).Should().Be(2);
+        (await h.IssuesAsync()).Where(i => i.Code != "user-local").Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Deferred_lookup_to_missing_record_is_nulled_and_counted()
     {
         // The account the contact's parent names is in the package's tables but not among its rows (the exporting user could not read it).

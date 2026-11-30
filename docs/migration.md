@@ -182,10 +182,15 @@ Keep it in source control like any solution (`xrmd solution unpack`). Nothing is
 ### Tables left out
 
 The catalog `fixtures/migration/excluded-tables.json` lists, by category: `runtime` (system jobs, logs, audit),
-`solution` (components that come with the solutions), `not-in-xrmverse` (canvas apps, bots, mailboxes, …),
-`not-supported-yet` (queues, recurring appointments, letters, faxes, … — counted in the warnings, not exported),
+`solution` (components that come with the solutions), `not-in-xrmverse` (canvas apps, bots, knowledge articles, …),
+`not-supported-yet` (queue items, mailboxes, recurring appointments, letters, faxes, … — counted in the warnings, not exported),
 `singleton` (`organization`, mapped onto the target), and `first-party` (the `msdyn_`, `msdynce_`, `msdynmkt_`, `adx_`,
 `mspp_` prefixes), and `file-storage` (`fileattachment`: the files themselves are exported with their columns).
+
+**Queues** are carried with their ids, the private queue of each user and owner team included, and so are their members
+(`queuemembership`). A user or team written by the import gets no default queue of its own: `systemuser.queueid` and
+`team.queueid` point to the source's queue, set once the queues are written (deferred lookups). Queue items are not migrated
+yet (counted), and neither are mailboxes, so a queue or user has no mailbox after the import.
 
 Only tables that exist in xrmverse are read: unmanaged custom tables (an exported solution or the schema outside
 solutions creates them), managed custom tables that an exported solution carries, and the standard tables xrmverse has
@@ -193,7 +198,9 @@ out of the box (one per file in `fixtures/seed/`). Dataverse marks many Microsof
 (`appaction`, `packagehistory`, `powerpagecomponent`, …): those are treated like any other table xrmverse does not have. Any other standard Dataverse
 table (`lead`, `opportunity`, `incident`, system tables such as `attribute` or `delveactionhub`, …) is counted, never
 read: a `table-not-in-xrmverse` warning names each one with records, and a single warning lists those Dataverse would not
-count. N:N relationships to such a table are a `relationship-outside-scope` warning.
+count. Tables are counted 50 at a time; Dataverse refuses the whole request for one table it cannot count (a virtual table its
+metadata does not mark as such, or a table the signed-in user may not read), so a refused request is halved until only those
+tables are left uncounted. N:N relationships to such a table are a `relationship-outside-scope` warning.
 
 A table the signed-in user cannot read, or that Dataverse refuses to query (400, 403, 404, 405 on its first page), is a
 `table-not-readable` warning; the export goes on with the other tables. A value whose JSON type does not match its column's metadata

@@ -25,7 +25,7 @@ internal sealed class FakeEnvironment
     public HashSet<string> NotSupported { get; } = [];
 
     /// <summary>The answers of RetrieveTotalRecordCount, for the names asked; a name listed in <see cref="CountFailsFor"/> fails the whole call.</summary>
-    public Dictionary<string, long> Counts { get; } = new() { ["queue"] = 42 };
+    public Dictionary<string, long> Counts { get; } = new() { ["queueitem"] = 42 };
     public HashSet<string> CountFailsFor { get; } = [];
     public string UserRoleTemplate { get; set; } = "627090ff-40a3-4053-8790-584edc5be201";
 

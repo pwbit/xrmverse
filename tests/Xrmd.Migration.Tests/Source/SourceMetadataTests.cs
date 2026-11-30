@@ -47,7 +47,7 @@ public class SourceMetadataTests
     [Fact]
     public void Not_supported_yet_tables_are_marked_and_not_optional()
     {
-        var queue = ExclusionCatalog.Find("queue")!;
+        var queue = ExclusionCatalog.Find("queueitem")!;
         queue.Category.Should().Be("not-supported-yet");
         queue.Optional.Should().BeFalse();
     }
