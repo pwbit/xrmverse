@@ -1,0 +1,8 @@
+account.xrmv_ordertotal: 5F665977A02837EF
+account.xrmv_ordermoney: 615A647490BCC62B
+account.xrmv_treebudget: 0C4925952D703115
+--- asyncoperation ---
+57 Calculate Rollup Field: account: {"entity":"account"}
+58 Mass Calculate Rollup Field: account.xrmv_ordermoney: {"entity":"account","attribute":"xrmv_ordermoney","definition":"615A647490BCC62B"}
+58 Mass Calculate Rollup Field: account.xrmv_ordertotal: {"entity":"account","attribute":"xrmv_ordertotal","definition":"5F665977A02837EF"}
+58 Mass Calculate Rollup Field: account.xrmv_treebudget: {"entity":"account","attribute":"xrmv_treebudget","definition":"0C4925952D703115"}

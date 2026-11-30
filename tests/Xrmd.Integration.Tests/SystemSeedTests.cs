@@ -241,7 +241,7 @@ public sealed class SystemSeedTests(XrmdFixture fx) : IAsyncLifetime
     private sealed class CatalogHolder : Xrmd.Abstractions.IEntityCreatedHandler
     {
         public SdkMessageCatalog Inner { get; set; } = null!;
-        public Task OnEntityCreatedAsync(Microsoft.Xrm.Sdk.Metadata.EntityMetadata e, Xrmd.Abstractions.DataSession session, CancellationToken ct) =>
+        public Task OnEntityCreatedAsync(Xrmd.Model.Metadata.TableDefinition e, Xrmd.Abstractions.DataSession session, CancellationToken ct) =>
             Inner.OnEntityCreatedAsync(e, session, ct);
     }
 

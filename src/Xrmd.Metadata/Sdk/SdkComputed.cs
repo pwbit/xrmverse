@@ -180,22 +180,14 @@ public static partial class RollupColumns
     }
 
     /// <summary>
-    /// The value of <paramref name="rollup"/> over an empty set, as Dataverse writes it with state 1 (parity run, plan 2.12b Task 7):
-    /// 0 for COUNT, SUM and AVG (a <see cref="Microsoft.Xrm.Sdk.Money"/> for Currency), null for MIN and MAX. An SDK value, so it
-    /// has no model twin until record values leave the SDK.
+    /// The SDK twin of <see cref="EmptySetValue(ColumnDefinition, RollupDefinition)"/>: a <see cref="Microsoft.Xrm.Sdk.Money"/> for a
+    /// Currency rollup.
     /// </summary>
     public static object? EmptySetValue(AttributeMetadata rollup, RollupDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(rollup);
-        ArgumentNullException.ThrowIfNull(definition);
-        if (definition.Aggregate is RollupAggregate.Min or RollupAggregate.Max) return null;
-        return rollup switch
-        {
-            IntegerAttributeMetadata => 0,
-            DecimalAttributeMetadata => 0m,
-            MoneyAttributeMetadata => new Microsoft.Xrm.Sdk.Money(0m),
-            _ => null,
-        };
+        var value = EmptySetValue(SdkTwin.Model(rollup), definition);
+        return value is Xrmd.Model.Records.MoneyValue m ? new Microsoft.Xrm.Sdk.Money(m.Value) : value;
     }
 
     /// <summary>The SDK twin of <see cref="IsRollup(ColumnDefinition)"/>.</summary>

@@ -9,7 +9,6 @@ using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Core.Rollups;
 using Xrmd.Files;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -27,7 +26,8 @@ namespace Xrmd.Integration.Tests;
 /// same <see cref="Record"/> (or its fault raised). The crossings are counted for this test's flow only
 /// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. Task 5 adds the bridges after the write
 /// (mail, audit) and the claim of the mail secrets; S.2e3c2b Task 4 removes the claim bridges (their tests move to
-/// <see cref="Stage20ModelTests"/>, on <see cref="PendingMailSecrets.Claim"/>) and takes the secrets on the model.
+/// <see cref="Stage20ModelTests"/>, on <see cref="PendingMailSecrets.Claim"/>) and takes the secrets on the model; S.2e4a Task 3 removes the
+/// rollup bridge (its tests move to <see cref="RollupEdgeProbeTests"/>, on <see cref="Xrmd.Core.Rollups.RollupCalculator.ApplyInitialValues"/>).
 /// </summary>
 [Collection("xrmd")]
 public sealed class CoreSdkBridgeTests(XrmdFixture fx)
@@ -528,39 +528,5 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
         var row = new Record("new_crbnone") { ["new_name"] = "crb" };
         ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.DemandNoDuplicateAsync(core.DuplicateFinder, session.S, table, row, Unknown, null, default)));
         row["new_name"].Should().Be("crb"); // no published rule on the table: nothing found
-    }
-
-    /// <summary>A table (never stored) with a rollup column whose definition is missing, so that it is not calculated.</summary>
-    private static TableDefinition RollupTable(bool withRollup) => new()
-    {
-        LogicalName = "new_crbrollup",
-        Attributes =
-        [
-            new UniqueIdentifierColumn { LogicalName = "new_crbrollupid" },
-            new IntegerColumn { LogicalName = "new_total", SourceType = withRollup ? RollupColumns.Rollup : 0 },
-        ],
-    };
-
-    [Fact]
-    public async Task Bridge_skips_ApplyRollupInitialValues_when_no_rollup_column()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var row = new Record("new_crbrollup") { ["new_total"] = 1 };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyRollupInitialValues(
-            kit.Services.GetRequiredService<RollupCalculator>(), RollupTable(withRollup: false), row, DateTime.UtcNow)));
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyRollupInitialValues(null, RollupTable(withRollup: true), row, DateTime.UtcNow)));
-        row.Attributes.Keys.Should().Equal("new_total");
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyRollupInitialValues_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var now = new DateTime(2015, 3, 4, 5, 6, 7, DateTimeKind.Utc);
-        var row = new Record("new_crbrollup") { ["new_total"] = 1 };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.ApplyRollupInitialValues(
-            kit.Services.GetRequiredService<RollupCalculator>(), RollupTable(withRollup: true), row, now)));
-        row["new_total" + RollupColumns.StateSuffix].Should().Be(0); // not calculated
-        row["new_total" + RollupColumns.DateSuffix].Should().Be(now);
     }
 }

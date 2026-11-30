@@ -1,14 +1,13 @@
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Query.Sql;
 
 namespace Xrmd.Core.Rollups;
@@ -25,7 +24,8 @@ public sealed record RollupLimits(int MaxRelatedRows = 50_000, int MaxOnlineDept
 /// <summary>
 /// Calculates rollup columns (plan 2.12b, Task 3) as the system, outside the pipeline: no plug-in, no audit, no security check (the
 /// callers check what they need, R10, R12). Each call runs the one statement of <see cref="RollupSql"/> on a connection and a
-/// <c>READ COMMITTED</c> transaction of its own, and writes only the rollup's columns.
+/// <c>READ COMMITTED</c> transaction of its own, and writes only the rollup's columns. On the model (S.2e4a, Decision 5): it reads
+/// the published tables (<see cref="IMetadataStore.GetTable(string)"/>) and answers <see cref="Record"/>s.
 /// </summary>
 public sealed class RollupCalculator(
     IDbConnectionFactory factory, ISqlDialect dialect, IMetadataStore store, IRollupColumns rollups, IComputedColumns? computed, TimeProvider time, RollupLimits? limits = null)
@@ -52,28 +52,28 @@ public sealed class RollupCalculator(
     /// the row with the rollup's value, <c>_date</c>, <c>_state</c> (and <c>_base</c> for Currency). Refuses a row with more than
     /// <see cref="RollupLimits.MaxRelatedRows"/> rows to aggregate or more than <see cref="RollupLimits.MaxOnlineDepth"/> levels below it.
     /// </summary>
-    public async Task<Entity> CalculateOneAsync(EntityReference target, string attribute, CancellationToken ct)
+    public async Task<Record> CalculateOneAsync(RecordReference target, string attribute, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(target);
         await using var conn = await factory.OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
-        var entity = await CalculateOneAsync(conn, tx, target, attribute, ct);
+        var record = await CalculateOneAsync(conn, tx, target, attribute, ct);
         await tx.CommitAsync(ct);
-        return entity;
+        return record;
     }
 
     /// <summary>
-    /// <see cref="CalculateOneAsync(EntityReference, string, CancellationToken)"/> in <paramref name="session"/> (its connection and
+    /// <see cref="CalculateOneAsync(RecordReference, string, CancellationToken)"/> in <paramref name="session"/> (its connection and
     /// transaction, which commit or roll back the write with the rest of the request): <c>CalculateRollupField</c>'s stage 30 (ruling R10).
     /// </summary>
-    public Task<Entity> CalculateOneAsync(DataSession session, EntityReference target, string attribute, CancellationToken ct)
+    public Task<Record> CalculateOneAsync(DataSession session, RecordReference target, string attribute, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(target);
         return CalculateOneAsync(session.Connection, session.Transaction, target, attribute, ct);
     }
 
-    private async Task<Entity> CalculateOneAsync(DbConnection conn, DbTransaction? tx, EntityReference target, string attribute, CancellationToken ct)
+    private async Task<Record> CalculateOneAsync(DbConnection conn, DbTransaction? tx, RecordReference target, string attribute, CancellationToken ct)
     {
         var (table, rollup, definition) = Resolve(target.LogicalName, attribute);
         var sql = Sql();
@@ -86,7 +86,7 @@ public sealed class RollupCalculator(
         {
             await rd.ReadAsync(ct);
             // Counts read as numbers of any width: COUNT(*) is an int on SQL Server and a bigint on PostgreSQL (plan 2.7a, Task 7).
-            if (Convert.ToInt64(rd.GetValue(0), CultureInfo.InvariantCulture) == 0) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName, target.Id);
+            if (Convert.ToInt64(rd.GetValue(0), CultureInfo.InvariantCulture) == 0) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName!, target.Id);
             if (Convert.ToInt64(rd.GetValue(1), CultureInfo.InvariantCulture) > _limits.MaxOnlineDepth)
                 throw new XrmdFaultException(ErrorCodes.HierarchyCalculateLimitReached,
                     $"The rollup column {where} cannot be calculated for this row: its hierarchy has more than {_limits.MaxOnlineDepth} levels below it.", 400);
@@ -95,18 +95,18 @@ public sealed class RollupCalculator(
                     $"The rollup column {where} cannot be calculated for this row: it would aggregate more than {_limits.MaxRelatedRows} rows.", 400);
         }
 
-        var entity = new Entity(table.LogicalName, target.Id);
+        var record = new Record(table.LogicalName!, target.Id);
         await using (var cmd = Command(recalculate, conn, tx, CommandTimeoutSeconds(online: true)))
         await using (var rd = await cmd.ExecuteReaderAsync(ct))
         {
-            if (!await rd.ReadAsync(ct)) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName, target.Id);
-            entity[rollup.LogicalName] = ValueOf(rollup, rd, 1);
-            if (rollup is MoneyAttributeMetadata)
-                entity[rollup.LogicalName + TypeMapping.BaseColumnSuffix] = rd.IsDBNull(2) ? null : new Money(rd.GetDecimal(2));
-            entity[rollup.LogicalName + RollupColumns.DateSuffix] = rd.IsDBNull(3) ? null : DateTime.SpecifyKind(rd.GetDateTime(3), DateTimeKind.Utc);
-            entity[rollup.LogicalName + RollupColumns.StateSuffix] = rd.IsDBNull(4) ? null : rd.GetInt32(4);
+            if (!await rd.ReadAsync(ct)) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName!, target.Id);
+            record[rollup.LogicalName!] = ValueOf(rollup, rd, 1);
+            if (rollup is MoneyColumn)
+                record[rollup.LogicalName + TypeMapping.BaseColumnSuffix] = rd.IsDBNull(2) ? null : new MoneyValue(rd.GetDecimal(2));
+            record[rollup.LogicalName + RollupColumns.DateSuffix] = rd.IsDBNull(3) ? null : DateTime.SpecifyKind(rd.GetDateTime(3), DateTimeKind.Utc);
+            record[rollup.LogicalName + RollupColumns.StateSuffix] = rd.IsDBNull(4) ? null : rd.GetInt32(4);
         }
-        return entity;
+        return record;
     }
 
     /// <summary>
@@ -114,17 +114,20 @@ public sealed class RollupCalculator(
     /// rollups (ruling R7): over related rows the value of an empty set with <c>_state</c> 1, else <c>_state</c> 0 (NotCalculated) and
     /// <see cref="RollupColumns.InitialValue"/>; <c>_date</c> <paramref name="nowUtc"/>
     /// (a value given for the rollup or its <c>_base</c> is dropped). A definition that cannot be read gives a null value: the row is
-    /// still created, and the job reports the definition.
+    /// still created, and the job reports the definition. The removes and sets are those the SDK row had, in the same order, so the
+    /// row's columns keep their order (S.2e4a, Review Focus 1).
     /// </summary>
-    internal void ApplyInitialValues(EntityMetadata table, Entity row, DateTime nowUtc)
+    internal void ApplyInitialValues(TableDefinition table, Record row, DateTime nowUtc)
     {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(row);
         foreach (var rollup in (table.Attributes ?? []).Where(RollupColumns.IsRollup))
         {
             object? value;
             var state = RollupState.NotCalculated;
             try
             {
-                var definition = rollups.Translate(table, rollup, store.GetEntity, Relationship);
+                var definition = RollupColumnRules.Definition(rollups, store, table, rollup);
                 // Dataverse calculates at once, on Create, a rollup over related rows: a new row has none, so it gets the value of
                 // an empty set with state 1 (parity run on a licensed environment, plan 2.12b Task 7). A rollup over the hierarchy
                 // only waits for a job (state 0).
@@ -142,7 +145,7 @@ public sealed class RollupCalculator(
             {
                 value = null;
             }
-            var name = rollup.LogicalName;
+            var name = rollup.LogicalName!;
             row.Attributes.Remove(name + TypeMapping.BaseColumnSuffix);
             if (value is null) row.Attributes.Remove(name);
             else row[name] = value;
@@ -154,20 +157,16 @@ public sealed class RollupCalculator(
     private RollupSql Sql() => new(store, dialect, computed);
 
     /// <summary>The table, the rollup column and its definition; a column that is not a rollup is 400 <c>0x80060554</c>.</summary>
-    private (EntityMetadata Table, AttributeMetadata Rollup, RollupDefinition Definition) Resolve(string entity, string attribute)
+    private (TableDefinition Table, ColumnDefinition Rollup, RollupDefinition Definition) Resolve(string entity, string attribute)
     {
-        var table = store.GetEntity(entity) ?? throw new XrmdValidationException($"Entity '{entity}' does not exist.");
+        var table = store.GetTable(entity) ?? throw new XrmdValidationException($"Entity '{entity}' does not exist.");
         var rollup = table.Attributes?.FirstOrDefault(a => a.LogicalName == attribute);
         if (rollup is null || !RollupColumns.IsRollup(rollup))
             throw new XrmdFaultException(ErrorCodes.RecalculateNotSupportedOnNonRollupField,
                 $"The column '{entity}.{attribute}' is not a rollup column, so it cannot be recalculated.", 400);
-        var definition = rollups.Translate(table, rollup, store.GetEntity, Relationship);
+        var definition = RollupColumnRules.Definition(rollups, store, table, rollup);
         return (table, rollup, definition);
     }
-
-    private OneToManyRelationshipMetadata? Relationship(string name) =>
-        store.GetRelationship(name) as OneToManyRelationshipMetadata
-        ?? store.GetOneToManyRelationships().FirstOrDefault(r => string.Equals(r.SchemaName, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The command timeout of a job's statement (<paramref name="online"/> false) or of an online calculation's.</summary>
     internal int CommandTimeoutSeconds(bool online) => online ? _limits.OnlineCommandTimeoutSeconds : _limits.JobCommandTimeoutSeconds;
@@ -181,15 +180,15 @@ public sealed class RollupCalculator(
         return cmd;
     }
 
-    private static object? ValueOf(AttributeMetadata rollup, DbDataReader rd, int ordinal)
+    private static object? ValueOf(ColumnDefinition rollup, DbDataReader rd, int ordinal)
     {
         if (rd.IsDBNull(ordinal)) return null;
         return rollup switch
         {
-            IntegerAttributeMetadata => rd.GetInt32(ordinal),
-            DecimalAttributeMetadata => rd.GetDecimal(ordinal),
-            MoneyAttributeMetadata => new Money(rd.GetDecimal(ordinal)),
-            DateTimeAttributeMetadata => DateTime.SpecifyKind(rd.GetDateTime(ordinal), DateTimeKind.Utc),
+            IntegerColumn => rd.GetInt32(ordinal),
+            DecimalColumn => rd.GetDecimal(ordinal),
+            MoneyColumn => new MoneyValue(rd.GetDecimal(ordinal)),
+            DateTimeColumn => DateTime.SpecifyKind(rd.GetDateTime(ordinal), DateTimeKind.Utc),
             _ => rd.GetValue(ordinal),
         };
     }

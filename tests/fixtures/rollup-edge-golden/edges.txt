@@ -1,0 +1,177 @@
+=== service xrmv_ordertotal ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    xrmv_ordertotal: Decimal:125.50
+    xrmv_ordertotal_date: DateTime:{date:Utc}
+    xrmv_ordertotal_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordertotal"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== pipeline xrmv_ordertotal ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    xrmv_ordertotal: Decimal:125.50
+    xrmv_ordertotal_date: DateTime:{date:Utc}
+    xrmv_ordertotal_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordertotal"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== boundary xrmv_ordertotal ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[3]
+    xrmv_ordertotal: Decimal:125.50
+    xrmv_ordertotal_date: DateTime:{date:Utc}
+    xrmv_ordertotal_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordertotal"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== webapi xrmv_ordertotal ===
+Status: 200
+{"@odata.context":"http://localhost/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","xrmv_ordertotal":125.5,"xrmv_ordertotal_date":"{date}","xrmv_ordertotal_state":1}
+=== service xrmv_ordermoney ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    xrmv_ordermoney: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_base: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_date: DateTime:{date:Utc}
+    xrmv_ordermoney_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordermoney"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== pipeline xrmv_ordermoney ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    xrmv_ordermoney: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_base: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_date: DateTime:{date:Utc}
+    xrmv_ordermoney_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordermoney"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== boundary xrmv_ordermoney ===
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: CalculateRollupField
+Results: Entity
+Entity: Entity(account)
+  Id: Guid:{a:account}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    xrmv_ordermoney: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_base: Money
+      Value: Decimal:42.5000
+    xrmv_ordermoney_date: DateTime:{date:Utc}
+    xrmv_ordermoney_state: Int32:1
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- request after ---
+Request: CalculateRollupFieldRequest
+  RequestName: String:"CalculateRollupField"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    FieldName: String:"xrmv_ordermoney"
+    Target: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+=== webapi xrmv_ordermoney ===
+Status: 200
+{"@odata.context":"http://localhost/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","xrmv_ordermoney":42.5,"xrmv_ordermoney_base":42.5,"xrmv_ordermoney_date":"{date}","xrmv_ordermoney_state":1}

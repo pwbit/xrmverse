@@ -4,7 +4,7 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Security;
 
@@ -49,11 +49,10 @@ public sealed class SecurityCache(IDbConnectionFactory factory) : IEntityDeleted
     /// Removes the hierarchy exclusion of <paramref name="entity"/> in the session deleting it, and invalidates the cache after
     /// its commit.
     /// </summary>
-    public async Task OnEntityDeletingAsync(Microsoft.Xrm.Sdk.Metadata.EntityMetadata entity, DataSession session, CancellationToken ct)
+    public async Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(session);
-        // Only the name is needed: read it from the SDK object, no conversion (the signature moves to the model in S.2e).
         var logicalName = entity.LogicalName;
         await using (var cmd = session.Command($"DELETE FROM {ExclusionTable} WHERE entity_logical_name = @name"))
         {

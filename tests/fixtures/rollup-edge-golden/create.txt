@@ -1,0 +1,152 @@
+=== caller's Entity after the Create ===
+Entity: Entity(account)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    telephone1: String:"555-0100"
+    parentaccountid: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    name: String:"crg created"
+    xrmv_budget: Money
+      Value: Decimal:8
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+=== post-operation step Create|40|0|1 ===
+  InputParameters: ParameterCollection[1] @1
+    Target: Entity(account) @2
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[4] @3
+        name: String:"crg created"
+        parentaccountid: EntityReference @4
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RowVersion: null
+        telephone1: String:"555-0100"
+        xrmv_budget: Money @6
+          Value: Decimal:8
+      FormattedValues: FormattedValueCollection[0] @7
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RelatedEntities: RelatedEntityCollection[0] @9
+  PostEntityImages: EntityImageCollection[1] @10
+    post: Entity(account) @11
+      Id: Guid:{a:created}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[26] @12
+        accountid: Guid:{a:created}
+        createdby: EntityReference @13
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0] @14
+          RowVersion: null
+        createdon: DateTime:{date}
+        exchangerate: Decimal:1.0000000000
+        modifiedby: EntityReference @15
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0] @16
+          RowVersion: null
+        modifiedon: DateTime:{date}
+        name: String:"crg created"
+        ownerid: EntityReference @17
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0] @18
+          RowVersion: null
+        owningbusinessunit: EntityReference @19
+          LogicalName: String:"businessunit"
+          Id: Guid:{businessunit}
+          Name: String:"Test Org"
+          KeyAttributes: KeyAttributeCollection[0] @20
+          RowVersion: null
+        owninguser: EntityReference @21
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0] @22
+          RowVersion: null
+        parentaccountid: EntityReference @23
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: String:"crg rollup"
+          KeyAttributes: KeyAttributeCollection[0] @24
+          RowVersion: null
+        statecode: OptionSetValue @25
+          Value: Int32:0
+        statuscode: OptionSetValue @26
+          Value: Int32:1
+        telephone1: String:"555-0100"
+        transactioncurrencyid: EntityReference @27
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{id1}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0] @28
+          RowVersion: null
+        versionnumber: Int64:{rowversion}
+        xrmv_budget: Money @29
+          Value: Decimal:8.0000
+        xrmv_budget_base: Money @30
+          Value: Decimal:8.0000
+        xrmv_ordermoney: Money @31
+          Value: Decimal:0.0000
+        xrmv_ordermoney_date: DateTime:{date}
+        xrmv_ordermoney_state: Int32:1
+        xrmv_ordertotal: Decimal:0.00
+        xrmv_ordertotal_date: DateTime:{date}
+        xrmv_ordertotal_state: Int32:1
+        xrmv_treebudget_date: DateTime:{date}
+        xrmv_treebudget_state: Int32:0
+      FormattedValues: FormattedValueCollection[22] @32
+        createdby: String:"Test Admin"
+        createdon: String:"{date}"
+        exchangerate: String:"1.0000000000"
+        modifiedby: String:"Test Admin"
+        modifiedon: String:"{date}"
+        ownerid: String:"Test Admin"
+        owningbusinessunit: String:"Test Org"
+        owninguser: String:"Test Admin"
+        parentaccountid: String:"crg rollup"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+        xrmv_budget: String:"€8.00"
+        xrmv_budget_base: String:"€8.00"
+        xrmv_ordermoney: String:"€0.00"
+        xrmv_ordermoney_date: String:"{date}"
+        xrmv_ordermoney_state: String:"1"
+        xrmv_ordertotal: String:"0.00"
+        xrmv_ordertotal_date: String:"{date}"
+        xrmv_ordertotal_state: String:"1"
+        xrmv_treebudget_date: String:"{date}"
+        xrmv_treebudget_state: String:"0"
+      KeyAttributes: KeyAttributeCollection[0] @33
+      RelatedEntities: RelatedEntityCollection[0] @34
+=== column order the post-operation step sees ===
+--- Create|40|0|1 ---
+Target: telephone1,parentaccountid,name,xrmv_budget
+PostEntityImages[post]: accountid,name,telephone1,parentaccountid,transactioncurrencyid,exchangerate,createdon,createdby,modifiedon,modifiedby,owninguser,owningbusinessunit,statecode,statuscode,versionnumber,ownerid,xrmv_ordertotal,xrmv_ordertotal_date,xrmv_ordertotal_state,xrmv_budget,xrmv_budget_base,xrmv_ordermoney,xrmv_ordermoney_date,xrmv_ordermoney_state,xrmv_treebudget_date,xrmv_treebudget_state
+=== stored row ===
+xrmv_ordertotal: Decimal:0.00
+xrmv_ordertotal_state: Int32:1
+xrmv_ordertotal_date: DateTime:{date:Utc}
+xrmv_ordermoney: Decimal:0.0000
+xrmv_ordermoney_base: null
+xrmv_ordermoney_state: Int32:1
+xrmv_ordermoney_date: DateTime:{date:Utc}
+xrmv_treebudget: null
+xrmv_treebudget_base: null
+xrmv_treebudget_state: Int32:0
+xrmv_treebudget_date: DateTime:{date:Utc}

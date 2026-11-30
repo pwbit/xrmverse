@@ -10,7 +10,6 @@ using Xrmd.Audit;
 using Xrmd.Core.Duplicates;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Mail;
-using Xrmd.Core.Rollups;
 using Xrmd.Files;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -29,9 +28,10 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (Mail, Elastic, Duplicates, Rollups, Files; the Security ones went with S.2e3c2a). Each row bridge first runs the helper's own
-/// guard, copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is converted and
-/// nothing is counted.
+/// (Mail, Elastic, Duplicates, Files; the Security ones went with S.2e3c2a, the rollup one with S.2e4a; S.2e4a added the elastic
+/// reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>, which S.2e4d removes). Each row bridge first runs
+/// the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is
+/// converted and nothing is counted.
 /// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
 /// on the SDK twin and reads the twin back into the same <see cref="Record"/>, so the helper's changes land in place, in the order
 /// the helper made them. The metadata a helper takes is the cached SDK view of the table (<see cref="SdkMetadataView.SdkView(TableDefinition)"/>,
@@ -128,6 +128,27 @@ internal static class CoreSdkBridges
         if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return null;
         Count();
         return ElasticRecordKey.Of(table.SdkView(), target.ToSdk(), PartitionParameters(request));
+    }
+
+    /// <summary>
+    /// S.2e4a (Decision 6): <see cref="ElasticRecordKey.Of"/> then <see cref="ElasticRecordKey.Normalize(EntityMetadata, EntityReference)"/>
+    /// for the model Target of a <c>CalculateRollupField</c>, as the SDK body ran them on the caller's reference: key attributes are refused
+    /// on a standard table, and on an elastic table a primary-id key fills the id, copied back into <paramref name="target"/> in place.
+    /// Guard (the helper's): on a standard table it only refuses key attributes, so a standard table without them does nothing and
+    /// converts nothing; otherwise the reference is converted once. S.2e4d removes this bridge.
+    /// </summary>
+    /// <exception cref="Errors.XrmdFaultException">400 as <see cref="ElasticRecordKey.Of"/> and <see cref="ElasticRecordKey.Normalize(EntityMetadata, EntityReference)"/>.</exception>
+    public static void NormalizeElasticReference(TableDefinition table, RecordReference target)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(target);
+        if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return;
+        Count();
+        EntityMetadata view = table.SdkView();
+        var sdk = target.ToSdk();
+        ElasticRecordKey.Of(view, sdk, null);
+        ElasticRecordKey.Normalize(view, sdk);
+        target.Id = sdk.Id;
     }
 
     /// <summary>
@@ -439,7 +460,7 @@ internal static class CoreSdkBridges
         return CrossAsync(row, e => ElasticRecords.ApplyLookupPartitionsAsync(s, store, attrs, e, ct));
     }
 
-    // ---- Files (ruling F4), duplicates (plan 2.15), rollups (plan 2.12b) ----------------------------------------------------
+    // ---- Files (ruling F4), duplicates (plan 2.15) --------------------------------------------------------------------------
 
     /// <summary>
     /// <see cref="FileColumnService.ApplyImagesAsync"/>. Guard (the helper's own): the row writes an image column.
@@ -487,16 +508,6 @@ internal static class CoreSdkBridges
         if (!((table.Attributes ?? []).Any(FileColumns.IsFileOrImage) || FileColumns.IsPermanentTarget(table.LogicalName))
             || table.ObjectTypeCode is null) return Task.CompletedTask;
         return files.DeleteRecordFilesAsync(s, table.SdkView(), id, ct);
-    }
-
-    /// <summary>
-    /// <see cref="RollupCalculator.ApplyInitialValues"/>. Guard (the helper's own): a calculator, and a table with a rollup column.
-    /// </summary>
-    public static void ApplyRollupInitialValues(RollupCalculator? rollups, TableDefinition table, Record row, DateTime nowUtc)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (rollups is null || !(table.Attributes ?? []).Any(RollupColumns.IsRollup)) return;
-        Cross(row, e => rollups.ApplyInitialValues(table.SdkView(), e, nowUtc));
     }
 
     // ---- after the write: mail (plan 4.1b, 4.1c), match codes (plan 2.15), queues (plan 4.1a), audit (plan 13) -------------------

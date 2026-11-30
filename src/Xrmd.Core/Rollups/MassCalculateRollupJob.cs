@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Pipeline.Async;
 using Xrmd.Query.Sql;
 
@@ -40,7 +39,7 @@ public sealed class MassCalculateRollupJob(RollupCalculator calculator, IMetadat
         ArgumentNullException.ThrowIfNull(run);
         if (RollupJobData.Parse(run.Data) is not { Attribute: { } attribute } data)
             throw XrmdFaultException.InvalidArgument("The Mass Calculate Rollup Field job names no rollup column (data).");
-        if (store.GetEntity(data.Entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute) is not { } column
+        if (store.GetTable(data.Entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute) is not { } column
             || !RollupColumns.IsRollup(column))
         {
             run.CompletionMessage = $"The rollup column '{data.Entity}.{attribute}' no longer exists: its calculation job is removed.";
@@ -62,7 +61,7 @@ public sealed class MassCalculateRollupJob(RollupCalculator calculator, IMetadat
         }
         if (AfterRecalculate.Value is { } hook) await hook();
 
-        var current = store.GetEntity(data.Entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute);
+        var current = store.GetTable(data.Entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute);
         if (current is not null && RollupColumns.IsRollup(current) && RollupJobData.Stamp(current) != stamp)
         {
             // The definition changed during the run: the values may be the old definition's; the job starts over after the delay.

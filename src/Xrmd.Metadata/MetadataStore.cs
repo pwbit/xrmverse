@@ -744,7 +744,7 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
         foreach (var secured in attributes.Where(a => a.IsSecured == true)) NotifySecurityChanged(session, e.LogicalName!, secured.LogicalName!);
         foreach (var rollup in attributes.Where(RollupColumns.IsRollup)) NotifyRollupJobs(session, e.LogicalName!, rollup.LogicalName!, RollupChange.Added);
         foreach (var handler in createdHandlers ?? [])
-            await handler.OnEntityCreatedAsync(SdkViewCache.Of(e), session, ct);
+            await handler.OnEntityCreatedAsync(e, session, ct);
     }
 
     public Task AddAttributeAsync(DataSession session, string entityLogicalName, ColumnDefinition attribute, CancellationToken ct) =>
@@ -1424,7 +1424,7 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
         await DeleteSavedOneToManyAsync(session, pending.Working,
             r => r.ReferencingEntity == entityLogicalName && removed.Contains(r.ReferencingAttribute!), ct);
         foreach (var handler in attributeDeletedHandlers ?? [])
-            await handler.OnAttributeDeletingAsync(SdkViewCache.Of(entity), SdkViewCache.Of(entity, attribute), session, ct);
+            await handler.OnAttributeDeletingAsync(entity, attribute, session, ct);
         if (!string.IsNullOrWhiteSpace(ddl)) await ExecuteAsync(session, ddl, ct); // a calculated column has no column to drop
         if (attribute.AutoNumberFormat is not null) await ExecuteAsync(session, AutoNumberSequences.DropSql(attribute, session.Dialect), ct);
 
@@ -1524,7 +1524,7 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
         await DeleteSavedOneToManyAsync(session, pending.Working,
             r => r.ReferencingEntity == entity.LogicalName || r.ReferencedEntity == entity.LogicalName, ct);
         foreach (var handler in deletedHandlers ?? [])
-            await handler.OnEntityDeletingAsync(SdkViewCache.Of(entity), session, ct);
+            await handler.OnEntityDeletingAsync(entity, session, ct);
         if (ActivitySchema.IsActivityTable(entity)) await DeleteActivityRowsAsync(session, pending.Working, entity, ct);
         await DeletePostRegardingRowsAsync(session, pending.Working, entity, ct);
         // Its duplicate rules and the duplicate records of its rows go with it (plan 2.15, ruling D6).

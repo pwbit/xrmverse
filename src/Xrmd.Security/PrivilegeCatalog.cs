@@ -2,11 +2,9 @@ using System.Data;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Security;
 
@@ -38,18 +36,18 @@ public sealed class PrivilegeCatalog(IDbConnectionFactory factory, IMetadataStor
     }
 
     /// <summary>Creates, in the creating session, the privileges of the new entity.</summary>
-    public Task OnEntityCreatedAsync(EntityMetadata entity, DataSession session, CancellationToken ct) =>
-        UpsertAsync(session, [entity.ToModel()], includeNonEntity: false, ct);
+    public Task OnEntityCreatedAsync(TableDefinition entity, DataSession session, CancellationToken ct) =>
+        UpsertAsync(session, [entity], includeNonEntity: false, ct);
 
     /// <summary>
     /// Deletes, in the deleting session, the entity's privileges (those it would get now and those linked to it in
     /// <c>privilegeobjecttypecodes</c>), their <c>roleprivileges</c> and links, and the <c>principalobjectaccess</c> rows
     /// of its records.
     /// </summary>
-    public async Task OnEntityDeletingAsync(EntityMetadata entity, DataSession session, CancellationToken ct)
+    public async Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
     {
         if (store.GetTable("privilege") is null || store.GetTable("privilegeobjecttypecodes") is null) return;
-        var table = entity.ToModel();
+        var table = entity;
 
         // Plan 2.7a, Task 5 fix round 1: the T-SQL batch (a table variable, IF … OBJECT_ID) became commands of their own.
         var d = session.Dialect;

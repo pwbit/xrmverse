@@ -5,7 +5,6 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Pipeline.Async;
 using Xrmd.Query.Sql;
 
@@ -36,7 +35,7 @@ public sealed class CalculateRollupJob(RollupCalculator calculator, IMetadataSto
         ArgumentNullException.ThrowIfNull(run);
         var data = RollupJobData.Parse(run.Data)
                    ?? throw XrmdFaultException.InvalidArgument("The Calculate Rollup Field job names no table (data).");
-        var rollups = store.GetEntity(data.Entity)?.Attributes?.Where(RollupColumns.IsRollup).Select(a => a.LogicalName).ToList() ?? [];
+        var rollups = store.GetTable(data.Entity)?.Attributes?.Where(RollupColumns.IsRollup).Select(a => a.LogicalName!).ToList() ?? [];
         if (rollups.Count == 0)
         {
             run.CompletionMessage = $"The table '{data.Entity}' has no rollup column left: its calculation job is removed.";

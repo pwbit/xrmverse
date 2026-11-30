@@ -1,0 +1,14 @@
+Type: Microsoft.Crm.Sdk.Messages.CalculateRollupFieldResponse
+ResponseName: String:"CalculateRollupField"
+Results: ParameterCollection[1]
+  Entity: Entity(account)
+    Id: Guid:{a:account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      xrmv_ordertotal: null
+      xrmv_ordertotal_date: null
+      xrmv_ordertotal_state: null
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]

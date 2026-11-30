@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Abstractions;
 
@@ -14,7 +14,7 @@ public interface IEntityCreatedHandler
     /// not yet in the published metadata cache; work that must wait for the commit registers with
     /// <see cref="DataSession.OnCommitted"/>.
     /// </summary>
-    Task OnEntityCreatedAsync(EntityMetadata entity, DataSession session, CancellationToken ct);
+    Task OnEntityCreatedAsync(TableDefinition entity, DataSession session, CancellationToken ct);
 }
 
 /// <summary>
@@ -25,7 +25,7 @@ public interface IEntityCreatedHandler
 public interface IEntityDeletedHandler
 {
     /// <summary>Called once the entity's <c>meta.*</c> rows are deleted in <paramref name="session"/>'s transaction.</summary>
-    Task OnEntityDeletingAsync(EntityMetadata entity, DataSession session, CancellationToken ct);
+    Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct);
 }
 
 /// <summary>
@@ -37,7 +37,7 @@ public interface IEntityDeletedHandler
 public interface IAttributeDeletedHandler
 {
     /// <summary>Called for the deleted attribute <paramref name="attribute"/> of <paramref name="entity"/>.</summary>
-    Task OnAttributeDeletingAsync(EntityMetadata entity, AttributeMetadata attribute, DataSession session, CancellationToken ct);
+    Task OnAttributeDeletingAsync(TableDefinition entity, ColumnDefinition attribute, DataSession session, CancellationToken ct);
 }
 
 /// <summary>

@@ -2,13 +2,13 @@ using System.Data.Common;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 using Xrmd.Solution;
 using Xrmd.Storage.PostgreSql;
@@ -18,21 +18,21 @@ namespace Xrmd.Admin;
 /// <summary>Defers resolving the real handler until it is first needed (breaks the store/handler construction cycle).</summary>
 public sealed class LazyEntityCreatedHandler(Func<IEntityCreatedHandler> resolve) : IEntityCreatedHandler
 {
-    public Task OnEntityCreatedAsync(EntityMetadata entity, DataSession session, CancellationToken ct) =>
+    public Task OnEntityCreatedAsync(TableDefinition entity, DataSession session, CancellationToken ct) =>
         resolve().OnEntityCreatedAsync(entity, session, ct);
 }
 
 /// <summary>Defers resolving the real handler until it is first needed (breaks the store/handler construction cycle).</summary>
 public sealed class LazyEntityDeletedHandler(Func<IEntityDeletedHandler> resolve) : IEntityDeletedHandler
 {
-    public Task OnEntityDeletingAsync(EntityMetadata entity, DataSession session, CancellationToken ct) =>
+    public Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct) =>
         resolve().OnEntityDeletingAsync(entity, session, ct);
 }
 
 /// <summary>An <see cref="IAttributeDeletedHandler"/> resolved on first use (see <see cref="LazyEntityDeletedHandler"/>).</summary>
 public sealed class LazyAttributeDeletedHandler(Func<IAttributeDeletedHandler> resolve) : IAttributeDeletedHandler
 {
-    public Task OnAttributeDeletingAsync(EntityMetadata entity, AttributeMetadata attribute, DataSession session, CancellationToken ct) =>
+    public Task OnAttributeDeletingAsync(TableDefinition entity, ColumnDefinition attribute, DataSession session, CancellationToken ct) =>
         resolve().OnAttributeDeletingAsync(entity, attribute, session, ct);
 }
 

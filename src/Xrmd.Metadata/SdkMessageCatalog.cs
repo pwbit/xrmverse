@@ -149,7 +149,7 @@ public sealed partial class SdkMessageCatalog(IDbConnectionFactory factory, IMet
     }
 
     /// <summary>Creates, in the creating session, the filters of the new entity (and the message rows if still missing).</summary>
-    private Task OnTableCreatedAsync(TableDefinition entity, DataSession session, CancellationToken ct) =>
+    public Task OnEntityCreatedAsync(TableDefinition entity, DataSession session, CancellationToken ct) =>
         UpsertAsync(session, [entity], ct);
 
     /// <summary>
@@ -160,7 +160,7 @@ public sealed partial class SdkMessageCatalog(IDbConnectionFactory factory, IMet
     /// nothing. It is not, at the SQL level, a check before any deletion.
     /// </summary>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 when a custom API is bound to the table.</exception>
-    private async Task OnTableDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
+    public async Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
     {
         if (store.GetTable(CustomApiTables.Api) is not null)
         {

@@ -90,7 +90,7 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// True for a core message whose body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages,
-    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
+    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
     /// SDK boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model case in
     /// <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
@@ -116,7 +116,7 @@ public sealed partial class CoreOperations
     /// A core message, named <paramref name="canonicalName"/> (the canonical case of <see cref="CoreMessages"/>, or the request's own
     /// name when it is no core message), on the model request: a message on the model runs its model body (the CRUD messages,
     /// <see cref="ExecuteCrudAsync"/>; the access messages, <see cref="ExecuteAccessAsync"/>; the role privilege, currency and change
-    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
+    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
     /// </summary>
     /// <exception cref="NotSupportedException">A name that is no core message (today's text, from the SDK switch).</exception>
     private async Task<Response> ExecuteMessageAsync(Request request, string canonicalName, CoreCall call, CancellationToken ct)
@@ -129,6 +129,7 @@ public sealed partial class CoreOperations
         if (IsRoleCurrencyOrChangeMessage(canonicalName)) return await ExecuteRoleCurrencyOrChangeAsync(request, canonicalName, call, ct);
         if (QueueSchema.Messages.Contains(canonicalName)) return await ExecuteQueueAsync(request, call, ct);
         if (canonicalName == PipelineExecutor.ExecuteWorkflowMessage) throw ExecuteWorkflowRefusal(request, call);
+        if (canonicalName == CalculateRollupFieldMessage) return await CalculateRollupFieldAsync(request, call, ct);
         return await ExecuteCrudAsync(request, canonicalName, call, ct);
     }
 
@@ -306,6 +307,15 @@ public sealed partial class CoreOperations
         request.Parameters.TryGetValue(name, out var value) && value is T typed
             ? typed
             : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing or not a {sdkTypeName}.");
+
+    /// <summary>
+    /// A required string parameter of the model <paramref name="request"/>; InvalidArgument (400) when missing, empty or not a string,
+    /// with the SDK handlers' text.
+    /// </summary>
+    internal static string StringParameter(Request request, string name) =>
+        request.Parameters.TryGetValue(name, out var value) && value is string { Length: > 0 } text
+            ? text
+            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing.");
 
     /// <summary>The model <c>DetectDuplicates</c>: true when <c>SuppressDuplicateDetection</c> is false (plan 2.15, ruling D1).</summary>
     /// <exception cref="XrmdFaultException">400 for a value that is not a Boolean.</exception>

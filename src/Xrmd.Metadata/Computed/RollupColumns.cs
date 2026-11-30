@@ -1,4 +1,5 @@
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Metadata.Computed;
 
@@ -65,6 +66,25 @@ public static partial class RollupColumns
         {
             IntegerColumn => 0,
             DecimalColumn => 0m,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// The value of <paramref name="rollup"/> over an empty set, as Dataverse writes it with state 1 (parity run, plan 2.12b Task 7):
+    /// 0 for COUNT, SUM and AVG (an <c>int</c>, a <c>decimal</c> or a <see cref="MoneyValue"/>, the column's type), null for MIN and MAX
+    /// and for any other type.
+    /// </summary>
+    public static object? EmptySetValue(ColumnDefinition rollup, RollupDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(rollup);
+        ArgumentNullException.ThrowIfNull(definition);
+        if (definition.Aggregate is RollupAggregate.Min or RollupAggregate.Max) return null;
+        return rollup switch
+        {
+            IntegerColumn => 0,
+            DecimalColumn => 0m,
+            MoneyColumn => new MoneyValue(0m),
             _ => null,
         };
     }

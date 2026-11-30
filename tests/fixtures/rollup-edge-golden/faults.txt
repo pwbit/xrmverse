@@ -1,0 +1,28 @@
+service no Target: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+service Target a string: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+service no FieldName: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+service FieldName empty: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+service table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' with namemapping = 'Logical' was not found in the MetadataCache.|Target.Id={a:account}
+service account by key accountnumber: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.|Target.Id={empty}
+service elastic by primary-id key: XrmdFaultException|0x80040217|404|new_crgelastic With Id = {id1} Does Not Exist|Target.Id={id1}
+service account.name: XrmdFaultException|0x80060554|400|The column 'account.name' is not a rollup column, so it cannot be recalculated.|Target.Id={a:account}
+service missing row: XrmdFaultException|0x80040217|404|account With Id = {unknown} Does Not Exist|Target.Id={unknown}
+pipeline no Target: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+pipeline Target a string: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+pipeline no FieldName: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+pipeline FieldName empty: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+pipeline table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' with namemapping = 'Logical' was not found in the MetadataCache.|Target.Id={a:account}
+pipeline account by key accountnumber: XrmdFaultException|0x80040217|404|account With Id = {empty} Does Not Exist|Target.Id={empty}
+pipeline elastic by primary-id key: XrmdFaultException|0x80040217|404|new_crgelastic With Id = {id1} Does Not Exist|Target.Id={empty}
+pipeline account.name: XrmdFaultException|0x80060554|400|The column 'account.name' is not a rollup column, so it cannot be recalculated.|Target.Id={a:account}
+pipeline missing row: XrmdFaultException|0x80040217|404|account With Id = {unknown} Does Not Exist|Target.Id={unknown}
+boundary no Target: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+boundary Target a string: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.|Target.Id=-
+boundary no FieldName: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+boundary FieldName empty: XrmdFaultException|0x80040203|400|Required parameter 'FieldName' of request 'CalculateRollupField' is missing.|Target.Id={a:account}
+boundary table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' with namemapping = 'Logical' was not found in the MetadataCache.|Target.Id={a:account}
+boundary account by key accountnumber: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.|Target.Id={empty}
+boundary elastic by primary-id key: XrmdFaultException|0x80060554|400|The column 'new_crgelastic.name' is not a rollup column, so it cannot be recalculated.|Target.Id={id1}
+boundary account.name: XrmdFaultException|0x80060554|400|The column 'account.name' is not a rollup column, so it cannot be recalculated.|Target.Id={a:account}
+boundary missing row: XrmdFaultException|0x80040217|404|account With Id = {unknown} Does Not Exist|Target.Id={unknown}
+boundary server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'CalculateRollupField'.|Target.Id={a:account}

@@ -17,6 +17,25 @@ public static partial class RollupColumnRules
     public const int MaxPerOrganization = 200;
 
     /// <summary>
+    /// The translated definition of <paramref name="rollup"/>, a published column of <paramref name="table"/> held by
+    /// <paramref name="store"/> (S.2e4a, Decision 4): the translator finds the tables with <see cref="IMetadataStore.GetTable(string)"/>
+    /// and a one-to-many relationship by its SchemaName (exact, else in any case). The store's definitions are never changed once
+    /// published, so the translator gets their cached views and its cache by (entity, attribute, text) holds across calls.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 with the rollup error code of the refused shape.</exception>
+    /// <exception cref="XrmdValidationException">The definition is not valid.</exception>
+    public static RollupDefinition Definition(IRollupColumns rollups, IMetadataStore store, TableDefinition table, ColumnDefinition rollup)
+    {
+        ArgumentNullException.ThrowIfNull(rollups);
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(rollup);
+        return rollups.TranslatePublished(table, rollup, store.GetTable, name =>
+            store.GetRelationshipDefinition(name) as OneToManyRelationship
+            ?? store.GetOneToManyDefinitions().FirstOrDefault(r => string.Equals(r.SchemaName, name, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>
     /// Checks the rollup definition of <paramref name="a"/> (changed in place: read-only flags, required level, <c>SourceTypeMask</c> 0).
     /// <paramref name="current"/> is the stored column on an update (the limits apply to a new rollup only);
     /// <paramref name="otherRollupsOnTable"/> and <paramref name="otherRollupsInOrg"/> count the rollups other than <paramref name="a"/>.

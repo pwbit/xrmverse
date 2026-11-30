@@ -1682,4 +1682,36 @@ namespace Xrmd.TestPlugins
     public class NotAPlugin
     {
     }
+
+    /// <summary>
+    /// S.2e4a: the column order a step sees. Config <c>"{entity}"</c>: creates a record of <c>{entity}</c> named
+    /// <c>Message|Stage|Mode|Depth</c> whose <c>pb_data</c> lists, one per line, the attribute names of <c>Target</c> and of each
+    /// post-image (images by alias, ordinal) in their enumeration order (<see cref="ContextDumpPlugin"/> writes them by key).
+    /// </summary>
+    public class AttributeOrderPlugin : IPlugin
+    {
+        private readonly string _entity;
+
+        public AttributeOrderPlugin(string unsecure, string secure)
+        {
+            _entity = unsecure;
+        }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+            var lines = new List<string>();
+            var target = context.InputParameters.Contains("Target") ? context.InputParameters["Target"] as Entity : null;
+            lines.Add("Target: " + (target == null ? "null" : string.Join(",", target.Attributes.Keys)));
+            foreach (var image in context.PostEntityImages.OrderBy(i => i.Key, StringComparer.Ordinal))
+                lines.Add("PostEntityImages[" + image.Key + "]: " + string.Join(",", image.Value.Attributes.Keys));
+
+            var record = new Entity(_entity);
+            record["pb_name"] = string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}|{3}",
+                context.MessageName, context.Stage, context.Mode, context.Depth);
+            record["pb_data"] = string.Join("\n", lines);
+            factory.CreateOrganizationService(context.UserId).Create(record);
+        }
+    }
 }

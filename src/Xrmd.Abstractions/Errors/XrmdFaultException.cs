@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Crm.Sdk.Messages;
 using Xrmd.Model.Security;
 
 namespace Xrmd.Core.Errors;
@@ -385,18 +384,14 @@ public sealed class XrmdFaultException(int errorCode, string message, int httpSt
             + "Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.", 403);
     }
 
-    /// <summary>403 <see cref="ErrorCodes.AccessDenied"/>: the user has no <paramref name="right"/> on the record.</summary>
-    public static XrmdFaultException AccessDenied(Guid userId, AccessRights right, string entity, Guid recordId) =>
+    /// <summary>
+    /// 403 <see cref="ErrorCodes.AccessDenied"/>: the user has no <paramref name="right"/> on the record. <see cref="AccessMask"/> is
+    /// <c>[Flags]</c> with the SDK enum's member names and values, so <c>ToString()</c> writes any value as the SDK enum does.
+    /// </summary>
+    public static XrmdFaultException AccessDenied(Guid userId, AccessMask right, string entity, Guid recordId) =>
         // Exact Dataverse text: client code parses the missing access right and the record id out of this message.
         new(ErrorCodes.AccessDenied,
             $"Principal user with id {userId} does not have {right} right(s) for record with id {recordId} of entity {entity}.", 403);
-
-    /// <summary>
-    /// The model twin of <see cref="AccessDenied(Guid, AccessRights, string, Guid)"/> (S.2e3b): the same text, as
-    /// <see cref="AccessMask"/> has the SDK's member names and values.
-    /// </summary>
-    public static XrmdFaultException AccessDenied(Guid userId, AccessMask right, string entity, Guid recordId) =>
-        AccessDenied(userId, (AccessRights)(int)right, entity, recordId);
 
     /// <summary>403 <see cref="ErrorCodes.PrincipalPrivilegeDenied"/>: the target user or team (e.g. a new owner) lacks a privilege.</summary>
     public static XrmdFaultException PrincipalPrivilegeDenied() =>

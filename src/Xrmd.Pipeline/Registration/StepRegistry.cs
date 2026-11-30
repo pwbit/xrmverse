@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Pipeline.Webhooks;
 
 namespace Xrmd.Pipeline.Registration;
@@ -35,7 +36,7 @@ public sealed class StepRegistry(IDbConnectionFactory factory, WebhookSecrets se
     public void Invalidate() => _snapshot.Invalidate();
 
     /// <summary>Invalidates the registry after the commit of the session deleting <paramref name="entity"/>.</summary>
-    public Task OnEntityDeletingAsync(Microsoft.Xrm.Sdk.Metadata.EntityMetadata entity, DataSession session, CancellationToken ct)
+    public Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);
         session.OnCommitted(Invalidate);

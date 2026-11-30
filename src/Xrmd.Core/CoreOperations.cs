@@ -201,7 +201,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
 
     /// <summary>
     /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
-    /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>): PublishDuplicateRule and
+    /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
+    /// <see cref="CalculateRollupFieldAsync"/>): the elastic Upsert and ExecuteCosmosSqlQuery, PublishDuplicateRule and
     /// UnpublishDuplicateRule (<see cref="DuplicateRulePublisher"/>), RetrieveDuplicates (<see cref="Duplicates.DuplicateFinder"/>) and
     /// BulkDetectDuplicates (<see cref="BulkDetectDuplicatesJob.EnqueueAsync"/>: the job is queued),
     /// SendEmail and GetTrackingTokenEmail (<see cref="Core.EmailMessages"/>, plans 2.11 and 4.1b), reading the parameters from
@@ -233,8 +234,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
             case ElasticCosmosQuery.MessageName:
                 UnmaskedData.Refuse(request);
                 return await ElasticCosmosQuery.ExecuteAsync(this, session, caller, request, ct);
-            case CalculateRollupFieldMessage:
-                return await CalculateRollupFieldAsync(request, caller, session, ct);
             case EmailMessages.SendEmail:
                 return await EmailMessages.ExecuteAsync(request, caller, session, ct);
             case EmailMessages.GetTrackingTokenEmail:
@@ -663,35 +662,11 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
             $"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
 
     /// <summary>
-    /// CalculateRollupField's stage 30 (plan 2.12b, ruling R10): calculates <c>FieldName</c> of the row <c>Target</c> only, as the
-    /// system (R12: no row or field security on the sources), in <paramref name="s"/>'s transaction, and returns the row with the
-    /// rollup's value, <c>_date</c>, <c>_state</c> (and <c>_base</c> for Currency), each column the caller cannot read (field security
-    /// of the rollup, which its companions follow) set to null. The guard has demanded Write on the row before (0x8004E027).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a missing parameter or an unknown table; 400 0x80060554 for a column that is not a
-    /// rollup; 404 for a row that does not exist; 400 0x80060547 / 0x8004E025 above the online limits (R6).</exception>
-    private async Task<OrganizationResponse> CalculateRollupFieldAsync(OrganizationRequest request, Caller caller, DataSession s, CancellationToken ct)
-    {
-        var target = Parameter<EntityReference>(request, "Target");
-        var field = StringParameter(request, "FieldName");
-        var table = NormalizeRollupTarget(target);
-        // Never a silent no-op: a host without the calculator cannot answer the message.
-        if (rollups is null)
-            throw new XrmdFaultException(ErrorCodes.Unexpected, $"{CalculateRollupFieldMessage} is not available: the rollup calculator is not configured.", 500);
-        var entity = await rollups.CalculateOneAsync(s, target, field, ct);
-        if (caller != Caller.Internal)
-        {
-            var hidden = (await AuditFieldSecurity.HiddenAsync(queryExecutor.Fields, caller, [(table.LogicalName, target.Id)], s, ct))(table.LogicalName, target.Id);
-            foreach (var column in entity.Attributes.Keys.Where(hidden.Contains).ToList()) entity[column] = null;
-        }
-        return new CalculateRollupFieldResponse { ResponseName = CalculateRollupFieldMessage, Results = { ["Entity"] = entity } };
-    }
-
-    /// <summary>
-    /// The row a <c>CalculateRollupField</c> names, normalised before the security check reads it (<see cref="OrganizationService"/>)
-    /// and again by the core (any other way into the pipeline), so both read the same id: key attributes are refused on a standard
-    /// table (400, xrmverse has no alternate keys there); on an elastic table a primary-id key fills an empty <see cref="EntityReference.Id"/>
-    /// (400 when it differs from the id given). Returns the table.
+    /// The row a <c>CalculateRollupField</c> names, normalised by the organization service on the caller's SDK reference before the
+    /// security check reads it (<see cref="OrganizationService"/>); the core normalises its model Target again with the model twin
+    /// (<see cref="NormalizeRollupTarget(Xrmd.Model.Records.RecordReference)"/>, any other way into the pipeline), so both read the
+    /// same id: key attributes are refused on a standard table (400, xrmverse has no alternate keys there); on an elastic table a
+    /// primary-id key fills an empty <see cref="EntityReference.Id"/> (400 when it differs from the id given). Returns the table.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown table or a refused key.</exception>
     internal EntityMetadata NormalizeRollupTarget(EntityReference target)

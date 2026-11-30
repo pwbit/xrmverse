@@ -397,7 +397,7 @@ public sealed class MetadataTransactionTests(XrmdFixture fx)
         public MetadataStore Store { get; set; } = null!;
         public bool Enabled { get; set; } = true;
 
-        public Task OnEntityCreatedAsync(EntityMetadata entity, DataSession session, CancellationToken ct) =>
+        public Task OnEntityCreatedAsync(Xrmd.Model.Metadata.TableDefinition entity, DataSession session, CancellationToken ct) =>
             Enabled ? call(Store) : Task.CompletedTask;
     }
 

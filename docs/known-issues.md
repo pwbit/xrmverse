@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of November 26, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of November 30, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -51,6 +51,7 @@ Behaviour that is wrong today and will be fixed.
 | Graceful stop during a send leaves the email Pending Send | When the server stops gracefully while a send job prepares the message, before the message is handed to the mail server, the job ends as interrupted and is not run again: the email stays Pending Send although nothing was sent. Reopen the email, then send it again. See [Email and queues](email-and-queues.md#known-limits). | To be fixed |
 | `xrmd envvar list` with long values (#177) | Long JSON values make the table output hard to read; use `--output json`. | To be fixed |
 | Folder from Dataverse differs until the first `sync` | A source folder created by Dataverse's tools from a Dataverse environment reports differences in `xrmd solution diff` against the same solution imported into xrmverse, because xrmverse's export carries some columns, relationships and empty sections differently. After the first `xrmd solution sync` from xrmverse the diffs are clean. See [Solutions](solutions.md#keeping-a-solution-in-source-control). | To be fixed |
+| `CalculateRollupField` by key from a plug-in or custom workflow activity | A plug-in or custom workflow activity that calls `CalculateRollupField` with a `Target` given by alternate key gets, on a standard table, 404 `0x80040217` (`<table> With Id = 00000000-0000-0000-0000-000000000000 Does Not Exist`) instead of the explicit 400 `0x80040203` refusal of key attributes that the organization service gives; on an elastic table, the `Target`'s id is not filled in place. The Web API and the organization service are not affected. | To be fixed |
 
 ## Limitations
 

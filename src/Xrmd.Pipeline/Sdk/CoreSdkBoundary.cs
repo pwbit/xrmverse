@@ -255,7 +255,9 @@ public static class CoreSdkBoundary
     /// place, as the SDK twins still do. The validation removes the values of calculated columns (removed from the twin, which writes
     /// nothing); a write by key (an elastic table, which the core marks on the Target, <see cref="CoreTargetMarks.IsElastic"/>; key
     /// attributes on the Target or on a reference value) gets ids and its <c>partitionid</c>, so the Target is written out into its twin.
-    /// An Assign by key gets the assignee's id filled in the same way. A Target without an SDK twin (a model caller) has nothing to keep.
+    /// An Assign by key gets the assignee's id filled in the same way, and so does the <c>Target</c> by key of a CalculateRollupField
+    /// (S.2e4a, Decision 6: the core fills the id of an elastic row's primary-id key in place, before any later fault). A Target without
+    /// an SDK twin (a model caller) has nothing to keep.
     /// Invariant: the model bodies do change the Target in place (validation strips calculated values, a write by key fills ids and
     /// <c>partitionid</c>), and this method is what copies exactly those changes onto the caller's <c>Entity</c>; the request itself
     /// is otherwise current as it is, so the SDK request is not written out again.
@@ -274,6 +276,9 @@ public static class CoreSdkBoundary
         else if (IsMessage(request, "Assign") && request.Parameters.TryGetValue("Assignee", out var assignee)
                  && assignee is RecordReference { KeyAttributes.Count: > 0 } byKey && mirror.TryGetSdk(byKey, out _))
             mirror.Out(byKey);
+        else if (IsMessage(request, "CalculateRollupField") && request.Parameters.TryGetValue("Target", out var rollupTarget)
+                 && rollupTarget is RecordReference { KeyAttributes.Count: > 0 } rollupByKey && mirror.TryGetSdk(rollupByKey, out _))
+            mirror.Out(rollupByKey);
     }
 
     /// <summary>True when <paramref name="request"/> is the core message <paramref name="canonicalName"/> (any case, as the core's
@@ -359,6 +364,8 @@ internal static class CoreResponses
             "RetrieveOptionSet" => new RetrieveOptionSetResponse(),
             "RetrieveAllOptionSets" => new RetrieveAllOptionSetsResponse(),
             "RetrieveAllEntities" => new RetrieveAllEntitiesResponse(),
+            // S.2e4a Decision 6: the rollup message.
+            "CalculateRollupField" => new CalculateRollupFieldResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

@@ -3,12 +3,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Pipeline.Async;
 
@@ -41,7 +40,7 @@ public sealed record RollupJobData(
     /// The stamp of a rollup column's definition (a hash of its <c>FormulaDefinition</c>): a Mass job compares the stamp of the
     /// definition it started with to the column's at its end, so an update committed while it ran is not lost.
     /// </summary>
-    public static string? Stamp(AttributeMetadata? column) =>
+    public static string? Stamp(ColumnDefinition? column) =>
         column is not null && ComputedColumnRules.FormulaOf(column) is { } text
             ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)))[..16]
             : null;
@@ -159,8 +158,8 @@ public sealed class RollupJobScheduler(IDbConnectionFactory factory, IMetadataSt
             var s = new DataSession(conn, tx);
             var now = time.GetUtcNow().UtcDateTime;
             var all = await JobsAsync(s, null, ct);
-            var rollups = store.GetAllEntities()
-                .SelectMany(e => (e.Attributes ?? []).Where(RollupColumns.IsRollup).Select(a => (Entity: e.LogicalName, Attribute: a.LogicalName)))
+            var rollups = store.GetAllTables()
+                .SelectMany(e => (e.Attributes ?? []).Where(RollupColumns.IsRollup).Select(a => (Entity: e.LogicalName!, Attribute: a.LogicalName!)))
                 .ToList();
 
             var orphans = all.Where(j => j.Type == AsyncOperationQueue.MassCalculateRollupField
@@ -307,14 +306,14 @@ public sealed class RollupJobScheduler(IDbConnectionFactory factory, IMetadataSt
     // ---- metadata ---------------------------------------------------------------------------------------------------------
 
     private bool IsRollup(string entity, string attribute) =>
-        store.GetEntity(entity)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, attribute)) is { } a && RollupColumns.IsRollup(a);
+        store.GetTable(entity)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, attribute)) is { } a && RollupColumns.IsRollup(a);
 
     private string? StampOf(string entity, string attribute) =>
-        RollupJobData.Stamp(store.GetEntity(entity)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, attribute)));
+        RollupJobData.Stamp(store.GetTable(entity)?.Attributes?.FirstOrDefault(a => Same(a.LogicalName, attribute)));
 
     private DateTime Now() => time.GetUtcNow().UtcDateTime;
 
-    private bool HasRollups(string entity) => store.GetEntity(entity)?.Attributes?.Any(RollupColumns.IsRollup) == true;
+    private bool HasRollups(string entity) => store.GetTable(entity)?.Attributes?.Any(RollupColumns.IsRollup) == true;
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 }

@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates, Solutions and Rollups.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates, S.2e4c Mail and S.2e4d Elastic; Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -239,9 +239,9 @@ What stays on the SDK, and the step that moves it:
 | The held window of the bridged messages | With their bodies (S.2e4, S.2f) |
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
-| `PrivilegeCatalog` and `SecurityCache`, which implement the SDK-typed metadata hooks `IEntityCreatedHandler` and `IEntityDeletedHandler` | With the metadata writes |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
-| Mail, Elastic, Duplicates, Solutions and Rollups, and their bridges | S.2e4 |
+| Duplicates, Mail and Elastic, and their bridges | S.2e4b, S.2e4c, S.2e4d |
+| `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
 | Files and Audit, and the bridges that reach them | S.2f |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
 | The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
@@ -399,7 +399,7 @@ texts that name a value type keep the SDK name they show today.
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
   and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
   bridge; `CoreSdkBridges.Crossings` and `CountCrossings()` are the test seams that prove it. Each bridge goes away with the step
-  that moves its helper (S.2e3c2a for Security, S.2e4 for Mail, Elastic, Duplicates and Rollups, S.2f for Files and Audit).
+  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b to S.2e4d for Duplicates, Mail and Elastic, S.2f for Files and Audit).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
   in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
   crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
@@ -469,12 +469,10 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` is exactly these 20 names
-  (a test pins the list):
-  - Mail: SendEmail, GetTrackingTokenEmail (S.2e4);
-  - Duplicates: PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates (S.2e4);
-  - Elastic: the elastic upsert and ExecuteCosmosSqlQuery (S.2e4);
-  - Rollups: CalculateRollupField (S.2e4);
+  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField, so it is 19 now):
+  - Mail: SendEmail, GetTrackingTokenEmail (S.2e4c);
+  - Duplicates: PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates (S.2e4b);
+  - Elastic: the elastic upsert and ExecuteCosmosSqlQuery (S.2e4d);
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
 
@@ -1016,6 +1014,73 @@ responses (the same typed CLR types, `EntityMetadata[]` and `OptionSetMetadataBa
   the response out once (one bridge per definition, as before); the bridged path's write-out and read-back of the request go away;
   `ToSdk` adds one weak-table lookup per definition. The budget is the CI integration shards within 10% of the S.2e3c3b2b1 pull
   request run 46283416947 (sum 122:03, slowest shard 33:56).
+
+### Rollups and the S.2d carry-overs on the model (S.2e4a)
+
+S.2e4a moves rollups onto the model and lands the carry-overs of S.2d. External contracts do not change: the responses
+(`CalculateRollupFieldResponse`, `ResponseName`, the `Entity`'s columns in order and their CLR types: `Money` for Currency and
+`_base`, UTC `DateTime`, `int` state), faults (codes, texts and order), stored rows, the `asyncoperation.data` of the rollup jobs
+and the access-denied text are the same as before; the goldens of earlier steps are byte-identical. Pull request #391.
+
+- **The split of S.2e4.** S.2e4 covered 26 SDK files of Core and 9 of the bridged messages, too much for one plan. It is four
+  sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail,
+  S.2e4d Elastic (last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
+  `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit).
+- **Where Solutions went.** `src/Xrmd.Core/Solutions/` (`ComponentRemover`, `DataLossGuard`, `SolutionUninstaller`) and
+  `SolutionComponentMessages.cs` work on `Xrmd.Solution` and are called by Admin; the organization service's solution branches were
+  already assigned to S.2g. They move with S.2g and are no longer part of S.2e4.
+- **Model entries in Xrmd.Metadata.** `RollupColumnRules.Definition(rollups, store, table, column)` gives the published
+  `RollupDefinition` through `TranslatePublished`, which passes the cached views, so the translator sees the same objects as
+  before and its cache by (entity, attribute, text) behaves as before. `RollupColumns.EmptySetValue(column, definition)` is null for
+  MIN and MAX and otherwise `0`, `0m` or `MoneyValue(0m)` by column type; the SDK twin delegates to it and gives `Money`.
+  `RollupJobData.Stamp` takes a `ColumnDefinition`; the `AttributeMetadata` overload is removed. `RollupJobScheduler`,
+  `CalculateRollupJob` and `MassCalculateRollupJob` read `store.GetTable` and are SDK-free.
+- **The calculator and its test-side twin.** `RollupCalculator` (`src/Xrmd.Core/Rollups/`) is SDK-free: `CalculateOneAsync` takes a
+  `RecordReference` and answers a `Record` (with an overload that takes the caller's `DataSession`) and `ApplyInitialValues` works on
+  the `Record` with the same removes and sets in the same order. The values are `int`, `decimal`, `MoneyValue` (value and `_base`)
+  and UTC `DateTime`, in the old column order (value, `_base`, `_date`, `_state`). A Create calls `ApplyInitialValues` directly
+  under the old guard (a calculator and a table with a rollup column), so a Create converts no row and crosses no bridge;
+  `CoreSdkBridges.ApplyRollupInitialValues` is removed and its two tests became tests of the model member. A row that already had
+  removed keys can order a new key into a freed slot instead of at the end; only a Create's INSERT column list shows it, which no
+  caller sees. The integration tests that call the SDK form use `RollupCalculatorSdk` (`tests/Xrmd.Integration.Tests`), a test-side
+  twin that reads the reference in and writes the record out with an `SdkMirror`, as `PipelineCoreSdk` does for the pipeline.
+- **`CalculateRollupField` leaves the bridge.** `CoreOperations.Rollups.cs` (SDK-free) answers it on the model, in today's order:
+  server values (`InvalidOperationException`), `Target`, `FieldName` (a model `StringParameter`, same text), `NormalizeRollupTarget`,
+  the calculator (without one, the same 500), masking with `AuditFieldSecurity.HiddenAsync` (the value is set to null in place, so
+  the key order is kept), and the `Entity`. `ExecuteMessageAsync` dispatches it before the CRUD fallback, `CoreResponses.Typed`
+  types the response, and the SDK body is removed. `NormalizeRollupTarget(RecordReference)` reads the table and calls the elastic
+  reference bridge `CoreSdkBridges.NormalizeElasticReference`, which does nothing for a standard table without key attributes and
+  otherwise counts one crossing, runs `ElasticRecordKey` on the SDK twin and copies the id back; S.2e4d removes it. The in-place id
+  fill of a Target by key keeps today's behaviour at the SDK boundary through the `KeepCallerTarget` rule: for
+  `CalculateRollupField` with a `Target` `RecordReference` that has key attributes and an SDK twin, `CoreSdkBoundary` writes the
+  model Target back to the caller's twin (`mirror.Out`), also when the core fails (it runs in `finally`). The organization service
+  keeps its SDK `NormalizeRollupTarget(EntityReference)`, which runs before the guard as before.
+  `CoreSdkMessages.Bridged` goes from 20 names to 19.
+- **The path through `PipelineExecutor`.** The probes of Task 1 pin this as it is today, and it did not change: a
+  `CalculateRollupField` whose Target is given by key is not filled in place on that path, and a standard table by key answers 404
+  (`account With Id = {empty} Does Not Exist`) because the pipeline's security check reads the Target before the core's key refusal;
+  the service and the SDK boundary fill the id (elastic table) or refuse the key (standard table, 0x80040203). The Web API function
+  takes an id only (`accounts(<guid>)`) and the SOAP endpoint goes through the organization service, so neither shows the
+  difference; plug-ins (`PluginOrganizationService`) and custom workflow activities (`WorkflowActivityService`) send their requests
+  through `PipelineExecutor`, so they do. It is listed in [Known issues](known-issues.md#known-issues). The cases are in
+  `tests/fixtures/rollup-edge-golden/faults.txt`.
+- **The handlers and `AccessDenied`.** `IEntityCreatedHandler`, `IEntityDeletedHandler` and `IAttributeDeletedHandler` take
+  `TableDefinition` and `ColumnDefinition`; `MetadataStore` passes its models and builds no SDK view for them. The implementers
+  are `SdkMessageCatalog` (the two handler members moved from `Sdk/SdkSdkMessageCatalog.cs`), `PrivilegeCatalog`, `SecurityCache`,
+  `StepRegistry`, `FileColumnService` (which keeps an SDK twin of `OnAttributeDeletingAsync` over `ToModel()` for one test) and the two
+  lazy handlers of `OrganizationDatabase`. The only edited lines of existing tests are the parameter types of two test fakes
+  (`SystemSeedTests.CatalogHolder`, `MetadataTransactionTests.ReentrantHandler`). A test session that commits must call
+  `session.Committed()` or the store's lock is not released.
+  `XrmdFaultException.AccessDenied(…, AccessRights, …)` had no caller and is removed; its text moved into the `AccessMask`
+  overload (403 `ErrorCodes.AccessDenied`). `AccessMask` is `[Flags]` with the SDK's member names and values, so `ToString()` gives
+  the same text for any value, combinations and undefined bits included (pinned by `AccessDeniedTextTests`). `RecordTeamTarget`
+  was already a model record (S.2e3c2a), and `DemandOneRowId` moves with Elastic (S.2e4d).
+- **Counts and cost.** The SDK usage counts are Core 46 (from 47: `Rollups/RollupCalculator.cs`), Pipeline 21 (from 23: 22 after the
+  rollup jobs and scheduler, 21 after `StepRegistry`), Abstractions 6 (from 8: `IEntityCreatedHandler.cs`, `XrmdFaultException.cs`),
+  Security 4 (from 6: `PrivilegeCatalog.cs`, `SecurityCache.cs`) and Admin 19 (from 20: `OrganizationDatabase.cs`); Metadata 26,
+  Solution 20, Files 3 and Workflows 28 do not change. A `CalculateRollupField` writes its response out once (the bridge wrote the
+  request out and read it back), a Create on a table with rollups converts no row, and the handlers build no SDK view. The budget is
+  the CI integration shards within 10% of the S.2e3c3b2b2 pull request run (#389), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

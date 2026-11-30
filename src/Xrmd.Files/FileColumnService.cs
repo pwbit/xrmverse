@@ -10,6 +10,7 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Files;
 
@@ -724,7 +725,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     }
 
     /// <summary>A deleted table takes its files with it (ruling F8; solution cascade deletes included).</summary>
-    public Task OnEntityDeletingAsync(EntityMetadata entity, DataSession session, CancellationToken ct)
+    public Task OnEntityDeletingAsync(TableDefinition entity, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(entity);
         if (entity.LogicalName == Attachment || entity.ObjectTypeCode is not { } otc) return Task.CompletedTask;
@@ -732,13 +733,21 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     }
 
     /// <summary>A dropped file or image column takes its files with it (ruling F8).</summary>
-    public Task OnAttributeDeletingAsync(EntityMetadata entity, AttributeMetadata attribute, DataSession session, CancellationToken ct)
+    public Task OnAttributeDeletingAsync(TableDefinition entity, ColumnDefinition attribute, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
         if (!FileColumns.IsFileOrImage(attribute) || entity.ObjectTypeCode is not { } otc) return Task.CompletedTask;
         return DeleteAttachmentsAsync(session, "objectidtype = @otc AND regardingfieldname = @attribute", ct,
-            ("@otc", DbType.Int32, otc), ("@attribute", DbType.String, attribute.LogicalName));
+            ("@otc", DbType.Int32, otc), ("@attribute", DbType.String, attribute.LogicalName!));
+    }
+
+    /// <summary>The SDK twin of <see cref="OnAttributeDeletingAsync(TableDefinition, ColumnDefinition, DataSession, CancellationToken)"/>.</summary>
+    public Task OnAttributeDeletingAsync(EntityMetadata entity, AttributeMetadata attribute, DataSession session, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentNullException.ThrowIfNull(attribute);
+        return OnAttributeDeletingAsync(entity.ToModel(), attribute.ToModel(), session, ct);
     }
 
     // ---- cleanup ------------------------------------------------------------------------------------------------------

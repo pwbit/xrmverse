@@ -5,6 +5,7 @@ using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
+using Xrmd.Metadata.Computed;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
 using Xrmd.Security;
@@ -140,8 +141,9 @@ public sealed partial class CoreOperations
         if (m.LogicalName == ActivitySchema.Annotation) await ApplyNoteBodyAsync(s, m, attrs, row, id, noteBody, isCreate: true, ct);
         if (m.LogicalName == MailSchema.Attachment) await ApplyAttachmentAsync(s, m, attrs, row, id, noteBody, isCreate: true, ct);
 
-        // Plan 2.12b, ruling R7: a new row starts with its rollups not calculated (state 0, _date now, 0 or null).
-        CoreSdkBridges.ApplyRollupInitialValues(rollups, m, row, now);
+        // Plan 2.12b, ruling R7: a new row starts with its rollups not calculated (state 0, _date now, 0 or null). S.2e4a: on the
+        // model, under the former bridge's guard (a calculator, and a table with a rollup column).
+        if (rollups is not null && (m.Attributes ?? []).Any(RollupColumns.IsRollup)) rollups.ApplyInitialValues(m, row, now);
         var parameters = EntityRowMapper.ToParameters(row, attrs, store.GetTable);
         var sql = $"INSERT INTO {s.DataTable(m.LogicalName!)} " +
                   $"({string.Join(", ", parameters.Select(p => s.Quote(p.ParameterName[1..])))}) " +
