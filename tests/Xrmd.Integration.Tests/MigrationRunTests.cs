@@ -341,6 +341,20 @@ public sealed class MigrationRunTests(XrmdFixture fx) : IDisposable
     }
 
     [Fact]
+    public async Task A_queue_of_its_own_is_business_data_a_default_queue_is_not()
+    {
+        await using var host = Start();
+        var store = host.App.Services.GetRequiredService<IMetadataStore>();
+        var admin = TestServices.NewOrganizationService(host.App.Services, fx.AdminObjectId);
+        await admin.CreateAsync(new Microsoft.Xrm.Sdk.Entity("queue") { ["name"] = "Support" });
+        await using var conn = await TestProvider.OpenAsync(host.ConnectionString);
+
+        var busy = await MigrationPreconditions.TablesWithDataAsync(new DataSession(conn, null), store, ["queue", "queuemembership"], default);
+
+        busy.Should().Equal("queue");
+    }
+
+    [Fact]
     public async Task Cancel_running_then_resume_completes()
     {
         var verifyRuns = new Counter();

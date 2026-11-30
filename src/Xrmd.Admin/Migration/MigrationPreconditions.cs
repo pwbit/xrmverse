@@ -20,6 +20,16 @@ public static class MigrationPreconditions
         "systemuserprofiles", "teamprofiles", "fieldsecurityprofile", "organization", "usersettings",
     };
 
+    /// <summary>The default queues of the organization's users and owner teams (their <c>queueid</c>), as a subquery.</summary>
+    private static string DefaultQueues(DataSession s, IMetadataStore store)
+    {
+        var parts = new List<string>();
+        foreach (var principal in new[] { "systemuser", "team" })
+            if (store.GetTable(principal)?.Attributes?.Any(a => a.LogicalName == "queueid") == true)
+                parts.Add($"SELECT {s.Quote("queueid")} FROM {s.DataTable(principal)} WHERE {s.Quote("queueid")} IS NOT NULL");
+        return parts.Count == 0 ? "SELECT NULL WHERE 1 = 0" : string.Join(" UNION ", parts);
+    }
+
     /// <summary>The tables among <paramref name="tables"/> that exist in the organization and hold business rows, sorted.</summary>
     public static async Task<List<string>> TablesWithDataAsync(DataSession s, IMetadataStore store, IEnumerable<string> tables, CancellationToken ct)
     {
@@ -30,10 +40,15 @@ public static class MigrationPreconditions
         {
             if (SeededTables.Contains(table) || store.GetEntity(table) is not { } m) continue;
             var pk = SystemAttributes.PrimaryIdName(m);
-            // The base currency is created with the organization (plan 2.10): any other currency is business data.
-            var where = table == "transactioncurrency"
-                ? $" WHERE {s.Quote(pk)} NOT IN (SELECT basecurrencyid FROM {s.DataTable("organization")} WHERE basecurrencyid IS NOT NULL)"
-                : "";
+            // The base currency is created with the organization (plan 2.10): any other currency is business data. So are the queues
+            // and queue members beyond the default queue every user and owner team gets when it is created (plan 4.1a).
+            var where = table switch
+            {
+                "transactioncurrency" => $" WHERE {s.Quote(pk)} NOT IN (SELECT basecurrencyid FROM {s.DataTable("organization")} WHERE basecurrencyid IS NOT NULL)",
+                "queue" => $" WHERE {s.Quote(pk)} NOT IN ({DefaultQueues(s, store)})",
+                "queuemembership" => $" WHERE {s.Quote("queueid")} NOT IN ({DefaultQueues(s, store)})",
+                _ => "",
+            };
             try
             {
                 // Plan 2.7b, Task 10: recoverable, so that the failure below leaves a PostgreSQL transaction usable.
