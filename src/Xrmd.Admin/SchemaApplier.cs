@@ -9,6 +9,8 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Schema;
 
 namespace Xrmd.Admin;
@@ -163,12 +165,17 @@ public sealed class SchemaApplier(IMetadataStore store, IDbConnectionFactory fac
         return SchemaDiff.Compute(document, entities, optionSets);
     }
 
-    /// <summary>The published tables with their columns and relationships, and the global option sets (as RetrieveAllEntities with all filters).</summary>
+    /// <summary>
+    /// The published tables with their columns and relationships, and the global option sets (as RetrieveAllEntities with all filters):
+    /// the model reads of <see cref="MetadataReads"/>, their results in their SDK forms (<see cref="SdkMetadataBridge.ToSdkResult"/>, on
+    /// the read's own copies, so an emptied kept setting stays null).
+    /// </summary>
     private (IReadOnlyList<EntityMetadata> Entities, IReadOnlyList<OptionSetMetadataBase> OptionSets) Published()
     {
-        var entities = (EntityMetadata[])MetadataOperations.Retrieve(store, new RetrieveAllEntitiesRequest { EntityFilters = EntityFilters.All })
-            .Results["EntityMetadata"];
-        var optionSets = (OptionSetMetadataBase[])MetadataOperations.Retrieve(store, new RetrieveAllOptionSetsRequest()).Results["OptionSetMetadata"];
+        var entities = (EntityMetadata[])SdkMetadataBridge.ToSdkResult(MetadataReads.Execute(store,
+            new Request { Name = "RetrieveAllEntities", Parameters = { ["EntityFilters"] = MetadataFilters.All } })["EntityMetadata"])!;
+        var optionSets = (OptionSetMetadataBase[])SdkMetadataBridge.ToSdkResult(MetadataReads.Execute(store,
+            new Request { Name = "RetrieveAllOptionSets" })["OptionSetMetadata"])!;
         return (entities, optionSets);
     }
 

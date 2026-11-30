@@ -86,14 +86,11 @@ public static partial class ExportedSettings
     /// <param name="attributes">Fill the copy's attributes too; false leaves the copy without attributes.</param>
     /// <exception cref="XrmdFaultException">500 Unexpected for a kept setting that cannot be shown on its property (never dropped silently).</exception>
     /// <exception cref="JsonException">An empty kept setting of a property that cannot be null, as the SDK reader failed.</exception>
-    public static TableDefinition Entity(IMetadataStore store, TableDefinition entity, bool attributes = true) =>
-        Entity(store, entity, attributes, out _);
-
-    /// <summary>
-    /// <see cref="Entity(IMetadataStore, TableDefinition, bool)"/>, and the properties a kept empty element made null on the copy
-    /// and on each of its attributes (in the order of the copy's attributes), for the SDK edge (see <see cref="NulledSettings"/>).
-    /// </summary>
-    internal static TableDefinition Entity(IMetadataStore store, TableDefinition entity, bool attributes, out NulledSettings nulled)
+    /// <remarks>
+    /// The copy and each of its attributes are marked with the properties a kept empty element made null (<see cref="EmptiedSettings"/>):
+    /// the SDK edge needs them, see <see cref="StillNull"/>.
+    /// </remarks>
+    public static TableDefinition Entity(IMetadataStore store, TableDefinition entity, bool attributes = true)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(entity);
@@ -119,28 +116,21 @@ public static partial class ExportedSettings
         copy.TableType = ElasticTables.NormalizeTableType(entity.TableType); // a table stored without a type is Standard
         if (ElasticTables.IsElastic(entity)) copy.Keys = [ElasticTables.NoSqlKey(entity)]; // computed, never stored
         var columns = new List<ColumnDefinition>();
-        var attributesNulled = new List<IReadOnlyList<string>>();
         foreach (var attribute in attributes ? entity.Attributes ?? [] : [])
-        {
-            columns.Add(Attribute(store, entity.LogicalName!, attribute, out var attributeNulled));
-            attributesNulled.Add(attributeNulled);
-        }
+            columns.Add(Attribute(store, entity.LogicalName!, attribute)); // marked copies
         copy.Attributes = columns;
-        nulled = new NulledSettings(StillNull(copy, emptied), attributesNulled);
+        EmptiedSettings.Mark(copy, StillNull(copy, emptied));
         return copy;
     }
 
     /// <summary>A copy of the attribute <paramref name="attribute"/> of <paramref name="entity"/> with its settings.</summary>
     /// <exception cref="XrmdFaultException">500 Unexpected for a kept setting that cannot be shown on its property.</exception>
     /// <exception cref="JsonException">An empty kept setting of a property that cannot be null, as the SDK reader failed.</exception>
-    public static ColumnDefinition Attribute(IMetadataStore store, string entity, ColumnDefinition attribute) =>
-        Attribute(store, entity, attribute, out _);
-
-    /// <summary>
-    /// <see cref="Attribute(IMetadataStore, string, ColumnDefinition)"/>, and the properties a kept empty element made null on the
-    /// copy, for the SDK edge (see <see cref="NulledSettings"/>).
-    /// </summary>
-    internal static ColumnDefinition Attribute(IMetadataStore store, string entity, ColumnDefinition attribute, out IReadOnlyList<string> nulled)
+    /// <remarks>
+    /// The copy is marked with the properties a kept empty element made null (<see cref="EmptiedSettings"/>): the SDK edge needs
+    /// them, see <see cref="StillNull"/>.
+    /// </remarks>
+    public static ColumnDefinition Attribute(IMetadataStore store, string entity, ColumnDefinition attribute)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(attribute);
@@ -159,20 +149,18 @@ public static partial class ExportedSettings
             copy.IsCustomAttribute = MetadataStore.IsCustomAttribute(owner, attribute);
             FieldSecurability.Apply(owner, copy);
         }
-        nulled = StillNull(copy, emptied);
+        EmptiedSettings.Mark(copy, StillNull(copy, emptied));
         return copy;
     }
 
     /// <summary>
-    /// The properties a kept empty element made null on a read's copy (<see cref="Properties"/>; <see cref="Attributes"/>: those of
-    /// each of the copy's attributes, in its order). The SDK edge needs them: the SDK form of a copy is its bridge
-    /// (<see cref="SdkMetadataBridge"/>), which writes no null, so a property the SDK type's constructor sets (a column's
-    /// <c>AttributeType</c> and <c>AttributeTypeName</c>, a file column's <c>IsValidForCreate</c> and <c>IsValidForUpdate</c>) would
-    /// come back with that default instead of the null the read shows.
+    /// The properties of <paramref name="emptied"/> that are still null on <paramref name="copy"/> (after the server-owned steps): the
+    /// mark of the copy (<see cref="EmptiedSettings"/>). The SDK edge needs it: the SDK form of a copy is its bridge
+    /// (<see cref="SdkMetadataBridge"/>), whose JSON carries no null a constructor overrides, so a property the SDK type's constructor
+    /// sets (a column's <c>AttributeType</c> and <c>AttributeTypeName</c>, a file column's <c>IsValidForCreate</c> and
+    /// <c>IsValidForUpdate</c>) would come back with that default instead of the null the read shows; the bridge sets the marked
+    /// properties to null.
     /// </summary>
-    internal sealed record NulledSettings(IReadOnlyList<string> Properties, IReadOnlyList<IReadOnlyList<string>> Attributes);
-
-    /// <summary>The properties of <paramref name="emptied"/> that are still null on <paramref name="copy"/> (after the server-owned steps).</summary>
     private static IReadOnlyList<string> StillNull(object copy, List<string> emptied) =>
         emptied.Distinct(StringComparer.Ordinal).Where(p => PropertyOf(copy.GetType(), p)!.GetValue(copy) is null).ToList();
 

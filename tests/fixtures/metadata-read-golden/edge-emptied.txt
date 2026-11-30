@@ -1,0 +1,18 @@
+=== new_crgtracked.new_name ===
+service RetrieveAttribute: AttributeType=null AttributeTypeName=null IsValidForCreate=null IsValidForUpdate=null
+service RetrieveEntity: AttributeType=null AttributeTypeName=null IsValidForCreate=null IsValidForUpdate=null
+service RetrieveEntity createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False
+boundary RetrieveAttribute: AttributeType=null AttributeTypeName=null IsValidForCreate=null IsValidForUpdate=null
+boundary RetrieveEntity: AttributeType=null AttributeTypeName=null IsValidForCreate=null IsValidForUpdate=null
+boundary RetrieveEntity createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False
+service RetrieveAllEntities: AttributeType=null AttributeTypeName=null IsValidForCreate=null IsValidForUpdate=null
+service RetrieveAllEntities createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False
+=== new_crgfile.new_doc ===
+service RetrieveAttribute: AttributeType=Virtual AttributeTypeName=FileType IsValidForCreate=null IsValidForUpdate=null
+service RetrieveEntity: AttributeType=Virtual AttributeTypeName=FileType IsValidForCreate=null IsValidForUpdate=null
+service RetrieveEntity createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False
+boundary RetrieveAttribute: AttributeType=Virtual AttributeTypeName=FileType IsValidForCreate=null IsValidForUpdate=null
+boundary RetrieveEntity: AttributeType=Virtual AttributeTypeName=FileType IsValidForCreate=null IsValidForUpdate=null
+boundary RetrieveEntity createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False
+service RetrieveAllEntities: AttributeType=Virtual AttributeTypeName=FileType IsValidForCreate=null IsValidForUpdate=null
+service RetrieveAllEntities createdon: AttributeType=DateTime AttributeTypeName=DateTimeType IsValidForCreate=False IsValidForUpdate=False

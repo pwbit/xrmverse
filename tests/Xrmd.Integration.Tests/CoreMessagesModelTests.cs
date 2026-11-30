@@ -144,20 +144,21 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         data.Should().Contain("PrincipalAccess");
     }
 
-    /// <summary>The bridged messages of Decision 1: their bodies belong to later steps (S.2e4, S.2f, S.2e3c3).</summary>
+    /// <summary>The bridged messages of Decision 1: their bodies belong to later steps (S.2e4, S.2f). The six metadata reads left the
+    /// bridge in S.2e3c3b2b2 (Decision 4; <c>MetadataEdgeProbeTests.Metadata_reads_left_the_bridge</c>).</summary>
     private static readonly string[] Decision1Bridged =
     [
         "SendEmail", "GetTrackingTokenEmail", "PublishDuplicateRule", "UnpublishDuplicateRule", "RetrieveDuplicates", "BulkDetectDuplicates",
         "Upsert", "ExecuteCosmosSqlQuery", "CalculateRollupField",
         "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
         "RetrieveAuditDetails", "RetrieveRecordChangeHistory", "RetrieveAttributeChangeHistory", "DeleteRecordChangeHistory", "DeleteAuditData",
-        "RetrieveEntity", "RetrieveAttribute", "RetrieveRelationship", "RetrieveOptionSet", "RetrieveAllOptionSets", "RetrieveAllEntities",
     ];
 
     /// <summary>
     /// S.2e3c1 Task 2 (Decision 2): every core message and every message answered outside the pipeline enters the model dispatch
-    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request); the CRUD messages stay on the model, every other one
-    /// crosses to its SDK handler through the bridge (<see cref="CoreHandOff.HandlerRequest"/> sees its SDK request). The bridge holds
+    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request); only the bridged messages (<see cref="CoreSdkMessages.Bridged"/>,
+    /// whose bodies belong to later steps) cross to their SDK handler (<see cref="CoreHandOff.HandlerRequest"/> sees their SDK request),
+    /// every other one is answered on the model, the CRUD messages and the six metadata reads (S.2e3c3b2b2) included. The bridge holds
     /// exactly the Decision 1 list (Task 6: <see cref="Bridged_messages_are_exactly_the_later_steps_ones"/>), and a name that is no core message keeps today's
     /// <see cref="NotSupportedException"/>.
     /// </summary>
@@ -556,8 +557,8 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
 
     /// <summary>
     /// S.2e3c1 Task 6 (Decision 1): the SDK message bridge holds exactly the messages whose bodies belong to later steps (mail,
-    /// duplicates, elastic and rollups: S.2e4; files and audit: S.2f; the metadata reads: S.2e3c3). Every other core message runs on
-    /// the model.
+    /// duplicates, elastic and rollups: S.2e4; files and audit: S.2f; the metadata reads left in S.2e3c3b2b2). Every other core message
+    /// runs on the model.
     /// </summary>
     [Fact]
     public void Bridged_messages_are_exactly_the_later_steps_ones() =>
@@ -613,8 +614,9 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
             (await ColumnAsync($"SELECT pb_data FROM data.{PipeLog}")).Should().Equal(
                 $"caught {Xrmd.Core.Errors.ErrorCodes.InvalidArgument}|The message 'ExportSolution' cannot be executed from a plug-in in xrmverse.");
             handled.Should().NotContain(["WhoAmI", "RetrievePrincipalAccess", "RetrieveSharedPrincipalsAndAccess", "ExportSolution"],
-                "these run on the model (RetrieveEntity and RetrieveAttribute, called by the same plug-in, stay bridged)");
-            handled.Should().Contain(["RetrieveEntity", "RetrieveAttribute"]);
+                "these run on the model");
+            handled.Should().NotContain(["RetrieveEntity", "RetrieveAttribute"],
+                "the metadata reads the same plug-in calls run on the model too (S.2e3c3b2b2 Decision 4)");
             handled.Clear();
 
             // Through the core's non-pipeline entry: today's typed responses.

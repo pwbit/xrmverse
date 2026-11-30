@@ -89,6 +89,18 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
+    /// Answers one of the six metadata reads on the model (S.2e3c3b2b2, Decision 5): the caller is resolved first (metadata is for
+    /// organization members only, so a non-member gets the 403 before any parameter fault), then <see cref="MetadataReads.Execute"/>
+    /// on the published cache, outside the pipeline.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; else the faults of <see cref="MetadataReads.Execute"/>.</exception>
+    private async Task<Response> ReadMetadataAsync(Request request, CancellationToken ct)
+    {
+        await callerResolver.ResolveAsync(ct);
+        return MetadataReads.Execute(ops.Store, request);
+    }
+
+    /// <summary>
     /// A query already in the <see cref="QueryModel"/> form as a model RetrieveMultiple (S.2e3c3b2a, Decision 6): <c>Query</c> is a
     /// placeholder naming the entity (what a plug-in sees, written out once by the model entry) and the query model rides beside the
     /// request (<see cref="QueryModelHint"/>), which the core runs unless a plug-in replaced <c>Query</c>.

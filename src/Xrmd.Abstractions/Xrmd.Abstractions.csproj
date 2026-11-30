@@ -31,6 +31,8 @@
   <ItemGroup>
     <!-- Test-only seam: SdkFreeResolver.OnResolving (plan S.2a). -->
     <InternalsVisibleTo Include="Xrmd.Core.Tests" />
+    <!-- The metadata converter of the mirror (MetadataTwins.Install, S.2e3c3b2b2): installed by Xrmd.Metadata's module initializer. -->
+    <InternalsVisibleTo Include="Xrmd.Metadata" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Model.Security;
@@ -56,6 +58,21 @@ namespace Xrmd.Abstractions.Sdk;
 /// <para>
 /// A model request can carry its chain mirror (<see cref="Register"/>, <see cref="For"/>), so the core adapter converts with it,
 /// and a typed SDK response the core returns crosses as an unread <see cref="Shell"/> that is converted only when read in.
+/// </para>
+/// <para>
+/// The metadata twins (S.2e3c3b2b2, Decision 3): a model metadata value (a <see cref="TableDefinition"/>,
+/// <see cref="ColumnDefinition"/>, <see cref="RelationshipDefinition"/> or <see cref="ChoiceSetBase"/>, and arrays of exactly
+/// <see cref="TableDefinition"/>[] and <see cref="ChoiceSetBase"/>[]) crosses out through the converter installed with
+/// <see cref="MetadataTwins"/> (<c>Xrmd.Metadata</c> installs it; a class apart that names no SDK type, so installing it does not load
+/// the SDK), once: the SDK value is paired both ways and a later
+/// <c>Out</c> gives it as it is, never rewritten (a read's copy is not changed on the model side). When no converter is installed
+/// yet, the mirror first runs the module initializer of <c>Xrmd.Metadata</c>, found by name (a module initializer runs only when its
+/// module is first touched); such a value is refused (<see cref="InvalidOperationException"/>), never its own twin, only when that
+/// assembly is absent or the converter is suspended. An SDK metadata value (<c>MetadataBase</c>,
+/// <c>EntityMetadata[]</c>, <c>OptionSetMetadataBase[]</c>) comes in as its paired model value, and an unpaired one (the metadata of
+/// a write request) is its own twin. <c>EntityFilters</c> and <see cref="MetadataFilters"/> cross by value, unchecked; out, a slot
+/// that already holds an <c>EntityFilters</c> of the same value keeps that boxed instance, so a request written back into the
+/// caller's object is not changed in place.
 /// </para>
 /// <para>
 /// One lock per mirror serializes every crossing. <see cref="SyncCount"/> counts the objects written so far (an object
@@ -399,6 +416,11 @@ public sealed class SdkMirror
         ChoiceValue[] a when a.GetType() == typeof(ChoiceValue[]) => ArrayTwin<ChoiceValue, OptionSetValue>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
         MoneyValue[] a when a.GetType() == typeof(MoneyValue[]) => ArrayTwin<MoneyValue, Money>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
         object[] a when a.GetType() == typeof(object[]) => ArrayTwin<object, object>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
+        // S.2e3c3b2b2 Task 3 (Decision 3): the metadata twins and the entity filters (see the class remarks).
+        TableDefinition or ColumnDefinition or RelationshipDefinition or ChoiceSetBase => MetadataOut(value),
+        TableDefinition[] a when a.GetType() == typeof(TableDefinition[]) => MetadataOut(a),
+        ChoiceSetBase[] a when a.GetType() == typeof(ChoiceSetBase[]) => MetadataOut(a),
+        MetadataFilters m => current is EntityFilters kept && (int)kept == (int)m ? current : (EntityFilters)(int)m,
         _ => value,
     };
 
@@ -435,8 +457,30 @@ public sealed class SdkMirror
         OptionSetValue[] a when a.GetType() == typeof(OptionSetValue[]) => ArrayTwin<OptionSetValue, ChoiceValue>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
         Money[] a when a.GetType() == typeof(Money[]) => ArrayTwin<Money, MoneyValue>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
         object[] a when a.GetType() == typeof(object[]) => ArrayTwin<object, object>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
+        // S.2e3c3b2b2 Task 3 (Decision 3): a paired SDK metadata value comes in as its model, an unpaired one is its own twin; the
+        // entity filters by value, unchecked (an undefined value is cast as it is, as a privilege depth).
+        MetadataBase or EntityMetadata[] or OptionSetMetadataBase[] => _toModel.TryGetValue(value, out var model) ? model : value,
+        EntityFilters f => (MetadataFilters)(int)f,
         _ => value,
     };
+
+    /// <summary>
+    /// The SDK twin of a model metadata value: the paired one as it is, or (the first time) the installed converter's result, paired
+    /// both ways and counted once.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No converter is installed (or it is suspended).</exception>
+    private object MetadataOut(object model)
+    {
+        if (_toSdk.TryGetValue(model, out var paired)) return paired;
+        var toSdk = MetadataTwins.Converter() ?? throw new InvalidOperationException(
+            $"The model metadata value '{model.GetType().Name}' cannot cross the mirror: no metadata converter is installed "
+            + "(Xrmd.Metadata installs it).");
+        var sdk = toSdk(model);
+        _toSdk.AddOrUpdate(model, sdk);
+        _toModel.AddOrUpdate(sdk, model);
+        _syncCount++;
+        return sdk;
+    }
 
     /// <summary>The twin of a mutable object: found or created and paired first, then (once per crossing) written.</summary>
     private TTo Twin<TFrom, TTo>(TFrom from, ConditionalWeakTable<object, object> forward, ConditionalWeakTable<object, object> reverse,

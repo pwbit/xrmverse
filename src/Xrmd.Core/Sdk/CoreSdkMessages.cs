@@ -3,7 +3,6 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Duplicates;
 using Xrmd.Core.Elastic;
-using Xrmd.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Pipeline;
 using Xrmd.Security;
@@ -28,8 +27,9 @@ internal static class CoreSdkMessages
 {
     /// <summary>
     /// The messages that go to their SDK handler (canonical case; looked up ignoring case): exactly the ones whose bodies belong to
-    /// later steps (Decision 1): mail, duplicates, elastic and rollups (S.2e4), files and audit (S.2f), the metadata reads (S.2e3c3).
-    /// Every other core message runs on the model (Tasks 3 to 6 removed their names from this list).
+    /// later steps (Decision 1): mail, duplicates, elastic and rollups (S.2e4), files and audit (S.2f). Every other core message runs
+    /// on the model (Tasks 3 to 6 removed their names from this list; S.2e3c3b2b2 Decision 4 removed the six metadata reads, which the
+    /// core answers with <see cref="MetadataReads.Execute"/>).
     /// </summary>
     public static IReadOnlySet<string> Bridged { get; } = new HashSet<string>(
         [
@@ -40,8 +40,6 @@ internal static class CoreSdkMessages
             CoreOperations.CalculateRollupFieldMessage,
             "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
             .. AuditMessages.Messages,
-            "RetrieveEntity", "RetrieveAttribute",
-            .. MetadataOperations.Messages.Where(name => !MetadataOperations.IsWriteMessage(name)),
         ],
         StringComparer.OrdinalIgnoreCase);
 

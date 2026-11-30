@@ -236,11 +236,10 @@ What stays on the SDK, and the step that moves it:
 
 | Still on the SDK | Moves in |
 |---|---|
-| The held window of the bridged messages | With their bodies (S.2e3c3b2b2 for the metadata reads, S.2e4, S.2f) |
+| The held window of the bridged messages | With their bodies (S.2e4, S.2f) |
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | `PrivilegeCatalog` and `SecurityCache`, which implement the SDK-typed metadata hooks `IEntityCreatedHandler` and `IEntityDeletedHandler` | With the metadata writes |
-| The edge of the metadata reads (`MetadataReads` has their bodies; only the SDK wrappers (`MetadataOperations.ReadSdk`) and the null restore (`ExportedSettings.RestoreNulls`) stay) | S.2e3c3b2b2 |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | Mail, Elastic, Duplicates, Solutions and Rollups, and their bridges | S.2e4 |
 | Files and Audit, and the bridges that reach them | S.2f |
@@ -470,7 +469,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` is exactly these 26 names
+  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` is exactly these 20 names
   (a test pins the list):
   - Mail: SendEmail, GetTrackingTokenEmail (S.2e4);
   - Duplicates: PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates (S.2e4);
@@ -478,7 +477,6 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   - Rollups: CalculateRollupField (S.2e4);
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
-  - Metadata: RetrieveEntity, RetrieveAttribute and the metadata reads of `MetadataOperations.Retrieve` (S.2e3c3b2b2; their bodies are on the model since S.2e3c3b2b1).
 
   A bridged message still runs on the held SDK request, with the same response instance and in-place changes as before
   (`mutation.txt` pins this). `CoreHandOff.HandlerRequest` fires only for bridged messages.
@@ -717,7 +715,7 @@ The view is transitional. The other modules move to the model in S.2d to S.2h, a
 S.2e3c3 is split in two. S.2e3c3a (this section) moves stage 30 of standard Upsert and of the bulk messages onto the model, which
 S.2e3c2b left on the held window. S.2e3c3b moves the SDK edge of the core and is split in two (see [The core's SDK boundary](#the-cores-sdk-boundary-s2e3c3b1)):
 S.2e3c3b1 the core entry adapter and the SDK extension methods (removed, their callers moved), S.2e3c3b2a `OrganizationService`
-(done), S.2e3c3b2b `MetadataOperations` and the metadata reads in `CoreSdkMessages.Bridged` (S.2e3c3b2b1, the bodies, is done; S.2e3c3b2b2, the edge, is next). S.2e3c3a and S.2e3c3b do not depend on each other. External contracts do not
+(done), S.2e3c3b2b `MetadataOperations` and the metadata reads in `CoreSdkMessages.Bridged` (S.2e3c3b2b1, the bodies, and S.2e3c3b2b2, the edge, are done). S.2e3c3a and S.2e3c3b do not depend on each other. External contracts do not
 change: the responses (CLR types included), faults (codes, texts and order), stored rows, plug-in contexts, asynchronous payloads and the
 in-place changes to the caller's request (column order and shared instances included) are the same as before. The goldens of earlier
 steps are byte-identical, and 25 new goldens in `tests/fixtures/merge-golden/` (`MergeGoldenTests`, written on the code before the step)
@@ -769,7 +767,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
   `StageChecksAsync`, which writes the request out once when a check changed it. `HoldAtCoreAsync` of a merge run neither writes the
   model out nor calls `CoreHandOff.Hold`: the SDK request is already current, because the guard, the checks and the create-only guard
   write out what they change. The held window now opens only for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) and
-  for the bridged messages (S.2e3c3b2b2 for the metadata reads, S.2e4, S.2f). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
+  for the bridged messages (S.2e4, S.2f). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
   level (`HeldLevels`, `SyncBoundaries`), and the read-back in `ReleaseCore` after stage 30. The merge level is registered in `AtCore`
   for them (`HeldAtCore`, `OwnsAtCore`). They keep today's semantics for SDK instances the caller shares: an inner step that changes in
   place an `OptionSetValue` held by several rows (or by the caller's Upsert Target and the copy) changes the caller's objects as before,
@@ -801,7 +799,7 @@ type any more, and `BulkTargets.cs` became SDK-free as its SDK half moved into `
 S.2e3c3b is split in two. S.2e3c3b1 (this section) takes the SDK out of the core's entry and puts the crossing in one explicit class.
 S.2e3c3b2 moves what is left of the core's SDK edge, in two parts: S.2e3c3b2a (done, see [The organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a))
 `OrganizationService`, `RetrieveMultipleModelRequest` and the `StandardUpsert` SDK create-only mark, and S.2e3c3b2b the metadata reads
-(RetrieveEntity, RetrieveAttribute, `MetadataOperations.Retrieve`; the bodies are on the model since S.2e3c3b2b1, the messages still bridged until S.2e3c3b2b2). S.2e3c3b2a builds on S.2e3c3b1. External contracts do not change: the responses (CLR types included), faults, stored rows, plug-in contexts and
+(the six metadata reads; the bodies moved to the model in S.2e3c3b2b1 and the messages left the bridged list in S.2e3c3b2b2). S.2e3c3b2a builds on S.2e3c3b1. External contracts do not change: the responses (CLR types included), faults, stored rows, plug-in contexts and
 the in-place changes to the caller's request and its `Entity` are the same as before; the goldens are byte-identical.
 
 - **The split.** Before, the core's entry adapter (`src/Xrmd.Core/Sdk/CoreOperations.Sdk.cs`) and the `PipelineCoreSdk` extension methods
@@ -907,14 +905,14 @@ goldens are byte-identical.
   `SetStateRequest` in, and the pipeline then reads its rebuilt Update in, with no visible effect. No response is converted. The SDK
   usage count of Core is 47 (from 48: `RetrieveMultipleModelRequest.cs` left it; `OrganizationService.cs` left it and `Sdk/OrganizationService.Sdk.cs` entered it) and that of
   Pipeline stays 23; Admin 20, Solution 20, Workflows 28, Abstractions 8 and Security 6 do not change. The budget is the CI
-  integration shards within 10% of the S.2e3c3b1 run (sum 121:24, slowest shard 37:47). S.2e3c3b2b1 (the bodies of the metadata reads) is done and S.2e3c3b2b2 (their edge) is next.
+  integration shards within 10% of the S.2e3c3b1 run (sum 121:24, slowest shard 37:47). S.2e3c3b2b1 (the bodies of the metadata reads) and S.2e3c3b2b2 (their edge) are done.
 
 ### The metadata reads on the model (S.2e3c3b2b1)
 
 S.2e3c3b2b is split in two. S.2e3c3b2b1 (this section) moves the bodies of the metadata reads onto the model, behind
-today's SDK edge; S.2e3c3b2b2 (next, its own plan) moves the edge: metadata twins in the mirror, the six messages leaving
+today's SDK edge; S.2e3c3b2b2 (done, [next section](#the-edge-of-the-metadata-reads-s2e3c3b2b2)) moved the edge: metadata twins in the mirror, the six messages leaving
 `CoreSdkMessages.Bridged`, the organization service's metadata branches. The edge
-needs a route for the nulls described below first. External contracts do not change: the outcome of every kept setting is pinned by
+needed a route for the nulls described below first. External contracts do not change: the outcome of every kept setting is pinned by
 `tests/fixtures/metadata-read-golden/exported-settings-outcomes.txt`.
 
 #### Round trip and the gap kept at the SDK edge: an emptied setting with a constructor default
@@ -932,19 +930,19 @@ golden are 19 x 2 plus these two on `FileAttributeMetadata`), `IsValidForCreate`
 right; the edge fix is in the SDK twins: the model body reports the properties a kept empty element made null (and that stay null),
 and the twin sets exactly those back to null on the bridged copy. No general "null means null" rule: a stored null comes back as
 the constructor default, as it always did. The SDK wrappers of the reads (RetrieveEntity, RetrieveAttribute, RetrieveAllEntities)
-carry the same fix: `MetadataReads` reports, for its SDK edge only (an internal overload of `Execute`), what the model body of
-`ExportedSettings` reported for each table or column it filled, and the wrapper (`MetadataOperations.ReadSdk`) sets exactly those
-properties back to null on the bridged copies (`ExportedSettings.RestoreNulls`; `Xrmd.Solution` makes its internals visible to
-`Xrmd.Core` for this, as `Xrmd.Pipeline` does; this access is transitional and goes away with the SDK twins and wrappers, in
-S.2e3c3b2b2 for the reads' edge and in S.2i at the latest). A model caller of `MetadataReads.Execute` gets the model copies, which hold the
-nulls themselves. S.2e3c3b2b2's mirror converter, which bridges the model results of these reads, needs the same step. **S.2e3c3b2b2 keeps RetrieveEntity, RetrieveAttribute and RetrieveAllEntities on the bridged SDK path until it has a route for these nulls.**
+carried the same fix: `MetadataReads` reported, for its SDK edge only (an internal overload of `Execute`), what the model body of
+`ExportedSettings` reported for each table or column it filled, and the wrapper (`MetadataOperations.ReadSdk`) set exactly those
+properties back to null on the bridged copies (`ExportedSettings.RestoreNulls`; `Xrmd.Solution` made its internals visible to
+`Xrmd.Core` for this). A model caller of `MetadataReads.Execute` gets the model copies, which hold the
+nulls themselves. This gap is closed in S.2e3c3b2b2 (`EmptiedSettings`, below), and the wrapper, `RestoreNulls` and the internals access are gone. **S.2e3c3b2b1 kept RetrieveEntity, RetrieveAttribute and RetrieveAllEntities on the bridged SDK path until S.2e3c3b2b2.**
 
 The six reads have one body, on the model: `MetadataReads.Execute(IMetadataStore, Request)` (`src/Xrmd.Core/MetadataReads.cs`,
 SDK-free) answers RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets and
 RetrieveAllEntities with `TableDefinition`, `ColumnDefinition`, `RelationshipDefinition`, `ChoiceSetBase` and their arrays, and reads
-`EntityFilters` as the model's `MetadataFilters` (the SDK's values). `CoreOperations.RetrieveEntity`/`RetrieveAttribute` and
-`MetadataOperations.Retrieve` keep their signatures and responses: they build the model request (an SDK filters value cast by value),
-run the model body and convert its results with `SdkMetadataBridge.ToSdkResult` (the arrays keep the SDK element types).
+`EntityFilters` as the model's `MetadataFilters` (the SDK's values). In S.2e3c3b2b1 `CoreOperations.RetrieveEntity`/`RetrieveAttribute` and
+`MetadataOperations.Retrieve` kept their signatures and responses: they built the model request (an SDK filters value cast by value),
+ran the model body and converted its results with `SdkMetadataBridge.ToSdkResult` (the arrays keep the SDK element types); S.2e3c3b2b2
+removed them.
 
 - **`ExportedSettings` on the model.** One body on `TableDefinition`/`ColumnDefinition` (`Entity`, `Attribute`, `AttributeDefaults`),
   filled on `MetadataJson.Options` with the server-owned steps on their model twins in today's order. A setting is shown when the
@@ -956,9 +954,9 @@ run the model body and convert its results with `SdkMetadataBridge.ToSdkResult` 
 - **`MetadataReads` and `MetadataFilters`.** `MetadataReads` (`src/Xrmd.Core/MetadataReads.cs`) holds the six bodies with today's
   keys, fault texts and check order; `MetadataFilters` (`src/Xrmd.Model/Metadata/Enums.cs`) has the values of the SDK's
   `EntityFilters`.
-- **Wrappers and `ToSdkResult`.** The SDK handlers keep their signatures and become wrappers over `MetadataReads`.
+- **Wrappers and `ToSdkResult`.** The SDK handlers became wrappers over `MetadataReads` (removed in S.2e3c3b2b2).
   `SdkMetadataBridge.ToSdkResult` converts a model result to its SDK twin (`TableDefinition` to `EntityMetadata`, arrays with the exact
-  SDK element types); S.2e3c3b2b2's mirror converter calls it. The SDK twins of `ExportedSettings` keep every public signature, so
+  SDK element types); the mirror's metadata twins of S.2e3c3b2b2 call it. The SDK twins of `ExportedSettings` keep every public signature, so
   `MetadataController`, `MetadataOperations`' updates and `MetadataRequestRules` do not change.
 - **Counts and cost.** The SDK usage count of Core stays 47 (`MetadataReads.cs` is SDK-free) and that of Solution 20
   (`ExportedSettings.cs` left, `Sdk/ExportedSettings.Sdk.cs` entered); `MetadataFilters` is in `Xrmd.Model`. An SDK copy is now the
@@ -966,6 +964,58 @@ run the model body and convert its results with `SdkMetadataBridge.ToSdkResult` 
   RetrieveAllEntities; RetrieveRelationship and RetrieveOptionSet were one clone and become a clone and a bridge. The budget is the
   CI integration shards within 10% of the nearest comparable green run on `main` (S.2e3c3b2a runs: sum 111:19, slowest 29:26 and sum
   134:15, slowest 36:36). Pull request #387.
+
+### The edge of the metadata reads (S.2e3c3b2b2)
+
+S.2e3c3b2b2 moves the edge of the six metadata reads onto the model: the mirror carries the model metadata values, the six messages
+leave `CoreSdkMessages.Bridged`, and the organization service answers them on the model. External contracts do not change: the
+responses (the same typed CLR types, `EntityMetadata[]` and `OptionSetMetadataBase[]` included, `ResponseName` canonical), faults
+(codes, texts and order), a fresh copy per call, the request unchanged in place; the goldens are byte-identical. Pull request #389.
+
+- **`EmptiedSettings`.** `src/Xrmd.Model/Metadata/EmptiedSettings.cs` (BCL only) is a side channel on the model copy, a
+  `ConditionalWeakTable` of the properties a kept empty element made null. `ExportedSettings` marks the copies it hands out (the
+  table copy and each column copy, with what stays null after the server-owned steps), and `SdkMetadataBridge.ToSdk` reads the mark
+  and sets exactly those properties back to null on the SDK copy (the columns by index, in the order of the one JSON array). The mark
+  is not JSON and a clone (`MetadataJson.Clone`, a bridge, a JSON round trip) drops it, so a stored null still comes back as the SDK
+  constructor default (no general "null means null" rule). The mark survives where it must: `ExportedSettings` to `MetadataReads`
+  (which changes the instance in place) to the response, to the mirror's `Out`, to `ToSdkResult`, to `ToSdk`, and in the SDK twins of
+  `ExportedSettings` and `SchemaApplier`. `ExportedSettings.RestoreNulls`, `NulledSettings`, the `out` overloads, the
+  `MetadataReads.Execute` overload that reported them and the `InternalsVisibleTo Xrmd.Core` of `Xrmd.Solution` are removed; the
+  public signatures stay.
+- **The mirror's metadata twins.** `SdkMirror` (`src/Xrmd.Abstractions/Sdk/`) converts the model metadata values (`TableDefinition`,
+  `ColumnDefinition`, `RelationshipDefinition`, `ChoiceSetBase` and the arrays of exactly `TableDefinition[]` and `ChoiceSetBase[]`)
+  through a hook, `MetadataTwins.Install`, that a module initializer in `SdkMetadataBridge` (`Xrmd.Metadata`) installs.
+  `MetadataTwins` is an internal class of its own (visible to `Xrmd.Metadata`) that names no SDK type and holds only BCL statics, so
+  the initializer never runs `SdkMirror`'s static constructor and loading `Xrmd.Metadata` does not need the SDK (pinned by tests). The
+  by-name fallback also runs that initializer (pinned by a test), so a mirror that meets a metadata value before the assembly has
+  loaded still finds the hook. The mirror refuses (`InvalidOperationException`, "no metadata converter is installed") only when the
+  assembly is absent or the twins are suspended (the test seam `MetadataTwins.Suspend`); it never builds a twin of its own. A paired
+  value gives its paired SDK value as it is (one bridge per value); an SDK metadata value that is paired gives its model, and an
+  unpaired one stays its own twin, so the metadata write requests cross unchanged. `EntityFilters` and `MetadataFilters` cross by value.
+- **The six off the bridge.** `CoreSdkMessages.Bridged` goes from 26 names to 20: RetrieveEntity, RetrieveAttribute and the four other
+  metadata reads leave it. `ExecuteNonPipelineMessageAsync` answers them with `MetadataReads.Execute`, and `CoreResponses.Typed`
+  (`CoreSdkBoundary`) types their six responses. RetrieveEntity through the pipeline is no core message and keeps its
+  `NotSupportedException`.
+- **The organization service.** It resolves the caller first (the 403 of a non-member before any parameter fault) and then runs
+  `MetadataReads.Execute`; at the SDK edge a new `SdkMirror` reads the request in, the response is paired with
+  `CoreResponses.Typed` and written out once. The cases keep today's matching: the service still matches RetrieveEntity and
+  RetrieveAttribute by exact case (another casing still goes to the pipeline) and the four other reads in any casing, and the response
+  is named with the canonical name, as before. The
+  change-set rule is as it was: the four reads (`IsMetadataMessage`) are refused in a change set, RetrieveEntity and
+  RetrieveAttribute are allowed. The metadata writes stay on `MetadataOperations`.
+- **`SchemaApplier` and the removed wrappers.** `SchemaApplier.Published()` reads through `MetadataReads.Execute` and
+  `SdkMetadataBridge.ToSdkResult`. `CoreOperations.RetrieveEntity`/`RetrieveAttribute`, `MetadataOperations.Retrieve` and the generic
+  `ReadSdk<T>` are removed. `MetadataOperations.ExecuteAsync` is public and documented to answer the reads, so its read arm keeps one
+  private non-generic `ReadSdk` (mirror in, `MetadataReads.Execute`, `CoreResponses.Typed`, mirror out); no caller in the server sends
+  it a read.
+- **A difference that stays.** RetrieveEntity ignores `EntityFilters`: it always returns the table's attributes and relationships,
+  where Dataverse returns attributes only with `Attributes` or `All` and relationships only with `Relationships` or `All`. This is
+  older than this item, is kept as it was and is listed in [Known issues](known-issues.md).
+- **Counts and cost.** The SDK usage counts do not change: Core 47, Admin 20, Abstractions 8, Metadata 26, Solution 20 (Pipeline 23,
+  Workflows 28, Security 6 as before). A read through the organization service or a plug-in reads the request in once and writes
+  the response out once (one bridge per definition, as before); the bridged path's write-out and read-back of the request go away;
+  `ToSdk` adds one weak-table lookup per definition. The budget is the CI integration shards within 10% of the S.2e3c3b2b1 pull
+  request run 46283416947 (sum 122:03, slowest shard 33:56).
 
 ## Tests on PostgreSQL
 

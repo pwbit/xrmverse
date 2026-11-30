@@ -174,9 +174,9 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// </summary>
     /// <remarks>
     /// The bridged messages answered outside the pipeline (S.2e3c1 Decision 1): the audit messages, answered by <see cref="AuditMessages"/>
-    /// in the plug-in's session (so a delete rolls back with it), and the metadata reads (RetrieveEntity, RetrieveAttribute,
-    /// <see cref="MetadataOperations.Retrieve"/>). The others run on the model (<see cref="ExecuteNonPipelineMessageAsync"/>): the access
-    /// reads (Task 3), RetrieveUserPrivileges (Task 4), the reads and the refusals of Task 6.
+    /// in the plug-in's session (so a delete rolls back with it). The others run on the model (<see cref="ExecuteNonPipelineMessageAsync"/>):
+    /// the access reads (Task 3), RetrieveUserPrivileges (Task 4), the reads and the refusals of Task 6, and the six metadata reads
+    /// (<see cref="MetadataReads.Execute"/>, S.2e3c3b2b2 Decision 4).
     /// </remarks>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     internal async Task<OrganizationResponse> ExecuteNonPipelineSdkAsync(OrganizationRequest request, Caller caller, DataSession session,
@@ -186,36 +186,13 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         ArgumentNullException.ThrowIfNull(caller);
         switch (NonPipelineMessages.TryGetValue(request.RequestName ?? "", out var canonical) ? canonical : request.RequestName)
         {
-            case "RetrieveEntity":
-                return RetrieveEntity(request);
-            case "RetrieveAttribute":
-                return RetrieveAttribute(request);
             case var name when AuditMessages.IsAuditMessage(name):
                 // In the plug-in's session: the reads see its uncommitted rows, the deletes roll back with it.
                 return await auditMessages.ExecuteAsync(request, caller, session, ct);
-            case var name when MetadataOperations.IsMetadataMessage(name):
-                return MetadataOperations.Retrieve(store, request);
             default:
                 throw new NotSupportedException($"Request '{request.RequestName}' is not supported yet.");
         }
     }
-
-    /// <summary>
-    /// RetrieveEntity by <c>LogicalName</c>: a copy of the whole definition whatever the filters, with the relationships
-    /// derived from lookups and its many-to-many relationships. The SDK wrapper of <see cref="MetadataReads"/>
-    /// (<see cref="MetadataOperations.ReadSdk{T}"/>).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 without <c>LogicalName</c>; 404 for an unknown entity.</exception>
-    public RetrieveEntityResponse RetrieveEntity(OrganizationRequest request) =>
-        MetadataOperations.ReadSdk<RetrieveEntityResponse>(store, request);
-
-    /// <summary>
-    /// RetrieveAttribute by <c>EntityLogicalName</c> and <c>LogicalName</c>: a copy of the attribute's definition. The SDK wrapper of
-    /// <see cref="MetadataReads"/> (<see cref="MetadataOperations.ReadSdk{T}"/>).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown entity or attribute.</exception>
-    public RetrieveAttributeResponse RetrieveAttribute(OrganizationRequest request) =>
-        MetadataOperations.ReadSdk<RetrieveAttributeResponse>(store, request);
 
     private static string StringParameter(OrganizationRequest request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is string { Length: > 0 } text

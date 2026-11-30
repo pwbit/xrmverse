@@ -102,7 +102,9 @@ public sealed partial class CoreOperations
     /// <summary>
     /// True for a message answered outside the pipeline whose body runs on the model (RetrievePrincipalAccess and
     /// RetrieveSharedPrincipalsAndAccess, S.2e3c1 Task 3; RetrieveUserPrivileges, Task 4; WhoAmI, RetrieveAppComponents,
-    /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults and the refusals from a plug-in, Task 6): one of <see cref="NonPipelineMessages"/> that is not bridged. As
+    /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults and the refusals from a plug-in, Task 6; the six metadata
+    /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4): one of <see cref="NonPipelineMessages"/> that is not bridged (the
+    /// audit messages still are). As
     /// <see cref="IsOnModel"/>, each has a model case in <see cref="ExecuteNonPipelineMessageAsync"/> and a typed response.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
     /// <c>CoreResponses.Typed(response.Name)</c>.
@@ -154,9 +156,11 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// A message answered outside the pipeline, named <paramref name="canonicalName"/> (the canonical case of
-    /// <see cref="NonPipelineMessages"/>, or the request's own name), on the model request: the access reads, RetrieveUserPrivileges and the reads and refusals of <see cref="ExecuteNonPipelineReadAsync"/> run their model body
-    /// (<see cref="AccessMessages"/>, in the caller's session, so a plug-in's call sees its uncommitted rows: plan 3.5 UI-1b final
-    /// review, I3); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteNonPipelineAsync"/>.
+    /// <see cref="NonPipelineMessages"/>, or the request's own name), on the model request: the access reads, RetrieveUserPrivileges, the
+    /// six metadata reads (<see cref="MetadataReads.Execute"/> on the published cache, S.2e3c3b2b2 Decision 4) and the reads and refusals
+    /// of <see cref="ExecuteNonPipelineReadAsync"/> run their model body (<see cref="AccessMessages"/>, in the caller's session, so a
+    /// plug-in's call sees its uncommitted rows: plan 3.5 UI-1b final review, I3); any other name (the audit messages, still bridged)
+    /// goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteNonPipelineAsync"/>.
     /// </summary>
     /// <exception cref="NotSupportedException">A name that is no such message (today's text, from the SDK switch).</exception>
     private async Task<Response> ExecuteNonPipelineMessageAsync(Request request, string canonicalName, Caller caller, DataSession session,
@@ -171,6 +175,7 @@ public sealed partial class CoreOperations
             AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess =>
                 await accessMessages.ExecuteAsync(request, caller, session, ct),
             "RetrieveUserPrivileges" => await RetrieveUserPrivilegesAsync(request, caller, session, ct),
+            _ when MetadataReads.Messages.Contains(canonicalName) => MetadataReads.Execute(store, request),
             _ when IsNonPipelineRead(canonicalName) => await ExecuteNonPipelineReadAsync(request, canonicalName, caller, session, ct),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message answered outside the pipeline on the model."),
         };

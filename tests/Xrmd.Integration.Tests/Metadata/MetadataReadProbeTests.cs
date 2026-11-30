@@ -412,11 +412,12 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         kit.Cache.Invalidate();
         var store = kit.Store;
 
-        // The model copy holds null; the bridge alone does not (the constructor's default): the gap is real.
+        // The model copy holds null; its mark (EmptiedSettings) carries the null through the bridge, a clone without it does not.
         var model = ExportedSettings.Attribute(store, Tracked, store.GetTable(Tracked)!.Attributes!.Single(a => a.LogicalName == "new_name"));
         model.AttributeType.Should().BeNull();
         model.AttributeTypeName.Should().BeNull();
-        SdkMetadataBridge.ToSdk(model).AttributeType.Should().NotBeNull("the SDK constructor sets a default the bridge keeps");
+        SdkMetadataBridge.ToSdk(model).AttributeType.Should().BeNull("the mark carries the emptied setting through the bridge");
+        SdkMetadataBridge.ToSdk(ModelMetadata.MetadataJson.Clone(model)).AttributeType.Should().NotBeNull("a copy without the mark takes the constructor's default");
         // Today's answer: the SDK twin.
         var twin = ExportedSettings.Attribute(store, Tracked, store.GetEntity(Tracked)!.Attributes.Single(a => a.LogicalName == "new_name"));
         twin.AttributeType.Should().BeNull();
@@ -462,7 +463,7 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     /// relationship), the saved one-to-many relationship <see cref="SavedOneToMany"/>, and the managed file <c>xm_acct</c> of
     /// <c>ManagedImportTests</c> (account "Client" with the custom column <c>xm_rating</c>, <c>name</c> relabelled "Client name").
     /// </summary>
-    private static async Task ArrangeAsync(CoreScenarioKit kit)
+    internal static async Task ArrangeAsync(CoreScenarioKit kit)
     {
         await kit.EnsureTrackedTableAsync();
         await kit.EnsureElasticTableAsync();
@@ -510,7 +511,7 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     }
 
     /// <summary>The request through the organization service as the administrator; the response or the fault.</summary>
-    private static async Task<(OrganizationResponse? Response, Exception? Fault)> ViaServiceAsync(CoreScenarioKit kit, OrganizationRequest request)
+    internal static async Task<(OrganizationResponse? Response, Exception? Fault)> ViaServiceAsync(CoreScenarioKit kit, OrganizationRequest request)
     {
         try
         {
@@ -523,7 +524,7 @@ public sealed class MetadataReadProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     }
 
     /// <summary>The request through <see cref="CoreSdkBoundary.ExecuteNonPipelineAsync"/> as the administrator, in a transaction rolled back after.</summary>
-    private static async Task<(OrganizationResponse? Response, Exception? Fault)> ViaBoundaryAsync(CoreScenarioKit kit, OrganizationRequest request)
+    internal static async Task<(OrganizationResponse? Response, Exception? Fault)> ViaBoundaryAsync(CoreScenarioKit kit, OrganizationRequest request)
     {
         await using var scope = kit.Services.CreateAsyncScope();
         var core = scope.ServiceProvider.GetRequiredService<IPipelineCore>();

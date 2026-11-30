@@ -72,7 +72,7 @@ RollupMessageTests does, because it adds a rollup column to account. The files a
 ## Skipped messages
 | Message | Reason |
 |---|---|
-| `RetrieveAllEntities` | Its answer is the whole organization's metadata. Other tests in the shared database change it, so no file could stay stable. Its code path is `MetadataOperations.Retrieve`, which `RetrieveEntity`, `RetrieveRelationship` and `RetrieveOptionSet` also take. |
+| `RetrieveAllEntities` | Its answer is the whole organization's metadata. Other tests in the shared database change it, so no file could stay stable. Its code path is `MetadataReads.Execute`, which `RetrieveEntity`, `RetrieveRelationship` and `RetrieveOptionSet` also take. |
 | `RetrieveAllOptionSets` | The same reason: every global option set of the organization. |
 
 ## Provenance

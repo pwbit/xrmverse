@@ -5,10 +5,12 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Pipeline;
 using Xrmd.Security;
 using Xrmd.Solution;
 using Xrmd.Solution.Layers;
@@ -38,7 +40,8 @@ namespace Xrmd.Core;
 /// <item>PublishXml and PublishAllXml: no-ops (metadata is live once committed) that reload the metadata cache; they
 /// require <c>prvPublishCustomization</c>.</item>
 /// <item>Reads, for every organization member: RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets,
-/// RetrieveAllEntities (see <see cref="Retrieve"/>).</item>
+/// RetrieveAllEntities, answered by <see cref="MetadataReads"/> on the model (S.2e3c3b2b2: the organization service and the core
+/// send them there directly; <see cref="ExecuteAsync"/> still answers them for its own callers).</item>
 /// </list>
 /// </summary>
 public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard,
@@ -84,8 +87,8 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     private PublisherPrefixRule Prefixes => prefixes;
 
     /// <summary>
-    /// The reads of <see cref="MetadataReads.Messages"/> this class answers (<see cref="Retrieve"/>): all but RetrieveEntity and
-    /// RetrieveAttribute, which the core answers (<see cref="CoreOperations.RetrieveEntity"/>, <see cref="CoreOperations.RetrieveAttribute"/>).
+    /// The reads of <see cref="MetadataReads.Messages"/> counted as metadata messages (<see cref="ExecuteAsync"/> answers them): all
+    /// but RetrieveEntity and RetrieveAttribute, which are not (a change set runs them, as before).
     /// </summary>
     private static readonly HashSet<string> ReadMessages = new(
         MetadataReads.Messages.Where(m => m is not ("RetrieveEntity" or "RetrieveAttribute")), StringComparer.OrdinalIgnoreCase);
@@ -116,7 +119,7 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
         var name = request.RequestName ?? "";
-        if (ReadMessages.Contains(name)) return Retrieve(store, request);
+        if (ReadMessages.Contains(name)) return ReadSdk(store, request);
         if (!WriteMessages.TryGetValue(name, out var demand))
             throw new NotSupportedException($"Request '{request.RequestName}' is not a metadata message.");
         if (session is { Transaction: null })
@@ -1015,66 +1018,21 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     private static XrmdFaultException Duplicate(string message) => new(ErrorCodes.DuplicateRecord, message, 412);
 
     /// <summary>
-    /// Answers the metadata reads from the published cache, with copies: RetrieveRelationship (<c>Name</c> or
-    /// <c>MetadataId</c>; a one-to-many relationship without a saved row has no MetadataId), RetrieveOptionSet (<c>Name</c>
-    /// or <c>MetadataId</c>), RetrieveAllOptionSets, RetrieveAllEntities (<c>EntityFilters</c>: the attributes with
-    /// <see cref="EntityFilters.Attributes"/>, the relationships with <see cref="EntityFilters.Relationships"/>). The SDK wrapper of
-    /// <see cref="MetadataReads"/> (<see cref="ReadSdk{T}"/>).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown component.</exception>
-    /// <exception cref="NotSupportedException">Not a metadata read.</exception>
-    public static OrganizationResponse Retrieve(IMetadataStore store, OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(store);
-        ArgumentNullException.ThrowIfNull(request);
-        var name = ReadMessages.TryGetValue(request.RequestName ?? "", out var canonical)
-            ? canonical
-            : throw new NotSupportedException($"Request '{request.RequestName}' is not a metadata read.");
-        return name switch
-        {
-            "RetrieveRelationship" => ReadSdk<RetrieveRelationshipResponse>(store, request),
-            "RetrieveOptionSet" => ReadSdk<RetrieveOptionSetResponse>(store, request),
-            "RetrieveAllOptionSets" => ReadSdk<RetrieveAllOptionSetsResponse>(store, request),
-            _ => ReadSdk<RetrieveAllEntitiesResponse>(store, request),
-        };
-    }
-
-    /// <summary>
-    /// The SDK form of a metadata read (S.2e3c3b2b1, Decision 5): the model request (the request's name and each parameter by key, in
-    /// order, an <see cref="EntityFilters"/> as the <see cref="Xrmd.Model.Metadata.MetadataFilters"/> of the same value, any other value
-    /// as it is), <see cref="MetadataReads"/>, then the typed response <typeparamref name="T"/> named as the model response, whose
-    /// results are their SDK forms (<see cref="SdkMetadataBridge.ToSdkResult"/>).
+    /// The SDK form of a metadata read of <see cref="ExecuteAsync"/> (S.2e3c3b2b2, Decision 5), written as the organization service's
+    /// edge: the request crosses into the model in a mirror of its own (an <see cref="EntityFilters"/> as the
+    /// <see cref="Xrmd.Model.Metadata.MetadataFilters"/> of the same value), <see cref="MetadataReads"/> answers it, and the model
+    /// response is paired with today's typed SDK response (<see cref="CoreResponses.Typed"/>) and written out once.
     /// </summary>
     /// <remarks>
-    /// The edge fix of the SDK twins of <see cref="ExportedSettings"/> (S.2e3c3b2b1, Decision 2): the bridge writes no null, so a
-    /// property a kept empty element made null on the model copy and that the SDK type's constructor sets (<c>AttributeType</c>,
-    /// <c>AttributeTypeName</c>, a file column's <c>IsValidForCreate</c>/<c>IsValidForUpdate</c>) is set back to null on the SDK copy,
-    /// as the read showed it before; a stored null still comes back as the constructor default.
+    /// A property a kept empty element made null on the model copy travels as that copy's mark (<see cref="Xrmd.Model.Metadata.EmptiedSettings"/>),
+    /// which the bridge sets back to null on the SDK copy (S.2e3c3b2b2, Decision 2); a stored null still comes back as the constructor default.
     /// </remarks>
-    internal static T ReadSdk<T>(IMetadataStore store, OrganizationRequest request) where T : OrganizationResponse, new()
+    /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown component.</exception>
+    private static OrganizationResponse ReadSdk(IMetadataStore store, OrganizationRequest request)
     {
-        ArgumentNullException.ThrowIfNull(store);
-        ArgumentNullException.ThrowIfNull(request);
-        var model = new Xrmd.Model.Messages.Request { Name = request.RequestName };
-        foreach (var (key, value) in request.Parameters)
-            model.Parameters[key] = value is EntityFilters filters ? (Xrmd.Model.Metadata.MetadataFilters)(int)filters : value;
-        var nulled = new List<ExportedSettings.NulledSettings>();
-        var response = MetadataReads.Execute(store, model, nulled);
-        var sdk = new T { ResponseName = response.Name };
-        foreach (var (key, value) in response.Results) sdk.Results[key] = SdkMetadataBridge.ToSdkResult(value);
-        foreach (var value in sdk.Results.Values)
-            switch (value)
-            {
-                case EntityMetadata entity:
-                    ExportedSettings.RestoreNulls(entity, nulled.Single());
-                    break;
-                case EntityMetadata[] entities:
-                    for (var i = 0; i < entities.Length; i++) ExportedSettings.RestoreNulls(entities[i], nulled[i]);
-                    break;
-                case AttributeMetadata attribute:
-                    ExportedSettings.RestoreNulls(attribute, nulled.Single().Properties);
-                    break;
-            }
-        return sdk;
+        var mirror = new SdkMirror();
+        var response = MetadataReads.Execute(store, mirror.In(request)!);
+        mirror.Pair(response, CoreResponses.Typed(response.Name!));
+        return mirror.Out(response)!;
     }
 }

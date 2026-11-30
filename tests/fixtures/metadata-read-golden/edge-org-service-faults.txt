@@ -1,0 +1,11 @@
+RetrieveEntity without LogicalName: XrmdFaultException|0x80040203|400|Required parameter 'LogicalName' of request 'RetrieveEntity' is missing.
+RetrieveAttribute without EntityLogicalName: XrmdFaultException|0x80040203|400|Required parameter 'EntityLogicalName' of request 'RetrieveAttribute' is missing.
+RetrieveRelationship without Name or MetadataId: XrmdFaultException|0x80040203|400|Request 'RetrieveRelationship' needs a Name or a MetadataId.
+RetrieveOptionSet without Name or MetadataId: XrmdFaultException|0x80040203|400|Request 'RetrieveOptionSet' needs a Name or a MetadataId.
+RetrieveEntity nosuch: XrmdFaultException|0x80040217|404|Could not find an entity with name nosuch.
+RetrieveAttribute new_crgtracked.nosuch: XrmdFaultException|0x80040217|404|Could not find attribute nosuch of entity new_crgtracked.
+RetrieveRelationship nosuch: XrmdFaultException|0x80040217|404|Could not find relationship with Name 'nosuch'.
+non-member RetrieveEntity without LogicalName: XrmdFaultException|0x80072560|403|The user with ObjectId = 0282da32-a96b-41b8-9c5c-4f0df33119e0 is not a member of the organization (no systemuser found).
+non-member RetrieveAttribute without EntityLogicalName: XrmdFaultException|0x80072560|403|The user with ObjectId = 0282da32-a96b-41b8-9c5c-4f0df33119e0 is not a member of the organization (no systemuser found).
+non-member RetrieveRelationship without Name or MetadataId: XrmdFaultException|0x80072560|403|The user with ObjectId = 0282da32-a96b-41b8-9c5c-4f0df33119e0 is not a member of the organization (no systemuser found).
+non-member RetrieveOptionSet without Name or MetadataId: XrmdFaultException|0x80072560|403|The user with ObjectId = 0282da32-a96b-41b8-9c5c-4f0df33119e0 is not a member of the organization (no systemuser found).

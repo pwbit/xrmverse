@@ -109,6 +109,45 @@ public sealed class SdkMetadataBridgeTests
         SdkMetadataBridge.ToSdkResult(null).Should().BeNull();
     }
 
+    /// <summary>
+    /// S.2e3c3b2b2, Task 2 (Decision 2): the properties a column or table is marked with (<see cref="EmptiedSettings"/>) are null on its
+    /// SDK form, where the SDK constructor sets a default; a table's attributes are matched by index.
+    /// </summary>
+    [Fact]
+    public void Marked_nulls_cross_the_bridge()
+    {
+        var text = EmptiedText();
+        EmptiedSettings.Mark(text, ["AttributeType", "AttributeTypeName"]);
+        var sdkText = SdkMetadataBridge.ToSdk(text);
+        sdkText.AttributeType.Should().BeNull();
+        sdkText.AttributeTypeName.Should().BeNull();
+
+        var file = new FileColumn { LogicalName = "new_doc", SchemaName = "new_Doc", IsValidForCreate = null, IsValidForUpdate = null };
+        EmptiedSettings.Mark(file, ["IsValidForCreate", "IsValidForUpdate"]);
+        var sdkFile = SdkMetadataBridge.ToSdk(file);
+        sdkFile.IsValidForCreate.Should().BeNull();
+        sdkFile.IsValidForUpdate.Should().BeNull();
+
+        var table = new TableDefinition
+        {
+            LogicalName = "new_t", SchemaName = "new_T",
+            Attributes = [new TextColumn { LogicalName = "new_other", SchemaName = "new_Other" }, text],
+        };
+        var entity = SdkMetadataBridge.ToSdk(table);
+        entity.Attributes[1].AttributeType.Should().BeNull();
+        entity.Attributes[0].AttributeType.Should().NotBeNull();
+    }
+
+    /// <summary>S.2e3c3b2b2, Task 2 (Decision 2): no general null → null rule; an unmarked null takes the SDK constructor's default.</summary>
+    [Fact]
+    public void Unmarked_null_takes_the_constructor_default()
+    {
+        SdkMetadataBridge.ToSdk(EmptiedText()).AttributeType.Should().Be(AttributeTypeCode.String);
+    }
+
+    private static TextColumn EmptiedText() =>
+        new() { LogicalName = "new_name", SchemaName = "new_Name", AttributeType = null, AttributeTypeName = null };
+
     /// <summary>S.2e3c3b2b1, Decision 4: <see cref="MetadataFilters"/> has the values of the SDK's entity filters, member by member.</summary>
     [Fact]
     public void Metadata_filters_have_the_sdk_values()

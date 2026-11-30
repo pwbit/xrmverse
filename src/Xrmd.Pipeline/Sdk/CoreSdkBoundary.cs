@@ -80,10 +80,10 @@ public static class CoreSdkBoundary
 
     /// <summary>
     /// <see cref="IPipelineCore.ExecuteNonPipelineAsync"/> for a caller that holds <paramref name="mirror"/>, the mirror registered for
-    /// <paramref name="request"/>. A message on the model (the access reads, RetrieveUserPrivileges and the reads of S.2e3c1 Task 6)
-    /// answers with a model response of its own: it is paired with today's typed SDK response (<see cref="CoreResponses.Typed"/>) and
-    /// written out once, as the core's entry adapter did. A bridged message crossed with the request's mirror, so its response already
-    /// has its SDK twin there and is returned as it is.
+    /// <paramref name="request"/>. A message on the model (the access reads, RetrieveUserPrivileges, the reads of S.2e3c1 Task 6 and
+    /// the six metadata reads of S.2e3c3b2b2) answers with a model response of its own: it is paired with today's typed SDK response
+    /// (<see cref="CoreResponses.Typed"/>) and written out once, as the core's entry adapter did. A bridged message crossed with the
+    /// request's mirror, so its response already has its SDK twin there and is returned as it is.
     /// </summary>
     /// <remarks>Precondition: <paramref name="mirror"/> is <c>SdkMirror.For(request)</c>, the mirror registered for
     /// <paramref name="request"/> (a bridged message crosses with it, and the twin test relies on it).</remarks>
@@ -352,6 +352,13 @@ internal static class CoreResponses
             "RetrieveUnpublished" => new RetrieveUnpublishedResponse(),
             "InitializeFrom" => new InitializeFromResponse(),
             "RetrieveFormattedImportJobResults" => new RetrieveFormattedImportJobResultsResponse(),
+            // S.2e3c3b2b2 Task 4: the six metadata reads.
+            "RetrieveEntity" => new RetrieveEntityResponse(),
+            "RetrieveAttribute" => new RetrieveAttributeResponse(),
+            "RetrieveRelationship" => new RetrieveRelationshipResponse(),
+            "RetrieveOptionSet" => new RetrieveOptionSetResponse(),
+            "RetrieveAllOptionSets" => new RetrieveAllOptionSetsResponse(),
+            "RetrieveAllEntities" => new RetrieveAllEntitiesResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

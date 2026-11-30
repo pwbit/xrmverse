@@ -10,8 +10,9 @@ namespace Xrmd.Core;
 /// <summary>
 /// The six metadata reads on the model (S.2e3c3b2b1): RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet,
 /// RetrieveAllOptionSets and RetrieveAllEntities, answered from the published cache with copies (the store's instances are
-/// shared). Their SDK forms (<see cref="CoreOperations.RetrieveEntity"/>, <see cref="CoreOperations.RetrieveAttribute"/>,
-/// <see cref="MetadataOperations.Retrieve"/>) wrap <see cref="Execute(IMetadataStore, Request)"/>.
+/// shared). The SDK edges (the organization service, the core's SDK boundary, <see cref="MetadataOperations.ExecuteAsync"/> and the
+/// schema applier) cross the request in and the response out through the mirror around <see cref="Execute(IMetadataStore, Request)"/>
+/// (S.2e3c3b2b2).
 /// </summary>
 public static class MetadataReads
 {
@@ -43,15 +44,11 @@ public static class MetadataReads
     /// <exception cref="XrmdFaultException">400 for a missing parameter; 404 for an unknown component; 500 for a kept setting that
     /// cannot be shown (<see cref="ExportedSettings"/>).</exception>
     /// <exception cref="NotSupportedException">Not a metadata read.</exception>
-    public static Response Execute(IMetadataStore store, Request request) => Execute(store, request, null);
-
-    /// <summary>
-    /// <see cref="Execute(IMetadataStore, Request)"/>, and, for the SDK edge, the properties a kept empty element made null on each
-    /// definition <see cref="ExportedSettings"/> filled, in the order of the result (RetrieveEntity: the table; RetrieveAttribute: the
-    /// column, in <see cref="ExportedSettings.NulledSettings.Properties"/>; RetrieveAllEntities: each table). See
-    /// <see cref="ExportedSettings.NulledSettings"/> for why the SDK form needs them.
-    /// </summary>
-    internal static Response Execute(IMetadataStore store, Request request, List<ExportedSettings.NulledSettings>? nulled)
+    /// <remarks>
+    /// Each table and column <see cref="ExportedSettings"/> filled is the instance it handed out, with its mark
+    /// (<see cref="EmptiedSettings"/>: the properties a kept empty element made null), which the SDK form of the result reads.
+    /// </remarks>
+    public static Response Execute(IMetadataStore store, Request request)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(request);
@@ -62,10 +59,10 @@ public static class MetadataReads
         switch (name)
         {
             case "RetrieveEntity":
-                response["EntityMetadata"] = RetrieveEntity(store, request, nulled);
+                response["EntityMetadata"] = RetrieveEntity(store, request);
                 break;
             case "RetrieveAttribute":
-                response["AttributeMetadata"] = RetrieveAttribute(store, request, nulled);
+                response["AttributeMetadata"] = RetrieveAttribute(store, request);
                 break;
             case "RetrieveRelationship":
             {
@@ -86,54 +83,41 @@ public static class MetadataReads
                 response["OptionSetMetadata"] = store.GetAllChoiceSets().Select(MetadataJson.Clone).ToArray();
                 break;
             default: // RetrieveAllEntities
-                response["EntityMetadata"] = RetrieveAllEntities(store, request, nulled);
+                response["EntityMetadata"] = RetrieveAllEntities(store, request);
                 break;
         }
         return response;
     }
 
     /// <summary>RetrieveEntity: a copy of the whole table whatever the filters, with its relationships.</summary>
-    private static TableDefinition RetrieveEntity(IMetadataStore store, Request request, List<ExportedSettings.NulledSettings>? nulled)
+    private static TableDefinition RetrieveEntity(IMetadataStore store, Request request)
     {
-        var entity = Entity(store, nulled, Table(store, StringParameter(request, "LogicalName")), attributes: true);
+        var entity = ExportedSettings.Entity(store, Table(store, StringParameter(request, "LogicalName")), attributes: true);
         entity.SetRelationships(store.GetOneToManyDefinitions(), store.GetManyToManyDefinitions());
         return entity;
     }
 
     /// <summary>RetrieveAttribute: a copy of the column (the table is checked before the column's name is read).</summary>
-    private static ColumnDefinition RetrieveAttribute(IMetadataStore store, Request request, List<ExportedSettings.NulledSettings>? nulled)
+    private static ColumnDefinition RetrieveAttribute(IMetadataStore store, Request request)
     {
         var entity = Table(store, StringParameter(request, "EntityLogicalName"));
         var name = StringParameter(request, "LogicalName");
         var attribute = entity.Attributes?.FirstOrDefault(a => a.LogicalName == name)
             ?? throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"Could not find attribute {name} of entity {entity.LogicalName}.", 404);
-        if (nulled is null) return ExportedSettings.Attribute(store, entity.LogicalName!, attribute);
-        var copy = ExportedSettings.Attribute(store, entity.LogicalName!, attribute, out var properties);
-        nulled.Add(new ExportedSettings.NulledSettings(properties, []));
-        return copy;
+        return ExportedSettings.Attribute(store, entity.LogicalName!, attribute);
     }
 
     /// <summary>RetrieveAllEntities: a copy of every table, with what the filters ask for.</summary>
-    private static TableDefinition[] RetrieveAllEntities(IMetadataStore store, Request request, List<ExportedSettings.NulledSettings>? nulled)
+    private static TableDefinition[] RetrieveAllEntities(IMetadataStore store, Request request)
     {
         var filters = request.Parameters.TryGetValue("EntityFilters", out var f) && f is MetadataFilters given ? given : MetadataFilters.Entity;
         return store.GetAllTables().Select(e =>
         {
-            var copy = Entity(store, nulled, e, attributes: filters.HasFlag(MetadataFilters.Attributes));
+            var copy = ExportedSettings.Entity(store, e, attributes: filters.HasFlag(MetadataFilters.Attributes));
             if (filters.HasFlag(MetadataFilters.Relationships))
                 copy.SetRelationships(store.GetOneToManyDefinitions(), store.GetManyToManyDefinitions());
             return copy;
         }).ToArray();
-    }
-
-    /// <summary>The copy of <paramref name="entity"/> with its settings; with <paramref name="nulled"/>, what the SDK edge needs.</summary>
-    private static TableDefinition Entity(IMetadataStore store, List<ExportedSettings.NulledSettings>? nulled, TableDefinition entity,
-        bool attributes)
-    {
-        if (nulled is null) return ExportedSettings.Entity(store, entity, attributes);
-        var copy = ExportedSettings.Entity(store, entity, attributes, out var settings);
-        nulled.Add(settings);
-        return copy;
     }
 
     private static TableDefinition Table(IMetadataStore store, string logicalName) =>

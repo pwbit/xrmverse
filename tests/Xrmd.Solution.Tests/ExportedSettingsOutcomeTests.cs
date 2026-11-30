@@ -100,6 +100,46 @@ public sealed class ExportedSettingsOutcomeTests
         defaults.Should().Equal(ExportedSettings.AttributeDefaults(SdkMetadataBridge.ToSdk(column)));
     }
 
+    /// <summary>
+    /// S.2e3c3b2b2, Task 2 (Decision 2): the model copy carries the properties a kept empty element made null and that stay null after
+    /// the server-owned steps (<see cref="EmptiedSettings"/>); the store's definition is not marked, and the table copy holds the
+    /// marked column copies.
+    /// </summary>
+    [Fact]
+    public void Model_copy_carries_its_emptied_settings()
+    {
+        var (store, table) = ModelStore();
+        var column = table.Attributes!.Single(c => c.GetType() == typeof(TextColumn));
+        var (type, key) = UnmodelledXml.AttributeKey(table.LogicalName!, column.LogicalName!);
+        store.Kept = (type, key, "<attribute><AttributeType /><AttributeTypeName /></attribute>");
+
+        var copy = ExportedSettings.Attribute(store, table.LogicalName!, column);
+
+        EmptiedSettings.Of(copy).Should().Equal("AttributeType", "AttributeTypeName");
+        EmptiedSettings.Of(column).Should().BeEmpty("the store's column is not marked");
+
+        var entity = ExportedSettings.Entity(store, table);
+        var index = table.Attributes!.IndexOf(column);
+        EmptiedSettings.Of(entity.Attributes![index]).Should().Equal("AttributeType", "AttributeTypeName");
+        EmptiedSettings.Of(column).Should().BeEmpty("the store's column is not marked");
+
+        store.Kept = (type, key, "<attribute><IsCustomAttribute /></attribute>");
+        var filled = ExportedSettings.Attribute(store, table.LogicalName!, column);
+        filled.IsCustomAttribute.Should().NotBeNull("a server-owned step fills it");
+        EmptiedSettings.Of(filled).Should().BeEmpty();
+    }
+
+    /// <summary>S.2e3c3b2b2, Task 2 (Decision 2): the nulls travel on the model copy, so the SDK edge needs no internals of this assembly.</summary>
+    [Fact]
+    public void Nulls_route_needs_no_internals()
+    {
+        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+        typeof(ExportedSettings).GetMethods(all).Should().NotContain(m => m.Name == "RestoreNulls");
+        typeof(ExportedSettings).GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Should().NotContain(t => t.Name == "NulledSettings");
+        typeof(ExportedSettings).Assembly.GetCustomAttributes<System.Runtime.CompilerServices.InternalsVisibleToAttribute>()
+            .Should().NotContain(a => a.AssemblyName == "Xrmd.Core");
+    }
+
     /// <summary>The stub store of <see cref="Every_kept_setting_has_todays_outcome"/> and its model table.</summary>
     private static (StubStore Store, TableDefinition Table) ModelStore()
     {

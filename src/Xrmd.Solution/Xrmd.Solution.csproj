@@ -10,9 +10,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The SDK wrappers of the metadata reads bridge the model copies and restore the nulls a kept empty element made
-         (ExportedSettings.NulledSettings, RestoreNulls; S.2e3c3b2b1). Transitional: removed with the SDK view (S.2i). -->
-    <InternalsVisibleTo Include="Xrmd.Core" />
     <InternalsVisibleTo Include="Xrmd.Solution.Tests" />
     <InternalsVisibleTo Include="Xrmd.Integration.Tests" />
   </ItemGroup>

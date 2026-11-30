@@ -22,8 +22,11 @@ namespace Xrmd.Core;
 /// SDK twin of the model response the pipeline gives back.
 /// Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, SetState, Associate, Disassociate and custom actions run
 /// through the plug-in <see cref="PipelineExecutor"/>;
-/// WhoAmI, RetrieveEntity, RetrieveAttribute, the metadata messages (<see cref="MetadataOperations"/>), the audit messages
-/// (<see cref="AuditMessages"/>) and the autonumber seed messages (<see cref="AutoNumberMessages"/>) do not.
+/// WhoAmI, the six metadata reads, the metadata writes (<see cref="MetadataOperations"/>), the audit messages
+/// (<see cref="AuditMessages"/>) and the autonumber seed messages (<see cref="AutoNumberMessages"/>) do not. The metadata reads
+/// (RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets, RetrieveAllEntities) cross
+/// into the model and are answered there (<see cref="ReadMetadataSdkAsync"/>, S.2e3c3b2b2); the metadata writes stay on the SDK
+/// (<see cref="MetadataOperations.ExecuteAsync"/>).
 /// The synchronous SDK members block on the <c>*Async</c> ones, which front ends should call directly.
 /// </remarks>
 public sealed partial class OrganizationService : IOrganizationService
@@ -206,6 +209,22 @@ public sealed partial class OrganizationService : IOrganizationService
             : throw new InvalidOperationException($"The model response of '{request.RequestName}' has no SDK twin.");
     }
 
+    /// <summary>
+    /// The SDK edge of <see cref="ReadMetadataAsync"/> (S.2e3c3b2b2, Decision 5): the request crosses into the model in a mirror of its
+    /// own (the read raises nothing, so the 403 of a non-member still comes first), and the model response is paired with today's typed
+    /// SDK response (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once: each definition the read
+    /// copied crosses as itself, with its mark (<see cref="Xrmd.Model.Metadata.EmptiedSettings"/>).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for a missing parameter; 404 for an unknown
+    /// component.</exception>
+    private async Task<OrganizationResponse> ReadMetadataSdkAsync(OrganizationRequest request, CancellationToken ct)
+    {
+        var mirror = new SdkMirror();
+        var response = await ReadMetadataAsync(mirror.In(request)!, ct);
+        mirror.Pair(response, CoreResponses.Typed(response.Name!));
+        return mirror.Out(response)!;
+    }
+
     private void RefuseOutsideChangeSet(OrganizationRequest request)
     {
         if (changeSet?.Session is null) return;
@@ -242,10 +261,12 @@ public sealed partial class OrganizationService : IOrganizationService
     /// so a plain <see cref="OrganizationRequest"/> works too. Assign, SetState (as an Update), Associate/Disassociate
     /// (one-to-many and the security relationships), GrantAccess/ModifyAccess/RevokeAccess,
     /// AddPrivilegesRole/ReplacePrivilegesRole/RemovePrivilegeRole and custom actions (custom <c>sdkmessage</c> rows) go to the
-    /// pipeline as they are; the metadata messages (CreateEntity, CreateAttribute, CreateOneToMany, CreateManyToMany,
-    /// CreateOptionSet, Update* (UpdateOptionValue included), InsertOptionValue, Delete*, RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets,
-    /// RetrieveAllEntities, PublishXml, PublishAllXml) go to <see cref="MetadataOperations"/>, each write in a transaction
-    /// of its own; ImportSolution goes to the <see cref="SolutionImporter"/> (its own transaction, <c>importjob</c> log);
+    /// pipeline as they are; the metadata reads (RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet,
+    /// RetrieveAllOptionSets, RetrieveAllEntities) cross into the model and are answered by <see cref="MetadataReads"/>
+    /// (<see cref="ReadMetadataSdkAsync"/>); the metadata writes (CreateEntity, CreateAttribute, CreateOneToMany, CreateManyToMany,
+    /// CreateOptionSet, Update* (UpdateOptionValue included), InsertOptionValue, Delete*, PublishXml, PublishAllXml) go to
+    /// <see cref="MetadataOperations"/>, each in a transaction of its own; ImportSolution goes to the <see cref="SolutionImporter"/>
+    /// (its own transaction, <c>importjob</c> log);
     /// ImportSolutionAsync and ExecuteAsync (of ImportSolution, StageAndUpgrade or DeleteAndPromote; any other request is a 400) queue the import as a system
     /// job (<see cref="SolutionImporter.EnqueueAsync"/>); ExportSolution goes to the <see cref="SolutionExporter"/> (unmanaged
     /// only, a data read); RetrieveFormattedImportJobResults returns the <c>importjob</c> log as an Excel workbook;
@@ -377,11 +398,9 @@ public sealed partial class OrganizationService : IOrganizationService
                 // Plan 3.5 UI-1b task 2: read messages, outside the pipeline (no plug-in step on them), in a connection of their own.
                 return await access.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), ct);
             case "RetrieveEntity":
-                await callerResolver.ResolveAsync(ct); // metadata is for organization members only
-                return ops.RetrieveEntity(request);
             case "RetrieveAttribute":
-                await callerResolver.ResolveAsync(ct);
-                return ops.RetrieveAttribute(request);
+                // Ordinal, as before: another casing goes to the pipeline (S.2e3c3b2b2, Decision 5).
+                return await ReadMetadataSdkAsync(request, ct);
             case "ImportSolution":
                 // Outside the pipeline, in a transaction of its own (metadata before data); prvImportCustomization is demanded first.
                 var (file, options) = SolutionImporter.ReadRequest(request);
@@ -441,8 +460,11 @@ public sealed partial class OrganizationService : IOrganizationService
             case var name when AutoNumberMessages.IsAutoNumberMessage(name):
                 // Outside the pipeline, like the metadata messages.
                 return await autoNumbers.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+            case var name when MetadataOperations.IsMetadataMessage(name) && !MetadataOperations.IsWriteMessage(name):
+                // The four other reads, any casing (S.2e3c3b2b2, Decision 5): on the model, as RetrieveEntity.
+                return await ReadMetadataSdkAsync(request, ct);
             case var name when MetadataOperations.IsMetadataMessage(name):
-                // Outside the pipeline: no plug-in step can write data before the metadata is written.
+                // The writes, outside the pipeline: no plug-in step can write data before the metadata is written.
                 return await metadata.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
             default:
                 // Assign, SetState, Associate, Disassociate, the sharing messages, custom actions; the pipeline refuses any other message.
