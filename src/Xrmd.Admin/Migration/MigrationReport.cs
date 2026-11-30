@@ -121,6 +121,8 @@ public static partial class MigrationReport
             ["archiveCandidates"] = candidates,
             // Spec §8.7: the maps the run used (the request's, else the package's), so that a dry run's choices are saved with them.
             ["maps"] = new JsonArray([.. Mapping.MigrationMaps.UsedTexts(MigrationImportJob.Options(run.Options)).Select(t => (JsonNode)t)]),
+            // Migration scenarios spec §5.2: the plan a dry run of a data-only package wrote (YAML), for --plan-out.
+            ["plan"] = MigrationImportJob.Options(run.Options).TryGetValue(Planning.PlanPreview.PlanOutOption, out var plan) ? plan : null,
             // Spec §7.9: what the import left off, with its state in the source, for 'xrmd migrate activate'.
             ["deactivated"] = new JsonArray([.. deactivated.Select(d => (JsonNode)new JsonObject
             {

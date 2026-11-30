@@ -113,7 +113,7 @@ A name that matches several processes is a 400 that lists their ids.
 
 ## Migration tools
 
-Seven tools drive an import from [Dataverse](migration.md#mcp-tools). They need the **System Administrator** role and answer
+Eight tools drive an import from [Dataverse](migration.md#mcp-tools). They need the **System Administrator** role and answer
 the JSON of their Admin API route; the package passphrase is an input only and never appears in an answer.
 
 - `migrate_inspect_package` (`packageId`, `passphrase`; read-only) shows what an uploaded package holds.
@@ -122,7 +122,12 @@ the JSON of their Admin API route; the package passphrase is an input only and n
   `maps` (YAML texts) replace the [table maps](migration.md#mapping-tables-to-a-solutions-tables) of the package; an empty list is a 400, and
   a resume refuses `maps`. `dryRun: true` only reads: no lock, nothing written, no finalize; its report (`migrate_get_report`) lists
   what the real run would do. `archive` (with `dryRun`) names archive candidates to keep as archive tables; the answer gains `map`,
-  the map text with them added, to pass as `maps` to the real import.
+  the map text with them added, to pass as `maps` to the real import. `plan` (a package of format 3) is the plan file of its dry
+  run as YAML text: a dry run keeps its decisions and its report returns the plan it wrote as `plan`; the real run checks the
+  organization against it ([The plan and the diff solution](migration.md#the-plan-and-the-diff-solution)).
+- `migrate_diff_solution` (`packageId`, `passphrase`, `plan`, optional `maps`; read-only) returns the diff solutions of the plan,
+  `{ solutions: [{ uniqueName, version, fileName, content }] }` with each solution file in base 64; import them with the solution
+  import, in that order, before the real run.
 - `migrate_get_status` and `migrate_get_report` (`runId`; read-only) read the run.
 - `migrate_cancel` (`runId`) and `migrate_finalize` (`runId`, optional `keepPackage`) are destructive.
 - `migrate_activate` (`runId`, `all` or `ids`) switches back on the business logic a finalized run left off.

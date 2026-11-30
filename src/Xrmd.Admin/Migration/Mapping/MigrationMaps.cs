@@ -96,7 +96,29 @@ public static class MigrationMaps
     {
         ArgumentNullException.ThrowIfNull(services);
         var maps = await LoadAsync(package, options, ct);
-        if (maps.IsEmpty) return;
+        // Migration scenarios spec §5.4: the real run of a data-only package leaves out what its plan declines, and writes the rows of the
+        // archive tables it decides yes to them (their diff solution created them). A dry run sees the package whole.
+        Xrmd.Migration.Planning.MigrationPlan? plan = null;
+        if (package.RawManifest.FormatVersion >= PackageHeader.StructuredVersion && !(options.TryGetValue("dryRun", out var dry) && dry == "true")
+            && options.TryGetValue(Planning.PlanPreview.PlanOption, out var planText) && !string.IsNullOrEmpty(planText))
+        {
+            plan = Xrmd.Migration.Planning.PlanReader.Read(planText).Effective();
+            // A component declined in the plan that the organization has by now is no longer left out (the plan check does not list it).
+            var metadataNow = services.GetRequiredService<IMetadataStore>();
+            plan = plan with
+            {
+                Components = [.. plan.Components.Where(c => c.Create != false || !Import.DiffSolutionBuilder.Present(c, metadataNow))],
+            };
+            var archives = plan.Components.Where(c => c.Kind == Xrmd.Migration.Planning.PlanKind.Archive && c.Create == true)
+                .Select(a => new MapTable(a.Source!, a.Target!, new Dictionary<string, MapColumn>(), new Dictionary<string, MapDerived>(), [],
+                    new Dictionary<int, (int State, int Status)>(), CarryCustomColumns: true, Archive: true)).ToList();
+            maps = Import.DiffSolutionBuilder.WithArchives(maps, archives);
+        }
+        if (maps.IsEmpty)
+        {
+            if (plan is not null) package.Translator = new Xrmd.Migration.Planning.PlanPackageTranslator(null, plan);
+            return;
+        }
         var catalog = await PackageMaps.ReadCatalogAsync(package, ct);
         var derived = await DerivedIndex.BuildAsync(package, maps, catalog, ct);
         var metadata = services.GetRequiredService<IMetadataStore>();
@@ -104,6 +126,7 @@ public static class MigrationMaps
         // Spec §8.7: a lookup of an archive table to a table the package's solutions or delta create is kept, in the census and the
         // dry run as by the schema phase (before the schema phase that table does not exist yet).
         var planned = maps.Tables.Any(t => t.Archive) ? await DryRunPreview.PlannedTablesAsync(package, maps, metadata, null, ct) : [];
-        package.Translator = new MapPackageTranslator(new RecordTranslator(maps, catalog, target, derived, planned.Contains));
+        IPackageTranslator translator = new MapPackageTranslator(new RecordTranslator(maps, catalog, target, derived, planned.Contains));
+        package.Translator = plan is null ? translator : new Xrmd.Migration.Planning.PlanPackageTranslator(translator, plan);
     }
 }

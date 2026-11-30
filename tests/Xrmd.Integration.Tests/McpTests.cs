@@ -78,7 +78,7 @@ public sealed class McpTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Lists_the_twenty_six_tools()
+    public async Task Lists_the_twenty_seven_tools()
     {
         await using var client = await AdminAsync();
         var tools = await client.ListToolsAsync();
@@ -86,7 +86,7 @@ public sealed class McpTests(XrmdFixture fx) : IAsyncLifetime
             "list_tables", "describe_table", "query", "create_record", "update_record", "delete_record",
             "list_solutions", "list_component_layers", "export_solution", "apply_schema", "get_plugin_traces", "get_async_jobs", "get_audit_history", "list_custom_apis", "list_glossary_terms",
             "apply_workflow", "export_workflow", "list_workflows", "set_workflow_state",
-            "migrate_inspect_package", "migrate_start_import", "migrate_get_status", "migrate_get_report", "migrate_cancel", "migrate_finalize", "migrate_activate");
+            "migrate_inspect_package", "migrate_start_import", "migrate_diff_solution", "migrate_get_status", "migrate_get_report", "migrate_cancel", "migrate_finalize", "migrate_activate");
     }
 
     [Fact]

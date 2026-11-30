@@ -36,12 +36,12 @@ public sealed class MigrateExportCommandsTests : IDisposable
 
     private string[] Export(string folder, params string[] extra) =>
     [
-        "migrate", "export", "--source", "https://contoso.example.com", "--out", folder, "--solution", "xv_core",
+        "migrate", "export", "--source", "https://contoso.example.com", "--out", folder,
         "--auth", "secret", "--client-id", "11111111-2222-3333-4444-555555555555", "--tenant", "contoso.example.com", "--parallel", "1", .. extra,
     ];
 
     [Fact]
-    public async Task Export_with_map_writes_a_format_2_package_with_the_map()
+    public async Task Export_with_map_writes_a_format_3_package_with_the_map()
     {
         var env = Environment();
         using var cli = Cli(env);
@@ -51,7 +51,7 @@ public sealed class MigrateExportCommandsTests : IDisposable
         (await cli.RunAsync(Export(folder, "--map", map))).Should().Be(0, cli.Err.ToString());
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        reader.Manifest.FormatVersion.Should().Be(PackageHeader.MappedVersion);
+        reader.Manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
         reader.Manifest.Maps.Should().Equal("map/1-sales-like.yaml");
         reader.Manifest.Entries.Should().Contain(e => e.Path == "map/source.json");
     }
@@ -101,7 +101,7 @@ public sealed class MigrateExportCommandsTests : IDisposable
         var env = Environment();
         using var cli = Cli(env);
         (await cli.RunAsync("migrate", "export", "--source", "https://contoso.example.com", "--out", Path.Combine(_root, "out"),
-            "--auth", "secret", "--tenant", "contoso.example.com", "--all-unmanaged")).Should().Be(2);
+            "--auth", "secret", "--tenant", "contoso.example.com")).Should().Be(2);
         cli.Err.ToString().Should().Contain("--client-id");
         env.Fake.Requests.Should().BeEmpty();
     }
@@ -115,13 +115,15 @@ public sealed class MigrateExportCommandsTests : IDisposable
         cli.Err.ToString().Should().Contain("XRMD_MIGRATE_CLIENT_SECRET");
     }
 
-    [Fact]
-    public async Task Export_needs_solutions_or_all_unmanaged()
+    [Theory]
+    [InlineData("--solution")]
+    [InlineData("--all-unmanaged")]
+    [InlineData("--solution-file")]
+    public async Task Solution_options_are_gone_from_a_data_export(string option)
     {
         using var cli = Cli(Environment());
-        (await cli.RunAsync("migrate", "export", "--source", "https://contoso.example.com", "--out", Path.Combine(_root, "out"),
-            "--auth", "secret", "--client-id", "x", "--tenant", "t")).Should().Be(2);
-        cli.Err.ToString().Should().Contain("--all-unmanaged");
+        (await cli.RunAsync([.. Export(Path.Combine(_root, "out")), option, "xv_core"])).Should().Be(2);
+        cli.Err.ToString().Should().Contain(option);
     }
 
     [Fact]
@@ -152,7 +154,7 @@ public sealed class MigrateExportCommandsTests : IDisposable
         using var again = Cli(env);
         (await again.RunAsync(Export(folder))).Should().Be(0, again.Err.ToString());
         again.Err.ToString().Should().Contain("Resuming");
-        env.Fake.Requests.Should().NotContain(r => r.Method == HttpMethod.Post, "the solutions were exported by the first run");
+        env.Fake.Requests.Should().NotContain(r => r.Method == HttpMethod.Post, "a data export sends GET requests only");
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
         reader.Manifest.Tables.Should().Contain(t => t.LogicalName == "account" && t.Records == 1);
     }
@@ -171,14 +173,14 @@ public sealed class MigrateExportCommandsTests : IDisposable
     }
 
     [Fact]
-    public async Task Managed_solution_without_file_exits_5()
+    public async Task Managed_solution_without_file_does_not_stop_a_data_export()
     {
         var env = Environment();
         env.SolutionsJson = """
             {"value":[{"solutionid":"00000000-0000-0000-0000-0000000000d2","uniquename":"isv_app","version":"1.0.0.0","ismanaged":true,"publisherid":{"uniquename":"isv","customizationprefix":"isv"}}]}
             """;
         using var cli = Cli(env);
-        (await cli.RunAsync([.. Export(Path.Combine(_root, "out")).Select(a => a == "xv_core" ? "isv_app" : a)])).Should().Be(5);
+        (await cli.RunAsync(Export(Path.Combine(_root, "out")))).Should().Be(0, cli.Err.ToString());
     }
 
     [Fact]

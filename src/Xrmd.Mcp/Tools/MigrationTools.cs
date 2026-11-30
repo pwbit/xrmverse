@@ -47,6 +47,8 @@ public static class MigrationTools
         [Description("Table mapping files, each as its YAML text (format version 1): they replace the maps stored in the package for this run.")] string[]? maps = null,
         [Description("false (default): import. true: a dry run that writes nothing but its report; it needs no finalize and cannot be resumed.")] bool dryRun = false,
         [Description("Only with dryRun: source tables of the package's archive candidates (e.g. [\"quote\"]) to add to the map as archive tables; the answer's map is the updated YAML text.")] string[]? archive = null,
+        [Description("For a data-only package (format 3): the plan file (YAML text) of its dry run, with create yes or no for each missing component. "
+                     + "A dry run keeps its decisions; the real run checks the organization against it. A dry run's report returns the plan it wrote as plan.")] string? plan = null,
         CancellationToken cancellationToken = default) =>
         McpCall.ToolAsync(services, async (request, caller) =>
         {
@@ -54,9 +56,28 @@ public static class MigrationTools
             if (Node(users, "users") is { } u) body["users"] = u;
             if (maps is not null) body["maps"] = new JsonArray([.. maps.Select(m => (JsonNode?)m)]);
             if (archive is not null) body["archive"] = new JsonArray([.. archive.Select(t => (JsonNode?)t)]);
+            if (plan is not null) body["plan"] = plan;
             if (Node(options, "options") is { } o) body["options"] = o is JsonObject ? o : throw XrmdFaultException.InvalidArgument("'options' must be a JSON object.");
             if (dryRun) ((JsonObject)(body["options"] ??= new JsonObject()))[MigrationRunRow.DryRunOption] = true;
             return Answer(await MigrationRunService.StartAsync(request, caller, body, cancellationToken));
+        }, cancellationToken, adminOnly: true);
+
+    [McpServerTool(Name = "migrate_diff_solution", ReadOnly = true, Idempotent = true)]
+    [Description("Builds the diff solutions of a data-only package's plan (System Administrator only): for each publisher, an unmanaged solution "
+                 + "with the components the plan decides yes and the organization lacks, returned as {solutions: [{uniqueName, version, fileName, content}]} "
+                 + "with each content a solution file in base 64. Nothing is written or imported: import each file with the solution import, in the order "
+                 + "given, then start the import with the same plan.")]
+    public static Task<string> DiffSolution(IServiceProvider services,
+        [Description("The uploaded package's id (a GUID).")] string packageId,
+        [Description(PassphraseDescription)] string passphrase,
+        [Description("The plan file (YAML text) of the package's dry run.")] string plan,
+        [Description("Table mapping files, each as its YAML text: they replace the maps stored in the package, as for the import.")] string[]? maps = null,
+        CancellationToken cancellationToken = default) =>
+        McpCall.ToolAsync(services, async (request, _) =>
+        {
+            var body = new JsonObject { ["passphrase"] = passphrase, ["plan"] = plan };
+            if (maps is not null) body["maps"] = new JsonArray([.. maps.Select(m => (JsonNode?)m)]);
+            return await MigrationRunService.DiffSolutionAsync(request, Id(packageId, "packageId"), body, cancellationToken);
         }, cancellationToken, adminOnly: true);
 
     [McpServerTool(Name = "migrate_get_status", ReadOnly = true, Idempotent = true)]

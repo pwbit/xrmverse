@@ -55,6 +55,17 @@ public static class MigrationRunService
         var maps = StartMaps(body);
         if (maps is not null) options[MigrationMaps.OptionName] = MigrationMaps.ToOption(maps.Value.Texts);
         var dryRun = DryRunOption(options);
+        // Migration scenarios spec §5.2: the plan of a data-only package (YAML text), checked now (400) and kept in the run's options.
+        if (options.ContainsKey(Planning.PlanPreview.PlanOption) || options.ContainsKey(Planning.PlanPreview.PlanOutOption))
+            throw BadRequest($"Give the plan as '{Planning.PlanPreview.PlanOption}' of the request, not as an option.");
+        if (body["plan"] is not null)
+        {
+            if (body["plan"] is not JsonValue planValue || !planValue.TryGetValue<string>(out var planText) || planText.Length == 0)
+                throw BadRequest("'plan' is the text of a plan file.");
+            try { Xrmd.Migration.Planning.PlanReader.Read(planText); }
+            catch (Xrmd.Migration.Planning.PlanFileException ex) { throw BadRequest($"The plan is not valid: {ex.Message}"); }
+            options[Planning.PlanPreview.PlanOption] = planText;
+        }
         var archive = ArchiveTables(body);
         if (archive is not null && !dryRun)
             throw BadRequest("'archive' is only for a dry run (option dryRun): the archive tables are chosen from what a dry run lists.");
@@ -80,6 +91,9 @@ public static class MigrationRunService
                 is { Count: > 0 } packageTexts)
             options[MigrationMaps.PackageOptionName] = MigrationMaps.ToOption(packageTexts);
         await DemandExistingTargetsAsync(services, users, ct);
+        if (archive is not null && await ReadPackageAsync(services, database, packageId, serverPath, passphrase,
+                p => Task.FromResult(p.RawManifest.FormatVersion), ct) >= Xrmd.Migration.Packaging.PackageHeader.StructuredVersion)
+            throw BadRequest("A data-only package (format 3) chooses its archive tables in the plan (kind: archive), not with 'archive'.");
         var archiveMap = archive is null ? null : await ArchiveMapAsync(services, database, packageId, serverPath, passphrase, maps?.Texts, archive, ct);
         if (await store.GetOpenRunAsync(ct) is { } open) throw Conflict($"Another migration run is open: {open.RunId}.");
         if (dryRun)
@@ -338,6 +352,59 @@ public static class MigrationRunService
     /// What an uploaded, complete package holds, read from its manifest with the passphrase: source, solutions, tables with their record
     /// counts, relationships, warnings and the number of entries. The entries are not decrypted one by one (the import's first phase does).
     /// </summary>
+    /// <summary>
+    /// The diff solutions of a plan (migration scenarios spec §5.3): <c>{ passphrase, plan, maps? }</c> → <c>{ solutions: [{ uniqueName,
+    /// version, fileName, content }] }</c>, each content a solution file in base 64, nothing written. 400 for a package that is not
+    /// data-only (format 3), a plan that is not valid or was written for another package, a wrong passphrase.
+    /// </summary>
+    public static async Task<JsonObject> DiffSolutionAsync(IServiceProvider services, Guid id, JsonObject body, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        DemandNotSdkFree(services);
+        var row = await PackageAsync(services, id, ct);
+        if (row.State != MigrationPackageStates.Complete) throw Conflict($"The migration package {id} is not complete.");
+        var passphrase = Passphrase(body);
+        if (body["plan"] is not JsonValue p || !p.TryGetValue<string>(out var planText) || planText.Length == 0) throw BadRequest("'plan' is the text of a plan file.");
+        Xrmd.Migration.Planning.MigrationPlan plan;
+        try { plan = Xrmd.Migration.Planning.PlanReader.Read(planText); }
+        catch (Xrmd.Migration.Planning.PlanFileException ex) { throw BadRequest($"The plan is not valid: {ex.Message}"); }
+        var mapTexts = body["maps"] is JsonArray maps ? maps.Select(m => (string?)m).OfType<string>().ToList() : null;
+        var database = await DatabaseAsync(services, ct);
+        try
+        {
+            using var package = await MigrationPackages.OpenAsync(services.GetRequiredService<IFileStore>(), database, id, null, passphrase, ct);
+            if (package.RawManifest.FormatVersion < Xrmd.Migration.Packaging.PackageHeader.StructuredVersion)
+                throw BadRequest("A diff solution is built from a data-only package (format 3): export the environment again with this xrmd.");
+            if (!string.Equals(Xrmd.Migration.Planning.PlanPackageInfo.Of(package.RawManifest).Sha256, plan.Package.Sha256, StringComparison.OrdinalIgnoreCase))
+                throw BadRequest("The plan was written for another package (its fingerprint differs): run the dry run of this package again.");
+            if (!string.Equals(plan.Target.Organization, database, StringComparison.OrdinalIgnoreCase))
+                throw BadRequest($"The plan was written for another organization ({plan.Target.Organization}, this one is {database}): run the dry run here.");
+            var mapSet = mapTexts is { Count: > 0 } ? Mapping.MigrationMaps.Parse(mapTexts)
+                : await Mapping.MigrationMaps.LoadAsync(package, new Dictionary<string, string>(), ct);
+            var schema = await Planning.SourceSchema.LoadAsync(package, ct);
+            var catalog = package.RawManifest.Entries.Any(e => e.Path == Xrmd.Migration.Mapping.PackageMaps.SourcePath)
+                ? await Xrmd.Migration.Mapping.PackageMaps.ReadCatalogAsync(package, ct) : null;
+            IReadOnlyList<Import.DiffSolution> solutions;
+            try { solutions = Import.DiffSolutionBuilder.Build(schema, plan, mapSet, services.GetRequiredService<IMetadataStore>(), catalog); }
+            catch (Import.DiffSolutionException ex) { throw BadRequest(ex.Message); }
+            return new JsonObject
+            {
+                ["solutions"] = new JsonArray([.. solutions.Select(s => (JsonNode)new JsonObject
+                {
+                    ["uniqueName"] = s.UniqueName, ["version"] = s.Version, ["fileName"] = s.FileName, ["content"] = Convert.ToBase64String(s.Zip),
+                })]),
+            };
+        }
+        catch (Xrmd.Migration.Packaging.PackagePassphraseException)
+        {
+            throw BadRequest("The passphrase is wrong for this package.");
+        }
+        catch (Xrmd.Migration.Packaging.PackageFormatException ex)
+        {
+            throw BadRequest(ex.Message);
+        }
+    }
+
     public static async Task<JsonObject> InspectPackageAsync(IServiceProvider services, Guid packageId, string? passphrase, CancellationToken ct)
     {
         var text = Passphrase(new JsonObject { ["passphrase"] = passphrase });

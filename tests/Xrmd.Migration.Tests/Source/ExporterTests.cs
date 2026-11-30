@@ -14,7 +14,7 @@ public sealed class ExporterTests : IDisposable
 
     private static Guid G(int table, int i) => new(i, (short)table, 0, new byte[8]);
 
-    private static readonly ExportOptions Options = new(["xv_core"], false, new Dictionary<string, string>(), [], [], Parallel: 1);
+    private static readonly ExportOptions Options = new([], [], Parallel: 1);
 
     private static FakeEnvironment Environment(int projects = 5, Action<FakeEnvironment>? extra = null)
     {
@@ -65,7 +65,8 @@ public sealed class ExporterTests : IDisposable
         var manifest = await Run(Environment(), folder);
 
         manifest.Source.Should().Be(new PackageSource("https://contoso.example.com", "env-1", "00000000-0000-0000-0000-0000000000c1"));
-        manifest.Solutions.Should().Equal(new PackageSolution(1, "xv_core", "1.0.0.0", false, "solutions/1-xv_core.zip"));
+        manifest.Solutions.Should().BeEmpty("a data migration carries no solutions (scenarios spec §5.1)");
+        manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
         manifest.Tables.ToDictionary(t => t.LogicalName, t => t.Records).Should().BeEquivalentTo(new Dictionary<string, long>
         {
             ["account"] = 3, ["contact"] = 2, ["xv_project"] = 5, ["systemuser"] = 2, ["businessunit"] = 1, ["team"] = 1, ["teammembership"] = 1,
@@ -76,16 +77,17 @@ public sealed class ExporterTests : IDisposable
         manifest.Warnings.Should().Contain(w => w.Code == "not-supported-yet" && w.Message.Contains("queue: 42"));
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        reader.Manifest.Entries.Select(e => e.Path).Should().Contain([$"files/xv_project/xv_doc/{G(3, 0)}", SchemaDelta.DeltaPath, SchemaDelta.UnsupportedPath]);
+        reader.Manifest.Entries.Select(e => e.Path).Should().Contain([$"files/xv_project/xv_doc/{G(3, 0)}", SchemaDelta.SourcePath, SchemaDelta.UnsupportedPath]);
+        reader.Manifest.Entries.Select(e => e.Path).Should().NotContain(e => e.StartsWith("solutions/", StringComparison.Ordinal) || e == SchemaDelta.DeltaPath);
         (await reader.VerifyAsync(null, CancellationToken.None)).Problems.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Only_get_and_ExportSolution_are_sent()
+    public async Task Only_get_requests_are_sent()
     {
         var env = Environment();
         await Run(env, Path.Combine(_root, "pkg"));
-        env.Fake.Requests.Where(r => r.Method != HttpMethod.Get).Select(r => r.Url).Should().Equal("/api/data/v9.2/ExportSolution");
+        env.Fake.Requests.Should().OnlyContain(r => r.Method == HttpMethod.Get, "the export reads the source only, and no solution is exported");
     }
 
     [Fact]
@@ -105,7 +107,6 @@ public sealed class ExporterTests : IDisposable
         Fetches(env, "contacts").Should().BeEmpty();
         Fetches(env, "systemusers").Should().BeEmpty();
         env.Fake.Requests.Should().NotContain(r => r.Method == HttpMethod.Post);
-        manifest.Solutions.Should().ContainSingle();
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
         var ids = new List<Guid>();
@@ -169,13 +170,6 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Unknown_solution_is_an_error()
-    {
-        await FluentActions.Awaiting(() => Run(Environment(), Path.Combine(_root, "pkg"), Options with { Solutions = ["nope"] }))
-            .Should().ThrowAsync<MigrationExportException>().WithMessage("*nope*");
-    }
-
-    [Fact]
     public async Task Parallel_export_gives_the_same_package()
     {
         var folder = Path.Combine(_root, "pkg");
@@ -213,18 +207,61 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Installed_managed_solution_without_file_stops_even_with_all_unmanaged()
+    public async Task Data_only_export_ignores_managed_and_patched_solutions()
     {
         var env = Environment();
         env.SolutionsJson = """
             {"value":[
-              {"solutionid":"00000000-0000-0000-0000-0000000000d1","uniquename":"xv_core","version":"1.0.0.0","ismanaged":false,"publisherid":{"uniquename":"xv","customizationprefix":"xv"}},
               {"solutionid":"00000000-0000-0000-0000-0000000000d2","uniquename":"isv_app","version":"2.0.0.0","ismanaged":true,"publisherid":{"uniquename":"isv","customizationprefix":"isv"}},
-              {"solutionid":"00000000-0000-0000-0000-0000000000d3","uniquename":"msdynce_Sales","version":"9.0.0.0","ismanaged":true,"publisherid":{"uniquename":"microsoftdynamics","customizationprefix":"msdynce"}}
+              {"solutionid":"00000000-0000-0000-0000-0000000000d3","uniquename":"xv_core_Patch_1","version":"1.0.1.0","ismanaged":false,"publisherid":{"uniquename":"xv","customizationprefix":"xv"}}
             ]}
             """;
-        await FluentActions.Awaiting(() => Run(env, Path.Combine(_root, "pkg"), Options with { Solutions = [], AllUnmanaged = true }))
-            .Should().ThrowAsync<MigrationExportException>().WithMessage("*isv_app*");
+        var manifest = await Run(env, Path.Combine(_root, "pkg"));
+        manifest.Solutions.Should().BeEmpty();
+        env.Fake.Requests.Should().NotContain(r => r.Url.Contains("ExportSolution", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Source_schema_holds_every_custom_component_and_its_publishers()
+    {
+        var env = Environment();
+        env.CustomColumns.Add("account.new_segment");
+        env.Tables.Single(t => t.Name == "account").Columns.Should().NotBeNull();
+        var account = env.Tables.Single(t => t.Name == "account");
+        env.Tables[env.Tables.IndexOf(account)] = account with { Columns = [.. account.Columns, ("new_segment", "String", [])] };
+        var folder = Path.Combine(_root, "pkg");
+        await Run(env, folder);
+
+        using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
+        using var source = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.SourcePath));
+        var root = source.RootElement;
+        root.GetProperty("tables").EnumerateArray().Select(t => t.GetProperty("table").GetString()).Should().Contain("xv_project");
+        root.GetProperty("columns").EnumerateArray().Select(c => $"{c.GetProperty("table").GetString()}.{c.GetProperty("column").GetString()}")
+            .Should().Contain(["account.new_segment", "xv_project.xv_name"]);
+        root.GetProperty("relationships").EnumerateArray().Select(r => r.GetProperty("schemaName").GetString()).Should().Contain("xv_account_contact");
+        root.GetProperty("publishers").EnumerateArray().Select(p => p.GetProperty("prefix").GetString()).Should().BeEquivalentTo(["new", "xv"]);
+    }
+
+    [Fact]
+    public async Task Managed_custom_table_of_a_customer_publisher_is_exported_and_a_Microsoft_one_is_not()
+    {
+        var env = Environment(extra: e =>
+        {
+            e.Add("xv_invoice", "xv_invoiceid", true, false, ("xv_name", "String", [])).Rows.Add($$"""{"xv_invoiceid":"{{G(14, 0)}}","xv_name":"I1"}""");
+            e.Add("appaction", "appactionid", true, false, ("name", "String", [])).Rows.Add($$"""{"appactionid":"{{G(15, 0)}}","name":"A1"}""");
+            e.Managed.Add("xv_invoice");
+            e.Managed.Add("appaction");
+        });
+        var folder = Path.Combine(_root, "pkg");
+        var manifest = await Run(env, folder);
+        manifest.Tables.Select(t => t.LogicalName).Should().Contain("xv_invoice").And.NotContain("appaction");
+
+        // Its schema is described too: the plan must see a managed customer table the target lacks (scenarios spec §3, §5.1).
+        using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
+        using var source = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.SourcePath));
+        source.RootElement.GetProperty("tables").EnumerateArray().Select(t => t.GetProperty("table").GetString()).Should().Contain("xv_invoice").And.NotContain("appaction");
+        source.RootElement.GetProperty("columns").EnumerateArray().Select(c => $"{c.GetProperty("table").GetString()}.{c.GetProperty("column").GetString()}")
+            .Should().Contain("xv_invoice.xv_name");
     }
 
     [Fact]
@@ -542,13 +579,13 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task An_archive_table_leaves_nothing_in_the_schema_delta()
+    public async Task An_archive_table_leaves_nothing_in_the_source_schema()
     {
         var folder = Path.Combine(_root, "pkg");
         await Run(QuoteEnvironment(), folder, Mapped("version: 1\ntables:\n  - source: quote\n    archive: true\n"));
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        using var delta = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.DeltaPath));
+        using var delta = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.SourcePath));
         delta.RootElement.GetProperty("tables").EnumerateArray().Select(t => t.GetProperty("table").GetString()).Should().NotContain("quote");
         delta.RootElement.GetProperty("columns").EnumerateArray().Select(c => c.GetProperty("table").GetString()).Should().NotContain("quote");
         delta.RootElement.ToString().Should().NotContain("quote");
@@ -604,13 +641,13 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Candidates_without_a_map_make_a_version_2_package_with_the_catalog()
+    public async Task Candidates_without_a_map_put_the_catalog_in_the_package()
     {
         var folder = Path.Combine(_root, "pkg");
         await Run(QuoteEnvironment(), folder);
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        reader.Header.FormatVersion.Should().Be(PackageHeader.MappedVersion);
-        reader.Manifest.FormatVersion.Should().Be(PackageHeader.MappedVersion);
+        reader.Header.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
+        reader.Manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
         reader.Manifest.Maps.Should().BeEmpty();
         var (files, catalog) = await PackageMaps.ReadAsync(reader, CancellationToken.None);
         files.Should().BeEmpty();
@@ -618,15 +655,15 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task No_candidates_and_no_map_leave_the_package_at_version_1()
+    public async Task No_candidates_and_no_map_leave_no_catalog()
     {
         foreach (var (env, options, name) in new[] { (QuoteEnvironment(), Options with { ArchiveCandidates = false }, "off"), (Environment(), Options, "none") })
         {
             var folder = Path.Combine(_root, name);
             await Run(env, folder, options);
             using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-            reader.Header.FormatVersion.Should().Be(PackageHeader.CurrentVersion);
-            reader.Manifest.FormatVersion.Should().Be(PackageHeader.CurrentVersion);
+            reader.Header.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
+            reader.Manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
             reader.Manifest.Entries.Should().NotContain(e => e.Path == PackageMaps.SourcePath);
         }
     }
@@ -665,14 +702,14 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Map_files_are_embedded_and_format_is_2()
+    public async Task Map_files_are_embedded_in_a_format_3_package()
     {
         var folder = Path.Combine(_root, "pkg");
         var manifest = await Run(LeadEnvironment(), folder, Mapped());
 
         manifest.Maps.Should().Equal("map/1-lead-map.yaml");
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        reader.Manifest.FormatVersion.Should().Be(PackageHeader.MappedVersion);
+        reader.Manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
         reader.Manifest.Maps.Should().Equal("map/1-lead-map.yaml");
         reader.Manifest.Entries.Select(e => e.Path).Should().Contain([PackageMaps.SourcePath, "map/1-lead-map.yaml"]);
         using var text = new StreamReader(reader.OpenEntry("map/1-lead-map.yaml"));
@@ -681,14 +718,14 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Without_maps_the_package_is_format_1_with_no_catalog()
+    public async Task Without_maps_the_package_is_format_3_with_no_catalog()
     {
         var folder = Path.Combine(_root, "pkg");
         var manifest = await Run(Environment(), folder);
 
         manifest.Maps.Should().BeEmpty();
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        reader.Manifest.FormatVersion.Should().Be(PackageHeader.CurrentVersion);
+        reader.Manifest.FormatVersion.Should().Be(PackageHeader.StructuredVersion);
         reader.Manifest.Entries.Should().NotContain(e => e.Path.StartsWith("map/", StringComparison.Ordinal));
     }
 
@@ -703,13 +740,13 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Custom_columns_and_relationships_of_a_mapped_table_go_to_the_delta_but_not_the_table()
+    public async Task Custom_columns_and_relationships_of_a_mapped_table_go_to_the_source_schema_but_not_the_table()
     {
         var folder = Path.Combine(_root, "pkg");
         await Run(LeadEnvironment(), folder, Mapped());
 
         using var reader = PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        using var delta = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.DeltaPath));
+        using var delta = await System.Text.Json.JsonDocument.ParseAsync(reader.OpenEntry(SchemaDelta.SourcePath));
         delta.RootElement.GetProperty("tables").EnumerateArray().Select(t => t.GetProperty("table").GetString()).Should().NotContain("lead");
         delta.RootElement.GetProperty("columns").EnumerateArray().Select(c => $"{c.GetProperty("table").GetString()}.{c.GetProperty("column").GetString()}")
             .Should().Contain("lead.new_score");
@@ -757,17 +794,6 @@ public sealed class ExporterTests : IDisposable
     }
 
     [Fact]
-    public async Task Maps_on_a_format_1_writer_stop_before_any_call()
-    {
-        var env = LeadEnvironment();
-        using var writer = PackageWriter.Create(Path.Combine(_root, "pkg"), SyntheticPackage.Passphrase);
-        using var client = Client(env);
-        await FluentActions.Awaiting(() => new Exporter(client, Mapped()).RunAsync(writer, CancellationToken.None))
-            .Should().ThrowAsync<MigrationExportException>().WithMessage("*format*");
-        env.Fake.Requests.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task Resume_with_another_map_is_refused()
     {
         var folder = Path.Combine(_root, "pkg");
@@ -783,9 +809,10 @@ public sealed class ExporterTests : IDisposable
     [Fact]
     public void Fingerprint_without_maps_keeps_the_previous_format()
     {
-        var options = new ExportOptions(["Xv_Core"], true, new Dictionary<string, string>(), ["b", "A"], ["c"]);
-        Exporter.Fingerprint(options).Should().Be("xv_core|all-unmanaged|a,b|c");
-        Exporter.Fingerprint(Mapped(basis: options)).Should().StartWith("xv_core|all-unmanaged|a,b|c|").And.HaveLength("xv_core|all-unmanaged|a,b|c|".Length + 64);
+        var options = new ExportOptions(["b", "A"], ["c"]);
+        // "data-only" first: a folder left by an export of format 1 or 2 (solutions first in its fingerprint) is never resumed as data only.
+        Exporter.Fingerprint(options).Should().Be("data-only|a,b|c");
+        Exporter.Fingerprint(Mapped(basis: options)).Should().StartWith("data-only|a,b|c|").And.HaveLength("data-only|a,b|c|".Length + 64);
     }
 
     [Fact]

@@ -26,6 +26,12 @@ public sealed class SchemaPhase : IMigrationPhase
     public async Task RunAsync(MigrationPhaseContext context, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
+        // A data-only package (migration scenarios spec §5.4) installs nothing: the plan check stands in for the schema phase (spec S7).
+        if (context.Package.RawManifest.FormatVersion >= Xrmd.Migration.Packaging.PackageHeader.StructuredVersion)
+        {
+            await Planning.PlanCheckPhase.RunAsync(context, ct);
+            return;
+        }
         using var scope = context.Services.CreateScope();
         var services = scope.ServiceProvider;
         var factory = services.GetRequiredService<IDbConnectionFactory>();

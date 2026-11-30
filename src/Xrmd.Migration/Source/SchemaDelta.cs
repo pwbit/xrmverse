@@ -7,6 +7,9 @@ namespace Xrmd.Migration.Source;
 
 public sealed record DeltaColumn(string Table, string Column, string AttributeType);
 
+/// <summary>A publisher of the source environment (its customization prefix names the components it owns).</summary>
+public sealed record SourcePublisher(string UniqueName, string Prefix, int OptionValuePrefix, string FriendlyName);
+
 /// <param name="Kind"><c>table</c>, <c>column</c> or <c>relationship</c>.</param>
 public sealed record UnsupportedItem(string Kind, string Name, string Reason);
 
@@ -25,6 +28,12 @@ public sealed record SchemaDeltaPlan(IReadOnlyList<string> Tables, IReadOnlyList
 public static class SchemaDelta
 {
     public const string DeltaPath = "schema/delta.json";
+
+    /// <summary>
+    /// The custom schema of the source's exported tables in a data-only package (format 3, migration scenarios spec §5.1): the shape of
+    /// <see cref="DeltaPath"/>, computed with no solution coverage, plus the <c>publishers</c> of its components.
+    /// </summary>
+    public const string SourcePath = "schema/source.json";
     public const string UnsupportedPath = "schema/unsupported.json";
 
     /// <summary>Option values at or above this are custom (publisher prefix × 10 000); lower ones are Microsoft's.</summary>
@@ -56,9 +65,13 @@ public static class SchemaDelta
         return Compute(tables, nn, options, covered, forcedTables);
     }
 
+    /// <param name="customer">For a data-only export (migration scenarios spec §5.1): the names of a customer's publisher. A managed
+    /// component with such a name is described too, since no solution carries it into the package; null keeps every managed component
+    /// out (formats 1 and 2: an exported solution carries it).</param>
     public static SchemaDeltaPlan Compute(IReadOnlyList<SourceTable> tables, IReadOnlyList<SourceRelationship> nn, IReadOnlyList<SourceOption> options,
-        SolutionCoverage covered, IReadOnlySet<string>? forcedTables = null)
+        SolutionCoverage covered, IReadOnlySet<string>? forcedTables = null, Func<string, bool>? customer = null)
     {
+        bool Managed(bool isManaged, string name) => isManaged && customer?.Invoke(name) != true;
         var forced = forcedTables ?? new HashSet<string>();
         var deltaTables = new List<string>();
         var columns = new List<DeltaColumn>();
@@ -75,9 +88,9 @@ public static class SchemaDelta
             // First-party (msdyn_ …) tables and columns are never rebuilt from metadata.
             if (table.IsCustom && ExclusionCatalog.IsFirstParty(table.LogicalName)) continue;
             var isForced = forced.Contains(table.LogicalName);
-            var tableCovered = isForced || !table.IsCustom || table.IsManaged || covered.Tables.Contains(table.LogicalName);
+            var tableCovered = isForced || !table.IsCustom || Managed(table.IsManaged, table.LogicalName) || covered.Tables.Contains(table.LogicalName);
             if (!tableCovered) deltaTables.Add(table.LogicalName);
-            foreach (var column in table.Columns.Where(c => c.IsCustom && !c.IsManaged && !ExclusionCatalog.IsFirstParty(c.LogicalName)))
+            foreach (var column in table.Columns.Where(c => c.IsCustom && !Managed(c.IsManaged, c.LogicalName) && !ExclusionCatalog.IsFirstParty(c.LogicalName)))
             {
                 var name = $"{table.LogicalName}.{column.LogicalName}";
                 var columnCovered = tableCovered && covered.Columns.Contains(name);
@@ -105,7 +118,7 @@ public static class SchemaDelta
         var optionValues = new List<SourceOption>();
         var statusValues = new List<SourceOption>();
         var globalSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var o in options.Where(o => o.Value >= FirstCustomOptionValue && !IsManaged(o.Metadata)))
+        foreach (var o in options.Where(o => o.Value >= FirstCustomOptionValue && !Managed(IsManaged(o.Metadata), o.OptionSet ?? o.Column)))
         {
             // A global option set is shared: its values are checked whatever column uses it (the importer skips values that exist).
             if (o.OptionSet is null && created.Contains($"{o.Table}.{o.Column}")) continue;
@@ -123,13 +136,18 @@ public static class SchemaDelta
             }
         }
 
-        var relationships = nn.Where(r => r.IsCustom && !r.IsManaged
+        var relationships = nn.Where(r => r.IsCustom && !Managed(r.IsManaged, r.SchemaName)
                 && (!covered.Relationships.Contains(r.SchemaName) || forced.Contains(r.Entity1) || forced.Contains(r.Entity2))).Select(r => r.SchemaName).ToList();
         return new SchemaDeltaPlan(deltaTables, columns, relationships, optionValues, statusValues, unsupported);
     }
 
     /// <summary>Writes <see cref="DeltaPath"/> (with the source metadata of each item) and <see cref="UnsupportedPath"/>; GET requests only.</summary>
-    public static async Task WriteAsync(DataverseClient client, PackageWriter writer, SchemaDeltaPlan plan, CancellationToken ct)
+    public static Task WriteAsync(DataverseClient client, PackageWriter writer, SchemaDeltaPlan plan, CancellationToken ct) =>
+        WriteAsync(client, writer, plan, DeltaPath, null, ct);
+
+    /// <summary>Writes <paramref name="plan"/> to <paramref name="entryPath"/>, with <paramref name="publishers"/> as <c>publishers</c> when given.</summary>
+    public static async Task WriteAsync(DataverseClient client, PackageWriter writer, SchemaDeltaPlan plan, string entryPath,
+        IReadOnlyList<SourcePublisher>? publishers, CancellationToken ct)
     {
         var tables = new List<object>();
         foreach (var t in plan.Tables)
@@ -161,14 +179,15 @@ public static class SchemaDelta
         foreach (var r in plan.Relationships)
             relationships.Add(new { schemaName = r, metadata = await Json(client, $"RelationshipDefinitions(SchemaName='{r}')", ct) });
 
-        Write(writer, DeltaPath, new
-        {
-            tables,
-            columns,
-            relationships,
-            optionValues = plan.OptionValues.Select(o => new { table = o.Table, column = o.Column, optionSet = o.OptionSet, value = o.Value, metadata = o.Metadata }),
-            statusValues = plan.StatusValues.Select(o => new { table = o.Table, column = o.Column, value = o.Value, state = o.State, metadata = o.Metadata }),
-        });
+        var optionValues = plan.OptionValues.Select(o => new { table = o.Table, column = o.Column, optionSet = o.OptionSet, value = o.Value, metadata = o.Metadata });
+        var statusValues = plan.StatusValues.Select(o => new { table = o.Table, column = o.Column, value = o.Value, state = o.State, metadata = o.Metadata });
+        Write(writer, entryPath, publishers is null
+            ? new { tables, columns, relationships, optionValues, statusValues }
+            : (object)new
+            {
+                tables, columns, relationships, optionValues, statusValues,
+                publishers = publishers.Select(p => new { uniqueName = p.UniqueName, prefix = p.Prefix, optionValuePrefix = p.OptionValuePrefix, friendlyName = p.FriendlyName }),
+            });
         Write(writer, UnsupportedPath, plan.Unsupported);
     }
 

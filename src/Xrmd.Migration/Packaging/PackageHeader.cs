@@ -12,9 +12,15 @@ public sealed record PackageHeader(string Format, int FormatVersion, string Kdf,
     public const string FormatName = "xrmpkg";
     public const int CurrentVersion = 1;
     /// <summary>The format versions this xrmd reads: 1, and 2 (a package that carries maps and a source catalog).</summary>
-    public static readonly IReadOnlyList<int> SupportedVersions = [1, 2];
+    public static readonly IReadOnlyList<int> SupportedVersions = [1, 2, 3];
     /// <summary>The format version of a package that carries maps.</summary>
     public const int MappedVersion = 2;
+
+    /// <summary>
+    /// A data-only package (migration scenarios spec §5.1, §8): no solutions, the source's custom schema in <c>schema/source.json</c>;
+    /// the import checks the target against it instead of installing a schema. Every export writes it.
+    /// </summary>
+    public const int StructuredVersion = 3;
     public const string KdfName = "PBKDF2-HMAC-SHA256+HKDF-SHA256";
     public const string CipherName = "AES-256-GCM";
 

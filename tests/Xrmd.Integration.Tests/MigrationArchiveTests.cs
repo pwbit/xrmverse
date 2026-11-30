@@ -61,7 +61,7 @@ public sealed class MigrationArchiveTests(XrmdFixture fx) : IDisposable
         new(name, type, targets, false, label);
 
     /// <summary>The source as the export describes it: display names and option labels are the customer's own (invented here).</summary>
-    private static SourceCatalog Catalog() => new(
+    internal static SourceCatalog Catalog() => new(
     [
         new SourceCatalogTable("account", "accountid", 1, "user", false, [Column("accountid", "Uniqueidentifier"), Column("name", "String", "Name")]),
         new SourceCatalogTable("quote", "quoteid", 1084, "user", false,

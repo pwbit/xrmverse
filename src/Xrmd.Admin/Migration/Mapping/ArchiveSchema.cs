@@ -79,14 +79,7 @@ public static class ArchiveSchema
         var sources = catalog.Tables.GroupBy(t => t.LogicalName, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var archived = entries.ToDictionary(e => e.Source, StringComparer.Ordinal);
         bool Exists(string table) => archived.ContainsKey(table) || metadata.GetTable(maps.TargetOf(table) ?? table) is not null;
-        bool Present(string table) => Exists(table) || planned.Contains(maps.TargetOf(table) ?? table);
-        var builds = new List<Build>();
-        foreach (var entry in pending)
-        {
-            if (!sources.TryGetValue(entry.Source, out var source))
-                throw new MigrationPhaseException($"The archive table '{entry.Target}' cannot be created: the package does not describe the table '{entry.Source}' (map/source.json).");
-            builds.Add(new Build(entry, source, ArchiveColumns.Plan(entry, source, catalog, Present)));
-        }
+        var builds = Plans(maps, catalog, metadata, planned, pending);
 
         var operations = services.GetRequiredService<MetadataOperations>();
         await using var conn = await factory.OpenAsync(ct);
@@ -223,7 +216,33 @@ public static class ArchiveSchema
     }
 
     /// <summary>One archive table to create: its map entry, its source and its columns; <see cref="Primary"/> is created with the table.</summary>
-    private sealed record Build(MapTable Entry, SourceCatalogTable Source, IReadOnlyList<ArchiveColumn> Columns)
+    /// <summary>
+    /// What each archive table of <paramref name="maps"/> holds (<paramref name="only"/>, else every one): its columns as
+    /// <see cref="ArchiveColumns.Plan"/> decides them against the tables that exist, are archived or are <paramref name="planned"/>.
+    /// </summary>
+    public static IReadOnlyList<Build> Plans(MapSet maps, SourceCatalog catalog, IMetadataStore metadata, IReadOnlySet<string> planned,
+        IReadOnlyList<MapTable>? only = null)
+    {
+        ArgumentNullException.ThrowIfNull(maps);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(metadata);
+        var entries = maps.Tables.Where(t => t.Archive).ToList();
+        var sources = catalog.Tables.GroupBy(t => t.LogicalName, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var archived = entries.ToDictionary(e => e.Source, StringComparer.Ordinal);
+        bool Present(string table) => archived.ContainsKey(table) || metadata.GetTable(maps.TargetOf(table) ?? table) is not null
+                                      || planned.Contains(maps.TargetOf(table) ?? table);
+        var builds = new List<Build>();
+        foreach (var entry in only ?? entries)
+        {
+            if (!sources.TryGetValue(entry.Source, out var source))
+                throw new MigrationPhaseException($"The archive table '{entry.Target}' cannot be created: the package does not describe the table '{entry.Source}' (map/source.json).");
+            builds.Add(new Build(entry, source, ArchiveColumns.Plan(entry, source, catalog, Present)));
+        }
+        return builds;
+    }
+
+    /// <summary>An archive table to create: its map entry, its source table and its columns.</summary>
+    public sealed record Build(MapTable Entry, SourceCatalogTable Source, IReadOnlyList<ArchiveColumn> Columns)
     {
         /// <summary>
         /// The primary name of a table: a text column of the source (<c>name</c>, then <c>fullname</c>, <c>title</c>, <c>subject</c>, then the

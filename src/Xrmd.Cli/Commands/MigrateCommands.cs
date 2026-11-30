@@ -26,6 +26,7 @@ public static class MigrateCommands
         Inspect(ctx),
         Users(ctx),
         Import(ctx),
+        DiffSolution(ctx),
         Status(ctx),
         Report(ctx),
         Cancel(ctx),
@@ -34,6 +35,60 @@ public static class MigrateCommands
         Run(ctx),
         Map(ctx),
     };
+
+    /// <summary>
+    /// <c>xrmd migrate diff-solution &lt;package&gt; --plan &lt;file&gt; --out &lt;folder&gt;</c> (migration scenarios spec §5.3): uploads the package,
+    /// has the server build the diff solutions of the plan and writes them, then prints the <c>xrmd solution import</c> commands in the
+    /// order to run them (the archive solution last). Nothing is imported: that is the owner's step.
+    /// </summary>
+    private static Command DiffSolution(CliContext ctx)
+    {
+        var package = new Argument<string>("package") { Description = "The .xrmpkg file of a data-only export (format 3)." };
+        var plan = new Option<string>("--plan") { Description = "The plan file of the package's dry run, with create: yes for what the solutions add.", Required = true };
+        var output = new Option<string>("--out") { Description = "The folder the solution files are written to (created if missing).", Required = true };
+        var map = new Option<string[]>("--map") { Description = "A mapping file (repeatable): replaces the maps stored in the package, as for the import." };
+        var stdin = PassphraseStdin();
+        var command = new Command("diff-solution", "Build the diff solutions of a plan: the components it decides yes, as unmanaged solutions to import before the data.")
+        {
+            package, plan, output, map, stdin,
+        };
+        command.SetAction(async (parse, ct) =>
+        {
+            var file = parse.GetValue(package)!;
+            if (!File.Exists(file)) throw new CliException(ExitCodes.Usage, $"'{file}' does not exist.");
+            var planText = MigrateImport.ReadPlan(parse.GetValue(plan)!);
+            var (_, mapTexts) = ReadMaps(parse.GetValue(map));
+            var passphrase = await MigratePassphrase.ReadAsync(ctx, parse.GetValue(stdin), ct);
+            MigrateImport.CheckPackage(file, passphrase);
+            var client = ctx.CreateClient();
+            var packageId = await MigrateImport.UploadAsync(ctx, client, file, ct);
+            var body = new System.Text.Json.Nodes.JsonObject { ["passphrase"] = passphrase, ["plan"] = planText };
+            if (mapTexts is { Count: > 0 }) body["maps"] = new System.Text.Json.Nodes.JsonArray([.. mapTexts.Select(m => (System.Text.Json.Nodes.JsonNode)m.Yaml)]);
+            var result = (await client.AdminAsync(HttpMethod.Post, $"migrate/packages/{packageId}/diff-solution",
+                new StringContent(body.ToJsonString(), System.Text.Encoding.UTF8, "application/json"), ct)).Json
+                ?? throw new CliException(ExitCodes.Unexpected, "The server returned no JSON for the diff solutions.");
+            var folder = Path.GetFullPath(parse.GetValue(output)!);
+            Directory.CreateDirectory(folder);
+            var written = new List<string>();
+            foreach (var solution in result.GetProperty("solutions").EnumerateArray())
+            {
+                var name = Path.GetFileName(solution.GetProperty("fileName").GetString() ?? "");
+                if (name.Length == 0) throw new CliException(ExitCodes.Unexpected, "The server returned a diff solution without a file name.");
+                var path = Path.Combine(folder, name);
+                await File.WriteAllBytesAsync(path, Convert.FromBase64String(solution.GetProperty("content").GetString() ?? ""), ct);
+                written.Add(path);
+            }
+            if (written.Count == 0) await ctx.Env.Err.WriteLineAsync("The plan decides nothing yes that the organization lacks: no diff solution is needed.");
+            else
+            {
+                await ctx.Env.Err.WriteLineAsync("Import them in this order, then run the import with the same plan (xrmd migrate import <package> --plan <file>):");
+                foreach (var path in written) await ctx.Env.Err.WriteLineAsync($"  xrmd solution import {path}");
+            }
+            ctx.WriteResult(new { solutions = written }, string.Join(Environment.NewLine, written));
+            return ExitCodes.Ok;
+        });
+        return command;
+    }
 
     private static Option<bool> PassphraseStdin() => new("--passphrase-stdin")
     {
@@ -105,9 +160,6 @@ public static class MigrateCommands
     private sealed class ExportArgs
     {
         public Option<string> Source { get; } = new("--source") { Description = "URL of the Dataverse environment, e.g. https://contoso.crm4.dynamics.com.", Required = true };
-        public Option<string[]> Solutions { get; } = new("--solution") { Description = "Solutions to export by unique name (comma-separated or repeated)." };
-        public Option<bool> AllUnmanaged { get; } = new("--all-unmanaged") { Description = "Export every unmanaged solution (Microsoft ones excepted)." };
-        public Option<string[]> SolutionFiles { get; } = new("--solution-file") { Description = "The original file of a managed solution to carry (repeatable): Dataverse cannot export managed solutions." };
         public Option<string[]> Include { get; } = new("--include") { Description = "Optional tables to export anyway (comma-separated or repeated)." };
         public Option<string[]> Exclude { get; } = new("--exclude") { Description = "Tables to leave out (comma-separated or repeated)." };
         public Option<string[]> Map { get; } = new("--map") { Description = "A mapping file (repeatable): where the rows of tables xrmverse lacks go; stored in the package (format version 2)." };
@@ -120,19 +172,15 @@ public static class MigrateCommands
         public Option<string?> CertPath { get; } = new("--certificate-path") { Description = $"PFX file for --auth certificate (password in {SourceTokenProvider.CertificatePasswordVariable})." };
         public Option<string?> CertThumbprint { get; } = new("--certificate-thumbprint") { Description = "Thumbprint of a certificate in the current user's store, for --auth certificate." };
 
-        public IEnumerable<Option> All => [Source, Solutions, AllUnmanaged, SolutionFiles, Include, Exclude, Map, NoArchiveCandidates, Parallel, RequireAdmin, Auth, ClientId, Tenant, CertPath, CertThumbprint];
+        public IEnumerable<Option> All => [Source, Include, Exclude, Map, NoArchiveCandidates, Parallel, RequireAdmin, Auth, ClientId, Tenant, CertPath, CertThumbprint];
 
         /// <summary>Checks the options that need no network (exit 2) and returns the source and the export options.</summary>
         public (Uri Source, ExportOptions Options) Check(ParseResult parse)
         {
             if (!Uri.TryCreate(parse.GetValue(Source), UriKind.Absolute, out var sourceUri) || sourceUri.Scheme != Uri.UriSchemeHttps)
                 throw new CliException(ExitCodes.Usage, "--source must be the https URL of the Dataverse environment.");
-            var names = List(parse.GetValue(Solutions));
-            if (names.Count == 0 && !parse.GetValue(AllUnmanaged))
-                throw new CliException(ExitCodes.Usage, "Choose what to export: --solution <name>[,<name>…] and/or --all-unmanaged.");
             var (maps, texts) = ReadMaps(parse.GetValue(Map));
-            return (sourceUri, new ExportOptions(names, parse.GetValue(AllUnmanaged), ManagedFiles(parse.GetValue(SolutionFiles) ?? []), List(parse.GetValue(Include)),
-                List(parse.GetValue(Exclude)), Math.Max(1, parse.GetValue(Parallel)), parse.GetValue(RequireAdmin), maps, texts, !parse.GetValue(NoArchiveCandidates)));
+            return (sourceUri, new ExportOptions(List(parse.GetValue(Include)), List(parse.GetValue(Exclude)), Math.Max(1, parse.GetValue(Parallel)), parse.GetValue(RequireAdmin), maps, texts, !parse.GetValue(NoArchiveCandidates)));
         }
 
         /// <summary>
@@ -151,7 +199,7 @@ public static class MigrateCommands
             try
             {
                 using var writer = resume ? PackageWriter.OpenForResume(folder, passphrase)
-                    : PackageWriter.Create(folder, passphrase, options.Maps is null ? PackageHeader.CurrentVersion : PackageHeader.MappedVersion);
+                    : PackageWriter.Create(folder, passphrase, PackageHeader.StructuredVersion);
                 if (resume) await ctx.Env.Err.WriteLineAsync($"Resuming the export in {folder}");
                 var handler = ctx.Env.Handler ?? new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All };
                 try
@@ -229,30 +277,6 @@ public static class MigrateCommands
     private static List<string> List(string[]? values) =>
         [.. (values ?? []).SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    /// <summary>Unique name → file, read from each file's <c>solution.xml</c>.</summary>
-    private static Dictionary<string, string> ManagedFiles(string[] files)
-    {
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in files)
-        {
-            var full = Path.GetFullPath(file);
-            if (!File.Exists(full)) throw new CliException(ExitCodes.Usage, $"'{file}' does not exist.");
-            string? name;
-            try
-            {
-                using var zip = ZipFile.OpenRead(full);
-                using var s = (zip.GetEntry("solution.xml") ?? throw new InvalidDataException("solution.xml is missing")).Open();
-                name = XDocument.Load(s).Root?.Element("SolutionManifest")?.Element("UniqueName")?.Value;
-            }
-            catch (Exception e) when (e is InvalidDataException or IOException or System.Xml.XmlException)
-            {
-                throw new CliException(ExitCodes.Usage, $"'{file}' is not a solution file: {e.Message}", e);
-            }
-            if (string.IsNullOrEmpty(name)) throw new CliException(ExitCodes.Usage, $"'{file}' is not a solution file: no unique name.");
-            result[name] = full;
-        }
-        return result;
-    }
 
     private static void PrintExport(CliContext ctx, PackageManifest manifest, string folder, string? packFile)
     {
@@ -373,10 +397,12 @@ public static class MigrateCommands
             Description = "With --dry-run: the map file the chosen archive tables are added to (created if absent); needed when several --map "
                           + "are given or the map comes from the package.",
         };
+        var plan = new Option<string?>("--plan") { Description = "The plan file of a data-only package (format 3), with the decisions on its missing components: sent with the run." };
+        var planOut = new Option<string?>("--plan-out") { Description = "With --dry-run: write the plan of the components the organization lacks to this file (data-only packages)." };
         var stdin = PassphraseStdin();
         var command = new Command("import", "Import a migration package into the organization: upload, start the run on the server and follow it.")
         {
-            package, users, strict, strictLookups, currencyMap, keep, serverPath, noWait, resume, map, dryRun, archive, saveMap, stdin,
+            package, users, strict, strictLookups, currencyMap, keep, serverPath, noWait, resume, map, dryRun, archive, saveMap, plan, planOut, stdin,
         };
         command.SetAction(async (parse, ct) =>
         {
@@ -395,6 +421,11 @@ public static class MigrateCommands
             var saveTo = parse.GetValue(saveMap);
             if ((archiveTables is not null || saveTo is not null) && (!dry || parse.GetValue(noWait)))
                 throw new CliException(ExitCodes.Usage, "--archive and --save-map need --dry-run, and its report: not with --no-wait.");
+            var planOutFile = parse.GetValue(planOut);
+            if (planOutFile is not null && (!dry || parse.GetValue(noWait)))
+                throw new CliException(ExitCodes.Usage, "--plan-out needs --dry-run, and its report: not with --no-wait.");
+            if (resumeId is not null && parse.GetValue(plan) is not null) throw new CliException(ExitCodes.Usage, "A resumed run keeps the plan it started with.");
+            var planText = parse.GetValue(plan) is { } planFile ? MigrateImport.ReadPlan(planFile) : null;
             var mapFiles = parse.GetValue(map) ?? [];
             var archiveTarget = MigrateImport.ArchiveTarget(mapFiles, saveTo);
             if (archiveTables is not null && archiveTarget is null) throw new CliException(ExitCodes.Usage, MigrateImport.SaveMapNeeded);
@@ -415,7 +446,7 @@ public static class MigrateCommands
             {
                 var options = MigrateImport.Options(parse.GetValue(strict), parse.GetValue(strictLookups), parse.GetValue(currencyMap), parse.GetValue(keep), dry);
                 if (file is not null) MigrateImport.CheckPackage(file, passphrase);
-                runId = await MigrateImport.StartAsync(ctx, client, file, onServer, usersJson, mapTexts?.Select(m => m.Yaml).ToList(), options, passphrase, ct);
+                runId = await MigrateImport.StartAsync(ctx, client, file, onServer, usersJson, mapTexts?.Select(m => m.Yaml).ToList(), options, passphrase, ct, planText);
                 await ctx.Env.Err.WriteLineAsync(dry ? $"Dry run {runId} started." : $"Run {runId} started.");
             }
             if (parse.GetValue(noWait))
@@ -428,6 +459,7 @@ public static class MigrateCommands
             var waited = await MigrateImport.WaitAsync(ctx, client, runId, ct, dryRun: true);
             if (ct.IsCancellationRequested) return waited;
             var (exit, report) = await MigrateImport.PrintDryRunReportAsync(ctx, client, runId, waited, ct);
+            if (planOutFile is not null && waited == ExitCodes.Ok) await MigrateImport.WritePlanAsync(ctx, report, planOutFile, ct);
             // A dry run that failed (the map check) lists no candidates worth choosing from.
             if (waited == ExitCodes.Ok)
                 await MigrateImport.ChooseArchiveAsync(ctx, report, new MigrateImport.ArchiveChoice(archiveTables, archiveTarget, file,
@@ -567,14 +599,16 @@ public static class MigrateCommands
         var keep = new Option<bool>("--keep-package") { Description = "Keep the uploaded package on the server after the run." };
         var noWait = new Option<bool>("--no-wait") { Description = "Start the run and return; follow it with 'xrmd migrate status <runId> --wait'." };
         var dryRun = DryRunOption();
+        var plan = new Option<string?>("--plan") { Description = "The plan file of the export's dry run, with create yes or no for each component the organization lacks (import its diff solutions first)." };
         var stdin = PassphraseStdin();
         var command = new Command("run", "Export a Dataverse environment and import it into the organization, in one command.");
-        foreach (var option in args.All.Concat([work, keepExport, users, strict, strictLookups, currencyMap, keep, noWait, dryRun, stdin])) command.Options.Add(option);
+        foreach (var option in args.All.Concat([work, keepExport, users, strict, strictLookups, currencyMap, keep, noWait, dryRun, plan, stdin])) command.Options.Add(option);
         command.SetAction(async (parse, ct) =>
         {
             // Everything that needs no network first: a bad users file or option never costs an export.
             var (sourceUri, options) = args.Check(parse);
             var usersJson = parse.GetValue(users) is { } yaml ? MigrateImport.UsersJson(yaml) : null;
+            var planText = parse.GetValue(plan) is { } planFile ? MigrateImport.ReadPlan(planFile) : null;
             var passphrase = await MigratePassphrase.ReadAsync(ctx, parse.GetValue(stdin), ct);
             var client = ctx.CreateClient();
             var folder = Path.GetFullPath(parse.GetValue(work) ?? Path.Combine(ctx.Env.ConfigDir, "migrate-work", sourceUri.Host));
@@ -597,8 +631,38 @@ public static class MigrateCommands
             await ctx.Env.Err.WriteLineAsync($"Exported {manifest.Tables.Count} tables, {manifest.Tables.Sum(t => t.Records)} records into {folder}.");
             // Spec §9: the maps go into the package and with the start, so that an export done earlier with other maps is imported with these.
             var dry = parse.GetValue(dryRun);
+            var planOut = folder.TrimEnd(Path.DirectorySeparatorChar) + ".plan.yaml";
+            // Migration scenarios spec §5.2: without a plan, a real run first runs a dry run; when the organization lacks components the
+            // data need, it stops with their plan for the owner to decide, build the diff solutions and run again with --plan.
+            Guid? uploaded = null;
+            if (!dry && planText is null && !parse.GetValue(noWait))
+            {
+                uploaded = await MigrateImport.UploadAsync(ctx, client, packFile, ct);
+                var dryId = await MigrateImport.StartAsync(ctx, client, packFile, null, usersJson, options.MapTexts?.Select(m => m.Yaml).ToList(),
+                    MigrateImport.Options(parse.GetValue(strict), parse.GetValue(strictLookups), parse.GetValue(currencyMap), parse.GetValue(keep), true), passphrase, ct,
+                    uploaded: uploaded);
+                await ctx.Env.Err.WriteLineAsync($"Dry run {dryId} started: checking the organization against the export.");
+                var checkedExit = await MigrateImport.WaitAsync(ctx, client, dryId, ct, dryRun: true);
+                if (checkedExit != ExitCodes.Ok || ct.IsCancellationRequested) return checkedExit;
+                var report = (await client.AdminAsync(HttpMethod.Get, $"migrate/runs/{dryId}/report", cancellationToken: ct)).Json;
+                if (report is { } r && r.TryGetProperty("plan", out var planNode) && planNode.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    var found = Xrmd.Migration.Planning.PlanReader.Read(planNode.GetString()!);
+                    if (found.Components.Count > 0 || found.Blocking.Count > 0)
+                    {
+                        await File.WriteAllTextAsync(planOut, planNode.GetString(), ct);
+                        await ctx.Env.Err.WriteLineAsync($"The organization lacks {found.Components.Count} component(s) the data need" +
+                            (found.Blocking.Count > 0 ? $" and differs from the source on {found.Blocking.Count}" : "") + $": the plan is in {planOut}.");
+                        await ctx.Env.Err.WriteLineAsync($"Decide each one (create: yes or no), run 'xrmd migrate diff-solution {packFile} --plan {planOut} --out <folder>', import the solutions, then run again with --plan {planOut}.");
+                        await ctx.Env.Err.WriteLineAsync($"The export stays in {folder} ({packFile}).");
+                        return ExitCodes.Rejected;
+                    }
+                    planText = planNode.GetString();
+                }
+            }
             var runId = await MigrateImport.StartAsync(ctx, client, packFile, null, usersJson, options.MapTexts?.Select(m => m.Yaml).ToList(),
-                MigrateImport.Options(parse.GetValue(strict), parse.GetValue(strictLookups), parse.GetValue(currencyMap), parse.GetValue(keep), dry), passphrase, ct);
+                MigrateImport.Options(parse.GetValue(strict), parse.GetValue(strictLookups), parse.GetValue(currencyMap), parse.GetValue(keep), dry), passphrase, ct, planText,
+                uploaded);
             await ctx.Env.Err.WriteLineAsync(dry ? $"Dry run {runId} started." : $"Run {runId} started.");
             if (parse.GetValue(noWait))
             {
@@ -611,7 +675,8 @@ public static class MigrateCommands
             {
                 // The export is kept: the real run that follows the dry run imports it without reading Dataverse again.
                 var waited = await MigrateImport.WaitAsync(ctx, client, runId, ct, dryRun: true);
-                var result = ct.IsCancellationRequested ? waited : (await MigrateImport.PrintDryRunReportAsync(ctx, client, runId, waited, ct)).Exit;
+                var (result, dryReport) = ct.IsCancellationRequested ? (waited, default) : await MigrateImport.PrintDryRunReportAsync(ctx, client, runId, waited, ct);
+                if (!ct.IsCancellationRequested && waited == ExitCodes.Ok) await MigrateImport.WritePlanAsync(ctx, dryReport, planOut, ct);
                 await ctx.Env.Err.WriteLineAsync($"The export stays in {folder} ({packFile}).");
                 return result;
             }

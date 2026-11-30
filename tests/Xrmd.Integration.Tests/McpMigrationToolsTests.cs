@@ -32,7 +32,7 @@ public sealed class McpMigrationToolsTests(XrmdFixture fx) : IDisposable
     }
 
     private static readonly string[] Destructive = ["migrate_start_import", "migrate_cancel", "migrate_finalize", "migrate_activate"];
-    private static readonly string[] ReadOnly = ["migrate_inspect_package", "migrate_get_status", "migrate_get_report"];
+    private static readonly string[] ReadOnly = ["migrate_inspect_package", "migrate_diff_solution", "migrate_get_status", "migrate_get_report"];
 
     private Task<McpClient> ConnectAsync(WebApplicationFactory<Program> app, Guid? oid = null) => McpTests.ConnectAsync(app, fx.BaseUrl, oid ?? fx.AdminObjectId);
 

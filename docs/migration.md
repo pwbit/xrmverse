@@ -4,9 +4,20 @@
 
 ## Introduction
 
-The migration is a one-off move of an application from a Dataverse environment into an xrmverse organization: schema, users,
-records with their ids and system fields, relationships, files and notes. It goes through an encrypted **package**, so the
-machine that imports needs no route to Dataverse.
+The migration is a one-off move of an application's **data** from a Dataverse environment into an xrmverse organization that
+already has the application's structure: users, records with their ids and system fields, relationships, files and notes. It
+goes through an encrypted **package**, so the machine that imports needs no route to Dataverse.
+
+Three things are kept apart:
+
+| Scenario | When | How |
+|---|---|---|
+| Solutions | You have the application's solutions unmanaged (its development environment) | `xrmd solution export` / `import`, the ordinary [solution lifecycle](solutions.md): not part of the migration |
+| Data migration | The target organization has the final structure (a ported or native application) | `xrmd migrate`: this page |
+| Missing structure | The target lacks components the data need | A dry run writes a **plan** of them; you decide each one; `xrmd migrate diff-solution` turns the decided ones into a **diff solution** you import with `xrmd solution import` before the data |
+
+No migration command creates a table, column, relationship or choice value directly: what the data need reaches the
+organization through a solution you import.
 
 **Status: M1–M6 complete, accepted on a real Dataverse environment (November 18, 2026).** Export, the encrypted package, the
 import on the server with its verification, `xrmd migrate run`, `xrmd migrate activate` and the `migrate_*` MCP tools are
@@ -14,19 +25,21 @@ available. The gaps found during the acceptance are listed in [Known issues and 
 
 ```mermaid
 flowchart LR
-  DV[(Dataverse)] -->|xrmd migrate export<br/>read only| PKG[package.xrmpkg<br/>encrypted]
+  DV[(Dataverse)] -->|xrmd migrate export<br/>read only, data| PKG[package.xrmpkg<br/>encrypted, format 3]
+  PKG -->|import --dry-run --plan-out| PLAN[plan.yaml<br/>create: yes/no]
+  PLAN -->|xrmd migrate diff-solution| DIFF[diff solutions]
+  DIFF -->|xrmd solution import| XV[(xrmverse organization)]
   PKG -->|xrmd migrate users| U[users.yaml]
-  PKG -->|xrmd migrate import| XV[(xrmverse organization<br/>locked during the run)]
+  PKG -->|import --plan plan.yaml| XV
   U --> XV
-  XV -->|xrmd migrate activate| ON[Business logic<br/>switched back on]
 ```
 
 ### What is carried
 
 | Carried | Not carried |
 |---|---|
-| Chosen solutions (unmanaged, and managed from their original file) | Microsoft first-party solutions |
-| Custom schema outside solutions (tables, columns, N:N, option values) | Rollup and formula columns outside the exported solutions, prompt columns, virtual tables, multi-table lookups (reported as `unsupported`) |
+| The data of every custom table (a managed one too, when its prefix is a customer publisher's) and of the standard tables xrmverse has | Solutions: they are not in the package (see [Solutions](solutions.md)) |
+| The source's custom schema as a description (`schema/source.json`), for the plan and the diff solution | Rollup and formula columns, prompt columns, virtual tables, multi-table lookups (reported as `unsupported`) |
 | Business units, teams, users, memberships, roles, shares, field security assignments | Forms, views, charts, roles and processes outside the exported solutions (warning `default-solution-component`) |
 | Records with their ids, `createdon`, `createdby`, `modifiedon`, `modifiedby`, `overriddencreatedon`, owner and business unit | Standard Dataverse tables xrmverse does not have (warning `table-not-in-xrmverse`), unless a [map](#mapping-tables-to-a-solutions-tables) sends them to a solution's tables or keeps them as archive tables |
 | N:N rows, file and image columns, note attachments | Runtime tables (system jobs, logs, audit) |
@@ -48,7 +61,9 @@ flowchart LR
 | 1. Export from Dataverse | `xrmd migrate export` | [`xrmd migrate export`](#xrmd-migrate-export) |
 | 2. Check the package | `xrmd migrate inspect` | [`xrmd migrate inspect`](#xrmd-migrate-inspect) |
 | 3. Map the users | `xrmd migrate users` | [`xrmd migrate users`](#xrmd-migrate-users) |
-| 4. Import | `xrmd migrate import` | [Import on the server](#import-on-the-server) |
+| 4. Plan what the organization lacks | `xrmd migrate import --dry-run --plan-out plan.yaml` | [The plan and the diff solution](#the-plan-and-the-diff-solution) |
+| 5. Add it with a solution | `xrmd migrate diff-solution`, then `xrmd solution import` | [The plan and the diff solution](#the-plan-and-the-diff-solution) |
+| 6. Import | `xrmd migrate import --plan plan.yaml` | [Import on the server](#import-on-the-server) |
 | 5. Read the report | `xrmd migrate report` | [Report](#report) |
 | 6. Switch business logic on | `xrmd migrate activate` | [`xrmd migrate activate`](#xrmd-migrate-activate) |
 | Optional: map tables, dry run, archive tables | `--map`, `--dry-run`, `--archive` | [Mapping tables](#mapping-tables-to-a-solutions-tables) |
@@ -64,21 +79,19 @@ from the package: whoever has both can read the data.
 
 ## `xrmd migrate export`
 
-Reads a Dataverse environment **read only** (Web API GET requests and the `ExportSolution` action, nothing else) into a
-package folder, and optionally packs it into a `.xrmpkg` file.
+Reads a Dataverse environment **read only** (Web API GET requests, nothing else) into a package folder, and optionally packs it
+into a `.xrmpkg` file. It reads the **data** and a description of the source's custom schema; it exports no solution, so
+environments where the customer's solutions are managed, or have patches, export like any other.
 
 ```bash
 export XRMD_MIGRATE_PASSPHRASE='…'                     # at least 12 characters; keep it apart from the package
 xrmd migrate export --source https://contoso.crm4.dynamics.com \
-  --solution contoso_core,contoso_sales --solution-file ./isv_app_managed.zip \
   --auth browser --client-id <app id> --tenant contoso.onmicrosoft.com \
   --out ./contoso-export --pack ./contoso.xrmpkg
 ```
 
 | Option | Meaning |
 |---|---|
-| `--solution n,…` / `--all-unmanaged` | Solutions to carry (at least one of them). Microsoft first-party solutions are never carried (warning `microsoft-solution`). |
-| `--solution-file <zip>` | The original file of a managed solution (repeatable): Dataverse cannot export a managed solution, and the file's version must equal the installed one. A chosen managed solution without its file stops the export before any download (exit 5). |
 | `--include t,…` / `--exclude t,…` | Optional catalog tables to carry anyway / tables to leave out (`--exclude` wins). |
 | `--parallel n` | Tables exported at the same time (default 4). |
 | `--require-admin` | Stop unless the signed-in user is System Administrator (otherwise warning `not-system-administrator`). |
@@ -102,16 +115,69 @@ User tokens are cached in `~/.xrmd/msal-migrate-cache.bin`; app tokens stay in m
 
 | Path | Content |
 |---|---|
-| `solutions/<n>-<name>.zip` | The chosen solutions, in creation order |
-| `schema/delta.json` | Custom tables, columns, N:N relationships and custom option/status values (≥ 100000000) that no exported solution carries, with their Dataverse metadata |
-| `schema/unsupported.json` | What xrmverse cannot carry: rollup and formula columns outside the exported solutions, prompt columns, virtual tables, multi-table lookups |
+| `schema/source.json` | The source's custom tables, columns, N:N relationships and custom option/status values (≥ 100000000) of the exported tables, with their Dataverse metadata, and the publishers of their prefixes: what the plan compares with the organization and the diff solution is built from |
+| `schema/unsupported.json` | What xrmverse cannot carry: rollup and formula columns, prompt columns, virtual tables, multi-table lookups |
 | `security/<table>/…` | Business units, teams, users, team memberships, role assignments, roles, shares (`principalobjectaccess`), field security profile assignments |
 | `data/<table>/…` | Every other table that is not excluded, 5000 records per chunk, read in primary-key order |
 | `nn/<relationship>/…` | The rows of each N:N intersect table whose two tables are exported |
 | `files/<table>/<column>/<id>` | File columns (downloaded in 4 MiB ranges), full-size images, note attachments (decoded) |
 
-Forms, views, charts, security roles and processes made outside the exported solutions are **not** exported: each one
-is a `default-solution-component` warning, with the advice to add it to a solution and export again.
+A **managed** custom table is exported when its name starts with the prefix of one of the source's own publishers (not
+Microsoft's); Dataverse marks many Microsoft tables as custom and managed, and those stay counted. Forms, views, charts,
+roles and processes are never exported: they come with the application's solutions.
+
+## The plan and the diff solution
+
+The organization you import into already has the application's structure. The dry run of a package (format 3) compares the
+package's source schema, after the [maps](#mapping-tables-to-a-solutions-tables), with the organization and writes a **plan**
+of what it lacks for the package's data:
+
+```bash
+xrmd migrate import ./contoso.xrmpkg --dry-run --plan-out plan.yaml
+```
+
+```yaml
+version: 1
+package: { source: https://contoso.crm4.dynamics.com, createdOn: 2026-11-28T09:00:00Z, sha256: 3f1c… }
+target: { organization: contoso, checkedOn: 2026-11-28T09:12:00Z }
+maps: []
+publishers:
+  - { uniqueName: contoso, prefix: new, optionValuePrefix: 10000, exists: false }
+components:
+  - { kind: table, name: new_project, rows: 1745, create: null }
+  - { kind: column, name: new_segment, table: account, type: Picklist, rows: 319, create: null }
+  - { kind: optionvalue, table: account, column: new_tier, value: 100000003, label: Partner, rows: 12, create: null }
+  - { kind: statusreason, table: new_project, state: 1, value: 100000002, label: Merged, rows: 4, create: null }
+  - { kind: relationship, name: new_project_contact, type: ManyToMany, from: new_project, to: contact, rows: 36, create: null }
+  - { kind: archive, source: quote, target: xrmva_quote, rows: 5120, create: null }
+blocking:
+  - { kind: column-type, table: account, name: new_code, source: String, target: Integer, rows: 319 }
+```
+
+| Entry | Meaning |
+|---|---|
+| `table`, `column`, `optionvalue`, `statusreason`, `relationship` | A custom component of the source the data need (it holds values, or a lookup points to it) and the organization lacks. A lookup is one `column` entry: its 1:N relationship comes with it. Components of first-party prefixes and standard columns are never listed |
+| `archive` | A standard table xrmverse lacks that no map names, kept as an [archive table](#archive-tables) when you say yes |
+| `blocking` | A difference no added component can fix (type, length, lookup target, ownership, option label): the real run refuses the package until you fix it in the organization or with a map |
+
+Set `create` on each component: `yes` adds it with the diff solution, `no` leaves it and its data out of the run (warning
+`plan-declined` with the rows), `null` is undecided and stops the real run. A declined table declines its columns, status
+reasons and relationships. An unknown key, a bad decision or a duplicated entry is an error with its line. Run the dry run
+again with `--plan plan.yaml --plan-out plan.yaml` to refresh it: decisions are kept, entries the organization has now leave.
+
+```bash
+xrmd migrate diff-solution ./contoso.xrmpkg --plan plan.yaml --out ./diff
+xrmd solution import ./diff/contosoMigrationDiff_1_20261128_912_0.zip
+xrmd solution import ./diff/XrmverseMigrationArchive_1_20261128_912_0.zip
+xrmd migrate import ./contoso.xrmpkg --plan plan.yaml --users users.yaml
+```
+
+`diff-solution` writes one **unmanaged** solution per publisher, `<publisher>MigrationDiff`, version `1.<yyyyMMdd>.<HHmm>.0`
+of the plan's date, with the `yes` components the organization still lacks: new tables (primary key, primary name, their
+columns), and existing tables as shells with only their new columns, the choice columns that gain options and the status
+column that gains status reasons. Archive tables go into `XrmverseMigrationArchive` (publisher `xrmverse archive`), printed
+last: import the solutions in the order printed. Importing a diff solution only adds; importing it twice changes nothing.
+Keep it in source control like any solution (`xrmd solution unpack`). Nothing is imported by `diff-solution` itself.
 
 ### Tables left out
 
@@ -209,6 +275,8 @@ none when the server holds the package complete. Only one run is ever open.
 | `--resume <runId>` | resume a failed, cancelled or partly failed run (asks for the passphrase again) |
 | `--map <file>` | a mapping file (repeatable); replaces the maps of the package (see [Mapping tables](#mapping-tables-to-a-solutions-tables)) |
 | `--dry-run` | read only: check and report what the run would do; exit 5 when the report has errors |
+| `--plan <file>` | the plan of a package of format 3 (see [The plan and the diff solution](#the-plan-and-the-diff-solution)): its decisions are kept by a dry run and checked by the real run |
+| `--plan-out <file>` | with `--dry-run` on a package of format 3: write the plan to this file |
 | `--archive <a,b>` | with `--dry-run`: archive candidates to keep as archive tables, added to the map file |
 | `--save-map <file>` | with `--dry-run`: the map file that receives the archive choice |
 
@@ -265,7 +333,7 @@ queued or running run must be cancelled first.
 | # | Phase | What it does |
 |---|---|---|
 | 1 | `verify` | checks every entry of the package against the manifest's checksums |
-| 2 | `schema` | imports the package's solutions in manifest order, then the schema delta (below); the business logic they bring stays off |
+| 2 | `schema` | format 3: the plan check (below), nothing is installed. Formats 1 and 2: imports the package's solutions in manifest order, then the schema delta; the business logic they bring stays off |
 | 3 | `security` | maps the organization's own rows (below), then writes business units (parent first), users, teams, team members, role and field security profile assignments |
 | 4 | `records` | writes the data tables in dependency order, at most 1000 rows per transaction |
 | 5 | `nn` | associates the N:N rows |
@@ -279,7 +347,16 @@ Each phase records its committed work in the run's ledger: a resumed run skips t
 row that fails is isolated (its transaction is split until the row is alone), reported with its error code, and the others
 are written; the run then ends `completed_with_errors` and keeps the lock until you resume or finalize it.
 
-#### Solutions and schema delta
+#### The plan check
+
+For a package of format 3 the plan is computed again from the organization as it is now and checked against the plan the run
+was started with (`--plan`). The run stops before any row is written (error `plan-check`) on a plan written for another
+package or organization, an undecided component, a component decided `yes` the organization still lacks (its diff solution was
+not imported), or a blocking difference. Declined components are left out of the rows and counted (`plan-declined`); a lookup
+to a declined table is emptied and counted (`lookup-nulled`). Without `--plan`, a package whose source schema the organization
+fully has runs as it is. The run creates no metadata and installs no solution.
+
+#### Solutions and schema delta (packages of format 1 and 2)
 
 Each solution is imported in its own transaction, overwriting unmanaged customizations
 and without publishing processes; a solution that fails to import fails the run with its name and the importer's error
@@ -448,12 +525,14 @@ Markdown report under "Business logic left off". Over the Admin API: `POST /admi
 
 ```sh
 export XRMD_MIGRATE_PASSPHRASE='…'
-xrmd migrate run --source https://contoso.crm4.dynamics.com --solution xv_core \
+xrmd migrate run --source https://contoso.crm4.dynamics.com \
   --auth secret --client-id <app id> --tenant contoso.onmicrosoft.com --users users.yaml
 ```
 
-It takes the options of `export` (source, solutions, tables, sign-in) and of `import` (`--users`, `--strict`,
-`--strict-lookups`, `--base-currency-map`, `--keep-package`, `--no-wait`). The export goes to `--work` (default
+It takes the options of `export` (source, tables, sign-in) and of `import` (`--users`, `--strict`,
+`--strict-lookups`, `--base-currency-map`, `--keep-package`, `--no-wait`, `--plan`). Without `--plan` it first runs a dry run on
+the uploaded package: when the organization lacks components the data need, it writes their plan to `<work>.plan.yaml` and
+stops (exit 5); decide them, build and import the diff solutions, then run again with `--plan <work>.plan.yaml`. The export goes to `--work` (default
 `<config dir>/migrate-work/<host>`); the users file is checked before anything is read from Dataverse. When the import
 completes, the export is deleted unless `--keep-export`. When the import fails, or on Ctrl-C, the export is kept. A run
 that ended `failed`, `cancelled` or `completed_with_errors` stays open: resume it with `xrmd migrate import --resume
@@ -468,7 +547,8 @@ API route; the passphrase is never part of an answer.
 | Tool | Does |
 |---|---|
 | `migrate_inspect_package` | what an uploaded package holds (source, solutions, tables with record counts, relationships, warnings), with the passphrase |
-| `migrate_start_import` | starts a run from `packageId` or `serverPath`, with optional `maps`, `dryRun` and `archive` (destructive) |
+| `migrate_start_import` | starts a run from `packageId` or `serverPath`, with optional `maps`, `dryRun`, `archive` and `plan` (destructive) |
+| `migrate_diff_solution` | the diff solutions of a plan for an uploaded package of format 3, each solution file in base 64; nothing written or imported |
 | `migrate_get_status` | the run's state and phase |
 | `migrate_get_report` | the run's report |
 | `migrate_cancel` | cancels a queued or running run (destructive) |
@@ -613,7 +693,7 @@ is handled; pairs whose end cannot be read are counted (`nn-pair-unreadable`, wa
 #### Use a map at export and import
 
 ```sh
-xrmd migrate export --source https://contoso.crm4.dynamics.com --solution xv_core \
+xrmd migrate export --source https://contoso.crm4.dynamics.com \
   --map sales.yaml --out ./pkg --pack sales.xrmpkg
 xrmd migrate import sales.xrmpkg --users users.yaml                 # the package's maps
 xrmd migrate import sales.xrmpkg --users users.yaml --map fixed.yaml  # replaces them
@@ -736,7 +816,7 @@ These are also in [Known issues and limitations](known-issues.md).
 - [Report](#report)
 - [MCP tools](#mcp-tools)
 
-## The package (`.xrmpkg`, format versions 1 and 2)
+## The package (`.xrmpkg`, format versions 1 to 3)
 
 This chapter is the reference of the package format, for those who need to audit it.
 
@@ -745,7 +825,7 @@ gzip-compressed before encryption), or the folder the export writes before packi
 
 | File | Content |
 |---|---|
-| `header.json` | The only clear file: `format` (`xrmpkg`), `formatVersion` (1, or 2 when the package carries maps or archive candidates), `kdf` (`PBKDF2-HMAC-SHA256+HKDF-SHA256`), `iterations` (600000), `salt` (16 bytes, base64), `cipher` (`AES-256-GCM`), `segmentSize` (1048576), `keyCheck` (base64) |
+| `header.json` | The only clear file: `format` (`xrmpkg`), `formatVersion` (3 for every export of this xrmd; 1 and 2 for older exports, which still import with the solutions they carry), `kdf` (`PBKDF2-HMAC-SHA256+HKDF-SHA256`), `iterations` (600000), `salt` (16 bytes, base64), `cipher` (`AES-256-GCM`), `segmentSize` (1048576), `keyCheck` (base64) |
 | `manifest` | The encrypted manifest: source environment, solutions, tables with record counts and chunks, relationships, and every entry with the SHA-256 and size of its plaintext |
 | `e/<32 hex>` | Every other entry, encrypted, under an opaque name, so that not even table names show |
 
@@ -766,7 +846,8 @@ or swapped entry fails to decrypt.
 ### Logical paths
 
 `data/<table>/<00001>.jsonl.gz` (records, at most 5000 per chunk), `nn/<relationship>/<n>.jsonl.gz`,
-`files/<table>/<column>/<id>`, `solutions/<n>-<name>.zip`, `schema/…`, `security/…`, and in format 2 `map/<n>-<name>.yaml` and `map/source.json`.
+`files/<table>/<column>/<id>`, `schema/…` (`schema/source.json` in format 3), `security/…`, `map/<n>-<name>.yaml` and `map/source.json`
+when the package carries maps or archive candidates, and in formats 1 and 2 `solutions/<n>-<name>.zip` and `schema/delta.json`.
 
 ### Record lines
 

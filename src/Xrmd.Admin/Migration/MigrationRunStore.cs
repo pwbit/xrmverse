@@ -218,6 +218,18 @@ public sealed class MigrationRunStore(IDbConnectionFactory factory)
     public Task SetPhaseAsync(Guid runId, int completedPhases, CancellationToken ct) =>
         ExecuteAsync("UPDATE meta.migration_run SET phase = @phase WHERE runid = @id", ct, ("@id", runId), ("@phase", completedPhases));
 
+    /// <summary>
+    /// Sets the run option <paramref name="name"/> to <paramref name="value"/> in the run's options JSON (a dry run's plan, migration scenarios
+    /// spec §5.2). Read, change and write: only the run's own job writes its options while it runs.
+    /// </summary>
+    public async Task SetOptionAsync(Guid runId, string name, string value, CancellationToken ct)
+    {
+        var run = await GetRunAsync(runId, ct) ?? throw new InvalidOperationException($"The migration run {runId} does not exist.");
+        var options = System.Text.Json.Nodes.JsonNode.Parse(run.Options) as System.Text.Json.Nodes.JsonObject ?? [];
+        options[name] = value;
+        await ExecuteAsync("UPDATE meta.migration_run SET options = @options WHERE runid = @id", ct, ("@id", runId), ("@options", options.ToJsonString()));
+    }
+
     public Task SetJobAsync(Guid runId, Guid asyncOperationId, CancellationToken ct) =>
         ExecuteAsync("UPDATE meta.migration_run SET asyncoperationid = @job WHERE runid = @id", ct, ("@id", runId), ("@job", asyncOperationId));
 

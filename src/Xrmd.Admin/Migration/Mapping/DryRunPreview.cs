@@ -50,6 +50,12 @@ public static class DryRunPreview
         var metadata = services.GetRequiredService<IMetadataStore>();
         var ledger = context.Ledger;
         var package = context.Package;
+        // A data-only package (migration scenarios spec §5.2) has no solutions to preview: its dry run writes the plan.
+        if (package.RawManifest.FormatVersion >= Xrmd.Migration.Packaging.PackageHeader.StructuredVersion)
+        {
+            await Planning.PlanPreview.RunAsync(context, ct);
+            return;
+        }
         var maps = await MigrationMaps.LoadAsync(package, context.Options, ct);
 
         // Reports only: ApplyAsync, which writes the schema, is never called.

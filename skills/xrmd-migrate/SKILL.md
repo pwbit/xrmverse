@@ -29,8 +29,9 @@ Dataverse ─► migrate export ─► package.xrmpkg (AES-256-GCM) ─► migra
    mobile/desktop platform; for `--auth secret`, the secret in `XRMD_MIGRATE_CLIENT_SECRET` and an application user in
    the environment; for `--auth certificate`, `--certificate-path` (password in `XRMD_MIGRATE_CERTIFICATE_PASSWORD`) or
    `--certificate-thumbprint`.
-2. **The solutions to carry**: `--solution a,b` and/or `--all-unmanaged`. Managed solutions cannot be exported from
-   Dataverse: pass their original zip with `--solution-file` (same version as installed).
+2. **A target organization that already has the application's structure**: the migration carries data, not solutions.
+   Solutions the user has unmanaged go through `xrmd solution import` first (xrmd-solutions skill). What the data still need
+   is planned by a dry run and added with a diff solution (step 4 and 5 below); never create components another way.
 3. **A passphrase** of at least 12 characters in `XRMD_MIGRATE_PASSPHRASE` (or `--passphrase-stdin`). The package holds
    personal data: the passphrase is never a command-line argument, never printed, and is kept apart from the package.
    Ask the user to set the variable themselves rather than typing it into the conversation.
@@ -44,9 +45,8 @@ supported on xrmverse. Do not try to work around this.
 ```bash
 export XRMD_MIGRATE_PASSPHRASE='...'      # set by the user
 
-# 1. Export (read-only on Dataverse; resumable: rerun the same command after an interruption)
+# 1. Export the data (read-only GET requests on Dataverse; resumable: rerun the same command after an interruption)
 xrmd migrate export --source https://contoso.crm4.dynamics.com \
-  --solution contoso_core,contoso_sales [--solution-file ./isv_managed.zip] \
   --auth browser --client-id <app id> --tenant contoso.onmicrosoft.com \
   --out ./contoso-export --pack ./contoso.xrmpkg [--exclude <tables>] [--require-admin]
 
@@ -56,19 +56,32 @@ xrmd migrate inspect ./contoso.xrmpkg
 # 3. Users mapping: write the template, review it with the user, edit
 xrmd migrate users ./contoso.xrmpkg > users.yaml
 
-# 4. Import into the target organization (uploads in 8 MiB chunks, starts the run, follows it)
-xrmd migrate import ./contoso.xrmpkg --users users.yaml [--strict] [--strict-lookups] [--base-currency-map]
+# 4. Plan what the organization lacks for the data; review every entry with the user (create: yes or no)
+xrmd migrate import ./contoso.xrmpkg --dry-run --plan-out plan.yaml
 
-# 5. Read the report
+# 5. Build the diff solutions of the yes entries and import them, in the order printed
+xrmd migrate diff-solution ./contoso.xrmpkg --plan plan.yaml --out ./diff
+xrmd solution import ./diff/<file>.zip
+
+# 6. Import the data with the plan (uploads in 8 MiB chunks, starts the run, follows it)
+xrmd migrate import ./contoso.xrmpkg --plan plan.yaml --users users.yaml [--strict-lookups] [--base-currency-map]
+
+# 7. Read the report
 xrmd migrate report <runId>                 # md (default), --format json, or --format csv (the issues)
 
-# 6. Switch business logic back on, after checking the data
+# 8. Packages of format 1 or 2 only (older exports, which carried solutions): switch business logic back on
+
 xrmd migrate activate <runId> --all --dry-run
 xrmd migrate activate <runId> --all         # or --id <id> --id <id> for a selection
 ```
 
-One-shot alternative for a machine that reaches both sides: `xrmd migrate run --source ... --solution ... --auth ...
---client-id ... --tenant ... --users users.yaml` (export options + import options; the export is kept on failure).
+One-shot alternative for a machine that reaches both sides: `xrmd migrate run --source ... --auth ... --client-id ...
+--tenant ... --users users.yaml [--plan plan.yaml]` (export options + import options; the export is kept on failure). Without
+`--plan` it stops with exit 5 and `<work>.plan.yaml` when the organization lacks components: steps 4 and 5, then run again.
+
+The plan: an entry left `null` stops the real run; `no` leaves the component and its data out (counted `plan-declined`);
+`blocking` entries (a column of another type, …) must be fixed in the organization or with a map. A plan is tied to its
+package and organization: after a new export, run the dry run again (`--plan plan.yaml --plan-out plan.yaml` keeps decisions).
 
 ## The users mapping
 
@@ -114,10 +127,10 @@ Only one run is open per organization; the organization stays locked until the r
 
 ## What is not carried
 
-- Forms, views, charts, roles and processes **outside** the exported solutions (warning `default-solution-component`:
-  add them to a solution in Dataverse and export again).
+- Solutions, forms, views, charts, roles and processes: they come with the application's solutions (`xrmd solution import`);
+  a diff solution adds only data schema (tables, columns, relationships, choice values, status reasons, archive tables).
 - Rollup, formula and prompt columns, virtual tables and multi-table lookups (`schema/unsupported.json`).
 - Runtime tables (system jobs, logs, audit) and tables xrmverse does not support yet (counted in the warnings).
 
-During the run no business logic fires (no plug-ins, workflows, rules, duplicate detection, auditing or webhooks); that
-is why `activate` exists. Activate only after the user has checked the data.
+During the run no business logic fires (no plug-ins, workflows, rules, duplicate detection, auditing or webhooks). For older
+packages that carried solutions, the logic they installed stays off until `activate`; activate only after the user has checked the data.

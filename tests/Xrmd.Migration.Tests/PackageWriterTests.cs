@@ -74,7 +74,7 @@ public sealed class PackageWriterTests : IDisposable
     [Fact]
     public void Create_refuses_an_unsupported_version()
     {
-        var act = () => PackageWriter.Create(Folder, Passphrase, 3);
+        var act = () => PackageWriter.Create(Folder, Passphrase, 4);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 

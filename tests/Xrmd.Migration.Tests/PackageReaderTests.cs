@@ -33,15 +33,15 @@ public sealed class PackageReaderTests : IDisposable
     }
 
     [Fact]
-    public void Version_3_is_refused()
+    public void Version_4_is_refused()
     {
         var folder = SyntheticPackage.BuildFolder(Path.Combine(_root, "pkg"));
         var headerFile = Path.Combine(folder, PackageHeader.FileName);
         var header = JsonNode.Parse(File.ReadAllText(headerFile))!;
-        header["formatVersion"] = 3;
+        header["formatVersion"] = 4;
         File.WriteAllText(headerFile, header.ToJsonString());
         var act = () => PackageReader.Open(folder, SyntheticPackage.Passphrase);
-        act.Should().Throw<PackageFormatException>().WithMessage("Package format version 3 is not supported (this xrmd reads versions 1, 2).");
+        act.Should().Throw<PackageFormatException>().WithMessage("Package format version 4 is not supported (this xrmd reads versions 1, 2, 3).");
     }
 
     [Fact]

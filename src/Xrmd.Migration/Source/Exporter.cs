@@ -42,7 +42,6 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
     internal static readonly string[] SecurityTables =
         ["businessunit", "team", "systemuser", "teammembership", "systemuserroles", "teamroles", "role", "principalobjectaccess", "systemuserprofiles", "teamprofiles"];
 
-    private HashSet<string> _solutionTables = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The standard tables xrmverse lacks and no map names that have rows and are exported for archive tables (spec §8.7).</summary>
     private HashSet<string> _candidates = new(StringComparer.Ordinal);
@@ -58,12 +57,13 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
 
     public async Task<PackageManifest> RunAsync(PackageWriter writer, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(writer);
+        // Every export is data only (migration scenarios spec §5.1, §8): format 3, whatever the writer was created with.
+        writer.UpgradeFormat(PackageHeader.StructuredVersion);
         if (options.Maps is not null)
         {
             if ((options.MapTexts?.Count ?? 0) == 0)
                 throw new MigrationExportException("The maps have no texts to store in the package (ExportOptions.MapTexts).");
-            if (writer.FormatVersion < PackageHeader.MappedVersion)
-                throw new MigrationExportException($"An export with maps needs a package of format version {PackageHeader.MappedVersion}: create the writer with PackageHeader.MappedVersion.");
         }
         _progress = writer.ReadProgress<ExportProgress>() ?? new ExportProgress();
         var source = await IdentifyAsync(ct);
@@ -79,18 +79,16 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
         warnings.AddRange(await CheckAdminAsync(ct));
 
         log?.Report("Reading metadata");
+        _publishers = await ReadPublishersAsync(ct);
         var tables = await SourceMetadata.ReadTablesAsync(client, Exported, ct);
         var nn = await SourceMetadata.ReadManyToManyAsync(client, ct);
 
         if (!_progress.SchemaDone)
         {
             var schemaWarnings = new List<PackageWarning>();
-            var solutions = await ChooseSolutionsAsync(ct);
-            log?.Report($"Exporting {solutions.Count} solution(s)");
+            // No solutions (spec S7, §5.1): the source's custom schema is described, never exported as solutions.
             var coverage = new SolutionCoverage();
-            var exported = await SolutionExporter.ExportAsync(client, writer, solutions, options.ManagedSolutionFiles, schemaWarnings.Add, ct, coverage);
-            log?.Report("Computing the schema outside solutions");
-            _solutionTables = new HashSet<string>(coverage.Tables, StringComparer.OrdinalIgnoreCase);
+            log?.Report("Describing the custom schema of the source");
             await FindCandidatesAsync(tables, ct);
             var inScope = tables.Where(t => Exported(t.LogicalName) && (t.IsIntersect || InXrmverse(t) || IsMapped(t.LogicalName))).ToList();
             var optionValues = await SourceMetadata.ReadOptionsAsync(client, inScope, ct);
@@ -100,19 +98,15 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
             var deltaOptions = optionValues.Where(o => !archived.Contains(o.Table)).ToList();
             var deltaNn = nn.Where(r => !archived.Contains(r.Entity1) && !archived.Contains(r.Entity2)).ToList();
             var forced = options.Maps?.Tables.Where(t => t.IsRenamed && !t.Archive).Select(t => t.Source).ToHashSet(StringComparer.Ordinal) ?? [];
-            var plan = SchemaDelta.Compute(deltaScope, deltaNn, deltaOptions, coverage, forced);
-            // A package with maps or archive candidates is version 2 and carries the source catalog (an older xrmd must refuse it).
-            if (_candidates.Count > 0) writer.UpgradeFormat(PackageHeader.MappedVersion);
+            var plan = SchemaDelta.Compute(deltaScope, deltaNn, deltaOptions, coverage, forced, IsCustomerName);
+            // A package with maps or archive candidates carries the source catalog.
             var mapEntries = options.Maps is null && _candidates.Count == 0 ? [] : await WriteMapsAsync(writer, tables, optionValues, ct);
-            await SchemaDelta.WriteAsync(client, writer, plan, ct);
+            await SchemaDelta.WriteAsync(client, writer, plan, SchemaDelta.SourcePath, PublishersOf(plan), ct);
             schemaWarnings.AddRange(plan.Unsupported.Select(u => new PackageWarning("unsupported-metadata", $"{u.Kind} {u.Name}: {u.Reason}")));
-            schemaWarnings.AddRange(await DefaultOnlyComponents.FindAsync(client,
-                solutions.Where(s => exported.Any(e => e.UniqueName == s.UniqueName)).Select(s => s.SolutionId), ct));
-            Save(writer, p => p with { SchemaDone = true, Solutions = [.. exported], SchemaWarnings = schemaWarnings, Source = source, Options = fingerprint, MapEntries = [.. mapEntries], Candidates = [.. _candidates.Order(StringComparer.Ordinal)],
-                SolutionTables = [.. coverage.Tables.Order(StringComparer.OrdinalIgnoreCase)] });
+            Save(writer, p => p with { SchemaDone = true, Solutions = [], SchemaWarnings = schemaWarnings, Source = source, Options = fingerprint, MapEntries = [.. mapEntries], Candidates = [.. _candidates.Order(StringComparer.Ordinal)],
+                SolutionTables = [] });
         }
         warnings.AddRange(_progress.SchemaWarnings);
-        _solutionTables = new HashSet<string>(_progress.SolutionTables, StringComparer.OrdinalIgnoreCase);
         await FindCandidatesAsync(tables, ct);
 
         var byName = tables.ToDictionary(t => t.LogicalName, StringComparer.Ordinal);
@@ -211,6 +205,7 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
 
         var manifest = new PackageManifest
         {
+            FormatVersion = writer.FormatVersion,
             CreatedOn = DateTimeOffset.UtcNow,
             ToolVersion = typeof(Exporter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "",
             Source = _progress.Source ?? source,
@@ -244,8 +239,7 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
     {
         var parts = new List<string>
         {
-            string.Join(",", options.Solutions.Select(n => n.ToLowerInvariant()).Order(StringComparer.Ordinal)),
-            options.AllUnmanaged ? "all-unmanaged" : "",
+            "data-only",
             string.Join(",", options.Include.Select(n => n.ToLowerInvariant()).Order(StringComparer.Ordinal)),
             string.Join(",", options.Exclude.Select(n => n.ToLowerInvariant()).Order(StringComparer.Ordinal)),
         };
@@ -290,13 +284,39 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
         && (InXrmverse(t) || IsMapped(t.LogicalName) || _candidates.Contains(t.LogicalName));
 
     /// <summary>
-    /// A table that exists in the target after the schema phase (spec §6.3): an unmanaged custom table (an exported solution or the
-    /// schema delta creates it), a managed one an exported solution carries, or a standard one xrmverse has out of the box. Dataverse
-    /// marks many Microsoft tables as custom and managed (<c>appaction</c>, <c>powerpagecomponent</c>, …): like other standard tables
-    /// outside xrmverse, they are counted, never read.
+    /// A table whose rows a data migration carries (scenarios spec §5.1): an unmanaged custom table, a managed custom table of a
+    /// customer's publisher (its name starts with that publisher's prefix and <c>_</c>), or a standard one xrmverse has out of the box.
+    /// Dataverse marks many Microsoft tables as custom and managed (<c>appaction</c>, <c>powerpagecomponent</c>, …): like other standard
+    /// tables outside xrmverse, they are counted, never read.
     /// </summary>
     private bool InXrmverse(SourceTable t) =>
-        t.IsCustom ? !t.IsManaged || _solutionTables.Contains(t.LogicalName) : XrmverseTables.Contains(t.LogicalName);
+        t.IsCustom ? !t.IsManaged || IsCustomerName(t.LogicalName) : XrmverseTables.Contains(t.LogicalName);
+
+    /// <summary>The source's publishers that are not Microsoft's, read once per run.</summary>
+    private IReadOnlyList<SourcePublisher> _publishers = [];
+
+    /// <summary>A name that starts with the prefix of a customer's publisher and <c>_</c> (never a first-party prefix).</summary>
+    private bool IsCustomerName(string name) =>
+        name.IndexOf('_') is > 0 and var underscore && _publishers.Any(p => string.Equals(p.Prefix, name[..underscore], StringComparison.OrdinalIgnoreCase))
+        && !ExclusionCatalog.IsFirstParty(name);
+
+    private async Task<IReadOnlyList<SourcePublisher>> ReadPublishersAsync(CancellationToken ct)
+    {
+        var rows = await client.GetAllAsync("publishers?$select=uniquename,customizationprefix,customizationoptionvalueprefix,friendlyname", ct);
+        return [.. rows.Select(r => new SourcePublisher(Text(r, "uniquename"), Text(r, "customizationprefix"),
+                r.TryGetProperty("customizationoptionvalueprefix", out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0, Text(r, "friendlyname")))
+            .Where(p => p.Prefix.Length > 0 && !SolutionExporter.IsMicrosoft(new SourceSolution(Guid.Empty, p.UniqueName, "", false, p.Prefix, p.UniqueName)))
+            .OrderBy(p => p.Prefix, StringComparer.Ordinal)];
+
+        static string Text(JsonElement row, string name) => row.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
+    }
+
+    /// <summary>The customer publishers whose prefix names a component of <paramref name="plan"/>.</summary>
+    private IReadOnlyList<SourcePublisher> PublishersOf(SchemaDeltaPlan plan)
+    {
+        var names = plan.Tables.Concat(plan.Columns.Select(c => c.Column)).Concat(plan.Relationships).ToList();
+        return [.. _publishers.Where(p => names.Any(n => n.StartsWith(p.Prefix + "_", StringComparison.OrdinalIgnoreCase)))];
+    }
 
     private TableProgress? Current(string prefix)
     {
@@ -342,18 +362,6 @@ public sealed class Exporter(DataverseClient client, ExportOptions options, IPro
         const string message = "The signed-in user is not System Administrator: tables and records it cannot read are left out of the package.";
         if (options.RequireAdmin) throw new MigrationExportException(message);
         return [new PackageWarning("not-system-administrator", message)];
-    }
-
-    private async Task<List<SourceSolution>> ChooseSolutionsAsync(CancellationToken ct)
-    {
-        var all = await SolutionExporter.ListAsync(client, ct);
-        var missing = options.Solutions.Where(n => !all.Any(s => string.Equals(s.UniqueName, n, StringComparison.OrdinalIgnoreCase))).ToList();
-        if (missing.Count > 0) throw new MigrationExportException($"Solution(s) not found in the source environment: {string.Join(", ", missing)}.");
-        // Every installed managed solution (Microsoft's aside) is carried from its file (spec §6.2.3): rebuilding its schema
-        // from metadata would lose its layers, so a missing file stops the export with the list.
-        return [.. all.Where(s => (s.Managed && !SolutionExporter.IsMicrosoft(s))
-            || (options.AllUnmanaged && !s.Managed && !SolutionExporter.IsMicrosoft(s))
-            || options.Solutions.Contains(s.UniqueName, StringComparer.OrdinalIgnoreCase))];
     }
 
     /// <summary>How many tables RetrieveTotalRecordCount is asked about at once (the names go in the URL).</summary>

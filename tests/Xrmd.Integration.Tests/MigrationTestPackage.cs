@@ -50,10 +50,17 @@ internal static class MigrationTestPackage
     /// As <see cref="Build(string, Action{PackageBuilder}, int)"/>, with <paramref name="maps"/> (a format version 2 package: the maps and
     /// the source catalog stored as the exporter stores them) when not null.
     /// </summary>
-    public static string Build(string root, Action<PackageBuilder> build, PackageMapsPart? maps, int recordsPerChunk = 5000)
+    public static string Build(string root, Action<PackageBuilder> build, PackageMapsPart? maps, int recordsPerChunk = 5000) =>
+        Build(root, build, maps, recordsPerChunk, maps is null ? PackageHeader.CurrentVersion : PackageHeader.MappedVersion);
+
+    /// <summary>A data-only package (format 3, migration scenarios spec §8): <paramref name="build"/> adds <c>schema/source.json</c> and the data.</summary>
+    public static string BuildStructured(string root, Action<PackageBuilder> build, PackageMapsPart? maps = null) =>
+        Build(root, build, maps, 5000, PackageHeader.StructuredVersion);
+
+    private static string Build(string root, Action<PackageBuilder> build, PackageMapsPart? maps, int recordsPerChunk, int formatVersion)
     {
         var folder = Path.Combine(root, "pkg-" + Guid.NewGuid().ToString("N")[..8]);
-        using (var writer = PackageWriter.Create(folder, Passphrase, maps is null ? PackageHeader.CurrentVersion : PackageHeader.MappedVersion))
+        using (var writer = PackageWriter.Create(folder, Passphrase, formatVersion))
         {
             var builder = new PackageBuilder(writer, recordsPerChunk);
             build(builder);

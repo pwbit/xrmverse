@@ -55,6 +55,7 @@ public static class MigrationPackageEndpoints
         admin.MapGet("/migrate/packages/{id}", (Func<HttpContext, Task<IResult>>)GetAsync);
         admin.MapPost("/migrate/packages/{id}/complete", (Func<HttpContext, Task<IResult>>)CompleteAsync);
         admin.MapDelete("/migrate/packages/{id}", (Func<HttpContext, Task<IResult>>)DeleteAsync);
+        admin.MapPost("/migrate/packages/{id}/diff-solution", (Func<HttpContext, Task<IResult>>)DiffSolutionAsync);
         return admin;
     }
 
@@ -216,6 +217,14 @@ public static class MigrationPackageEndpoints
     }
 
     /// <summary>The JSON object of the request body; an empty body is an empty object, anything else is a 400.</summary>
+    /// <summary>The diff solutions of a plan (<see cref="MigrationRunService.DiffSolutionAsync"/>).</summary>
+    private static async Task<IResult> DiffSolutionAsync(HttpContext context)
+    {
+        var id = RouteId(context);
+        var body = await ReadBodyAsync(context);
+        return Results.Json(await MigrationRunService.DiffSolutionAsync(context.RequestServices, id, body, context.RequestAborted));
+    }
+
     internal static async Task<JsonObject> ReadBodyAsync(HttpContext context)
     {
         // No body at all (a POST with nothing to say) is an empty object; a body without a JSON content type is a 400 below.

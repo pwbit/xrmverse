@@ -32,7 +32,7 @@ public sealed class MigrateRunCommandTests : IDisposable
     }
 
     /// <summary>The Admin API: takes the upload, starts the run (or answers <paramref name="start"/>), and reports it <c>completed</c>.</summary>
-    private static Func<HttpRequestMessage, HttpResponseMessage> Xrmd(Func<HttpResponseMessage>? start = null) => req =>
+    private static Func<HttpRequestMessage, HttpResponseMessage> Xrmd(Func<HttpResponseMessage>? start = null, string? plan = null) => req =>
     {
         var path = req.RequestUri!.AbsolutePath;
         var method = req.Method.Method;
@@ -43,9 +43,28 @@ public sealed class MigrateRunCommandTests : IDisposable
             return start?.Invoke() ?? FakeHandler.Json(HttpStatusCode.Accepted, $$"""{"runId":"{{RunId}}","asyncOperationId":"{{Guid.NewGuid()}}"}""");
         if (path == $"/admin/migrate/runs/{RunId}") return FakeHandler.Json(HttpStatusCode.OK, $$"""{"runId":"{{RunId}}","state":"finalized","phase":10,"phases":["verify"]}""");
         if (path == $"/admin/migrate/runs/{RunId}/report")
-            return FakeHandler.Json(HttpStatusCode.OK, $$"""{"runId":"{{RunId}}","state":"completed","dryRun":true,"tables":[],"issues":[],"phases":[]}""");
+            return FakeHandler.Json(HttpStatusCode.OK, new System.Text.Json.Nodes.JsonObject
+            {
+                ["runId"] = RunId.ToString(), ["state"] = "completed", ["dryRun"] = true, ["tables"] = new System.Text.Json.Nodes.JsonArray(),
+                ["issues"] = new System.Text.Json.Nodes.JsonArray(), ["phases"] = new System.Text.Json.Nodes.JsonArray(), ["plan"] = plan,
+            }.ToJsonString());
         return new HttpResponseMessage(HttpStatusCode.NotFound);
     };
+
+    [Fact]
+    public async Task Run_stops_with_the_plan_when_the_organization_lacks_components()
+    {
+        const string plan = "version: 1\npackage: { source: x, createdOn: 2026-11-28T09:00:00Z, sha256: aa }\ntarget: { organization: o, checkedOn: 2026-11-28T09:00:00Z }\n"
+                            + "components:\n  - { kind: table, name: new_project, rows: 3, create: null }\n";
+        using var cli = await CliAsync(Environment(), Xrmd(plan: plan));
+        var work = Path.Combine(_root, "work");
+
+        (await cli.RunAsync(Run(work))).Should().Be(5, cli.Err.ToString());
+
+        (await File.ReadAllTextAsync(work + ".plan.yaml")).Should().Be(plan);
+        cli.Err.ToString().Should().Contain("diff-solution").And.Contain("--plan");
+        Paths(cli).Count(p => p.EndsWith("/admin/migrate/runs", StringComparison.Ordinal)).Should().Be(1, "only the dry run started");
+    }
 
     private static async Task<TestCli> CliAsync(FakeEnvironment env, Func<HttpRequestMessage, HttpResponseMessage> xrmd)
     {
@@ -64,7 +83,7 @@ public sealed class MigrateRunCommandTests : IDisposable
 
     private string[] Run(string work, params string[] extra) =>
     [
-        "migrate", "run", "--source", "https://contoso.example.com", "--solution", "xv_core", "--work", work,
+        "migrate", "run", "--source", "https://contoso.example.com", "--work", work,
         "--auth", "secret", "--client-id", "11111111-2222-3333-4444-555555555555", "--tenant", "contoso.example.com", "--parallel", "1", .. extra,
     ];
 
@@ -84,7 +103,11 @@ public sealed class MigrateRunCommandTests : IDisposable
         var firstAdmin = paths.FindIndex(p => p.Contains("/admin/migrate", StringComparison.Ordinal));
         lastSource.Should().BeGreaterThan(-1);
         firstAdmin.Should().BeGreaterThan(lastSource, "the import starts once the export is complete");
-        paths.Count(p => p.EndsWith("/admin/migrate/runs", StringComparison.Ordinal)).Should().Be(1);
+        // Migration scenarios spec §5.2: a dry run first checks the organization against the export, then the real run; one upload.
+        paths.Count(p => p.EndsWith("/admin/migrate/runs", StringComparison.Ordinal)).Should().Be(2);
+        var starts = cli.Handler.Requests.Select((r, i) => (r, i)).Where(x => x.r.Method == HttpMethod.Post && x.r.RequestUri!.AbsolutePath == "/admin/migrate/runs").ToList();
+        System.Text.Json.Nodes.JsonNode.Parse(cli.Handler.Bodies[starts[0].i]!)!["options"]!["dryRun"]!.GetValue<string>().Should().Be("true");
+        System.Text.Json.Nodes.JsonNode.Parse(cli.Handler.Bodies[starts[1].i]!)!["options"]!["dryRun"].Should().BeNull();
         paths.Count(p => p.EndsWith("/complete", StringComparison.Ordinal)).Should().Be(1);
     }
 
@@ -97,7 +120,7 @@ public sealed class MigrateRunCommandTests : IDisposable
 
         (await cli.RunAsync(Run(Path.Combine(_root, "work"), "--map", map, "--keep-export"))).Should().Be(0, cli.Err.ToString());
 
-        var start = cli.Handler.Requests.Select((r, i) => (r, i)).Single(x => x.r.Method == HttpMethod.Post && x.r.RequestUri!.AbsolutePath == "/admin/migrate/runs");
+        var start = cli.Handler.Requests.Select((r, i) => (r, i)).Last(x => x.r.Method == HttpMethod.Post && x.r.RequestUri!.AbsolutePath == "/admin/migrate/runs");
         var body = System.Text.Json.Nodes.JsonNode.Parse(cli.Handler.Bodies[start.i]!)!;
         body["maps"]!.AsArray().Select(m => m!.GetValue<string>()).Should().Equal(SyntheticPackage.SalesLikeYaml);
         using var reader = PackageReader.Open(Path.Combine(_root, "work"), SyntheticPackage.Passphrase);

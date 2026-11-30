@@ -48,6 +48,15 @@ internal sealed class FakeEnvironment
         {"value":[{"solutionid":"00000000-0000-0000-0000-0000000000d1","uniquename":"xv_core","version":"1.0.0.0","ismanaged":false,"publisherid":{"uniquename":"xv","customizationprefix":"xv"}}]}
         """;
 
+    /// <summary>The answer to the publishers query (read at request time).</summary>
+    public string PublishersJson { get; set; } = """
+        {"value":[
+          {"uniquename":"xv","customizationprefix":"xv","customizationoptionvalueprefix":10000,"friendlyname":"Example"},
+          {"uniquename":"contoso","customizationprefix":"new","customizationoptionvalueprefix":10001,"friendlyname":"Contoso"},
+          {"uniquename":"MicrosoftCorporation","customizationprefix":"","customizationoptionvalueprefix":0,"friendlyname":"Microsoft"}
+        ]}
+        """;
+
     public Table Add(string name, string key, bool custom, bool intersect, params (string Name, string Type, string[] Targets)[] columns)
     {
         var t = new Table(name, name + "s", key, custom, intersect, [(key, "Uniqueidentifier", []), .. columns], []);
@@ -98,6 +107,7 @@ internal sealed class FakeEnvironment
         Fake.GetJson(@"^/api/data/v9\.2/RetrieveCurrentOrganization", """{"Detail":{"EnvironmentId":"env-1"}}""");
         Fake.Get(@"/systemuserroles_association", (_, _) => FakeDataverse.Json($$"""{"value":[{"name":"Role","_roletemplateid_value":"{{UserRoleTemplate}}"}]}"""));
         Fake.Get(@"^/api/data/v9\.2/solutions\?", (_, _) => FakeDataverse.Json(SolutionsJson));
+        Fake.Get(@"^/api/data/v9\.2/publishers\?", (_, _) => FakeDataverse.Json(PublishersJson));
         Fake.On(HttpMethod.Post, "ExportSolution$", (_, _) => FakeDataverse.Json(JsonSerializer.Serialize(new
         {
             ExportSolutionFile = Convert.ToBase64String(SolutionZip.Build("xv_core", "1.0.0.0", false,

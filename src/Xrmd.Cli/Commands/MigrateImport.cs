@@ -88,10 +88,12 @@ internal static class MigrateImport
     /// starts the run: returns its id. <paramref name="maps"/> (YAML texts), when given, replace the package's maps for the run.
     /// </summary>
     public static async Task<Guid> StartAsync(CliContext ctx, Http.XrmdClient client, string? file, string? serverPath, JsonObject? usersJson,
-        IReadOnlyList<string>? maps, JsonObject options, string passphrase, CancellationToken ct)
+        IReadOnlyList<string>? maps, JsonObject options, string passphrase, CancellationToken ct, string? plan = null, Guid? uploaded = null)
     {
         var body = new JsonObject { ["passphrase"] = passphrase };
-        if (file is not null) body["packageId"] = (await UploadAsync(ctx, client, file, ct)).ToString();
+        if (plan is not null) body["plan"] = plan;
+        if (uploaded is { } done) body["packageId"] = done.ToString();
+        else if (file is not null) body["packageId"] = (await UploadAsync(ctx, client, file, ct)).ToString();
         else body["serverPath"] = serverPath;
         if (usersJson is not null) body["users"] = usersJson;
         if (maps is { Count: > 0 }) body["maps"] = new JsonArray([.. maps.Select(m => (JsonNode)m)]);
@@ -255,6 +257,31 @@ internal static class MigrateImport
     /// and returns the exit code: <paramref name="waited"/> when it is not OK, else <see cref="ExitCodes.Rejected"/> when the report
     /// says it has errors (<c>hasErrors</c>: the real run would stop), whatever the cap on its listed issues; and the report.
     /// </summary>
+    /// <summary>
+    /// The plan file <paramref name="path"/> (migration scenarios spec §5.2), read and checked before anything is sent: exit 2 naming the
+    /// problem and its line when it is not a valid plan.
+    /// </summary>
+    public static string ReadPlan(string path)
+    {
+        if (!File.Exists(path)) throw new CliException(ExitCodes.Usage, $"'{path}' does not exist.");
+        var text = File.ReadAllText(path);
+        try { Xrmd.Migration.Planning.PlanReader.Read(text); }
+        catch (Xrmd.Migration.Planning.PlanFileException e) { throw new CliException(ExitCodes.Usage, $"{path}: {e.Message}", e); }
+        return text;
+    }
+
+    /// <summary>Writes the <c>plan</c> of a dry run's report to <paramref name="path"/>; a report without one (a package of format 1 or 2) is said so.</summary>
+    public static async Task WritePlanAsync(CliContext ctx, JsonElement report, string path, CancellationToken ct)
+    {
+        if (!report.TryGetProperty("plan", out var plan) || plan.ValueKind != JsonValueKind.String)
+        {
+            await ctx.Env.Err.WriteLineAsync("This dry run wrote no plan: the package is not a data-only package (format 3); export it again.");
+            return;
+        }
+        await File.WriteAllTextAsync(path, plan.GetString(), ct);
+        await ctx.Env.Err.WriteLineAsync($"Plan written to {path}: set create to yes or no for each component, then run 'xrmd migrate diff-solution' with it.");
+    }
+
     public static async Task<(int Exit, JsonElement Report)> PrintDryRunReportAsync(CliContext ctx, XrmdClient client, Guid runId, int waited, CancellationToken ct)
     {
         var report = (await client.AdminAsync(HttpMethod.Get, $"migrate/runs/{runId}/report", cancellationToken: ct)).Json
