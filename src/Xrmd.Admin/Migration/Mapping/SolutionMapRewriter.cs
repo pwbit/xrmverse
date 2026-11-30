@@ -117,8 +117,10 @@ public static class SolutionMapRewriter
         private (bool Strip, string? Target) Verdict(string table)
         {
             table = table.ToLowerInvariant();
-            // A process or step of no table (an action, a global message) names "none".
-            if (table is "none") return (false, null);
+            // A process or step of no table (an action, a global message) names "none". "owner" is the target of the owner
+            // relationship of every user or team owned table (owner_<table>, lookup ownerid): not a table of its own but systemuser
+            // or team, which every organization has, so it is never missing.
+            if (table is "none" or "owner") return (false, null);
             if (_verdicts.TryGetValue(table, out var verdict)) return verdict;
             verdict = maps.TargetOf(table) is { } target ? (true, (string?)target)
                 : maps.BySource(table) is null && isMissingTable(table) ? (true, (string?)null)

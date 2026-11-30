@@ -289,6 +289,23 @@ public sealed class MigrationSolutionMapTests(XrmdFixture fx) : IDisposable
         (await h.IssuesAsync()).Should().NotContain(i => i.Code.StartsWith("component-of-", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Owner_relationship_of_a_user_owned_table_is_kept(bool managed)
+    {
+        // Dataverse writes the owner lookup of every user owned table as the relationship owner_<table> to "owner", a table no
+        // organization has by that name: it is systemuser or team, never a missing Microsoft table.
+        var file = SolutionFile(managed,
+            [Progetto()],
+            [OneToMany("owner_new_progetto", referenced: "owner", referencing: "new_progetto", "ownerid")],
+            [(1, "new_progetto", 0)]);
+        var rewrite = SolutionMapRewriter.Rewrite(file, MigrationMaps.Parse([LeadMap]), table => table == "owner");
+        rewrite.Changed.Should().BeFalse("a managed solution would otherwise be refused, and the report would list ownerid as removed");
+        rewrite.Removed.Should().BeEmpty();
+        rewrite.Zip.Should().Equal(file);
+    }
+
     [Fact]
     public void Solution_without_mapped_components_is_not_rewritten()
     {
