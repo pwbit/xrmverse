@@ -476,8 +476,9 @@ public sealed class PluginContextGoldenTests(XrmdFixture fx) : IAsyncLifetime
 
         await SectionAsync("steps registered to run as another user, with a nested call",
             await StoredPipesAsync(), await StoredLogsAsync(),
-            "pb_pipelog createdby=" + await ScalarAsync($"SELECT MIN(createdby) FROM data.{PipeLog}"),
-            "pb_pipelog owner=" + await ScalarAsync($"SELECT MIN(ownerid) FROM data.{PipeLog}"));
+            // TOP 1 ... ORDER BY, not MIN: PostgreSQL has no min(uuid).
+            "pb_pipelog createdby=" + await ScalarAsync($"SELECT TOP 1 createdby FROM data.{PipeLog} ORDER BY createdby"),
+            "pb_pipelog owner=" + await ScalarAsync($"SELECT TOP 1 ownerid FROM data.{PipeLog} ORDER BY ownerid"));
     }
 
     private async Task InPlaceMutationsAsync()
