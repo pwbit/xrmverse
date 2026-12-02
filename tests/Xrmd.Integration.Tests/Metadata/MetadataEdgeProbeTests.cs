@@ -369,13 +369,13 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Task 4 (Decision 4): the six reads are no longer bridged (the bridge kept its 20 other names; 19 since S.2e4a moved
-    /// CalculateRollupField), and the core's SDK boundary pairs each of their model responses with today's typed SDK response, named
+    /// CalculateRollupField, 15 since S.2e4b moved the four duplicate messages), and the core's SDK boundary pairs each of their model responses with today's typed SDK response, named
     /// with the canonical name.
     /// </summary>
     [Fact]
     public void Metadata_reads_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().HaveCount(19);
+        CoreSdkMessages.Bridged.Should().HaveCount(15);
         CoreSdkMessages.Bridged.Should().NotContain(MetadataReads.Messages);
         MetadataReads.Messages.Should().BeEquivalentTo(TypedReads.Select(r => r.Name));
         foreach (var (name, type) in TypedReads)

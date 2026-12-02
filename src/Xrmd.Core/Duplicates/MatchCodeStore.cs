@@ -1,11 +1,10 @@
 using System.Data;
 using System.Data.Common;
 using System.Text;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
 
 namespace Xrmd.Core.Duplicates;
@@ -14,7 +13,7 @@ namespace Xrmd.Core.Duplicates;
 /// The match code tables of the rules in Publishing or Published (plan 2.15, ruling D9): <c>meta.matchcode_{ruleid:N}</c>
 /// (<c>objectid</c> primary key, <c>matchcode binary(32)</c> indexed) holding the code of each row of the rule's matching
 /// table, registered in <c>meta.matchcode_table</c>. Every core write keeps them in its own transaction
-/// (<see cref="RefreshAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/>, <see cref="RemoveAsync"/>), and the publish
+/// (<see cref="RefreshAsync(DataSession, TableDefinition, Guid, CancellationToken)"/>, <see cref="RemoveAsync"/>), and the publish
 /// job fills them (<see cref="FillBatchAsync"/>). Table names come from <see cref="MatchCodeTableName"/> only (a GUID), so no
 /// text of a user ever reaches the DDL.
 /// </summary>
@@ -32,26 +31,26 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     /// or Published whose matching table is <paramref name="m"/>, writes its code (or deletes it when the row has none or no
     /// longer exists). Nothing is read when no rule matches the table.
     /// </summary>
-    public async Task RefreshAsync(DataSession s, EntityMetadata m, Guid id, CancellationToken ct)
+    public async Task RefreshAsync(DataSession s, TableDefinition m, Guid id, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(m);
         await cache.EnsureLoadedAsync(s, ct);
-        var rules = cache.ForMatching(m.LogicalName);
+        var rules = cache.ForMatching(m.LogicalName!);
         if (rules.Count > 0) await RefreshAsync(s, m, [id], rules, ct);
     }
 
     /// <summary>
-    /// <see cref="RefreshAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> for an Update that wrote
+    /// <see cref="RefreshAsync(DataSession, TableDefinition, Guid, CancellationToken)"/> for an Update that wrote
     /// <paramref name="changed"/>: only when one of them is a matching attribute of a rule (a code depends on nothing else).
     /// </summary>
-    public async Task RefreshAsync(DataSession s, EntityMetadata m, Guid id, IEnumerable<string> changed, CancellationToken ct)
+    public async Task RefreshAsync(DataSession s, TableDefinition m, Guid id, IEnumerable<string> changed, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(changed);
         await cache.EnsureLoadedAsync(s, ct);
-        var rules = cache.ForMatching(m.LogicalName);
+        var rules = cache.ForMatching(m.LogicalName!);
         if (rules.Count == 0) return;
         var names = changed.ToHashSet(StringComparer.Ordinal);
         var touched = rules.Where(r => r.Conditions.Any(c => names.Contains(c.MatchingAttribute))).ToList();
@@ -62,14 +61,14 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     /// The rows of <paramref name="m"/> whose <paramref name="lookup"/> holds <paramref name="id"/>, when a rule matches on that
     /// lookup (empty otherwise): the rows a RemoveLink is about to clear, refreshed by <see cref="RefreshManyAsync"/> once it has.
     /// </summary>
-    public async Task<IReadOnlyList<Guid>> RowsReferencingAsync(DataSession s, EntityMetadata m, string lookup, Guid id, CancellationToken ct)
+    public async Task<IReadOnlyList<Guid>> RowsReferencingAsync(DataSession s, TableDefinition m, string lookup, Guid id, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(m);
         await cache.EnsureLoadedAsync(s, ct);
-        if (!cache.ForMatching(m.LogicalName).Any(r => r.Conditions.Any(c => c.MatchingAttribute == lookup))) return [];
+        if (!cache.ForMatching(m.LogicalName!).Any(r => r.Conditions.Any(c => c.MatchingAttribute == lookup))) return [];
         await using var cmd = s.Command(
-            $"SELECT {s.Dialect.Quote(SystemAttributes.PrimaryIdName(m))} FROM {s.DataTable(m.LogicalName)} WHERE {s.Dialect.Quote(lookup)} = @_id");
+            $"SELECT {s.Dialect.Quote(SystemAttributes.PrimaryIdName(m))} FROM {s.DataTable(m.LogicalName!)} WHERE {s.Dialect.Quote(lookup)} = @_id");
         cmd.AddParameter("@_id", DbType.Guid, id);
         var ids = new List<Guid>();
         await using var rd = await cmd.ExecuteReaderAsync(ct);
@@ -77,15 +76,15 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
         return ids;
     }
 
-    /// <summary><see cref="RefreshAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> for several rows.</summary>
-    public async Task RefreshManyAsync(DataSession s, EntityMetadata m, IReadOnlyList<Guid> ids, CancellationToken ct)
+    /// <summary><see cref="RefreshAsync(DataSession, TableDefinition, Guid, CancellationToken)"/> for several rows.</summary>
+    public async Task RefreshManyAsync(DataSession s, TableDefinition m, IReadOnlyList<Guid> ids, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(ids);
         if (ids.Count == 0) return;
         await cache.EnsureLoadedAsync(s, ct);
-        var rules = cache.ForMatching(m.LogicalName);
+        var rules = cache.ForMatching(m.LogicalName!);
         if (rules.Count > 0) await RefreshAsync(s, m, ids, rules, ct);
     }
 
@@ -229,13 +228,13 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(rule);
-        var m = store.GetEntity(rule.MatchingEntity)
+        var m = store.GetTable(rule.MatchingEntity)
                 ?? throw new InvalidOperationException($"The matching table '{rule.MatchingEntity}' of duplicate detection rule {rule.Id} does not exist.");
         // PostgreSQL: a row created by a transaction still open is invisible to the batch's FOR SHARE read, where SQL Server's
         // REPEATABLEREAD read waits for it. The first batch waits for every open writer of the table instead (a writer whose
         // rule cache predates the publish wrote no code; every later write reloads the cache and codes its row itself). Nothing
         // is sent on SQL Server.
-        if (after is null) await s.Dialect.LockTableSharedAsync(s, DdlGenerator.DataSchema, m.LogicalName, ct);
+        if (after is null) await s.Dialect.LockTableSharedAsync(s, DdlGenerator.DataSchema, m.LogicalName!, ct);
         var rows = await ReadRowsAsync(s, m, MatchingAttributes([rule]), after, size, null, ct);
         if (AfterBackfillReadForTest is { } hook) await hook(rule.Id);
         if (!await IsCurrentPublishAsync(s, rule.Id, publishJob, ct)) return (false, rows.Count, null);
@@ -314,15 +313,15 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
 
     private sealed record Row(Guid Id, Dictionary<string, object?> Values);
 
-    private byte[]? Code(PublishedRule rule, EntityMetadata m, Dictionary<string, object?> values) =>
+    private byte[]? Code(PublishedRule rule, TableDefinition m, Dictionary<string, object?> values) =>
         MatchCode.Compute(rule, MatchSide.Matching, name => values.GetValueOrDefault(name), name => Attribute(m, name));
 
-    private static AttributeMetadata Attribute(EntityMetadata m, string name) =>
+    private static ColumnDefinition Attribute(TableDefinition m, string name) =>
         m.Attributes?.FirstOrDefault(a => a.LogicalName == name)
         ?? throw new InvalidOperationException($"The column '{m.LogicalName}.{name}' of a duplicate detection rule does not exist.");
 
     /// <summary>Writes (or deletes, for a null code) each row's code in each rule's table, in one batch.</summary>
-    private async Task RefreshAsync(DataSession s, EntityMetadata m, IReadOnlyList<Guid> ids, IReadOnlyList<PublishedRule> rules,
+    private async Task RefreshAsync(DataSession s, TableDefinition m, IReadOnlyList<Guid> ids, IReadOnlyList<PublishedRule> rules,
         CancellationToken ct)
     {
         // One id and one code per rule for each row: chunks stay within SQL Server's 2100 parameters.
@@ -337,7 +336,7 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     /// key lock of the row in that table, an <c>UPDATE</c> under a key-range lock (so the publish job's
     /// <c>INSERT … WHERE NOT EXISTS</c> cannot slip in between on SQL Server) and an <c>INSERT</c> when it changed no row.
     /// </remarks>
-    private async Task RefreshChunkAsync(DataSession s, EntityMetadata m, IReadOnlyList<Guid> ids, IReadOnlyList<PublishedRule> rules,
+    private async Task RefreshChunkAsync(DataSession s, TableDefinition m, IReadOnlyList<Guid> ids, IReadOnlyList<PublishedRule> rules,
         CancellationToken ct)
     {
         var rows = (await ReadRowsAsync(s, m, MatchingAttributes(rules), null, null, ids, ct)).ToDictionary(r => r.Id);
@@ -388,11 +387,11 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     }
 
     /// <summary>
-    /// The stored values of <paramref name="attributes"/> of the row <paramref name="id"/> of <paramref name="m"/>, read in
+    /// The stored values of <paramref name="attributes"/> of the row <paramref name="id"/> of <paramref name="m"/> (model values), read in
     /// <paramref name="s"/> as the match codes read them (so a code computed from them equals the row's stored code); null when the
     /// row does not exist.
     /// </summary>
-    public async Task<IReadOnlyDictionary<string, object?>?> ReadValuesAsync(DataSession s, EntityMetadata m, Guid id,
+    public async Task<IReadOnlyDictionary<string, object?>?> ReadValuesAsync(DataSession s, TableDefinition m, Guid id,
         IEnumerable<string> attributes, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -409,13 +408,13 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
     /// Reads <paramref name="attributes"/> of the rows of <paramref name="m"/>: the rows <paramref name="ids"/>, or else a page of at
     /// most <paramref name="size"/> rows after the key <paramref name="after"/> (from the first when null).
     /// </summary>
-    private async Task<List<Row>> ReadRowsAsync(DataSession s, EntityMetadata m, IEnumerable<string> attributes, Guid? after, int? size,
+    private async Task<List<Row>> ReadRowsAsync(DataSession s, TableDefinition m, IEnumerable<string> attributes, Guid? after, int? size,
         IReadOnlyList<Guid>? ids, CancellationToken ct)
     {
         var d = s.Dialect;
         var pk = SystemAttributes.PrimaryIdName(m);
         var columns = new List<string> { d.Quote(pk) };
-        var reads = new List<(AttributeMetadata Attribute, int Ordinal, int? TypeOrdinal)>();
+        var reads = new List<(ColumnDefinition Attribute, int Ordinal, int? TypeOrdinal)>();
         foreach (var name in attributes.Distinct(StringComparer.Ordinal))
         {
             var a = Attribute(m, name);
@@ -454,7 +453,7 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
         var hint = ids is null ? d.LockHint(RowLock.RepeatableRead) : "";
         var clause = ids is null ? d.LockClause(RowLock.RepeatableRead) : "";
         await using var cmd = s.Command(
-            d.Limit($"SELECT {string.Join(", ", columns)} FROM {s.DataTable(m.LogicalName)}{hint} {where} ORDER BY {d.Quote(pk)}", top) + clause);
+            d.Limit($"SELECT {string.Join(", ", columns)} FROM {s.DataTable(m.LogicalName!)}{hint} {where} ORDER BY {d.Quote(pk)}", top) + clause);
         cmd.AddParameters(parameters);
         var rows = new List<Row>();
         await using var rd = await cmd.ExecuteReaderAsync(ct);
@@ -462,7 +461,7 @@ public sealed class MatchCodeStore(IMetadataStore store, DuplicateRuleCache cach
         {
             var values = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var (a, ordinal, typeOrdinal) in reads)
-                values[a.LogicalName] = rd.IsDBNull(ordinal) ? null : EntityRowMapper.ReadValue(rd, ordinal, a, typeOrdinal, store.GetEntityByObjectTypeCode);
+                values[a.LogicalName!] = rd.IsDBNull(ordinal) ? null : EntityRowMapper.ReadValue(rd, ordinal, a, typeOrdinal, store.GetTableByObjectTypeCode);
             rows.Add(new Row(rd.GetGuid(0), values));
         }
         return rows;

@@ -1,0 +1,95 @@
+emailaddress1 case-insensitive job: 3/30/null
+emailaddress1 case-sensitive job: 3/30/null
+lastname first 3 job: 3/30/null
+telephone1 last 4 job: 3/30/null
+parentcustomerid job: 3/30/null
+emailaddress1 case-insensitive full before: 5109D9E6BC23D3E317F441C3A07FFA7462E6B530CDB03545E333CE672544454E
+emailaddress1 case-insensitive variant before: 5109D9E6BC23D3E317F441C3A07FFA7462E6B530CDB03545E333CE672544454E
+emailaddress1 case-insensitive blank before: null
+emailaddress1 case-insensitive full after: 5109D9E6BC23D3E317F441C3A07FFA7462E6B530CDB03545E333CE672544454E
+emailaddress1 case-insensitive variant after: 5109D9E6BC23D3E317F441C3A07FFA7462E6B530CDB03545E333CE672544454E
+emailaddress1 case-insensitive blank after: null
+emailaddress1 case-sensitive full before: 5945402050BB46ED9699481557246D272550E71EF3EBE6D0EB582C261949F5DB
+emailaddress1 case-sensitive variant before: 1CB74B5E69BCE20F974032E5134E3FC880A774E6973906FE705DC4DFF60CC515
+emailaddress1 case-sensitive blank before: null
+emailaddress1 case-sensitive full after: 5945402050BB46ED9699481557246D272550E71EF3EBE6D0EB582C261949F5DB
+emailaddress1 case-sensitive variant after: 1CB74B5E69BCE20F974032E5134E3FC880A774E6973906FE705DC4DFF60CC515
+emailaddress1 case-sensitive blank after: null
+lastname first 3 full before: 884F700C12E97522BBDB5ABE6D00161BDD8D38E8B207C4AC81A7CEFA52B403A8
+lastname first 3 variant before: 884F700C12E97522BBDB5ABE6D00161BDD8D38E8B207C4AC81A7CEFA52B403A8
+lastname first 3 blank before: null
+lastname first 3 full after: 884F700C12E97522BBDB5ABE6D00161BDD8D38E8B207C4AC81A7CEFA52B403A8
+lastname first 3 variant after: 884F700C12E97522BBDB5ABE6D00161BDD8D38E8B207C4AC81A7CEFA52B403A8
+lastname first 3 blank after: null
+telephone1 last 4 full before: 591D80DF414D4CCCDE54CEE36782659829620E8051DB1315F0D5FC6E2F04EC93
+telephone1 last 4 variant before: null
+telephone1 last 4 blank before: null
+telephone1 last 4 full after: 591D80DF414D4CCCDE54CEE36782659829620E8051DB1315F0D5FC6E2F04EC93
+telephone1 last 4 variant after: null
+telephone1 last 4 blank after: null
+parentcustomerid full before: 8131F1FF55B2F384E57B8D6510E2D62428A6AFE5EF33E195C0929A31EAFB3D8E
+parentcustomerid variant before: null
+parentcustomerid blank before: null
+parentcustomerid full after: 8131F1FF55B2F384E57B8D6510E2D62428A6AFE5EF33E195C0929A31EAFB3D8E
+parentcustomerid variant after: null
+parentcustomerid blank after: null
+ownerid job: 3/30/null
+gendercode job: 3/30/null
+donotemail job: 3/30/null
+numberofchildren job: 3/30/null
+creditlimit job: 3/30/null
+ownerid full before: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+ownerid variant before: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+ownerid blank before: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+ownerid full after: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+ownerid variant after: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+ownerid blank after: 6BBCE98B13437A5B81A1D1B397E3241098A55957BA6FD0E34DE50F33181ED4B2
+gendercode full before: 11F0530A8259FFFB552FDABDE5EE5128A41C02684C48B9606B57C064D7853048
+gendercode variant before: B938C7E394E2A43E45AC554FE585C5222C6FB85DF92FCBE87E2BADA5154C770B
+gendercode blank before: null
+gendercode full after: 11F0530A8259FFFB552FDABDE5EE5128A41C02684C48B9606B57C064D7853048
+gendercode variant after: B938C7E394E2A43E45AC554FE585C5222C6FB85DF92FCBE87E2BADA5154C770B
+gendercode blank after: null
+donotemail full before: B938C7E394E2A43E45AC554FE585C5222C6FB85DF92FCBE87E2BADA5154C770B
+donotemail variant before: CB1CC66C6E35FC967C25DAD5670186FE8CBA0273C93D87B95E8C13BDE944222F
+donotemail blank before: null
+donotemail full after: B938C7E394E2A43E45AC554FE585C5222C6FB85DF92FCBE87E2BADA5154C770B
+donotemail variant after: CB1CC66C6E35FC967C25DAD5670186FE8CBA0273C93D87B95E8C13BDE944222F
+donotemail blank after: null
+numberofchildren full before: 9E480582D740FF56A9306934392D69FC3186FB6B0139B89D462045B96134A317
+numberofchildren variant before: CB1CC66C6E35FC967C25DAD5670186FE8CBA0273C93D87B95E8C13BDE944222F
+numberofchildren blank before: null
+numberofchildren full after: 9E480582D740FF56A9306934392D69FC3186FB6B0139B89D462045B96134A317
+numberofchildren variant after: CB1CC66C6E35FC967C25DAD5670186FE8CBA0273C93D87B95E8C13BDE944222F
+numberofchildren blank after: null
+creditlimit full before: 39440943C130AE3C7BCF0AC87C37380B4673EA0604456DE82E3880D60C3AED8E
+creditlimit variant before: 92EE1A1323E261FD12A9DCF8211211AB9E54227CCA09B1F42D06156C1792C029
+creditlimit blank before: null
+creditlimit full after: 39440943C130AE3C7BCF0AC87C37380B4673EA0604456DE82E3880D60C3AED8E
+creditlimit variant after: 92EE1A1323E261FD12A9DCF8211211AB9E54227CCA09B1F42D06156C1792C029
+creditlimit blank after: null
+address1_latitude job: 3/30/null
+birthdate Same Date job: 3/30/null
+lastname + telephone1 job: 3/30/null
+address1_latitude full before: F6BB5326198BD063C7EE094103D84D6714E283AC3081294339F57162B0E0AAF5
+address1_latitude variant before: 92EE1A1323E261FD12A9DCF8211211AB9E54227CCA09B1F42D06156C1792C029
+address1_latitude blank before: null
+address1_latitude full after: F6BB5326198BD063C7EE094103D84D6714E283AC3081294339F57162B0E0AAF5
+address1_latitude variant after: 92EE1A1323E261FD12A9DCF8211211AB9E54227CCA09B1F42D06156C1792C029
+address1_latitude blank after: null
+birthdate Same Date full before: 1E066DE75C9C0438D4FE70316603754ADA8918E119A9A307A4877F723E37FA69
+birthdate Same Date variant before: 1E066DE75C9C0438D4FE70316603754ADA8918E119A9A307A4877F723E37FA69
+birthdate Same Date blank before: null
+birthdate Same Date full after: 1E066DE75C9C0438D4FE70316603754ADA8918E119A9A307A4877F723E37FA69
+birthdate Same Date variant after: 1E066DE75C9C0438D4FE70316603754ADA8918E119A9A307A4877F723E37FA69
+birthdate Same Date blank after: null
+lastname + telephone1 full before: 501A0FFA7ECE803B30301F96700B9EA4B23CDA3776C0D09B075BE3ACE9D85C5D
+lastname + telephone1 variant before: CBFC88E34C588B69E9B332B026EC008F78080752325D6B0907877AFA76CFC106
+lastname + telephone1 blank before: null
+lastname + telephone1 full after: 501A0FFA7ECE803B30301F96700B9EA4B23CDA3776C0D09B075BE3ACE9D85C5D
+lastname + telephone1 variant after: CBFC88E34C588B69E9B332B026EC008F78080752325D6B0907877AFA76CFC106
+lastname + telephone1 blank after: null
+service duplicate Create: XrmdFaultException|0x80040333|412|A duplicate record was found: a published duplicate detection rule matches an existing record. Change the values or suppress duplicate detection.
+service Update re-sending the matched value: OK UpdateResponse|Update
+service Update changing only the case: OK UpdateResponse|Update
+service Update to a duplicate value: XrmdFaultException|0x80040333|412|A duplicate record was found: a published duplicate detection rule matches an existing record. Change the values or suppress duplicate detection.

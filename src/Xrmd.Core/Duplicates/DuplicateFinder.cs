@@ -1,14 +1,12 @@
 using System.Data;
 using System.Data.Common;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Query.Model;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
 
@@ -37,7 +35,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     /// <c>uniqueidentifier</c> order (stable for paging), without <paramref name="exclude"/>. Every row counts, whatever the
     /// reader may see; a rule with <c>excludeinactiverecords</c> leaves out the rows whose <c>statecode</c> is not 0.
     /// </summary>
-    /// <param name="values">The value of a base-side attribute (an SDK value), null when the row has none.</param>
+    /// <param name="values">The value of a base-side attribute (a model value), null when the row has none.</param>
     /// <exception cref="XrmdFaultException">400 for an unknown table, or a value that cannot be coded.</exception>
     public async Task<IReadOnlyList<Guid>> FindAsync(DataSession s, string baseEntity, string matchingEntity, Func<string, object?> values,
         Guid? exclude, int top, CancellationToken ct)
@@ -67,7 +65,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
 
     /// <summary>
     /// The Create/Update check (rulings D1, D2): refuses <paramref name="merged"/> when a row duplicates it under a Published rule
-    /// whose base table is <paramref name="m"/>, provided the organization switches (<c>isduplicatedetectionenabled</c> and
+    /// whose base table is <paramref name="table"/>, provided the organization switches (<c>isduplicatedetectionenabled</c> and
     /// <c>…foronlinecreateupdate</c>) and the table's <c>IsDuplicateDetectionEnabled</c> are on. The row itself is not a duplicate.
     /// </summary>
     /// <param name="merged">The values the write stores (stage 20 plug-ins included). On Update it carries the changed columns
@@ -76,15 +74,20 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     /// them whose code differs from the stored row's code are checked (RF1), so editing a row that already has a duplicate, or
     /// sending its matched values back unchanged, does not fail.</param>
     /// <exception cref="XrmdFaultException">412 <see cref="ErrorCodes.DuplicateRecordsFound"/>.</exception>
-    public async Task DemandNoDuplicateAsync(DataSession s, EntityMetadata m, Entity merged, Guid id, IReadOnlyCollection<string>? changedColumns,
+    /// <remarks>
+    /// S.2e4b: on the model, called by the core's Create and Update directly. The table's flag is checked first, before anything is
+    /// read (the guard the bridge it replaces copied), so a table without detection needs no session.
+    /// </remarks>
+    public async Task DemandNoDuplicateAsync(DataSession s, TableDefinition table, Record merged, Guid id, IReadOnlyCollection<string>? changedColumns,
         CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(s);
-        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(merged);
-        if (m.IsDuplicateDetectionEnabled?.Value != true) return;
+        if (table.IsDuplicateDetectionEnabled?.Value != true) return;
+        ArgumentNullException.ThrowIfNull(s);
+        var m = table;
         await codes.Cache.EnsureLoadedAsync(s, ct);
-        var rules = Published(m.LogicalName).ToList();
+        var rules = Published(m.LogicalName!).ToList();
         if (changedColumns is not null)
         {
             var changed = changedColumns.ToHashSet(StringComparer.Ordinal);
@@ -122,7 +125,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     /// <param name="paging">Absent, or a zero <c>Count</c>/<c>PageNumber</c>: page 1 of <see cref="MaxPageSize"/>.</param>
     /// <exception cref="XrmdFaultException">400 for an unknown table, a page size outside 1 to 5000 or a page number below 1; 403
     /// FieldReadDenied (0x8004F504) when an applicable rule compares a secured column the caller cannot read.</exception>
-    public async Task<EntityCollection> RetrieveAsync(DataSession s, Caller caller, Entity business, string matchingEntity, PagingInfo? paging,
+    public async Task<RecordCollection> RetrieveAsync(DataSession s, Caller caller, Record business, string matchingEntity, QueryPaging? paging,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -135,15 +138,15 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
         if (page < 1) throw XrmdFaultException.InvalidArgument($"The page number of {RetrieveMessage} must be 1 or greater, got {page}.");
         var m = EntityOf(business.LogicalName);
         var matching = EntityOf(matchingEntity);
-        var result = new EntityCollection { EntityName = matching.LogicalName };
+        var result = new RecordCollection { EntityName = matching.LogicalName };
 
         await codes.Cache.EnsureLoadedAsync(s, ct);
-        var rules = Published(m.LogicalName).Where(r => r.MatchingEntity == matching.LogicalName).ToList();
+        var rules = Published(m.LogicalName!).Where(r => r.MatchingEntity == matching.LogicalName).ToList();
         if (rules.Count == 0) return result;
         // Ruling F3: a condition is a filter on the matched rows (and, with a stored id, on that row's values), and the matches
         // come back: the caller must be able to read every column the rules compare, as for a condition of a query.
         await core.DemandFilterableAsync(caller, rules.SelectMany(r => r.Conditions)
-            .SelectMany(c => new[] { (m.LogicalName, c.BaseAttribute), (matching.LogicalName, c.MatchingAttribute) })
+            .SelectMany(c => new[] { (m.LogicalName!, c.BaseAttribute), (matching.LogicalName!, c.MatchingAttribute) })
             .Distinct(), ct);
 
         Func<string, object?> values = name => business.Attributes.TryGetValue(name, out var v) ? v : null;
@@ -158,14 +161,14 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
 
         // The readable matches, in the candidates' order, until one past the page (for MoreRecords).
         var wanted = (long)page * size + 1;
-        var readable = new List<Entity>();
+        var readable = new List<Record>();
         foreach (var chunk in candidates.Chunk(ReadChunk))
         {
             readable.AddRange(await ReadAsCallerAsync(s, caller, matching, chunk, ct));
             if (readable.Count >= wanted) break;
         }
         var skip = (long)(page - 1) * size;
-        result.Entities.AddRange(readable.Skip((int)Math.Min(skip, int.MaxValue)).Take(size));
+        foreach (var row in readable.Skip((int)Math.Min(skip, int.MaxValue)).Take(size)) result.Records.Add(row);
         result.MoreRecords = readable.Count > skip + size;
         return result;
     }
@@ -175,7 +178,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     private IEnumerable<PublishedRule> Published(string baseEntity) =>
         codes.Cache.ForBase(baseEntity).Where(r => r.StatusCode == RuleStatus.Published);
 
-    private static byte[]? BaseCode(PublishedRule rule, EntityMetadata m, Func<string, object?> values) =>
+    private static byte[]? BaseCode(PublishedRule rule, TableDefinition m, Func<string, object?> values) =>
         MatchCode.Compute(rule, MatchSide.Base, values, name => Attribute(m, name));
 
     private static bool SameCode(byte[]? a, byte[]? b) => a is null ? b is null : b is not null && a.AsSpan().SequenceEqual(b);
@@ -184,18 +187,19 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
         rules.SelectMany(r => r.Conditions).Select(c => c.BaseAttribute).Distinct(StringComparer.Ordinal);
 
     /// <summary>The row excluded from its own matches: only when the base and the matching table are one.</summary>
-    private static Guid? Self(EntityMetadata m, EntityMetadata matching, Guid id) => m.LogicalName == matching.LogicalName ? id : null;
+    private static Guid? Self(TableDefinition m, TableDefinition matching, Guid id) => m.LogicalName == matching.LogicalName ? id : null;
 
-    private static Guid? RecordId(EntityMetadata m, Entity entity) =>
+    private static Guid? RecordId(TableDefinition m, Record entity) =>
         entity.Id != Guid.Empty ? entity.Id
         : entity.Attributes.TryGetValue(SystemAttributes.PrimaryIdName(m), out var pk) && pk is Guid id && id != Guid.Empty ? id
         : null;
 
-    private EntityMetadata EntityOf(string? logicalName) =>
-        store.GetEntity(logicalName ?? "")
+    /// <remarks>Its own text (not the "with namemapping" one of the core's table lookup), as before the move onto the model.</remarks>
+    private TableDefinition EntityOf(string? logicalName) =>
+        store.GetTable(logicalName ?? "")
         ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{logicalName}' was not found in the MetadataCache.");
 
-    private static AttributeMetadata Attribute(EntityMetadata m, string name) =>
+    private static ColumnDefinition Attribute(TableDefinition m, string name) =>
         m.Attributes?.FirstOrDefault(a => a.LogicalName == name)
         ?? throw new InvalidOperationException($"The column '{m.LogicalName}.{name}' of a duplicate detection rule does not exist.");
 
@@ -205,7 +209,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     /// still registered (<see cref="MatchCodeStore.RegisteredAsync"/>, whose lock is held, so an unpublish of one of them waits
     /// for the end of the transaction instead of dropping the table under the query).
     /// </remarks>
-    private static async Task<IReadOnlyList<Guid>> FindAsync(DataSession s, EntityMetadata m, EntityMetadata matching,
+    private static async Task<IReadOnlyList<Guid>> FindAsync(DataSession s, TableDefinition m, TableDefinition matching,
         IReadOnlyList<PublishedRule> rules, Func<string, object?> values, Guid? exclude, int top, CancellationToken ct)
     {
         if (top < 1) return [];
@@ -230,7 +234,7 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
             var self = exclude is null ? "" : " AND c.objectid <> @_exclude";
             branches.Add($"""
                 SELECT c.objectid AS id FROM meta.{d.Quote(MatchCodeTableName(rule))} AS c
-                JOIN {s.DataTable(matching.LogicalName)} AS d ON d.{d.Quote(pk)} = c.objectid
+                JOIN {s.DataTable(matching.LogicalName!)} AS d ON d.{d.Quote(pk)} = c.objectid
                 WHERE c.matchcode = @_c{k}{self}{active}
                 """);
         }
@@ -248,14 +252,14 @@ public sealed class DuplicateFinder(CoreOperations core, IMetadataStore store, M
     /// The rows <paramref name="ids"/> of <paramref name="matching"/> the caller can read, all columns, through the query path (so
     /// field masks apply), ordered by primary key like the candidates.
     /// </summary>
-    private async Task<IReadOnlyCollection<Entity>> ReadAsCallerAsync(DataSession s, Caller caller, EntityMetadata matching,
+    private async Task<IList<Record>> ReadAsCallerAsync(DataSession s, Caller caller, TableDefinition matching,
         IReadOnlyList<Guid> ids, CancellationToken ct)
     {
         var pk = SystemAttributes.PrimaryIdName(matching);
-        var root = new EntityNode { EntityName = matching.LogicalName, AllColumns = true };
+        var root = new EntityNode { EntityName = matching.LogicalName!, AllColumns = true };
         root.Filter.Conditions.Add(new ConditionNode(null, pk, FilterOperator.In, ids.Cast<object?>().ToList()));
         root.Orders.Add(new OrderNode(pk, Descending: false));
-        return (await core.RetrieveMultipleAsync(s, caller, new QueryModel { Root = root }, ct)).Entities;
+        return (await core.RetrieveRecordsAsync(s, caller, new QueryModel { Root = root }, ct)).Records;
     }
 
     /// <summary>The organization switches of the Create/Update check: <c>isduplicatedetectionenabled</c> and <c>…foronlinecreateupdate</c>.</summary>

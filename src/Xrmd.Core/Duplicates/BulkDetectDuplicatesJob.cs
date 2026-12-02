@@ -1,10 +1,10 @@
 using System.Data.Common;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 using Xrmd.Query.Model;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
@@ -14,7 +14,7 @@ namespace Xrmd.Core.Duplicates;
 /// <summary>
 /// <c>BulkDetectDuplicates</c> (plan 2.15, ruling D15): <see cref="EnqueueAsync"/> checks the request and queues a system job
 /// (<c>asyncoperation.operationtype</c> 8, <see cref="AsyncOperationQueue.BulkDuplicateDetection"/>) whose <c>data</c> is the
-/// query (<see cref="AsyncContextSerializer.SerializeQuery"/>); <see cref="RunAsync"/> runs it for the
+/// query as the caller gave it (<see cref="CoreSdkBridges.JobQueryData"/>, S.2e4b); <see cref="RunAsync"/> runs it for the
 /// <see cref="AsyncOperationWorker"/>. The job reads the query's rows as its owner through the query path, page by page (record
 /// and field security apply: a row the owner cannot read is not examined), and for each row and each Published rule of its
 /// table with at least one match (any row of the matching table counts, D13) writes one <c>duplicaterecord</c>
@@ -51,11 +51,14 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
     /// commit. Refused (400): a missing <c>Query</c>; an aggregate query; <c>SendEmailNotification</c> true (xrmverse sends no
     /// email); a non-empty <c>RecurrencePattern</c> (no recurring jobs); a table without <c>IsDuplicateDetectionEnabled</c> or
     /// without a Published rule as base. <c>TemplateId</c>, <c>ToRecipients</c>, <c>CCRecipients</c> and
-    /// <c>RecurrenceStartTime</c> are accepted and ignored.
+    /// <c>RecurrenceStartTime</c> are accepted and ignored. S.2e4b (Decision 5): <paramref name="request"/> is the model request, whose
+    /// <c>Query</c> is a model query definition (anything else is today's "missing"), read with <c>CoreOperations.ReadQuery</c>; the
+    /// table is the model one; the job's <c>data</c> is written from the caller's own query (<see cref="CoreSdkBridges.JobQueryData"/>),
+    /// byte-identical to before.
     /// </summary>
     /// <returns>The <c>asyncoperationid</c> of the job.</returns>
     /// <exception cref="XrmdFaultException">400 InvalidArgument for each refusal.</exception>
-    public static async Task<Guid> EnqueueAsync(DataSession s, Caller caller, OrganizationRequest request, IMetadataStore store,
+    public static async Task<Guid> EnqueueAsync(DataSession s, Caller caller, Request request, IMetadataStore store,
         DuplicateRuleCache cache, AsyncOperationQueue queue, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -65,7 +68,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
         ArgumentNullException.ThrowIfNull(cache);
         ArgumentNullException.ThrowIfNull(queue);
         var parameters = request.Parameters;
-        if (!parameters.TryGetValue("Query", out var given) || given is not QueryBase query)
+        if (!parameters.TryGetValue("Query", out var given) || given is not QueryDefinition query)
             throw XrmdFaultException.InvalidArgument($"Required parameter 'Query' of request '{Message}' is missing.");
         if (parameters.TryGetValue("SendEmailNotification", out var email) && email is true)
             throw XrmdFaultException.InvalidArgument(
@@ -78,7 +81,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
         if (model.Aggregate)
             throw XrmdFaultException.InvalidArgument($"The query of {Message} cannot be an aggregate query: the job needs the rows.");
         var entity = model.Root.EntityName;
-        var m = store.GetEntity(entity)
+        var m = store.GetTable(entity)
                 ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{entity}' was not found in the MetadataCache.");
         if (m.IsDuplicateDetectionEnabled?.Value != true)
             throw XrmdFaultException.InvalidArgument(
@@ -90,7 +93,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
 
         var name = parameters.TryGetValue("JobName", out var jobName) && jobName is string { Length: > 0 } text ? text : Message;
         var job = await queue.EnqueueSystemJobAsync(s, caller, AsyncOperationQueue.BulkDuplicateDetection, name, Message, entity, null,
-            AsyncContextSerializer.SerializeQuery(query), ct);
+            CoreSdkBridges.JobQueryData(request, query), ct);
         s.OnCommitted(queue.Signal);
         return job;
     }
@@ -101,8 +104,8 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
     {
         ArgumentNullException.ThrowIfNull(run);
         if (string.IsNullOrEmpty(run.Data)) throw XrmdFaultException.InvalidArgument($"The system job of {Message} has no query (data).");
-        var model = CoreOperations.ReadQuery(AsyncContextSerializer.DeserializeQuery(run.Data));
-        var m = store.GetEntity(model.Root.EntityName)
+        var model = CoreOperations.ReadQuery(AsyncContextSerializer.DeserializeQueryDefinition(run.Data));
+        var m = store.GetTable(model.Root.EntityName)
                 ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{model.Root.EntityName}' was not found in the MetadataCache.");
         var pk = SystemAttributes.PrimaryIdName(m);
 
@@ -110,7 +113,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
         await using (var conn = await factory.OpenAsync(ct))
         {
             await cache.EnsureLoadedAsync(new DataSession(conn, null), ct);
-            rules = cache.ForBase(m.LogicalName).Where(r => r.StatusCode == RuleStatus.Published).ToList();
+            rules = cache.ForBase(m.LogicalName!).Where(r => r.StatusCode == RuleStatus.Published).ToList();
         }
         if (rules.Count == 0) return;
 
@@ -131,13 +134,13 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
         var examined = new HashSet<Guid>(); // a one-to-many link repeats a row: it is examined once
         while (written < RecordLimit)
         {
-            EntityCollection page;
+            RecordCollection page;
             var found = new List<(Guid Row, Guid Rule)>();
             await using (var conn = await factory.OpenAsync(ct))
             {
                 var session = new DataSession(conn, null);
-                page = await core.RetrieveMultipleAsync(session, run.Owner, model, ct);
-                foreach (var row in page.Entities)
+                page = await core.RetrieveRecordsAsync(session, run.Owner, model, ct);
+                foreach (var row in page.Records)
                 {
                     if (!examined.Add(row.Id)) continue;
                     Func<string, object?> values = name => row.Attributes.TryGetValue(name, out var v) ? v : null;
@@ -149,7 +152,7 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
                     if (written + found.Count >= RecordLimit) break;
                 }
             }
-            if (found.Count > 0) await WriteAsync(run, m.LogicalName, found, ct);
+            if (found.Count > 0) await WriteAsync(run, m.LogicalName!, found, ct);
             written += found.Count;
             if (written >= RecordLimit)
             {
@@ -170,12 +173,12 @@ public sealed class BulkDetectDuplicatesJob(IDbConnectionFactory factory, IMetad
         try
         {
             foreach (var (row, rule) in found)
-                await core.CreateAsync(session, run.Owner, new Entity(Record)
+                await core.CreateRecordAsync(session, run.Owner, new Record(DuplicateDetectionSchema.Record)
                 {
-                    [BaseRecordId] = new EntityReference(entity, row),
-                    [DuplicateRuleId] = new EntityReference(DuplicateDetectionSchema.Rule, rule),
-                    [AsyncOperationId] = new EntityReference("asyncoperation", run.AsyncOperationId),
-                    ["ownerid"] = new EntityReference("systemuser", run.Owner.UserId),
+                    [BaseRecordId] = new RecordReference { LogicalName = entity, Id = row },
+                    [DuplicateRuleId] = new RecordReference { LogicalName = DuplicateDetectionSchema.Rule, Id = rule },
+                    [AsyncOperationId] = new RecordReference { LogicalName = "asyncoperation", Id = run.AsyncOperationId },
+                    ["ownerid"] = new RecordReference { LogicalName = "systemuser", Id = run.Owner.UserId },
                 }, ct);
             await session.Transaction!.CommitAsync(ct);
             session.Committed();

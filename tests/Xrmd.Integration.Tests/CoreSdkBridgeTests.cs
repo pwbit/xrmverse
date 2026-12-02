@@ -505,28 +505,4 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
             table, columns, Unknown, row, new FileCommitGrant(FileTable, Unknown, "new_doc", fileId, "crb.txt"), default)));
         row["new_doc"].Should().Be(fileId); // the commit's column gets its file id
     }
-
-    [Fact]
-    public async Task Bridge_skips_DemandNoDuplicate_when_detection_disabled()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var scope = kit.Services.CreateAsyncScope();
-        var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-        var table = new TableDefinition { LogicalName = "new_crbnone", IsDuplicateDetectionEnabled = new ManagedFlag { Value = false } };
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.DemandNoDuplicateAsync(core.DuplicateFinder, null!, table, new Record("new_crbnone"), Unknown, null, default)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_DemandNoDuplicate_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var scope = kit.Services.CreateAsyncScope();
-        var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var table = new TableDefinition { LogicalName = "new_crbnone", IsDuplicateDetectionEnabled = new ManagedFlag { Value = true } };
-        var row = new Record("new_crbnone") { ["new_name"] = "crb" };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.DemandNoDuplicateAsync(core.DuplicateFinder, session.S, table, row, Unknown, null, default)));
-        row["new_name"].Should().Be("crb"); // no published rule on the table: nothing found
-    }
 }

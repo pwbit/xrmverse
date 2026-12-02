@@ -728,7 +728,8 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     // ---- S.2e4a, Task 4: CalculateRollupField leaves the bridge ----------------------------------------------------------------
 
     /// <summary>
-    /// Decision 6: <c>CalculateRollupField</c> is no longer bridged (the bridge keeps 19 names), the core's SDK boundary pairs its model
+    /// Decision 6: <c>CalculateRollupField</c> is no longer bridged (the bridge kept 19 names; 15 since S.2e4b moved the four duplicate
+    /// messages), the core's SDK boundary pairs its model
     /// response with today's <see cref="CalculateRollupFieldResponse"/>, and through the pipeline it reaches the core as a model request
     /// whose <c>Target</c> is a <see cref="RecordReference"/>, answered there: the SDK handler seam (<see cref="CoreHandOff.HandlerRequest"/>)
     /// never fires.
@@ -736,7 +737,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task CalculateRollupField_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().HaveCount(19);
+        CoreSdkMessages.Bridged.Should().HaveCount(15);
         CoreSdkMessages.Bridged.Should().NotContain("CalculateRollupField");
         var typed = CoreResponses.Typed("CalculateRollupField");
         typed.Should().BeOfType<CalculateRollupFieldResponse>();

@@ -218,7 +218,7 @@ public sealed class EntityRowMapperGoldenTests
         {
             var parameters = model
                 ? EntityRowMapper.ToParameters(modelRow, ModelAttrs, TableOf)
-                : EntityRowMapper.ToParameters(row, Attrs, EntityOf);
+                : EntityRowMapperSdk.ToParameters(row, Attrs, EntityOf);
             text.Append("=== ").Append(label).Append(" ===\n--- EntityRowMapper.ToParameters ---\n");
             foreach (var p in parameters) text.Append(Line(p)).Append('\n');
             using var cmd = command();

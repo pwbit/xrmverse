@@ -1,0 +1,82 @@
+service Publish no DuplicateRuleId: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+service Publish a string id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+service Publish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist|jobs=0
+service Publish organization switch off: XrmdFaultException|0x80040203|400|Duplicate detection is off for the organization (isduplicatedetectionenabled): turn it on before publishing a duplicate detection rule.|jobs=0
+service Publish matching table without IsDuplicateDetectionEnabled (arrangement): XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before creating a rule for it.
+service Publish rule without condition: XrmdFaultException|0x80040203|400|The duplicate detection rule {id1} has no condition: add one before publishing it.|jobs=0
+service Publish rule already Publishing: XrmdFaultException|0x80040203|400|The duplicate detection rule {id2} is being published: wait for its publish job ({id3}) to end before publishing it again.|jobs=0
+service Unpublish no id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'UnpublishDuplicateRule' is missing or not a Guid.
+service Unpublish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist
+service RetrieveDuplicates no BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+service RetrieveDuplicates EntityReference as BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+service RetrieveDuplicates no MatchingEntityName: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+service RetrieveDuplicates MatchingEntityName empty: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+service RetrieveDuplicates BusinessEntity of nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+service RetrieveDuplicates MatchingEntityName nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+service RetrieveDuplicates Count 5001: XrmdFaultException|0x80040203|400|The page size of RetrieveDuplicates must be between 1 and 5000, got 5001.
+service RetrieveDuplicates PageNumber -1: XrmdFaultException|0x80040203|400|The page number of RetrieveDuplicates must be 1 or greater, got -1.
+service RetrieveDuplicates UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+service BulkDetectDuplicates no Query: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+service BulkDetectDuplicates Query a string: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+service BulkDetectDuplicates SendEmailNotification true: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with SendEmailNotification is not supported: xrmverse sends no email. Set it to false.|jobs=0
+service BulkDetectDuplicates RecurrencePattern FREQ=DAILY: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with a RecurrencePattern is not supported: xrmverse runs no recurring system job. Leave it empty.|jobs=0
+service BulkDetectDuplicates aggregate FetchXML: XrmdFaultException|0x80040203|400|The query of BulkDetectDuplicates cannot be an aggregate query: the job needs the rows.|jobs=0
+service BulkDetectDuplicates table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.|jobs=0
+service BulkDetectDuplicates table without detection: XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before running BulkDetectDuplicates on it.|jobs=0
+service BulkDetectDuplicates table without a published rule: XrmdFaultException|0x80040203|400|The table 'account' has no published duplicate detection rule: publish one before running BulkDetectDuplicates on it.|jobs=0
+pipeline Publish no DuplicateRuleId: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+pipeline Publish a string id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+pipeline Publish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist|jobs=0
+pipeline Publish organization switch off: XrmdFaultException|0x80040203|400|Duplicate detection is off for the organization (isduplicatedetectionenabled): turn it on before publishing a duplicate detection rule.|jobs=0
+pipeline Publish matching table without IsDuplicateDetectionEnabled (arrangement): XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before creating a rule for it.
+pipeline Publish rule without condition: XrmdFaultException|0x80040203|400|The duplicate detection rule {id4} has no condition: add one before publishing it.|jobs=0
+pipeline Publish rule already Publishing: XrmdFaultException|0x80040203|400|The duplicate detection rule {id5} is being published: wait for its publish job ({id6}) to end before publishing it again.|jobs=0
+pipeline Unpublish no id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'UnpublishDuplicateRule' is missing or not a Guid.
+pipeline Unpublish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist
+pipeline RetrieveDuplicates no BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+pipeline RetrieveDuplicates EntityReference as BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+pipeline RetrieveDuplicates no MatchingEntityName: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+pipeline RetrieveDuplicates MatchingEntityName empty: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+pipeline RetrieveDuplicates BusinessEntity of nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+pipeline RetrieveDuplicates MatchingEntityName nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+pipeline RetrieveDuplicates Count 5001: XrmdFaultException|0x80040203|400|The page size of RetrieveDuplicates must be between 1 and 5000, got 5001.
+pipeline RetrieveDuplicates PageNumber -1: XrmdFaultException|0x80040203|400|The page number of RetrieveDuplicates must be 1 or greater, got -1.
+pipeline RetrieveDuplicates UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+pipeline BulkDetectDuplicates no Query: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+pipeline BulkDetectDuplicates Query a string: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+pipeline BulkDetectDuplicates SendEmailNotification true: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with SendEmailNotification is not supported: xrmverse sends no email. Set it to false.|jobs=0
+pipeline BulkDetectDuplicates RecurrencePattern FREQ=DAILY: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with a RecurrencePattern is not supported: xrmverse runs no recurring system job. Leave it empty.|jobs=0
+pipeline BulkDetectDuplicates aggregate FetchXML: XrmdFaultException|0x80040203|400|The query of BulkDetectDuplicates cannot be an aggregate query: the job needs the rows.|jobs=0
+pipeline BulkDetectDuplicates table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.|jobs=0
+pipeline BulkDetectDuplicates table without detection: XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before running BulkDetectDuplicates on it.|jobs=0
+pipeline BulkDetectDuplicates table without a published rule: XrmdFaultException|0x80040203|400|The table 'account' has no published duplicate detection rule: publish one before running BulkDetectDuplicates on it.|jobs=0
+boundary Publish no DuplicateRuleId: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+boundary Publish a string id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'PublishDuplicateRule' is missing or not a Guid.|jobs=0
+boundary Publish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist|jobs=0
+boundary Publish organization switch off: XrmdFaultException|0x80040203|400|Duplicate detection is off for the organization (isduplicatedetectionenabled): turn it on before publishing a duplicate detection rule.|jobs=0
+boundary Publish matching table without IsDuplicateDetectionEnabled (arrangement): XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before creating a rule for it.
+boundary Publish rule without condition: XrmdFaultException|0x80040203|400|The duplicate detection rule {id7} has no condition: add one before publishing it.|jobs=0
+boundary Publish rule already Publishing: XrmdFaultException|0x80040203|400|The duplicate detection rule {id8} is being published: wait for its publish job ({id9}) to end before publishing it again.|jobs=0
+boundary Unpublish no id: XrmdFaultException|0x80040203|400|Required parameter 'DuplicateRuleId' of request 'UnpublishDuplicateRule' is missing or not a Guid.
+boundary Unpublish unknown rule: XrmdFaultException|0x80040217|404|duplicaterule With Id = {unknown} Does Not Exist
+boundary RetrieveDuplicates no BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+boundary RetrieveDuplicates EntityReference as BusinessEntity: XrmdFaultException|0x80040203|400|Required parameter 'BusinessEntity' of request 'RetrieveDuplicates' is missing or not a Entity.
+boundary RetrieveDuplicates no MatchingEntityName: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+boundary RetrieveDuplicates MatchingEntityName empty: XrmdFaultException|0x80040203|400|Required parameter 'MatchingEntityName' of request 'RetrieveDuplicates' is missing.
+boundary RetrieveDuplicates BusinessEntity of nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+boundary RetrieveDuplicates MatchingEntityName nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.
+boundary RetrieveDuplicates Count 5001: XrmdFaultException|0x80040203|400|The page size of RetrieveDuplicates must be between 1 and 5000, got 5001.
+boundary RetrieveDuplicates PageNumber -1: XrmdFaultException|0x80040203|400|The page number of RetrieveDuplicates must be 1 or greater, got -1.
+boundary RetrieveDuplicates UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+boundary BulkDetectDuplicates no Query: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+boundary BulkDetectDuplicates Query a string: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'BulkDetectDuplicates' is missing.|jobs=0
+boundary BulkDetectDuplicates SendEmailNotification true: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with SendEmailNotification is not supported: xrmverse sends no email. Set it to false.|jobs=0
+boundary BulkDetectDuplicates RecurrencePattern FREQ=DAILY: XrmdFaultException|0x80040203|400|BulkDetectDuplicates with a RecurrencePattern is not supported: xrmverse runs no recurring system job. Leave it empty.|jobs=0
+boundary BulkDetectDuplicates aggregate FetchXML: XrmdFaultException|0x80040203|400|The query of BulkDetectDuplicates cannot be an aggregate query: the job needs the rows.|jobs=0
+boundary BulkDetectDuplicates table nosuch: XrmdFaultException|0x80040203|400|The entity with a name = 'nosuch' was not found in the MetadataCache.|jobs=0
+boundary BulkDetectDuplicates table without detection: XrmdFaultException|0x80040203|400|The table 'account' does not have IsDuplicateDetectionEnabled: turn duplicate detection on for the table before running BulkDetectDuplicates on it.|jobs=0
+boundary BulkDetectDuplicates table without a published rule: XrmdFaultException|0x80040203|400|The table 'account' has no published duplicate detection rule: publish one before running BulkDetectDuplicates on it.|jobs=0
+boundary PublishDuplicateRule server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'PublishDuplicateRule'.
+boundary UnpublishDuplicateRule server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'UnpublishDuplicateRule'.
+boundary RetrieveDuplicates server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'RetrieveDuplicates'.
+boundary BulkDetectDuplicates server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'BulkDetectDuplicates'.

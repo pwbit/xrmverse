@@ -159,7 +159,7 @@ public sealed partial class CoreOperations
         // An image set to a byte[] or null (ruling F4), as on Create; null also releases the full image.
         await CoreSdkBridges.ApplyImagesAsync(files, s, m, attrs, id, row, isCreate: false, ct);
         // Plan 2.15 (ruling D2, RF1): before the UPDATE, on the stored row overlaid with the changes.
-        if (detectDuplicates) await CoreSdkBridges.DemandNoDuplicateAsync(DuplicateFinder, s, m, row, id, row.Attributes.Keys.ToList(), ct);
+        if (detectDuplicates) await DuplicateFinder.DemandNoDuplicateAsync(s, m, row, id, row.Attributes.Keys.ToList(), ct);
         if (m.LogicalName == ActivitySchema.Annotation) await ApplyNoteBodyAsync(s, m, attrs, row, id, noteBody, isCreate: false, ct);
         if (m.LogicalName == MailSchema.Attachment) await ApplyAttachmentAsync(s, m, attrs, row, id, noteBody, isCreate: false, ct);
 
@@ -202,7 +202,7 @@ public sealed partial class CoreOperations
         // Plan 2.15: the row's match codes when a column a rule matches on changed (Assign and SetState come through here too);
         // the organization switch turned off unpublishes every rule (ruling D11), in this transaction.
         InvalidateDuplicateRulesOnWrite(s, m.LogicalName);
-        await CoreSdkBridges.RefreshMatchCodesAsync(duplicates.MatchCodes, s, m, id, row.Attributes.Keys, ct);
+        await duplicates.MatchCodes.RefreshAsync(s, m, id, row.Attributes.Keys, ct);
         if (m.LogicalName == Organization && row.Contains(DuplicateDetectionSchema.OrgEnabled) && row[DuplicateDetectionSchema.OrgEnabled] is not true)
             await duplicates.UnpublishAllAsync(s, null, ct);
         // A cancelled publish job (the only Update of a system job) puts its rule back to Unpublished at once (D10).

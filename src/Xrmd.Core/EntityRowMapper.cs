@@ -12,8 +12,8 @@ namespace Xrmd.Core;
 /// <summary>
 /// Converts between model record values and the physical columns of <c>data.[entity]</c> (see <see cref="TypeMapping"/>).
 /// Column names come from attribute metadata only (logical names validated when the metadata was created), so they can be
-/// bracket-quoted into SQL; values always travel as typed parameters named <c>@{column}</c>. On the model since S.2e3b; the SDK twins
-/// of its public members are in <c>Sdk/EntityRowMapper.Sdk.cs</c>.
+/// bracket-quoted into SQL; values always travel as typed parameters named <c>@{column}</c>. On the model since S.2e3b; its SDK twins
+/// left the product with S.2e4b (the match codes, their last caller, moved onto the model).
 /// </summary>
 public static partial class EntityRowMapper
 {

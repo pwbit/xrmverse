@@ -1,0 +1,31 @@
+=== QueryExpression with a filter and PageInfo ===
+--- asyncoperation: 1 row(s) ---
+name="crg-jobs QueryExpression with a filter and PageInfo", operationtype=8, primaryentitytype="contact", messagename="BulkDetectDuplicates", data="<QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts"><ColumnSet><AllColumns>false</AllColumns><AttributeExpressions /><Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d3p1:string>lastname</d3p1:string></Columns></ColumnSet><Criteria><AnyAllFilterLinkEntity i:nil="true" /><Conditions><ConditionExpression><AttributeName>lastname</AttributeName><CompareColumns>false</CompareColumns><Operator>Equal</Operator><Values xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d5p1:anyType xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:string">crg-jobs {run}</d5p1:anyType></Values><EntityName i:nil="true" /></ConditionExpression></Conditions><FilterOperator>And</FilterOperator><Filters /></Criteria><Distinct>false</Distinct><EntityName>contact</EntityName><LinkEntities /><Orders /><PageInfo><Count>1</Count><PageNumber>1</PageNumber><PagingCookie i:nil="true" /><ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv><ReturnTotalRecordCount>false</ReturnTotalRecordCount></PageInfo><NoLock>false</NoLock></QueryBase>"
+job: 3/30/null
+--- duplicaterecord: 3 row(s) ---
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryExpression with a filter and PageInfo}, ownerid={user}
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryExpression with a filter and PageInfo}, ownerid={user}
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryExpression with a filter and PageInfo}, ownerid={user}
+=== QueryByAttribute ===
+--- asyncoperation: 1 row(s) ---
+name="crg-jobs QueryByAttribute", operationtype=8, primaryentitytype="contact", messagename="BulkDetectDuplicates", data="<QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryByAttribute" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts"><Attributes xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d2p1:string>lastname</d2p1:string></Attributes><ColumnSet><AllColumns>false</AllColumns><AttributeExpressions /><Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d3p1:string>lastname</d3p1:string></Columns></ColumnSet><EntityName>contact</EntityName><Orders /><PageInfo i:nil="true" /><Values xmlns:d2p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d2p1:anyType xmlns:d3p1="http://www.w3.org/2001/XMLSchema" i:type="d3p1:string">crg-jobs {run}</d2p1:anyType></Values><TopCount i:nil="true" /></QueryBase>"
+job: 3/30/null
+--- duplicaterecord: 3 row(s) ---
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryByAttribute}, ownerid={user}
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryByAttribute}, ownerid={user}
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryByAttribute}, ownerid={user}
+=== FetchExpression with a one-to-many link ===
+--- asyncoperation: 1 row(s) ---
+name="crg-jobs FetchExpression with a one-to-many link", operationtype=8, primaryentitytype="contact", messagename="BulkDetectDuplicates", data="<QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="FetchExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts"><Query>&lt;fetch&gt;&lt;entity name='contact'&gt;&lt;attribute name='contactid' /&gt;&lt;filter&gt;&lt;condition attribute='lastname' operator='eq' value='crg-jobs {run}' /&gt;&lt;/filter&gt;&lt;link-entity name='contact' from='parentcustomerid' to='contactid' link-type='inner' alias='child'&gt;&lt;attribute name='lastname' /&gt;&lt;/link-entity&gt;&lt;/entity&gt;&lt;/fetch&gt;</Query></QueryBase>"
+job: 3/30/null
+--- duplicaterecord: 1 row(s) ---
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job FetchExpression with a one-to-many link}, ownerid={user}
+=== QueryExpression with TopCount ===
+--- asyncoperation: 1 row(s) ---
+name="crg-jobs QueryExpression with TopCount", operationtype=8, primaryentitytype="contact", messagename="BulkDetectDuplicates", data="<QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts"><ColumnSet><AllColumns>false</AllColumns><AttributeExpressions /><Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" /></ColumnSet><Criteria><AnyAllFilterLinkEntity i:nil="true" /><Conditions><ConditionExpression><AttributeName>emailaddress1</AttributeName><CompareColumns>false</CompareColumns><Operator>Equal</Operator><Values xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays"><d5p1:anyType xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:string">crg-jobs.{run}@example.com</d5p1:anyType></Values><EntityName i:nil="true" /></ConditionExpression></Conditions><FilterOperator>And</FilterOperator><Filters /></Criteria><Distinct>false</Distinct><EntityName>contact</EntityName><LinkEntities /><Orders /><PageInfo><Count>0</Count><PageNumber>0</PageNumber><PagingCookie i:nil="true" /><ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv><ReturnTotalRecordCount>false</ReturnTotalRecordCount></PageInfo><NoLock>false</NoLock><TopCount>2</TopCount></QueryBase>"
+job: 3/30/null
+--- duplicaterecord: 2 row(s) ---
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryExpression with TopCount}, ownerid={user}
+baserecordid={a:dup}, duplicateruleid={a:rule}, asyncoperationid={a:job QueryExpression with TopCount}, ownerid={user}
+=== QueryExpression with a Money[] condition value ===
+service QueryExpression with a Money[] condition value: ArgumentException|-|-|Invalid name character in 'Money[]'. The '[' character, hexadecimal value 0x5B, cannot be included in a name.

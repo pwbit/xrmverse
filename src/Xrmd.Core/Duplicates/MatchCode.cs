@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
 
 namespace Xrmd.Core.Duplicates;
@@ -54,13 +54,17 @@ public static class MatchCode
     /// when a blank value is ignored (a rule with one condition always ignores blanks; with several, a condition with
     /// <c>ignoreblankvalues</c> true does) or when every value is blank; a blank value of another condition joins as <c>\u0000</c>.
     /// </summary>
-    /// <param name="value">The row's value of an attribute (an SDK value: string, <see cref="EntityReference"/>, <see cref="OptionSetValue"/>…).</param>
-    /// <param name="attribute">The definition of an attribute of the side's table.</param>
-    public static byte[]? Compute(PublishedRule rule, MatchSide side, Func<string, object?> value, Func<string, AttributeMetadata> attribute)
+    /// <param name="value">The row's value of an attribute (a model value: string, <see cref="RecordReference"/>, <see cref="ChoiceValue"/>…).</param>
+    /// <param name="column">The definition of a column of the side's table.</param>
+    /// <remarks>
+    /// S.2e4b: on the model. The text, the separator, the blank token and the hash are those of the SDK form it replaces, and each model
+    /// value normalizes as its SDK form did, so a code stored before the move is the code computed after it.
+    /// </remarks>
+    public static byte[]? Compute(PublishedRule rule, MatchSide side, Func<string, object?> value, Func<string, ColumnDefinition> column)
     {
         ArgumentNullException.ThrowIfNull(rule);
         ArgumentNullException.ThrowIfNull(value);
-        ArgumentNullException.ThrowIfNull(attribute);
+        ArgumentNullException.ThrowIfNull(column);
         var conditions = rule.Conditions;
         if (conditions.Count == 0) return null;
         var text = new StringBuilder().Append(conditions.Count.ToString(CultureInfo.InvariantCulture));
@@ -68,7 +72,7 @@ public static class MatchCode
         foreach (var c in conditions)
         {
             var name = side == MatchSide.Base ? c.BaseAttribute : c.MatchingAttribute;
-            var normalized = Normalize(value(name), attribute(name), c, rule.CaseSensitive);
+            var normalized = Normalize(value(name), column(name), c, rule.CaseSensitive);
             if (normalized is null)
             {
                 // Learn: a rule with one condition treats "ignore blank values" false as true.
@@ -91,13 +95,14 @@ public static class MatchCode
     /// <c>operatorparam</c> characters (the whole value when shorter);</item>
     /// <item>date and time: the UTC date <c>yyyy-MM-dd</c> (Same Date) or the UTC value to the second (Same Date and Time);</item>
     /// <item>numbers: invariant culture, a decimal or money rounded to its column's scale (as stored) and without trailing zeros; Boolean <c>0</c>/<c>1</c>; an option its value;</item>
-    /// <item>lookups: <c>{logicalname}:{id:N}</c>; a bare id only for a lookup with a single target (400 otherwise).</item>
+    /// <item>lookups: <c>{logicalname}:{id:N}</c> (an empty name gives <c>:{id:N}</c>); a bare id only for a lookup with a single
+    /// target (400 otherwise).</item>
     /// </list>
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a bare id of a lookup with several targets.</exception>
-    public static string? Normalize(object? value, AttributeMetadata attribute, DuplicateRuleCondition c, bool caseSensitive)
+    public static string? Normalize(object? value, ColumnDefinition column, DuplicateRuleCondition c, bool caseSensitive)
     {
-        ArgumentNullException.ThrowIfNull(attribute);
+        ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(c);
         switch (value)
         {
@@ -115,22 +120,22 @@ public static class MatchCode
                 return c.Operator == DuplicateOperator.SameDate
                     ? utc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                     : utc.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
-            case EntityReference reference:
+            case RecordReference reference:
                 return LookupToken(reference.LogicalName, reference.Id);
-            case Guid id when attribute is LookupAttributeMetadata { Targets: [var only] } && !TypeMapping.IsPolymorphicLookup(attribute):
+            case Guid id when column is LookupColumn { Targets: [var only] } && !TypeMapping.IsPolymorphicLookup(column):
                 return LookupToken(only, id);
-            case Guid when attribute is LookupAttributeMetadata:
+            case Guid when column is LookupColumn:
                 // A stored value always carries its table; a bare id of a multi-table lookup cannot be coded the same way.
                 throw XrmdFaultException.InvalidArgument(
-                    $"The value of the lookup '{attribute.LogicalName}' must name its table (an entity reference), not only an id.");
+                    $"The value of the lookup '{column.LogicalName}' must name its table (an entity reference), not only an id.");
             case Guid id:
                 return id.ToString("N");
-            case OptionSetValue option:
+            case ChoiceValue option:
                 return option.Value.ToString(CultureInfo.InvariantCulture);
-            case Money money:
-                return NormalizeDecimal(RoundToStoredScale(money.Value, attribute));
+            case MoneyValue money:
+                return NormalizeDecimal(RoundToStoredScale(money.Value, column));
             case decimal number:
-                return NormalizeDecimal(RoundToStoredScale(number, attribute));
+                return NormalizeDecimal(RoundToStoredScale(number, column));
             case double number:
                 return number.ToString("R", CultureInfo.InvariantCulture);
             case bool flag:
@@ -156,17 +161,17 @@ public static class MatchCode
         };
     }
 
-    private static string LookupToken(string logicalName, Guid id) => logicalName + ":" + id.ToString("N");
+    private static string LookupToken(string? logicalName, Guid id) => logicalName + ":" + id.ToString("N");
 
     /// <summary>
     /// <paramref name="number"/> as its column stores it: a decimal column has the scale of its <c>Precision</c> (2 by default), a
     /// money column scale 4 (<see cref="TypeMapping"/>). SQL Server rounds half away from zero when it converts a value to the
     /// column's scale, so the code of a value written with more digits is the code of the stored value.
     /// </summary>
-    private static decimal RoundToStoredScale(decimal number, AttributeMetadata attribute) => attribute switch
+    private static decimal RoundToStoredScale(decimal number, ColumnDefinition column) => column switch
     {
-        DecimalAttributeMetadata d => Math.Round(number, d.Precision ?? TypeMapping.DefaultDecimalPrecision, MidpointRounding.AwayFromZero),
-        MoneyAttributeMetadata => Math.Round(number, TypeMapping.MoneyScale, MidpointRounding.AwayFromZero),
+        DecimalColumn d => Math.Round(number, d.Precision ?? TypeMapping.DefaultDecimalPrecision, MidpointRounding.AwayFromZero),
+        MoneyColumn => Math.Round(number, TypeMapping.MoneyScale, MidpointRounding.AwayFromZero),
         _ => number,
     };
 

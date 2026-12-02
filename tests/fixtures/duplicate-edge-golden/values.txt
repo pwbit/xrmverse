@@ -1,0 +1,238 @@
+=== rule emailaddress1 ===
+service emailaddress1 OptionSetValue(5): []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: OptionSetValue
+      Value: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service emailaddress1 Money(5): []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: Money
+      Value: Decimal:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service stored row by Id with one overlaid attribute: [{a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{a:anna}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    lastname: String:"crg-values overlay"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service stored row by its contactid attribute only: [{a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    contactid: Guid:{a:anna}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service MatchingEntityName Contact: XrmdFaultException|0x80040203|400|The entity with a name = 'Contact' was not found in the MetadataCache.
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: String:"crg-values.{run}@example.com"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service BusinessEntity named Contact: XrmdFaultException|0x80040203|400|The entity with a name = 'Contact' was not found in the MetadataCache.
+BusinessEntity: Entity(Contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: String:"crg-values.{run}@example.com"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary emailaddress1 OptionSetValue(5): []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: OptionSetValue
+      Value: Int32:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary emailaddress1 Money(5): []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: Money
+      Value: Decimal:5
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary stored row by Id with one overlaid attribute: [{a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{a:anna}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    lastname: String:"crg-values overlay"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary stored row by its contactid attribute only: [{a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    contactid: Guid:{a:anna}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary MatchingEntityName Contact: XrmdFaultException|0x80040203|400|The entity with a name = 'Contact' was not found in the MetadataCache.
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: String:"crg-values.{run}@example.com"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary BusinessEntity named Contact: XrmdFaultException|0x80040203|400|The entity with a name = 'Contact' was not found in the MetadataCache.
+BusinessEntity: Entity(Contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    emailaddress1: String:"crg-values.{run}@example.com"
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+=== rule parentcustomerid ===
+service parentcustomerid EntityReference without LogicalName: []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    parentcustomerid: EntityReference
+      LogicalName: null
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service parentcustomerid bare Guid: XrmdFaultException|0x80040203|400|The value of the lookup 'parentcustomerid' must name its table (an entity reference), not only an id.
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    parentcustomerid: Guid:{a:account}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary parentcustomerid EntityReference without LogicalName: []
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    parentcustomerid: EntityReference
+      LogicalName: null
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary parentcustomerid bare Guid: XrmdFaultException|0x80040203|400|The value of the lookup 'parentcustomerid' must name its table (an entity reference), not only an id.
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    parentcustomerid: Guid:{a:account}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+=== rule transactioncurrencyid ===
+service transactioncurrencyid bare Guid (single target): [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    transactioncurrencyid: Guid:{a:currency}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary transactioncurrencyid bare Guid (single target): [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    transactioncurrencyid: Guid:{a:currency}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+=== rule birthdate Same Date ===
+service birthdate Local: [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    birthdate: DateTime:{date:Local}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+service birthdate Unspecified: [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    birthdate: DateTime:{date:Unspecified}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary birthdate Local: [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    birthdate: DateTime:{date:Local}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+boundary birthdate Unspecified: [{a:anna}, {a:twin}]
+BusinessEntity: Entity(contact)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    birthdate: DateTime:{date:Unspecified}
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]

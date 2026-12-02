@@ -7,7 +7,6 @@ using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using AccessRights = Microsoft.Crm.Sdk.Messages.AccessRights;
 using Xrmd.Audit;
-using Xrmd.Core.Duplicates;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Mail;
 using Xrmd.Files;
@@ -28,8 +27,8 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (Mail, Elastic, Duplicates, Files; the Security ones went with S.2e3c2a, the rollup one with S.2e4a; S.2e4a added the elastic
-/// reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>, which S.2e4d removes). Each row bridge first runs
+/// (Mail, Elastic, Files; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b; S.2e4a added
+/// the elastic reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>, which S.2e4d removes). Each row bridge first runs
 /// the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is
 /// converted and nothing is counted.
 /// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
@@ -46,7 +45,6 @@ internal static class CoreSdkBridges
     /// converted to the SDK and back. A bridge whose guard says the helper does nothing is not counted, and neither is a call that
     /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="FindElasticAsync"/> on
     /// a standard table, the email attachment reads, <see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
-    /// <see cref="RefreshMatchCodesAsync"/>, <see cref="RowsReferencingAsync"/>, <see cref="RefreshManyMatchCodesAsync"/>,
     /// <see cref="InsertMailboxAsync"/>, <see cref="DeleteRecordFilesAsync"/>,
     /// <see cref="PendingFileCommit"/>, <see cref="WriteRelationshipAuditAsync"/>;
     /// S.2e3c1 Task 3: the access, share and record team bridges, which pass references built from a table name and an id, the cached
@@ -216,6 +214,24 @@ internal static class CoreSdkBridges
         query is Microsoft.Xrm.Sdk.Query.QueryBase sdk
             ? CoreOperations.ReadQuery(sdk)
             : throw Errors.XrmdFaultException.InvalidArgument($"Required parameter 'Query' of request '{requestName}' is missing or not a QueryBase.");
+
+    /// <summary>
+    /// The <c>asyncoperation.data</c> of a BulkDetectDuplicates job (S.2e4b, Decision 5): when the request's chain mirror holds the SDK
+    /// twin of <paramref name="query"/> (an SDK caller's own <c>QueryBase</c>), that twin written by
+    /// <see cref="AsyncContextSerializer.SerializeQuery(Microsoft.Xrm.Sdk.Query.QueryBase)"/>, exactly today's call on the caller's object,
+    /// so a query the model writer cannot carry is still written by the SDK serializer fallback, byte for byte; otherwise (a model
+    /// caller) the model query through <see cref="AsyncContextSerializer.SerializeQuery(Xrmd.Model.Query.QueryDefinition)"/>. It passes
+    /// the request's own twin, so it is not counted in <see cref="Crossings"/>; S.2i removes it with the SDK serializer fallback.
+    /// </summary>
+    /// <exception cref="System.Runtime.Serialization.SerializationException">As the serializer.</exception>
+    public static string JobQueryData(Xrmd.Model.Messages.Request request, Xrmd.Model.Query.QueryDefinition query)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(query);
+        return SdkMirror.For(request) is { } mirror && mirror.TryGetSdk(query, out var twin) && twin is Microsoft.Xrm.Sdk.Query.QueryBase sdk
+            ? AsyncContextSerializer.SerializeQuery(sdk)
+            : AsyncContextSerializer.SerializeQuery(query);
+    }
 
     // ---- the crossing --------------------------------------------------------------------------------------------------
 
@@ -486,17 +502,6 @@ internal static class CoreSdkBridges
     }
 
     /// <summary>
-    /// <see cref="DuplicateFinder.DemandNoDuplicateAsync"/>. Guard (the helper's own): the table has duplicate detection enabled.
-    /// </summary>
-    public static Task DemandNoDuplicateAsync(DuplicateFinder finder, DataSession s, TableDefinition table, Record row, Guid id,
-        IReadOnlyCollection<string>? changedColumns, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (table.IsDuplicateDetectionEnabled?.Value != true) return Task.CompletedTask;
-        return CrossAsync(row, e => finder.DemandNoDuplicateAsync(s, table.SdkView(), e, id, changedColumns, ct));
-    }
-
-    /// <summary>
     /// <see cref="FileColumnService.DeleteRecordFilesAsync"/> (ruling F8: the files of a deleted record; the cached view of the table
     /// only, nothing converted, not counted). Guard (the helper's own): a table with a file or image column, or a permanent target
     /// (a note's body), that has an object type code.
@@ -556,33 +561,6 @@ internal static class CoreSdkBridges
             && !(table == QueueSchema.Queue && row.Attributes.TryGetValue("ownerid", out var owner) && owner is RecordReference))
             return Task.CompletedTask;
         return CrossAsync(row, e => Mailboxes.SyncAsync(s, table, id, e, addressChanged, ct, store, deliveryChanged));
-    }
-
-    /// <summary>
-    /// <see cref="MatchCodeStore.RefreshAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/>, or with the
-    /// <paramref name="changed"/> columns of an Update its overload (the cached view of the table only).
-    /// </summary>
-    public static Task RefreshMatchCodesAsync(MatchCodeStore codes, DataSession s, TableDefinition table, Guid id, IEnumerable<string>? changed,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(codes);
-        return changed is null ? codes.RefreshAsync(s, table.SdkView(), id, ct) : codes.RefreshAsync(s, table.SdkView(), id, changed, ct);
-    }
-
-    /// <summary><see cref="MatchCodeStore.RowsReferencingAsync"/> (the cached view of the table only).</summary>
-    public static Task<IReadOnlyList<Guid>> RowsReferencingAsync(MatchCodeStore codes, DataSession s, TableDefinition table, string lookup, Guid id,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(codes);
-        return codes.RowsReferencingAsync(s, table.SdkView(), lookup, id, ct);
-    }
-
-    /// <summary><see cref="MatchCodeStore.RefreshManyAsync"/> (the cached view of the table only).</summary>
-    public static Task RefreshManyMatchCodesAsync(MatchCodeStore codes, DataSession s, TableDefinition table, IReadOnlyList<Guid> ids,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(codes);
-        return codes.RefreshManyAsync(s, table.SdkView(), ids, ct);
     }
 
     /// <summary>

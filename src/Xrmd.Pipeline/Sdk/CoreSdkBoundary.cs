@@ -45,7 +45,7 @@ public static class CoreSdkBoundary
     /// S.2e3c1, Decision 7): the nested delegate through <see cref="CrudNested"/>, the server values read in as model values, the
     /// caller's Target kept in step (<see cref="KeepCallerTarget"/>, also when the core fails), and the model response paired with
     /// today's typed SDK response (<see cref="CoreResponses.Typed"/>) in <paramref name="mirror"/>, either filled with plain copies of
-    /// the rows of a Retrieve or RetrieveMultiple (<see cref="CopyReadResults"/>) or written out once. The model response returned is
+    /// the rows of a Retrieve, RetrieveMultiple or RetrieveDuplicates (<see cref="CopyReadResults"/>) or written out once. The model response returned is
     /// that ordinary twin, not a shell. Any other message goes to the core unchanged: the core's bridge crosses it with the request's
     /// chain mirror.
     /// </summary>
@@ -73,7 +73,7 @@ public static class CoreSdkBoundary
         // The core answers a message on the model with its canonical name (S.2e3c3b1 Task 2, F2).
         var typed = CoreResponses.Typed(response.Name ?? "");
         mirror.Pair(response, typed);
-        if (response.Name is "Retrieve" or "RetrieveMultiple") CopyReadResults(response, typed);
+        if (response.Name is "Retrieve" or "RetrieveMultiple" or "RetrieveDuplicates") CopyReadResults(response, typed);
         else mirror.Out(response);
         return response;
     }
@@ -235,8 +235,9 @@ public static class CoreSdkBoundary
         values?.ToDictionary(kv => kv.Key, kv => SdkRecords.ValueToModel(kv.Value), StringComparer.Ordinal);
 
     /// <summary>
-    /// Ruling 8a: the rows of a Retrieve or RetrieveMultiple answer go into the typed SDK response as plain copies
-    /// (<see cref="SdkRecords.ValueToSdk"/>), as the SDK handler built them before S.2e3b, not through the chain mirror: an SDK caller
+    /// Ruling 8a: the rows of a Retrieve, RetrieveMultiple or RetrieveDuplicates (S.2e4b, Decision 6) answer go into the typed SDK
+    /// response as plain copies (<see cref="SdkRecords.ValueToSdk"/>), as the SDK handler built them before S.2e3b (and RetrieveDuplicates'
+    /// before S.2e4b), not through the chain mirror: an SDK caller
     /// that only reads them (the Web API, the organization service, a plug-in's own call) pays one copy per row and no mirror pairing.
     /// The model response stays paired with the typed one, so a reader that needs the same instances back (the observed pipeline: a step
     /// at stage 40, a workflow, <c>FinishResponse</c>) gets the model rows and writes them out through the mirror itself, which replaces
@@ -366,6 +367,11 @@ internal static class CoreResponses
             "RetrieveAllEntities" => new RetrieveAllEntitiesResponse(),
             // S.2e4a Decision 6: the rollup message.
             "CalculateRollupField" => new CalculateRollupFieldResponse(),
+            // S.2e4b Decision 5: the duplicate detection messages.
+            "PublishDuplicateRule" => new PublishDuplicateRuleResponse(),
+            "UnpublishDuplicateRule" => new UnpublishDuplicateRuleResponse(),
+            "RetrieveDuplicates" => new RetrieveDuplicatesResponse(),
+            "BulkDetectDuplicates" => new BulkDetectDuplicatesResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

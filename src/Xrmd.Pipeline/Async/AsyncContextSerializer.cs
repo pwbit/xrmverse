@@ -5,6 +5,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
 using Xrmd.Model.Serialization;
 using Xrmd.Pipeline.Serialization;
 
@@ -209,6 +210,17 @@ public static class AsyncContextSerializer
         return SdkRemoteContext.ModelCanCarry(query) ? QueryXml.Write(query.ToModel()) : SerializeQueryWithSdk(query);
     }
 
+    /// <summary>
+    /// The model form of <see cref="SerializeQuery(QueryBase)"/> (S.2e4b, Decision 5): the query of a model caller, written as its SDK
+    /// form (<c>ToSdk()</c>) is, so the model writer or the SDK serializer fallback decide as for an SDK caller's query.
+    /// </summary>
+    /// <exception cref="SerializationException">As <see cref="SerializeQuery(QueryBase)"/>.</exception>
+    public static string SerializeQuery(QueryDefinition query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return SerializeQuery(query.ToSdk());
+    }
+
     private static string SerializeQueryWithSdk(QueryBase query)
     {
         _sdkFallbacks++;
@@ -218,13 +230,24 @@ public static class AsyncContextSerializer
         return text.ToString();
     }
 
-    /// <summary>Reads a query written by <see cref="SerializeQuery"/>.</summary>
+    /// <summary>Reads a query written by <see cref="SerializeQuery(QueryBase)"/>.</summary>
     /// <exception cref="SerializationException">The payload is not a query, or names a type outside the <see cref="SdkTypeAllowlist"/>,
     /// or is not well-formed XML (the <see cref="XmlException"/> is the inner exception).</exception>
     public static QueryBase DeserializeQuery(string xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
         return QueryXml.TryRead(xml, out var model) ? model!.ToSdk() : DeserializeQueryWithSdk(xml);
+    }
+
+    /// <summary>
+    /// Reads a query written by <see cref="SerializeQuery(QueryBase)"/> into the model (S.2e4b, Decision 4): <see cref="QueryXml.TryRead"/>, else
+    /// the SDK reader and <c>ToModel()</c>, the two branches and the fallback count of <see cref="DeserializeQuery"/>.
+    /// </summary>
+    /// <exception cref="SerializationException">As <see cref="DeserializeQuery"/>.</exception>
+    public static QueryDefinition DeserializeQueryDefinition(string xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        return QueryXml.TryRead(xml, out var model) ? model! : DeserializeQueryWithSdk(xml).ToModel();
     }
 
     private static QueryBase DeserializeQueryWithSdk(string xml)

@@ -90,7 +90,7 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// True for a core message whose body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages,
-    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
+    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
     /// SDK boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model case in
     /// <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
@@ -116,7 +116,7 @@ public sealed partial class CoreOperations
     /// A core message, named <paramref name="canonicalName"/> (the canonical case of <see cref="CoreMessages"/>, or the request's own
     /// name when it is no core message), on the model request: a message on the model runs its model body (the CRUD messages,
     /// <see cref="ExecuteCrudAsync"/>; the access messages, <see cref="ExecuteAccessAsync"/>; the role privilege, currency and change
-    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
+    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>; PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and BulkDetectDuplicates, S.2e4b, <see cref="ExecuteDuplicatesAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
     /// </summary>
     /// <exception cref="NotSupportedException">A name that is no core message (today's text, from the SDK switch).</exception>
     private async Task<Response> ExecuteMessageAsync(Request request, string canonicalName, CoreCall call, CancellationToken ct)
@@ -130,6 +130,7 @@ public sealed partial class CoreOperations
         if (QueueSchema.Messages.Contains(canonicalName)) return await ExecuteQueueAsync(request, call, ct);
         if (canonicalName == PipelineExecutor.ExecuteWorkflowMessage) throw ExecuteWorkflowRefusal(request, call);
         if (canonicalName == CalculateRollupFieldMessage) return await CalculateRollupFieldAsync(request, call, ct);
+        if (DuplicateMessages.Contains(canonicalName)) return await ExecuteDuplicatesAsync(request, canonicalName, call, ct);
         return await ExecuteCrudAsync(request, canonicalName, call, ct);
     }
 
@@ -351,6 +352,26 @@ public sealed partial class CoreOperations
     private static QueryModel ReadQuery(Request request)
     {
         var query = request.Parameters.TryGetValue("Query", out var value) ? value : null;
+        if (query is RecordQuery or AttributeQuery or FetchQuery) return ReadQuery((QueryDefinition)query);
+        try
+        {
+            return CoreSdkBridges.ReadQuery(query, request.Name);
+        }
+        catch (XrmdValidationException ex)
+        {
+            throw XrmdFaultException.InvalidArgument(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Reads a model query definition into the query model (S.2e4b, Decision 4): a <see cref="RecordQuery"/> or
+    /// <see cref="AttributeQuery"/> through <see cref="QueryExpressionReader"/>, a <see cref="FetchQuery"/> through
+    /// <see cref="FetchXmlParser"/>, as the SDK overload of <c>ReadQuery</c> reads their SDK twins.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">InvalidArgument (400) for an invalid or unsupported query.</exception>
+    internal static QueryModel ReadQuery(QueryDefinition query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
         try
         {
             return query switch
@@ -358,7 +379,7 @@ public sealed partial class CoreOperations
                 RecordQuery expression => QueryExpressionReader.Read(expression),
                 AttributeQuery byAttribute => QueryExpressionReader.Read(byAttribute),
                 FetchQuery fetch => FetchXmlParser.Parse(fetch.Text!),
-                _ => CoreSdkBridges.ReadQuery(query, request.Name),
+                _ => throw XrmdFaultException.InvalidArgument($"Query type '{query.GetType().Name}' is not supported."),
             };
         }
         catch (XrmdValidationException ex)

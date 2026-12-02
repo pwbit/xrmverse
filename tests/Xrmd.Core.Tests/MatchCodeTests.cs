@@ -30,10 +30,10 @@ public class MatchCodeTests
         new(Guid.NewGuid(), "contact", "contact", caseSensitive, false, RuleStatus.Published, conditions);
 
     private static byte[]? Code(PublishedRule rule, Dictionary<string, object?> values, MatchSide side = MatchSide.Matching) =>
-        MatchCode.Compute(rule, side, name => values.GetValueOrDefault(name), name => Columns[name]);
+        MatchCodeSdk.Compute(rule, side, name => values.GetValueOrDefault(name), name => Columns[name]);
 
     private static string? Normalize(object? value, string attribute, DuplicateRuleCondition? condition = null, bool caseSensitive = false) =>
-        MatchCode.Normalize(value, Columns[attribute], condition ?? Condition(attribute), caseSensitive);
+        MatchCodeSdk.Normalize(value, Columns[attribute], condition ?? Condition(attribute), caseSensitive);
 
     [Fact]
     public void Exact_match_folds_case_unless_case_sensitive()
@@ -142,7 +142,7 @@ public class MatchCodeTests
         var single = new LookupAttributeMetadata(LookupFormat.None) { LogicalName = "parent", Targets = ["account"] };
         var condition = Condition("parent");
         // A bare id of a single-target lookup is the same value as the reference a stored row gives.
-        MatchCode.Normalize(id, single, condition, false).Should().Be(MatchCode.Normalize(new EntityReference("account", id), single, condition, false))
+        MatchCodeSdk.Normalize(id, single, condition, false).Should().Be(MatchCodeSdk.Normalize(new EntityReference("account", id), single, condition, false))
             .And.Be("account:" + id.ToString("N"));
         // A multi-target lookup cannot tell which table a bare id is of: refused, never coded without its table.
         var act = () => Normalize(id, "customer");

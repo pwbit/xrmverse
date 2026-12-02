@@ -137,7 +137,7 @@ public sealed partial class CoreOperations
         // An image set to a byte[] becomes its thumbnail, image id, timestamp and (CanStoreFullImage) full image (ruling F4).
         await CoreSdkBridges.ApplyImagesAsync(files, s, m, attrs, id, row, isCreate: true, ct);
         // Plan 2.15 (ruling D2): before the INSERT, so a refused Create writes neither the row nor its match codes (RF3).
-        if (detectDuplicates) await CoreSdkBridges.DemandNoDuplicateAsync(DuplicateFinder, s, m, row, id, null, ct);
+        if (detectDuplicates) await DuplicateFinder.DemandNoDuplicateAsync(s, m, row, id, null, ct);
         if (m.LogicalName == ActivitySchema.Annotation) await ApplyNoteBodyAsync(s, m, attrs, row, id, noteBody, isCreate: true, ct);
         if (m.LogicalName == MailSchema.Attachment) await ApplyAttachmentAsync(s, m, attrs, row, id, noteBody, isCreate: true, ct);
 
@@ -172,7 +172,7 @@ public sealed partial class CoreOperations
         if (!MigrationScope.IsActive) await CoreSdkBridges.EnqueueMailboxTestAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
         // Plan 2.15: the row's match codes, in this transaction (nothing is read when no rule matches the table).
         InvalidateDuplicateRulesOnWrite(s, m.LogicalName);
-        await CoreSdkBridges.RefreshMatchCodesAsync(duplicates.MatchCodes, s, m, id, null, ct);
+        await duplicates.MatchCodes.RefreshAsync(s, m, id, ct);
         if (m.LogicalName == SystemUser) await InsertUserSettingsAsync(s, caller, id, ct);
         // Plan 4.1a: a user and an owner team get a private default queue, in this transaction.
         // Plan 4.1b: a user and a queue get their mailbox, in this transaction (a user's before its default queue, whose Create makes the queue's).

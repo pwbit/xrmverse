@@ -7,6 +7,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Duplicates;
@@ -86,7 +87,7 @@ public sealed class DuplicateRulePublishTests(XrmdFixture fx) : IAsyncLifetime
         MatchCode.Compute(
             new PublishedRule(Guid.Empty, table, table, false, false, 2,
                 [new DuplicateRuleCondition(Guid.Empty, attribute, attribute, DuplicateDetectionSchema.DuplicateOperator.ExactMatch, null, false)]),
-            MatchSide.Matching, _ => value, name => Store.GetEntity(table)!.Attributes.Single(a => a.LogicalName == name));
+            MatchSide.Matching, _ => SdkRecords.ValueToModel(value), name => Store.GetTable(table)!.Attributes!.Single(a => a.LogicalName == name));
 
     private Task<Guid> ContactAsync(string label, string? email) =>
         Admin.CreateAsync(new Entity(Contact) { ["lastname"] = label + " " + Run, [Email] = email });

@@ -1,10 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Pipeline.Async;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
 
@@ -72,7 +71,7 @@ public sealed class DuplicateRulePublisher(IMetadataStore store, MatchCodeStore 
         if (await OtherPublishedAsync(s, rule.Base, ruleId, ct) >= MaxPublishedPerBaseTable)
             throw XrmdFaultException.InvalidArgument(
                 $"The table '{rule.Base}' already has {MaxPublishedPerBaseTable} published duplicate detection rules: unpublish one first.");
-        if (rule.ExcludeInactive && HasOtherStates(store.GetEntity(rule.Matching)))
+        if (rule.ExcludeInactive && HasOtherStates(store.GetTable(rule.Matching)))
             throw XrmdFaultException.InvalidArgument(
                 $"The rule excludes inactive records, but the table '{rule.Matching}' has states other than Active (0) and Inactive (1): xrmverse treats only 0 as active, so it cannot tell which records to exclude.");
 
@@ -283,8 +282,8 @@ public sealed class DuplicateRulePublisher(IMetadataStore store, MatchCodeStore 
     }
 
     /// <summary>True when the table's <c>statecode</c> has an option other than 0 and 1.</summary>
-    private static bool HasOtherStates(EntityMetadata? entity) =>
-        entity?.Attributes?.OfType<StateAttributeMetadata>().FirstOrDefault()?.OptionSet?.Options.Any(o => o.Value is not (0 or 1)) == true;
+    private static bool HasOtherStates(TableDefinition? table) =>
+        table?.Attributes?.OfType<StateColumn>().FirstOrDefault()?.OptionSet?.Options?.Any(o => o.Value is not (0 or 1)) == true;
 
     private static async Task SetStateAsync(DataSession s, Caller caller, Guid ruleId, int state, int status, string? table, CancellationToken ct)
     {

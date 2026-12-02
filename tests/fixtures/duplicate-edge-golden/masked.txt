@@ -1,0 +1,81 @@
+=== reader, rule on emailaddress1 ===
+Type: Microsoft.Crm.Sdk.Messages.RetrieveDuplicatesResponse
+ResponseName: String:"RetrieveDuplicates"
+Results: ParameterCollection[1]
+  DuplicateCollection: EntityCollection
+    EntityName: String:"contact"
+    Entities: DataCollection[1]
+      [0]: Entity(contact)
+        Id: Guid:{a:match}
+        EntityState: null
+        RowVersion: {rowversion}
+        Attributes: AttributeCollection[17]
+          contactid: Guid:{a:match}
+          createdby: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          createdon: DateTime:{date:Utc}
+          emailaddress1: String:"crg-masked.{run}@example.com"
+          exchangerate: Decimal:1.0000000000
+          fullname: String:"crg-masked {run}"
+          lastname: String:"crg-masked {run}"
+          modifiedby: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          modifiedon: DateTime:{date:Utc}
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          owningbusinessunit: EntityReference
+            LogicalName: String:"businessunit"
+            Id: Guid:{businessunit}
+            Name: String:"Test Org"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          owninguser: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          telephone1: null
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{id1}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          versionnumber: Int64:{rowversion}
+        FormattedValues: FormattedValueCollection[11]
+          createdby: String:"Test Admin"
+          createdon: String:"{date}"
+          exchangerate: String:"1.0000000000"
+          modifiedby: String:"Test Admin"
+          modifiedon: String:"{date}"
+          ownerid: String:"Test Admin"
+          owningbusinessunit: String:"Test Org"
+          owninguser: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    MoreRecords: Boolean:False
+    PagingCookie: null
+    TotalRecordCount: Int32:0
+    TotalRecordCountLimitExceeded: Boolean:False
+=== reader, rule on telephone1 ===
+service rule on telephone1: XrmdFaultException|0x8004F504|403|User {a:reader} has no field security permission to read the secured column telephone1 of contact.

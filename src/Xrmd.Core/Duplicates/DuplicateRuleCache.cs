@@ -2,7 +2,6 @@ using System.Data;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using static Xrmd.Metadata.DuplicateDetectionSchema;
 
 namespace Xrmd.Core.Duplicates;
@@ -84,7 +83,7 @@ public sealed class DuplicateRuleCache(IMetadataStore store)
     public async Task<IReadOnlyList<PublishedRule>> LoadAsync(DataSession session, Guid? ruleId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);
-        if (store.GetEntity(DuplicateDetectionSchema.Rule) is null || store.GetEntity(Condition) is null) return [];
+        if (store.GetTable(DuplicateDetectionSchema.Rule) is null || store.GetTable(Condition) is null) return [];
         // Plan 2.7b, Task 4: written in the dialect (the SQL Server text is the T-SQL it was).
         var d = session.Dialect;
         string Q(string name) => d.Quote(name);

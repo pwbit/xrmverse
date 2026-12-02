@@ -25,7 +25,7 @@ public sealed class EntityRowMapperTests
     [Fact]
     public void Entityname_value_is_written_as_the_object_type_code()
     {
-        var p = EntityRowMapper.ToParameters(new Entity("activitypointer") { ["activitytypecode"] = "email" }, Attrs, Table).Single();
+        var p = EntityRowMapperSdk.ToParameters(new Entity("activitypointer") { ["activitytypecode"] = "email" }, Attrs, Table).Single();
         p.ParameterName.Should().Be("@activitytypecode");
         p.DbType.Should().Be(DbType.Int32);
         p.Value.Should().Be(4202);
@@ -34,7 +34,7 @@ public sealed class EntityRowMapperTests
     [Fact]
     public void Entityname_value_naming_no_table_is_400()
     {
-        var write = () => EntityRowMapper.ToParameters(new Entity("activitypointer") { ["activitytypecode"] = "nosuchtable" }, Attrs, Table);
+        var write = () => EntityRowMapperSdk.ToParameters(new Entity("activitypointer") { ["activitytypecode"] = "nosuchtable" }, Attrs, Table);
         var fault = write.Should().Throw<XrmdFaultException>().Which;
         fault.HttpStatus.Should().Be(400);
         fault.Message.Should().Contain("nosuchtable");

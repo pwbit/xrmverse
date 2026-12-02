@@ -1,0 +1,16 @@
+=== after Publish ===
+--- duplicaterule: 1 row(s) ---
+statecode=0, statuscode=1, baseentitymatchcodetable="matchcode_{rule:N}", matchingentitymatchcodetable="matchcode_{rule:N}", modifiedby={user}
+--- asyncoperation: 1 row(s) ---
+operationtype=7, name="Publish duplicate detection rule Rule {run} 0", regardingobjectid={a:rule}, ownerid={user}, statecode=0
+--- meta.matchcode_table: 1 row(s) ---
+table_name="matchcode_{rule:N}", matching_entity="contact", publish_job={a:job}
+=== after the job ===
+--- duplicaterule: 1 row(s) ---
+statecode=1, statuscode=2, baseentitymatchcodetable="matchcode_{rule:N}", matchingentitymatchcodetable="matchcode_{rule:N}", modifiedby={user}
+codes of this test's rows: 2
+=== after Unpublish ===
+--- duplicaterule: 1 row(s) ---
+statecode=0, statuscode=0, baseentitymatchcodetable=null, matchingentitymatchcodetable=null, modifiedby={user}
+--- meta.matchcode_table: 0 row(s) ---
+match code table exists: False

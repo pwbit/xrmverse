@@ -194,18 +194,11 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         }
     }
 
-    private static string StringParameter(OrganizationRequest request, string name) =>
-        request.Parameters.TryGetValue(name, out var value) && value is string { Length: > 0 } text
-            ? text
-            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing.");
-
     /// <summary>
     /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
     /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
-    /// <see cref="CalculateRollupFieldAsync"/>): the elastic Upsert and ExecuteCosmosSqlQuery, PublishDuplicateRule and
-    /// UnpublishDuplicateRule (<see cref="DuplicateRulePublisher"/>), RetrieveDuplicates (<see cref="Duplicates.DuplicateFinder"/>) and
-    /// BulkDetectDuplicates (<see cref="BulkDetectDuplicatesJob.EnqueueAsync"/>: the job is queued),
-    /// SendEmail and GetTrackingTokenEmail (<see cref="Core.EmailMessages"/>, plans 2.11 and 4.1b), reading the parameters from
+    /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>): the
+    /// elastic Upsert and ExecuteCosmosSqlQuery, SendEmail and GetTrackingTokenEmail (<see cref="Core.EmailMessages"/>, plans 2.11 and 4.1b), reading the parameters from
     /// <c>request.Parameters</c> (the plug-ins' <c>InputParameters</c>) as they are after the pre-operation stages.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing parameter, plus the faults of the operation.</exception>
@@ -238,21 +231,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
                 return await EmailMessages.ExecuteAsync(request, caller, session, ct);
             case EmailMessages.GetTrackingTokenEmail:
                 return await EmailMessages.GetTrackingTokenAsync(request, session, ct);
-            case DuplicateRulePublisher.PublishMessage:
-                var jobId = await duplicates.PublishAsync(session, caller, GuidParameter(request, DuplicateRulePublisher.RuleIdParameter), ct);
-                return new PublishDuplicateRuleResponse { ResponseName = DuplicateRulePublisher.PublishMessage, Results = { ["JobId"] = jobId } };
-            case DuplicateFinder.RetrieveMessage:
-                UnmaskedData.Refuse(request);
-                var duplicateCollection = await DuplicateFinder.RetrieveAsync(session, caller, Parameter<Entity>(request, "BusinessEntity"),
-                    StringParameter(request, "MatchingEntityName"),
-                    request.Parameters.TryGetValue("PagingInfo", out var paging) ? paging as PagingInfo : null, ct);
-                return new RetrieveDuplicatesResponse { ResponseName = DuplicateFinder.RetrieveMessage, Results = { ["DuplicateCollection"] = duplicateCollection } };
-            case BulkDetectDuplicatesJob.Message:
-                var bulkJob = await BulkDetectDuplicatesJob.EnqueueAsync(session, caller, request, store, duplicates.MatchCodes.Cache, duplicates.Queue, ct);
-                return new BulkDetectDuplicatesResponse { ResponseName = BulkDetectDuplicatesJob.Message, Results = { ["JobId"] = bulkJob } };
-            case DuplicateRulePublisher.UnpublishMessage:
-                await duplicates.UnpublishAsync(session, caller, GuidParameter(request, DuplicateRulePublisher.RuleIdParameter), ct);
-                return new UnpublishDuplicateRuleResponse { ResponseName = DuplicateRulePublisher.UnpublishMessage };
             case "InitializeFileBlocksUpload":
                 var token = await files.InitializeUploadAsync(caller, Parameter<EntityReference>(request, "Target"),
                     OptionalString(request, "FileAttributeName") ?? "", OptionalString(request, "FileName") ?? "", session, ct);

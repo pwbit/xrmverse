@@ -404,7 +404,7 @@ public sealed partial class CoreOperations
             if (referencing is null || lookup is null) continue;
             var referencingTable = r.ReferencingEntity!;
             // Plan 2.15: the rows whose cleared lookup a rule matches on get their codes again once it is cleared.
-            var coded = await CoreSdkBridges.RowsReferencingAsync(duplicates.MatchCodes, s, referencing, r.ReferencingAttribute!, id, ct);
+            var coded = await duplicates.MatchCodes.RowsReferencingAsync(s, referencing, r.ReferencingAttribute!, id, ct);
             var columns = TypeMapping.ToColumns(lookup).Select(c => c.Name).ToList();
             var (where, parameters) = LookupMatch(s.Dialect, lookup, entity, id);
             var update = $"UPDATE {s.DataTable(referencingTable)} SET {string.Join(", ", columns.Select(c => $"{s.Quote(c)} = NULL"))}";
@@ -426,7 +426,7 @@ public sealed partial class CoreOperations
                     foreach (var record in cleared)
                         await writes.OnWrittenAsync(s, referencingTable, record, ct);
             }
-            await CoreSdkBridges.RefreshManyMatchCodesAsync(duplicates.MatchCodes, s, referencing, coded, ct);
+            await duplicates.MatchCodes.RefreshManyAsync(s, referencing, coded, ct);
         }
     }
 }

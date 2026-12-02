@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates, S.2e4c Mail and S.2e4d Elastic; Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a)).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail and S.2e4d Elastic; Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a) and [Duplicates on the model](#duplicates-on-the-model-s2e4b)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -240,7 +240,7 @@ What stays on the SDK, and the step that moves it:
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
-| Duplicates, Mail and Elastic, and their bridges | S.2e4b, S.2e4c, S.2e4d |
+| Mail and Elastic, and their bridges | S.2e4c, S.2e4d |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
 | Files and Audit, and the bridges that reach them | S.2f |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
@@ -399,7 +399,7 @@ texts that name a value type keep the SDK name they show today.
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
   and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
   bridge; `CoreSdkBridges.Crossings` and `CountCrossings()` are the test seams that prove it. Each bridge goes away with the step
-  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b to S.2e4d for Duplicates, Mail and Elastic, S.2f for Files and Audit).
+  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c and S.2e4d for Mail and Elastic, S.2f for Files and Audit).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
   in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
   crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
@@ -469,9 +469,8 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField, so it is 19 now):
+  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, so it is 15 now):
   - Mail: SendEmail, GetTrackingTokenEmail (S.2e4c);
-  - Duplicates: PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates (S.2e4b);
   - Elastic: the elastic upsert and ExecuteCosmosSqlQuery (S.2e4d);
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
@@ -609,8 +608,8 @@ on SQL Server and PostgreSQL).
   `ShareRowsAsync`, `DemandRecordTeamAsync`, `DemandSameAsChecked`, `TeamShareMaskAsync`, `DemandTeamShareChecked`, `CheckedRequest`,
   `RoleGrantsAsync` and the private `Sdk(RecordTeams.Target)`. The core calls the model members directly. Their bridge tests in
   `CoreSdkBridgeTests` became tests of the model members in `SecurityModelTests`, which also prove that the row rules on a plain table
-  cross no bridge. The share and role privilege audit bridges (S.2f), the change tracking answer and the Mail, Elastic, Duplicates,
-  Rollups and Files bridges stay.
+  cross no bridge. The share and role privilege audit bridges (S.2f), the change tracking answer and the Mail, Elastic and Files bridges stay
+  (the Rollups bridges went in S.2e4a and the Duplicates bridges in S.2e4b).
 
 The pipeline path converts nothing more: the counts of `PipelineModelBoundaryTests` do not change. The SDK twins convert one small
 request (a Delete of one reference, a Create of one target) for the solution uninstall callers, and the
@@ -1081,6 +1080,75 @@ and the access-denied text are the same as before; the goldens of earlier steps 
   Solution 20, Files 3 and Workflows 28 do not change. A `CalculateRollupField` writes its response out once (the bridge wrote the
   request out and read it back), a Create on a table with rollups converts no row, and the handlers build no SDK view. The budget is
   the CI integration shards within 10% of the S.2e3c3b2b2 pull request run (#389), sum and slowest shard.
+
+### Duplicates on the model (S.2e4b)
+
+S.2e4b moves duplicate detection onto the model. External contracts do not change: the responses
+(`PublishDuplicateRuleResponse`, `UnpublishDuplicateRuleResponse`, `RetrieveDuplicatesResponse`, `BulkDetectDuplicatesResponse`,
+`ResponseName`, `JobId` a `Guid`, `DuplicateCollection` an `EntityCollection` with its rows' CLR types, `EntityName`, `MoreRecords`),
+faults (codes, texts and order), the request after the call, stored rows (`duplicaterule`, `asyncoperation`, `duplicaterecord`),
+the stored match codes, `meta.matchcode_table` and the `asyncoperation.data` of a bulk job are the same as before; the goldens of
+earlier steps are byte-identical. Pull request #394.
+
+- **Scope.** The four messages leave `CoreSdkMessages.Bridged` (19 names to 15); `DuplicateFinder`, `DuplicateRulePublisher`,
+  `BulkDetectDuplicatesJob`, `MatchCode` and `MatchCodeStore` work on the model; the four duplicate bridges of `CoreSdkBridges`
+  (`DemandNoDuplicateAsync`, `RefreshMatchCodesAsync`, `RowsReferencingAsync`, `RefreshManyMatchCodesAsync`) are removed. What stays in
+  other steps, because it reaches duplicates only through the SDK request or a constant: the Web API actions and `EntitySetController`
+  (S.2f), the CLI commands (S.2h) and the settings upgrade of `Xrmd.Solution` (S.2g). `DuplicateRuleRules` was already on the model.
+- **Match codes.** `MatchCode` (`src/Xrmd.Core/Duplicates/`) is SDK-free: `Compute(rule, side, value, column)` and
+  `Normalize(value, column, condition, caseSensitive)` take model values (`RecordReference`, `ChoiceValue`, `MoneyValue`, `decimal`,
+  `DateTime`) and `ColumnDefinition`, and run the old switch in the same order. A single-target lookup still accepts a bare `Guid`, a
+  customer, owner or other polymorphic lookup refuses it with today's 400, and `RoundToStoredScale` takes the precision from the
+  column (`DecimalColumn.Precision`, else the default; Currency uses the money scale). The text, the separator, the blank token and
+  SHA-256 are unchanged, so a match code stored before the upgrade equals the code computed after it: no rule has to be republished.
+  The unit tests keep their SDK inputs through a test-side twin, `MatchCodeSdk` in `tests/Xrmd.Core.Tests`, and compare against the
+  golden `tests/fixtures/duplicate-edge-golden/normalize.txt`, which was captured on the SDK code and is never regenerated.
+- **The store and the lookups.** `MatchCodeStore` refreshes, reads and finds rows with a `TableDefinition` and model values (its
+  reader calls the model `EntityRowMapper.ReadValue`); `DuplicateRuleCache` reads `store.GetTable`; `DuplicateFinder.FindAsync`,
+  `HasDuplicateAsync`, `DemandNoDuplicateAsync` and `RetrieveAsync` take model records and read the matches with
+  `core.RetrieveRecordsAsync`. `DemandNoDuplicateAsync` checks the table's duplicate detection flag before anything else, which is the
+  guard the bridge had. `EntityOf` keeps its own text ("... was not found in the MetadataCache."). A Create, Update or Delete calls
+  the finder and the match code store directly, so a row of a table with duplicate detection crosses one bridge less and a match code
+  refresh builds no SDK view.
+- **The bridges removed and `EntityRowMapper.Sdk.cs`.** The four duplicate bridges are gone from `CoreSdkBridges` (the only counted
+  one was `DemandNoDuplicateAsync`, so a Create or Update on such a table converts no row). `src/Xrmd.Core/Sdk/EntityRowMapper.Sdk.cs`
+  is deleted: its `ReadValue` twin had one caller (`MatchCodeStore`) and its `IsReadable` twin none; its `ToParameters` twin moved
+  unchanged to `tests/Xrmd.Core.Tests/EntityRowMapperSdk.cs`, which the three tests that still need the SDK form call.
+- **The publisher and the job.** `DuplicateRulePublisher` reads the matching table's state options from `TableDefinition`
+  (`HasOtherStates`); `DuplicateRulePublishJob` is SDK-free too. `BulkDetectDuplicatesJob.RunAsync` reads its job data with the new
+  model entry `AsyncContextSerializer.DeserializeQueryDefinition` (the model reader first, the SDK deserializer as the fallback, the
+  same two branches and fallback count as `DeserializeQuery`), turns it into a query with `CoreOperations.ReadQuery(QueryDefinition)`
+  (`RecordQuery`, `AttributeQuery` and `FetchQuery`; a validation exception is today's 400), pages with `core.RetrieveRecordsAsync`
+  and writes each `duplicaterecord` with `core.CreateRecordAsync`, with the same values in the same order.
+- **The messages off the bridge.** `CoreOperations.Duplicates.cs` (SDK-free) answers the four messages in the order of the old SDK
+  cases: server values (`InvalidOperationException`), then `DuplicateRuleId`, or for RetrieveDuplicates `UnMaskedData`,
+  `BusinessEntity`, `MatchingEntityName` and the paging, or for BulkDetectDuplicates the query. The parameter faults still name the SDK
+  types ("missing or not a Entity"). `ExecuteMessageAsync` dispatches them before the CRUD fallback, `CoreResponses.Typed` types their
+  responses, and `ExecuteCoreSdkAsync` loses the four cases. The job data of a bulk job must stay byte-identical, including for the
+  queries the model writer cannot carry, which the SDK serializer writes today. `CoreSdkBridges.JobQueryData` therefore serializes the
+  caller's own SDK query when the request's mirror holds one, and otherwise a new model entry,
+  `AsyncContextSerializer.SerializeQuery(QueryDefinition)`. It passes the request's own twin and is not counted; S.2i removes it with the
+  SDK serializer fallback. The top-level `PagingInfo` of RetrieveDuplicates reaches the core as the caller's SDK object (the mirror
+  twins paging only inside a query), so the core reads it with `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted
+  bridge call stays until S.2i, as for the `PageInfo` of RetrieveEntityChanges.
+- **The rows as plain copies.** `CoreSdkBoundary` treats RetrieveDuplicates as it treats Retrieve and RetrieveMultiple: the rows of
+  `DuplicateCollection` are copied once through `SdkRecords.ValueToSdk` (the same converter as `CopyReadResults`), so an SDK caller
+  gets plain `Entity` rows with their CLR types and the observed pipeline still gets mirror twins. None of the four messages changes its
+  request in place (`mutation.txt` says unchanged), so no `KeepCallerTarget` rule is needed.
+- **Behaviour per path.** The probes of Task 1 (`DuplicateEdgeProbeTests`, goldens in `tests/fixtures/duplicate-edge-golden/`) pin the
+  answers, faults, match codes, job data and publish rows on today's code, through the organization service, `PipelineExecutor`, the
+  core's SDK boundary and the Web API. They found no difference between paths. Four things are recorded as they are: steps on
+  RetrieveDuplicates and BulkDetectDuplicates cannot be registered (there is no `sdkmessage` row for them, and the refusal is in
+  `steps.txt`); a `Money[]` condition value in a bulk query is refused at enqueue by the job data serializer; publishing a rule for a
+  matching table without duplicate detection is refused earlier, when the rule is created; a table name in another case ("Contact")
+  is not found. No Dataverse-visible difference was recorded, so [Known issues](known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 40 (from 46: `Duplicates/MatchCode.cs`, `Duplicates/MatchCodeStore.cs`,
+  `Duplicates/DuplicateFinder.cs` and `Sdk/EntityRowMapper.Sdk.cs` in one step, then `Duplicates/DuplicateRulePublisher.cs` and
+  `Duplicates/BulkDetectDuplicatesJob.cs`); Pipeline 21 does not change; `CoreSdkMessages.Bridged` goes from 19 names to 15. A Create
+  or Update on a table with duplicate detection converts no row, a match code refresh builds no SDK view, a RetrieveDuplicates copies
+  its rows once at the boundary (before, the reader shaped them as SDK entities and the request was written out and read back), and
+  the other three write their response out once. The budget is the CI integration shards within 10% of the S.2e4a pull request run
+  (#391), sum and slowest shard.
 
 ## Tests on PostgreSQL
 
