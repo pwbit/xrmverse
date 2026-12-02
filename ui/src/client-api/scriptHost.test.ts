@@ -18,6 +18,26 @@ describe('script host', () => {
     expect(document.querySelector('iframe')?.style.display).toBe('none');
   });
 
+  it('load_adds_libraries_once_and_keeps_the_globals_of_those_already_loaded', async () => {
+    const counts: Record<string, number> = {};
+    const inner = sourceLoader({ 'a.js': 'var cache = (window.cache || 0) + 1;', 'b.js': 'var fromB = cache;' });
+    const host = await createScriptHost(['a.js'], () => undefined, async (w, url, name) => {
+      counts[name] = (counts[name] ?? 0) + 1;
+      return inner(w, url, name);
+    });
+    hosts.push(host);
+    await Promise.all([host.load(['a.js', 'b.js']), host.load(['b.js', 'missing.js'])]);
+    expect(counts).toEqual({ 'a.js': 1, 'b.js': 1, 'missing.js': 1 });
+    expect((host.window as unknown as { cache: number; fromB: number }).fromB).toBe(1);
+    expect(host.failed).toEqual(['missing.js']);
+  });
+
+  it('load_after_dispose_rejects_with_abort', async () => {
+    const host = await make([], { 'a.js': 'var a = 1;' });
+    host.dispose();
+    await expect(host.load(['a.js'])).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('install_runs_before_the_first_library', async () => {
     const host = await make(['a.js'], { 'a.js': 'var got = Marker;' }, (w) => ((w as unknown as { Marker: string }).Marker = 'xrm'));
     expect((host.window as unknown as { got: string }).got).toBe('xrm');

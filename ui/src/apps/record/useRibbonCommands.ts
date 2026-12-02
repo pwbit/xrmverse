@@ -36,6 +36,12 @@ export interface RibbonCommandsInput {
   install?: (win: Window) => void;
   /** `Xrm.Utility.getGlobalContext()`: the organization's language and unique name. */
   globalContext?: unknown;
+  /**
+   * The form's script host (`useFormScripts().sharedHost`): when there is one, the command libraries load into it and a
+   * library the form also uses is the same instance, as in Dataverse (one instance per page). Without one (a form with no
+   * libraries) the commands get a host of their own.
+   */
+  sharedHost?: () => Promise<ScriptHost> | undefined;
 }
 
 export interface RibbonCommands {
@@ -148,8 +154,9 @@ async function readDiffs(entity: string, signal: AbortSignal): Promise<string[]>
 /**
  * The custom commands of a form (plan UI-1e, Task 4): the entity's `RibbonDiffXml` is read once per form load (and again
  * on `refreshKey`), its form commands are evaluated after the load, after each save, after an attribute change and on
- * {@link RibbonCommands.refresh} (ruling E5, the last evaluation wins), and the libraries load lazily into ONE ribbon script
- * host for this form, disposed when the form is left (ruling E4). A command the host cannot honour is not shown, with one
+ * {@link RibbonCommands.refresh} (ruling E5, the last evaluation wins), and the libraries load lazily into the form's script
+ * host (`sharedHost`), so a library the form's event handlers also use is one instance with one set of globals, as in
+ * Dataverse; a form without libraries gets ONE ribbon script host of its own, disposed when the form is left (ruling E4). A command the host cannot honour is not shown, with one
  * warning; one whose rules are false is hidden ("Disabled is hidden").
  */
 export function useRibbonCommands(input: RibbonCommandsInput): RibbonCommands {
@@ -172,7 +179,7 @@ export function useRibbonCommands(input: RibbonCommandsInput): RibbonCommands {
 
   // The ribbon script host: created on first need for the libraries of every command, disposed on unmount.
   const lifetime = useRef<AbortController>();
-  const host = useRef<{ promise: Promise<ScriptHost>; libraries: string[] }>();
+  const host = useRef<{ promise: Promise<ScriptHost>; libraries: string[]; owned: boolean }>();
   useEffect(() => {
     const controller = new AbortController();
     lifetime.current = controller;
@@ -182,23 +189,30 @@ export function useRibbonCommands(input: RibbonCommandsInput): RibbonCommands {
       controller.abort();
       const current = host.current;
       host.current = undefined;
-      current?.promise.then(
+      // The form's host is the form's to dispose.
+      if (current?.owned) current.promise.then(
         (h) => h.dispose(),
         () => undefined,
       );
     };
   }, []);
 
-  const ensureHost = useCallback((): { promise: Promise<ScriptHost>; libraries: string[] } => {
+  const ensureHost = useCallback((): { promise: Promise<ScriptHost>; libraries: string[]; owned: boolean } => {
     if (!host.current) {
       const libraries = [...new Set(commandsRef.current.flatMap(librariesOf))];
+      const shared = live.current.sharedHost?.();
+      if (shared) {
+        // The form's host: a library it already loaded is not loaded again, so form scripts and rules share its globals.
+        host.current = { promise: shared.then(async (h) => (await h.load(libraries), h)), libraries, owned: false };
+        return host.current;
+      }
       const signal = lifetime.current?.signal;
       const promise = createScriptHost(libraries, live.current.install ?? installNothing, undefined, signal);
       promise.then(
         (h) => signal?.aborted && h.dispose(),
         () => undefined,
       );
-      host.current = { promise, libraries };
+      host.current = { promise, libraries, owned: true };
     }
     return host.current;
   }, []);

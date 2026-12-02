@@ -1,6 +1,8 @@
 /**
  * The script host: a hidden same-origin `about:blank` IFrame that holds one form's libraries. Its own window keeps the
- * libraries' globals off the shell, and removing the IFrame ends their timers and listeners (the form was left).
+ * libraries' globals off the shell, and removing the IFrame ends their timers and listeners (the form was left). As in
+ * Dataverse, a library is loaded once per page: the form's event handlers and its command bar rules and actions share one
+ * host, so a library both use is one instance with one set of globals (see {@link ScriptHost.load}).
  */
 
 /** Loads one library into `win`; rejects when it cannot be fetched or does not evaluate. */
@@ -10,6 +12,12 @@ export interface ScriptHost {
   window: Window;
   /** Names of the libraries that did not load. */
   failed: string[];
+  /**
+   * Loads into this window the libraries of `libraries` it has not loaded yet (a library already loaded, or loading, is not
+   * loaded again: its globals are shared), one after the other after any load in progress. A library that fails is listed
+   * in `failed`. Rejects with an `AbortError` once the host is disposed.
+   */
+  load(libraries: string[]): Promise<void>;
   /** The function a dotted name such as `OP365.Account.onLoad` points to, bound to its owner; undefined when it is not one. */
   resolve(functionName: string): Function | undefined;
   dispose(): void;
@@ -91,7 +99,7 @@ export function setLibraryLoader(next: LibraryLoader | undefined): void {
 export async function createScriptHost(
   libraries: string[],
   install: (win: Window) => void,
-  load: LibraryLoader = loader,
+  loadLibrary: LibraryLoader = loader,
   signal?: AbortSignal,
 ): Promise<ScriptHost> {
   const frame = document.createElement('iframe');
@@ -116,17 +124,33 @@ export async function createScriptHost(
   };
   // An abort (the form was left while the libraries were loading) removes the window at once; no further library loads.
   signal?.addEventListener('abort', dispose, { once: true });
-  try {
-    if (signal?.aborted) throw new DOMException('The script host was aborted.', 'AbortError');
-    install(win);
-    for (const name of libraries) {
-      try {
-        await load(win, webResourceUrl(name), name);
-      } catch {
-        failed.push(name);
+  const aborted = () => new DOMException('The script host was aborted.', 'AbortError');
+  /** Every library asked for, loaded or loading: none is loaded twice. */
+  const requested = new Set<string>();
+  /** The loads in order: each one starts after the previous one finished. */
+  let queue: Promise<void> = Promise.resolve();
+  const load = (names: string[]): Promise<void> => {
+    const next = names.filter((name) => !requested.has(name));
+    for (const name of next) requested.add(name);
+    const run = queue.then(async () => {
+      for (const name of next) {
+        if (disposed) throw aborted();
+        try {
+          await loadLibrary(win, webResourceUrl(name), name);
+        } catch {
+          failed.push(name);
+        }
       }
-      if (disposed) throw new DOMException('The script host was aborted.', 'AbortError');
-    }
+      if (disposed) throw aborted();
+    });
+    // A failed (aborted) load does not stop the queue for a later caller; that caller sees the abort itself.
+    queue = run.catch(() => undefined);
+    return run;
+  };
+  try {
+    if (signal?.aborted) throw aborted();
+    install(win);
+    await load(libraries);
   } catch (e) {
     dispose();
     throw e;
@@ -134,6 +158,7 @@ export async function createScriptHost(
   return {
     window: win,
     failed,
+    load,
     resolve(functionName) {
       try {
         let owner: unknown = win;

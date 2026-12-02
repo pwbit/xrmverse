@@ -421,6 +421,8 @@ function LoadedRecord({ ctx, form, forms, notice, lcid, appId, asyncHandlers, ti
     saving: () => saving.current,
     install: xrmHost?.install,
     globalContext: xrmHost?.globalContext,
+    // One instance of a library per page, as in Dataverse: the commands load into the form's script host.
+    sharedHost: scripts.sharedHost,
   });
   ribbonRefresh.current = ribbon.refresh;
   // The create form starts with the URL's form parameters (extraqs); those that fit no column of the form are reported.

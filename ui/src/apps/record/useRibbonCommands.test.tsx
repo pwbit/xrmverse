@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setLibraryLoader } from '../../client-api/scriptHost';
+import { createScriptHost, setLibraryLoader } from '../../client-api/scriptHost';
 import { sourceLoader } from '../../client-api/testHost';
 import type { FormNotification } from '../../renderers/classic/form/FormNotifications';
 import { server } from '../../test/server';
@@ -431,5 +431,30 @@ describe('useRibbonCommands', () => {
     probe().fail = undefined;
     act(() => result.current.visible[0]!.run());
     await waitFor(() => expect(notes).toEqual([]));
+  });
+
+  it('the_form_script_host_is_shared_so_a_library_the_form_loaded_keeps_its_state', async () => {
+    // #407: a library the form loaded and filled (OnLoad) is the instance the CustomRule reads, as in Dataverse.
+    const SESSION = 'xv_/session.js';
+    let loads = 0;
+    setLibraryLoader(async (win, _url, name) => {
+      if (name !== SESSION) throw new Error('404');
+      loads++;
+      (win as unknown as { eval(s: string): void }).eval('var XV = { cache: null, onLoad: function () { XV.cache = true; }, rule: function () { return XV.cache === true; }, act: function () {} };');
+    });
+    const formHost = await createScriptHost([SESSION], () => undefined);
+    (formHost.resolve('XV.onLoad') as () => void)();
+    const enable = `<RuleDefinitions><DisplayRules><DisplayRule Id="xv.Existing"><FormStateRule State="Existing" /></DisplayRule></DisplayRules><EnableRules><EnableRule Id="xv.Cached"><CustomRule Library="$webresource:${SESSION}" FunctionName="XV.rule" Default="false" /></EnableRule></EnableRules></RuleDefinitions>`;
+    const close = button('close', 'Close session', 80, 'xv.Existing', 'xv.Cached', `<JavaScriptFunction Library="$webresource:${SESSION}" FunctionName="XV.act" />`);
+    serve(`<RibbonDiffXml><CustomActions>${close.action}</CustomActions><CommandDefinitions>${close.command}</CommandDefinitions>${enable}</RibbonDiffXml>`);
+    const { result, unmount } = renderHook((p: RibbonCommandsInput) => useRibbonCommands(p), { initialProps: input({ sharedHost: () => Promise.resolve(formHost) }) });
+    await waitFor(() => expect(labels(result)).toEqual(['Close session']));
+    expect(loads).toBe(1);
+    expect(document.querySelectorAll('iframe')).toHaveLength(1);
+    // Leaving the form disposes the form's host through the form, not through the commands.
+    unmount();
+    expect(formHost.window.document).toBeDefined();
+    expect(document.querySelectorAll('iframe')).toHaveLength(1);
+    formHost.dispose();
   });
 });

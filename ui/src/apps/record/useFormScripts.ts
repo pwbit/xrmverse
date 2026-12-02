@@ -55,6 +55,11 @@ export interface FormScripts {
   onPostSave(saved: boolean): void;
   /** Raises OnChange after a user change of `attribute`. */
   onChange(attribute: string): void;
+  /**
+   * The form's script host, created or being created; undefined when the form has no libraries. The command bar loads its
+   * libraries into this same host (one instance of a library per page, as in Dataverse).
+   */
+  sharedHost(): Promise<ScriptHost> | undefined;
 }
 
 /** Notifications that stay true after a Refresh: a library that did not load, a host that did not start. */
@@ -77,6 +82,8 @@ export function useFormScripts(form: FormModel, refreshKey: number, record: unkn
   const onFormContextRef = useRef(options.onFormContext);
   onFormContextRef.current = options.onFormContext;
   const fcRef = useRef<FormContext>();
+  /** The host of the current form while it is created and until it is disposed. */
+  const hostPromise = useRef<Promise<ScriptHost>>();
 
   const notify = useCallback((n: FormNotification) => {
     setNotifications((all) => (all.some((x) => x.text === n.text) ? all : [...all, n]));
@@ -162,7 +169,9 @@ export function useFormScripts(form: FormModel, refreshKey: number, record: unkn
     const abort = new AbortController();
     let created: ScriptHost | undefined;
     setNotifications([]);
-    createScriptHost(form.libraries, install, undefined, abort.signal).then(
+    const creating = createScriptHost(form.libraries, install, undefined, abort.signal);
+    hostPromise.current = creating;
+    creating.then(
       (h) => {
         if (abort.signal.aborted) return h.dispose();
         created = h;
@@ -182,6 +191,7 @@ export function useFormScripts(form: FormModel, refreshKey: number, record: unkn
       abort.abort();
       created?.dispose();
       disposeContext();
+      if (hostPromise.current === creating) hostPromise.current = undefined;
       hostRef.current = undefined;
       setHost(undefined);
     };
@@ -202,5 +212,7 @@ export function useFormScripts(form: FormModel, refreshKey: number, record: unkn
   const onPostSave = useCallback((saved: boolean) => void (fcRef.current && raiseOnPostSave(fcRef.current, saved)), []);
   const onChange = useCallback((attribute: string) => void (fcRef.current && raiseOnChange(fcRef.current, attribute)), []);
 
-  return { notifications, run: run as FormScripts['run'], formContext: host ? fcRef.current : undefined, onSave, onPostSave, onChange };
+  const sharedHost = useCallback(() => hostPromise.current, []);
+
+  return { notifications, run: run as FormScripts['run'], formContext: host ? fcRef.current : undefined, onSave, onPostSave, onChange, sharedHost };
 }

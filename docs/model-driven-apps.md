@@ -969,7 +969,10 @@ A main form's `<formLibraries>` and `<events>` run as they do in Dataverse; Open
 - **Script host.** Each open form gets a hidden, same-origin IFrame of its own (`about:blank`). The form's libraries
   load into it in FormXml order as `<script src="/WebResources/{name}">`, so a library's globals (`var OP365 = …`) belong
   to that form. Leaving the form (another form, record or app) disposes the IFrame: the old form's handlers and timers
-  stop, and the next form starts with fresh globals.
+  stop, and the next form starts with fresh globals. The form's custom commands load their libraries into the same IFrame
+  and a library is loaded once per form, as in Dataverse: a library that both an event handler and a command rule or
+  action use is one instance, so what OnLoad puts in its globals (a cache, for example) is what an enable rule reads (#407).
+  A form with no libraries of its own gives its commands an IFrame of their own.
 - **Events.**
   - `onload` handlers run once the record and its metadata are on the form and the form's libraries are loaded. They run
     again after the Refresh command, after Assign (which reads the record again), and after the first save of a create
@@ -2062,8 +2065,8 @@ None of these is silent: each is refused with an explicit error or stated here.
 - **`getGrid()` and `Xrm.Utility.refreshParentGrid`** still throw "not available"; they moved to a later stage.
 - **Basic User can read `solution` rows**, including the kept XML, because the route reads them as the caller. That kept XML is not only ribbons: it also holds the
   archive files the import did not consume (base64 `Files` in `xrmverse_unsupportedxml`), readable the same way.
-- **A library added by a later solution** while a form is open loads only when the form opens again: the form's ribbon
-  script host is created once, with the libraries known then. Until then its command warns "its library was added after
+- **A library added by a later solution** while a form is open loads only when the form opens again: the command
+  libraries are added to the form's script host once, with the libraries known then. Until then its command warns "its library was added after
   the form opened; open the form again".
 
 ### Known limits of dashboards and charts (UI-1f)
