@@ -1,7 +1,7 @@
 import { render as rtlRender, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { onPath } from '../../../admin/security/testSupport';
 import { useRecordForm } from '../../../apps/record/useRecordForm';
@@ -281,14 +281,13 @@ describe('SubgridControl unsaved changes', () => {
     mockApps({ ...TASKS, records: rows });
     relationships();
     server.use(onPath('get', `xv_projects(${RECORD_ID})`, () => HttpResponse.json(RECORD)));
-    const future = { v7_relativeSplatPath: true, v7_fetcherPersist: true, v7_normalizeFormMethod: true, v7_partialHydration: true, v7_skipActionErrorRevalidation: true };
     const element = (
       <AuthProvider>
         <Gate />
       </AuthProvider>
     );
-    const router = createMemoryRouter([{ path: '*', element }], { initialEntries: ['/form'], future });
-    rtlRender(<RouterProvider router={router} future={{ v7_startTransition: true }} />);
+    const router = createMemoryRouter([{ path: '*', element }], { initialEntries: ['/form'] });
+    rtlRender(<RouterProvider router={router} />);
     const input = await screen.findByLabelText('xv_name label');
     await userEvent.type(input, ' edited');
     await userEvent.click(await screen.findByRole('button', { name: 'Ship it' }));

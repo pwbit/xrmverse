@@ -1,6 +1,6 @@
 import { Body1, makeStyles, MessageBar, MessageBarBody, Spinner, tokens } from '@fluentui/react-components';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { createDialogHost, DialogHostView } from '../client-api/DialogHost';
 import type { FormContext } from '../client-api/formContext';
 import { loadXrmContext, type CurrentUser, type OrgSettings } from '../client-api/globalContext';

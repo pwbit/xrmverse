@@ -1,6 +1,6 @@
 import { makeStyles, tokens } from '@fluentui/react-components';
 import { useId, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router';
 import { SessionCookieWarning } from '../auth/SessionCookieWarning';
 import { AdminTheme, AdminThemeNotice } from './AdminTheme';
 import { Header } from './Header';

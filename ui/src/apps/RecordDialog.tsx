@@ -1,6 +1,6 @@
 import { Dialog, DialogBody, DialogContent, DialogSurface, DialogTitle, makeStyles, mergeClasses, MessageBar, MessageBarBody } from '@fluentui/react-components';
 import { useContext, useEffect, useState } from 'react';
-import { createMemoryRouter, RouterProvider, UNSAFE_LocationContext, UNSAFE_RouteContext, useLocation } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, UNSAFE_LocationContext, UNSAFE_RouteContext, useLocation } from 'react-router';
 import { dialogSurface, type RecordDialog as RecordDialogOptions, type SavedRecord } from '../client-api/DialogHost';
 import { XrmHostContext } from '../client-api/xrm';
 import type { AppModel } from '../model/app';
@@ -131,7 +131,7 @@ export function RecordDialog({ app, options, done }: { app: AppModel; options: R
         {/* The dialog's router is its own: the app's router context does not reach in. */}
         <UNSAFE_LocationContext.Provider value={null as never}>
           <UNSAFE_RouteContext.Provider value={{ outlet: null, matches: [], isDataRoute: false }}>
-            <RouterProvider router={router} future={{ v7_startTransition: true }} />
+            <RouterProvider router={router} />
           </UNSAFE_RouteContext.Provider>
         </UNSAFE_LocationContext.Provider>
       </DialogSurface>

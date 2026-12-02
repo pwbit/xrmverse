@@ -1,6 +1,6 @@
 import { Body1, makeStyles, MessageBar, MessageBarBody, Spinner, tokens } from '@fluentui/react-components';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { ConfirmDialog } from '../admin/common/ConfirmDialog';
 import { SaveMode } from '../client-api/constants';
 import { controlCells } from '../client-api/control';

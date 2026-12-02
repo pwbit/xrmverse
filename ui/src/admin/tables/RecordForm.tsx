@@ -1,6 +1,6 @@
 import { Button, MessageBar, MessageBarBody, Spinner, Subtitle2 } from '@fluentui/react-components';
 import { Fragment, useEffect, useId, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { t } from '../../shell/i18n/t';
 import { useNotify } from '../../shell/notify/Notifications';

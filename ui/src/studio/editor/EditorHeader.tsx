@@ -1,6 +1,6 @@
 import { Badge, Caption1, makeStyles, Title2, tokens } from '@fluentui/react-components';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { t } from '../../shell/i18n/t';
 import { PreviousPageIcon } from '../../shell/icons';
 import type { ProcessKind, ProcessState } from '../api/studioApi';

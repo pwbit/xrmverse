@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useBlocker, type Blocker } from 'react-router-dom';
+import { useBlocker, type Blocker } from 'react-router';
 
 export interface UnsavedGuard {
   /** `blocked` while a navigation waits for the user's answer: `proceed()` discards the changes, `reset()` keeps editing. */

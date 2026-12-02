@@ -1,5 +1,5 @@
 import { Button, makeStyles, mergeClasses, Text, tokens } from '@fluentui/react-components';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router';
 import { UserMenu } from '../apps/UserMenu';
 import { useAuth } from '../shell/auth/AuthProvider';
 import { t } from '../shell/i18n/t';

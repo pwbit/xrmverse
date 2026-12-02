@@ -1,19 +1,11 @@
 import { useEffect, useState } from 'react';
-import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router';
 import { AppRoutes } from './AppRoutes';
 import { AuthProvider } from './auth/AuthProvider';
 import { GlobalStyles } from './GlobalStyles';
 import { NotificationsProvider } from './notify/Notifications';
 import { RouteError } from './RouteError';
 import { RootTheme } from '../renderers/ThemeScope';
-
-const future = {
-  v7_relativeSplatPath: true,
-  v7_fetcherPersist: true,
-  v7_normalizeFormMethod: true,
-  v7_partialHydration: true,
-  v7_skipActionErrorRevalidation: true,
-} as const;
 
 const routes = [
   {
@@ -29,7 +21,7 @@ const routes = [
 
 // One browser router for the page's life (created on first use, so importing this module touches no `window`).
 let browserRouter: ReturnType<typeof createBrowserRouter> | undefined;
-const browser = () => (browserRouter ??= createBrowserRouter(routes, { future }));
+const browser = () => (browserRouter ??= createBrowserRouter(routes));
 
 /**
  * `initialEntries` selects an in-memory router (tests); the browser router is used otherwise. A data router, so that a form with
@@ -37,7 +29,7 @@ const browser = () => (browserRouter ??= createBrowserRouter(routes, { future })
  */
 export function App({ initialEntries, onRouter }: { initialEntries?: (string | { pathname: string; search?: string; state?: unknown })[]; /** Tests: the in-memory router, to go Back. */ onRouter?: (router: { navigate(delta: number): unknown }) => void } = {}) {
   const [router] = useState(() => {
-    const made = initialEntries ? createMemoryRouter(routes, { initialEntries, future }) : browser();
+    const made = initialEntries ? createMemoryRouter(routes, { initialEntries }) : browser();
     onRouter?.(made);
     return made;
   });
@@ -48,7 +40,7 @@ export function App({ initialEntries, onRouter }: { initialEntries?: (string | {
     <RootTheme>
       <GlobalStyles />
       <NotificationsProvider>
-        <RouterProvider router={router} future={{ v7_startTransition: true }} />
+        <RouterProvider router={router} />
       </NotificationsProvider>
     </RootTheme>
   );

@@ -18,7 +18,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { ConfirmDialog } from '../../admin/common/ConfirmDialog';
 import { RowCommand, SelectCell, SelectHeaderCell, selectableRow, useRowSelection } from '../../admin/common/rowSelection';
 import { errorText } from '../../shell/api/errors';

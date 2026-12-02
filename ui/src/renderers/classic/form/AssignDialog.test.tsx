@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApps } from '../../../apps/testSupport';
 import { AuthProvider, useAuth } from '../../../shell/auth/AuthProvider';
@@ -21,7 +21,7 @@ function renderDialog(props: Partial<AssignDialogProps> = {}) {
   const onClose = vi.fn();
   render(
     <NotificationsProvider>
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <AuthProvider>
           <Gate>
             <AssignDialog onAssign={onAssign} onClose={onClose} {...props} />

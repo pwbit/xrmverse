@@ -1,6 +1,6 @@
 import { makeStyles, NavDrawer, NavDrawerBody, NavItem } from '@fluentui/react-components';
 import type { MouseEvent } from 'react';
-import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { matchPath, useLocation, useNavigate } from 'react-router';
 import { navigableRoutes } from '../../admin/routes';
 import { useAccess } from '../auth/roles';
 import { t } from '../i18n/t';

@@ -1,6 +1,6 @@
 import { Dropdown, makeStyles, mergeClasses, NavDrawer, NavDrawerBody, NavDrawerFooter, NavItem, NavSectionHeader, Option } from '@fluentui/react-components';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { mainAspxUrl, parseMainAspx, type MainAspxState } from '../../apps/mainAspx';
 import { localized, type Area, type SiteMapModel, type SubArea } from '../../model/sitemap';
 import { t } from '../../shell/i18n/t';

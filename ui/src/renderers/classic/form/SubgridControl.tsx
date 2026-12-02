@@ -1,6 +1,6 @@
 import { Button, makeStyles, Menu, MenuButton, MenuItem, MenuList, MenuPopover, MenuTrigger, MessageBar, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { useRecordOpener } from '../../../apps/record/recordOpener';
 import { mainAspxUrl } from '../../../apps/mainAspx';
 import { heldPrivileges } from '../../../apps/record/privileges';

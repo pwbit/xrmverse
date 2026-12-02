@@ -2,7 +2,7 @@ import { NotificationsProvider } from '../../../shell/notify/Notifications';
 import { render } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router';
 import { onPath } from '../../../admin/security/testSupport';
 import type { AttributeMeta } from '../../../admin/tables/metadata';
 import { entity } from '../../../admin/tables/testAttrs';
@@ -84,7 +84,7 @@ function Gate({ children }: { children: ReactNode }) {
 }
 
 export const Providers = ({ children }: { children: ReactNode }) => (
-  <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <MemoryRouter>
     <AuthProvider>
       <NotificationsProvider>
         <Gate>{children}</Gate>

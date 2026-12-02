@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { SiteMapModel } from '../../model/sitemap';
 import { en } from '../../shell/i18n/en';
@@ -46,7 +46,7 @@ const MODEL: SiteMapModel = {
 
 function renderNav(lcid: number, current = { appId: 'a1', pageType: 'entitylist', etn: 'contact' }) {
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <SiteMapNav siteMap={MODEL} lcid={lcid} appId="a1" current={current} label="Sales Hub" />
     </MemoryRouter>,
   );

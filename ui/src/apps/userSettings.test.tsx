@@ -1,6 +1,6 @@
 import type { XrmApi } from '../shell/api/client';
 import { XrmError } from '../shell/api/errors';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_DATE_FORMATS, loadUserSettings, useReloadUserSettings, useUserSettings, UserSettingsGate } from './userSettings';

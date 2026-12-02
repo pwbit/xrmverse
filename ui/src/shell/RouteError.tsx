@@ -1,5 +1,5 @@
 import { Body1, Button, Title2 } from '@fluentui/react-components';
-import { useRouteError } from 'react-router-dom';
+import { useRouteError } from 'react-router';
 import { t } from './i18n/t';
 
 /** What a render error inside the app shows, instead of the router's default screen. */

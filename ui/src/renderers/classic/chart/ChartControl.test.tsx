@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { mockApps } from '../../../apps/testSupport';
 import { AuthProvider, useAuth } from '../../../shell/auth/AuthProvider';
@@ -78,7 +78,7 @@ function renderChart({ chart = chartRow('Bar'), view = viewRow, rows = [], query
     }),
   );
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <AuthProvider>
         <Gate>
           <ChartControl visualizationId={`{${CHART_ID.toUpperCase()}}`} viewId={`{${VIEW_ID}}`} title="Spend by vendor" appId="app1" lcid={1033} />

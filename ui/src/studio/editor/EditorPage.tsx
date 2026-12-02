@@ -16,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { isMap, isScalar, type Document } from 'yaml';
 import { ConfirmDialog } from '../../admin/common/ConfirmDialog';
 import { useUnsavedGuard } from '../../apps/record/useUnsavedGuard';

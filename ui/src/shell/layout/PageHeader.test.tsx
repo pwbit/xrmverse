@@ -1,11 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { en } from '../i18n/en';
 import { PageHeader } from './PageHeader';
 
 const renderAt = (node: React.ReactNode) =>
-  render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>{node}</MemoryRouter>);
+  render(<MemoryRouter>{node}</MemoryRouter>);
 
 describe('PageHeader', () => {
   it('Breadcrumb_link_and_title_are_separate', () => {

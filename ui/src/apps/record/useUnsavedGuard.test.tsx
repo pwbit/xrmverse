@@ -1,16 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { createMemoryRouter, RouterProvider, useLocation, useNavigate } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, useLocation, useNavigate } from 'react-router';
 import { useUnsavedGuard } from './useUnsavedGuard';
-
-const future = {
-  v7_relativeSplatPath: true,
-  v7_fetcherPersist: true,
-  v7_normalizeFormMethod: true,
-  v7_partialHydration: true,
-  v7_skipActionErrorRevalidation: true,
-} as const;
 
 function Probe({ dirty }: { dirty: boolean }) {
   const { blocker, navigateAnyway } = useUnsavedGuard(dirty);
@@ -29,8 +21,8 @@ function Probe({ dirty }: { dirty: boolean }) {
 }
 
 function renderGuard(dirty: boolean) {
-  const router = createMemoryRouter([{ path: '*', element: <Probe dirty={dirty} /> }], { initialEntries: ['/form'], future });
-  return render(<RouterProvider router={router} future={{ v7_startTransition: true }} />);
+  const router = createMemoryRouter([{ path: '*', element: <Probe dirty={dirty} /> }], { initialEntries: ['/form'] });
+  return render(<RouterProvider router={router} />);
 }
 
 const beforeUnload = () => {

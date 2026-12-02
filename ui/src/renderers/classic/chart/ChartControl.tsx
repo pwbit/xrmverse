@@ -1,7 +1,7 @@
 import { columnKinds } from '../../../apps/columnHeaders';
 import { makeStyles, MessageBar, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { loadTable, type TableInfo } from '../../../apps/loadViews';
 import { mainAspxUrl } from '../../../apps/mainAspx';
 import { cellText, runView, type ViewPage } from '../../../apps/runView';

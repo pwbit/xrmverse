@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { onPath } from '../../../admin/security/testSupport';
 import { mockApps } from '../../../apps/testSupport';
@@ -62,7 +62,7 @@ function setup({ unreadable = false, ids, failOn }: { unreadable?: boolean; ids?
   );
   render(
     <NotificationsProvider>
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <AuthProvider>
           <Gate>
             {ids ? (

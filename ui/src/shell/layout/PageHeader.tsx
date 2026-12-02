@@ -9,7 +9,7 @@ import {
   Toolbar,
 } from '@fluentui/react-components';
 import { Fragment, type ReactNode } from 'react';
-import { useHref, useLinkClickHandler } from 'react-router-dom';
+import { useHref, useLinkClickHandler } from 'react-router';
 import { t } from '../i18n/t';
 import { useSurfaceStyles } from './surface';
 

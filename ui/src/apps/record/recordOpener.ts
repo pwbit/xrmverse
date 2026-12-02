@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
-import { UNSAFE_NavigationContext } from 'react-router-dom';
+import { UNSAFE_NavigationContext } from 'react-router';
 import type { DialogHost, SavedRecord } from '../../client-api/DialogHost';
 import { mainAspxUrl } from '../mainAspx';
 

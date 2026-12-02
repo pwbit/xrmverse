@@ -1,6 +1,6 @@
 import { Field, makeStyles, MessageBar, MessageBarBody, Select, Spinner, Switch, tokens } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { normaliseId, type ViewPresentation } from '../../parsers/presentationJson';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { t } from '../../shell/i18n/t';

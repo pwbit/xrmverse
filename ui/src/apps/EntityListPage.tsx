@@ -1,6 +1,6 @@
 import { Body1, Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import type { ViewModel } from '../model/view';
 import type { ViewMode } from '../parsers/presentationJson';
 import { applyQuickFind, linkEntities, withOrder, withoutPaging, withPaging, withTotalCount } from '../parsers/fetchXml';

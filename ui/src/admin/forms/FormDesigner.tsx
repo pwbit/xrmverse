@@ -2,7 +2,7 @@ import {
   Button, Field, Input, makeStyles, MessageBar, MessageBarActions, MessageBarBody, Spinner, Textarea, tokens,
 } from '@fluentui/react-components';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import type { SubgridFilter } from '../../apps/record/subgridFilters';
 import { normaliseId } from '../../parsers/formXml';
 import type { XrmApi } from '../../shell/api/client';

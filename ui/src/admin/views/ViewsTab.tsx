@@ -2,7 +2,7 @@ import {
   Badge, Button, MessageBar, MessageBarBody, Spinner, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Toolbar,
 } from '@fluentui/react-components';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { t } from '../../shell/i18n/t';
 import { useSurfaceStyles } from '../../shell/layout/surface';

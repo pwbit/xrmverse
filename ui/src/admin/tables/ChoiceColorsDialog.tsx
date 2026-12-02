@@ -16,7 +16,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ChoiceBadge } from '../../renderers/modern/ChoiceBadge';
 import { choiceKey, readableText } from '../../renderers/modern/choiceColors';
 import { useAuth } from '../../shell/auth/AuthProvider';

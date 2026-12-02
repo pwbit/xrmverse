@@ -1,5 +1,5 @@
 import { Body1 } from '@fluentui/react-components';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { adminRoutes, type AdminRoute } from '../admin/routes';
 import { AppPicker } from '../apps/AppPicker';
 import { AppShell } from '../apps/AppShell';

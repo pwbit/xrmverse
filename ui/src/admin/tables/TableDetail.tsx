@@ -1,6 +1,6 @@
 import { Button, MessageBar, MessageBarBody, Spinner, Switch, Tab, TabList, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow, Tooltip } from '@fluentui/react-components';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { t } from '../../shell/i18n/t';

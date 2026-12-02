@@ -1,7 +1,7 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { onPath } from '../../admin/security/testSupport';
 import type { AttributeMeta } from '../../admin/tables/metadata';
@@ -53,7 +53,7 @@ function Gate({ children }: { children: ReactNode }) {
   return useAuth().api ? <>{children}</> : null;
 }
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <MemoryRouter>
     <AuthProvider>
       <Gate>{children}</Gate>
     </AuthProvider>

@@ -1,6 +1,6 @@
 import { Field, makeStyles, MessageBar, MessageBarBody, Select, Spinner, Title2, tokens } from '@fluentui/react-components';
 import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router';
 import type { DashboardModel } from '../model/dashboard';
 import { parseDashboard } from '../parsers/chartXml';
 import { normaliseId } from '../parsers/formXml';

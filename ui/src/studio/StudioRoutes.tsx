@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes } from 'react-router';
 import { NotFound } from '../shell/layout/NotFound';
 import { EditorPage } from './editor/EditorPage';
 import { WorkflowList } from './list/WorkflowList';

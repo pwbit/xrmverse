@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { XrmApi } from '../api/client';
 import { XrmError } from '../api/errors';
 import { t } from '../i18n/t';

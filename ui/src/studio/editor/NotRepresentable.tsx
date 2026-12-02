@@ -1,6 +1,6 @@
 import { Button, MessageBar, MessageBarBody, MessageBarTitle } from '@fluentui/react-components';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { ConfirmDialog } from '../../admin/common/ConfirmDialog';
 import type { XrmApi } from '../../shell/api/client';
 import { errorText } from '../../shell/api/errors';

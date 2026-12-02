@@ -1,7 +1,7 @@
 import { Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, SearchBox, Spinner, Text, tokens } from '@fluentui/react-components';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { cachedRead } from '../controlEnv';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { saveFile } from '../../../../admin/tables/fileApi';
 import { ConfirmDialog } from '../../../../admin/common/ConfirmDialog';
 import { DisplayZoneContext } from '../../../../apps/displayZone';

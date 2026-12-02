@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server } from '../../test/server';
 import { en } from '../i18n/en';
@@ -81,7 +81,7 @@ const childRequestSeen = () => waitFor(() => expect(requests).toContain('account
 
 function renderGate() {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <AuthProvider>
         <AccessGate>
           <Child />

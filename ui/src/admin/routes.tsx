@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router';
 import type { ReactNode } from 'react';
 import type { en } from '../shell/i18n/en';
 import { AboutPage } from './about/AboutPage';
