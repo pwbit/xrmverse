@@ -1,0 +1,44 @@
+service no objectid: XrmdFaultException|0x80040203|400|An attachment needs the email it belongs to: set 'objectid'.
+service on a contact: XrmdFaultException|0x80040203|400|Attribute 'objectid' of entity 'activitymimeattachment' cannot reference entity 'contact' (allowed: activitypointer, email).
+service EntityReference without LogicalName: XrmdFaultException|0x80040203|400|Attribute 'objectid' of entity 'activitymimeattachment' cannot reference entity '' (allowed: activitypointer, email).
+service on a sent email: XrmdFaultException|0x80040203|400|The email {a:sent email service} is not open (it is sent or closed): its attachments cannot be added or changed.
+service on an email being imported: not expressible (the service has no session to import on; see the import path)
+service first: OK CreateResponse|Create
+  attachmentnumber=1, objectid={a:email service}, email.attachmentcount=1
+service second: OK CreateResponse|Create
+  attachmentnumber=2, objectid={a:email service}, email.attachmentcount=2
+service third with attachmentnumber 7: OK CreateResponse|Create
+  attachmentnumber=7, objectid={a:email service}, email.attachmentcount=3
+service move to another email: XrmdFaultException|0x80040203|400|The attachment {a:attachment service first} belongs to the email {a:email service}: it cannot be moved to another record or detached.
+  attachmentnumber=1, objectid={a:email service}, email.attachmentcount=3
+service detach: XrmdFaultException|0x80040203|400|The attachment {a:attachment service first} belongs to the email {a:email service}: it cannot be moved to another record or detached.
+  attachmentnumber=1, objectid={a:email service}, email.attachmentcount=3
+service filename to a blocked extension: XrmdFaultException|0x80040203|400|Files of the type 'exe' are blocked by the organization (blockedattachments): 'run.exe' cannot be attached.
+  attachmentnumber=1, objectid={a:email service}, email.attachmentcount=3
+service delete the second: OK DeleteResponse|Delete
+  attachmentnumber=null, objectid=null, email.attachmentcount=2
+webapi no objectid: 400 {"error":{"code":"0x80040203","message":"An attachment needs the email it belongs to: set 'objectid'."}}
+webapi on a contact: 400 {"error":{"code":"0x80040203","message":"Invalid 'objectid_email@odata.bind' value '/contacts({a:contact webapi})': the navigation property takes a 'email' record, not a 'contact' one."}}
+webapi EntityReference without LogicalName: not expressible (an @odata.bind names its entity set)
+webapi on a sent email: 400 {"error":{"code":"0x80040203","message":"The email {a:sent email webapi} is not open (it is sent or closed): its attachments cannot be added or changed."}}
+webapi on an email being imported: not expressible (no session to import on; see the import path)
+webapi first: 204 (no body)
+  attachmentnumber=1, objectid={a:email webapi}, email.attachmentcount=1
+webapi second: 204 (no body)
+  attachmentnumber=2, objectid={a:email webapi}, email.attachmentcount=2
+webapi third with attachmentnumber 7: 204 (no body)
+  attachmentnumber=7, objectid={a:email webapi}, email.attachmentcount=3
+webapi move to another email: 400 {"error":{"code":"0x80040203","message":"The attachment {a:attachment webapi first} belongs to the email {a:email webapi}: it cannot be moved to another record or detached."}}
+  attachmentnumber=1, objectid={a:email webapi}, email.attachmentcount=3
+webapi detach: 400 {"error":{"code":"0x80040203","message":"The attachment {a:attachment webapi first} belongs to the email {a:email webapi}: it cannot be moved to another record or detached."}}
+  attachmentnumber=1, objectid={a:email webapi}, email.attachmentcount=3
+webapi filename to a blocked extension: 400 {"error":{"code":"0x80040203","message":"Files of the type 'exe' are blocked by the organization (blockedattachments): 'run.exe' cannot be attached."}}
+  attachmentnumber=1, objectid={a:email webapi}, email.attachmentcount=3
+webapi delete the second: 204 (no body)
+  attachmentnumber=null, objectid=null, email.attachmentcount=2
+import on a received email being imported: OK CreateResponse|Create
+  attachmentnumber=1, objectid={a:received email import}, email.attachmentcount=1
+import on a received email, not being imported: XrmdFaultException|0x80040203|400|The email {a:received email import} is not open (it is sent or closed): its attachments cannot be added or changed.
+import on an open email being imported: OK CreateResponse|Create
+  attachmentnumber=1, objectid={a:email import}, email.attachmentcount=1
+import on another email than the one being imported: XrmdFaultException|0x80040203|400|The email {a:received email import} is not open (it is sent or closed): its attachments cannot be added or changed.

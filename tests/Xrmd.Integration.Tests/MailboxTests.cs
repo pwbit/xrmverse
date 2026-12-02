@@ -8,6 +8,7 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 using static Xrmd.Integration.Tests.SecurityTestHelper;
 using static Xrmd.Integration.Tests.TestHelpers;
@@ -197,10 +198,10 @@ public sealed class MailboxTests(XrmdFixture fx)
         Option(await Admin.RetrieveAsync("systemuser", user, new ColumnSet("emailrouteraccessapproval")), "emailrouteraccessapproval").Should().Be(1);
         Option(await Admin.RetrieveAsync("queue", queue, new ColumnSet("emailrouteraccessapproval")), "emailrouteraccessapproval").Should().Be(3);
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        var state = await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new EntityReference("systemuser", user), default);
+        var state = await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new RecordReference { LogicalName = "systemuser", Id = user }, default);
         state.Approved.Should().BeTrue();
         state.CanSend.Should().BeFalse("it is not set up");
-        (await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new EntityReference("queue", queue), default)).Approved.Should().BeFalse();
+        (await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new RecordReference { LogicalName = "queue", Id = queue }, default)).Approved.Should().BeFalse();
     }
 
     [Fact]
@@ -292,7 +293,7 @@ public sealed class MailboxTests(XrmdFixture fx)
         await TestSql.ExecAsync(fx.ConnectionString, "UPDATE data.mailbox SET emailaddress = 'other@example.com' WHERE mailboxid = @id", ("@id", first));
 
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        var state = await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new EntityReference("queue", queue), default);
+        var state = await Mailboxes.ResolveSenderAsync(new DataSession(conn, null), new RecordReference { LogicalName = "queue", Id = queue }, default);
 
         state.Id.Should().Be(first).And.NotBe(second);
         state.Address.Should().Be($"two.{_tag}@example.com", "the owner's address, not the mailbox copy");

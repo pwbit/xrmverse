@@ -3,6 +3,8 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Mail;
 
 namespace Xrmd.Core.Mail;
@@ -20,6 +22,27 @@ public static class MailSecrets
 
     /// <summary>The MaxLength of the secret column in <c>meta.mail_secret</c>.</summary>
     private const int MaxValueLength = PendingMailSecrets.StoreLength;
+
+    /// <summary>
+    /// The secrets of a Create or Update: those <paramref name="claimed"/> from the pipeline (S.2e3c2b, Decision 6: claimed by the core's
+    /// model Create or Update, keyed on the model Target, <see cref="PendingMailSecrets.Claim"/>) and those still in
+    /// <paramref name="record"/>, which becomes a copy without them (<see cref="PendingMailSecrets.Extract"/> runs on the copy, so the
+    /// caller's record keeps them). A record that carries no secret column is left as it is (the same instance) and only the claimed
+    /// secrets are returned.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string?> Take(TableDefinition table, ref Record record,
+        IReadOnlyDictionary<string, string?> claimed)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var taken = new Dictionary<string, string?>(claimed, StringComparer.Ordinal);
+        var name = record.LogicalName;
+        if (!record.Attributes.Keys.Any(k => MailSchema.SecretColumns.ContainsKey(name + "." + k))) return taken;
+        var copy = new Record(record.LogicalName, record.Id);
+        foreach (var (column, value) in record.Attributes) copy[column] = value;
+        foreach (var (column, value) in PendingMailSecrets.Extract(copy, table)) taken[column] = value;
+        record = copy;
+        return taken;
+    }
 
     /// <summary>
     /// Stores the taken values for the record in <paramref name="s"/>'s transaction (update, else insert, under the record's key lock;

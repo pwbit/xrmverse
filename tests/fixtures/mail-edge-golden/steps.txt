@@ -1,0 +1,82 @@
+step on Update of mailbox at 20: registered
+step on Update of mailbox at 40: registered
+step on Update of queue at 20: registered
+step on Update of queue at 40: registered
+service queue address change: OK UpdateResponse|Update
+dumps: 2
+--- dump Update|20|0|1 ---
+  InputParameters: ParameterCollection[1] @1
+    Target: Entity(queue) @2
+      Id: Guid:{a:queue}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @3
+        emailaddress: String:"crg.q2.{run}@example.com"
+      FormattedValues: FormattedValueCollection[0] @4
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RelatedEntities: RelatedEntityCollection[0] @6
+--- dump Update|40|0|1 ---
+  InputParameters: ParameterCollection[1] @1
+    Target: Entity(queue) @2
+      Id: Guid:{a:queue}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @3
+        emailaddress: String:"crg.q2.{run}@example.com"
+      FormattedValues: FormattedValueCollection[0] @4
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RelatedEntities: RelatedEntityCollection[0] @6
+service queue delivery method change: OK UpdateResponse|Update
+dumps: 2
+--- dump Update|20|0|1 ---
+  InputParameters: ParameterCollection[1] @7
+    Target: Entity(queue) @8
+      Id: Guid:{a:queue}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @9
+        outgoingemaildeliverymethod: OptionSetValue @10
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0] @11
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RelatedEntities: RelatedEntityCollection[0] @13
+--- dump Update|40|0|1 ---
+  InputParameters: ParameterCollection[1] @7
+    Target: Entity(queue) @8
+      Id: Guid:{a:queue}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @9
+        outgoingemaildeliverymethod: OptionSetValue @10
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0] @11
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RelatedEntities: RelatedEntityCollection[0] @13
+service mailbox address change: XrmdFaultException|0x80040203|400|The address of a mailbox follows its owner: change the email address of the user or the queue instead.
+dumps: 0
+service mailbox delivery method change: OK UpdateResponse|Update
+dumps: 2
+--- dump Update|20|0|1 ---
+  InputParameters: ParameterCollection[1] @14
+    Target: Entity(mailbox) @15
+      Id: Guid:{a:mailbox}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @16
+        outgoingemaildeliverymethod: OptionSetValue @17
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0] @18
+      KeyAttributes: KeyAttributeCollection[0] @19
+      RelatedEntities: RelatedEntityCollection[0] @20
+--- dump Update|40|0|1 ---
+  InputParameters: ParameterCollection[1] @14
+    Target: Entity(mailbox) @15
+      Id: Guid:{a:mailbox}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @16
+        outgoingemaildeliverymethod: OptionSetValue @17
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0] @18
+      KeyAttributes: KeyAttributeCollection[0] @19
+      RelatedEntities: RelatedEntityCollection[0] @20

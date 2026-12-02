@@ -169,25 +169,25 @@ public sealed partial class CoreOperations
         string? fileName;
         if (isCreate)
         {
-            var emailId = await CoreSdkBridges.DemandOpenEmailAsync(s, email, row.GetValue<RecordReference>(ActivitySchema.ObjectId), ct);
+            var emailId = await EmailAttachments.DemandOpenEmailAsync(s, email, row.GetValue<RecordReference>(ActivitySchema.ObjectId), ct);
             fileName = row.GetValue<string>(ActivitySchema.FileName);
             await EmailAttachments.DemandNotBlockedAsync(s, fileName, ct);
             if (!row.Contains(MailSchema.AttachmentNumber))
-                SetIfDefined(row, attrs, MailSchema.AttachmentNumber, await CoreSdkBridges.NextAttachmentNumberAsync(s, m, emailId, ct));
-            await CoreSdkBridges.RecountAttachmentsAsync(s, email, m, emailId, adjust: 1, ct);
+                SetIfDefined(row, attrs, MailSchema.AttachmentNumber, await EmailAttachments.NextNumberAsync(s, m, emailId, ct));
+            await EmailAttachments.RecountAsync(s, email, m, emailId, adjust: 1, ct);
         }
         else
         {
-            var emailId = await CoreSdkBridges.StoredEmailAsync(s, m, id, ct) ?? throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
+            var emailId = await EmailAttachments.StoredEmailAsync(s, m, id, ct) ?? throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
             // Any objectid in the write must be the stored email: a null (also a Disassociate) detaches the attachment.
             if (row.Contains(ActivitySchema.ObjectId)
                 && (row.GetValue<RecordReference>(ActivitySchema.ObjectId) is not { } moved || moved.Id != emailId || moved.LogicalName != ActivitySchema.Email))
                 throw XrmdFaultException.InvalidArgument($"The attachment {id} belongs to the email {emailId}: it cannot be moved to another record or detached.");
-            await CoreSdkBridges.DemandOpenEmailAsync(s, email, emailId, ct);
+            await EmailAttachments.DemandOpenAsync(s, email, emailId, ct);
             await LockRowAsync(s, m, id, ct);
             fileName = row.Contains(ActivitySchema.FileName)
                 ? row.GetValue<string>(ActivitySchema.FileName)
-                : await CoreSdkBridges.StoredAttachmentStringAsync(s, m, id, ActivitySchema.FileName, ct);
+                : await EmailAttachments.StoredStringAsync(s, m, id, ActivitySchema.FileName, ct);
             if (row.Contains(ActivitySchema.FileName) || body.Given) await EmailAttachments.DemandNotBlockedAsync(s, fileName, ct);
         }
         var bodies = files.Attachments;

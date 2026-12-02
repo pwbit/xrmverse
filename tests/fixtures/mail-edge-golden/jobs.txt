@@ -1,0 +1,28 @@
+jobs Update by the server (Caller.Internal, the boundary): OK UpdateResponse|Update
+--- jobs after Update by the server (Caller.Internal, the boundary): 0 row(s) ---
+jobs Update by its user: OK UpdateResponse|Update
+--- jobs after Update by its user: 1 row(s) ---
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:mailbox}"}", regardingobjectid={a:mailbox}, ownerid={a:user}, owningbusinessunit={businessunit}
+jobs Update by the administrator while one waits: OK UpdateResponse|Update
+--- jobs after Update by the administrator while one waits: 1 row(s) ---
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:mailbox}"}", regardingobjectid={a:mailbox}, ownerid={a:user}, owningbusinessunit={businessunit}
+jobs Create by the administrator: OK CreateResponse|Create
+--- jobs after Create by the administrator: 2 row(s) ---
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:extra mailbox}"}", regardingobjectid={a:extra mailbox}, ownerid={user}, owningbusinessunit={businessunit}
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:mailbox}"}", regardingobjectid={a:mailbox}, ownerid={a:user}, owningbusinessunit={businessunit}
+jobs Create by the administrator, not scheduled: OK CreateResponse|Create
+--- jobs after Create by the administrator, not scheduled: 2 row(s) ---
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:extra mailbox}"}", regardingobjectid={a:extra mailbox}, ownerid={user}, owningbusinessunit={businessunit}
+operationtype=99012, name="TestMailbox", messagename="TestMailbox", primaryentitytype="mailbox", data="{"mailboxId":"{a:mailbox}"}", regardingobjectid={a:mailbox}, ownerid={a:user}, owningbusinessunit={businessunit}
+run mailbox without owner: The outgoing email test of the mailbox {a:mailbox without owner} failed: The mailbox {a:mailbox without owner} belongs to no user or queue.
+  provider calls: 
+--- test columns of mailbox without owner: 1 row(s) ---
+outgoingemailstatus=2, incomingemailstatus=0, testemailconfigurationscheduled=0, lastsyncerror="The mailbox {a:mailbox without owner} belongs to no user or queue.", lastsyncerrorcount=1, testmailboxaccesscompletedon={date}
+run mailbox that is not its owner's default: The outgoing email test of the mailbox {a:extra mailbox} failed: The mailbox {a:extra mailbox} is not the mailbox of systemuser {a:user} (defaultmailbox).
+  provider calls: 
+--- test columns of mailbox that is not its owner's default: 1 row(s) ---
+outgoingemailstatus=2, incomingemailstatus=0, testemailconfigurationscheduled=0, lastsyncerror="The mailbox {a:extra mailbox} is not the mailbox of systemuser {a:user} (defaultmailbox).", lastsyncerrorcount=1, testmailboxaccesscompletedon={date}
+run ready mailbox: The outgoing email test of the mailbox {a:mailbox} succeeded.
+  provider calls: crg.u.{run}@example.com smtp.example.com relay@example.com
+--- test columns of ready mailbox: 1 row(s) ---
+outgoingemailstatus=1, incomingemailstatus=0, testemailconfigurationscheduled=0, lastsyncerror=null, lastsyncerrorcount=0, testmailboxaccesscompletedon={date}

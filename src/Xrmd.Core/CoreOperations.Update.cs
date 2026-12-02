@@ -93,34 +93,34 @@ public sealed partial class CoreOperations
             partyLists = merged;
         }
         var noteBody = ExtractNoteBody(m, ref record);
-        var mailSecrets = CoreSdkBridges.TakeMailSecrets(m, ref record, claimedSecrets);
+        var mailSecrets = MailSecrets.Take(m, ref record, claimedSecrets);
         var row = WritableValues(record, attrs, isCreate: false);
         if (server is not null)
             foreach (var (name, value) in server.Attributes)
                 if (attrs.ContainsKey(name)) row[name] = value; // null clears the column
         if (m.LogicalName == MailSchema.EmailServerProfile && ProfileRules.Columns.Any(row.Contains))
-            CoreSdkBridges.ApplyProfileRules(row, await RetrieveRecordAsync(s, Caller.Internal, m.LogicalName, id,
+            ProfileRules.Apply(row, await RetrieveRecordAsync(s, Caller.Internal, m.LogicalName, id,
                 new ColumnSelection { Columns = [.. ProfileRules.Columns, "name"] }, ct));
-        CoreSdkBridges.DemandSupportedDeliveryMethods(row, m.LogicalName!);
-        CoreSdkBridges.DemandSupportedOrganizationColumns(row, m.LogicalName!);
+        Mailboxes.DemandSupportedDeliveryMethods(row, m.LogicalName!);
+        TrackingTokens.DemandSupportedOrganizationColumns(row, m.LogicalName!);
         if (m.LogicalName == MailSchema.Mailbox && caller != Caller.Internal)
         {
             var storedMailbox = await RetrieveRecordAsync(s, Caller.Internal, m.LogicalName, id,
                 new ColumnSelection { Columns = [.. MailSchema.MailboxServerColumns, "regardingobjectid"] }, ct);
-            CoreSdkBridges.DemandMailboxWritable(row, storedMailbox, caller);
+            Mailboxes.DemandWritable(row, storedMailbox, caller);
         }
         // Plan 4.1c: changed incoming settings send incomingemailstatus back to Not Run; the sync state is then forgotten after the UPDATE.
         var incomingReset = false;
         if (m.LogicalName == MailSchema.Mailbox)
         {
             var statusSent = row.Contains("incomingemailstatus");
-            await CoreSdkBridges.ApplyIncomingChangeAsync(s, row, id, mailSecrets, ct);
+            await Mailboxes.ApplyIncomingChangeAsync(s, row, id, mailSecrets, ct);
             incomingReset = !statusSent && row.Contains("incomingemailstatus");
         }
         // Plan 4.1b: a changed address of a user or queue sends its approval back to Pending Approval (the mailbox follows after the UPDATE).
         var mailboxTracked = m.LogicalName is SystemUser or QueueSchema.Queue && !MigrationScope.IsActive && store.GetTable(MailSchema.Mailbox) is not null;
-        var addressChanged = mailboxTracked && await CoreSdkBridges.ApplyAddressChangeAsync(s, m.LogicalName!, id, row, ct);
-        var deliveryChanged = mailboxTracked ? await CoreSdkBridges.ChangedDeliveryColumnsAsync(s, m.LogicalName!, id, row, ct) : null;
+        var addressChanged = mailboxTracked && await Mailboxes.ApplyAddressChangeAsync(s, m.LogicalName!, id, row, ct);
+        var deliveryChanged = mailboxTracked ? await Mailboxes.ChangedDeliveryColumnsAsync(s, m.LogicalName!, id, row, ct) : null;
         ApplyIsManaged(m, attrs, record, row, caller, isCreate: false);
         await ApplyAccessTeamRulesAsync(s, m, attrs, row, isCreate: false, id, ct);
         await DuplicateRuleRules.ApplyServerColumnsAsync(s, store, m.LogicalName!, row, isCreate: false, id, ct);
@@ -189,11 +189,11 @@ public sealed partial class CoreOperations
         if (updated == 0) throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
         await MailSecrets.StoreAsync(s, id, mailSecrets, ct);
         // Plan 4.1b, task 7: testemailconfigurationscheduled true queues the mailbox's test, in this transaction.
-        if (!MigrationScope.IsActive) await CoreSdkBridges.EnqueueMailboxTestAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
+        if (!MigrationScope.IsActive) await MailboxTestJob.EnqueueIfScheduledAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
         // Plan 4.1c, task 9: another server or account may be read now: the next sync starts again from processemailreceivedafter (the
         // message keys keep what was imported from coming in twice), and a pass still running writes nothing (final review M2).
         if (incomingReset) await MailboxSyncState.ResetAsync(s, id, ct);
-        if (mailboxTracked) await CoreSdkBridges.SyncMailboxAsync(s, m.LogicalName!, id, row, addressChanged, store, deliveryChanged, ct);
+        if (mailboxTracked) await Mailboxes.SyncAsync(s, m.LogicalName!, id, row, addressChanged, ct, store, deliveryChanged);
         if (writes is not null && !MigrationScope.IsActive) await writes.OnWrittenAsync(s, m.LogicalName!, id, ct); // plan 2.14 (W10)
         if (activity) await WriteActivityRowsAsync(s, m, id, partyLists!, isCreate: false, ct);
         // Plan 4.1a: a queue-enabled record that leaves the active state deactivates its active items, in this transaction.

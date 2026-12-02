@@ -1,0 +1,492 @@
+service queue outgoing Outlook as an OptionSetValue: XrmdFaultException|0x80040203|400|Value 1 is not a valid option for attribute 'outgoingemaildeliverymethod' of entity 'queue'.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service queue outgoing Outlook as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service queue outgoing Server-Side as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service queue approval as an int: XrmdFaultException|0x80040203|400|Attribute 'emailrouteraccessapproval' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        emailrouteraccessapproval: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service queue early-bound Target, outgoing Outlook: XrmdFaultException|0x80040203|400|Value 1 is not a valid option for attribute 'outgoingemaildeliverymethod' of entity 'queue'.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgQueue(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service queue early-bound Target, outgoing Server-Side: OK UpdateResponse|Update
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgQueue(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+service systemuser outgoing Outlook as an OptionSetValue: XrmdFaultException|0x80040203|400|Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'systemuser'; use None (0) or Server-Side Synchronization (2).
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service systemuser outgoing Outlook as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service systemuser outgoing Server-Side as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service systemuser approval as an int: XrmdFaultException|0x80040203|400|Attribute 'emailrouteraccessapproval' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        emailrouteraccessapproval: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service systemuser early-bound Target, outgoing Outlook: XrmdFaultException|0x80040203|400|Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'systemuser'; use None (0) or Server-Side Synchronization (2).
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgUser(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+service systemuser early-bound Target, outgoing Server-Side: OK UpdateResponse|Update
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgUser(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+boundary queue outgoing Outlook as an OptionSetValue: XrmdFaultException|0x80040203|400|Value 1 is not a valid option for attribute 'outgoingemaildeliverymethod' of entity 'queue'.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary queue outgoing Outlook as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary queue outgoing Server-Side as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary queue approval as an int: XrmdFaultException|0x80040203|400|Attribute 'emailrouteraccessapproval' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        emailrouteraccessapproval: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary queue early-bound Target, outgoing Outlook: XrmdFaultException|0x80040203|400|Value 1 is not a valid option for attribute 'outgoingemaildeliverymethod' of entity 'queue'.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgQueue(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary queue early-bound Target, outgoing Server-Side: OK UpdateResponse|Update
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgQueue(queue)
+      Id: Guid:{a:queue boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+boundary systemuser outgoing Outlook as an OptionSetValue: XrmdFaultException|0x80040203|400|Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'systemuser'; use None (0) or Server-Side Synchronization (2).
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary systemuser outgoing Outlook as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary systemuser outgoing Server-Side as an int in the Target: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary systemuser approval as an int: XrmdFaultException|0x80040203|400|Attribute 'emailrouteraccessapproval' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        emailrouteraccessapproval: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary systemuser early-bound Target, outgoing Outlook: XrmdFaultException|0x80040203|400|Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'systemuser'; use None (0) or Server-Side Synchronization (2).
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgUser(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+boundary systemuser early-bound Target, outgoing Server-Side: OK UpdateResponse|Update
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: CrgUser(systemuser)
+      Id: Guid:{a:user boundary}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        outgoingemaildeliverymethod: OptionSetValue
+          Value: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+service queue outgoing 1 as an int a pre-operation plug-in sets: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2]
+        description: String:"crg-mail plug-in 1"
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+service queue outgoing 2 as an int a pre-operation plug-in sets: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'queue' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(queue)
+      Id: Guid:{a:queue service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2]
+        description: String:"crg-mail plug-in 2"
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+service systemuser outgoing 1 as an int a pre-operation plug-in sets: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2]
+        fullname: String:"crg-mail plug-in 1"
+        outgoingemaildeliverymethod: Int32:1
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+service systemuser outgoing 2 as an int a pre-operation plug-in sets: XrmdFaultException|0x80040203|400|Attribute 'outgoingemaildeliverymethod' of entity 'systemuser' expects a value of type OptionSetValue, got Int32.
+Request: UpdateRequest
+  RequestName: String:"Update"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: Entity(systemuser)
+      Id: Guid:{a:user service}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2]
+        fullname: String:"crg-mail plug-in 2"
+        outgoingemaildeliverymethod: Int32:2
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+webapi queue outgoing 1: 400 {"error":{"code":"0x80040203","message":"Value 1 is not a valid option for attribute 'outgoingemaildeliverymethod' of entity 'queue'."}}
+--- queue: 1 row(s) ---
+address="crg.q.webapi.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+webapi queue outgoing 2: 204 (no body)
+--- queue: 1 row(s) ---
+address="crg.q.webapi.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+webapi queue incoming 3: 400 {"error":{"code":"0x80040203","message":"Forward Mailbox (3) is not a supported value of 'incomingemaildeliverymethod' on 'queue'; use None (0) or Server-Side Synchronization (2)."}}
+--- queue: 1 row(s) ---
+address="crg.q.webapi.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+webapi queue approval 1: 204 (no body)
+--- queue: 1 row(s) ---
+address="crg.q.webapi.{run}@example.com", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+webapi systemuser outgoing 1: 400 {"error":{"code":"0x80040203","message":"Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'systemuser'; use None (0) or Server-Side Synchronization (2)."}}
+--- systemuser: 1 row(s) ---
+address="crg.u.webapi.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+webapi systemuser outgoing 2: 204 (no body)
+--- systemuser: 1 row(s) ---
+address="crg.u.webapi.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=2
+webapi mailbox outgoing 1: 400 {"error":{"code":"0x80040203","message":"Outlook (1) is not a supported value of 'outgoingemaildeliverymethod' on 'mailbox'; use None (0) or Server-Side Synchronization (2)."}}
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u.webapi.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox webapi}, modifiedby={user}, name="crg-mail user webapi {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=0, ownerid={a:user webapi}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user webapi}, processemailreceivedafter=null, regardingobjectid={a:user webapi}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+webapi mailbox outgoing 2: 204 (no body)
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u.webapi.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox webapi}, modifiedby={user}, name="crg-mail user webapi {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=0, ownerid={a:user webapi}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user webapi}, processemailreceivedafter=null, regardingobjectid={a:user webapi}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---

@@ -8,7 +8,6 @@ using Xrmd.Abstractions.Storage;
 using AccessRights = Microsoft.Crm.Sdk.Messages.AccessRights;
 using Xrmd.Audit;
 using Xrmd.Core.Elastic;
-using Xrmd.Core.Mail;
 using Xrmd.Files;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -19,7 +18,6 @@ using Xrmd.Model.Records;
 using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
-using Xrmd.Pipeline.Mail;
 using Xrmd.Security;
 using Xrmd.Security.Sdk;
 
@@ -27,8 +25,9 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (Mail, Elastic, Files; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b; S.2e4a added
-/// the elastic reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>, which S.2e4d removes). Each row bridge first runs
+/// (Elastic, Files and Audit; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones
+/// with S.2e4c1; S.2e4a added the elastic reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>,
+/// which S.2e4d removes). Each row bridge first runs
 /// the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is
 /// converted and nothing is counted.
 /// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
@@ -44,8 +43,8 @@ internal static class CoreSdkBridges
     /// Test seam: the number of bridge calls since the process started whose helper applied, so a row (or a reference of it) was
     /// converted to the SDK and back. A bridge whose guard says the helper does nothing is not counted, and neither is a call that
     /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="FindElasticAsync"/> on
-    /// a standard table, the email attachment reads, <see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
-    /// <see cref="InsertMailboxAsync"/>, <see cref="DeleteRecordFilesAsync"/>,
+    /// a standard table, <see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
+    /// <see cref="DeleteRecordFilesAsync"/>,
     /// <see cref="PendingFileCommit"/>, <see cref="WriteRelationshipAuditAsync"/>;
     /// S.2e3c1 Task 3: the access, share and record team bridges, which pass references built from a table name and an id, the cached
     /// SDK view of a table, access masks cast to the SDK enum, and the request's own SDK twin; Task 4:
@@ -308,156 +307,6 @@ internal static class CoreSdkBridges
         Cross(record, e => ElasticWriteRules.DemandWrite(table.SdkView(), e, isCreate));
     }
 
-    // ---- Mail (plan 4.1b, 4.1c) --------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// <see cref="MailSecrets.Take"/> on the model: the secrets <paramref name="claimed"/> from the pipeline (S.2e3c2b, Decision 6: claimed
-    /// by the core's model Create or Update, keyed on the model Target, <see cref="PendingMailSecrets.Claim"/>) and those still in
-    /// <paramref name="record"/>, which becomes a copy without them. The model <see cref="PendingMailSecrets.Extract"/> runs on the copy,
-    /// so nothing crosses. Guard (the helper's own, <see cref="PendingMailSecrets.Carries"/>): the record carries a secret column.
-    /// </summary>
-    public static IReadOnlyDictionary<string, string?> TakeMailSecrets(TableDefinition table, ref Record record,
-        IReadOnlyDictionary<string, string?> claimed)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var taken = new Dictionary<string, string?>(claimed, StringComparer.Ordinal);
-        var name = record.LogicalName;
-        if (!record.Attributes.Keys.Any(k => MailSchema.SecretColumns.ContainsKey(name + "." + k))) return taken;
-        var copy = new Record(record.LogicalName, record.Id);
-        foreach (var (column, value) in record.Attributes) copy[column] = value;
-        foreach (var (column, value) in PendingMailSecrets.Extract(copy, table)) taken[column] = value;
-        record = copy;
-        return taken;
-    }
-
-    /// <summary>
-    /// The profile rules (<see cref="ProfileRules"/>) on <paramref name="row"/> as the row will be: the stored profile
-    /// (<paramref name="stored"/>, none on a Create) with the change on top. An SMTP profile's Auto Detect is written as Basic.
-    /// Guard: an email server profile (the caller's own condition).
-    /// </summary>
-    public static void ApplyProfileRules(Record row, Record? stored)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (row.LogicalName != MailSchema.EmailServerProfile) return;
-        var storedEntity = stored?.ToSdk();
-        Cross(row, entity =>
-        {
-            var merged = new Entity(entity.LogicalName);
-            if (storedEntity is not null) foreach (var (name, value) in storedEntity.Attributes) merged[name] = value;
-            foreach (var (name, value) in entity.Attributes) merged[name] = value;
-            ProfileRules.Validate(merged);
-            // The values the rules settled on (Auto Detect stored as Basic, an absent Graph incoming side taking the outgoing one).
-            foreach (var column in new[] { "outgoingauthenticationprotocol", "incomingauthenticationprotocol", "incomingcredentialretrieval" })
-            {
-                var settled = merged.GetAttributeValue<OptionSetValue>(column);
-                if (settled is not null && settled.Value != storedEntity?.GetAttributeValue<OptionSetValue>(column)?.Value)
-                    entity[column] = settled;
-            }
-        });
-    }
-
-    /// <summary>
-    /// <see cref="Mailboxes.DemandSupportedDeliveryMethods"/>. Guard (the helper's own): a mailbox, queue or user row that carries a
-    /// delivery method column.
-    /// </summary>
-    public static void DemandSupportedDeliveryMethods(Record row, string table)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (table is not (MailSchema.Mailbox or "queue" or "systemuser") || !MailSchema.DeliveryColumns.Any(row.Contains)) return;
-        Cross(row, e => Mailboxes.DemandSupportedDeliveryMethods(e, table));
-    }
-
-    /// <summary>
-    /// <see cref="TrackingTokens.DemandSupportedOrganizationColumns"/>. Guard (the helper's own): the organization row carries a
-    /// tracking token id base other than empty or 0.
-    /// </summary>
-    public static void DemandSupportedOrganizationColumns(Record row, string table)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (table != "organization" || !row.Attributes.TryGetValue(TrackingTokens.IdBaseColumn, out var raw) || raw is null or 0) return;
-        Cross(row, e => TrackingTokens.DemandSupportedOrganizationColumns(e, table));
-    }
-
-    /// <summary>
-    /// <see cref="Mailboxes.DemandNotServerMaintained"/> and <see cref="Mailboxes.DemandOwnerUnchanged"/> on the Update of a mailbox
-    /// by a caller other than the server. Guard (the helpers' own): the row carries a server column or the owner.
-    /// </summary>
-    public static void DemandMailboxWritable(Record row, Record stored, Caller caller)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        ArgumentNullException.ThrowIfNull(stored);
-        if (caller == Caller.Internal || !(MailSchema.MailboxServerColumns.Any(row.Contains) || row.Contains("regardingobjectid"))) return;
-        var storedEntity = stored.ToSdk();
-        Cross(row, e =>
-        {
-            Mailboxes.DemandNotServerMaintained(e, storedEntity, caller);
-            Mailboxes.DemandOwnerUnchanged(e, storedEntity);
-        });
-    }
-
-    private static readonly string[] IncomingSettingColumns = ["emailserverprofile", "username", "incomingemaildeliverymethod", "enabledforincomingemail"];
-
-    /// <summary>
-    /// <see cref="Mailboxes.ApplyIncomingChangeAsync"/>. Guard (the helper's own): the row does not set the status and changes the
-    /// password or carries an incoming setting.
-    /// </summary>
-    public static Task ApplyIncomingChangeAsync(DataSession s, Record row, Guid id, IReadOnlyDictionary<string, string?> secrets, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        ArgumentNullException.ThrowIfNull(secrets);
-        if (row.Contains("incomingemailstatus") || (!secrets.ContainsKey("password") && !IncomingSettingColumns.Any(row.Contains)))
-            return Task.CompletedTask;
-        return CrossAsync(row, e => Mailboxes.ApplyIncomingChangeAsync(s, e, id, secrets, ct));
-    }
-
-    /// <summary>
-    /// <see cref="Mailboxes.ApplyAddressChangeAsync"/>. Guard (the helper's own): the table has an address column and the row carries it.
-    /// </summary>
-    public static Task<bool> ApplyAddressChangeAsync(DataSession s, string table, Guid id, Record row, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (Mailboxes.AddressColumn(table) is not { } column || !row.Contains(column)) return Task.FromResult(false);
-        return CrossAsync(row, e => Mailboxes.ApplyAddressChangeAsync(s, table, id, e, ct));
-    }
-
-    /// <summary>
-    /// <see cref="Mailboxes.ChangedDeliveryColumnsAsync"/>. Guard (the helper's own): the row carries a delivery method column.
-    /// </summary>
-    public static Task<IReadOnlySet<string>> ChangedDeliveryColumnsAsync(DataSession s, string table, Guid id, Record row, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (!MailSchema.DeliveryColumns.Any(row.Contains))
-            return Task.FromResult<IReadOnlySet<string>>(new HashSet<string>(StringComparer.Ordinal));
-        return CrossAsync(row, e => Mailboxes.ChangedDeliveryColumnsAsync(s, table, id, e, ct));
-    }
-
-    // ---- email attachments (plan 4.1b): metadata views only, nothing converted but a reference, not counted -----------------
-
-    /// <summary><see cref="EmailAttachments.DemandOpenEmailAsync"/>.</summary>
-    public static Task<Guid> DemandOpenEmailAsync(DataSession s, TableDefinition email, RecordReference? objectId, CancellationToken ct) =>
-        EmailAttachments.DemandOpenEmailAsync(s, email.SdkView(), (EntityReference?)SdkRecords.ValueToSdk(objectId), ct);
-
-    /// <summary><see cref="EmailAttachments.DemandOpenAsync"/>.</summary>
-    public static Task DemandOpenEmailAsync(DataSession s, TableDefinition email, Guid emailId, CancellationToken ct) =>
-        EmailAttachments.DemandOpenAsync(s, email.SdkView(), emailId, ct);
-
-    /// <summary><see cref="EmailAttachments.NextNumberAsync"/>.</summary>
-    public static Task<int> NextAttachmentNumberAsync(DataSession s, TableDefinition attachment, Guid emailId, CancellationToken ct) =>
-        EmailAttachments.NextNumberAsync(s, attachment.SdkView(), emailId, ct);
-
-    /// <summary><see cref="EmailAttachments.RecountAsync"/>.</summary>
-    public static Task RecountAttachmentsAsync(DataSession s, TableDefinition email, TableDefinition attachment, Guid emailId, int adjust,
-        CancellationToken ct) =>
-        EmailAttachments.RecountAsync(s, email.SdkView(), attachment.SdkView(), emailId, adjust, ct);
-
-    /// <summary><see cref="EmailAttachments.StoredEmailAsync"/>.</summary>
-    public static Task<Guid?> StoredEmailAsync(DataSession s, TableDefinition attachment, Guid id, CancellationToken ct) =>
-        EmailAttachments.StoredEmailAsync(s, attachment.SdkView(), id, ct);
-
-    /// <summary><see cref="EmailAttachments.StoredStringAsync"/>.</summary>
-    public static Task<string?> StoredAttachmentStringAsync(DataSession s, TableDefinition attachment, Guid id, string column, CancellationToken ct) =>
-        EmailAttachments.StoredStringAsync(s, attachment.SdkView(), id, column, ct);
-
     // ---- Elastic (plan 3.4), queues (plan 4.1a) ---------------------------------------------------------------------------
 
     /// <summary>
@@ -515,7 +364,7 @@ internal static class CoreSdkBridges
         return files.DeleteRecordFilesAsync(s, table.SdkView(), id, ct);
     }
 
-    // ---- after the write: mail (plan 4.1b, 4.1c), match codes (plan 2.15), queues (plan 4.1a), audit (plan 13) -------------------
+    // ---- after the write: match codes (plan 2.15), queues (plan 4.1a), audit (plan 13) -----------------------------------------
 
     /// <summary>
     /// <see cref="FileColumnService.PendingCommit"/>, keyed by the table and id of <paramref name="target"/> only (the helper reads nothing
@@ -526,41 +375,6 @@ internal static class CoreSdkBridges
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(target);
         return files.PendingCommit(s, new Entity(target.LogicalName, target.Id));
-    }
-
-    /// <summary>
-    /// <see cref="MailboxTestJob.EnqueueIfScheduledAsync"/>. Guard (the helper's own): a mailbox written by a caller other than the server
-    /// with <c>testemailconfigurationscheduled</c> true.
-    /// </summary>
-    public static Task EnqueueMailboxTestAsync(DataSession s, Caller caller, AsyncOperationQueue queue, string table, Guid id, Record row,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (table != MailSchema.Mailbox || caller == Caller.Internal || row.GetValue<bool?>(MailSchema.TestScheduled) != true) return Task.CompletedTask;
-        return CrossAsync(row, e => MailboxTestJob.EnqueueIfScheduledAsync(s, caller, queue, table, id, e, ct));
-    }
-
-    /// <summary><see cref="Mailboxes.InsertForAsync"/>: the mailbox of a new user or queue (a reference built from its table and id).</summary>
-    public static Task InsertMailboxAsync(DataSession s, Caller caller, string table, Guid id, IMetadataStore store, CancellationToken ct) =>
-        Mailboxes.InsertForAsync(s, caller, new EntityReference(table, id), ct, store);
-
-    /// <summary>
-    /// <see cref="Mailboxes.SyncAsync"/>. Guard (the helper's own): it has something to set on the mailbox: the address, a name, the
-    /// approval, a changed delivery method, an incoming reset (a changed address or incoming method), or a queue's owner.
-    /// </summary>
-    public static Task SyncMailboxAsync(DataSession s, string table, Guid id, Record row, bool addressChanged, IMetadataStore store,
-        IReadOnlySet<string>? deliveryChanged, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        var incomingReset = addressChanged || deliveryChanged?.Contains("incomingemaildeliverymethod") == true;
-        if (!incomingReset
-            && !(Mailboxes.AddressColumn(table) is { } address && row.Contains(address))
-            && !(row.Attributes.TryGetValue(Mailboxes.NameColumn(table), out var name) && name is string { Length: > 0 })
-            && !(row.Attributes.TryGetValue(MailSchema.ApprovalColumn, out var approval) && approval is ChoiceValue)
-            && !MailSchema.DeliveryColumns.Any(c => row.Contains(c) && deliveryChanged?.Contains(c) == true)
-            && !(table == QueueSchema.Queue && row.Attributes.TryGetValue("ownerid", out var owner) && owner is RecordReference))
-            return Task.CompletedTask;
-        return CrossAsync(row, e => Mailboxes.SyncAsync(s, table, id, e, addressChanged, ct, store, deliveryChanged));
     }
 
     /// <summary>

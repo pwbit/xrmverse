@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
@@ -232,7 +233,7 @@ public sealed class EmailSendJob(IDbConnectionFactory factory, CoreOperations co
         var parties = (await core.Parties.ReadAsync(s, email, [emailId], ["from", "to", "cc", "bcc"], ct))[emailId];
         var sender = await DemandSenderAsync(s, run, emailId, parties, ct);
 
-        var mailbox = await Mailboxes.ResolveSenderAsync(s, sender, ct);
+        var mailbox = await Mailboxes.ResolveSenderAsync(s, sender.ToModel(), ct);
         if (!mailbox.CanSend) throw new MailSetupException(WhyNot(mailbox, sender));
         if (string.IsNullOrWhiteSpace(mailbox.Address))
             throw new MailSetupException($"The mailbox of {sender.LogicalName} {sender.Id} has no email address.");

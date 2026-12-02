@@ -15,7 +15,6 @@ using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
-using Xrmd.Pipeline.Mail;
 using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.Integration.Tests;
@@ -25,9 +24,9 @@ namespace Xrmd.Integration.Tests;
 /// says it does nothing (no crossing counted, the row untouched) and otherwise crosses once, the helper's change read back into the
 /// same <see cref="Record"/> (or its fault raised). The crossings are counted for this test's flow only
 /// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. Task 5 adds the bridges after the write
-/// (mail, audit) and the claim of the mail secrets; S.2e3c2b Task 4 removes the claim bridges (their tests move to
-/// <see cref="Stage20ModelTests"/>, on <see cref="PendingMailSecrets.Claim"/>) and takes the secrets on the model; S.2e4a Task 3 removes the
-/// rollup bridge (its tests move to <see cref="RollupEdgeProbeTests"/>, on <see cref="Xrmd.Core.Rollups.RollupCalculator.ApplyInitialValues"/>).
+/// (audit). The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
+/// <see cref="Stage20ModelTests"/>, S.2e4a Task 3 to <see cref="RollupEdgeProbeTests"/>, S.2e4c1 Tasks 2 to 4 to
+/// <see cref="MailEdgeProbeTests"/>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class CoreSdkBridgeTests(XrmdFixture fx)
@@ -142,98 +141,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
             new Record("new_crgelastic") { [ElasticTables.TtlInSeconds] = 0 }, true)));
     }
 
-    // ---- Mail ----
-
-    [Fact]
-    public async Task Bridge_skips_TakeMailSecrets_when_no_secret_column()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var record = new Record(MailSchema.Mailbox) { ["name"] = "crb" };
-        var original = record;
-        IReadOnlyDictionary<string, string?> taken = null!;
-        ShouldBeSkipped(await CrossingsOf(() =>
-        {
-            taken = CoreSdkBridges.TakeMailSecrets(kit.Store.GetTable(MailSchema.Mailbox)!, ref record, new Dictionary<string, string?>());
-        }));
-        taken.Should().BeEmpty();
-        record.Should().BeSameAs(original);
-    }
-
-    /// <summary>
-    /// S.2e3c2b (Decision 6): the helper runs on the model (<see cref="PendingMailSecrets.Extract"/> of a copy of the record), so taking
-    /// the secrets converts nothing.
-    /// </summary>
-    [Fact]
-    public async Task Bridge_runs_TakeMailSecrets_on_the_model_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var record = new Record(MailSchema.Mailbox) { ["name"] = "crb", ["password"] = "crb-secret" };
-        var original = record;
-        IReadOnlyDictionary<string, string?> taken = null!;
-        ShouldBeSkipped(await CrossingsOf(() =>
-        {
-            taken = CoreSdkBridges.TakeMailSecrets(kit.Store.GetTable(MailSchema.Mailbox)!, ref record, new Dictionary<string, string?>());
-        }));
-        taken.Should().Equal(new Dictionary<string, string?> { ["password"] = "crb-secret" });
-        record.Should().NotBeSameAs(original);
-        record.Attributes.Keys.Should().Equal("name");
-        original.Contains("password").Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task Bridge_skips_EnqueueMailboxTest_when_not_scheduled()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var scope = kit.Services.CreateAsyncScope();
-        var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var row = new Record(MailSchema.Mailbox) { [MailSchema.TestScheduled] = false };
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.EnqueueMailboxTestAsync(session.S, kit.Caller, core.JobQueue, MailSchema.Mailbox, Unknown, row, default)));
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.EnqueueMailboxTestAsync(session.S, Caller.Internal, core.JobQueue, MailSchema.Mailbox, Unknown,
-                new Record(MailSchema.Mailbox) { [MailSchema.TestScheduled] = true }, default)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_EnqueueMailboxTest_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var scope = kit.Services.CreateAsyncScope();
-        var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var mailbox = Guid.NewGuid();
-        var row = new Record(MailSchema.Mailbox) { [MailSchema.TestScheduled] = true };
-        ShouldHaveRun(await CrossingsOf(() =>
-            CoreSdkBridges.EnqueueMailboxTestAsync(session.S, kit.Caller, core.JobQueue, MailSchema.Mailbox, mailbox, row, default)));
-        await using var cmd = session.S.Command("SELECT COUNT(*) FROM data.asyncoperation WHERE regardingobjectid = @id");
-        cmd.AddParameter("@id", System.Data.DbType.Guid, mailbox);
-        Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(1, "the test job is queued");
-        row[MailSchema.TestScheduled].Should().Be(true);
-    }
-
-    [Fact]
-    public async Task Bridge_skips_SyncMailbox_when_nothing_to_set()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var row = new Record(QueueSchema.Queue) { ["description"] = "crb", ["name"] = "" };
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.SyncMailboxAsync(session.S, QueueSchema.Queue, Unknown, row, false, kit.Store, new HashSet<string>(), default)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_SyncMailbox_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        ShouldHaveRun(await CrossingsOf(() =>
-            CoreSdkBridges.SyncMailboxAsync(session.S, QueueSchema.Queue, Unknown, new Record(QueueSchema.Queue) { ["name"] = "crb" }, false,
-                kit.Store, null, default)));
-        ShouldHaveRun(await CrossingsOf(() =>
-            CoreSdkBridges.SyncMailboxAsync(session.S, QueueSchema.Queue, Unknown, new Record(QueueSchema.Queue), true, kit.Store, null, default)));
-    }
-
     [Fact]
     public async Task Bridge_skips_WriteAudit_when_not_audited()
     {
@@ -263,133 +170,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
         await using var cmd = session.S.Command("SELECT COUNT(*) FROM data.audit WHERE objectid = @id AND changedata LIKE '%crb after%'");
         cmd.AddParameter("@id", System.Data.DbType.Guid, audited.Id);
         Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(1, "the audit row of the change is written");
-    }
-
-    [Fact]
-    public async Task Bridge_skips_ApplyProfileRules_when_other_table()
-    {
-        var row = new Record("contact") { ["servertype"] = new ChoiceValue(4) };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyProfileRules(row, null)));
-        row.Attributes.Keys.Should().Equal("servertype");
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyProfileRules_when_it_applies()
-    {
-        var row = new Record(MailSchema.EmailServerProfile) { ["name"] = "crb", ["servertype"] = new ChoiceValue(MailSchema.ServerTypeImapSmtp) };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.ApplyProfileRules(row, null)));
-        row["outgoingauthenticationprotocol"].Should().Be(new ChoiceValue(MailSchema.ProtocolBasic));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_DemandSupportedDeliveryMethods_when_no_delivery_column()
-    {
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.DemandSupportedDeliveryMethods(new Record(MailSchema.Mailbox) { ["name"] = "crb" }, MailSchema.Mailbox)));
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.DemandSupportedDeliveryMethods(
-            new Record("contact") { ["incomingemaildeliverymethod"] = new ChoiceValue(1) }, "contact")));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_DemandSupportedDeliveryMethods_when_it_applies()
-    {
-        ShouldBeRefused(await CrossingsOf(() => CoreSdkBridges.DemandSupportedDeliveryMethods(
-            new Record(MailSchema.Mailbox) { ["incomingemaildeliverymethod"] = new ChoiceValue(MailSchema.DeliveryOutlook) }, MailSchema.Mailbox)));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_DemandSupportedOrganizationColumns_when_no_id_base()
-    {
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.DemandSupportedOrganizationColumns(new Record("organization") { ["trackingtokenidbase"] = 0 }, "organization")));
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.DemandSupportedOrganizationColumns(new Record("organization") { ["name"] = "crb" }, "organization")));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_DemandSupportedOrganizationColumns_when_it_applies()
-    {
-        ShouldBeRefused(await CrossingsOf(() => CoreSdkBridges.DemandSupportedOrganizationColumns(new Record("organization") { ["trackingtokenidbase"] = 5 }, "organization")));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_DemandMailboxWritable_when_the_server_writes()
-    {
-        var row = new Record(MailSchema.Mailbox) { ["emailaddress"] = "crb-a@example.test" };
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.DemandMailboxWritable(row, new Record(MailSchema.Mailbox) { ["emailaddress"] = "crb-b@example.test" }, Caller.Internal)));
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.DemandMailboxWritable(new Record(MailSchema.Mailbox) { ["name"] = "crb" },
-            new Record(MailSchema.Mailbox), new Caller(Unknown, Unknown))));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_DemandMailboxWritable_when_it_applies()
-    {
-        ShouldBeRefused(await CrossingsOf(() => CoreSdkBridges.DemandMailboxWritable(new Record(MailSchema.Mailbox) { ["emailaddress"] = "crb-a@example.test" },
-            new Record(MailSchema.Mailbox) { ["emailaddress"] = "crb-b@example.test" }, new Caller(Unknown, Unknown))));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_ApplyIncomingChange_when_status_sent_or_nothing_incoming()
-    {
-        var secrets = new Dictionary<string, string?> { ["password"] = "x" };
-        var row = new Record(MailSchema.Mailbox) { ["incomingemailstatus"] = new ChoiceValue(1) };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyIncomingChangeAsync(null!, row, Unknown, secrets, default)));
-        row["incomingemailstatus"].Should().Be(new ChoiceValue(1));
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyIncomingChangeAsync(null!, new Record(MailSchema.Mailbox) { ["name"] = "crb" },
-            Unknown, new Dictionary<string, string?>(), default)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyIncomingChange_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var row = new Record(MailSchema.Mailbox) { ["name"] = "crb" };
-        ShouldHaveRun(await CrossingsOf(() =>
-            CoreSdkBridges.ApplyIncomingChangeAsync(session.S, row, Unknown, new Dictionary<string, string?> { ["password"] = "x" }, default)));
-        row["incomingemailstatus"].Should().Be(new ChoiceValue(MailSchema.StatusNotRun));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_ApplyAddressChange_when_no_address()
-    {
-        bool changed = true;
-        ShouldBeSkipped(await CrossingsOf(async () =>
-            changed = await CoreSdkBridges.ApplyAddressChangeAsync(null!, "systemuser", Unknown, new Record("systemuser") { ["firstname"] = "crb" }, default)));
-        changed.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyAddressChange_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var row = new Record("systemuser") { ["internalemailaddress"] = "crb-" + Guid.NewGuid().ToString("N") + "@example.test" };
-        var changed = false;
-        ShouldHaveRun(await CrossingsOf(async () =>
-            changed = await CoreSdkBridges.ApplyAddressChangeAsync(session.S, "systemuser", kit.Caller.UserId, row, default)));
-        changed.Should().BeTrue();
-        row[MailSchema.ApprovalColumn].Should().Be(new ChoiceValue(MailSchema.ApprovalPending));
-    }
-
-    [Fact]
-    public async Task Bridge_skips_ChangedDeliveryColumns_when_no_delivery_column()
-    {
-        IReadOnlySet<string> changed = null!;
-        ShouldBeSkipped(await CrossingsOf(async () =>
-            changed = await CoreSdkBridges.ChangedDeliveryColumnsAsync(null!, "systemuser", Unknown, new Record("systemuser") { ["firstname"] = "crb" }, default)));
-        changed.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ChangedDeliveryColumns_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var row = new Record("systemuser") { ["incomingemaildeliverymethod"] = new ChoiceValue(MailSchema.DeliveryNone) };
-        IReadOnlySet<string> changed = null!;
-        ShouldHaveRun(await CrossingsOf(async () =>
-            changed = await CoreSdkBridges.ChangedDeliveryColumnsAsync(session.S, "systemuser", Unknown, row, default)));
-        changed.Should().BeEmpty(); // no stored row: None, as sent
-        row["incomingemaildeliverymethod"].Should().Be(new ChoiceValue(MailSchema.DeliveryNone));
     }
 
     // ---- Elastic, queues ----

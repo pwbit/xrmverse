@@ -78,7 +78,7 @@ public sealed partial class CoreOperations
         // Plan 2.11 A16: a note body has no column; it is stored in the file store before the note's row is written.
         var noteBody = ExtractNoteBody(m, ref record);
         // Plan 4.1b: the write-only mail secrets have no column; they are stored after the row is written.
-        var mailSecrets = CoreSdkBridges.TakeMailSecrets(m, ref record, claimedSecrets);
+        var mailSecrets = MailSecrets.Take(m, ref record, claimedSecrets);
         var row = WritableValues(record, attrs, isCreate: true);
         if (serverSetValues is not null)
             foreach (var (name, value) in serverSetValues)
@@ -86,9 +86,9 @@ public sealed partial class CoreOperations
                     ? value
                     : throw new InvalidOperationException($"The server value '{name}' is not a column of '{m.LogicalName}'.");
         row[pk] = id;
-        CoreSdkBridges.ApplyProfileRules(row, null);
-        CoreSdkBridges.DemandSupportedDeliveryMethods(row, m.LogicalName!);
-        CoreSdkBridges.DemandSupportedOrganizationColumns(row, m.LogicalName!);
+        ProfileRules.Apply(row, null);
+        Mailboxes.DemandSupportedDeliveryMethods(row, m.LogicalName!);
+        TrackingTokens.DemandSupportedOrganizationColumns(row, m.LogicalName!);
         // Migration spec §7.5: inside a migration scope the record keeps the system columns it carries.
         var migrated = MigrationScope.IsActive ? MigratedSystemColumns(record, attrs) : null;
         if (migrated is not null) detectDuplicates = false;
@@ -169,7 +169,7 @@ public sealed partial class CoreOperations
         }
         await MailSecrets.StoreAsync(s, id, mailSecrets, ct);
         // Plan 4.1b, task 7: testemailconfigurationscheduled true queues the mailbox's test, in this transaction.
-        if (!MigrationScope.IsActive) await CoreSdkBridges.EnqueueMailboxTestAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
+        if (!MigrationScope.IsActive) await MailboxTestJob.EnqueueIfScheduledAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
         // Plan 2.15: the row's match codes, in this transaction (nothing is read when no rule matches the table).
         InvalidateDuplicateRulesOnWrite(s, m.LogicalName);
         await duplicates.MatchCodes.RefreshAsync(s, m, id, ct);
@@ -177,7 +177,7 @@ public sealed partial class CoreOperations
         // Plan 4.1a: a user and an owner team get a private default queue, in this transaction.
         // Plan 4.1b: a user and a queue get their mailbox, in this transaction (a user's before its default queue, whose Create makes the queue's).
         if (m.LogicalName is SystemUser or QueueSchema.Queue && !MigrationScope.IsActive && store.GetTable(MailSchema.Mailbox) is not null)
-            await CoreSdkBridges.InsertMailboxAsync(s, caller, m.LogicalName, id, store, ct);
+            await Mailboxes.InsertForAsync(s, caller, new RecordReference { LogicalName = m.LogicalName, Id = id }, ct, store);
         if (m.LogicalName is SystemUser or Team) await InsertDefaultQueueAsync(s, caller, m, id, ct);
         if (activity) await WriteActivityRowsAsync(s, m, id, partyLists!, isCreate: true, ct);
         if (CurrencyMessages.InvalidatesCatalog(m.LogicalName!)) CurrencyMessages.InvalidateAfterTransaction(currencies, s);

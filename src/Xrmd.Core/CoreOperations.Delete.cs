@@ -82,7 +82,7 @@ public sealed partial class CoreOperations
                 before = await AuditImageAsync(s, m, id, CoreSdkBridges.AuditedColumns(m), ct);
             // Plan 4.1b: an attachment's email counts its attachments (unless the email is the one being deleted); locked before the row goes.
             Guid? attachedTo = null;
-            if (table == MailSchema.Attachment && await CoreSdkBridges.StoredEmailAsync(s, m, id, ct) is { } owner
+            if (table == MailSchema.Attachment && await EmailAttachments.StoredEmailAsync(s, m, id, ct) is { } owner
                 && !deleting.Records.Contains((ActivitySchema.Email, owner)))
             {
                 attachedTo = owner;
@@ -92,7 +92,7 @@ public sealed partial class CoreOperations
             var parameters = new[] { new DetachedParameter(IdParameter, DbType.Guid, id) };
             if (await ExecuteNonQueryAsync(s, sql, parameters, ct) == 0)
                 throw XrmdFaultException.ObjectDoesNotExist(table, id);
-            if (attachedTo is { } counted) await CoreSdkBridges.RecountAttachmentsAsync(s, TableOf(ActivitySchema.Email), m, counted, adjust: 0, ct);
+            if (attachedTo is { } counted) await EmailAttachments.RecountAsync(s, TableOf(ActivitySchema.Email), m, counted, adjust: 0, ct);
             // Plan 2.14 (W4, W10): before the links to the record are cleared (a job still names its deleted activation).
             if (writes is not null && !MigrationScope.IsActive) await writes.OnDeletedAsync(s, table, id, ct);
             if (CurrencyMessages.InvalidatesCatalog(table)) CurrencyMessages.InvalidateAfterTransaction(currencies, s);

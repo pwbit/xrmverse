@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail and S.2e4d Elastic; Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a) and [Duplicates on the model](#duplicates-on-the-model-s2e4b)).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 (done) and S.2e4c2 (next), and S.2e4d Elastic; Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b) and [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -240,7 +240,8 @@ What stays on the SDK, and the step that moves it:
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
-| Mail and Elastic, and their bridges | S.2e4c, S.2e4d |
+| The mail messages, the send job and incoming email | S.2e4c2 |
+| Elastic and its bridges | S.2e4d |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
 | Files and Audit, and the bridges that reach them | S.2f |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
@@ -393,13 +394,13 @@ texts that name a value type keep the SDK name they show today.
   | `QueryExecutor.ExecuteRecordsAsync` | `QueryExecutorSdk.ExecuteAsync` |
 
 - **The bridges.** `src/Xrmd.Core/Sdk/CoreSdkBridges.cs` (internal) is the only place where the moved code reaches the SDK-typed
-  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit. The guard rule: a bridge first
+  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates and mail row rule bridges have gone, and the Mail section is empty). The guard rule: a bridge first
   runs the helper's own guard (the table name, an elastic table, an image column, a rollup column, an audited table,
   `detectDuplicates`), copied from the helper and commented with its name. If the guard says the helper does nothing, nothing is
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
   and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
   bridge; `CoreSdkBridges.Crossings` and `CountCrossings()` are the test seams that prove it. Each bridge goes away with the step
-  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c and S.2e4d for Mail and Elastic, S.2f for Files and Audit).
+  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d for Elastic, S.2f for Files and Audit).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
   in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
   crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
@@ -470,7 +471,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
   bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, so it is 15 now):
-  - Mail: SendEmail, GetTrackingTokenEmail (S.2e4c);
+  - Mail: SendEmail, GetTrackingTokenEmail (S.2e4c2);
   - Elastic: the elastic upsert and ExecuteCosmosSqlQuery (S.2e4d);
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
@@ -608,8 +609,8 @@ on SQL Server and PostgreSQL).
   `ShareRowsAsync`, `DemandRecordTeamAsync`, `DemandSameAsChecked`, `TeamShareMaskAsync`, `DemandTeamShareChecked`, `CheckedRequest`,
   `RoleGrantsAsync` and the private `Sdk(RecordTeams.Target)`. The core calls the model members directly. Their bridge tests in
   `CoreSdkBridgeTests` became tests of the model members in `SecurityModelTests`, which also prove that the row rules on a plain table
-  cross no bridge. The share and role privilege audit bridges (S.2f), the change tracking answer and the Mail, Elastic and Files bridges stay
-  (the Rollups bridges went in S.2e4a and the Duplicates bridges in S.2e4b).
+  cross no bridge. The share and role privilege audit bridges (S.2f), the change tracking answer and the Elastic and Files bridges and the Mail messages stay
+  (the Rollups bridges went in S.2e4a, the Duplicates bridges in S.2e4b and the mail row rule bridges in S.2e4c1).
 
 The pipeline path converts nothing more: the counts of `PipelineModelBoundaryTests` do not change. The SDK twins convert one small
 request (a Delete of one reference, a Create of one target) for the solution uninstall callers, and the
@@ -1022,7 +1023,7 @@ S.2e4a moves rollups onto the model and lands the carry-overs of S.2d. External 
 and the access-denied text are the same as before; the goldens of earlier steps are byte-identical. Pull request #391.
 
 - **The split of S.2e4.** S.2e4 covered 26 SDK files of Core and 9 of the bridged messages, too much for one plan. It is four
-  sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail,
+  sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail (split in S.2e4c1, the row rules, and S.2e4c2, the messages),
   S.2e4d Elastic (last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
   `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit).
 - **Where Solutions went.** `src/Xrmd.Core/Solutions/` (`ComponentRemover`, `DataLossGuard`, `SolutionUninstaller`) and
@@ -1149,6 +1150,64 @@ earlier steps are byte-identical. Pull request #394.
   its rows once at the boundary (before, the reader shaped them as SDK entities and the request was written out and read back), and
   the other three write their response out once. The budget is the CI integration shards within 10% of the S.2e4a pull request run
   (#391), sum and slowest shard.
+
+### Mail row rules on the model (S.2e4c1)
+
+S.2e4c1 moves the mail row rules onto the model. External contracts do not change: the fault codes, texts and order (the profile
+refusals "Email server profile '...': ...", Outlook and Forward Mailbox on mailboxes, queues and users, the mailbox server
+columns, the approval, the address and the owner, `trackingtokenidbase`, the attachment's email, the mail setup texts of a test
+job), the stored rows (`emailserverprofile`, `mailbox`, `systemuser`, `queue`, `organization`, `activitymimeattachment`,
+`email.attachmentcount`, the mailbox sync state), the values the rules settle on, the `asyncoperation` rows of a mailbox test and
+the resolved `MailConnection` are the same as before; the goldens of earlier steps are byte-identical. Pull request #397.
+
+- **The split of S.2e4c.** The mail code was 12 SDK files of Core, two messages and an importer that runs SDK requests through the
+  pipeline: too much for one plan. S.2e4c1 (this section) takes the row rules that the Create, Update, Write and Delete bodies reach
+  through the bridges: `ProfileRules`, `MailConnections`, `TrackingTokens`, `Mailboxes`, `EmailAttachments` and `MailboxTestJob`.
+  S.2e4c2 keeps the mail messages, the send job and incoming email: SendEmail and GetTrackingTokenEmail leave
+  `CoreSdkMessages.Bridged` (15 names to 13), and `EmailMessages`, `EmailSendJob`, `EmailSendPolicy`, `EmailCorrelator`,
+  `IncomingParties` and `IncomingEmailImporter` move to the model with the SDK files `ActivityParties.Sdk.cs` and the
+  `UpdateForMessageAsync` twin. The Web API actions (S.2f), the workflow step (S.2h) and the settings upgrade of `Xrmd.Solution`
+  (S.2g) reach mail only through the SDK request or a constant and stay in their steps.
+- **The profile rules and the connections.** `ProfileRules.Validate` takes the merged model `Record`; a choice is read as
+  `ChoiceValue`, and a row without a name names its id in the refusal (an empty id on a Create). The new `ProfileRules.Apply(row,
+  stored)` is the body of the old bridge: it merges the stored values with the row's, validates, and writes the three settled
+  columns (`outgoingauthenticationprotocol`, `incomingauthenticationprotocol`, `incomingcredentialretrieval`) as `ChoiceValue`
+  only when they differ from the stored ones; nothing is written when the validation refuses. `MailConnections.LoadAsync` reads the
+  profile as a model record (the same 19 columns in the same order) after the validation, so an SMTP profile with Auto Detect still
+  connects with Basic. `TrackingTokens.DemandSupportedOrganizationColumns(row, table)` takes the validated row. The core calls
+  these directly.
+- **The mailbox rules.** `Mailboxes` has no SDK type: `InsertForAsync` and `ResolveSenderAsync` take a `RecordReference`, the delivery
+  method, address, incoming change and sync rules take the `Record` (`ChoiceValue` for a choice, `RecordReference` for a lookup; the
+  owner's object type code comes from `store.GetTable`, with the same fallback for a user or team). The new
+  `Mailboxes.DemandWritable(row, stored, caller)` is the old bridge `DemandMailboxWritable`. A client that sends a row back as
+  stored (an address in another case, an empty string for null, the stored approval or `regardingobjectid`) is still no write: no
+  fault, no approval reset, no overwrite of a mailbox delivery method. Each helper has the guard the bridge copied, so a Create or
+  Update of a user, queue, mailbox or organization row converts no row and crosses up to five bridges less.
+- **The attachments, the test job and the secrets.** `EmailAttachments` takes the `TableDefinition` of `email` or
+  `activitymimeattachment` and a `RecordReference` instead of SDK views; the faults (no email, another table, not open, 404, moved
+  or detached), `attachmentnumber` and `attachmentcount` are today's, and a reference without a table name still prints `''`.
+  `MailboxTestJob.EnqueueIfScheduledAsync` reads the scheduling flag from the `Record`, and `PrepareAsync` reads the mailbox with
+  `core.RetrieveRecordAsync`. `MailSecrets.Take(table, ref record, claimed)` replaces `CoreSdkBridges.TakeMailSecrets` (the body
+  moved without change, in an SDK-free file). `CoreSdkBridges` has no mail section any more. One call stays for S.2e4c2: the
+  `EmailSendJob` (still an SDK file) passes `sender.ToModel()` to `Mailboxes.ResolveSenderAsync`.
+- **The bridge tests became model tests.** The 20 mail tests of `CoreSdkBridgeTests` (TakeMailSecrets, EnqueueMailboxTest,
+  SyncMailbox, ApplyProfileRules, DemandSupportedDeliveryMethods, DemandSupportedOrganizationColumns, DemandMailboxWritable,
+  ApplyIncomingChange, ApplyAddressChange and ChangedDeliveryColumns) are tests of the model members in `MailEdgeProbeTests`. A
+  "skips" case runs the member on a session whose connection is closed, which proves it reads nothing. Further tests prove that the
+  profile, organization, mailbox, attachment and job writes cross no bridge, and that the six files are SDK-free.
+- **Behaviour per path.** The probes of Task 1 (`MailEdgeProbeTests`, goldens in `tests/fixtures/mail-edge-golden/`) pin the answers,
+  faults, rows, connections, attachments and test jobs on today's code, through the organization service, `PipelineExecutor`, the
+  core's SDK boundary and the Web API. They found: no SDK type reaches the core on any path (a choice is a `ChoiceValue`, a lookup
+  a `RecordReference`); an `int` in a choice column is refused by the entity validator before any mail rule; some option values
+  are refused by the option metadata before the mail rule (Outlook on a queue; Forward Mailbox on the outgoing side for a queue,
+  mailbox or user); and no difference between paths. One behaviour is recorded as it is: an Update that sends Auto Detect (0) to a
+  stored Basic SMTP profile keeps 0 stored, as today (issue #398). No Dataverse-visible difference was recorded, so
+  [Known issues](known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 34 (from 40: `Mail/ProfileRules.cs`, `Mail/MailConnections.cs` and
+  `Mail/TrackingTokens.cs` in the first step, 37; `Mail/Mailboxes.cs`, 36; `Mail/EmailAttachments.cs` and `Mail/MailboxTestJob.cs`,
+  34); Pipeline 21 does not change; `CoreSdkMessages.Bridged` stays at 15 names until S.2e4c2. A write of a profile, mailbox, user,
+  queue or organization row converts no row, an attachment write builds no SDK view, and a mail job reads its profile and mailbox as
+  model records. The budget is the CI integration shards within 10% of the S.2e4b pull request run (#394), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

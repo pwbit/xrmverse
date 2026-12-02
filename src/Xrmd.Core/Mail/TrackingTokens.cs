@@ -1,11 +1,11 @@
 using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Core.Mail;
 
@@ -26,7 +26,7 @@ public static class TrackingTokens
     /// xrmverse would ignore is refused instead (Known limits).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 <c>InvalidArgument</c> naming the column.</exception>
-    public static void DemandSupportedOrganizationColumns(Entity row, string table)
+    public static void DemandSupportedOrganizationColumns(Record row, string table)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (table != "organization" || !row.Attributes.TryGetValue(IdBaseColumn, out var raw)) return;

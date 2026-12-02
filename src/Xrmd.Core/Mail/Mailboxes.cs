@@ -1,10 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Solution;
 
 namespace Xrmd.Core.Mail;
@@ -70,7 +69,7 @@ public static class Mailboxes
     /// An owner that already has one keeps it.
     /// </summary>
     /// <returns>The mailbox id.</returns>
-    public static async Task<Guid> InsertForAsync(DataSession s, Caller caller, EntityReference owner, CancellationToken ct,
+    public static async Task<Guid> InsertForAsync(DataSession s, Caller caller, RecordReference owner, CancellationToken ct,
         IMetadataStore? store = null)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -86,7 +85,7 @@ public static class Mailboxes
     /// The mailbox that sends for <paramref name="from"/> (a <c>systemuser</c> or <c>queue</c> party), or <see cref="MailboxState.None"/>.
     /// The approval is the owner's.
     /// </summary>
-    public static async Task<MailboxState> ResolveSenderAsync(DataSession s, EntityReference from, CancellationToken ct)
+    public static async Task<MailboxState> ResolveSenderAsync(DataSession s, RecordReference from, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(from);
@@ -176,7 +175,7 @@ public static class Mailboxes
     /// incoming delivery method or <c>enabledforincomingemail</c> sends <c>incomingemailstatus</c> back to Not Run, as the mailbox must be
     /// tested again (unless the same write sets the status).
     /// </summary>
-    public static async Task ApplyIncomingChangeAsync(DataSession s, Entity row, Guid id, IReadOnlyDictionary<string, string?> secrets, CancellationToken ct)
+    public static async Task ApplyIncomingChangeAsync(DataSession s, Record row, Guid id, IReadOnlyDictionary<string, string?> secrets, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(row);
@@ -203,7 +202,7 @@ public static class Mailboxes
                     }
             }
         }
-        if (changed) row["incomingemailstatus"] = new OptionSetValue(MailSchema.StatusNotRun);
+        if (changed) row["incomingemailstatus"] = new ChoiceValue(MailSchema.StatusNotRun);
     }
 
     private static readonly string[] IncomingSettingColumns = ["emailserverprofile", "username", "incomingemaildeliverymethod", "enabledforincomingemail"];
@@ -213,12 +212,12 @@ public static class Mailboxes
     /// <c>systemuser</c>: xrmverse synchronizes server-side only (spec section 9).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 <c>InvalidArgument</c>.</exception>
-    public static void DemandSupportedDeliveryMethods(Entity row, string table)
+    public static void DemandSupportedDeliveryMethods(Record row, string table)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (table is not (MailSchema.Mailbox or "queue" or "systemuser")) return;
         foreach (var column in MailSchema.DeliveryColumns)
-            if (row.Attributes.TryGetValue(column, out var raw) && raw is OptionSetValue { Value: MailSchema.DeliveryOutlook or MailSchema.DeliveryForwardMailbox } value)
+            if (row.Attributes.TryGetValue(column, out var raw) && raw is ChoiceValue { Value: MailSchema.DeliveryOutlook or MailSchema.DeliveryForwardMailbox } value)
                 throw XrmdFaultException.InvalidArgument(
                     $"{(value.Value == MailSchema.DeliveryOutlook ? "Outlook" : "Forward Mailbox")} ({value.Value}) is not a supported value of '{column}' on '{table}'; " +
                     "use None (0) or Server-Side Synchronization (2).");
@@ -231,7 +230,7 @@ public static class Mailboxes
     /// </summary>
     /// <param name="stored">The stored row (null on a Create).</param>
     /// <exception cref="XrmdFaultException">400 <c>InvalidArgument</c>.</exception>
-    public static void DemandNotServerMaintained(Entity row, Entity? stored, Caller caller)
+    public static void DemandNotServerMaintained(Record row, Record? stored, Caller caller)
     {
         if (caller == Caller.Internal) return;
         foreach (var column in MailSchema.MailboxServerColumns.Where(row.Contains))
@@ -247,14 +246,29 @@ public static class Mailboxes
         }
     }
 
+    /// <summary>
+    /// Ruling P7 on the Update of a mailbox by a caller other than the server: <see cref="DemandNotServerMaintained"/>, then
+    /// <see cref="DemandOwnerUnchanged"/>. A row that carries no server column and no owner is not checked.
+    /// </summary>
+    /// <param name="stored">The stored server columns and owner of the mailbox.</param>
+    /// <exception cref="XrmdFaultException">400 <c>InvalidArgument</c>.</exception>
+    public static void DemandWritable(Record row, Record stored, Caller caller)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(stored);
+        if (caller == Caller.Internal || !(MailSchema.MailboxServerColumns.Any(row.Contains) || row.Contains("regardingobjectid"))) return;
+        DemandNotServerMaintained(row, stored, caller);
+        DemandOwnerUnchanged(row, stored);
+    }
+
     /// <summary>Ruling P7: the owner of a mailbox is not changed by an Update.</summary>
-    public static void DemandOwnerUnchanged(Entity row, Entity stored)
+    public static void DemandOwnerUnchanged(Record row, Record stored)
     {
         if (row.Contains("regardingobjectid") && !Equals(Normal(row["regardingobjectid"]), Normal(stored.Contains("regardingobjectid") ? stored["regardingobjectid"] : null)))
             throw XrmdFaultException.InvalidArgument("The user or queue a mailbox belongs to cannot be changed.");
     }
 
-    private static object? Normal(object? v) => v switch { OptionSetValue o => o.Value, EntityReference r => r.Id, string { Length: 0 } => null, var x => x };
+    private static object? Normal(object? v) => v switch { ChoiceValue o => o.Value, RecordReference r => r.Id, string { Length: 0 } => null, var x => x };
 
     /// <summary>The column that holds the address of the owner's mailbox, or null for a table that has none.</summary>
     public static string? AddressColumn(string table) => table switch
@@ -272,7 +286,7 @@ public static class Mailboxes
     /// approval goes back to Pending Approval (Empty for no address), unless the same write sets it (a System Administrator's decision).
     /// </summary>
     /// <returns>True when the address changes.</returns>
-    public static async Task<bool> ApplyAddressChangeAsync(DataSession s, string table, Guid id, Entity row, CancellationToken ct)
+    public static async Task<bool> ApplyAddressChangeAsync(DataSession s, string table, Guid id, Record row, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(row);
@@ -291,8 +305,8 @@ public static class Mailboxes
         if (string.Equals(stored, wanted, StringComparison.OrdinalIgnoreCase)) return false;
         // A sent approval that is the stored one is a client sending its row back, not a decision (the guard lets only a System
         // Administrator change it): the reset applies.
-        if (!row.Contains(MailSchema.ApprovalColumn) || (row[MailSchema.ApprovalColumn] as OptionSetValue)?.Value == (storedApproval ?? MailSchema.ApprovalEmpty))
-            row[MailSchema.ApprovalColumn] = new OptionSetValue(wanted is null ? MailSchema.ApprovalEmpty : MailSchema.ApprovalPending);
+        if (!row.Contains(MailSchema.ApprovalColumn) || (row[MailSchema.ApprovalColumn] as ChoiceValue)?.Value == (storedApproval ?? MailSchema.ApprovalEmpty))
+            row[MailSchema.ApprovalColumn] = new ChoiceValue(wanted is null ? MailSchema.ApprovalEmpty : MailSchema.ApprovalPending);
         return true;
     }
 
@@ -301,7 +315,7 @@ public static class Mailboxes
     /// value other than the stored one (an empty value counts as None). A column sent back unchanged is not a change, so it does not
     /// overwrite a delivery method set on the mailbox itself (<c>xrmd mailbox link</c>, the web admin, a PATCH of the mailbox).
     /// </summary>
-    public static async Task<IReadOnlySet<string>> ChangedDeliveryColumnsAsync(DataSession s, string table, Guid id, Entity row, CancellationToken ct)
+    public static async Task<IReadOnlySet<string>> ChangedDeliveryColumnsAsync(DataSession s, string table, Guid id, Record row, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(row);
@@ -321,7 +335,7 @@ public static class Mailboxes
         return changed;
     }
 
-    private static int DeliveryValue(object? value) => value switch { OptionSetValue o => o.Value, int i => i, _ => MailSchema.DeliveryNone };
+    private static int DeliveryValue(object? value) => value switch { ChoiceValue o => o.Value, int i => i, _ => MailSchema.DeliveryNone };
 
     /// <summary>
     /// After an Update of a <c>systemuser</c> or <c>queue</c> wrote <paramref name="row"/>: the mailbox follows the owner's name,
@@ -331,7 +345,7 @@ public static class Mailboxes
     /// </summary>
     /// <param name="deliveryChanged">The delivery columns whose value differs from the owner's stored one
     /// (<see cref="ChangedDeliveryColumnsAsync"/>, read before the UPDATE); only these are copied to the mailbox.</param>
-    public static async Task SyncAsync(DataSession s, string table, Guid id, Entity row, bool addressChanged, CancellationToken ct,
+    public static async Task SyncAsync(DataSession s, string table, Guid id, Record row, bool addressChanged, CancellationToken ct,
         IMetadataStore? store = null, IReadOnlySet<string>? deliveryChanged = null)
     {
         ArgumentNullException.ThrowIfNull(s);
@@ -348,7 +362,7 @@ public static class Mailboxes
             sets.Add("name = @name");
             parameters.Add(("@name", DbType.String, name.Length > 200 ? name[..200] : name, 200));
         }
-        if (row.Contains(MailSchema.ApprovalColumn) && row[MailSchema.ApprovalColumn] is OptionSetValue approval)
+        if (row.Contains(MailSchema.ApprovalColumn) && row[MailSchema.ApprovalColumn] is ChoiceValue approval)
         {
             sets.Add($"{MailSchema.ApprovalColumn} = @approval");
             parameters.Add(("@approval", DbType.Int32, approval.Value, null));
@@ -364,15 +378,15 @@ public static class Mailboxes
         if (addressChanged) sets.Add("incomingemailstatus = 0, outgoingemailstatus = 0");
         else if (incomingReset) sets.Add("incomingemailstatus = 0");
         // A queue's mailbox follows the queue's owner (an Assign, or an Update of ownerid): the old owner loses the credentials.
-        if (table == QueueSchema.Queue && row.Contains("ownerid") && row["ownerid"] is EntityReference owner)
+        if (table == QueueSchema.Queue && row.Contains("ownerid") && row["ownerid"] is RecordReference owner)
         {
             var team = owner.LogicalName == "team";
             sets.Add("ownerid = @owner, owneridtype = @ownertype, owninguser = @owninguser, owningteam = @owningteam");
             parameters.Add(("@owner", DbType.Guid, owner.Id, null));
-            parameters.Add(("@ownertype", DbType.Int32, store?.GetEntity(owner.LogicalName)?.ObjectTypeCode ?? (team ? 9 : 8), null));
+            parameters.Add(("@ownertype", DbType.Int32, store?.GetTable(owner.LogicalName)?.ObjectTypeCode ?? (team ? 9 : 8), null));
             parameters.Add(("@owninguser", DbType.Guid, team ? null : owner.Id, null));
             parameters.Add(("@owningteam", DbType.Guid, team ? owner.Id : null, null));
-            if (row.GetAttributeValue<EntityReference>("owningbusinessunit") is { } unit)
+            if (row.GetValue<RecordReference>("owningbusinessunit") is { } unit)
             {
                 sets.Add("owningbusinessunit = @bu");
                 parameters.Add(("@bu", DbType.Guid, unit.Id, null));

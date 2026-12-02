@@ -3,12 +3,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 
 namespace Xrmd.Core.Mail;
@@ -56,10 +55,10 @@ public sealed class MailboxTestJob(IDbConnectionFactory factory, CoreOperations 
     /// sets <c>testemailconfigurationscheduled</c> true, one test job owned by <paramref name="caller"/>, unless one of the mailbox is
     /// still waiting or running. The worker is woken once the transaction commits.
     /// </summary>
-    internal static async Task EnqueueIfScheduledAsync(DataSession s, Caller caller, AsyncOperationQueue queue, string table, Guid id, Entity row,
+    internal static async Task EnqueueIfScheduledAsync(DataSession s, Caller caller, AsyncOperationQueue queue, string table, Guid id, Record row,
         CancellationToken ct)
     {
-        if (table != MailSchema.Mailbox || caller == Caller.Internal || row.GetAttributeValue<bool?>(MailSchema.TestScheduled) != true) return;
+        if (table != MailSchema.Mailbox || caller == Caller.Internal || row.GetValue<bool?>(MailSchema.TestScheduled) != true) return;
         await using (var cmd = s.Command(s.Dialect.Limit(
                          "SELECT asyncoperationid FROM data.asyncoperation WHERE regardingobjectid = @id AND operationtype = @type AND statecode <> 3", "1")))
         {
@@ -151,16 +150,16 @@ public sealed class MailboxTestJob(IDbConnectionFactory factory, CoreOperations 
     /// <summary>The mailbox's address and connection; null when the mailbox no longer exists.</summary>
     private async Task<Prepared?> PrepareAsync(DataSession s, Guid mailboxId, CancellationToken ct)
     {
-        Entity row;
+        Record row;
         try
         {
-            row = await core.RetrieveAsync(s, Caller.Internal, MailSchema.Mailbox, mailboxId, new ColumnSet("regardingobjectid"), ct);
+            row = await core.RetrieveRecordAsync(s, Caller.Internal, MailSchema.Mailbox, mailboxId, new ColumnSelection { Columns = ["regardingobjectid"] }, ct);
         }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.ObjectDoesNotExist)
         {
             return null;
         }
-        if (row.GetAttributeValue<EntityReference>("regardingobjectid") is not { } owner)
+        if (row.GetValue<RecordReference>("regardingobjectid") is not { } owner)
             return new Prepared(null, null, $"The mailbox {mailboxId} belongs to no user or queue.");
         var who = $"{owner.LogicalName} {owner.Id}";
         var mailbox = await Mailboxes.ResolveSenderAsync(s, owner, ct);

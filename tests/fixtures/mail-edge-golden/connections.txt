@@ -1,0 +1,44 @@
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail auto-stored {run}", servertype=4, outgoingauthenticationprotocol=0, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=0, incomingcredentialretrieval=1
+outgoing SMTP Auto Detect, in the profile:
+  Kind=Smtp, ServerLocation=smtp.example.com, Port=null, UseSsl=False, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=relay@example.com, Password=present, ClientSecret=absent
+incoming SMTP Auto Detect, in the profile:
+  Kind=Smtp, ServerLocation=null, Port=null, UseSsl=True, Protocol=null, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-mailbox-user, Password=present, ClientSecret=absent
+outgoing SMTP with an incoming side in the profile:
+  Kind=Smtp, ServerLocation=smtp.example.com, Port=null, UseSsl=False, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=relay@example.com, Password=present, ClientSecret=absent
+incoming SMTP with an incoming side in the profile:
+  Kind=Smtp, ServerLocation=imap.example.com, Port=993, UseSsl=True, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-inbox, Password=present, ClientSecret=absent
+outgoing SMTP with the same settings for outgoing:
+  Kind=Smtp, ServerLocation=smtp.example.com, Port=null, UseSsl=False, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-inbox, Password=present, ClientSecret=absent
+incoming SMTP with the same settings for outgoing:
+  Kind=Smtp, ServerLocation=imap.example.com, Port=null, UseSsl=True, Protocol=null, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-inbox, Password=present, ClientSecret=absent
+outgoing SMTP by the mailbox:
+  Kind=Smtp, ServerLocation=smtp.example.com, Port=587, UseSsl=False, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-mailbox-user, Password=present, ClientSecret=absent
+incoming SMTP by the mailbox:
+  Kind=Smtp, ServerLocation=null, Port=null, UseSsl=True, Protocol=null, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-mailbox-user, Password=present, ClientSecret=absent
+outgoing Graph without an incoming side:
+  Kind=Graph, ServerLocation=null, Port=null, UseSsl=False, Protocol=4, TenantId=crg-tenant, ClientId=crg-mail-client, ServerAuthority=3
+  UserName=null, Password=absent, ClientSecret=present
+incoming Graph without an incoming side:
+  Kind=Graph, ServerLocation=null, Port=null, UseSsl=True, Protocol=4, TenantId=crg-tenant, ClientId=crg-mail-client, ServerAuthority=3
+  UserName=null, Password=absent, ClientSecret=present
+outgoing missing profile: MailSetupException|The email server profile {a:profile506} of the mailbox of systemuser {a:user} does not exist.
+incoming missing profile: MailSetupException|The email server profile {a:profile506} of the mailbox of systemuser {a:user} does not exist.
+outgoing inactive profile: MailSetupException|The email server profile 'crg-mail inactive {run}' is inactive (statecode 1).
+incoming inactive profile: MailSetupException|The email server profile 'crg-mail inactive {run}' is inactive (statecode 1).
+outgoing refused profile (server type 1 stored): MailSetupException|Email server profile 'crg-mail refused {run}': server type 1 (Other (POP3/SMTP)) is not supported; use 4 (IMAP/SMTP) for SMTP or 0 (Exchange Server) for Microsoft Graph.
+incoming refused profile (server type 1 stored): MailSetupException|Email server profile 'crg-mail refused {run}': server type 1 (Other (POP3/SMTP)) is not supported; use 4 (IMAP/SMTP) for SMTP or 0 (Exchange Server) for Microsoft Graph.
+outgoing SMTP with Auto Detect stored by an Update:
+  Kind=Smtp, ServerLocation=smtp.example.com, Port=null, UseSsl=False, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=relay@example.com, Password=present, ClientSecret=absent
+incoming SMTP with Auto Detect stored by an Update:
+  Kind=Smtp, ServerLocation=imap.example.com, Port=null, UseSsl=True, Protocol=3, TenantId=null, ClientId=null, ServerAuthority=0
+  UserName=crg-inbox, Password=present, ClientSecret=absent

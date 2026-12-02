@@ -1,11 +1,10 @@
 using System.Data;
 using System.Data.Common;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Core.Mail;
 
@@ -36,19 +35,19 @@ internal static class MailConnections
         CancellationToken ct)
     {
         var (row, kind) = await LoadAsync(s, core, mailboxId, profileId, owner, ct);
-        var profile = new MailProfile(row.GetAttributeValue<string>("outgoingserverlocation"), row.GetAttributeValue<int?>("outgoingportnumber"),
-            row.GetAttributeValue<bool?>("outgoingusessl") ?? false, row.GetAttributeValue<OptionSetValue>("outgoingauthenticationprotocol")?.Value,
-            row.GetAttributeValue<string>("exchangeonlinetenantid"), row.GetAttributeValue<string>("oauthclientid"),
-            row.GetAttributeValue<OptionSetValue>("serverauthority")?.Value ?? MailSchema.AuthorityPublic);
+        var profile = new MailProfile(row.GetValue<string>("outgoingserverlocation"), row.GetValue<int?>("outgoingportnumber"),
+            row.GetValue<bool?>("outgoingusessl") ?? false, row.GetValue<ChoiceValue>("outgoingauthenticationprotocol")?.Value,
+            row.GetValue<string>("exchangeonlinetenantid"), row.GetValue<string>("oauthclientid"),
+            row.GetValue<ChoiceValue>("serverauthority")?.Value ?? MailSchema.AuthorityPublic);
         MailCredentials credentials;
-        var sameSettings = row.GetAttributeValue<bool?>("usesamesettingsforoutgoingconnections") == true
-                           && !string.IsNullOrWhiteSpace(row.GetAttributeValue<string>("incomingserverlocation"));
+        var sameSettings = row.GetValue<bool?>("usesamesettingsforoutgoingconnections") == true
+                           && !string.IsNullOrWhiteSpace(row.GetValue<string>("incomingserverlocation"));
         if (kind == MailProviderKind.Graph)
             credentials = new MailCredentials(null, null, await MailSecrets.ReadAsync(s, row.Id, "oauthclientsecret", ct));
         else if (sameSettings)
             credentials = await ImapCredentialsAsync(s, row, mailboxId, ct);
-        else if (row.GetAttributeValue<OptionSetValue>("outgoingcredentialretrieval")?.Value == MailSchema.CredentialsInProfile)
-            credentials = new MailCredentials(row.GetAttributeValue<string>("outgoingusername"), await MailSecrets.ReadAsync(s, row.Id, "outgoingpassword", ct), null);
+        else if (row.GetValue<ChoiceValue>("outgoingcredentialretrieval")?.Value == MailSchema.CredentialsInProfile)
+            credentials = new MailCredentials(row.GetValue<string>("outgoingusername"), await MailSecrets.ReadAsync(s, row.Id, "outgoingpassword", ct), null);
         else
             credentials = new MailCredentials(await MailboxUserNameAsync(s, mailboxId, ct), await MailSecrets.ReadAsync(s, mailboxId, "password", ct), null);
         return new MailConnection(kind, profile, credentials);
@@ -64,10 +63,10 @@ internal static class MailConnections
         CancellationToken ct)
     {
         var (row, kind) = await LoadAsync(s, core, mailboxId, profileId, owner, ct);
-        var profile = new MailProfile(row.GetAttributeValue<string>("incomingserverlocation"), row.GetAttributeValue<int?>("incomingportnumber"),
-            row.GetAttributeValue<bool?>("incomingusessl") ?? true, row.GetAttributeValue<OptionSetValue>("incomingauthenticationprotocol")?.Value,
-            row.GetAttributeValue<string>("exchangeonlinetenantid"), row.GetAttributeValue<string>("oauthclientid"),
-            row.GetAttributeValue<OptionSetValue>("serverauthority")?.Value ?? MailSchema.AuthorityPublic);
+        var profile = new MailProfile(row.GetValue<string>("incomingserverlocation"), row.GetValue<int?>("incomingportnumber"),
+            row.GetValue<bool?>("incomingusessl") ?? true, row.GetValue<ChoiceValue>("incomingauthenticationprotocol")?.Value,
+            row.GetValue<string>("exchangeonlinetenantid"), row.GetValue<string>("oauthclientid"),
+            row.GetValue<ChoiceValue>("serverauthority")?.Value ?? MailSchema.AuthorityPublic);
         var credentials = kind == MailProviderKind.Graph
             ? new MailCredentials(null, null, await MailSecrets.ReadAsync(s, row.Id, "oauthclientsecret", ct))
             : await ImapCredentialsAsync(s, row, mailboxId, ct);
@@ -75,29 +74,34 @@ internal static class MailConnections
     }
 
     /// <summary>The credentials of the incoming side of an SMTP/IMAP profile: in the profile, or the mailbox's.</summary>
-    private static async Task<MailCredentials> ImapCredentialsAsync(DataSession s, Entity row, Guid mailboxId, CancellationToken ct) =>
-        row.GetAttributeValue<OptionSetValue>("incomingcredentialretrieval")?.Value == MailSchema.CredentialsInProfile
-            ? new MailCredentials(row.GetAttributeValue<string>("incomingusername"), await MailSecrets.ReadAsync(s, row.Id, "incomingpassword", ct), null)
+    private static async Task<MailCredentials> ImapCredentialsAsync(DataSession s, Record row, Guid mailboxId, CancellationToken ct) =>
+        row.GetValue<ChoiceValue>("incomingcredentialretrieval")?.Value == MailSchema.CredentialsInProfile
+            ? new MailCredentials(row.GetValue<string>("incomingusername"), await MailSecrets.ReadAsync(s, row.Id, "incomingpassword", ct), null)
             : new MailCredentials(await MailboxUserNameAsync(s, mailboxId, ct), await MailSecrets.ReadAsync(s, mailboxId, "password", ct), null);
 
-    private static async Task<(Entity Row, MailProviderKind Kind)> LoadAsync(DataSession s, CoreOperations core, Guid mailboxId, Guid profileId,
+    private static async Task<(Record Row, MailProviderKind Kind)> LoadAsync(DataSession s, CoreOperations core, Guid mailboxId, Guid profileId,
         string owner, CancellationToken ct)
     {
-        Entity row;
+        Record row;
         try
         {
-            row = await core.RetrieveAsync(s, Caller.Internal, MailSchema.EmailServerProfile, profileId, new ColumnSet(
-                "name", "servertype", "outgoingserverlocation", "outgoingportnumber", "outgoingusessl", "outgoingusername",
-                "outgoingauthenticationprotocol", "outgoingcredentialretrieval", "serverauthority", "exchangeonlinetenantid", "oauthclientid",
-                "incomingserverlocation", "incomingportnumber", "incomingusessl", "incomingusername", "incomingauthenticationprotocol",
-                "incomingcredentialretrieval", "usesamesettingsforoutgoingconnections", "statecode"), ct);
+            row = await core.RetrieveRecordAsync(s, Caller.Internal, MailSchema.EmailServerProfile, profileId, new ColumnSelection
+            {
+                Columns =
+                [
+                    "name", "servertype", "outgoingserverlocation", "outgoingportnumber", "outgoingusessl", "outgoingusername",
+                    "outgoingauthenticationprotocol", "outgoingcredentialretrieval", "serverauthority", "exchangeonlinetenantid", "oauthclientid",
+                    "incomingserverlocation", "incomingportnumber", "incomingusessl", "incomingusername", "incomingauthenticationprotocol",
+                    "incomingcredentialretrieval", "usesamesettingsforoutgoingconnections", "statecode",
+                ],
+            }, ct);
         }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.ObjectDoesNotExist)
         {
             throw new MailSetupException($"The email server profile {profileId} of the mailbox of {owner} does not exist.");
         }
-        if (row.GetAttributeValue<OptionSetValue>("statecode")?.Value is { } profileState and not 0)
-            throw new MailSetupException($"The email server profile '{row.GetAttributeValue<string>("name")}' is inactive (statecode {profileState}).");
+        if (row.GetValue<ChoiceValue>("statecode")?.Value is { } profileState and not 0)
+            throw new MailSetupException($"The email server profile '{row.GetValue<string>("name")}' is inactive (statecode {profileState}).");
         try
         {
             return (row, ProfileRules.Validate(row));

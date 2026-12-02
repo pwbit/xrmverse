@@ -1,0 +1,948 @@
+=== service ===
+service Create SMTP profile with Auto Detect: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto service {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+service Update SMTP profile to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto service {run}", servertype=4, outgoingauthenticationprotocol=0, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+service Create SMTP profile with an incoming side (Auto Detect, in the profile): OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming service {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=3, incomingcredentialretrieval=1
+service Update SMTP profile's incoming protocol to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming service {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=0, incomingcredentialretrieval=1
+service Create Graph profile without an incoming side: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph service {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+service Update Graph profile with its stored outgoing protocol: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph service {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+service Create SMTP profile to rename: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail to-rename service {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+service Update stored profile's name only: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail renamed service {run}", servertype=4, outgoingauthenticationprotocol=2, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+service Create profile without a name (server type 1): XrmdFaultException|0x80040203|400|Email server profile '{empty}': server type 1 (Other (POP3/SMTP)) is not supported; use 4 (IMAP/SMTP) for SMTP or 0 (Exchange Server) for Microsoft Graph.
+service Create user with an address: OK CreateResponse|Create
+--- systemuser: 1 row(s) ---
+address="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service Create queue with an address: OK CreateResponse|Create
+--- queue: 1 row(s) ---
+address="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service systemuser address in another case only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="CRG.U.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service systemuser address with spaces only around it: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="  CRG.U.SERVICE.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service systemuser address of spaces only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser new address: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u2.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u2.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser address null: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser new address with the stored approval: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u3.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u3.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser new address with another approval (administrator): OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser delivery methods sent back as stored: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service systemuser incoming delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service systemuser outgoing delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail user service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue address in another case only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="CRG.Q.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue address with spaces only around it: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="  CRG.Q.SERVICE.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.SERVICE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue address of spaces only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue new address: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q2.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q2.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue address null: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue new address with the stored approval: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q3.service.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q3.service.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue new address with another approval (administrator): OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue delivery methods sent back as stored: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue incoming delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service queue outgoing delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue ownerid Update to a user: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:owner2 service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:owner2 service}, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service queue Assign to a team: OK AssignResponse|Assign
+--- queue: 1 row(s) ---
+address="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox service}, modifiedby={user}, name="crg-mail queue service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:team service}, owneridtype=9, owningbusinessunit={businessunit}, owningteam={a:team service}, owninguser=null, processemailreceivedafter=null, regardingobjectid={a:queue service}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service mailbox name: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service mailbox emailaddress sent back as stored: OK UpdateResponse|Update
+service mailbox emailrouteraccessapproval sent back as stored: OK UpdateResponse|Update
+service mailbox incomingemailstatus sent back as stored: OK UpdateResponse|Update
+service mailbox outgoingemailstatus sent back as stored: OK UpdateResponse|Update
+service mailbox lastsyncerror sent back as stored: OK UpdateResponse|Update
+service mailbox lastsyncerrorcount sent back as stored: OK UpdateResponse|Update
+service mailbox lastsyncerroroccurredon sent back as stored: OK UpdateResponse|Update
+service mailbox lastsuccessfulsynccompletedon sent back as stored: OK UpdateResponse|Update
+service mailbox processemailreceivedafter sent back as stored: OK UpdateResponse|Update
+service mailbox testmailboxaccesscompletedon sent back as stored: OK UpdateResponse|Update
+service mailbox after the server columns sent back:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service mailbox emailaddress changed: XrmdFaultException|0x80040203|400|The address of a mailbox follows its owner: change the email address of the user or the queue instead.
+service mailbox emailrouteraccessapproval changed: XrmdFaultException|0x80040203|400|The approval of a mailbox follows its owner: approve the user or the queue (emailrouteraccessapproval) instead.
+service mailbox incomingemailstatus changed: XrmdFaultException|0x80040203|400|'incomingemailstatus' of a mailbox is maintained by the server and cannot be written.
+service mailbox outgoingemailstatus changed: XrmdFaultException|0x80040203|400|'outgoingemailstatus' of a mailbox is maintained by the server and cannot be written.
+service mailbox lastsyncerror changed: XrmdFaultException|0x80040203|400|'lastsyncerror' of a mailbox is maintained by the server and cannot be written.
+service mailbox lastsyncerrorcount changed: XrmdFaultException|0x80040203|400|'lastsyncerrorcount' of a mailbox is maintained by the server and cannot be written.
+service mailbox lastsyncerroroccurredon changed: XrmdFaultException|0x80040203|400|'lastsyncerroroccurredon' of a mailbox is maintained by the server and cannot be written.
+service mailbox lastsuccessfulsynccompletedon changed: XrmdFaultException|0x80040203|400|'lastsuccessfulsynccompletedon' of a mailbox is maintained by the server and cannot be written.
+service mailbox processemailreceivedafter changed: XrmdFaultException|0x80040203|400|'processemailreceivedafter' of a mailbox is maintained by the server and cannot be written.
+service mailbox testmailboxaccesscompletedon changed: XrmdFaultException|0x80040203|400|'testmailboxaccesscompletedon' of a mailbox is maintained by the server and cannot be written.
+service mailbox after the server columns changed:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service mailbox regardingobjectid sent back: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+service mailbox regardingobjectid changed: XrmdFaultException|0x80040203|400|The user or queue a mailbox belongs to cannot be changed.
+service mailbox incoming profile without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service mailbox incoming user name without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+service mailbox incoming password without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming incoming method without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming enabledforincomingemail without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 service}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming profile with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming user name with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming password with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming incoming method with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming enabledforincomingemail with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+service mailbox incoming method changed without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.service.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 service}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox service}, modifiedby={user}, name="crg-mail renamed mailbox service {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user service}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user service}, processemailreceivedafter=null, regardingobjectid={a:user service}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox service}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox service}, name="password"
+=== pipeline ===
+pipeline Create SMTP profile with Auto Detect: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto pipeline {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+pipeline Update SMTP profile to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto pipeline {run}", servertype=4, outgoingauthenticationprotocol=0, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+pipeline Create SMTP profile with an incoming side (Auto Detect, in the profile): OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming pipeline {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=3, incomingcredentialretrieval=1
+pipeline Update SMTP profile's incoming protocol to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming pipeline {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=0, incomingcredentialretrieval=1
+pipeline Create Graph profile without an incoming side: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph pipeline {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+pipeline Update Graph profile with its stored outgoing protocol: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph pipeline {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+pipeline Create SMTP profile to rename: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail to-rename pipeline {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+pipeline Update stored profile's name only: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail renamed pipeline {run}", servertype=4, outgoingauthenticationprotocol=2, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+pipeline Create profile without a name (server type 1): XrmdFaultException|0x80040203|400|Email server profile '{empty}': server type 1 (Other (POP3/SMTP)) is not supported; use 4 (IMAP/SMTP) for SMTP or 0 (Exchange Server) for Microsoft Graph.
+pipeline Create user with an address: OK CreateResponse|Create
+--- systemuser: 1 row(s) ---
+address="crg.u.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline Create queue with an address: OK CreateResponse|Create
+--- queue: 1 row(s) ---
+address="crg.q.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser address in another case only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="CRG.U.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser address with spaces only around it: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="  CRG.U.PIPELINE.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser address of spaces only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser new address: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u2.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u2.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser address null: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser new address with the stored approval: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u3.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u3.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser new address with another approval (administrator): OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser delivery methods sent back as stored: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser incoming delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline systemuser outgoing delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail user pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue address in another case only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="CRG.Q.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue address with spaces only around it: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="  CRG.Q.PIPELINE.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.PIPELINE.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue address of spaces only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue new address: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q2.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q2.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue address null: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue new address with the stored approval: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q3.pipeline.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q3.pipeline.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue new address with another approval (administrator): OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue delivery methods sent back as stored: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue incoming delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline queue outgoing delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue ownerid Update to a user: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:owner2 pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:owner2 pipeline}, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline queue Assign to a team: OK AssignResponse|Assign
+--- queue: 1 row(s) ---
+address="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox pipeline}, modifiedby={user}, name="crg-mail queue pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:team pipeline}, owneridtype=9, owningbusinessunit={businessunit}, owningteam={a:team pipeline}, owninguser=null, processemailreceivedafter=null, regardingobjectid={a:queue pipeline}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox name: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox emailaddress sent back as stored: OK UpdateResponse|Update
+pipeline mailbox emailrouteraccessapproval sent back as stored: OK UpdateResponse|Update
+pipeline mailbox incomingemailstatus sent back as stored: OK UpdateResponse|Update
+pipeline mailbox outgoingemailstatus sent back as stored: OK UpdateResponse|Update
+pipeline mailbox lastsyncerror sent back as stored: OK UpdateResponse|Update
+pipeline mailbox lastsyncerrorcount sent back as stored: OK UpdateResponse|Update
+pipeline mailbox lastsyncerroroccurredon sent back as stored: OK UpdateResponse|Update
+pipeline mailbox lastsuccessfulsynccompletedon sent back as stored: OK UpdateResponse|Update
+pipeline mailbox processemailreceivedafter sent back as stored: OK UpdateResponse|Update
+pipeline mailbox testmailboxaccesscompletedon sent back as stored: OK UpdateResponse|Update
+pipeline mailbox after the server columns sent back:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox emailaddress changed: XrmdFaultException|0x80040203|400|The address of a mailbox follows its owner: change the email address of the user or the queue instead.
+pipeline mailbox emailrouteraccessapproval changed: XrmdFaultException|0x80040203|400|The approval of a mailbox follows its owner: approve the user or the queue (emailrouteraccessapproval) instead.
+pipeline mailbox incomingemailstatus changed: XrmdFaultException|0x80040203|400|'incomingemailstatus' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox outgoingemailstatus changed: XrmdFaultException|0x80040203|400|'outgoingemailstatus' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox lastsyncerror changed: XrmdFaultException|0x80040203|400|'lastsyncerror' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox lastsyncerrorcount changed: XrmdFaultException|0x80040203|400|'lastsyncerrorcount' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox lastsyncerroroccurredon changed: XrmdFaultException|0x80040203|400|'lastsyncerroroccurredon' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox lastsuccessfulsynccompletedon changed: XrmdFaultException|0x80040203|400|'lastsuccessfulsynccompletedon' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox processemailreceivedafter changed: XrmdFaultException|0x80040203|400|'processemailreceivedafter' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox testmailboxaccesscompletedon changed: XrmdFaultException|0x80040203|400|'testmailboxaccesscompletedon' of a mailbox is maintained by the server and cannot be written.
+pipeline mailbox after the server columns changed:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox regardingobjectid sent back: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox regardingobjectid changed: XrmdFaultException|0x80040203|400|The user or queue a mailbox belongs to cannot be changed.
+pipeline mailbox incoming profile without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox incoming user name without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+pipeline mailbox incoming password without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming incoming method without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming enabledforincomingemail without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 pipeline}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming profile with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming user name with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming password with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming incoming method with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming enabledforincomingemail with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+pipeline mailbox incoming method changed without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.pipeline.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 pipeline}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox pipeline}, modifiedby={user}, name="crg-mail renamed mailbox pipeline {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user pipeline}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user pipeline}, processemailreceivedafter=null, regardingobjectid={a:user pipeline}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox pipeline}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox pipeline}, name="password"
+=== boundary ===
+boundary Create SMTP profile with Auto Detect: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto boundary {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+boundary Update SMTP profile to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-auto boundary {run}", servertype=4, outgoingauthenticationprotocol=0, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+boundary Create SMTP profile with an incoming side (Auto Detect, in the profile): OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming boundary {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=3, incomingcredentialretrieval=1
+boundary Update SMTP profile's incoming protocol to Auto Detect again: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail smtp-incoming boundary {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=0, incomingcredentialretrieval=1
+boundary Create Graph profile without an incoming side: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph boundary {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+boundary Update Graph profile with its stored outgoing protocol: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail graph boundary {run}", servertype=0, outgoingauthenticationprotocol=4, outgoingcredentialretrieval=7, serverauthority=null, incomingauthenticationprotocol=4, incomingcredentialretrieval=7
+boundary Create SMTP profile to rename: OK CreateResponse|Create
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail to-rename boundary {run}", servertype=4, outgoingauthenticationprotocol=3, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+boundary Update stored profile's name only: OK UpdateResponse|Update
+--- emailserverprofile: 1 row(s) ---
+name="crg-mail renamed boundary {run}", servertype=4, outgoingauthenticationprotocol=2, outgoingcredentialretrieval=1, serverauthority=null, incomingauthenticationprotocol=null, incomingcredentialretrieval=null
+boundary Create profile without a name (server type 1): XrmdFaultException|0x80040203|400|Email server profile '{empty}': server type 1 (Other (POP3/SMTP)) is not supported; use 4 (IMAP/SMTP) for SMTP or 0 (Exchange Server) for Microsoft Graph.
+boundary Create user with an address: OK CreateResponse|Create
+--- systemuser: 1 row(s) ---
+address="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary Create queue with an address: OK CreateResponse|Create
+--- queue: 1 row(s) ---
+address="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser address in another case only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="CRG.U.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser address with spaces only around it: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="  CRG.U.BOUNDARY.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.U.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser address of spaces only: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser new address: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u2.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u2.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser address null: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser new address with the stored approval: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u3.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u3.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser new address with another approval (administrator): OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser delivery methods sent back as stored: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser incoming delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary systemuser outgoing delivery method changed: OK UpdateResponse|Update
+--- systemuser: 1 row(s) ---
+address="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail user boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue address in another case only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="CRG.Q.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue address with spaces only around it: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="  CRG.Q.BOUNDARY.{RUN}@EXAMPLE.COM ", emailrouteraccessapproval=1, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="CRG.Q.BOUNDARY.{RUN}@EXAMPLE.COM", emailrouteraccessapproval=1, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue address of spaces only: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="   ", emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue new address: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q2.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q2.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue address null: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address=null, emailrouteraccessapproval=0, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress=null, emailrouteraccessapproval=0, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue new address with the stored approval: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q3.boundary.{run}@example.com", emailrouteraccessapproval=2, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q3.boundary.{run}@example.com", emailrouteraccessapproval=2, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue new address with another approval (administrator): OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=null, outgoingemaildeliverymethod=null
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=0, outgoingemailstatus=0, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue delivery methods sent back as stored: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=0, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue incoming delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=0
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:queue mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary queue outgoing delivery method changed: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={user}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={user}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue ownerid Update to a user: OK UpdateResponse|Update
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:owner2 boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:owner2 boundary}, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary queue Assign to a team: OK AssignResponse|Assign
+--- queue: 1 row(s) ---
+address="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, incomingemaildeliverymethod=2, outgoingemaildeliverymethod=2
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.q4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:queue mailbox boundary}, modifiedby={user}, name="crg-mail queue boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:team boundary}, owneridtype=9, owningbusinessunit={businessunit}, owningteam={a:team boundary}, owninguser=null, processemailreceivedafter=null, regardingobjectid={a:queue boundary}, regardingobjectidtype=2020, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox name: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox emailaddress sent back as stored: OK UpdateResponse|Update
+boundary mailbox emailrouteraccessapproval sent back as stored: OK UpdateResponse|Update
+boundary mailbox incomingemailstatus sent back as stored: OK UpdateResponse|Update
+boundary mailbox outgoingemailstatus sent back as stored: OK UpdateResponse|Update
+boundary mailbox lastsyncerror sent back as stored: OK UpdateResponse|Update
+boundary mailbox lastsyncerrorcount sent back as stored: OK UpdateResponse|Update
+boundary mailbox lastsyncerroroccurredon sent back as stored: OK UpdateResponse|Update
+boundary mailbox lastsuccessfulsynccompletedon sent back as stored: OK UpdateResponse|Update
+boundary mailbox processemailreceivedafter sent back as stored: OK UpdateResponse|Update
+boundary mailbox testmailboxaccesscompletedon sent back as stored: OK UpdateResponse|Update
+boundary mailbox after the server columns sent back:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox emailaddress changed: XrmdFaultException|0x80040203|400|The address of a mailbox follows its owner: change the email address of the user or the queue instead.
+boundary mailbox emailrouteraccessapproval changed: XrmdFaultException|0x80040203|400|The approval of a mailbox follows its owner: approve the user or the queue (emailrouteraccessapproval) instead.
+boundary mailbox incomingemailstatus changed: XrmdFaultException|0x80040203|400|'incomingemailstatus' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox outgoingemailstatus changed: XrmdFaultException|0x80040203|400|'outgoingemailstatus' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox lastsyncerror changed: XrmdFaultException|0x80040203|400|'lastsyncerror' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox lastsyncerrorcount changed: XrmdFaultException|0x80040203|400|'lastsyncerrorcount' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox lastsyncerroroccurredon changed: XrmdFaultException|0x80040203|400|'lastsyncerroroccurredon' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox lastsuccessfulsynccompletedon changed: XrmdFaultException|0x80040203|400|'lastsuccessfulsynccompletedon' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox processemailreceivedafter changed: XrmdFaultException|0x80040203|400|'processemailreceivedafter' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox testmailboxaccesscompletedon changed: XrmdFaultException|0x80040203|400|'testmailboxaccesscompletedon' of a mailbox is maintained by the server and cannot be written.
+boundary mailbox after the server columns changed:
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox regardingobjectid sent back: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile=null, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox regardingobjectid changed: XrmdFaultException|0x80040203|400|The user or queue a mailbox belongs to cannot be changed.
+boundary mailbox incoming profile without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username=null
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox incoming user name without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=0, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 0 row(s) ---
+boundary mailbox incoming password without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming incoming method without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming enabledforincomingemail without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile4 boundary}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming profile with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-1"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming user name with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming password with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming incoming method with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=1, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming enabledforincomingemail with incomingemailstatus as stored: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=0, incomingemailstatus=1, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 0 row(s) ---
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
+boundary mailbox incoming method changed without incomingemailstatus: OK UpdateResponse|Update
+--- mailbox: 1 row(s) ---
+createdby={user}, emailaddress="crg.u4.boundary.{run}@example.com", emailrouteraccessapproval=3, emailserverprofile={a:profile5 boundary}, enabledforincomingemail=0, enabledforoutgoingemail=0, incomingemaildeliverymethod=2, incomingemailstatus=0, isemailaddressapprovedbyo365admin=0, ispasswordset=1, lastsuccessfulsynccompletedon=null, lastsyncerror=null, lastsyncerrorcount=null, lastsyncerroroccurredon=null, mailboxid={a:mailbox boundary}, modifiedby={user}, name="crg-mail renamed mailbox boundary {run}", outgoingemaildeliverymethod=2, outgoingemailstatus=1, ownerid={a:user boundary}, owneridtype=8, owningbusinessunit={businessunit}, owningteam=null, owninguser={a:user boundary}, processemailreceivedafter=null, regardingobjectid={a:user boundary}, regardingobjectidtype=8, statecode=0, statuscode=1, testemailconfigurationscheduled=0, testmailboxaccesscompletedon=null, username="crg-in-2"
+--- mailbox sync state: 1 row(s) ---
+mailboxid={a:mailbox boundary}, generation=1, failcount=0
+--- mailbox secrets: 1 row(s) ---
+recordid={a:mailbox boundary}, name="password"
