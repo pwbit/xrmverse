@@ -30,7 +30,7 @@ export class XrmApi {
   private readonly fetchImpl: typeof fetch;
 
   /**
-   * `POST /api/session` with `token` as the bearer header: the server sets the `xrmd.session` cookie (HttpOnly, SameSite=Strict,
+   * `POST /api/session` with `token` as the bearer header: the server sets the `xrmd.session` cookie (HttpOnly, SameSite=Lax,
    * expiring with the token), so that web resources and form scripts reach the API with the same token.
    */
   static async session(token: string, fetchImpl: typeof fetch = (input, init) => globalThis.fetch(input, init)): Promise<void> {

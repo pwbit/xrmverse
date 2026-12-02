@@ -119,7 +119,7 @@ no longer be recognized as such (nor protected by the rules above). Do not renam
 So that the browser's own requests (a form library's `<script src>`, an HTML web resource in an
 IFrame, a script's `fetch(…, { credentials: "same-origin" })`) are authenticated as they are in Dataverse, the web shell posts
 its access token to `POST /api/session` with the bearer header after sign-in, after every silent token renewal and before the
-token expires. The server sets the cookie `xrmd.session` to that same token: `HttpOnly`, `SameSite=Strict`, `Path=/`, no
+token expires. The server sets the cookie `xrmd.session` to that same token: `HttpOnly`, `SameSite=Lax`, `Path=/`, no
 `Domain` (an organization is its host name), `Secure` when the request is HTTPS (after the trusted proxy's forwarded headers),
 expiring at the token's `exp`. A token longer than 3900 characters is refused (400): a browser would drop the cookie.
 `DELETE /api/session`, also with the bearer header (never the cookie), clears it; at sign-out the shell sends it when it has a
@@ -131,9 +131,19 @@ invalid one) and only on `/api/data/…`, `/WebResources/…`, `/{…}/WebResour
 renew itself). **CSRF**: a cookie-authenticated `POST`, `PATCH`, `PUT` or `DELETE` is refused with 403 (`0x80048306`) when its
 `Origin` header is present and is not the request's own origin (scheme, host and port; `Origin: null` included), or when its
 `Content-Type` is `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain`, the types an HTML form can send
-without a CORS preflight. `SameSite=Strict` already keeps the cookie off cross-site requests; these rules also cover a
+without a CORS preflight. `SameSite=Lax` already keeps the cookie off cross-site writes; these rules also cover a
 same-site but cross-origin page (another port or subdomain) and browsers that ignore `SameSite`. Requests with the bearer header
 are not subject to them. The path list is part of this CSRF protection, not a sandbox for web resources (see below).
+
+**Navigations from other sites.** `SameSite=Lax`, as in Dataverse where a link or redirect from another site reaches a web
+resource signed in: the browser sends the cookie on a top-level `GET` navigation that another site starts (a sign-in
+provider's redirect back to an HTML web resource, a link to a record in an email), and on nothing else that another site
+starts: no cross-site write, frame, image, `<script src>` or `fetch`. What such a navigation can reach: a Web API read,
+shown to the user in the tab and unreadable by the other site (no CORS); a custom API function, which runs as the user as
+in Dataverse (functions are meant to have no side effects; a plug-in that writes from a function is its author's choice);
+an HTML web resource, which runs on the organization's origin as in Dataverse; a script or control file, shown as text. A
+page of another site that includes `/ClientGlobalContext.js.aspx` or a web resource script with `<script src>` still gets
+it without the cookie, so nothing about the user is disclosed to it, and a frame of another site still has no cookie.
 
 ### One cookie per browser, sign-in per tab
 

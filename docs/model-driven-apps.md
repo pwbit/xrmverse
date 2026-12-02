@@ -943,7 +943,7 @@ library, an HTML page, a style sheet or an image keeps the address it has in Dat
   resource that is missing, or that the caller may not read, is a 404. Basic User reads `webresource`.
 - **Authentication.** A `<script src>`, an IFrame `src` and a page's own `fetch(…, { credentials: "same-origin" })` cannot
   send a bearer header. The app shell therefore keeps a same-origin **session cookie** (`xrmd.session`) that carries the
-  user's access token: `HttpOnly`, `SameSite=Strict`, accepted only on `/api/data/…`, `/WebResources/…`, `/Controls/…` and
+  user's access token: `HttpOnly`, `SameSite=Lax` (a link or a sign-in redirect from another site reaches a web resource signed in, as in Dataverse), accepted only on `/api/data/…`, `/WebResources/…`, `/Controls/…` and
   `/ClientGlobalContext.js.aspx`, with a CSRF check on writes. That path list limits what a request from another site
   could do with the cookie; it does not limit what a web resource can do. Form libraries and HTML web resources run on the
   shell's own origin, so they can reach the tab's token and call any endpoint as the user, as in Dataverse: treat them as

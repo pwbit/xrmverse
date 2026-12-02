@@ -68,7 +68,7 @@ public sealed class SessionCookieTests(XrmdFixture fx)
     [Theory]
     [InlineData("http://localhost", false)]
     [InlineData("https://localhost", true)]
-    public async Task Post_session_sets_httponly_strict_cookie(string baseAddress, bool secure)
+    public async Task Post_session_sets_httponly_lax_cookie(string baseAddress, bool secure)
     {
         using var client = NewClient(baseAddress);
         var token = Token();
@@ -81,7 +81,7 @@ public sealed class SessionCookieTests(XrmdFixture fx)
         var cookie = SessionSetCookie(response);
         cookie.Value.ToString().Should().Be(token);
         cookie.HttpOnly.Should().BeTrue();
-        cookie.SameSite.Should().Be(Microsoft.Net.Http.Headers.SameSiteMode.Strict);
+        cookie.SameSite.Should().Be(Microsoft.Net.Http.Headers.SameSiteMode.Lax);
         cookie.Path.ToString().Should().Be("/");
         cookie.Domain.HasValue.Should().BeFalse();
         cookie.Secure.Should().Be(secure);

@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of November 30, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 2, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -125,6 +125,7 @@ Features that are missing or partial today. Each one fails explicitly where it i
 | Content of the standard roles | System Administrator, System Customizer, Basic User and Delegate exist with their Dataverse template ids; the privileges of System Customizer and Basic User are xrmverse's own choice, because xrmverse does not have Dataverse's standard tables. Other Dataverse standard roles (for example Salesperson) do not exist. | Stays |
 | Per-activity-table privileges (#66) | All activity tables share the `prv{Verb}Activity` privileges. See [Activities and notes](activities.md#known-limits). | Not scheduled |
 | Power Platform CLI (`pac`) with the local identity provider | `pac` signs in only with Microsoft Entra, so it does not work with an organization that uses xrmverse's own identity provider; use `xrmd solution import/export`. See [Local identity provider](local-idp.md). | Stays |
+| Session cookie in another site's frame | The web session cookie `xrmd.session` is `SameSite=Lax`: a link or a sign-in redirect from another site to a web resource or the Web API is signed in, as in Dataverse, but a web resource that another site embeds in a frame, or a call another site makes with `credentials: "include"`, has no cookie and gets a 401. See [Security](security.md#web-session-cookie). | Stays |
 | SQL endpoint sign-in | The read-only SQL endpoint accepts only SQL logins of the local identity provider; organizations that sign in with Entra have no SQL endpoint for now. See [SQL endpoint](sql-endpoint.md#known-limits). | Not scheduled |
 | SQL endpoint language | A subset of read-only T-SQL (no subqueries, `UNION`, `HAVING`, `CASE`, `CAST`, scalar functions in the select list, `sys.*` views); results are buffered and capped at 50,000 rows by default. | Stays |
 

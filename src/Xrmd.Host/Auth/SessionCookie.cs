@@ -129,11 +129,15 @@ public static class SessionCookie
         return Results.NoContent();
     }
 
-    /// <summary>No <c>Domain</c>: organizations are told apart by host name, so the cookie stays with the host that set it.</summary>
+    /// <summary>
+    /// No <c>Domain</c>: organizations are told apart by host name, so the cookie stays with the host that set it.
+    /// <c>SameSite=Lax</c> (X.14): a top-level <c>GET</c> navigation from another site (a sign-in redirect back to a web resource,
+    /// a link in an email) carries the cookie, as in Dataverse; a cross-site write, frame, script or fetch still does not.
+    /// </summary>
     private static CookieOptions Options(HttpContext context, DateTimeOffset? expires) => new()
     {
         HttpOnly = true,
-        SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict,
+        SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
         Path = "/",
         Secure = context.Request.IsHttps,
         Expires = expires,
