@@ -3,8 +3,11 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = join(__dirname, '..');
-/** Files allowed to hold colour values: the theme, and the chart XML parser (colours there are customization data). */
-const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts']);
+/**
+ * Files allowed to hold colour values: the theme, the chart XML parser (colours there are customization data), and the
+ * empty view's illustration (the fur and the box are artwork colours, the same in every theme).
+ */
+const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts', 'apps/views/EmptyGrid.tsx']);
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

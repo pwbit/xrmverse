@@ -1,4 +1,4 @@
-import { Body1, Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
+import { Body1, Button, makeStyles, mergeClasses, MessageBar, MessageBarActions, MessageBarBody, Spinner, Text, tokens } from '@fluentui/react-components';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import type { ViewModel } from '../model/view';
@@ -27,6 +27,7 @@ import { statesOf } from './record/recordStates';
 import { ViewCommandBar } from './views/ViewCommandBar';
 import { readStates } from './views/viewCommands';
 import { useBulkRun } from './views/useBulkRun';
+import { EmptyGrid } from './views/EmptyGrid';
 import { ModeView } from './views/ModeView';
 import { useResolvedModes } from './views/useResolvedModes';
 import { ViewModeSwitcher } from './views/ViewModeSwitcher';
@@ -106,6 +107,9 @@ const useStyles = makeStyles({
     overflow: 'hidden',
   },
   rows: { flex: '0 1 auto', minHeight: '120px', overflow: 'auto' },
+  // A view with no record keeps its grid down to the foot of the page: the empty state fills the rows' place.
+  gridEmpty: { flex: '1 1 auto' },
+  rowsEmpty: { flex: '1 1 auto', display: 'flex', flexDirection: 'column' },
   // The table's name, small, above the view selector: the page's heading.
   heading: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   caption: {
@@ -502,8 +506,8 @@ export function EntityListPage({ appId, etn, viewId, title }: EntityListPageProp
       {paged && current?.error && error(current.error)}
       {paged && request && 'fetchXml' in request && !current && <Spinner label={t('apps.views.loading')} />}
       {paged && page && (
-        <div className={styles.grid} data-grid="">
-          <div className={styles.rows} data-rows="">
+        <div className={mergeClasses(styles.grid, rows.length === 0 && styles.gridEmpty)} data-grid="">
+          <div className={mergeClasses(styles.rows, rows.length === 0 && styles.rowsEmpty)} data-rows="">
             <ViewGrid
               label={active.name}
               columns={columns}
@@ -519,7 +523,7 @@ export function EntityListPage({ appId, etn, viewId, title }: EntityListPageProp
               onSort={(next) => update({ sort: next, page: 1, cookies: [undefined] })}
               onOpen={(id) => navigate(mainAspxUrl({ appId, pageType: 'entityrecord', etn, id }), { state: listState })}
             />
-            {rows.length === 0 && <Body1 block>{t('apps.views.empty')}</Body1>}
+            {rows.length === 0 && <EmptyGrid onNew={onNew} />}
           </div>
           <div className={styles.paging} role="group" aria-label={t('apps.views.paging')}>
             <Button

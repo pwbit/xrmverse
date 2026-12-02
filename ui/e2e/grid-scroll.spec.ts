@@ -14,7 +14,7 @@ import { ADMIN_OBJECT_ID, mintDevToken, runEnv, uniqueSuffix } from './harness';
  * The test adds a public view of this run's 60 accounts (more than a page of 50) with a long note, and imports a
  * small solution of its own ("Grid Scroll Fixture"): an app over `account` with the modern look and an empty overlay. In
  * /manage, the administrator switches "Wrap text" on for the note in the view designer and saves; then a user
- * scrolls the list.
+ * scrolls the list. A view that answers no record leaves the grid down to the foot of the page, its empty state centred.
  *
  * Local only (not in CI). Set XRMD_E2E_SCREENSHOTS to a folder to keep screenshots (device scale factor 2).
  */
@@ -29,6 +29,7 @@ const APP_NAME = 'Grid Scroll Fixture';
 const OVERLAY = 'gs_/grid/look.json';
 const OVERLAY_ID = '7d3a9e41-5f6b-4c82-9da1-4e5f6a7b8c02';
 const VIEW_ID = '7d3a9e41-5f6b-4c82-9da1-4e5f6a7b8c01';
+const EMPTY_VIEW_ID = '7d3a9e41-5f6b-4c82-9da1-4e5f6a7b8c03';
 /** Role template ids (Xrmd.Security.StandardRoles), which are also the role ids in the root business unit of every organization. */
 const BASIC_USER = '236750cd-45ae-4939-ab12-b24b920ced93';
 const SYSTEM_ADMINISTRATOR = '627090ff-40a3-4053-8790-584edc5be201';
@@ -224,8 +225,8 @@ function buildSolutionZip(): Buffer {
 }
 
 /** A fresh browser context (device scale factor 2) signed in through the dev sign-in form. */
-async function signedIn(browser: Browser, path: string, user: { objectId: string; name: string }): Promise<Page> {
-  const context = await browser.newContext({ baseURL: env.baseURL, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, colorScheme: 'light' });
+async function signedIn(browser: Browser, path: string, user: { objectId: string; name: string }, colorScheme: 'light' | 'dark' = 'light'): Promise<Page> {
+  const context = await browser.newContext({ baseURL: env.baseURL, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, colorScheme });
   const page = await context.newPage();
   await page.goto(path);
   await page.getByRole('textbox', { name: 'Dev signing key (Auth:DevSigningKey)', exact: true }).fill(env.signingKey);
@@ -246,12 +247,13 @@ let admin: APIRequestContext;
 let appId: string;
 const sfx = uniqueSuffix();
 const VIEW_NAME = `Grid Scroll ${sfx}`;
+const EMPTY_VIEW_NAME = `Grid Scroll Empty ${sfx}`;
 const prefix = `GS ${sfx}`;
 const LONG = 'A long note that does not fit in its column and wraps onto more lines when the view asks for it.';
 const accounts = Array.from({ length: 60 }, (_, i) => ({ name: `${prefix} Account ${String(i + 1).padStart(2, '0')} with a rather long name`, id: '' }));
 const administrator = { objectId: ADMIN_OBJECT_ID, name: 'Administrator' };
 const user = { objectId: randomUUID(), name: `Grid User ${sfx}`, id: '' };
-const listUrl = () => `/main.aspx?appid=${appId}&pagetype=entitylist&etn=account&viewid=${VIEW_ID}&viewType=1039`;
+const listUrl = (viewId = VIEW_ID) => `/main.aspx?appid=${appId}&pagetype=entitylist&etn=account&viewid=${viewId}&viewType=1039`;
 /** Text columns of this run on `account`: logical name, display name, width in the view. */
 const TEXTS: [string, string, number][] = [
   [`new_gsnote${sfx}`, 'GS Note', 260],
@@ -295,6 +297,16 @@ test.beforeAll(async () => {
       `<grid name="resultset" object="1" jump="name" select="1" icon="1" preview="1"><row name="result" id="accountid">` +
       `${CELLS.map(([c, w]) => `<cell name="${c}" width="${w}" />`).join('')}</row></grid>`,
   });
+  await create(admin, 'savedqueries', {
+    savedqueryid: EMPTY_VIEW_ID,
+    name: EMPTY_VIEW_NAME,
+    returnedtypecode: 'account',
+    querytype: 0,
+    fetchxml:
+      `<fetch version="1.0" mapping="logical"><entity name="account"><attribute name="name" /><attribute name="accountid" />` +
+      `<filter type="and"><condition attribute="name" operator="eq" value="nothing-${sfx}" /></filter></entity></fetch>`,
+    layoutxml: `<grid name="resultset" object="1" jump="name" select="1" icon="1" preview="1"><row name="result" id="accountid"><cell name="name" width="300" /></row></grid>`,
+  });
   for (const [i, account] of accounts.entries()) {
     account.id = await create(admin, 'accounts', {
       name: account.name,
@@ -315,6 +327,7 @@ test.afterAll(async () => {
   if (!admin) return;
   for (const account of accounts) if (account.id) await admin.delete(webApi(`accounts(${account.id})`));
   await admin.delete(webApi(`savedqueries(${VIEW_ID})`));
+  await admin.delete(webApi(`savedqueries(${EMPTY_VIEW_ID})`));
   for (const [name] of TEXTS) await admin.delete(webApi(`EntityDefinitions(LogicalName='account')/Attributes(LogicalName='${name}')`));
   await admin.dispose();
 });
@@ -371,5 +384,36 @@ test('cells stay on one line, a wrapped column wraps, and only the rows scroll',
     await shoot(list, 'grid-scroll-scrolled');
   } finally {
     await list.context().close();
+  }
+});
+
+test('a view with no record keeps its grid down to the paging, the empty state centred', async ({ browser }) => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const list = await signedIn(browser, listUrl(EMPTY_VIEW_ID), user, scheme);
+    try {
+      await expect(list.getByRole('grid', { name: EMPTY_VIEW_NAME })).toBeVisible();
+      const empty = list.locator('[data-empty-grid]');
+      await expect(empty.getByRole('heading', { name: 'No records to show' })).toBeVisible();
+      // The grid's card reaches the foot of the window: only its margin is left under the paging.
+      const paging = await box(list, '[role="group"][aria-label="Pages"]');
+      expect(720 - (paging.y + paging.height)).toBeLessThan(40);
+      // The empty state fills the rows' area under the column headers, its content centred both ways.
+      const area = await box(list, '[data-rows]');
+      const columns = await box(list, '[role="columnheader"]');
+      const state = await box(list, '[data-empty-grid]');
+      expect(Math.abs(state.y + state.height - (area.y + area.height))).toBeLessThan(2);
+      expect(Math.abs(state.y - (columns.y + columns.height))).toBeLessThan(2);
+      const title = await box(list, '[data-empty-grid] h3');
+      expect(Math.abs(title.x + title.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
+      const gaps = await empty.evaluate((el) => {
+        const outer = el.getBoundingClientRect();
+        const kids = Array.from(el.children).map((c) => c.getBoundingClientRect());
+        return { top: Math.min(...kids.map((r) => r.top)) - outer.top, bottom: outer.bottom - Math.max(...kids.map((r) => r.bottom)) };
+      });
+      expect(Math.abs(gaps.top - gaps.bottom)).toBeLessThan(2);
+      await shoot(list, `grid-empty-${scheme}`);
+    } finally {
+      await list.context().close();
+    }
   }
 });

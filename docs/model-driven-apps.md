@@ -172,6 +172,9 @@ The list of a table (`pagetype=entitylist`) shows:
   column headers kept at the top. The grid and its paging sit in a card of their own, with the column titles in bold.
   On a form, the command bar and the header card stay, and only the form's content scrolls. The board, the calendar and
   the subgrids of a form scroll with the page.
+- **An empty view.** When the view (or its quick find) answers no record, the grid's card still reaches the foot of the
+  page, and "No records to show" sits in the middle of it, both ways, under a small illustration of a cat in an empty
+  box, with a New button when the user may create records of the table. Subgrids and charts keep a one-line message.
 - **A row click** (or Enter on the first cell's link) opens the record URL (see [Forms](#forms)).
 - **The command bar** in the view's header has the same look as the form's (icons with labels, the commands that do not
   fit move into a **More commands** menu): **New**, **Delete**, **Activate**, **Deactivate**, **Refresh** and **Assign**,
