@@ -1,0 +1,90 @@
+=== control: Delete of a sensor through the service ===
+  new_ed1sensor:{a:control sensor} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={user}
+  step dumps: 2
+=== expired rows of two elastic tables ===
+  count: 3
+  new_ed1log:{a:expired log} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:expired sensor in a partition} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:expired sensor} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:sensor ttl 3600} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  new_ed1sensor:{a:sensor without ttl} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  step dumps: 0
+  warnings: 0
+=== a row renewed between the read and the delete ===
+  count: 1
+  new_ed1sensor:{a:expired sensor beside it} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:renewed sensor} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  step dumps: 0
+=== rows whose delete fails ===
+  count: 2
+  new_ed1log:{a:good log} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:good sensor} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1log:{a:poison log 1} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  new_ed1log:{a:poison log 2} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  step dumps: 0
+  warnings: 2
+    Warning: The time to live sweep could not delete the new_ed1log row {a:poison log 1}; it is tried again at the next sweep. (a DbException)
+    Warning: The time to live sweep could not delete the new_ed1log row {a:poison log 2}; it is tried again at the next sweep. (a DbException)
+=== inside a caller's transaction, rolled back ===
+  count: 2
+  new_ed1log:{a:log (rolled back)} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  new_ed1sensor:{a:sensor (rolled back)} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  step dumps: 0
+=== inside a caller's transaction, committed ===
+  count: 2
+  new_ed1log:{a:log (committed)} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  new_ed1sensor:{a:sensor (committed)} gone, deleted_record entries=1
+    --- audit: 2 row(s) ---
+    action=1, operation=1, userid={user}
+    action=3, operation=3, userid={a:SYSTEM}
+  step dumps: 0
+=== inside a caller's transaction, with a failing row, rolled back ===
+  throws: a DbException
+  new_ed1log:{a:log (with a failing row, rolled back)} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  new_ed1log:{a:poison log (with a failing row, rolled back)} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  new_ed1sensor:{a:sensor (with a failing row, rolled back)} present, deleted_record entries=0
+    --- audit: 1 row(s) ---
+    action=1, operation=1, userid={user}
+  step dumps: 0

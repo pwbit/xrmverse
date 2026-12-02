@@ -26,7 +26,7 @@ namespace Xrmd.Integration.Tests;
 /// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. Task 5 adds the bridges after the write
 /// (audit). The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
 /// <see cref="Stage20ModelTests"/>, S.2e4a Task 3 to <see cref="RollupEdgeProbeTests"/>, S.2e4c1 Tasks 2 to 4 to
-/// <see cref="MailEdgeProbeTests"/>.
+/// <see cref="MailEdgeProbeTests"/>, S.2e4d1 Tasks 2 and 3 to <see cref="ElasticEdgeProbeTests"/>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class CoreSdkBridgeTests(XrmdFixture fx)
@@ -49,12 +49,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
             return (count.Value, ex);
         }
     }
-
-    private static Task<(long Crossings, Exception? Fault)> CrossingsOf(Action call) => CrossingsOf(() =>
-    {
-        call();
-        return Task.CompletedTask;
-    });
 
     /// <summary>A session in a transaction that is never committed (also used by <see cref="SecurityModelTests"/>).</summary>
     internal sealed class Session : IAsyncDisposable
@@ -80,12 +74,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
         }
     }
 
-    private static void ShouldBeRefused((long Crossings, Exception? Fault) result, int status = 400)
-    {
-        result.Crossings.Should().Be(1);
-        result.Fault.Should().BeOfType<XrmdFaultException>().Which.HttpStatus.Should().Be(status);
-    }
-
     private static void ShouldBeSkipped((long Crossings, Exception? Fault) result)
     {
         result.Fault.Should().BeNull();
@@ -96,49 +84,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
     {
         result.Fault.Should().BeNull();
         result.Crossings.Should().Be(1);
-    }
-
-    // ---- validation ----
-
-    [Fact]
-    public async Task Bridge_skips_NormalizeElasticKeys_when_standard_table_without_keys()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var record = new Record("contact") { ["lastname"] = "crb" };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.NormalizeElasticKeys(kit.Store.GetTable("contact")!, record, true, kit.Store)));
-        record.Id.Should().Be(Guid.Empty);
-    }
-
-    [Fact]
-    public async Task Bridge_runs_NormalizeElasticKeys_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await kit.EnsureElasticTableAsync();
-        var table = kit.Store.GetTable("new_crgelastic")!;
-        var id = Guid.NewGuid();
-        var record = new Record("new_crgelastic") { ["new_name"] = "crb" };
-        record.KeyAttributes[SystemAttributes.PrimaryIdName(table)] = id;
-        record.KeyAttributes[ElasticTables.PartitionId] = "crb-partition";
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.NormalizeElasticKeys(table, record, true, kit.Store)));
-        record.Id.Should().Be(id);
-        record[ElasticTables.PartitionId].Should().Be("crb-partition");
-    }
-
-    [Fact]
-    public async Task Bridge_skips_DemandElasticWrite_when_standard_table()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        ShouldBeSkipped(await CrossingsOf(() =>
-            CoreSdkBridges.DemandElasticWrite(kit.Store.GetTable("contact")!, new Record("contact") { [ElasticTables.TtlInSeconds] = 0 }, true)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_DemandElasticWrite_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await kit.EnsureElasticTableAsync();
-        ShouldBeRefused(await CrossingsOf(() => CoreSdkBridges.DemandElasticWrite(kit.Store.GetTable("new_crgelastic")!,
-            new Record("new_crgelastic") { [ElasticTables.TtlInSeconds] = 0 }, true)));
     }
 
     [Fact]
@@ -170,44 +115,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
         await using var cmd = session.S.Command("SELECT COUNT(*) FROM data.audit WHERE objectid = @id AND changedata LIKE '%crb after%'");
         cmd.AddParameter("@id", System.Data.DbType.Guid, audited.Id);
         Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(1, "the audit row of the change is written");
-    }
-
-    // ---- Elastic, queues ----
-
-    /// <summary>A table (never stored) with a lookup that has a partition column, and one without.</summary>
-    private static TableDefinition LookupTable() => new()
-    {
-        LogicalName = "new_crblookup",
-        Attributes =
-        [
-            new UniqueIdentifierColumn { LogicalName = "new_crblookupid" },
-            new LookupColumn { LogicalName = "new_parentid", Targets = ["new_crgelastic"] },
-            new TextColumn { LogicalName = "new_parentidpid", MaxLength = 100 },
-            new LookupColumn { LogicalName = "new_accountid", Targets = ["account"] },
-        ],
-    };
-
-    [Fact]
-    public async Task Bridge_skips_ApplyLookupPartitions_when_no_partitioned_lookup()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var table = LookupTable();
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var row = new Record(table.LogicalName!) { ["new_accountid"] = null };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyLookupPartitionsAsync(null!, kit.Store, columns, table, row, default)));
-        row.Attributes.Keys.Should().Equal("new_accountid");
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyLookupPartitions_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var table = LookupTable();
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var row = new Record(table.LogicalName!) { ["new_parentid"] = null };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.ApplyLookupPartitionsAsync(null!, kit.Store, columns, table, row, default)));
-        row.Attributes.Keys.Should().Equal("new_parentid", "new_parentidpid"); // a cleared lookup clears its partition
-        row["new_parentidpid"].Should().BeNull();
     }
 
     // ---- Files, duplicates, rollups ----

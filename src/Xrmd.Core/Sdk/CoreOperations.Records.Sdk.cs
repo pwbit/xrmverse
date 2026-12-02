@@ -113,7 +113,7 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// The SDK twin of <see cref="AssignRecordAsync"/>. The assignee is the value of the Update's <c>ownerid</c>: a reference by key
-    /// gets its id filled in by the validation (<see cref="CoreSdkBridges.NormalizeElasticKeys"/>), which lands in the caller's
+    /// gets its id filled in by the validation (<see cref="Elastic.ElasticRecordKey.Normalize(TableDefinition, Record, bool, Func{string, TableDefinition?})"/>), which lands in the caller's
     /// <paramref name="assignee"/> through a mirror of the call, as before S.2e3b; any other assignee is read in as a copy.
     /// </summary>
     /// <exception cref="Errors.XrmdFaultException">As <see cref="AssignRecordAsync"/>.</exception>
@@ -161,7 +161,8 @@ public sealed partial class CoreOperations
     /// </summary>
     /// <remarks>
     /// A write by key goes through a mirror of the call instead, so every in-place change of the key normalization lands in the entity
-    /// (its id, its <c>partitionid</c>, the ids of the references by key). Guard (<see cref="CoreSdkBridges.NormalizeElasticKeys"/>'s): an
+    /// (its id, its <c>partitionid</c>, the ids of the references by key). Guard (when
+    /// <see cref="Elastic.ElasticRecordKey.Normalize(TableDefinition, Record, bool, Func{string, TableDefinition?})"/> can change it): an
     /// elastic table, or key attributes on the entity or on a reference value. Otherwise the validation only removes values, which are
     /// removed from the entity in turn, also when it throws (as the SDK body changed the entity up to a fault).
     /// </remarks>

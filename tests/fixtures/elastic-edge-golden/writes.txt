@@ -1,0 +1,350 @@
+=== service ===
+service ttlinseconds 0: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+service ttlinseconds -1: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value -1 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+service ttlinseconds 1: OK CreateResponse|Create
+  result id: Guid:{a:row 2 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 2 service}, partitionid=null, ttlinseconds=1, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+service ttlinseconds int.MaxValue: OK CreateResponse|Create
+  result id: Guid:{a:row 3 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 3 service}, partitionid=null, ttlinseconds=2147483647, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+service new_payload {"a":1}: OK CreateResponse|Create
+  result id: Guid:{a:row 4 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 4 service}, partitionid=null, ttlinseconds=null, new_payload="{"a":1}", new_notes=null
+  --- stored new_ed1reading: no row ---
+service new_payload {"a":: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+service new_payload []: OK CreateResponse|Create
+  result id: Guid:{a:row 6 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 6 service}, partitionid=null, ttlinseconds=null, new_payload="[]", new_notes=null
+  --- stored new_ed1reading: no row ---
+service new_payload the JSON string "x": OK CreateResponse|Create
+  result id: Guid:{a:row 7 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 7 service}, partitionid=null, ttlinseconds=null, new_payload=""x"", new_notes=null
+  --- stored new_ed1reading: no row ---
+service new_notes {"a": (a Memo): OK CreateResponse|Create
+  result id: Guid:{a:row 8 service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 8 service}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes="{"a":"
+  --- stored new_ed1reading: no row ---
+service partitionid an int on Create: XrmdFaultException|0x80040203|400|Attribute 'partitionid' of entity 'new_ed1sensor' expects a value of type String, got Int32.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+service deep insert: XrmdFaultException|0x80040203|400|Creating or updating related records together with a record of the elastic table 'new_ed1sensor' is not supported (no deep insert on an elastic table).
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+service ttlinseconds 0 on Update: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 11 service}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+service new_payload {"a": on Update: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 12 service}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+service partitionid changed on Update: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 13 service}, partitionid="ed1-writes-1", ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+service GrantAccess on a row: XrmdFaultException|0x80040203|400|Record shares (GrantAccess, ModifyAccess) are not supported by the elastic table 'new_ed1sensor'.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 14 service}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+  --- share: no row ---
+service account: name {"a":: OK CreateResponse|Create
+  result id: Guid:{a:row 15 service}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 15 service}, name="{"a":"
+  --- stored contact: no row ---
+service account: deep insert: OK CreateResponse|Create
+  result id: Guid:{a:row 16 service}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 16 service}, name="ed1-writes"
+  --- stored contact: no row ---
+service account: GrantAccess: OK GrantAccessResponse|GrantAccess
+  --- stored account: 1 row(s) ---
+  accountid={a:row 17 service}, name="ed1-writes"
+  --- stored contact: no row ---
+  --- share: 1 row(s) ---
+  principalid={a:grantee}, accessrightsmask=1
+=== pipeline ===
+pipeline ttlinseconds 0: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+pipeline ttlinseconds -1: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value -1 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+pipeline ttlinseconds 1: OK CreateResponse|Create
+  result id: Guid:{a:row 2 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 2 pipeline}, partitionid=null, ttlinseconds=1, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline ttlinseconds int.MaxValue: OK CreateResponse|Create
+  result id: Guid:{a:row 3 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 3 pipeline}, partitionid=null, ttlinseconds=2147483647, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline new_payload {"a":1}: OK CreateResponse|Create
+  result id: Guid:{a:row 4 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 4 pipeline}, partitionid=null, ttlinseconds=null, new_payload="{"a":1}", new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline new_payload {"a":: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+pipeline new_payload []: OK CreateResponse|Create
+  result id: Guid:{a:row 6 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 6 pipeline}, partitionid=null, ttlinseconds=null, new_payload="[]", new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline new_payload the JSON string "x": OK CreateResponse|Create
+  result id: Guid:{a:row 7 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 7 pipeline}, partitionid=null, ttlinseconds=null, new_payload=""x"", new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline new_notes {"a": (a Memo): OK CreateResponse|Create
+  result id: Guid:{a:row 8 pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 8 pipeline}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes="{"a":"
+  --- stored new_ed1reading: no row ---
+pipeline partitionid an int on Create: XrmdFaultException|0x80040203|400|Attribute 'partitionid' of entity 'new_ed1sensor' expects a value of type String, got Int32.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+pipeline deep insert: XrmdFaultException|0x80040203|400|Creating or updating related records together with a record of the elastic table 'new_ed1sensor' is not supported (no deep insert on an elastic table).
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+pipeline ttlinseconds 0 on Update: XrmdFaultException|0x80040203|400|Column 'ttlinseconds' of entity 'new_ed1sensor' must be from 1 to 2147483647 seconds, got 0.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 11 pipeline}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline new_payload {"a": on Update: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 12 pipeline}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline partitionid changed on Update: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 13 pipeline}, partitionid="ed1-writes-1", ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+pipeline GrantAccess on a row: XrmdFaultException|0x80040203|400|Record shares (GrantAccess, ModifyAccess) are not supported by the elastic table 'new_ed1sensor'.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 14 pipeline}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+  --- share: no row ---
+pipeline account: name {"a":: OK CreateResponse|Create
+  result id: Guid:{a:row 15 pipeline}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 15 pipeline}, name="{"a":"
+  --- stored contact: no row ---
+pipeline account: deep insert: OK CreateResponse|Create
+  result id: Guid:{a:row 16 pipeline}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 16 pipeline}, name="ed1-writes"
+  --- stored contact: no row ---
+pipeline account: GrantAccess: OK GrantAccessResponse|GrantAccess
+  --- stored account: 1 row(s) ---
+  accountid={a:row 17 pipeline}, name="ed1-writes"
+  --- stored contact: no row ---
+  --- share: 1 row(s) ---
+  principalid={a:grantee}, accessrightsmask=1
+=== boundary ===
+boundary ttlinseconds 0: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+boundary ttlinseconds -1: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value -1 is out of range [1, 2147483647].
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+boundary ttlinseconds 1: OK CreateResponse|Create
+  result id: Guid:{a:row 2 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 2 boundary}, partitionid=null, ttlinseconds=1, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary ttlinseconds int.MaxValue: OK CreateResponse|Create
+  result id: Guid:{a:row 3 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 3 boundary}, partitionid=null, ttlinseconds=2147483647, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary new_payload {"a":1}: OK CreateResponse|Create
+  result id: Guid:{a:row 4 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 4 boundary}, partitionid=null, ttlinseconds=null, new_payload="{"a":1}", new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary new_payload {"a":: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+boundary new_payload []: OK CreateResponse|Create
+  result id: Guid:{a:row 6 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 6 boundary}, partitionid=null, ttlinseconds=null, new_payload="[]", new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary new_payload the JSON string "x": OK CreateResponse|Create
+  result id: Guid:{a:row 7 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 7 boundary}, partitionid=null, ttlinseconds=null, new_payload=""x"", new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary new_notes {"a": (a Memo): OK CreateResponse|Create
+  result id: Guid:{a:row 8 boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 8 boundary}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes="{"a":"
+  --- stored new_ed1reading: no row ---
+boundary partitionid an int on Create: XrmdFaultException|0x80040203|400|Attribute 'partitionid' of entity 'new_ed1sensor' expects a value of type String, got Int32.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+boundary deep insert: XrmdFaultException|0x80040203|400|Creating or updating related records together with a record of the elastic table 'new_ed1sensor' is not supported (no deep insert on an elastic table).
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+boundary ttlinseconds 0 on Update: XrmdFaultException|0x80040203|400|Column 'ttlinseconds' of entity 'new_ed1sensor' must be from 1 to 2147483647 seconds, got 0.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 11 boundary}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary new_payload {"a": on Update: XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 12 boundary}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary partitionid changed on Update: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 13 boundary}, partitionid="ed1-writes-1", ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+boundary GrantAccess on a row: XrmdFaultException|0x80040203|400|Record shares (GrantAccess, ModifyAccess) are not supported by the elastic table 'new_ed1sensor'.
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 14 boundary}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+  --- share: no row ---
+boundary account: name {"a":: OK CreateResponse|Create
+  result id: Guid:{a:row 15 boundary}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 15 boundary}, name="{"a":"
+  --- stored contact: no row ---
+boundary account: deep insert: OK CreateResponse|Create
+  result id: Guid:{a:row 16 boundary}
+  --- stored account: 1 row(s) ---
+  accountid={a:row 16 boundary}, name="ed1-writes"
+  --- stored contact: no row ---
+boundary account: GrantAccess: OK GrantAccessResponse|GrantAccess
+  --- stored account: 1 row(s) ---
+  accountid={a:row 17 boundary}, name="ed1-writes"
+  --- stored contact: no row ---
+  --- share: 1 row(s) ---
+  principalid={a:grantee}, accessrightsmask=1
+=== webapi ===
+webapi ttlinseconds 0: 400 {"error":{"code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+webapi ttlinseconds -1: 400 {"error":{"code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value -1 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+webapi ttlinseconds 1: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 2 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 2 webapi}, partitionid=null, ttlinseconds=1, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi ttlinseconds int.MaxValue: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 3 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 3 webapi}, partitionid=null, ttlinseconds=2147483647, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi new_payload {"a":1}: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 4 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 4 webapi}, partitionid=null, ttlinseconds=null, new_payload="{"a":1}", new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi new_payload {"a":: 400 {"error":{"code":"0x80040203","message":"Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+webapi new_payload []: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 6 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 6 webapi}, partitionid=null, ttlinseconds=null, new_payload="[]", new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi new_payload the JSON string "x": 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 7 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 7 webapi}, partitionid=null, ttlinseconds=null, new_payload=""x"", new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi new_notes {"a": (a Memo): 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:row 8 webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 8 webapi}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes="{"a":"
+  --- stored new_ed1reading: no row ---
+webapi partitionid an int on Create: 400 {"error":{"code":"0x80040203","message":"Cannot convert the literal '5' to the type of property 'partitionid' (String)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+webapi deep insert: 400 {"error":{"code":"0x80040203","message":"Creating or updating related records together with a record of the elastic table 'new_ed1sensor' is not supported (no deep insert on an elastic table)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed1reading: no row ---
+webapi ttlinseconds 0 on Update: 400 {"error":{"code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 11 webapi}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi new_payload {"a": on Update: 400 {"error":{"code":"0x80040203","message":"Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 12 webapi}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi partitionid changed on Update: 400 {"error":{"code":"0x80040203","message":"The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 13 webapi}, partitionid="ed1-writes-1", ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+webapi GrantAccess on a row: 400 {"error":{"code":"0x80040203","message":"Record shares (GrantAccess, ModifyAccess) are not supported by the elastic table 'new_ed1sensor'."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row 14 webapi}, partitionid=null, ttlinseconds=null, new_payload=null, new_notes=null
+  --- stored new_ed1reading: no row ---
+  --- share: no row ---
+webapi account: name {"a":: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/accounts({a:row 15 webapi})
+  --- stored account: 1 row(s) ---
+  accountid={a:row 15 webapi}, name="{"a":"
+  --- stored contact: no row ---
+webapi account: deep insert: 400 {"error":{"code":"0x80040203","message":"'contact_customer_accounts' is a collection-valued navigation property of type 'Microsoft.Dynamics.CRM.account': creating or changing related records in the body of a request (deep insert) is not supported; write them with their own requests."}}
+  header x-ms-session-token: none
+  --- stored account: no row ---
+  --- stored contact: no row ---
+webapi account: GrantAccess: 204 (no body)
+  header x-ms-session-token: none
+  --- stored account: 1 row(s) ---
+  accountid={a:row 17 webapi}, name="ed1-writes"
+  --- stored contact: no row ---
+  --- share: 1 row(s) ---
+  principalid={a:grantee}, accessrightsmask=1

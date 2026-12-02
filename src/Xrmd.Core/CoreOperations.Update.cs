@@ -3,6 +3,7 @@ using System.Data.Common;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
@@ -149,7 +150,7 @@ public sealed partial class CoreOperations
         if (IsContact(m)) await ApplyFullNameAsync(s, row, id, isCreate: false, ct);
         await CurrencyStamp.ApplyAsync(s, caller, m, attrs, row, id, isCreate: false, ct);
 
-        await CoreSdkBridges.ApplyLookupPartitionsAsync(s, store, attrs, m, row, ct);
+        await ElasticRecords.ApplyLookupPartitionsAsync(s, store, attrs, row, ct);
         await EnsureReferencesExistAsync(s, row, attrs, ct);
         // Plan 4.1a (ruling R15): an item reactivated, or pointed at another record, keeps one active item per record.
         if (m.LogicalName == QueueSchema.QueueItem && !MigrationScope.IsActive)

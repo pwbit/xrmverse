@@ -1,0 +1,150 @@
+=== service ===
+service partitionId a string: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+service partitionId an int: XrmdFaultException|0x80040203|400|The partitionId parameter must be a string.
+service partitionId on a standard root: XrmdFaultException|0x80040203|400|The partitionId parameter applies to elastic tables only; 'account' is not an elastic table.
+service an or filter inside the partition: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+service the same or filter over the test's rows, without partitionId: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 6, MoreRecords=False
+  new_ed1sensor:{a:sensor 0b} new_value=2
+  new_ed1sensor:{a:sensor 0} new_value=1
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+  new_ed1sensor:{a:sensor 2b} new_value=2
+  new_ed1sensor:{a:sensor 2} new_value=1
+service a link from an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+service a link to an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+service a sort on ownerid: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'ownerid'.
+service a sort on a lookup: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'new_accountid'.
+service a sort on a Customer lookup (a standard root): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  contact:{a:contact} lastname="ed1-queries"
+service distinct on a user-owned table: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support a distinct query on a user-owned table.
+service distinct with two sorts (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query with more than one sort column.
+service distinct sorted by an unselected column (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query sorted by a column it does not select.
+service distinct sorted by its selected column (organization-owned): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1log:{empty} new_value=1
+  new_ed1log:{empty} new_value=2
+service an aggregate with sort and group by: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting combined with group by in an aggregate query.
+service an aggregate with group by, no sort: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{empty} c=1, v=1
+  new_ed1sensor:{empty} c=1, v=2
+service a top: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  new_ed1sensor:{a:sensor 1b} new_value=2
+=== pipeline ===
+pipeline partitionId a string: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+pipeline partitionId an int: XrmdFaultException|0x80040203|400|The partitionId parameter must be a string.
+pipeline partitionId on a standard root: XrmdFaultException|0x80040203|400|The partitionId parameter applies to elastic tables only; 'account' is not an elastic table.
+pipeline an or filter inside the partition: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+pipeline the same or filter over the test's rows, without partitionId: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 6, MoreRecords=False
+  new_ed1sensor:{a:sensor 0b} new_value=2
+  new_ed1sensor:{a:sensor 0} new_value=1
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+  new_ed1sensor:{a:sensor 2b} new_value=2
+  new_ed1sensor:{a:sensor 2} new_value=1
+pipeline a link from an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+pipeline a link to an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+pipeline a sort on ownerid: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'ownerid'.
+pipeline a sort on a lookup: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'new_accountid'.
+pipeline a sort on a Customer lookup (a standard root): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  contact:{a:contact} lastname="ed1-queries"
+pipeline distinct on a user-owned table: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support a distinct query on a user-owned table.
+pipeline distinct with two sorts (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query with more than one sort column.
+pipeline distinct sorted by an unselected column (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query sorted by a column it does not select.
+pipeline distinct sorted by its selected column (organization-owned): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1log:{empty} new_value=1
+  new_ed1log:{empty} new_value=2
+pipeline an aggregate with sort and group by: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting combined with group by in an aggregate query.
+pipeline an aggregate with group by, no sort: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{empty} c=1, v=1
+  new_ed1sensor:{empty} c=1, v=2
+pipeline a top: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  new_ed1sensor:{a:sensor 1b} new_value=2
+=== boundary ===
+boundary partitionId a string: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+boundary partitionId an int: XrmdFaultException|0x80040203|400|The partitionId parameter must be a string.
+boundary partitionId on a standard root: XrmdFaultException|0x80040203|400|The partitionId parameter applies to elastic tables only; 'account' is not an elastic table.
+boundary an or filter inside the partition: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+boundary the same or filter over the test's rows, without partitionId: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 6, MoreRecords=False
+  new_ed1sensor:{a:sensor 0b} new_value=2
+  new_ed1sensor:{a:sensor 0} new_value=1
+  new_ed1sensor:{a:sensor 1a} new_value=1
+  new_ed1sensor:{a:sensor 1b} new_value=2
+  new_ed1sensor:{a:sensor 2b} new_value=2
+  new_ed1sensor:{a:sensor 2} new_value=1
+boundary a link from an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+boundary a link to an elastic table: XrmdFaultException|0x80048D0B|400|Link entities are not supported for elastic table 'new_ed1sensor'.
+boundary a sort on ownerid: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'ownerid'.
+boundary a sort on a lookup: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'new_accountid'.
+boundary a sort on a Customer lookup (a standard root): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  contact:{a:contact} lastname="ed1-queries"
+boundary distinct on a user-owned table: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support a distinct query on a user-owned table.
+boundary distinct with two sorts (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query with more than one sort column.
+boundary distinct sorted by an unselected column (organization-owned): XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1log' do not support a distinct query sorted by a column it does not select.
+boundary distinct sorted by its selected column (organization-owned): OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1log:{empty} new_value=1
+  new_ed1log:{empty} new_value=2
+boundary an aggregate with sort and group by: XrmdFaultException|0x80040203|400|Queries on elastic table 'new_ed1sensor' do not support sorting combined with group by in an aggregate query.
+boundary an aggregate with group by, no sort: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 2, MoreRecords=False
+  new_ed1sensor:{empty} c=1, v=1
+  new_ed1sensor:{empty} c=1, v=2
+boundary a top: OK RetrieveMultipleResponse|RetrieveMultiple
+  rows: 1, MoreRecords=False
+  new_ed1sensor:{a:sensor 1b} new_value=2
+=== webapi ===
+webapi partitionId a string: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(new_value)","value":[{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1a}","new_value":1},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1b}","new_value":2}]}
+  header x-ms-session-token: none
+webapi partitionId an int: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(new_value)","value":[]}
+  header x-ms-session-token: none
+webapi partitionId on a standard root: 400 {"error":{"code":"0x80040203","message":"The partitionId parameter applies to elastic tables only; 'account' is not an elastic table."}}
+  header x-ms-session-token: none
+webapi an or filter inside the partition: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(new_value)","value":[{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1a}","new_value":1},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1b}","new_value":2}]}
+  header x-ms-session-token: none
+webapi the same or filter over the test's rows, without partitionId: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(new_value)","value":[{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 0b}","new_value":2},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 0}","new_value":1},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1a}","new_value":1},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1b}","new_value":2},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 2b}","new_value":2},{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 2}","new_value":1}]}
+  header x-ms-session-token: none
+webapi a link from an elastic table: 400 {"error":{"code":"0x80048d0b","message":"Link entities are not supported for elastic table 'new_ed1sensor'."}}
+  header x-ms-session-token: none
+webapi a link to an elastic table: 400 {"error":{"code":"0x80048d0b","message":"Link entities are not supported for elastic table 'new_ed1sensor'."}}
+  header x-ms-session-token: none
+webapi a sort on ownerid: 400 {"error":{"code":"0x80040203","message":"Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'ownerid'."}}
+  header x-ms-session-token: none
+webapi a sort on a lookup: 400 {"error":{"code":"0x80040203","message":"Queries on elastic table 'new_ed1sensor' do not support sorting by the lookup column 'new_accountid'."}}
+  header x-ms-session-token: none
+webapi a sort on a Customer lookup (a standard root): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#contacts(lastname)","value":[{"@odata.etag":"W/\"{version}\"","contactid":"{a:contact}","lastname":"ed1-queries"}]}
+  header x-ms-session-token: none
+webapi an aggregate with sort and group by: 400 {"error":{"code":"0x80040203","message":"Queries on elastic table 'new_ed1sensor' do not support sorting combined with group by in an aggregate query."}}
+  header x-ms-session-token: none
+webapi an aggregate with group by, no sort: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors","value":[{"c":1,"new_value":1},{"c":1,"new_value":2}]}
+  header x-ms-session-token: none
+webapi a top: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(new_value)","value":[{"@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:sensor 1b}","new_value":2}]}
+  header x-ms-session-token: none

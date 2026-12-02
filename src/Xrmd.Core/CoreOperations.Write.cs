@@ -3,6 +3,7 @@ using System.Globalization;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Core.Validation;
@@ -34,7 +35,7 @@ public sealed partial class CoreOperations
         ArgumentNullException.ThrowIfNull(record);
         var m = TableOf(record.LogicalName);
         // Plan 3.4: ids given by key attributes are filled in first (refused on a standard table).
-        CoreSdkBridges.NormalizeElasticKeys(m, record, isCreate, store);
+        ElasticRecordKey.Normalize(m, record, isCreate, store.GetTable);
         var attrs = ColumnsOf(m);
         // Plan 2.10, ruling X3: a currency's rate out of range is InvalidExchangeRate, not the generic range error.
         CurrencyRules.DemandRateInRange(record);
@@ -48,7 +49,7 @@ public sealed partial class CoreOperations
         // The full name of a contact is the server's (ruling C3): a value is refused rather than silently replaced.
         // On update a value equal to the stored one is a no-op, which only the database can tell: UpdateAsync refuses the rest.
         if (isCreate && IsContact(m)) DemandNoFullName(record);
-        CoreSdkBridges.DemandElasticWrite(m, record, isCreate);
+        ElasticWriteRules.DemandWrite(m, record, isCreate);
         if (!isCreate) UpdateId(record, m, SystemAttributes.PrimaryIdName(m));
         return (m, attrs);
     }

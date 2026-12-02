@@ -1,9 +1,9 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Query.Model;
 
 namespace Xrmd.Core.Elastic;
@@ -15,7 +15,7 @@ namespace Xrmd.Core.Elastic;
 /// </summary>
 /// <param name="Id">The row's id (the primary key stays unique on its own, ruling E1).</param>
 /// <param name="PartitionId">The partition id given, null when none was.</param>
-public readonly record struct ElasticRecordKey(Guid Id, string? PartitionId)
+public readonly partial record struct ElasticRecordKey(Guid Id, string? PartitionId)
 {
     /// <summary>The optional request parameter that names the partition of the row a request reads or writes.</summary>
     public const string PartitionIdParameter = "partitionId";
@@ -31,22 +31,22 @@ public readonly record struct ElasticRecordKey(Guid Id, string? PartitionId)
     /// <exception cref="XrmdFaultException">400 for any other key attribute, key attributes on a standard table, a key id that
     /// differs from <paramref name="id"/>, a partition id that is not a string or not valid
     /// (<see cref="ElasticTables.DemandValidPartitionId"/>).</exception>
-    public static ElasticRecordKey From(EntityMetadata m, Guid id, KeyAttributeCollection? keys, OrganizationRequest? request,
-        Entity? target = null)
+    public static ElasticRecordKey From(TableDefinition table, Guid id, IDictionary<string, object?>? keys, Request? request,
+        Record? target = null)
     {
-        ArgumentNullException.ThrowIfNull(m);
-        var pk = SystemAttributes.PrimaryIdName(m);
+        ArgumentNullException.ThrowIfNull(table);
+        var pk = SystemAttributes.PrimaryIdName(table);
         string? partition = null;
         var partitionFromKeys = false;
         if (keys is { Count: > 0 })
         {
-            DemandKeys(m, keys);
+            DemandKeys(table, keys);
             if (keys.TryGetValue(pk, out var keyId))
             {
-                var given = AsGuid(m, pk, keyId);
+                var given = AsGuid(table, pk, keyId);
                 if (id != Guid.Empty && id != given)
                     throw XrmdFaultException.InvalidArgument(
-                        $"The record id {id} and the key attribute {pk} = {given} of entity '{m.LogicalName}' differ.");
+                        $"The record id {id} and the key attribute {pk} = {given} of entity '{table.LogicalName}' differ.");
                 id = given;
             }
             if (keys.TryGetValue(ElasticTables.PartitionId, out var keyPartition))
@@ -73,17 +73,18 @@ public readonly record struct ElasticRecordKey(Guid Id, string? PartitionId)
     /// <summary>
     /// The key of <paramref name="target"/> on an elastic table, null on a standard one (whose rows are found by id alone).
     /// </summary>
-    /// <exception cref="XrmdFaultException">400 as <see cref="From"/>, so for key attributes on a standard table.</exception>
-    public static ElasticRecordKey? Of(EntityMetadata m, EntityReference target, OrganizationRequest? request)
+    /// <exception cref="XrmdFaultException">400 as
+    /// <see cref="From(TableDefinition, Guid, IDictionary{string, object?}?, Request?, Record?)"/>, so for key attributes on a standard table.</exception>
+    public static ElasticRecordKey? Of(TableDefinition table, RecordReference target, Request? request)
     {
-        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(target);
-        if (!ElasticTables.IsElastic(m))
+        if (!ElasticTables.IsElastic(table))
         {
-            if (target.KeyAttributes is { Count: > 0 } keys) DemandKeys(m, keys);
+            if (target.KeyAttributes is { Count: > 0 } keys) DemandKeys(table, keys);
             return null;
         }
-        return From(m, target.Id, target.KeyAttributes, request);
+        return From(table, target.Id, target.KeyAttributes, request);
     }
 
     /// <summary>
@@ -104,65 +105,68 @@ public readonly record struct ElasticRecordKey(Guid Id, string? PartitionId)
 
     /// <summary>
     /// Fills the ids a write names by key, before anything reads them (the security checks, the validation): the id of
-    /// <paramref name="entity"/> from its <c>KeyAttributes</c>, and on a Create its <c>partitionid</c> from them too; the id of
+    /// <paramref name="record"/> from its <c>KeyAttributes</c>, and on a Create its <c>partitionid</c> from them too; the id of
     /// each lookup value given by key (a reference to an elastic row). The key attributes stay, so the partition is still known.
     /// </summary>
-    /// <param name="entityOf">The definition of a referenced table (null when unknown: the validation refuses it).</param>
-    /// <exception cref="XrmdFaultException">400 as <see cref="From"/>; 400 when the key's partition differs from the
-    /// <c>partitionid</c> value of a Create; 400 when the ids the entity gives differ (<see cref="ElasticTables.DemandOneRowId"/>).</exception>
-    public static void Normalize(EntityMetadata m, Entity entity, bool isCreate, Func<string, EntityMetadata?> entityOf)
+    /// <param name="tableOf">The definition of a referenced table (null when unknown: the validation refuses it).</param>
+    /// <exception cref="XrmdFaultException">400 as
+    /// <see cref="From(TableDefinition, Guid, IDictionary{string, object?}?, Request?, Record?)"/>; 400 when the key's partition differs from the
+    /// <c>partitionid</c> value of a Create; 400 when the ids the record gives differ
+    /// (<see cref="ElasticTables.DemandOneRowId(TableDefinition, Record)"/>).</exception>
+    public static void Normalize(TableDefinition table, Record record, bool isCreate, Func<string, TableDefinition?> tableOf)
     {
-        ArgumentNullException.ThrowIfNull(m);
-        ArgumentNullException.ThrowIfNull(entity);
-        ArgumentNullException.ThrowIfNull(entityOf);
-        ElasticTables.DemandOneRowId(m, entity); // final review I4: one row, whichever id the guard or the core reads
-        if (entity.KeyAttributes is { Count: > 0 } keys)
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(record);
+        ArgumentNullException.ThrowIfNull(tableOf);
+        ElasticTables.DemandOneRowId(table, record); // final review I4: one row, whichever id the guard or the core reads
+        if (record.KeyAttributes is { Count: > 0 } keys)
         {
-            var key = From(m, entity.Id, keys, null);
-            if (key.Id != Guid.Empty) entity.Id = key.Id;
+            var key = From(table, record.Id, keys, null);
+            if (key.Id != Guid.Empty) record.Id = key.Id;
             if (isCreate && keys.ContainsKey(ElasticTables.PartitionId))
             {
-                if (entity.Attributes.TryGetValue(ElasticTables.PartitionId, out var given) && !Equals(given, key.PartitionId))
+                if (record.Attributes.TryGetValue(ElasticTables.PartitionId, out var given) && !Equals(given, key.PartitionId))
                     throw XrmdFaultException.InvalidArgument(
-                        $"The key attribute partitionid and the partitionid value of the new '{m.LogicalName}' record differ.");
-                entity[ElasticTables.PartitionId] = key.PartitionId;
+                        $"The key attribute partitionid and the partitionid value of the new '{table.LogicalName}' record differ.");
+                record[ElasticTables.PartitionId] = key.PartitionId;
             }
         }
-        foreach (var value in entity.Attributes.Values)
-            if (value is EntityReference { KeyAttributes.Count: > 0 } reference && entityOf(reference.LogicalName ?? "") is { } target)
+        foreach (var value in record.Attributes.Values)
+            if (value is RecordReference { KeyAttributes.Count: > 0 } reference && tableOf(reference.LogicalName ?? "") is { } target)
                 Normalize(target, reference);
     }
 
     /// <summary>Fills the id of <paramref name="reference"/> from its <c>KeyAttributes</c>.</summary>
-    /// <exception cref="XrmdFaultException">400 as <see cref="From"/>.</exception>
-    public static void Normalize(EntityMetadata m, EntityReference reference)
+    /// <exception cref="XrmdFaultException">400 as
+    /// <see cref="From(TableDefinition, Guid, IDictionary{string, object?}?, Request?, Record?)"/>.</exception>
+    public static void Normalize(TableDefinition table, RecordReference reference)
     {
-        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(reference);
         if (reference.KeyAttributes is not { Count: > 0 } keys) return;
-        var key = From(m, reference.Id, keys, null);
+        var key = From(table, reference.Id, keys, null);
         if (key.Id != Guid.Empty) reference.Id = key.Id;
     }
 
     /// <summary>
     /// Key attributes name an elastic row only, by its primary id and <c>partitionid</c>: xrmverse has no other alternate key.
     /// </summary>
-    private static void DemandKeys(EntityMetadata m, KeyAttributeCollection keys)
+    private static void DemandKeys(TableDefinition table, IDictionary<string, object?> keys)
     {
-        if (!ElasticTables.IsElastic(m))
+        if (!ElasticTables.IsElastic(table))
             throw XrmdFaultException.InvalidArgument(
-                $"Key attributes ({string.Join(", ", keys.Keys)}) are not supported for entity '{m.LogicalName}': xrmverse supports alternate keys only for elastic tables.");
-        var pk = SystemAttributes.PrimaryIdName(m);
+                $"Key attributes ({string.Join(", ", keys.Keys)}) are not supported for entity '{table.LogicalName}': xrmverse supports alternate keys only for elastic tables.");
+        var pk = SystemAttributes.PrimaryIdName(table);
         if (keys.Keys.FirstOrDefault(k => k != pk && k != ElasticTables.PartitionId) is { } other)
             throw XrmdFaultException.InvalidArgument(
-                $"Key attribute '{other}' is not a key of the elastic table '{m.LogicalName}': its only key is {pk} and {ElasticTables.PartitionId}.");
+                $"Key attribute '{other}' is not a key of the elastic table '{table.LogicalName}': its only key is {pk} and {ElasticTables.PartitionId}.");
     }
 
-    private static Guid AsGuid(EntityMetadata m, string pk, object? value) => value switch
+    private static Guid AsGuid(TableDefinition table, string pk, object? value) => value switch
     {
         Guid g => g,
         string s when Guid.TryParse(s, out var parsed) => parsed,
-        _ => throw XrmdFaultException.InvalidArgument($"The key attribute {pk} of entity '{m.LogicalName}' must be a Guid."),
+        _ => throw XrmdFaultException.InvalidArgument($"The key attribute {pk} of entity '{table.LogicalName}' must be a Guid."),
     };
 
     private static string? AsPartition(object? value) => value switch

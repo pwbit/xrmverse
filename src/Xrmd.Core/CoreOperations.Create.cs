@@ -2,6 +2,7 @@ using System.Data.Common;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
@@ -129,7 +130,7 @@ public sealed partial class CoreOperations
         // Plan 3.5 UI-1g: a post's regarding columns and postregarding row; a post's or comment's organization and delegate.
         await PostRules.ApplyCreateAsync(s, store, caller, m, attrs, row, ct);
 
-        await CoreSdkBridges.ApplyLookupPartitionsAsync(s, store, attrs, m, row, ct);
+        await ElasticRecords.ApplyLookupPartitionsAsync(s, store, attrs, row, ct);
         await EnsureReferencesExistAsync(s, row, attrs, ct);
         // Plan 4.1a (ruling R15): one active queue item per record (a received email excepted), under the record's lock. A migration
         // imports the source's items as they are.

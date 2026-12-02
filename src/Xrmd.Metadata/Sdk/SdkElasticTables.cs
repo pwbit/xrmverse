@@ -58,20 +58,4 @@ public static partial class ElasticTables
         ArgumentNullException.ThrowIfNull(e);
         DemandNotElastic(SdkTwin.Model(e), feature);
     }
-
-    /// <summary>
-    /// Final review I4: the ids a write on the elastic table <paramref name="e"/> gives for its row (<see cref="Entity.Id"/>, the
-    /// primary key attribute, the primary id among the <c>KeyAttributes</c>) must agree, so that the security guard and the core
-    /// address the same row whichever of them each reads first. Nothing is checked on a standard table.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 when two of the ids given differ.</exception>
-    public static void DemandOneRowId(EntityMetadata e, Entity target)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        ArgumentNullException.ThrowIfNull(target);
-        if (!IsElastic(e)) return;
-        var pk = SystemAttributes.PrimaryIdName(e);
-        DemandOneRowId(e.LogicalName, pk, target.Id, target.Attributes.TryGetValue(pk, out var value) ? value : null,
-            target.KeyAttributes is { } keys && keys.TryGetValue(pk, out var key) ? key : null);
-    }
 }

@@ -1,9 +1,8 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Query.Model;
 
@@ -27,18 +26,18 @@ public static class ElasticQueryRules
     {
         ArgumentNullException.ThrowIfNull(q);
         ArgumentNullException.ThrowIfNull(store);
-        var root = store.GetEntity(q.Root.EntityName);
+        var root = store.GetTable(q.Root.EntityName);
         DemandLinks(q.Root, root, store);
         if (root is null || !ElasticTables.IsElastic(root)) return;
 
-        var table = root.LogicalName;
+        var table = root.LogicalName!;
         foreach (var order in q.Root.Orders)
-            if (order.Alias is null && root.Attributes?.FirstOrDefault(a => IsAttribute(a, order.Attribute)) is LookupAttributeMetadata)
+            if (order.Alias is null && root.Attributes?.FirstOrDefault(a => IsAttribute(a, order.Attribute)) is LookupColumn)
                 throw Refused(table, $"sorting by the lookup column '{order.Attribute}'");
 
         if (q.Distinct)
         {
-            if (root.OwnershipType == OwnershipTypes.UserOwned)
+            if (root.OwnershipType == TableOwnership.UserOwned)
                 throw Refused(table, "a distinct query on a user-owned table");
             if (q.Root.Orders.Count > 1)
                 throw Refused(table, "a distinct query with more than one sort column");
@@ -79,7 +78,7 @@ public static class ElasticQueryRules
         ArgumentNullException.ThrowIfNull(q);
         ArgumentNullException.ThrowIfNull(store);
         if (q.PageSize is not null || q.Top is not null) return q;
-        return store.GetEntity(q.Root.EntityName) is { } root && ElasticTables.IsElastic(root) ? Copy(q, q.Root, DefaultPageSize) : q;
+        return store.GetTable(q.Root.EntityName) is { } root && ElasticTables.IsElastic(root) ? Copy(q, q.Root, DefaultPageSize) : q;
     }
 
     /// <summary>
@@ -87,7 +86,7 @@ public static class ElasticQueryRules
     /// partition.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 when the parameter is not a string or the root is not an elastic table.</exception>
-    public static QueryModel ApplyRequest(QueryModel q, OrganizationRequest request, IMetadataStore store)
+    public static QueryModel ApplyRequest(QueryModel q, Request request, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(request);
         foreach (var (name, value) in request.Parameters)
@@ -95,7 +94,7 @@ public static class ElasticQueryRules
             if (!string.Equals(name, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase) || value is null) continue;
             if (value is not string partition)
                 throw XrmdFaultException.InvalidArgument("The partitionId parameter must be a string.");
-            if (store.GetEntity(q.Root.EntityName) is not { } root || !ElasticTables.IsElastic(root))
+            if (store.GetTable(q.Root.EntityName) is not { } root || !ElasticTables.IsElastic(root))
                 throw XrmdFaultException.InvalidArgument(
                     $"The partitionId parameter applies to elastic tables only; '{q.Root.EntityName}' is not an elastic table.");
             return WithPartition(q, partition);
@@ -103,14 +102,14 @@ public static class ElasticQueryRules
         return q;
     }
 
-    private static void DemandLinks(EntityNode node, EntityMetadata? entity, IMetadataStore store)
+    private static void DemandLinks(EntityNode node, TableDefinition? entity, IMetadataStore store)
     {
         var elastic = entity is not null && ElasticTables.IsElastic(entity);
         foreach (var link in node.Links)
         {
-            if (elastic) throw LinkRefused(entity!.LogicalName);
-            var target = store.GetEntity(link.EntityName);
-            if (target is not null && ElasticTables.IsElastic(target)) throw LinkRefused(target.LogicalName);
+            if (elastic) throw LinkRefused(entity!.LogicalName!);
+            var target = store.GetTable(link.EntityName);
+            if (target is not null && ElasticTables.IsElastic(target)) throw LinkRefused(target.LogicalName!);
             DemandLinks(link, target, store);
         }
     }
@@ -129,7 +128,7 @@ public static class ElasticQueryRules
         OrderByStoredValues = q.OrderByStoredValues,
     };
 
-    private static bool IsAttribute(AttributeMetadata a, string name) => string.Equals(a.LogicalName, name, StringComparison.OrdinalIgnoreCase);
+    private static bool IsAttribute(ColumnDefinition a, string name) => string.Equals(a.LogicalName, name, StringComparison.OrdinalIgnoreCase);
 
     private static XrmdFaultException LinkRefused(string table) =>
         new(ErrorCodes.ElasticLinkEntityNotSupported, $"Link entities are not supported for elastic table '{table}'.", 400);

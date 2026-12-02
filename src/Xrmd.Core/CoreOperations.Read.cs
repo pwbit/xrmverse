@@ -51,7 +51,7 @@ public sealed partial class CoreOperations
         {
             id = k.Id;
             // Plan 3.4, ruling E1: the partition matches exactly (the query's comparison follows the column's collation).
-            if (!(await CoreSdkBridges.FindElasticAsync(s, table, k, lockRow: false, ct)).Found) throw XrmdFaultException.ObjectDoesNotExist(name, id);
+            if (!(await ElasticRecords.FindAsync(s, table, k, lockRow: false, ct)).Found) throw XrmdFaultException.ObjectDoesNotExist(name, id);
         }
         ConditionNode[] identity = key?.Conditions(table) ?? [new ConditionNode(null, SystemAttributes.PrimaryIdName(table), FilterOperator.Equal, [id])];
         var root = new EntityNode { EntityName = name, AllColumns = columns?.AllColumns == true };
@@ -107,4 +107,7 @@ public sealed partial class CoreOperations
         // Exact Dataverse text: client code matches on "was not found in the MetadataCache" to detect an unknown table.
         ?? throw XrmdFaultException.InvalidArgument(
             $"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
+
+    /// <summary>The elastic tables, in the order of <see cref="IMetadataStore.GetAllTables"/> (plan 3.4, <see cref="ElasticTtl"/>).</summary>
+    internal IEnumerable<TableDefinition> ElasticTableDefinitions() => store.GetAllTables().Where(ElasticTables.IsElastic);
 }

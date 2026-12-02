@@ -1,0 +1,543 @@
+=== service ===
+service Create with a partition: OK CreateResponse|Create
+  result id: Guid:{a:new service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Create without a partition: OK CreateResponse|Create
+  result id: Guid:{a:new service}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid=null, new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve by key: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition service}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve by the partitionId parameter: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition service}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve by id of the row without a partition: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row without a partition service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row without a partition service}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve by id of the row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update by key: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update by the partitionId parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update by the partitionid value: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Update by id of the row without a partition: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=2, ownerid={user}
+service Precedence: the parameter names the row, a differing value is a change of partition: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Precedence: the key wins over the parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=6, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Precedence: the parameter wins over the value: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Delete by key: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Delete by the partitionId parameter: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Delete in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Delete with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition service} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+service Delete by id of the row without a partition: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+service The same id created in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row in a partition service} already exists on entity 'new_ed1sensor'.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition service}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition service}, partitionid=null, new_value=1, ownerid={user}
+=== pipeline ===
+pipeline Create with a partition: OK CreateResponse|Create
+  result id: Guid:{a:new pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Create without a partition: OK CreateResponse|Create
+  result id: Guid:{a:new pipeline}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid=null, new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve by key: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition pipeline}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve by the partitionId parameter: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition pipeline}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve by id of the row without a partition: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row without a partition pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row without a partition pipeline}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve by id of the row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update by key: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update by the partitionId parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update by the partitionid value: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Update by id of the row without a partition: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=2, ownerid={user}
+pipeline Precedence: the parameter names the row, a differing value is a change of partition: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Precedence: the key wins over the parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=6, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Precedence: the parameter wins over the value: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Delete by key: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Delete by the partitionId parameter: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Delete in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Delete with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition pipeline} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Delete by id of the row without a partition: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+pipeline The same id created in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row in a partition pipeline} already exists on entity 'new_ed1sensor'.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition pipeline}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition pipeline}, partitionid=null, new_value=1, ownerid={user}
+=== boundary ===
+boundary Create with a partition: OK CreateResponse|Create
+  result id: Guid:{a:new boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Create without a partition: OK CreateResponse|Create
+  result id: Guid:{a:new boundary}
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid=null, new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve by key: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition boundary}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve by the partitionId parameter: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row in a partition boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row in a partition boundary}
+      new_value: Int32:1
+      partitionid: String:"ed1-rows-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve by id of the row without a partition: OK RetrieveResponse|Retrieve
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row without a partition boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row without a partition boundary}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve by id of the row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update by key: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update by the partitionId parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update by the partitionid value: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Update by id of the row without a partition: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=2, ownerid={user}
+boundary Precedence: the parameter names the row, a differing value is a change of partition: XrmdFaultException|0x80040203|400|The partitionid of a record of the elastic table 'new_ed1sensor' cannot be changed after it is created.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Precedence: the key wins over the parameter: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=6, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Precedence: the parameter wins over the value: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Delete by key: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Delete by the partitionId parameter: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Delete in the wrong partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Delete with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row in a partition boundary} Does Not Exist
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Delete by id of the row without a partition: OK DeleteResponse|Delete
+  result x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+boundary The same id created in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row in a partition boundary} already exists on entity 'new_ed1sensor'.
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition boundary}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition boundary}, partitionid=null, new_value=1, ownerid={user}
+=== webapi ===
+webapi Create with a partition: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:new webapi})
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Create without a partition: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:new webapi})
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:new webapi}, partitionid=null, new_value=1, ownerid={user}
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve by key: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(partitionid,new_value)/$entity","@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:row in a partition webapi}","new_value":1,"partitionid":"ed1-rows-1"}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve by the partitionId parameter: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(partitionid,new_value)/$entity","@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:row in a partition webapi}","new_value":1,"partitionid":"ed1-rows-1"}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve in the wrong partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve with a trailing space: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve by id of the row without a partition: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(partitionid,new_value)/$entity","@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:row without a partition webapi}","new_value":1}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve by id of the row with a partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update by key: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update by the partitionId parameter: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update by the partitionid value: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=2, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update in the wrong partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update with a trailing space: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update by id of the row without a partition: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=2, ownerid={user}
+webapi Precedence: the parameter names the row, a differing value is a change of partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Precedence: the key wins over the parameter: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=6, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Precedence: the parameter wins over the value: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=7, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Delete by key: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Delete by the partitionId parameter: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Delete in the wrong partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Delete with a trailing space: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row in a partition webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Delete by id of the row without a partition: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+webapi The same id created in another partition: 412 {"error":{"code":"0x80040237","message":"A record that has the attribute values new_ed1sensorid = {a:row in a partition webapi} already exists on entity 'new_ed1sensor'."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:row in a partition webapi}, partitionid="ed1-rows-1", new_value=1, ownerid={user}
+  new_ed1sensorid={a:row without a partition webapi}, partitionid=null, new_value=1, ownerid={user}

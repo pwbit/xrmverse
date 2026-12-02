@@ -182,7 +182,7 @@ public sealed class ElasticTtlTests(XrmdFixture fx) : IAsyncLifetime
         await using var scope = fx.App.Services.CreateAsyncScope();
         var factory = scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetEntity(table)!;
+        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetTable(table)!;
         await using var updater = await factory.OpenAsync();
         int spid;
         await using (var cmd = TestSql.Command(updater, TestSql.SessionIdQuery)) spid = Convert.ToInt32(await cmd.ExecuteScalarAsync());
@@ -229,7 +229,7 @@ public sealed class ElasticTtlTests(XrmdFixture fx) : IAsyncLifetime
         await using var scope = fx.App.Services.CreateAsyncScope();
         await using var conn = await scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>().OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
-        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetEntity(table)!;
+        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetTable(table)!;
         var deleted = await ElasticTtl.DeleteIfExpiredAsync(scope.ServiceProvider.GetRequiredService<CoreOperations>(),
             new DataSession(conn, tx), m, id, sweepNow, default);
         await tx.CommitAsync();
@@ -248,7 +248,7 @@ public sealed class ElasticTtlTests(XrmdFixture fx) : IAsyncLifetime
         await using var scope = fx.App.Services.CreateAsyncScope();
         await using var conn = await scope.ServiceProvider.GetRequiredService<IDbConnectionFactory>().OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
-        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetEntity(table)!;
+        var m = scope.ServiceProvider.GetRequiredService<IMetadataStore>().GetTable(table)!;
         var deleted = await ElasticTtl.DeleteIfExpiredAsync(scope.ServiceProvider.GetRequiredService<CoreOperations>(),
             new DataSession(conn, tx), m, id, modified.AddSeconds(61), default);
         await tx.CommitAsync();

@@ -1,6 +1,7 @@
 using Xrmd.Abstractions;
 using Xrmd.Audit;
 using Xrmd.Core.Duplicates;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
@@ -250,13 +251,13 @@ public sealed partial class CoreOperations
                 var target = Parameter<RecordReference>(request, "Target", "EntityReference");
                 var columns = request.Parameters.TryGetValue("ColumnSet", out var c) ? c as ColumnSelection : null;
                 var record = await RetrieveRecordAsync(session, caller, target.LogicalName, target.Id, columns, ct,
-                    CoreSdkBridges.ElasticKeyOf(TableOf(target.LogicalName), target, request));
+                    ElasticRecordKey.Of(TableOf(target.LogicalName), target, request));
                 return new Response { Name = "Retrieve", Results = { ["Entity"] = record } };
             case "Update":
                 var updated = Parameter<Record>(request, "Target", "Entity");
                 var updatedTable = TableOf(updated.LogicalName);
                 // Plan 3.4: an elastic row is found in its partition first (404), under an update lock.
-                await CoreSdkBridges.BeforeElasticUpdateAsync(session, updatedTable, updated, request, ct);
+                await ElasticRecords.BeforeUpdateAsync(session, updatedTable, updated, request, ct);
                 // SetState runs as an Update the pipeline marks with its own audit action (ruling A6).
                 var detectOnUpdate = DetectDuplicates(request);
                 await UpdateRecordAsync(session, caller, updated, AuditActionHint.Of(request) ?? AuditActions.Update, null,
@@ -265,14 +266,14 @@ public sealed partial class CoreOperations
                     new Response { Name = "Update" }, ct);
             case "Delete":
                 var deleted = Parameter<RecordReference>(request, "Target", "EntityReference");
-                var deletedId = await CoreSdkBridges.BeforeElasticDeleteAsync(session, TableOf(deleted.LogicalName), deleted, request, ct);
+                var deletedId = await ElasticRecords.BeforeDeleteAsync(session, TableOf(deleted.LogicalName), deleted, request, ct);
                 await DeleteRecordAsync(session, caller, deleted.LogicalName, deletedId, call.Nested, ct);
                 return new Response { Name = "Delete" };
             case "RetrieveMultiple":
                 UnmaskedData.Refuse(request);
                 // A front end that built the query model itself passes it along (QueryModelHint); a plug-in that replaced Query wins.
                 var model = QueryModelHint.Of(request) ?? ReadQuery(request);
-                model = CoreSdkBridges.ApplyElasticRequest(model, request, store);
+                model = ElasticQueryRules.ApplyRequest(model, request, store);
                 var collection = await RetrieveRecordsAsync(session, caller, model, ct);
                 return new Response { Name = "RetrieveMultiple", Results = { ["EntityCollection"] = collection } };
             case "Assign":
@@ -391,12 +392,12 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// <paramref name="response"/> with the session token of the write of <paramref name="id"/> on an elastic table
-    /// (<see cref="CoreSdkBridges.ElasticSessionTokenAsync"/>); unchanged for a standard table.
+    /// (<see cref="ElasticRecords.SessionTokenAsync"/>); unchanged for a standard table.
     /// </summary>
     private static async Task<Response> WithSessionTokenAsync(DataSession s, Model.Metadata.TableDefinition table,
         Guid id, Response response, CancellationToken ct)
     {
-        if (await CoreSdkBridges.ElasticSessionTokenAsync(s, table, id, ct) is { } token) response.Results[Elastic.ElasticRecords.SessionToken] = token;
+        if (await ElasticRecords.SessionTokenAsync(s, table, id, ct) is { } token) response.Results[ElasticRecords.SessionToken] = token;
         return response;
     }
 }

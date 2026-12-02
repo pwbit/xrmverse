@@ -1,4 +1,5 @@
 using Xrmd.Abstractions;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
@@ -49,15 +50,17 @@ public sealed partial class CoreOperations
     /// The model row a <c>CalculateRollupField</c> names, normalised by the core (the organization service normalises the caller's SDK
     /// reference before the security check with the SDK twin of this member, so both read the same id): key attributes are refused on
     /// a standard table (400, xrmverse has no alternate keys there); on an elastic table a primary-id key fills an empty
-    /// <see cref="RecordReference.Id"/> in place (400 when it differs from the id given), through the elastic reference bridge
-    /// (<c>CoreSdkBridges.NormalizeElasticReference</c>, until S.2e4d). Returns the table.
+    /// <see cref="RecordReference.Id"/> in place (400 when it differs from the id given), on the model
+    /// (<see cref="ElasticRecordKey.Of(TableDefinition, RecordReference, Request?)"/> then
+    /// <see cref="ElasticRecordKey.Normalize(TableDefinition, RecordReference)"/>, S.2e4d1). Returns the table.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown table or a refused key.</exception>
     internal TableDefinition NormalizeRollupTarget(RecordReference target)
     {
         ArgumentNullException.ThrowIfNull(target);
         var table = TableOf(target.LogicalName);
-        CoreSdkBridges.NormalizeElasticReference(table, target);
+        ElasticRecordKey.Of(table, target, null);
+        ElasticRecordKey.Normalize(table, target);
         return table;
     }
 }

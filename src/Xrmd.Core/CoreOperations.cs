@@ -625,9 +625,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// <summary>The metadata store the operations read.</summary>
     internal IMetadataStore Store => store;
 
-    /// <summary>The elastic tables (plan 3.4, <see cref="Elastic.ElasticTtl"/>).</summary>
-    internal IEnumerable<EntityMetadata> ElasticEntities() => store.GetAllEntities().Where(Metadata.ElasticTables.IsElastic);
-
     /// <summary>The entity definition; InvalidArgument (400) when unknown.</summary>
     internal EntityMetadata EntityOf(string? logicalName) =>
         (logicalName is null ? null : store.GetEntity(logicalName))

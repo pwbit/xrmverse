@@ -189,10 +189,10 @@ public static class ElasticEndpoints
     {
         if (!ElasticTables.IsElastic(m)) return;
         var columns = (m.Attributes ?? []).Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
-        var related = new Entity(m.LogicalName);
+        var related = new Xrmd.Model.Records.Record(m.LogicalName);
         foreach (var (name, node) in body)
             if (!name.Contains('@') && node is JsonObject or JsonArray && !columns.Contains(name))
-                related.RelatedEntities[new Relationship(name)] = new EntityCollection();
+                related.RelatedRecords[new Xrmd.Model.Records.RelationshipName(name, null)] = new Xrmd.Model.Records.RecordCollection();
         ElasticWriteRules.DemandNoRelatedEntities(related);
     }
 }

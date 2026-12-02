@@ -1,0 +1,1689 @@
+=== service ===
+service Create by key (pk and partitionid): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new service} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.Guid={a:new service}, partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new service}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new service}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Create by key (pk alone): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new service} Attributes=[new_name, new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:new service}])
+  result id: Guid:{a:new service}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:new service}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid=null, new_value=1, ownerid={user}
+service Create by key (pk as a Guid string): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new service} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.String="{a:new service}", partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new service}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:new service}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Update by key (pk and partitionid): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row service} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+service Update by key (pk alone): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row service} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row service}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_value=2, ownerid={user}
+service Update by key (pk as a Guid string): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row service} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.String="{a:row service}", partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row service}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+service Retrieve by key (pk and partitionid): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row service}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Retrieve by key (pk alone): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row service}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_value=1, ownerid={user}
+service Retrieve by key (pk as a Guid string): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row service}", partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row service}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row service}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Delete by key (pk and partitionid): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+service Delete by key (pk alone): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row service}
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+service Delete by key (pk as a Guid string): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row service}", partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row service}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+service Assign by key (pk and partitionid): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Assign by key (pk alone): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row service}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_value=1, ownerid={user}
+service Assign by key (pk as a Guid string): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row service}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service Assign by id (row without a partition): OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row service} KeyAttributes=[])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_value=1, ownerid={a:assignee}
+service Assign by id with the partitionId parameter: OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row service} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={a:assignee}
+service key attributes on a standard table (record): XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={empty} KeyAttributes=[accountnumber: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      accountnumber: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service key attributes on a standard table (lookup value): XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[1]
+          accountnumber: String:"ed1"
+        RowVersion: null
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service unknown key attribute: XrmdFaultException|0x80040203|400|Key attribute 'new_name' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_name: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_name: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service two key attributes differing only in case: XrmdFaultException|0x80040203|400|Key attribute 'PartitionId' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="ed1-keys-1", PartitionId: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+      PartitionId: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service key id an int: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Int32=5, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Int32:5
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service key id an EntityReference: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: Xrmd.Model.Records.RecordReference=new_ed1sensor:{a:row service}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: EntityReference
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:row service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service ids differ: the id and the key: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other service}, {a:row service}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:other service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service ids differ: the id and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:row service}, {a:other service}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:other service}
+      new_value: Int32:2
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service ids differ: the key and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other service}, {a:row service}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:other service}
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition an int: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.Int32=5])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: Int32:5
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition empty: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row service} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String=""])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:""
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition whitespace: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row service} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="  "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"  "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition of 101 characters: XrmdFaultException|0x80040203|400|Invalid partitionid value: it has 101 characters, at most 100 are allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition a/b: XrmdFaultException|0x80040203|400|Invalid partitionid value: the character '/' is not allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="a/b"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"a/b"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partition with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row service} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row service}, partitionid: System.String="ed1-keys-1 "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row service}
+      partitionid: String:"ed1-keys-1 "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partitionId given twice in different cases: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row service} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, PartitionId: System.String="ed1-keys-2", Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row service} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partitionId null: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row service} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row service} KeyAttributes=[], partitionId: null)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partitionId not a string: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row service} KeyAttributes=[], partitionId: System.Int32)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service partitionId on a standard table: OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={a:account} KeyAttributes=[])
+  result Entity: Entity(account)
+    Id: Guid:{a:account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      accountid: Guid:{a:account}
+      name: String:"ed1-keys account"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+service key partition and partitionid value of a Create differ: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new service}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-2"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new service}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: no row ---
+=== pipeline ===
+pipeline Create by key (pk and partitionid): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new pipeline} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.Guid={a:new pipeline}, partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new pipeline}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new pipeline}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Create by key (pk alone): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new pipeline} Attributes=[new_name, new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:new pipeline}])
+  result id: Guid:{a:new pipeline}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:new pipeline}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Create by key (pk as a Guid string): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new pipeline} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.String="{a:new pipeline}", partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new pipeline}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:new pipeline}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Update by key (pk and partitionid): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row pipeline} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+pipeline Update by key (pk alone): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row pipeline} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row pipeline}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_value=2, ownerid={user}
+pipeline Update by key (pk as a Guid string): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row pipeline} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.String="{a:row pipeline}", partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row pipeline}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+pipeline Retrieve by key (pk and partitionid): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Retrieve by key (pk alone): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row pipeline}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Retrieve by key (pk as a Guid string): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row pipeline}", partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row pipeline}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Delete by key (pk and partitionid): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+pipeline Delete by key (pk alone): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row pipeline}
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+pipeline Delete by key (pk as a Guid string): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row pipeline}", partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row pipeline}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+pipeline Assign by key (pk and partitionid): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Assign by key (pk alone): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row pipeline}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_value=1, ownerid={user}
+pipeline Assign by key (pk as a Guid string): XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row pipeline}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline Assign by id (row without a partition): OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row pipeline} KeyAttributes=[])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_value=1, ownerid={a:assignee}
+pipeline Assign by id with the partitionId parameter: OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row pipeline} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={a:assignee}
+pipeline key attributes on a standard table (record): XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={empty} KeyAttributes=[accountnumber: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      accountnumber: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline key attributes on a standard table (lookup value): XrmdFaultException|0x80040217|404|account With Id = {empty} Does Not Exist
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[1]
+          accountnumber: String:"ed1"
+        RowVersion: null
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline unknown key attribute: XrmdFaultException|0x80040203|400|Key attribute 'new_name' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_name: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_name: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline two key attributes differing only in case: XrmdFaultException|0x80040203|400|Key attribute 'PartitionId' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="ed1-keys-1", PartitionId: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+      PartitionId: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline key id an int: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Int32=5, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Int32:5
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline key id an EntityReference: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: Xrmd.Model.Records.RecordReference=new_ed1sensor:{a:row pipeline}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: EntityReference
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:row pipeline}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline ids differ: the id and the key: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other pipeline}, {a:row pipeline}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:other pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline ids differ: the id and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:row pipeline}, {a:other pipeline}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:other pipeline}
+      new_value: Int32:2
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline ids differ: the key and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other pipeline}, {a:row pipeline}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: not reached
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:other pipeline}
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition an int: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.Int32=5])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: Int32:5
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition empty: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row pipeline} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String=""])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:""
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition whitespace: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row pipeline} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="  "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"  "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition of 101 characters: XrmdFaultException|0x80040203|400|Invalid partitionid value: it has 101 characters, at most 100 are allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition a/b: XrmdFaultException|0x80040203|400|Invalid partitionid value: the character '/' is not allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="a/b"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"a/b"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partition with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row pipeline} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row pipeline}, partitionid: System.String="ed1-keys-1 "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row pipeline}
+      partitionid: String:"ed1-keys-1 "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partitionId given twice in different cases: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row pipeline} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, PartitionId: System.String="ed1-keys-2", Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row pipeline} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partitionId null: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row pipeline} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row pipeline} KeyAttributes=[], partitionId: null)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partitionId not a string: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row pipeline} KeyAttributes=[], partitionId: System.Int32)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline partitionId on a standard table: OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={a:account} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  result Entity: Entity(account)
+    Id: Guid:{a:account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      accountid: Guid:{a:account}
+      name: String:"ed1-keys account"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+pipeline key partition and partitionid value of a Create differ: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new pipeline} Attributes=[new_name, partitionid] KeyAttributes=[new_ed1sensorid: System.Guid={a:new pipeline}, partitionid: System.String="ed1-keys-1"])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new pipeline}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-2"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new pipeline}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: no row ---
+=== boundary ===
+boundary Create by key (pk and partitionid): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new boundary} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.Guid={a:new boundary}, partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new boundary}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new boundary}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Create by key (pk alone): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new boundary} Attributes=[new_name, new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:new boundary}])
+  result id: Guid:{a:new boundary}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:new boundary}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Create by key (pk as a Guid string): OK CreateResponse|Create
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new boundary} Attributes=[new_name, new_value, partitionid] KeyAttributes=[new_ed1sensorid: System.String="{a:new boundary}", partitionid: System.String="ed1-keys-1"])
+  result id: Guid:{a:new boundary}
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_name: String:"ed1"
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:new boundary}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Update by key (pk and partitionid): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row boundary} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+boundary Update by key (pk alone): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row boundary} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row boundary}
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_value=2, ownerid={user}
+boundary Update by key (pk as a Guid string): OK UpdateResponse|Update
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row boundary} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.String="{a:row boundary}", partitionid: System.String="ed1-keys-1"])
+  result x-ms-session-token: 0:{version}
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row boundary}"
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+boundary Retrieve by key (pk and partitionid): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row boundary}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Retrieve by key (pk alone): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      new_value: Int32:1
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row boundary}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Retrieve by key (pk as a Guid string): OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row boundary}", partitionid: System.String="ed1-keys-1"])
+  result Entity: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row boundary}
+      new_value: Int32:1
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[1]
+      new_value: String:"1"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row boundary}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Delete by key (pk and partitionid): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+boundary Delete by key (pk alone): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row boundary}
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+boundary Delete by key (pk as a Guid string): OK DeleteResponse|Delete
+  seam: Delete(Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row boundary}", partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row boundary}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: no row ---
+boundary Assign by key (pk and partitionid): XrmdFaultException|0x80040203|400|Update of 'new_ed1sensor' requires the record id.
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Assign by key (pk alone): XrmdFaultException|0x80040203|400|Update of 'new_ed1sensor' requires the record id.
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:row boundary}
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_value=1, ownerid={user}
+boundary Assign by key (pk as a Guid string): XrmdFaultException|0x80040203|400|Update of 'new_ed1sensor' requires the record id.
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.String="{a:row boundary}", partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: String:"{a:row boundary}"
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary Assign by id (row without a partition): OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row boundary} KeyAttributes=[])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_value=1, ownerid={a:assignee}
+boundary Assign by id with the partitionId parameter: OK AssignResponse|Assign
+  seam: Assign(Assignee: Xrmd.Model.Records.RecordReference systemuser Id={a:assignee} KeyAttributes=[], Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row boundary} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={a:assignee}
+boundary key attributes on a standard table (record): XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={empty} KeyAttributes=[accountnumber: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      accountnumber: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary key attributes on a standard table (lookup value): XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new boundary} Attributes=[new_name, partitionid, new_accountid] KeyAttributes=[])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[1]
+          accountnumber: String:"ed1"
+        RowVersion: null
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary unknown key attribute: XrmdFaultException|0x80040203|400|Key attribute 'new_name' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_name: System.String="ed1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_name: String:"ed1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary two key attributes differing only in case: XrmdFaultException|0x80040203|400|Key attribute 'PartitionId' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1", PartitionId: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[3]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+      PartitionId: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary key id an int: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Int32=5, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Int32:5
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary key id an EntityReference: XrmdFaultException|0x80040203|400|The key attribute new_ed1sensorid of entity 'new_ed1sensor' must be a Guid.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: Xrmd.Model.Records.RecordReference=new_ed1sensor:{a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: EntityReference
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:row boundary}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      partitionid: String:"ed1-keys-1"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary ids differ: the id and the key: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other boundary}, {a:row boundary}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:other boundary} Attributes=[new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:other boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary ids differ: the id and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:row boundary}, {a:other boundary}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:row boundary} Attributes=[new_ed1sensorid, partitionid, new_value] KeyAttributes=[])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:row boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[3]
+      new_ed1sensorid: Guid:{a:other boundary}
+      new_value: Int32:2
+      partitionid: String:"ed1-keys-1"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary ids differ: the key and the pk value: XrmdFaultException|0x80040203|400|The record of entity 'new_ed1sensor' is named by different ids ({a:other boundary}, {a:row boundary}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree.
+  seam: Update(Target: Xrmd.Model.Records.Record new_ed1sensor Id={empty} Attributes=[new_ed1sensorid, new_value] KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_ed1sensorid: Guid:{a:other boundary}
+      new_value: Int32:2
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition an int: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.Int32=5])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: Int32:5
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition empty: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row boundary} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String=""])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:""
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition whitespace: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row boundary} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="  "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"  "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition of 101 characters: XrmdFaultException|0x80040203|400|Invalid partitionid value: it has 101 characters, at most 100 are allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition a/b: XrmdFaultException|0x80040203|400|Invalid partitionid value: the character '/' is not allowed.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="a/b"])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"a/b"
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partition with a trailing space: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row boundary} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={empty} KeyAttributes=[new_ed1sensorid: System.Guid={a:row boundary}, partitionid: System.String="ed1-keys-1 "])
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:row boundary}
+      partitionid: String:"ed1-keys-1 "
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partitionId given twice in different cases: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row boundary} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, PartitionId: System.String="ed1-keys-2", Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row boundary} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partitionId null: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:row boundary} Does Not Exist
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row boundary} KeyAttributes=[], partitionId: null)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partitionId not a string: XrmdFaultException|0x80040203|400|Invalid partitionid value: it must be a string.
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference new_ed1sensor Id={a:row boundary} KeyAttributes=[], partitionId: System.Int32)
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary partitionId on a standard table: OK RetrieveResponse|Retrieve
+  seam: Retrieve(ColumnSet: Xrmd.Model.Records.ColumnSelection, Target: Xrmd.Model.Records.RecordReference account Id={a:account} KeyAttributes=[], partitionId: System.String="ed1-keys-1")
+  result Entity: Entity(account)
+    Id: Guid:{a:account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      accountid: Guid:{a:account}
+      name: String:"ed1-keys account"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+boundary key partition and partitionid value of a Create differ: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  seam: Create(Target: Xrmd.Model.Records.Record new_ed1sensor Id={a:new boundary} Attributes=[new_name, partitionid] KeyAttributes=[new_ed1sensorid: System.Guid={a:new boundary}, partitionid: System.String="ed1-keys-1"])
+  caller Target: Entity(new_ed1sensor)
+    Id: Guid:{a:new boundary}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      new_name: String:"ed1"
+      partitionid: String:"ed1-keys-2"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:new boundary}
+      partitionid: String:"ed1-keys-1"
+    RelatedEntities: RelatedEntityCollection[0]
+  --- stored new_ed1sensor: no row ---
+=== webapi ===
+webapi Create by key (pk and partitionid): 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:new webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi Create by key (pk alone): 204 (no body)
+  header x-ms-session-token: 0:{version}
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1sensors({a:new webapi})
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Update by key (pk and partitionid): 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=2, ownerid={user}
+webapi Update by key (pk alone): 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid=null, new_value=2, ownerid={user}
+webapi Update by key (pk as a Guid string): 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid='{a:row webapi}',partitionid='ed1-keys-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi Retrieve by key (pk and partitionid): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(partitionid,new_value)/$entity","@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:row webapi}","new_value":1,"partitionid":"ed1-keys-1"}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi Retrieve by key (pk alone): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#new_ed1sensors(partitionid,new_value)/$entity","@odata.etag":"W/\"{version}\"","new_ed1sensorid":"{a:row webapi}","new_value":1}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid=null, new_value=1, ownerid={user}
+webapi Retrieve by key (pk as a Guid string): 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid='{a:row webapi}',partitionid='ed1-keys-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi Delete by key (pk and partitionid): 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+webapi Delete by key (pk alone): 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+webapi Delete by key (pk as a Guid string): 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid='{a:row webapi}',partitionid='ed1-keys-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi key attributes on a standard table (record): 400 {"error":{"code":"0x80040203","message":"Invalid key 'accountnumber='ed1'' for entity set 'accounts': only the primary key (a GUID) is supported."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi key attributes on a standard table (lookup value): 400 {"error":{"code":"0x80040203","message":"Invalid 'new_accountid@odata.bind' value '/accounts(accountnumber='ed1')': expected \"/<entityset>(<id>)\"."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi unknown key attribute: 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_name='ed1'' for entity set 'new_ed1sensors': 'new_name' is not a key of the elastic table 'new_ed1sensor': its key is new_ed1sensorid and partitionid."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi two key attributes differing only in case: 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid={a:row webapi},partitionid='ed1-keys-1',PartitionId='ed1-keys-1'' for entity set 'new_ed1sensors': the key 'partitionid' is given twice."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi key id an int: 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid=5,partitionid='ed1-keys-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi ids differ: the id and the pk value: 400 {"error":{"code":"0x80040203","message":"The record of entity 'new_ed1sensor' is named by different ids ({a:row webapi}, {a:other webapi}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi ids differ: the key and the pk value: 400 {"error":{"code":"0x80040203","message":"The record of entity 'new_ed1sensor' is named by different ids ({a:row webapi}, {a:other webapi}): the record id, the new_ed1sensorid value and the key attribute new_ed1sensorid must agree."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition an int: 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid={a:row webapi},partitionid=5' for entity set 'new_ed1sensors': the key 'partitionid' must be a string in single quotes."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition empty: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition whitespace: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition of 101 characters: 400 {"error":{"code":"0x80040203","message":"Invalid partitionid value: it has 101 characters, at most 100 are allowed."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition a/b: 400 {"error":{"code":"0x80040203","message":"Invalid partitionid value: the character '%' is not allowed."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partition with a trailing space: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partitionId given twice in different cases: 400 {"error":{"code":"0x80040203","message":"The query parameter partitionId is specified more than once."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}
+webapi partitionId on a standard table: 400 {"error":{"code":"0x80040203","message":"The partitionId parameter applies to elastic tables only; 'account' is not an elastic table."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed1-keys-1", new_value=1, ownerid={user}

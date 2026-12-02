@@ -7,7 +7,6 @@ using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using AccessRights = Microsoft.Crm.Sdk.Messages.AccessRights;
 using Xrmd.Audit;
-using Xrmd.Core.Elastic;
 using Xrmd.Files;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -25,10 +24,10 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (Elastic, Files and Audit; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones
-/// with S.2e4c1; S.2e4a added the elastic reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>,
-/// which S.2e4d removes). Each row bridge first runs the helper's own guard, copied from the helper (the comment names it): when the
-/// guard says the helper does nothing, nothing is converted and nothing is counted.
+/// (Files and Audit; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones
+/// with S.2e4c1, the elastic ones with S.2e4d1, their helpers on the model). Each row bridge first runs the helper's own guard,
+/// copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is converted and nothing is
+/// counted.
 /// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
 /// on the SDK twin and reads the twin back into the same <see cref="Record"/>, so the helper's changes land in place, in the order
 /// the helper made them. The metadata a helper takes is the cached SDK view of the table (<see cref="SdkMetadataView.SdkView(TableDefinition)"/>,
@@ -41,8 +40,7 @@ internal static class CoreSdkBridges
     /// <summary>
     /// Test seam: the number of bridge calls since the process started whose helper applied, so a row (or a reference of it) was
     /// converted to the SDK and back. A bridge whose guard says the helper does nothing is not counted, and neither is a call that
-    /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="FindElasticAsync"/> on
-    /// a standard table, <see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
+    /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
     /// <see cref="DeleteRecordFilesAsync"/>,
     /// <see cref="PendingFileCommit"/>, <see cref="WriteRelationshipAuditAsync"/>;
     /// S.2e3c1 Task 3: the access, share and record team bridges, which pass references built from a table name and an id, the cached
@@ -81,129 +79,6 @@ internal static class CoreSdkBridges
     }
 
     /// <summary>
-    /// <see cref="ElasticRecords.FindAsync"/> for the row <paramref name="key"/> of <paramref name="table"/>, which takes the SDK view of the
-    /// table (the cached view, so nothing is converted). The helper runs on every table: on a standard table it reads the row too, so
-    /// the call is not skipped. Its premise is that a key names a row of an elastic table (<see cref="ElasticRecordKey.Of"/> gives none
-    /// on a standard table), checked with <see cref="ElasticTables.IsElastic(TableDefinition)"/>: only a call on an elastic table
-    /// counts as a crossing.
-    /// </summary>
-    public static async Task<(bool Found, string? Partition)> FindElasticAsync(DataSession s, TableDefinition table, ElasticRecordKey key,
-        bool lockRow, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (ElasticTables.IsElastic(table)) Count();
-        EntityMetadata view = table.SdkView();
-        return await ElasticRecords.FindAsync(s, view, key, lockRow, ct);
-    }
-
-    // ---- the elastic parameters of the CRUD messages (S.2e3b Task 8) ---------------------------------------------------------------
-
-    /// <summary>
-    /// The SDK request <see cref="ElasticRecordKey"/> and <see cref="ElasticQueryRules"/> read the <c>partitionId</c> parameter from: a
-    /// request of <paramref name="request"/>'s name holding that parameter only (any case, as they match it), its value converted as a
-    /// value (<see cref="SdkRecords.ValueToSdk"/>). Nothing else of the request is converted.
-    /// </summary>
-    private static OrganizationRequest PartitionParameters(Xrmd.Model.Messages.Request request)
-    {
-        var sdk = new OrganizationRequest(request.Name);
-        foreach (var (name, value) in request.Parameters)
-            if (string.Equals(name, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase))
-                sdk.Parameters[name] = SdkRecords.ValueToSdk(value);
-        return sdk;
-    }
-
-    /// <summary>
-    /// <see cref="ElasticRecordKey.Of"/> for the model Target of a Retrieve. Guard (the helper's): on a standard table it only refuses key
-    /// attributes, so a standard table without them gives null and converts nothing; otherwise the reference is converted once.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">400 as <see cref="ElasticRecordKey.Of"/>.</exception>
-    public static ElasticRecordKey? ElasticKeyOf(TableDefinition table, RecordReference target, Xrmd.Model.Messages.Request request)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(target);
-        if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return null;
-        Count();
-        return ElasticRecordKey.Of(table.SdkView(), target.ToSdk(), PartitionParameters(request));
-    }
-
-    /// <summary>
-    /// S.2e4a (Decision 6): <see cref="ElasticRecordKey.Of"/> then <see cref="ElasticRecordKey.Normalize(EntityMetadata, EntityReference)"/>
-    /// for the model Target of a <c>CalculateRollupField</c>, as the SDK body ran them on the caller's reference: key attributes are refused
-    /// on a standard table, and on an elastic table a primary-id key fills the id, copied back into <paramref name="target"/> in place.
-    /// Guard (the helper's): on a standard table it only refuses key attributes, so a standard table without them does nothing and
-    /// converts nothing; otherwise the reference is converted once. S.2e4d removes this bridge.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">400 as <see cref="ElasticRecordKey.Of"/> and <see cref="ElasticRecordKey.Normalize(EntityMetadata, EntityReference)"/>.</exception>
-    public static void NormalizeElasticReference(TableDefinition table, RecordReference target)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(target);
-        if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return;
-        Count();
-        EntityMetadata view = table.SdkView();
-        var sdk = target.ToSdk();
-        ElasticRecordKey.Of(view, sdk, null);
-        ElasticRecordKey.Normalize(view, sdk);
-        target.Id = sdk.Id;
-    }
-
-    /// <summary>
-    /// <see cref="ElasticRecords.BeforeUpdateAsync"/> for the model Target of an Update. Guard (the helper's): on a standard table it only
-    /// refuses key attributes, so a standard table without them does nothing and converts nothing; otherwise the helper runs on a copy of
-    /// the Target (it reads it and changes nothing).
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="ElasticRecords.BeforeUpdateAsync"/>.</exception>
-    public static Task BeforeElasticUpdateAsync(DataSession s, TableDefinition table, Record target, Xrmd.Model.Messages.Request request,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(target);
-        if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return Task.CompletedTask;
-        Count();
-        return ElasticRecords.BeforeUpdateAsync(s, table.SdkView(), target.ToSdk(), PartitionParameters(request), ct);
-    }
-
-    /// <summary>
-    /// <see cref="ElasticRecords.BeforeDeleteAsync"/> for the model Target of a Delete: the id to delete. Guard (<see cref="ElasticRecordKey.Of"/>'s):
-    /// a standard table without key attributes deletes the Target's id and converts nothing.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="ElasticRecords.BeforeDeleteAsync"/>.</exception>
-    public static async Task<Guid> BeforeElasticDeleteAsync(DataSession s, TableDefinition table, RecordReference target,
-        Xrmd.Model.Messages.Request request, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(target);
-        if (!ElasticTables.IsElastic(table) && target.KeyAttributes.Count == 0) return target.Id;
-        Count();
-        return await ElasticRecords.BeforeDeleteAsync(s, table.SdkView(), target.ToSdk(), PartitionParameters(request), ct);
-    }
-
-    /// <summary>
-    /// <see cref="ElasticQueryRules.ApplyRequest"/> for a model RetrieveMultiple: only its <c>partitionId</c> parameter is read, so a
-    /// request without one returns <paramref name="query"/> as it is.
-    /// </summary>
-    /// <exception cref="Errors.XrmdFaultException">400 as <see cref="ElasticQueryRules.ApplyRequest"/>.</exception>
-    public static Xrmd.Query.Model.QueryModel ApplyElasticRequest(Xrmd.Query.Model.QueryModel query, Xrmd.Model.Messages.Request request, IMetadataStore store)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        return request.Parameters.Keys.Any(k => string.Equals(k, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase))
-            ? ElasticQueryRules.ApplyRequest(query, PartitionParameters(request), store)
-            : query;
-    }
-
-    /// <summary>
-    /// The session token <see cref="ElasticRecords.WithSessionTokenAsync"/> adds after the write of <paramref name="id"/>, or null.
-    /// Guard (the helper's): a standard table has none, read nothing.
-    /// </summary>
-    public static async Task<string?> ElasticSessionTokenAsync(DataSession s, TableDefinition table, Guid id, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (!ElasticTables.IsElastic(table)) return null;
-        var response = await ElasticRecords.WithSessionTokenAsync(s, table.SdkView(), id, new OrganizationResponse(), ct);
-        return response.Results.TryGetValue(ElasticRecords.SessionToken, out var token) ? token as string : null;
-    }
-
-    /// <summary>
     /// The <c>Query</c> of a model RetrieveMultiple that is not a model query definition: an SDK query the mirror keeps as its own twin
     /// (a <c>QueryBase</c> subclass it does not twin) is read or refused by <see cref="CoreOperations.ReadQuery(Microsoft.Xrm.Sdk.Query.QueryBase)"/>
     /// as today; anything else, a missing value included, is today's 400 for a parameter that is missing or not a <c>QueryBase</c>.
@@ -234,28 +109,6 @@ internal static class CoreSdkBridges
     // ---- the crossing --------------------------------------------------------------------------------------------------
 
     /// <summary>Counts a crossing, writes <paramref name="row"/> out, runs <paramref name="helper"/> on its twin and reads it back.</summary>
-    private static T Cross<T>(Record row, Func<Entity, T> helper)
-    {
-        Count();
-        var mirror = new SdkMirror();
-        var entity = (Entity)mirror.Out(row)!;
-        try
-        {
-            return helper(entity);
-        }
-        finally
-        {
-            mirror.In(entity);
-        }
-    }
-
-    private static void Cross(Record row, Action<Entity> helper) => Cross(row, entity =>
-    {
-        helper(entity);
-        return 0;
-    });
-
-    /// <summary>The asynchronous <see cref="Cross{T}(Record, Func{Entity, T})"/>.</summary>
     private static async Task<T> CrossAsync<T>(Record row, Func<Entity, Task<T>> helper)
     {
         Count();
@@ -276,53 +129,6 @@ internal static class CoreSdkBridges
         await helper(entity);
         return 0;
     });
-
-    /// <summary>The SDK attributes of <paramref name="table"/> by logical name (cached views).</summary>
-    private static Dictionary<string, AttributeMetadata> SdkColumns(TableDefinition table) =>
-        (table.SdkView().Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
-
-    // ---- validation (plan 3.4, 2.10) -------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// <see cref="ElasticRecordKey.Normalize(EntityMetadata, Entity, bool, Func{string, EntityMetadata?})"/>. Guard (the helper's
-    /// own): <c>DemandOneRowId</c> passes a standard table, and without key attributes on the record or on a reference value there is
-    /// nothing to fill in.
-    /// </summary>
-    public static void NormalizeElasticKeys(TableDefinition table, Record record, bool isCreate, IMetadataStore store)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(record);
-        if (!ElasticTables.IsElastic(table) && record.KeyAttributes is not { Count: > 0 }
-            && !record.Attributes.Values.Any(v => v is RecordReference { KeyAttributes.Count: > 0 }))
-            return;
-        Cross(record, e => ElasticRecordKey.Normalize(table.SdkView(), e, isCreate, store.GetEntity));
-    }
-
-    /// <summary><see cref="ElasticWriteRules.DemandWrite"/>. Guard (the helper's own): an elastic table.</summary>
-    public static void DemandElasticWrite(TableDefinition table, Record record, bool isCreate)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (!ElasticTables.IsElastic(table)) return;
-        Cross(record, e => ElasticWriteRules.DemandWrite(table.SdkView(), e, isCreate));
-    }
-
-    // ---- Elastic (plan 3.4), queues (plan 4.1a) ---------------------------------------------------------------------------
-
-    /// <summary>
-    /// <see cref="ElasticRecords.ApplyLookupPartitionsAsync"/>. Guard (the helper's own): the row writes a lookup that has a partition
-    /// column (<c>{lookup}pid</c>).
-    /// </summary>
-    public static Task ApplyLookupPartitionsAsync(DataSession s, IMetadataStore store, IReadOnlyDictionary<string, ColumnDefinition> columns,
-        TableDefinition table, Record row, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(columns);
-        ArgumentNullException.ThrowIfNull(row);
-        if (!row.Attributes.Keys.Any(name => columns.GetValueOrDefault(name) is LookupColumn
-                                             && columns.ContainsKey(ElasticTables.PartitionColumnOf(name))))
-            return Task.CompletedTask;
-        var attrs = SdkColumns(table);
-        return CrossAsync(row, e => ElasticRecords.ApplyLookupPartitionsAsync(s, store, attrs, e, ct));
-    }
 
     // ---- Files (ruling F4), duplicates (plan 2.15) --------------------------------------------------------------------------
 

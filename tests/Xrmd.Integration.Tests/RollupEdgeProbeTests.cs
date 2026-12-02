@@ -772,8 +772,8 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     /// exactly its <c>faults.txt</c> line, the id of the caller's own <see cref="EntityReference"/> included: the organization service
     /// fills it before the security check (404); the pipeline's security check refuses the row by its empty id before the core (404,
     /// not filled, as today); the SDK boundary fills it in place (the core's model Target, kept in step by <c>KeepCallerTarget</c>)
-    /// before the "not a rollup" fault, with one bridge crossing (the elastic reference bridge). On <c>account</c> without keys
-    /// nothing crosses.
+    /// before the "not a rollup" fault, with no bridge crossing (S.2e4d1: the elastic reference is normalised on the model). On
+    /// <c>account</c> without keys nothing crosses.
     /// </summary>
     [Fact]
     public async Task Target_by_key_is_filled_in_place_after_the_move()
@@ -801,7 +801,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
             if (path == "boundary")
             {
                 request.Target.Id.Should().Be(ElasticKey, "the boundary fills the caller's Target in place");
-                count.Value.Should().Be(1, "the elastic reference bridge crosses once");
+                count.Value.Should().Be(0, "the elastic reference is normalised on the model");
             }
         }
 

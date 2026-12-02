@@ -1,10 +1,10 @@
 using System.Data;
 using System.Data.Common;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Core.Elastic;
 
@@ -29,7 +29,7 @@ public static class ElasticTtl
         ArgumentNullException.ThrowIfNull(s);
         ArgumentOutOfRangeException.ThrowIfLessThan(batchSize, 1);
         var deleted = 0;
-        foreach (var m in core.ElasticEntities().ToList())
+        foreach (var m in core.ElasticTableDefinitions().ToList())
         {
             // Keyset paging on (modifiedon, id): a row that cannot be deleted is passed over, so persistent failures never fill
             // the batch and starve the expired rows behind them. The table stops at batchSize deletions or when no expired row is left.
@@ -37,7 +37,7 @@ public static class ElasticTtl
             (DateTime On, Guid Id)? after = null;
             while (tableDeleted < batchSize)
             {
-                var page = await ExpiredAsync(s, m.LogicalName, SystemAttributes.PrimaryIdName(m), utcNow, batchSize, after, ct);
+                var page = await ExpiredAsync(s, m.LogicalName!, SystemAttributes.PrimaryIdName(m), utcNow, batchSize, after, ct);
                 if (page.Count == 0) break;
                 foreach (var (on, id) in page)
                 {
@@ -72,33 +72,34 @@ public static class ElasticTtl
     }
 
     /// <summary>
-    /// Deletes the row <paramref name="id"/> of <paramref name="m"/> through the core delete when it is still expired at
+    /// Deletes the row <paramref name="id"/> of <paramref name="table"/> through the core delete when it is still expired at
     /// <paramref name="utcNow"/>: the expiry is checked again under an update lock held until the end of the transaction of
     /// <paramref name="s"/>, so an Update that renewed the row after the page of expired rows was read keeps it (the write that
     /// lands first wins, Review Focus 4).
     /// </summary>
     /// <returns>True when the row was deleted, false when it is gone or no longer expired.</returns>
     /// <exception cref="ArgumentException"><paramref name="s"/> has no transaction (the lock would not last until the delete).</exception>
-    internal static async Task<bool> DeleteIfExpiredAsync(CoreOperations core, DataSession s, EntityMetadata m, Guid id, DateTime utcNow,
+    internal static async Task<bool> DeleteIfExpiredAsync(CoreOperations core, DataSession s, TableDefinition table, Guid id, DateTime utcNow,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(core);
         ArgumentNullException.ThrowIfNull(s);
-        ArgumentNullException.ThrowIfNull(m);
+        ArgumentNullException.ThrowIfNull(table);
+        var name = table.LogicalName!;
         if (s.Transaction is null) throw new ArgumentException("The time to live delete needs a transaction.", nameof(s));
         var d = s.Dialect;
         // Plan 2.7b, Task 5: the key lock before the row lock, the order of every writer of the row (the core delete's row lock).
-        await s.KeyLockAsync(m.LogicalName, id, ct);
+        await s.KeyLockAsync(name, id, ct);
         await using (var cmd = s.Command($"""
-            SELECT 1 FROM {s.DataTable(m.LogicalName)}{d.LockHint(RowLock.UpdateRow)}
-            WHERE {d.Quote(SystemAttributes.PrimaryIdName(m))} = @id AND {ExpiredPredicate(d)}{d.LockClause(RowLock.UpdateRow)}
+            SELECT 1 FROM {s.DataTable(name)}{d.LockHint(RowLock.UpdateRow)}
+            WHERE {d.Quote(SystemAttributes.PrimaryIdName(table))} = @id AND {ExpiredPredicate(d)}{d.LockClause(RowLock.UpdateRow)}
             """))
         {
             cmd.AddParameter("@id", DbType.Guid, id);
             cmd.AddParameter("@now", DbType.DateTime2, utcNow);
             if (await cmd.ExecuteScalarAsync(ct) is null) return false;
         }
-        await core.DeleteAsync(s, Caller.Internal, m.LogicalName, id, ct);
+        await core.DeleteRecordAsync(s, Caller.Internal, name, id, null, ct);
         return true;
     }
 

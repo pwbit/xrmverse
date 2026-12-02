@@ -1,0 +1,454 @@
+catalog Create on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Update on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Delete on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Retrieve on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog RetrieveMultiple on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Create on new_ed1reading: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+dump step on Create of new_ed1sensor at 20: registered
+dump step on Create of new_ed1sensor at 40: registered
+dump step on Update of new_ed1sensor at 20: registered
+dump step on Update of new_ed1sensor at 40: registered
+dump step on Delete of new_ed1sensor at 20: registered
+dump step on Delete of new_ed1sensor at 40: registered
+dump step on Retrieve of new_ed1sensor at 20: registered
+dump step on Retrieve of new_ed1sensor at 40: registered
+dump step on Create of new_ed1reading at 20: registered
+dump step on Create of new_ed1reading at 40: registered
+step adding new_value on Create of new_ed1sensor at 20 (rank 2): registered
+column order step on Create of new_ed1sensor at 40 (rank 2): registered
+column order step on Create of new_ed1reading at 40 (rank 2): registered
+webhook step on Create of new_ed1sensor at 20: registered
+webhook step on Update of new_ed1sensor at 20: registered
+=== service ===
+service Create of new_ed1sensor in a partition: OK CreateResponse|Create
+  dumps: 2
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @1
+      Target: Entity(new_ed1sensor) @2
+        Id: Guid:{a:created sensor service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @3
+          new_name: String:"ed1-steps"
+          partitionid: String:"ed1-steps-1"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @1
+      Target: Entity(new_ed1sensor) @2
+        Id: Guid:{a:created sensor service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @3
+          new_name: String:"ed1-steps"
+          new_value: Int32:7
+          partitionid: String:"ed1-steps-1"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+  column order Create|40|0|1: Target: new_name,partitionid,new_value
+  webhooks: 1
+    Create: MessageName=Create, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:created sensor service}, partitionid="ed1-steps-1", new_value=7, ownerid={user}
+service Update of new_ed1sensor by key: OK UpdateResponse|Update
+  dumps: 2
+  --- dump Update|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @7
+      Target: Entity(new_ed1sensor) @8
+        Id: Guid:{a:sensor updated by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @9
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @10
+        KeyAttributes: KeyAttributeCollection[2] @11
+          new_ed1sensorid: Guid:{a:sensor updated by key service}
+          partitionid: String:"ed1-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @12
+  --- dump Update|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @7
+      Target: Entity(new_ed1sensor) @8
+        Id: Guid:{a:sensor updated by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @9
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @10
+        KeyAttributes: KeyAttributeCollection[2] @11
+          new_ed1sensorid: Guid:{a:sensor updated by key service}
+          partitionid: String:"ed1-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @12
+  webhooks: 1
+    Update: MessageName=Update, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor updated by key service}, partitionid="ed1-steps-1", new_value=2, ownerid={user}
+service Update of new_ed1sensor by the partitionId parameter: OK UpdateResponse|Update
+  dumps: 2
+  --- dump Update|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @13
+      Target: Entity(new_ed1sensor) @14
+        Id: Guid:{a:sensor updated by the parameter service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @15
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @16
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RelatedEntities: RelatedEntityCollection[0] @18
+      partitionId: String:"ed1-steps-1"
+  --- dump Update|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @13
+      Target: Entity(new_ed1sensor) @14
+        Id: Guid:{a:sensor updated by the parameter service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @15
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @16
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RelatedEntities: RelatedEntityCollection[0] @18
+      partitionId: String:"ed1-steps-1"
+  webhooks: 1
+    Update: MessageName=Update, PrimaryEntityName=new_ed1sensor, InputParameters=[Target, partitionId]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor updated by the parameter service}, partitionid="ed1-steps-1", new_value=2, ownerid={user}
+service Delete of new_ed1sensor by key: OK DeleteResponse|Delete
+  dumps: 2
+  --- dump Delete|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @19
+      Target: EntityReference @20
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @21
+          new_ed1sensorid: Guid:{a:deleted sensor service}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  --- dump Delete|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @19
+      Target: EntityReference @20
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @21
+          new_ed1sensorid: Guid:{a:deleted sensor service}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  webhooks: 0
+  --- stored new_ed1sensor: no row ---
+service Retrieve of new_ed1sensor by key: OK RetrieveResponse|Retrieve
+  dumps: 2
+  --- dump Retrieve|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @22
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[2] @23
+          [0]: String:"partitionid"
+          [1]: String:"new_value"
+      Target: EntityReference @24
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @25
+          new_ed1sensorid: Guid:{a:retrieved sensor service}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  --- dump Retrieve|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @22
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[2] @23
+          [0]: String:"partitionid"
+          [1]: String:"new_value"
+      Target: EntityReference @24
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @25
+          new_ed1sensorid: Guid:{a:retrieved sensor service}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  webhooks: 0
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:retrieved sensor service}, partitionid="ed1-steps-1", new_value=7, ownerid={user}
+service Create of new_ed1reading with new_sensorid by key: OK CreateResponse|Create
+  dumps: 2
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1reading"
+    InputParameters: ParameterCollection[1] @26
+      Target: Entity(new_ed1reading) @27
+        Id: Guid:{a:reading service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @28
+          new_name: String:"ed1-steps"
+          new_sensorid: EntityReference @29
+            LogicalName: String:"new_ed1sensor"
+            Id: Guid:{a:named sensor service}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[2] @30
+              new_ed1sensorid: Guid:{a:named sensor service}
+              partitionid: String:"ed1-steps-1"
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[0] @31
+        KeyAttributes: KeyAttributeCollection[0] @32
+        RelatedEntities: RelatedEntityCollection[0] @33
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1reading"
+    InputParameters: ParameterCollection[1] @26
+      Target: Entity(new_ed1reading) @27
+        Id: Guid:{a:reading service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @28
+          new_name: String:"ed1-steps"
+          new_sensorid: EntityReference @29
+            LogicalName: String:"new_ed1sensor"
+            Id: Guid:{a:named sensor service}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[2] @30
+              new_ed1sensorid: Guid:{a:named sensor service}
+              partitionid: String:"ed1-steps-1"
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[0] @31
+        KeyAttributes: KeyAttributeCollection[0] @32
+        RelatedEntities: RelatedEntityCollection[0] @33
+  column order Create|40|0|1: Target: new_name,new_sensorid
+  webhooks: 0
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading service}, new_sensorid={a:named sensor service}, new_sensoridpid="ed1-steps-1"
+=== pipeline ===
+pipeline Create of new_ed1sensor in a partition: OK CreateResponse|Create
+  dumps: 2
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @34
+      Target: Entity(new_ed1sensor) @35
+        Id: Guid:{a:created sensor pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @36
+          new_name: String:"ed1-steps"
+          partitionid: String:"ed1-steps-1"
+        FormattedValues: FormattedValueCollection[0] @37
+        KeyAttributes: KeyAttributeCollection[0] @38
+        RelatedEntities: RelatedEntityCollection[0] @39
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @34
+      Target: Entity(new_ed1sensor) @35
+        Id: Guid:{a:created sensor pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @36
+          new_name: String:"ed1-steps"
+          new_value: Int32:7
+          partitionid: String:"ed1-steps-1"
+        FormattedValues: FormattedValueCollection[0] @37
+        KeyAttributes: KeyAttributeCollection[0] @38
+        RelatedEntities: RelatedEntityCollection[0] @39
+  column order Create|40|0|1: Target: new_name,partitionid,new_value
+  webhooks: 1
+    Create: MessageName=Create, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:created sensor pipeline}, partitionid="ed1-steps-1", new_value=7, ownerid={user}
+pipeline Update of new_ed1sensor by key: OK UpdateResponse|Update
+  dumps: 2
+  --- dump Update|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @40
+      Target: Entity(new_ed1sensor) @41
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @42
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @43
+        KeyAttributes: KeyAttributeCollection[2] @44
+          new_ed1sensorid: Guid:{a:sensor updated by key pipeline}
+          partitionid: String:"ed1-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @45
+  --- dump Update|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @40
+      Target: Entity(new_ed1sensor) @41
+        Id: Guid:{a:sensor updated by key pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @42
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @43
+        KeyAttributes: KeyAttributeCollection[2] @44
+          new_ed1sensorid: Guid:{a:sensor updated by key pipeline}
+          partitionid: String:"ed1-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @45
+  webhooks: 1
+    Update: MessageName=Update, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor updated by key pipeline}, partitionid="ed1-steps-1", new_value=2, ownerid={user}
+pipeline Update of new_ed1sensor by the partitionId parameter: OK UpdateResponse|Update
+  dumps: 2
+  --- dump Update|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @46
+      Target: Entity(new_ed1sensor) @47
+        Id: Guid:{a:sensor updated by the parameter pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @48
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+      partitionId: String:"ed1-steps-1"
+  --- dump Update|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @46
+      Target: Entity(new_ed1sensor) @47
+        Id: Guid:{a:sensor updated by the parameter pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @48
+          new_value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+      partitionId: String:"ed1-steps-1"
+  webhooks: 1
+    Update: MessageName=Update, PrimaryEntityName=new_ed1sensor, InputParameters=[Target, partitionId]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor updated by the parameter pipeline}, partitionid="ed1-steps-1", new_value=2, ownerid={user}
+pipeline Delete of new_ed1sensor by key: OK DeleteResponse|Delete
+  dumps: 2
+  --- dump Delete|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @52
+      Target: EntityReference @53
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @54
+          new_ed1sensorid: Guid:{a:deleted sensor pipeline}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  --- dump Delete|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @52
+      Target: EntityReference @53
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @54
+          new_ed1sensorid: Guid:{a:deleted sensor pipeline}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  webhooks: 0
+  --- stored new_ed1sensor: no row ---
+pipeline Retrieve of new_ed1sensor by key: OK RetrieveResponse|Retrieve
+  dumps: 2
+  --- dump Retrieve|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @55
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[2] @56
+          [0]: String:"partitionid"
+          [1]: String:"new_value"
+      Target: EntityReference @57
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @58
+          new_ed1sensorid: Guid:{a:retrieved sensor pipeline}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  --- dump Retrieve|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[2] @55
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[2] @56
+          [0]: String:"partitionid"
+          [1]: String:"new_value"
+      Target: EntityReference @57
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[2] @58
+          new_ed1sensorid: Guid:{a:retrieved sensor pipeline}
+          partitionid: String:"ed1-steps-1"
+        RowVersion: null
+  webhooks: 0
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:retrieved sensor pipeline}, partitionid="ed1-steps-1", new_value=7, ownerid={user}
+pipeline Create of new_ed1reading with new_sensorid by key: OK CreateResponse|Create
+  dumps: 2
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1reading"
+    InputParameters: ParameterCollection[1] @59
+      Target: Entity(new_ed1reading) @60
+        Id: Guid:{a:reading pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @61
+          new_name: String:"ed1-steps"
+          new_sensorid: EntityReference @62
+            LogicalName: String:"new_ed1sensor"
+            Id: Guid:{empty}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[2] @63
+              new_ed1sensorid: Guid:{a:named sensor pipeline}
+              partitionid: String:"ed1-steps-1"
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[0] @64
+        KeyAttributes: KeyAttributeCollection[0] @65
+        RelatedEntities: RelatedEntityCollection[0] @66
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1reading"
+    InputParameters: ParameterCollection[1] @59
+      Target: Entity(new_ed1reading) @60
+        Id: Guid:{a:reading pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @61
+          new_name: String:"ed1-steps"
+          new_sensorid: EntityReference @62
+            LogicalName: String:"new_ed1sensor"
+            Id: Guid:{a:named sensor pipeline}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[2] @63
+              new_ed1sensorid: Guid:{a:named sensor pipeline}
+              partitionid: String:"ed1-steps-1"
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[0] @64
+        KeyAttributes: KeyAttributeCollection[0] @65
+        RelatedEntities: RelatedEntityCollection[0] @66
+  column order Create|40|0|1: Target: new_name,new_sensorid
+  webhooks: 0
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading pipeline}, new_sensorid={a:named sensor pipeline}, new_sensoridpid="ed1-steps-1"
+throwing step on Create of new_ed1sensor at 40: registered
+throwing step on Create of new_ed1reading at 40: registered
+=== the per-stage commit ===
+service first-level Create of new_ed1sensor: XrmdFaultException|0x80040265|400|ed1 stop
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:first-level sensor (service)}, partitionid="ed1-steps-1", new_value=null, ownerid={user}
+pipeline first-level Create of new_ed1sensor: XrmdFaultException|0x80040265|400|ed1 stop
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:first-level sensor (pipeline)}, partitionid="ed1-steps-1", new_value=null, ownerid={user}
+pipeline Create of new_ed1sensor in a caller's transaction (depth 2), the caller rolls back: XrmdFaultException|0x80040265|400|ed1 stop
+  --- stored new_ed1sensor: no row ---
+service first-level Create of new_ed1reading: XrmdFaultException|0x80040265|400|ed1 stop
+  --- stored new_ed1reading: no row ---

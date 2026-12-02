@@ -1,5 +1,5 @@
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Pipeline;
 
@@ -15,8 +15,8 @@ internal static class ElasticStages
 
     /// <summary>
     /// True when <paramref name="message"/> is Create, Update, Delete, Upsert or Assign on an elastic
-    /// <paramref name="entity"/> and the execution <paramref name="owned"/> the transaction (a first-level write).
+    /// <paramref name="table"/> and the execution <paramref name="owned"/> the transaction (a first-level write).
     /// </summary>
-    public static bool CommitPerStage(string message, EntityMetadata? entity, bool owned) =>
-        owned && entity is not null && ElasticTables.IsElastic(entity) && Writes.Contains(message);
+    public static bool CommitPerStage(string message, TableDefinition? table, bool owned) =>
+        owned && table is not null && ElasticTables.IsElastic(table) && Writes.Contains(message);
 }

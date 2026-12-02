@@ -409,7 +409,7 @@ public sealed partial class PipelineExecutor
 
     /// <summary>True when a first-level write on an elastic table commits after each of stages 20, 30 and 40 (ruling E3).</summary>
     private bool CommitsPerStage(Run run, bool owned) =>
-        ElasticStages.CommitPerStage(run.Message, owned && run.EntityName is not null ? metadata.GetEntity(run.Session, run.EntityName) : null, owned);
+        ElasticStages.CommitPerStage(run.Message, owned && run.EntityName is not null ? metadata.GetTable(run.Session, run.EntityName) : null, owned);
 
     // ---- the stage-20/30 boundary -----------------------------------------------------------------------------------------------
 

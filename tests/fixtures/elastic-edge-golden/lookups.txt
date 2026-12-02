@@ -1,0 +1,494 @@
+=== service ===
+service Create of new_ed1reading, new_sensorid by id, a row with a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 0 service}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+service Create of new_ed1reading, new_sensorid by id, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 1 service}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+service Create of new_ed1reading, new_sensorid by key with partitionid: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 2 service}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+service Create of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 3 service}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+service Create of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+service Create of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+service Create of new_ed1reading, new_sensorid cleared: OK CreateResponse|Create
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 6 service}, new_sensorid=null, new_sensoridpid=null
+service Update of new_ed1reading, new_sensorid by id, a row with a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 7 service}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+service Update of new_ed1reading, new_sensorid by id, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 8 service}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+service Update of new_ed1reading, new_sensorid by key with partitionid: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 9 service}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+service Update of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 10 service}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+service Update of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 11 service}, new_sensorid=null, new_sensoridpid=null
+service Update of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 12 service}, new_sensorid=null, new_sensoridpid=null
+service Update of new_ed1reading, new_sensorid cleared: OK UpdateResponse|Update
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 13 service}, new_sensorid=null, new_sensoridpid=null
+service Update of new_ed1sensor, its own new_accountid set: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor service}, partitionid=null, new_accountid={a:account}
+service Update of new_ed1sensor, its own new_accountid cleared: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor service}, partitionid=null, new_accountid=null
+=== pipeline ===
+pipeline Create of new_ed1reading, new_sensorid by id, a row with a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 0 pipeline}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+pipeline Create of new_ed1reading, new_sensorid by id, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 1 pipeline}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+pipeline Create of new_ed1reading, new_sensorid by key with partitionid: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 2 pipeline}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+pipeline Create of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 3 pipeline}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+pipeline Create of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+pipeline Create of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+pipeline Create of new_ed1reading, new_sensorid cleared: OK CreateResponse|Create
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 6 pipeline}, new_sensorid=null, new_sensoridpid=null
+pipeline Update of new_ed1reading, new_sensorid by id, a row with a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 7 pipeline}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+pipeline Update of new_ed1reading, new_sensorid by id, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 8 pipeline}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+pipeline Update of new_ed1reading, new_sensorid by key with partitionid: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 9 pipeline}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+pipeline Update of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 10 pipeline}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+pipeline Update of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 11 pipeline}, new_sensorid=null, new_sensoridpid=null
+pipeline Update of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 12 pipeline}, new_sensorid=null, new_sensoridpid=null
+pipeline Update of new_ed1reading, new_sensorid cleared: OK UpdateResponse|Update
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 13 pipeline}, new_sensorid=null, new_sensoridpid=null
+pipeline Update of new_ed1sensor, its own new_accountid set: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor pipeline}, partitionid=null, new_accountid={a:account}
+pipeline Update of new_ed1sensor, its own new_accountid cleared: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor pipeline}, partitionid=null, new_accountid=null
+=== boundary ===
+boundary Create of new_ed1reading, new_sensorid by id, a row with a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 0 boundary}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+boundary Create of new_ed1reading, new_sensorid by id, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 1 boundary}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+boundary Create of new_ed1reading, new_sensorid by key with partitionid: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 2 boundary}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+boundary Create of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK CreateResponse|Create
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 3 boundary}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+boundary Create of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+boundary Create of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: no row ---
+boundary Create of new_ed1reading, new_sensorid cleared: OK CreateResponse|Create
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 6 boundary}, new_sensorid=null, new_sensoridpid=null
+boundary Update of new_ed1reading, new_sensorid by id, a row with a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 7 boundary}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+boundary Update of new_ed1reading, new_sensorid by id, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 8 boundary}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+boundary Update of new_ed1reading, new_sensorid by key with partitionid: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 9 boundary}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+boundary Update of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: OK UpdateResponse|Update
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor without a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor without a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 10 boundary}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+boundary Update of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:sensor in a partition}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:sensor in a partition}
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 11 boundary}, new_sensorid=null, new_sensoridpid=null
+boundary Update of new_ed1reading, new_sensorid by a key naming a missing row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller new_sensorid: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:missing sensor}
+      partitionid: String:"ed1-lookups-1"
+    RowVersion: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 12 boundary}, new_sensorid=null, new_sensoridpid=null
+boundary Update of new_ed1reading, new_sensorid cleared: OK UpdateResponse|Update
+  caller new_sensorid: null
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 13 boundary}, new_sensorid=null, new_sensoridpid=null
+boundary Update of new_ed1sensor, its own new_accountid set: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor boundary}, partitionid=null, new_accountid={a:account}
+boundary Update of new_ed1sensor, its own new_accountid cleared: OK UpdateResponse|Update
+  result x-ms-session-token: 0:{version}
+  caller new_accountid: null
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor boundary}, partitionid=null, new_accountid=null
+=== webapi ===
+webapi Create of new_ed1reading, new_sensorid by id, a row with a partition: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1readings({a:reading 0 webapi})
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 0 webapi}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+webapi Create of new_ed1reading, new_sensorid by id, a row without a partition: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1readings({a:reading 1 webapi})
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 1 webapi}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+webapi Create of new_ed1reading, new_sensorid by key with partitionid: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1readings({a:reading 2 webapi})
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 2 webapi}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+webapi Create of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1readings({a:reading 3 webapi})
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 3 webapi}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+webapi Create of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1reading: no row ---
+webapi Create of new_ed1reading, new_sensorid by a key naming a missing row: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:missing sensor} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1reading: no row ---
+webapi Create of new_ed1reading, new_sensorid cleared: 204 (no body)
+  header x-ms-session-token: none
+  header OData-EntityId: http://localhost/api/data/v9.2/new_ed1readings({a:reading 6 webapi})
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 6 webapi}, new_sensorid=null, new_sensoridpid=null
+webapi Update of new_ed1reading, new_sensorid by id, a row with a partition: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 7 webapi}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+webapi Update of new_ed1reading, new_sensorid by id, a row without a partition: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 8 webapi}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+webapi Update of new_ed1reading, new_sensorid by key with partitionid: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 9 webapi}, new_sensorid={a:sensor in a partition}, new_sensoridpid="ed1-lookups-1"
+webapi Update of new_ed1reading, new_sensorid by key without partitionid, a row without a partition: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 10 webapi}, new_sensorid={a:sensor without a partition}, new_sensoridpid=null
+webapi Update of new_ed1reading, new_sensorid by key without partitionid, a row with a partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:sensor in a partition} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 11 webapi}, new_sensorid=null, new_sensoridpid=null
+webapi Update of new_ed1reading, new_sensorid by a key naming a missing row: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:missing sensor} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 12 webapi}, new_sensorid=null, new_sensoridpid=null
+webapi Update of new_ed1reading, new_sensorid cleared: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1reading: 1 row(s) ---
+  new_ed1readingid={a:reading 13 webapi}, new_sensorid=null, new_sensoridpid=null
+webapi Update of new_ed1sensor, its own new_accountid set: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor webapi}, partitionid=null, new_accountid={a:account}
+webapi Update of new_ed1sensor, its own new_accountid cleared: 204 (no body)
+  header x-ms-session-token: 0:{version}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor webapi}, partitionid=null, new_accountid=null
