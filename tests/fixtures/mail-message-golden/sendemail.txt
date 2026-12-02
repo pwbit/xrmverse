@@ -1,0 +1,740 @@
+=== service ===
+service IssueSend false, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send false service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, directioncode=1, senton={date}, deliveryattempts=null, subject="crg-send false service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=3
+--- send job: 0 row(s) ---
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service IssueSend true, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send true service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send true service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 1 service}"}", ownerid={user}, regardingobjectid={a:email 1 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service TrackingToken given, in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-in service {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-in service {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 2 service}"}", ownerid={user}, regardingobjectid={a:email 2 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service TrackingToken given, not in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-out service {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-out service {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 3 service}"}", ownerid={user}, regardingobjectid={a:email 3 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service tracking on, no TrackingToken (nexttrackingnumber 7): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send tracked service {run} CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send tracked service {run} CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 4 service}"}", ownerid={user}, regardingobjectid={a:email 4 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+service failed email sent again, its own token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send failed service {run} CRM:0005"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send failed service {run} CRM:0005", trackingtoken="CRM:0005"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 5 service}"}", ownerid={user}, regardingobjectid={a:email 5 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service another email's token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"Re: crg-send quoted service {run} CRM:0042 CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="Re: crg-send quoted service {run} CRM:0042 CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 6 service}"}", ownerid={user}, regardingobjectid={a:email 6 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+service tracking off, TrackingToken given: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send off service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send off service {run}", trackingtoken="XV:0001"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 7 service}"}", ownerid={user}, regardingobjectid={a:email 7 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service no subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 8 service}"}", ownerid={user}, regardingobjectid={a:email 8 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+service from a queue with an active queue item: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queued service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queued service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 9 service}","queueItems":["{a:item service}"]}", ownerid={user}, regardingobjectid={a:email 9 service}
+--- queue items: 1 row(s) ---
+queueid={a:queue}, statecode=1, statuscode=2
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service allowunresolvedpartiesonemailsend on, an address-only recipient: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send unresolved service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send unresolved service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 10 service}"}", ownerid={user}, regardingobjectid={a:email 10 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service queueOnly, a queue sender: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queue-only service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queue-only service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 11 service}"}", ownerid={user}, regardingobjectid={a:email 11 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+service no from, under CallerId impersonation: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send impersonated service {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send impersonated service {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:impersonated user}, addressused="crg.user.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 12 service}"}", ownerid={a:impersonated user}, regardingobjectid={a:email 12 service}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+=== pipeline ===
+pipeline IssueSend false, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send false pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, directioncode=1, senton={date}, deliveryattempts=null, subject="crg-send false pipeline {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=3
+--- send job: 0 row(s) ---
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline IssueSend true, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send true pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send true pipeline {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 1 pipeline}"}", ownerid={user}, regardingobjectid={a:email 1 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline TrackingToken given, in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-in pipeline {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-in pipeline {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 2 pipeline}"}", ownerid={user}, regardingobjectid={a:email 2 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline TrackingToken given, not in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-out pipeline {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-out pipeline {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 3 pipeline}"}", ownerid={user}, regardingobjectid={a:email 3 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline tracking on, no TrackingToken (nexttrackingnumber 7): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send tracked pipeline {run} CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send tracked pipeline {run} CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 4 pipeline}"}", ownerid={user}, regardingobjectid={a:email 4 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+pipeline failed email sent again, its own token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send failed pipeline {run} CRM:0005"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send failed pipeline {run} CRM:0005", trackingtoken="CRM:0005"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 5 pipeline}"}", ownerid={user}, regardingobjectid={a:email 5 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline another email's token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"Re: crg-send quoted pipeline {run} CRM:0042 CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="Re: crg-send quoted pipeline {run} CRM:0042 CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 6 pipeline}"}", ownerid={user}, regardingobjectid={a:email 6 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+pipeline tracking off, TrackingToken given: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send off pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send off pipeline {run}", trackingtoken="XV:0001"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 7 pipeline}"}", ownerid={user}, regardingobjectid={a:email 7 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline no subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 8 pipeline}"}", ownerid={user}, regardingobjectid={a:email 8 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+pipeline from a queue with an active queue item: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queued pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queued pipeline {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 9 pipeline}","queueItems":["{a:item pipeline}"]}", ownerid={user}, regardingobjectid={a:email 9 pipeline}
+--- queue items: 1 row(s) ---
+queueid={a:queue}, statecode=1, statuscode=2
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline allowunresolvedpartiesonemailsend on, an address-only recipient: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send unresolved pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send unresolved pipeline {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 10 pipeline}"}", ownerid={user}, regardingobjectid={a:email 10 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+pipeline queueOnly, a queue sender: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queue-only pipeline {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queue-only pipeline {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 11 pipeline}"}", ownerid={user}, regardingobjectid={a:email 11 pipeline}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+=== boundary ===
+boundary IssueSend false, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send false boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, directioncode=1, senton={date}, deliveryattempts=null, subject="crg-send false boundary {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=3
+--- send job: 0 row(s) ---
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary IssueSend true, no from: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send true boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send true boundary {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 1 boundary}"}", ownerid={user}, regardingobjectid={a:email 1 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary TrackingToken given, in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-in boundary {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-in boundary {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 2 boundary}"}", ownerid={user}, regardingobjectid={a:email 2 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary TrackingToken given, not in the subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send given-out boundary {run} CRM:0099"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-out boundary {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 3 boundary}"}", ownerid={user}, regardingobjectid={a:email 3 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary tracking on, no TrackingToken (nexttrackingnumber 7): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send tracked boundary {run} CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send tracked boundary {run} CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 4 boundary}"}", ownerid={user}, regardingobjectid={a:email 4 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+boundary failed email sent again, its own token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send failed boundary {run} CRM:0005"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send failed boundary {run} CRM:0005", trackingtoken="CRM:0005"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 5 boundary}"}", ownerid={user}, regardingobjectid={a:email 5 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary another email's token in the subject: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"Re: crg-send quoted boundary {run} CRM:0042 CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="Re: crg-send quoted boundary {run} CRM:0042 CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 6 boundary}"}", ownerid={user}, regardingobjectid={a:email 6 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+boundary tracking off, TrackingToken given: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send off boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send off boundary {run}", trackingtoken="XV:0001"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 7 boundary}"}", ownerid={user}, regardingobjectid={a:email 7 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary no subject (tracking on): OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"CRM:0007"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 8 boundary}"}", ownerid={user}, regardingobjectid={a:email 8 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+boundary from a queue with an active queue item: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queued boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queued boundary {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 9 boundary}","queueItems":["{a:item boundary}"]}", ownerid={user}, regardingobjectid={a:email 9 boundary}
+--- queue items: 1 row(s) ---
+queueid={a:queue}, statecode=1, statuscode=2
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary allowunresolvedpartiesonemailsend on, an address-only recipient: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send unresolved boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send unresolved boundary {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 10 boundary}"}", ownerid={user}, regardingobjectid={a:email 10 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+boundary queueOnly, a queue sender: OK SendEmailResponse|SendEmail
+Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+ResponseName: String:"SendEmail"
+Results: ParameterCollection[1]
+  Subject: String:"crg-send queue-only boundary {run}"
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queue-only boundary {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 11 boundary}"}", ownerid={user}, regardingobjectid={a:email 11 boundary}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+=== webapi ===
+webapi IssueSend false, no from: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send false webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, directioncode=1, senton={date}, deliveryattempts=null, subject="crg-send false webapi {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=3
+--- send job: 0 row(s) ---
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi IssueSend true, no from: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send true webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send true webapi {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 1 webapi}"}", ownerid={user}, regardingobjectid={a:email 1 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi TrackingToken given, in the subject (tracking on): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send given-in webapi {run} CRM:0099"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-in webapi {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 2 webapi}"}", ownerid={user}, regardingobjectid={a:email 2 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi TrackingToken given, not in the subject (tracking on): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send given-out webapi {run} CRM:0099"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send given-out webapi {run} CRM:0099", trackingtoken="CRM:0099"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 3 webapi}"}", ownerid={user}, regardingobjectid={a:email 3 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi tracking on, no TrackingToken (nexttrackingnumber 7): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send tracked webapi {run} CRM:0007"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send tracked webapi {run} CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 4 webapi}"}", ownerid={user}, regardingobjectid={a:email 4 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+webapi failed email sent again, its own token in the subject: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send failed webapi {run} CRM:0005"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send failed webapi {run} CRM:0005", trackingtoken="CRM:0005"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 5 webapi}"}", ownerid={user}, regardingobjectid={a:email 5 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi another email's token in the subject: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"Re: crg-send quoted webapi {run} CRM:0042 CRM:0007"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="Re: crg-send quoted webapi {run} CRM:0042 CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 6 webapi}"}", ownerid={user}, regardingobjectid={a:email 6 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+webapi tracking off, TrackingToken given: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send off webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send off webapi {run}", trackingtoken="XV:0001"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 7 webapi}"}", ownerid={user}, regardingobjectid={a:email 7 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi no subject (tracking on): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"CRM:0007"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="CRM:0007", trackingtoken="CRM:0007"
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 8 webapi}"}", ownerid={user}, regardingobjectid={a:email 8 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=8
+webapi from a queue with an active queue item: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send queued webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queued webapi {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 9 webapi}","queueItems":["{a:item webapi}"]}", ownerid={user}, regardingobjectid={a:email 9 webapi}
+--- queue items: 1 row(s) ---
+queueid={a:queue}, statecode=1, statuscode=2
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi allowunresolvedpartiesonemailsend on, an address-only recipient: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send unresolved webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send unresolved webapi {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={user}, addressused=null
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 10 webapi}"}", ownerid={user}, regardingobjectid={a:email 10 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7
+webapi queueOnly, a queue sender: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"crg-send queue-only webapi {run}"}
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, directioncode=1, senton=null, deliveryattempts=0, subject="crg-send queue-only webapi {run}", trackingtoken=null
+--- from: 1 row(s) ---
+partyid={a:queue}, addressused="crg.queue.{run}@example.com"
+--- activitypointer: 1 row(s) ---
+statecode=1, statuscode=6
+--- send job: 1 row(s) ---
+operationtype=99011, name="SendEmail", messagename="SendEmail", data="{"emailId":"{a:email 11 webapi}"}", ownerid={user}, regardingobjectid={a:email 11 webapi}
+--- queue items: 0 row(s) ---
+--- organization: 1 row(s) ---
+nexttrackingnumber=7

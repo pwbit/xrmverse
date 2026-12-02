@@ -97,11 +97,6 @@ public sealed partial class CoreOperations
     public Task UpdateAsync(DataSession s, Caller caller, Entity entity, CancellationToken ct, bool detectDuplicates = false) =>
         UpdateAsync(s, caller, entity, AuditActions.Update, null, ct, detectDuplicates);
 
-    /// <summary>The SDK twin of <see cref="UpdateRecordForMessageAsync"/> (SendEmail and its send job). <paramref name="server"/> carries
-    /// model values (<see cref="ServerValues"/>), not SDK ones.</summary>
-    internal Task UpdateForMessageAsync(DataSession s, Caller caller, Entity entity, int auditAction, ServerValues server, CancellationToken ct) =>
-        UpdateAsync(s, caller, entity, auditAction, server, ct);
-
     private Task UpdateAsync(DataSession s, Caller caller, Entity entity, int auditAction, ServerValues? server, CancellationToken ct,
         bool detectDuplicates = false)
     {

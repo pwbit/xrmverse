@@ -1,0 +1,397 @@
+service SendEmail, EmailId a Guid: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 0 service}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+service SendEmail, EmailId a string: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: System.String, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: String:"{a:email 1 service}"
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+service SendEmail, EmailId an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: Xrmd.Model.Records.RecordReference, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{a:email 2 service}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+service SendEmail, IssueSend missing: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    EmailId: Guid:{a:email 3 service}
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+service SendEmail, IssueSend a string: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.String)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 4 service}
+    IssueSend: String:"false"
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+service SendEmail, TrackingToken an int: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 5 service}
+    IssueSend: Boolean:False
+    TrackingToken: Int32:42
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+service SendEmail, TrackingToken empty: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 6 service}
+    IssueSend: Boolean:False
+    TrackingToken: String:""
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+service SendEmail, TrackingToken whitespace: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 7 service}
+    IssueSend: Boolean:False
+    TrackingToken: String:"  "
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken="  "
+service SendEmail, the name in lower case: OK SendEmailResponse|SendEmail
+  seam: sendemail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"sendemail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 8 service}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+service GetTrackingTokenEmail, Subject a string: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail(Subject: System.String)
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: String:"crg subject"
+service GetTrackingTokenEmail, no Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail()
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[0]
+service GetTrackingTokenEmail, Subject an int: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: Int32:42
+service GetTrackingTokenEmail, Subject an EntityReference: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: Xrmd.Model.Records.RecordReference)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{unknown}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+pipeline SendEmail, EmailId a Guid: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 0 pipeline}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+pipeline SendEmail, EmailId a string: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: System.String, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: String:"{a:email 1 pipeline}"
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+pipeline SendEmail, EmailId an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: Xrmd.Model.Records.RecordReference, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{a:email 2 pipeline}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+pipeline SendEmail, IssueSend missing: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    EmailId: Guid:{a:email 3 pipeline}
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+pipeline SendEmail, IssueSend a string: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.String)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 4 pipeline}
+    IssueSend: String:"false"
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+pipeline SendEmail, TrackingToken an int: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 5 pipeline}
+    IssueSend: Boolean:False
+    TrackingToken: Int32:42
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+pipeline SendEmail, TrackingToken empty: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 6 pipeline}
+    IssueSend: Boolean:False
+    TrackingToken: String:""
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+pipeline SendEmail, TrackingToken whitespace: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 7 pipeline}
+    IssueSend: Boolean:False
+    TrackingToken: String:"  "
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken="  "
+pipeline SendEmail, the name in lower case: OK SendEmailResponse|SendEmail
+  seam: sendemail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"sendemail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 8 pipeline}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+pipeline GetTrackingTokenEmail, Subject a string: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail(Subject: System.String)
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: String:"crg subject"
+pipeline GetTrackingTokenEmail, no Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail()
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[0]
+pipeline GetTrackingTokenEmail, Subject an int: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: Int32:42
+pipeline GetTrackingTokenEmail, Subject an EntityReference: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: Xrmd.Model.Records.RecordReference)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{unknown}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+boundary SendEmail, EmailId a Guid: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 0 boundary}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+boundary SendEmail, EmailId a string: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: System.String, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: String:"{a:email 1 boundary}"
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+boundary SendEmail, EmailId an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'EmailId' of request 'SendEmail' is missing or not a Guid.
+  seam: SendEmail(EmailId: Xrmd.Model.Records.RecordReference, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{a:email 2 boundary}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+boundary SendEmail, IssueSend missing: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    EmailId: Guid:{a:email 3 boundary}
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+boundary SendEmail, IssueSend a string: XrmdFaultException|0x80040203|400|Required parameter 'IssueSend' of request 'SendEmail' is missing or not a Boolean.
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.String)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 4 boundary}
+    IssueSend: String:"false"
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+boundary SendEmail, TrackingToken an int: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 5 boundary}
+    IssueSend: Boolean:False
+    TrackingToken: Int32:42
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+boundary SendEmail, TrackingToken empty: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 6 boundary}
+    IssueSend: Boolean:False
+    TrackingToken: String:""
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+boundary SendEmail, TrackingToken whitespace: OK SendEmailResponse|SendEmail
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean, TrackingToken: System.String)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    EmailId: Guid:{a:email 7 boundary}
+    IssueSend: Boolean:False
+    TrackingToken: String:"  "
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken="  "
+boundary SendEmail, the name in lower case: OK SendEmailResponse|SendEmail
+  seam: sendemail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: OrganizationRequest
+  RequestName: String:"sendemail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 8 boundary}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, trackingtoken=null
+boundary SendEmail, server values (boundary): InvalidOperationException|-|-|Server values are written on a Create only, not on 'SendEmail'.
+  seam: SendEmail(EmailId: System.Guid, IssueSend: System.Boolean)
+Request: SendEmailRequest
+  RequestName: String:"SendEmail"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    EmailId: Guid:{a:email 9 boundary}
+    IssueSend: Boolean:False
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, trackingtoken=null
+boundary GetTrackingTokenEmail, Subject a string: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail(Subject: System.String)
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: String:"crg subject"
+boundary GetTrackingTokenEmail, no Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+  seam: GetTrackingTokenEmail()
+Request: GetTrackingTokenEmailRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[0]
+boundary GetTrackingTokenEmail, Subject an int: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: System.Int32)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: Int32:42
+boundary GetTrackingTokenEmail, Subject an EntityReference: XrmdFaultException|0x80040203|400|The parameter 'Subject' of request 'GetTrackingTokenEmail' must be a string.
+  seam: GetTrackingTokenEmail(Subject: Xrmd.Model.Records.RecordReference)
+Request: OrganizationRequest
+  RequestName: String:"GetTrackingTokenEmail"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Subject: EntityReference
+      LogicalName: String:"email"
+      Id: Guid:{unknown}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null

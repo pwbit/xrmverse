@@ -1,17 +1,16 @@
 using System.Globalization;
 using System.Text;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using MimeKit;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Security;
 
@@ -51,7 +50,9 @@ public sealed class IncomingImportException(string message, Exception inner) : E
 /// variable <see cref="MailSchema.MailboxDeliveryVariable"/> = the mailbox id (<c>D</c> format); the email's owner is the mailbox's owner.
 /// The email's <c>senton</c> (the Date header, else the time the server received it), <c>correlationmethod</c> and <c>emailsender</c> are
 /// server values (<see cref="InvocationContext.ServerSetValues"/>). A regarding record or parent email the delivery user may not append
-/// to is left out, so the delivery is not refused for it.</para>
+/// to is left out, so the delivery is not refused for it. The requests are model requests run on one <see cref="ModelRequestChain"/>
+/// (<see cref="PipelineExecutor.ExecuteModelAsync"/>), so a step sees the one email reference of the attachments, the note and AddToQueue
+/// as one instance.</para>
 /// <para>Nothing is committed when the import fails. A failure raised by the import's own pipeline (a plug-in, a validation, a privilege)
 /// is thrown as <see cref="IncomingImportException"/>; any other exception (the database, a cancellation, a setup error such as an
 /// unknown filtering method) propagates unchanged.</para>
@@ -151,27 +152,29 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
 
         var shared = new Dictionary<string, object> { [MailSchema.MailboxDeliveryVariable] = mailbox.Id.ToString("D") };
         var correlationId = Guid.NewGuid();
-        Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, IReadOnlyDictionary<string, object?>? setValues = null) =>
+        // One chain for the import's requests: the email reference they share reaches the steps as one instance.
+        var chain = new ModelRequestChain();
+        Task<Response> ExecuteAsync(Request request, IReadOnlyDictionary<string, object?>? setValues = null) =>
             RunAsync(mailbox, item, request, new InvocationContext(user, user.UserId, 1, null, s, correlationId)
             {
-                ServerSharedVariables = shared, ServerSetValues = setValues,
+                ServerSharedVariables = shared, ServerSetValues = setValues, Chain = chain,
             }, ct);
 
-        var table = metadata.GetEntity(s, Email) ?? throw new InvalidOperationException("The email table is missing.");
+        var table = metadata.GetTable(s, Email) ?? throw new InvalidOperationException("The email table is missing.");
         var (fromList, to, cc, bcc, sender, ambiguous) = IncomingParties.Build(from,
             [.. mail.To.Select(Match)], [.. mail.Cc.Select(Match)], [.. mail.Bcc.Select(Match)]);
         // A party the delivery user may not read keeps its address only, so the delivery is not refused for it (ruling Y2 of the Create).
         var readable = new Dictionary<(string, Guid), bool>();
-        foreach (var party in new[] { fromList, to, cc, bcc }.SelectMany(l => l.Entities))
-            if (party.GetAttributeValue<EntityReference>(ActivitySchema.PartyId) is { } record
-                && !await CanAccessAsync(s, user, record, AccessRights.ReadAccess, readable, ct))
+        foreach (var party in new[] { fromList, to, cc, bcc }.SelectMany(l => l.Records))
+            if (party.GetValue<RecordReference>(ActivitySchema.PartyId) is { } record
+                && !await CanAccessAsync(s, user, record, AccessMask.ReadAccess, readable, ct))
                 party[ActivitySchema.PartyId] = null;
         if (sender is not null && !readable.GetValueOrDefault((sender.LogicalName, sender.Id))) sender = null;
-        var email = new Entity(Email, emailId)
+        var email = new Record(Email, emailId)
         {
             ["directioncode"] = false,
-            ["statecode"] = new OptionSetValue(1),
-            ["statuscode"] = new OptionSetValue(QueueSchema.ReceivedEmailStatus),
+            ["statecode"] = new ChoiceValue(1),
+            ["statuscode"] = new ChoiceValue(QueueSchema.ReceivedEmailStatus),
             ["subject"] = Fit(table, "subject", mail.Subject),
             ["description"] = Fit(table, "description", mail.HtmlBody),
             ["to"] = to,
@@ -183,41 +186,47 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
             ["sender"] = Fit(table, "sender", mail.FromAddress),
             ["torecipients"] = Fit(table, "torecipients", string.Join(';', mail.To)),
             ["isduplicatesenderunresolved"] = ambiguous,
-            ["ownerid"] = new EntityReference(mailbox.OwnerTable, mailbox.OwnerId),
+            ["ownerid"] = new RecordReference { LogicalName = mailbox.OwnerTable, Id = mailbox.OwnerId },
         };
         if (mail.FromAddress.Length > 0) email["from"] = fromList;
         var appendable = new Dictionary<(string, Guid), bool>();
-        if (correlation.Regarding is { } regarding && await CanAccessAsync(s, user, regarding, AccessRights.AppendToAccess, appendable, ct))
+        if (correlation.Regarding is { } regarding && await CanAccessAsync(s, user, regarding, AccessMask.AppendToAccess, appendable, ct))
             email["regardingobjectid"] = regarding;
         if (correlation.ParentEmailId is { } parentId
-            && await CanAccessAsync(s, user, new EntityReference(Email, parentId), AccessRights.AppendToAccess, appendable, ct))
-            email["parentactivityid"] = new EntityReference(Email, parentId);
+            && await CanAccessAsync(s, user, new RecordReference { LogicalName = Email, Id = parentId }, AccessMask.AppendToAccess, appendable, ct))
+            email["parentactivityid"] = new RecordReference { LogicalName = Email, Id = parentId };
         // Final review M5: with neither the parent nor the regarding record kept, the email is linked to nothing: method None.
         var method = email.Contains("parentactivityid") || email.Contains("regardingobjectid") ? correlation.Method : MailSchema.CorrelationNone;
 
         var serverValues = new Dictionary<string, object?>
         {
             ["senton"] = mail.SentOn ?? DateTime.SpecifyKind(item.ReceivedOn, DateTimeKind.Utc),
-            ["correlationmethod"] = new OptionSetValue(method),
+            ["correlationmethod"] = new ChoiceValue(method),
         };
         if (sender is not null) serverValues["emailsender"] = sender;
-        await ExecuteAsync(new CreateRequest { Target = email }, serverValues);
+        await ExecuteAsync(Create(email), serverValues);
 
-        var target = new EntityReference(Email, emailId);
+        var target = new RecordReference { LogicalName = Email, Id = emailId };
         await AttachAsync(s, target, mail.Attachments, request => ExecuteAsync(request), ct);
 
         if (mailbox.QueueId is { } queue)
-            await ExecuteAsync(new AddToQueueRequest { Target = target, DestinationQueueId = queue });
+            await ExecuteAsync(new Request { Name = QueueSchema.AddToQueue, Parameters = { ["Target"] = target, ["DestinationQueueId"] = queue } });
         return ImportOutcome.Created;
     }
 
-    /// <summary>Runs one request of the import; a failure the pipeline raises (<see cref="XrmdFaultException"/>) becomes an <see cref="IncomingImportException"/>.</summary>
-    private async Task<OrganizationResponse> RunAsync(MailboxReceiver mailbox, IncomingRef item, OrganizationRequest request, InvocationContext invocation,
+    /// <summary>The model Create of <paramref name="target"/>.</summary>
+    private static Request Create(Record target) => new() { Name = "Create", Parameters = { ["Target"] = target } };
+
+    /// <summary>
+    /// Runs one request of the import through the pipeline's model entry (<see cref="PipelineExecutor.ExecuteModelAsync"/>); a failure the
+    /// pipeline raises (<see cref="XrmdFaultException"/>) becomes an <see cref="IncomingImportException"/>.
+    /// </summary>
+    private async Task<Response> RunAsync(MailboxReceiver mailbox, IncomingRef item, Request request, InvocationContext invocation,
         CancellationToken ct)
     {
         try
         {
-            return await pipeline.ExecuteAsync(request, invocation, ct);
+            return await pipeline.ExecuteModelAsync(request, invocation, ct);
         }
         catch (XrmdFaultException ex)
         {
@@ -229,11 +238,11 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
     /// One <c>activitymimeattachment</c> Create per admitted attachment; one that is blocked (<c>organization.blockedattachments</c>) or
     /// larger than <c>organization.maxuploadfilesize</c> is not stored, and one note on the email names each such file and why.
     /// </summary>
-    private async Task AttachAsync(DataSession s, EntityReference email, IReadOnlyList<IncomingAttachment> attachments,
-        Func<OrganizationRequest, Task<OrganizationResponse>> execute, CancellationToken ct)
+    private async Task AttachAsync(DataSession s, RecordReference email, IReadOnlyList<IncomingAttachment> attachments,
+        Func<Request, Task<Response>> execute, CancellationToken ct)
     {
         if (attachments.Count == 0) return;
-        var attachmentTable = metadata.GetEntity(s, MailSchema.Attachment) ?? throw new InvalidOperationException("The email attachment table is missing.");
+        var attachmentTable = metadata.GetTable(s, MailSchema.Attachment) ?? throw new InvalidOperationException("The email attachment table is missing.");
         var maxSize = await CoreOperations.MaxUploadFileSizeAsync(s, ct);
         var skipped = new List<string>();
         using (EmailAttachments.BeginImport(s, email.Id))
@@ -252,35 +261,29 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
                         $"'{fileName}': it is {attachment.Body.LongLength} bytes long, more than the organization's maximum upload file size of {maxSize} bytes (maxuploadfilesize)."));
                     continue;
                 }
-                await execute(new CreateRequest
+                await execute(Create(new Record(MailSchema.Attachment)
                 {
-                    Target = new Entity(MailSchema.Attachment)
-                    {
-                        [ActivitySchema.ObjectId] = email,
-                        [ActivitySchema.FileName] = fileName,
-                        [ActivitySchema.MimeType] = Fit(attachmentTable, ActivitySchema.MimeType, attachment.MimeType),
-                        [MailSchema.AttachmentBody] = Convert.ToBase64String(attachment.Body),
-                    },
-                });
+                    [ActivitySchema.ObjectId] = email,
+                    [ActivitySchema.FileName] = fileName,
+                    [ActivitySchema.MimeType] = Fit(attachmentTable, ActivitySchema.MimeType, attachment.MimeType),
+                    [MailSchema.AttachmentBody] = Convert.ToBase64String(attachment.Body),
+                }));
             }
         }
         if (skipped.Count == 0) return;
-        await execute(new CreateRequest
+        await execute(Create(new Record(ActivitySchema.Annotation)
         {
-            Target = new Entity(ActivitySchema.Annotation)
-            {
-                [ActivitySchema.ObjectId] = email,
-                ["subject"] = "Attachments not imported",
-                [ActivitySchema.NoteText] = "These attachments of the incoming message were not imported:\n" + string.Join('\n', skipped),
-            },
-        });
+            [ActivitySchema.ObjectId] = email,
+            ["subject"] = "Attachments not imported",
+            [ActivitySchema.NoteText] = "These attachments of the incoming message were not imported:\n" + string.Join('\n', skipped),
+        }));
     }
 
     /// <summary>
     /// Whether <paramref name="user"/> holds <paramref name="right"/> on <paramref name="record"/> (the guard's rule for a party or a lookup
     /// the email's Create sets), remembered in <paramref name="known"/>; a record that no longer exists counts as no.
     /// </summary>
-    private async Task<bool> CanAccessAsync(DataSession s, Caller user, EntityReference record, AccessRights right,
+    private async Task<bool> CanAccessAsync(DataSession s, Caller user, RecordReference record, AccessMask right,
         Dictionary<(string, Guid), bool> known, CancellationToken ct)
     {
         if (known.TryGetValue((record.LogicalName, record.Id), out var held)) return held;
@@ -307,17 +310,20 @@ public sealed class IncomingEmailImporter(IDbConnectionFactory factory, Pipeline
     /// brackets, when it fits the string column <paramref name="column"/>; null otherwise (a longer id is never stored cut, and a message
     /// keyed by its content has none).
     /// </summary>
-    private static string? Stored(EntityMetadata table, string column, string? normalized) =>
+    private static string? Stored(TableDefinition table, string column, string? normalized) =>
         normalized is null || Bracketed(normalized) is not { } value || Fit(table, column, value) != value ? null : value;
 
-    /// <summary><paramref name="value"/> cut to the length of the string column <paramref name="column"/> of <paramref name="table"/>.</summary>
-    private static string? Fit(EntityMetadata table, string column, string? value)
+    /// <summary>
+    /// <paramref name="value"/> cut to the <c>MaxLength</c> of the text or memo column <paramref name="column"/> of <paramref name="table"/>;
+    /// a column of any other type, or without a length, leaves it whole.
+    /// </summary>
+    private static string? Fit(TableDefinition table, string column, string? value)
     {
         if (value is null) return null;
         var max = table.Attributes?.FirstOrDefault(a => a.LogicalName == column) switch
         {
-            StringAttributeMetadata { MaxLength: { } length } => length,
-            MemoAttributeMetadata { MaxLength: { } length } => length,
+            TextColumn { MaxLength: { } length } => length,
+            MemoColumn { MaxLength: { } length } => length,
             _ => int.MaxValue,
         };
         return value.Length <= max ? value : value[..max];

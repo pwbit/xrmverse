@@ -1,16 +1,15 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Core.Mail;
 
 /// <summary>An address of an incoming email and the records that carry it.</summary>
 /// <param name="Address">The address as the message gave it.</param>
 /// <param name="Records">The active accounts and contacts, enabled users and active queues whose address equals it (ignoring case).</param>
-public sealed record AddressMatch(string Address, IReadOnlyList<EntityReference> Records);
+public sealed record AddressMatch(string Address, IReadOnlyList<RecordReference> Records);
 
 /// <summary>
 /// The parties of an incoming email (plan 4.1c, Task 5): the addresses of the message resolve to records, and the party lists of the
@@ -45,7 +44,7 @@ public static class IncomingParties
         ArgumentNullException.ThrowIfNull(addresses);
         // The original spelling of each distinct address (by its lower-case form); the first one wins.
         var byLower = new Dictionary<string, string>(StringComparer.Ordinal);
-        var found = new Dictionary<string, List<EntityReference>>(StringComparer.Ordinal);
+        var found = new Dictionary<string, List<RecordReference>>(StringComparer.Ordinal);
         foreach (var address in addresses)
         {
             if (string.IsNullOrWhiteSpace(address)) continue;
@@ -80,7 +79,7 @@ public static class IncomingParties
                             if (!rd.IsDBNull(i + 1) && rd.GetString(i + 1).Trim().ToLowerInvariant() is var lower && byLower.ContainsKey(lower))
                                 rowAddresses.Add(lower);
                         // One record, however many of its addresses (or columns) match.
-                        foreach (var lower in rowAddresses) found[lower].Add(new EntityReference(table, id));
+                        foreach (var lower in rowAddresses) found[lower].Add(new RecordReference { LogicalName = table, Id = id });
                     }
                 }
             }
@@ -89,14 +88,14 @@ public static class IncomingParties
     }
 
     private static bool HasColumn(IMetadataStore metadata, DataSession s, string table, string column) =>
-        metadata.GetEntity(s, table)?.Attributes?.Any(a => a.LogicalName == column) == true;
+        metadata.GetTable(s, table)?.Attributes?.Any(a => a.LogicalName == column) == true;
 
     /// <summary>
     /// The party lists of an incoming email. The sender is linked only with exactly one match, else its party carries the address alone
     /// (<c>SenderAmbiguous</c> tells more than one record matched); each recipient is one party per matching record, or one party with
     /// the address alone.
     /// </summary>
-    public static (EntityCollection From, EntityCollection To, EntityCollection Cc, EntityCollection Bcc, EntityReference? Sender, bool SenderAmbiguous)
+    public static (RecordCollection From, RecordCollection To, RecordCollection Cc, RecordCollection Bcc, RecordReference? Sender, bool SenderAmbiguous)
         Build(AddressMatch from, IReadOnlyList<AddressMatch> to, IReadOnlyList<AddressMatch> cc, IReadOnlyList<AddressMatch> bcc)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -104,31 +103,32 @@ public static class IncomingParties
         ArgumentNullException.ThrowIfNull(cc);
         ArgumentNullException.ThrowIfNull(bcc);
         var sender = from.Records.Count == 1 ? from.Records[0] : null;
-        var fromList = new EntityCollection([Party(sender, from.Address, ParticipationType.Sender)]) { EntityName = ActivitySchema.Party };
+        var fromList = new RecordCollection { EntityName = ActivitySchema.Party };
+        fromList.Records.Add(Party(sender, from.Address, ParticipationType.Sender));
         return (fromList, Recipients(to, ParticipationType.ToRecipient), Recipients(cc, ParticipationType.CcRecipient),
             Recipients(bcc, ParticipationType.BccRecipient), sender, from.Records.Count > 1);
     }
 
-    private static EntityCollection Recipients(IReadOnlyList<AddressMatch> matches, ParticipationType type)
+    private static RecordCollection Recipients(IReadOnlyList<AddressMatch> matches, ParticipationType type)
     {
-        var collection = new EntityCollection { EntityName = ActivitySchema.Party };
+        var collection = new RecordCollection { EntityName = ActivitySchema.Party };
         // A record that matches two addresses of the same list is one party.
         var seen = new HashSet<(string, Guid)>();
         var seenAddresses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var match in matches)
         {
-            if (match.Records.Count == 0 && seenAddresses.Add(match.Address.Trim())) collection.Entities.Add(Party(null, match.Address, type));
+            if (match.Records.Count == 0 && seenAddresses.Add(match.Address.Trim())) collection.Records.Add(Party(null, match.Address, type));
             foreach (var record in match.Records)
-                if (seen.Add((record.LogicalName, record.Id))) collection.Entities.Add(Party(record, match.Address, type));
+                if (seen.Add((record.LogicalName, record.Id))) collection.Records.Add(Party(record, match.Address, type));
         }
 
         return collection;
     }
 
-    private static Entity Party(EntityReference? record, string address, ParticipationType type) => new(ActivitySchema.Party)
+    private static Record Party(RecordReference? record, string address, ParticipationType type) => new(ActivitySchema.Party)
     {
         [ActivitySchema.PartyId] = record,
         [ActivitySchema.AddressUsed] = address,
-        [ActivitySchema.ParticipationTypeMask] = new OptionSetValue((int)type),
+        [ActivitySchema.ParticipationTypeMask] = new ChoiceValue((int)type),
     };
 }

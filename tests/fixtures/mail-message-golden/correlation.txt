@@ -1,0 +1,32 @@
+correlate In-Reply-To: method=3 parent={a:parent in-reply-to} regarding=account:{a:account}
+correlate References (the last known one): method=3 parent={a:parent references} regarding=account:{a:account}
+correlate a tracking token in the subject: method=4 parent={a:parent token} regarding=account:{a:account}
+correlate a conversation index: method=5 parent={a:parent index} regarding=account:{a:account}
+correlate correlation off (In-Reply-To of a known email): method=0 parent=null regarding=null
+correlate no hit: method=0 parent=null regarding=null
+correlate a parent without regarding: method=3 parent={a:parent without regarding} regarding=null
+correlate a parent regarding an unknown object type code: UnresolvedRegardingException|The email {a:parent unknown type} is regarding record {unknown}, but its object type code 2147000000 names no table.
+resolve: 7 key(s)
+  "crg.correlation.single.{run}@example.com" -> "crg.correlation.single.{run}@example.com" [contact:{a:contact}]
+  "crg.correlation.twin.{run}@example.com" -> "crg.correlation.twin.{run}@example.com" [contact:{a:twin contact a}, contact:{a:twin contact b}]
+  "crg.correlation.shared.{run}@example.com" -> "crg.correlation.shared.{run}@example.com" [account:{a:shared account}, contact:{a:shared contact}]
+  "crg.correlation.user.{run}@example.com" -> "crg.correlation.user.{run}@example.com" [systemuser:{a:user}]
+  "crg.correlation.queue.{run}@example.com" -> "crg.correlation.queue.{run}@example.com" [queue:{a:queue}]
+  "crg.correlation.none.{run}@example.com" -> "crg.correlation.none.{run}@example.com" []
+  " CRG.CORRELATION.SINGLE.{RUN}@EXAMPLE.COM " -> "crg.correlation.single.{run}@example.com" [contact:{a:contact}]
+  (an address of 332 characters) -> (an address of 332 characters) []
+build an ambiguous sender: sender=null ambiguous=true
+  from mask=1 partyid=null addressused=crg.correlation.twin.{run}@example.com
+  to mask=2 partyid=contact:{a:contact} addressused=crg.correlation.single.{run}@example.com
+  to mask=2 partyid=account:{a:shared account} addressused=crg.correlation.shared.{run}@example.com
+  to mask=2 partyid=contact:{a:shared contact} addressused=crg.correlation.shared.{run}@example.com
+  to mask=2 partyid=null addressused=crg.correlation.none.{run}@example.com
+  cc mask=3 partyid=systemuser:{a:user} addressused=crg.correlation.user.{run}@example.com
+  bcc mask=4 partyid=queue:{a:queue} addressused=crg.correlation.queue.{run}@example.com
+build one sender, the same address twice: sender=contact:{a:contact} ambiguous=false
+  from mask=1 partyid=contact:{a:contact} addressused=crg.correlation.single.{run}@example.com
+  to mask=2 partyid=null addressused=crg.correlation.none.{run}@example.com
+  to mask=2 partyid=systemuser:{a:user} addressused=crg.correlation.user.{run}@example.com
+  cc mask=3 partyid=systemuser:{a:user} addressused=crg.correlation.user.{run}@example.com
+build an unknown sender, no recipient: sender=null ambiguous=false
+  from mask=1 partyid=null addressused=crg.correlation.none.{run}@example.com

@@ -197,8 +197,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// <summary>
     /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
     /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
-    /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>): the
-    /// elastic Upsert and ExecuteCosmosSqlQuery, SendEmail and GetTrackingTokenEmail (<see cref="Core.EmailMessages"/>, plans 2.11 and 4.1b), reading the parameters from
+    /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>; S.2e4c2:
+    /// SendEmail and GetTrackingTokenEmail too, see <see cref="ExecuteMailAsync"/>): the elastic Upsert and ExecuteCosmosSqlQuery, reading the parameters from
     /// <c>request.Parameters</c> (the plug-ins' <c>InputParameters</c>) as they are after the pre-operation stages.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing parameter, plus the faults of the operation.</exception>
@@ -227,10 +227,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
             case ElasticCosmosQuery.MessageName:
                 UnmaskedData.Refuse(request);
                 return await ElasticCosmosQuery.ExecuteAsync(this, session, caller, request, ct);
-            case EmailMessages.SendEmail:
-                return await EmailMessages.ExecuteAsync(request, caller, session, ct);
-            case EmailMessages.GetTrackingTokenEmail:
-                return await EmailMessages.GetTrackingTokenAsync(request, session, ct);
             case "InitializeFileBlocksUpload":
                 var token = await files.InitializeUploadAsync(caller, Parameter<EntityReference>(request, "Target"),
                     OptionalString(request, "FileAttributeName") ?? "", OptionalString(request, "FileName") ?? "", session, ct);

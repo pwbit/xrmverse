@@ -1288,7 +1288,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     private static readonly string[] DuplicateMessages = [Publish, Unpublish, Retrieve, Bulk];
 
     /// <summary>
-    /// Decisions 5 and 6: the four duplicate messages are no longer bridged (the bridge keeps 15 names), the core's SDK boundary pairs
+    /// Decisions 5 and 6: the four duplicate messages are no longer bridged (the bridge kept 15 names; 13 since S.2e4c2 moved the two mail messages), the core's SDK boundary pairs
     /// each model response with today's typed SDK response, and through the pipeline each reaches the core as a model request
     /// (<c>BusinessEntity</c> a <see cref="Xrmd.Model.Records.Record"/>, <c>Query</c> a model query definition), answered there: the SDK
     /// handler seam (<see cref="CoreHandOff.HandlerRequest"/>) never fires. RetrieveDuplicates' <c>PagingInfo</c> is a top-level SDK
@@ -1298,7 +1298,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Duplicate_messages_left_the_bridge()
     {
-        Xrmd.Core.CoreSdkMessages.Bridged.Should().HaveCount(15);
+        Xrmd.Core.CoreSdkMessages.Bridged.Should().HaveCount(13);
         Xrmd.Core.CoreSdkMessages.Bridged.Should().NotContain(DuplicateMessages);
         (string Name, Type Type)[] typed =
         [

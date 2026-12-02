@@ -14,7 +14,7 @@ public delegate Task<Response> NestedRequest(Request request, CancellationToken 
 /// How the core runs a message: as <paramref name="Caller"/>, in <paramref name="Session"/>, with <paramref name="Nested"/> for the
 /// messages it writes through the pipeline (null when the caller has no pipeline), and with the columns the server writes on a Create
 /// (<paramref name="ServerSetValues"/>, plan 4.1c; null for every other call). S.2e3c3b1 (Decision 3): the values that reach the core
-/// are model values; <see cref="InvocationContext.ServerSetValues"/> holds SDK values, which the SDK boundary
+/// are model values; <see cref="InvocationContext.ServerSetValues"/> holds SDK or model values, whose SDK values the SDK boundary
 /// (<see cref="CoreSdkBoundary.CoreAsync"/>) reads in.
 /// </summary>
 public sealed record CoreCall(Caller Caller, DataSession Session, NestedRequest? Nested = null,
@@ -45,7 +45,7 @@ public interface IPipelineCore
     /// </para>
     /// <para>
     /// <see cref="CoreCall.ServerSetValues"/> are the columns the server writes on a Create (plan 4.1c), as model values (S.2e3c3b1; the
-    /// SDK values of <see cref="InvocationContext.ServerSetValues"/> are read in by <see cref="CoreSdkBoundary.CoreAsync"/>): set after
+    /// SDK or model values of <see cref="InvocationContext.ServerSetValues"/> are read in by <see cref="CoreSdkBoundary.CoreAsync"/>): set after
     /// the Target is validated, so a column not valid for Create may be among them; the Target never holds them. Null for every other
     /// call.
     /// </para>

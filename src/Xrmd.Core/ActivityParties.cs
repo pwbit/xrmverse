@@ -13,8 +13,8 @@ namespace Xrmd.Core;
 /// have no SQL column, each party is a row of <c>data.activityparty</c> with the column's participation type. The Core writes them
 /// in the session of the activity's Create and Update, keeps one Owner row (9) and, with a regarding record, one Regarding row (8),
 /// deletes them with the activity and marks them <c>ispartydeleted</c> when the party record is deleted. Rows are not audited
-/// (A21). On the model since S.2e3b (party lists are <see cref="RecordCollection"/>s); the SDK twin of the read is in
-/// <c>Sdk/ActivityParties.Sdk.cs</c>.
+/// (A21). On the model since S.2e3b (party lists are <see cref="RecordCollection"/>s); the SDK twin of the read went with its last
+/// callers, the mail messages, in S.2e4c2.
 /// </summary>
 public sealed partial class ActivityParties(IMetadataStore store)
 {

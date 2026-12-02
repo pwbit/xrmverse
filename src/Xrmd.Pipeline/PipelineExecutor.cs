@@ -40,6 +40,12 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
     public SdkMirror? Mirror { get; init; }
 
     /// <summary>
+    /// The <see cref="ModelRequestChain"/> a model request runs on (<see cref="PipelineExecutor.ExecuteModelAsync"/>): requests of one
+    /// chain share the chain's SDK mirror when no <see cref="Mirror"/> is given. Null for every other call, which keeps a mirror of its own.
+    /// </summary>
+    public ModelRequestChain? Chain { get; init; }
+
+    /// <summary>
     /// True for a write the core makes as the cascade of another (a request marked with <see cref="CascadeHint"/>, such as the child
     /// Delete of a Cascade delete relationship). Its plug-in steps run as for any nested request, but it triggers no workflow (plan
     /// 2.14, ruling W5): no real-time run and no background job. Not inherited: the requests of its plug-ins and of a workflow are
@@ -60,7 +66,8 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
     /// valid for Create); plug-ins see them in the post image, never in the Target. Only server code supplies them (no front end and no
     /// plug-in can), and they skip <c>ValidateWrite</c> (valid-for-Create, read-only and type checks): the server is trusted with the
     /// values; only a name that is not a column of the table fails. Only for a Create (any other message fails with
-    /// <see cref="InvalidOperationException"/>), and not inherited by the nested requests of the execution.
+    /// <see cref="InvalidOperationException"/>), and not inherited by the nested requests of the execution. SDK or model values (S.2e4c2,
+    /// Decision 2): the SDK boundary reads an SDK value in and keeps a model value as it is, so the core sees model values either way.
     /// </summary>
     public IReadOnlyDictionary<string, object?>? ServerSetValues { get; init; }
 }

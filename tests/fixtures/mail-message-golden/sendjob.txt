@@ -1,0 +1,164 @@
+run sent (success): message=null
+  suspension: none
+  provider calls: 1
+    from=crg.sender.{run}@example.com, to=[crg.recipient.{run}@example.com], subject=crg-job success {run}, in-reply-to=null, references=[]
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, deliveryattempts=1, messageid="<{messageid}@example.com>", inreplyto=null, senton={date}
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 1 row(s) ---
+emailid={a:email 0}, incoming=0
+run a reply in a chain of three: message=null
+  suspension: none
+  provider calls: 1
+    from=crg.sender.{run}@example.com, to=[crg.recipient.{run}@example.com], subject=crg-job reply {run}, in-reply-to=m3.{run}@customer.example, references=[m1.{run}@customer.example; m2.{run}@customer.example; m3.{run}@customer.example]
+--- email: 1 row(s) ---
+statecode=1, statuscode=3, deliveryattempts=1, messageid="<{messageid}@example.com>", inreplyto="<m3.{run}@customer.example>", senton={date}
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 1 row(s) ---
+emailid={a:email 1}, incoming=0
+run a queue sender no longer readable: message=The email {a:email 2} was not sent: Its sender, the queue {a:private queue}, is no longer readable by the user who sent it ({a:sender}).
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:private queue mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run a user sender who is not the owner: message=The email {a:email 3} was not sent: Its sender (from) is systemuser {a:other user}, neither the user who sent it nor a queue.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the policy turned queueOnly after the send: message=The email {a:email 4} was not sent: The email {a:email 4} cannot be sent: the environment setting xrmverse_EmailSendFrom is 'queueOnly', so only a queue sends email, and its sender (from) is systemuser {a:sender}. Set from to a queue.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the sender has no mailbox: message=The email {a:email 5} was not sent: The sender systemuser {a:sender} has no mailbox.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the mailbox is not approved: message=The email {a:email 6} was not sent: The email address of the mailbox of systemuser {a:sender} is not approved by a System Administrator (emailrouteraccessapproval).
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the mailbox has no profile: message=The email {a:email 7} was not sent: The mailbox of systemuser {a:sender} has no email server profile.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the mailbox is inactive: message=The email {a:email 8} was not sent: The mailbox of systemuser {a:sender} is inactive.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the mailbox is not Server-Side Synchronization: message=The email {a:email 9} was not sent: The mailbox of systemuser {a:sender} is not set up to send: its outgoing delivery method must be Server-Side Synchronization and outgoing email enabled.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run the mailbox is not tested: message=The email {a:email 10} was not sent: The outgoing email test of the mailbox of systemuser {a:sender} has not succeeded (outgoingemailstatus 0): test the mailbox first.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=0, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run a recipient without an address: message=The email {a:email 11} was not sent: The recipient contact {a:contact without address} in to has no email address.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run a recipient with an invalid address: message=The email {a:email 12} was not sent: A recipient in to has an email address that is not valid: 'crg not an address'.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run a permanent failure: message=The email {a:email 13} was not sent: SMTP authentication failed.
+  suspension: none
+  provider calls: 1
+    from=crg.sender.{run}@example.com, to=[crg.recipient.{run}@example.com], subject=crg-job permanent {run}, in-reply-to=null, references=[]
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=1, messageid="<{messageid}@example.com>", inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=2, lastsyncerror="SMTP authentication failed.", lastsyncerrorcount=1
+--- queue items: 0 row(s) ---
+--- message key: 1 row(s) ---
+emailid={a:email 13}, incoming=0
+run a transient failure: message=null
+  suspension: until=+00:01:00 data={"emailId":"{a:email 14}","attempts":1}
+  provider calls: 1
+    from=crg.sender.{run}@example.com, to=[crg.recipient.{run}@example.com], subject=crg-job transient {run}, in-reply-to=null, references=[]
+--- email: 1 row(s) ---
+statecode=1, statuscode=6, deliveryattempts=1, messageid="<{messageid}@example.com>", inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror="Server busy (1).", lastsyncerrorcount=1
+--- queue items: 0 row(s) ---
+--- message key: 1 row(s) ---
+emailid={a:email 14}, incoming=0
+run the email no longer Pending Send: message=The email {a:email 15} is no longer Pending Send (statecode 0, statuscode 1): nothing was sent.
+  suspension: none
+  provider calls: 0
+--- email: 1 row(s) ---
+statecode=0, statuscode=1, deliveryattempts=0, messageid=null, inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:sender mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 0 row(s) ---
+--- message key: 0 row(s) ---
+run a queue sender whose items were deactivated: message=The email {a:email 16} was not sent: SMTP server answered 550: 5.1.1 no such user
+  suspension: none
+  provider calls: 1
+    from=crg.public.{run}@example.com, to=[crg.recipient.{run}@example.com], subject=crg-job queued {run}, in-reply-to=null, references=[]
+--- email: 1 row(s) ---
+statecode=0, statuscode=8, deliveryattempts=1, messageid="<{messageid}@example.com>", inreplyto=null, senton=null
+--- sender mailbox: 1 row(s) ---
+mailboxid={a:public queue mailbox}, outgoingemailstatus=1, lastsyncerror=null, lastsyncerrorcount=0
+--- queue items: 1 row(s) ---
+queueid={a:public queue}, statecode=0, statuscode=1
+--- message key: 1 row(s) ---
+emailid={a:email 16}, incoming=0

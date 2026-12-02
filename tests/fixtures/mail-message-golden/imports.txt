@@ -1,0 +1,205 @@
+columns: subject MaxLength=800, description MaxLength=1073741823, messageid MaxLength=320
+import a user mailbox: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=24, description length=9
+messageid="<crg-user.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a queue mailbox: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=25, description length=9
+messageid="<crg-queue.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.stranger.{run}@example.com", torecipients="crg.import.queue.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:queue owner}, regardingobjectid=null, parentactivityid=null, emailsender=null
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid=null, addressused="crg.import.stranger.{run}@example.com"
+participationtypemask=2, partyid={a:queue}, addressused="crg.import.queue.{run}@example.com"
+participationtypemask=9, partyid={a:queue owner}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 1 row(s) ---
+queueid={a:queue}, statecode=0, statuscode=1
+import a team-owned queue mailbox: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=24, description length=9
+messageid="<crg-team.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.stranger.{run}@example.com", torecipients="crg.import.team.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:team}, regardingobjectid=null, parentactivityid=null, emailsender=null
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid=null, addressused="crg.import.stranger.{run}@example.com"
+participationtypemask=2, partyid={a:team queue}, addressused="crg.import.team.{run}@example.com"
+participationtypemask=9, partyid={a:team}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 1 row(s) ---
+queueid={a:team queue}, statecode=0, statuscode=1
+import a reply by In-Reply-To, the parent regarding an account: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=25, description length=9
+messageid="<crg-reply.{run}@example.com>", inreplyto="<parent-own.{run}@example.com>", conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=3, senton=the Date header
+ownerid={a:user}, regardingobjectid={a:appendable account}, parentactivityid={a:parent own}, emailsender={a:sender contact}
+--- parties: 4 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=8, partyid={a:appendable account}, addressused=null
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a reply whose regarding record the user cannot append to: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=31, description length=9
+messageid="<crg-reply-mixed.{run}@example.com>", inreplyto="<parent-mixed.{run}@example.com>", conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=3, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid={a:parent mixed}, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a reply whose regarding record and parent the user cannot append to: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=33, description length=9
+messageid="<crg-reply-foreign.{run}@example.com>", inreplyto="<parent-foreign.{run}@example.com>", conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a sender the user cannot read: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=30, description length=9
+messageid="<crg-unreadable.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.unreadable.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender=null
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid=null, addressused="crg.import.unreadable.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import an ambiguous sender: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=29, description length=9
+messageid="<crg-ambiguous.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.twin.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=1, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender=null
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid=null, addressused="crg.import.twin.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a recipient matching a contact and an account: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=26, description length=9
+messageid="<crg-shared.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com;crg.import.shared.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 5 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:shared account}, addressused="crg.import.shared.{run}@example.com"
+participationtypemask=2, partyid={a:shared contact}, addressused="crg.import.shared.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import the same address twice: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=33, description length=9
+messageid="<crg-twice-address.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com;CRG.IMPORT.USER.{RUN}@EXAMPLE.COM;crg.import.stranger.{run}@example.com;crg.import.stranger.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 4 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid=null, addressused="crg.import.stranger.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import no From: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=27, description length=9
+messageid="<crg-no-from.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender=null
+--- parties: 2 row(s) ---
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import no Date: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=27, description length=9
+messageid="<crg-no-date.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the received time
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a subject and Message-ID longer than their columns, a long body: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=800, description length=20007
+messageid=null, inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import attachments: one stored, one blocked, one oversized: Created
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=31, description length=12
+messageid="<crg-attachments.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 1 row(s) ---
+filename="fine.txt", mimetype="application/octet-stream", filesize=4
+--- notes: 1 row(s) ---
+subject="Attachments not imported", notetext="These attachments of the incoming message were not imported:\n'run.exe': files of the type 'exe' are blocked by the organization (blockedattachments).\n'big.bin': it is 101 bytes long, more than the organization's maximum upload file size of 100 bytes (maxuploadfilesize)."
+--- queue items: 0 row(s) ---
+import the same message twice: Created, again: Duplicate
+--- email ---
+statecode=1, statuscode=4, directioncode=0, subject length=25, description length=9
+messageid="<crg-twice.{run}@example.com>", inreplyto=null, conversationindex=null
+sender="crg.import.sender.{run}@example.com", torecipients="crg.import.user.{run}@example.com", isduplicatesenderunresolved=0, correlationmethod=0, senton=the Date header
+ownerid={a:user}, regardingobjectid=null, parentactivityid=null, emailsender={a:sender contact}
+--- parties: 3 row(s) ---
+participationtypemask=1, partyid={a:sender contact}, addressused="crg.import.sender.{run}@example.com"
+participationtypemask=2, partyid={a:user}, addressused="crg.import.user.{run}@example.com"
+participationtypemask=9, partyid={a:user}, addressused=null
+--- attachments: 0 row(s) ---
+--- notes: 0 row(s) ---
+--- queue items: 0 row(s) ---
+import a filtered message (contacts and accounts only, a stranger): Filtered
+--- no email ---

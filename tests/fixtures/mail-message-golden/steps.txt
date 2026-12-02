@@ -1,0 +1,442 @@
+catalog SendEmail on email: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog GetTrackingTokenEmail on (no table): sdkmessage rows=0, sdkmessagefilter rows=0, IsEventOn=-
+catalog Create on email: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Create on activitymimeattachment: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog Create on annotation: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+catalog AddToQueue on (no table): sdkmessage rows=1, sdkmessagefilter rows=0, IsEventOn=-
+catalog Create on queueitem: sdkmessage rows=1, sdkmessagefilter rows=1, IsEventOn=true
+step on SendEmail of email at 20: registered
+step on SendEmail of email at 40: registered
+service step on GetTrackingTokenEmail of (no table) at 20: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id1} Does Not Exist
+service step on GetTrackingTokenEmail of (no table) at 40: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id1} Does Not Exist
+step on Create of email at 20: registered
+step on Create of email at 40: registered
+step on Create of activitymimeattachment at 20: registered
+step on Create of activitymimeattachment at 40: registered
+step on Create of annotation at 20: registered
+step on Create of annotation at 40: registered
+step on AddToQueue of (no table) at 20: registered
+step on AddToQueue of (no table) at 40: registered
+step on Create of queueitem at 20: registered
+step on Create of queueitem at 40: registered
+webhook step on Create of email at 20: registered
+webhook step on AddToQueue of (no table) at 20: registered
+service SendEmail: OK SendEmailResponse|SendEmail
+dumps: 2
+--- dump SendEmail|20|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[2] @1
+    EmailId: Guid:{a:draft}
+    IssueSend: Boolean:False
+  SharedVariables: ParameterCollection[1] @2
+    dump: Int32:20
+--- dump SendEmail|40|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[2] @1
+    EmailId: Guid:{a:draft}
+    IssueSend: Boolean:False
+  SharedVariables: ParameterCollection[2] @2
+    dump: Int32:40
+    dumped: String:"20"
+  PostEntityImages: EntityImageCollection[0] @3
+webhooks: 0
+service GetTrackingTokenEmail: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+dumps: 0
+webhooks: 0
+import into the queue mailbox: Created
+dumps: 10
+--- dump Create|20|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[1] @4
+    Target: Entity(email) @5
+      Id: Guid:{a:imported email}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[16] @6
+        bcc: EntityCollection @7
+          EntityName: String:"activityparty"
+          Entities: DataCollection[0] @8
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        cc: EntityCollection @9
+          EntityName: String:"activityparty"
+          Entities: DataCollection[0] @10
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        conversationindex: null
+        description: String:"<p>Files</p>"
+        directioncode: Boolean:False
+        from: EntityCollection @11
+          EntityName: String:"activityparty"
+          Entities: DataCollection[1] @12
+            [0]: Entity(activityparty) @13
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[3] @14
+                addressused: String:"crg.steps.sender.{run}@example.com"
+                participationtypemask: OptionSetValue @15
+                  Value: Int32:1
+                partyid: EntityReference @16
+                  LogicalName: String:"contact"
+                  Id: Guid:{a:sender contact}
+                  Name: null
+                  KeyAttributes: KeyAttributeCollection[0] @17
+                  RowVersion: null
+              FormattedValues: FormattedValueCollection[0] @18
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RelatedEntities: RelatedEntityCollection[0] @20
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        inreplyto: null
+        isduplicatesenderunresolved: Boolean:False
+        messageid: String:"<crg-steps.{run}@example.com>"
+        ownerid: EntityReference @21
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:queue owner}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @22
+          RowVersion: null
+        sender: String:"crg.steps.sender.{run}@example.com"
+        statecode: OptionSetValue @23
+          Value: Int32:1
+        statuscode: OptionSetValue @24
+          Value: Int32:4
+        subject: String:"crg-import steps {run}"
+        to: EntityCollection @25
+          EntityName: String:"activityparty"
+          Entities: DataCollection[1] @26
+            [0]: Entity(activityparty) @27
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[3] @28
+                addressused: String:"crg.steps.queue.{run}@example.com"
+                participationtypemask: OptionSetValue @29
+                  Value: Int32:2
+                partyid: EntityReference @30
+                  LogicalName: String:"queue"
+                  Id: Guid:{a:queue}
+                  Name: null
+                  KeyAttributes: KeyAttributeCollection[0] @31
+                  RowVersion: null
+              FormattedValues: FormattedValueCollection[0] @32
+              KeyAttributes: KeyAttributeCollection[0] @33
+              RelatedEntities: RelatedEntityCollection[0] @34
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        torecipients: String:"crg.steps.queue.{run}@example.com"
+      FormattedValues: FormattedValueCollection[0] @35
+      KeyAttributes: KeyAttributeCollection[0] @36
+      RelatedEntities: RelatedEntityCollection[0] @37
+  SharedVariables: ParameterCollection[2] @38
+    dump: Int32:20
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+--- dump Create|40|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[1] @4
+    Target: Entity(email) @5
+      Id: Guid:{a:imported email}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[16] @6
+        bcc: EntityCollection @7
+          EntityName: String:"activityparty"
+          Entities: DataCollection[0] @8
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        cc: EntityCollection @9
+          EntityName: String:"activityparty"
+          Entities: DataCollection[0] @10
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        conversationindex: null
+        description: String:"<p>Files</p>"
+        directioncode: Boolean:False
+        from: EntityCollection @11
+          EntityName: String:"activityparty"
+          Entities: DataCollection[1] @12
+            [0]: Entity(activityparty) @13
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[3] @14
+                addressused: String:"crg.steps.sender.{run}@example.com"
+                participationtypemask: OptionSetValue @15
+                  Value: Int32:1
+                partyid: EntityReference @16
+                  LogicalName: String:"contact"
+                  Id: Guid:{a:sender contact}
+                  Name: null
+                  KeyAttributes: KeyAttributeCollection[0] @17
+                  RowVersion: null
+              FormattedValues: FormattedValueCollection[0] @18
+              KeyAttributes: KeyAttributeCollection[0] @19
+              RelatedEntities: RelatedEntityCollection[0] @20
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        inreplyto: null
+        isduplicatesenderunresolved: Boolean:False
+        messageid: String:"<crg-steps.{run}@example.com>"
+        ownerid: EntityReference @21
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:queue owner}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @22
+          RowVersion: null
+        sender: String:"crg.steps.sender.{run}@example.com"
+        statecode: OptionSetValue @23
+          Value: Int32:1
+        statuscode: OptionSetValue @24
+          Value: Int32:4
+        subject: String:"crg-import steps {run}"
+        to: EntityCollection @25
+          EntityName: String:"activityparty"
+          Entities: DataCollection[1] @26
+            [0]: Entity(activityparty) @27
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[3] @28
+                addressused: String:"crg.steps.queue.{run}@example.com"
+                participationtypemask: OptionSetValue @29
+                  Value: Int32:2
+                partyid: EntityReference @30
+                  LogicalName: String:"queue"
+                  Id: Guid:{a:queue}
+                  Name: null
+                  KeyAttributes: KeyAttributeCollection[0] @31
+                  RowVersion: null
+              FormattedValues: FormattedValueCollection[0] @32
+              KeyAttributes: KeyAttributeCollection[0] @33
+              RelatedEntities: RelatedEntityCollection[0] @34
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+        torecipients: String:"crg.steps.queue.{run}@example.com"
+      FormattedValues: FormattedValueCollection[0] @35
+      KeyAttributes: KeyAttributeCollection[0] @36
+      RelatedEntities: RelatedEntityCollection[0] @37
+  SharedVariables: ParameterCollection[3] @38
+    dump: Int32:40
+    dumped: String:"20"
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+  PostEntityImages: EntityImageCollection[1] @39
+    post: Entity(email) @40
+      Id: Guid:{a:imported email}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3] @41
+        correlationmethod: OptionSetValue @42
+          Value: Int32:0
+        emailsender: EntityReference @43
+          LogicalName: String:"contact"
+          Id: Guid:{a:sender contact}
+          Name: String:"Example, crg-steps sender"
+          KeyAttributes: KeyAttributeCollection[0] @44
+          RowVersion: null
+        senton: DateTime:{date}
+      FormattedValues: FormattedValueCollection[3] @45
+        correlationmethod: String:"None"
+        emailsender: String:"Example, crg-steps sender"
+        senton: String:"{date}"
+      KeyAttributes: KeyAttributeCollection[0] @46
+      RelatedEntities: RelatedEntityCollection[0] @47
+--- dump Create|20|0|1 ---
+  PrimaryEntityName: String:"activitymimeattachment"
+  InputParameters: ParameterCollection[1] @48
+    Target: Entity(activitymimeattachment) @49
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[4] @50
+        body: String:"ZmluZQ=="
+        filename: String:"fine.txt"
+        mimetype: String:"application/octet-stream"
+        objectid: EntityReference @51
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[0] @53
+      KeyAttributes: KeyAttributeCollection[0] @54
+      RelatedEntities: RelatedEntityCollection[0] @55
+  SharedVariables: ParameterCollection[2] @56
+    dump: Int32:20
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+--- dump Create|40|0|1 ---
+  PrimaryEntityName: String:"activitymimeattachment"
+  InputParameters: ParameterCollection[1] @48
+    Target: Entity(activitymimeattachment) @49
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[4] @50
+        body: String:"ZmluZQ=="
+        filename: String:"fine.txt"
+        mimetype: String:"application/octet-stream"
+        objectid: EntityReference @51
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[0] @53
+      KeyAttributes: KeyAttributeCollection[0] @54
+      RelatedEntities: RelatedEntityCollection[0] @55
+  SharedVariables: ParameterCollection[3] @56
+    dump: Int32:40
+    dumped: String:"20"
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+  PostEntityImages: EntityImageCollection[0] @57
+--- dump Create|20|0|1 ---
+  PrimaryEntityName: String:"annotation"
+  InputParameters: ParameterCollection[1] @58
+    Target: Entity(annotation) @59
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3] @60
+        notetext: String:"These attachments of the incoming message were not imported:\n'run.exe': files of the type 'exe' are blocked by the organization (blockedattachments)."
+        objectid: EntityReference @51
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+        subject: String:"Attachments not imported"
+      FormattedValues: FormattedValueCollection[0] @61
+      KeyAttributes: KeyAttributeCollection[0] @62
+      RelatedEntities: RelatedEntityCollection[0] @63
+  SharedVariables: ParameterCollection[2] @64
+    dump: Int32:20
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+--- dump Create|40|0|1 ---
+  PrimaryEntityName: String:"annotation"
+  InputParameters: ParameterCollection[1] @58
+    Target: Entity(annotation) @59
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3] @60
+        notetext: String:"These attachments of the incoming message were not imported:\n'run.exe': files of the type 'exe' are blocked by the organization (blockedattachments)."
+        objectid: EntityReference @51
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @52
+          RowVersion: null
+        subject: String:"Attachments not imported"
+      FormattedValues: FormattedValueCollection[0] @61
+      KeyAttributes: KeyAttributeCollection[0] @62
+      RelatedEntities: RelatedEntityCollection[0] @63
+  SharedVariables: ParameterCollection[3] @64
+    dump: Int32:40
+    dumped: String:"20"
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+  PostEntityImages: EntityImageCollection[0] @65
+--- dump AddToQueue|20|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[2] @66
+    DestinationQueueId: Guid:{a:queue}
+    Target: EntityReference @51
+      LogicalName: String:"email"
+      Id: Guid:{a:imported email}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0] @52
+      RowVersion: null
+  SharedVariables: ParameterCollection[2] @67
+    dump: Int32:20
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+--- dump Create|20|0|2 ---
+  PrimaryEntityName: String:"queueitem"
+  InputParameters: ParameterCollection[1] @68
+    Target: Entity(queueitem) @69
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[4] @70
+        enteredon: DateTime:{date}
+        objectid: EntityReference @71
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @72
+          RowVersion: null
+        queueid: EntityReference @73
+          LogicalName: String:"queue"
+          Id: Guid:{a:queue}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @74
+          RowVersion: null
+        title: String:"crg-import steps {run}"
+      FormattedValues: FormattedValueCollection[0] @75
+      KeyAttributes: KeyAttributeCollection[0] @76
+      RelatedEntities: RelatedEntityCollection[0] @77
+  SharedVariables: ParameterCollection[2] @78
+    dump: Int32:20
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+--- dump Create|40|0|2 ---
+  PrimaryEntityName: String:"queueitem"
+  InputParameters: ParameterCollection[1] @68
+    Target: Entity(queueitem) @69
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[4] @70
+        enteredon: DateTime:{date}
+        objectid: EntityReference @71
+          LogicalName: String:"email"
+          Id: Guid:{a:imported email}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @72
+          RowVersion: null
+        queueid: EntityReference @73
+          LogicalName: String:"queue"
+          Id: Guid:{a:queue}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @74
+          RowVersion: null
+        title: String:"crg-import steps {run}"
+      FormattedValues: FormattedValueCollection[0] @75
+      KeyAttributes: KeyAttributeCollection[0] @76
+      RelatedEntities: RelatedEntityCollection[0] @77
+  SharedVariables: ParameterCollection[3] @78
+    dump: Int32:40
+    dumped: String:"20"
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+  PostEntityImages: EntityImageCollection[0] @79
+--- dump AddToQueue|40|0|1 ---
+  PrimaryEntityName: String:"email"
+  InputParameters: ParameterCollection[2] @66
+    DestinationQueueId: Guid:{a:queue}
+    Target: EntityReference @51
+      LogicalName: String:"email"
+      Id: Guid:{a:imported email}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0] @52
+      RowVersion: null
+  SharedVariables: ParameterCollection[3] @67
+    dump: Int32:40
+    dumped: String:"20"
+    xrmverse_MailboxDeliveryId: String:"{a:queue mailbox}"
+  PostEntityImages: EntityImageCollection[0] @80
+webhooks: 2
+  Create: MessageName=Create, PrimaryEntityName=email, Stage=20, Depth=1
+  AddToQueue: MessageName=AddToQueue, PrimaryEntityName=email, Stage=20, Depth=1

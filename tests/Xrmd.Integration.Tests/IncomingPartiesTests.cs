@@ -7,6 +7,8 @@ using Xrmd.Core;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using ChoiceValue = Xrmd.Model.Records.ChoiceValue;
+using RecordReference = Xrmd.Model.Records.RecordReference;
 using static Xrmd.Integration.Tests.SecurityTestHelper;
 using static Xrmd.Integration.Tests.TestHelpers;
 
@@ -55,7 +57,7 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
     }
 
     private static AddressMatch Match(string address, params (string Table, Guid Id)[] records) =>
-        new(address, [.. records.Select(r => new EntityReference(r.Table, r.Id))]);
+        new(address, [.. records.Select(r => new RecordReference { LogicalName = r.Table, Id = r.Id })]);
 
     [Fact]
     public async Task Sender_OneMatch_Linked()
@@ -70,11 +72,11 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
         parties.Sender!.LogicalName.Should().Be("contact");
         parties.Sender.Id.Should().Be(contact);
         parties.SenderAmbiguous.Should().BeFalse();
-        var from = parties.From.Entities.Should().ContainSingle().Subject;
+        var from = parties.From.Records.Should().ContainSingle().Subject;
         from.LogicalName.Should().Be("activityparty");
-        from.GetAttributeValue<EntityReference>("partyid").Id.Should().Be(contact);
-        from.GetAttributeValue<string>("addressused").Should().Be(address);
-        from.GetAttributeValue<OptionSetValue>("participationtypemask").Value.Should().Be((int)ParticipationType.Sender);
+        from.GetValue<RecordReference>("partyid")!.Id.Should().Be(contact);
+        from.GetValue<string>("addressused").Should().Be(address);
+        from.GetValue<ChoiceValue>("participationtypemask")!.Value.Should().Be((int)ParticipationType.Sender);
     }
 
     [Fact]
@@ -90,9 +92,9 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
 
         parties.Sender.Should().BeNull();
         parties.SenderAmbiguous.Should().BeTrue();
-        var from = parties.From.Entities.Should().ContainSingle().Subject;
-        from.GetAttributeValue<EntityReference>("partyid").Should().BeNull();
-        from.GetAttributeValue<string>("addressused").Should().Be(address);
+        var from = parties.From.Records.Should().ContainSingle().Subject;
+        from.GetValue<RecordReference>("partyid").Should().BeNull();
+        from.GetValue<string>("addressused").Should().Be(address);
     }
 
     [Fact]
@@ -107,9 +109,9 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
 
         parties.Sender.Should().BeNull();
         parties.SenderAmbiguous.Should().BeFalse();
-        var from = parties.From.Entities.Should().ContainSingle().Subject;
-        from.GetAttributeValue<EntityReference>("partyid").Should().BeNull();
-        from.GetAttributeValue<string>("addressused").Should().Be(address);
+        var from = parties.From.Records.Should().ContainSingle().Subject;
+        from.GetValue<RecordReference>("partyid").Should().BeNull();
+        from.GetValue<string>("addressused").Should().Be(address);
     }
 
     [Fact]
@@ -124,14 +126,14 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
         var matches = await ResolveAsync(sender, address, plain);
         var parties = IncomingParties.Build(matches[sender], [matches[address]], [matches[plain]], []);
 
-        parties.To.Entities.Select(e => e.GetAttributeValue<EntityReference>("partyid").Id).Should().BeEquivalentTo([contact, account]);
-        parties.To.Entities.Should().OnlyContain(e => e.GetAttributeValue<string>("addressused") == address
-            && e.GetAttributeValue<OptionSetValue>("participationtypemask").Value == (int)ParticipationType.ToRecipient);
-        var cc = parties.Cc.Entities.Should().ContainSingle().Subject;
-        cc.GetAttributeValue<EntityReference>("partyid").Should().BeNull();
-        cc.GetAttributeValue<string>("addressused").Should().Be(plain);
-        cc.GetAttributeValue<OptionSetValue>("participationtypemask").Value.Should().Be((int)ParticipationType.CcRecipient);
-        parties.Bcc.Entities.Should().BeEmpty();
+        parties.To.Records.Select(e => e.GetValue<RecordReference>("partyid")!.Id).Should().BeEquivalentTo([contact, account]);
+        parties.To.Records.Should().OnlyContain(e => e.GetValue<string>("addressused") == address
+            && e.GetValue<ChoiceValue>("participationtypemask")!.Value == (int)ParticipationType.ToRecipient);
+        var cc = parties.Cc.Records.Should().ContainSingle().Subject;
+        cc.GetValue<RecordReference>("partyid").Should().BeNull();
+        cc.GetValue<string>("addressused").Should().Be(plain);
+        cc.GetValue<ChoiceValue>("participationtypemask")!.Value.Should().Be((int)ParticipationType.CcRecipient);
+        parties.Bcc.Records.Should().BeEmpty();
     }
 
     [Fact]
@@ -162,7 +164,7 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
 
         matches[contactAddress].Records.Should().BeEmpty();
         matches[userAddress].Records.Should().BeEmpty();
-        matches[enabledAddress].Records.Should().ContainSingle().Which.Should().Match<EntityReference>(r => r.LogicalName == "systemuser" && r.Id == enabled);
+        matches[enabledAddress].Records.Should().ContainSingle().Which.Should().Match<RecordReference>(r => r.LogicalName == "systemuser" && r.Id == enabled);
     }
 
     [Fact]
@@ -173,7 +175,7 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
 
         var matches = await ResolveAsync(address);
 
-        matches[address].Records.Should().ContainSingle().Which.Should().Match<EntityReference>(r => r.LogicalName == "queue" && r.Id == queue);
+        matches[address].Records.Should().ContainSingle().Which.Should().Match<RecordReference>(r => r.LogicalName == "queue" && r.Id == queue);
     }
 
     [Fact]
@@ -211,7 +213,7 @@ public sealed class IncomingPartiesTests(XrmdFixture fx)
     public void Build_SameAddressTwice_OneAddressOnlyParty()
     {
         var parties = IncomingParties.Build(Match("s@example.com"), [Match("r@example.com"), Match("R@example.com")], [], []);
-        parties.To.Entities.Should().ContainSingle();
+        parties.To.Records.Should().ContainSingle();
     }
 
     [Fact]

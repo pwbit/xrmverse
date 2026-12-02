@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
@@ -1504,13 +1505,13 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// A session whose connection is closed: a member that reads or writes through it throws, so a call that returns proves the member
-    /// read and wrote nothing (Decision 5: the "skips" bridge tests on a real session).
+    /// read and wrote nothing (Decision 5: the "skips" bridge tests on a real session). The caller disposes the connection.
     /// </summary>
-    private static async Task<DataSession> ClosedSessionAsync(CoreScenarioKit kit)
+    private static async Task<(DbConnection Connection, DataSession Session)> ClosedSessionAsync(CoreScenarioKit kit)
     {
         var conn = await TestProvider.OpenAsync(kit.ConnectionString);
         await conn.CloseAsync();
-        return new DataSession(conn, null);
+        return (conn, new DataSession(conn, null));
     }
 
     /// <summary>
@@ -1535,7 +1536,8 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             {
                 ["name"] = $"crg-mail rules team {run}", ["teamtype"] = new OptionSetValue(0), ["businessunitid"] = new EntityReference("businessunit", businessUnit),
             });
-            var closed = await ClosedSessionAsync(kit);
+            var (closedConnection, closed) = await ClosedSessionAsync(kit);
+            await using var closedConnectionScope = closedConnection;
             await using var session = await CoreSdkBridgeTests.Session.OpenAsync(kit.ConnectionString);
             using var count = CoreSdkBridges.CountCrossings();
 

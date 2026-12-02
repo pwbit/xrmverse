@@ -1,0 +1,79 @@
+using FluentAssertions;
+using Microsoft.Crm.Sdk.Messages;
+using Microsoft.Xrm.Sdk;
+using Microsoft.Xrm.Sdk.Messages;
+using Xrmd.Abstractions;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
+using Record = Xrmd.Model.Records.Record;
+
+namespace Xrmd.Pipeline.Tests.Sdk;
+
+/// <summary>
+/// S.2e4c2 (plan amendment of Task 2): the model entry's crossing (<c>PipelineExecutor.CrossOut</c>). Two model requests run on one
+/// <see cref="ModelRequestChain"/> that share a <see cref="RecordReference"/> reach the SDK side with one instance for it; without a
+/// chain each request has a mirror of its own and gets its own copy (today's behaviour).
+/// </summary>
+public class ModelRequestChainTests
+{
+    private static InvocationContext Invocation(ModelRequestChain? chain) =>
+        new(new Caller(Guid.NewGuid(), Guid.NewGuid()), Guid.NewGuid(), 1, null, null, Guid.NewGuid()) { Chain = chain };
+
+    private static (Request Create, Request Add, RecordReference Shared) Requests()
+    {
+        var shared = new RecordReference { LogicalName = "email", Id = Guid.NewGuid() };
+        var create = new Request
+        {
+            Name = "Create",
+            Parameters = { ["Target"] = new Record("activitymimeattachment") { ["objectid"] = shared, ["filename"] = "a.txt" } },
+        };
+        var add = new Request { Name = "AddToQueue", Parameters = { ["Target"] = shared, ["DestinationQueueId"] = Guid.NewGuid() } };
+        return (create, add, shared);
+    }
+
+    [Fact]
+    public void Requests_on_one_chain_share_the_SDK_instance_of_a_shared_reference()
+    {
+        var chain = new ModelRequestChain();
+        var (create, add, shared) = Requests();
+
+        var (createMirror, createSdk) = PipelineExecutor.CrossOut(create, Invocation(chain));
+        var (addMirror, addSdk) = PipelineExecutor.CrossOut(add, Invocation(chain));
+
+        addMirror.Should().BeSameAs(createMirror);
+        var objectId = ((CreateRequest)createSdk).Target.GetAttributeValue<EntityReference>("objectid");
+        var target = addSdk.Should().BeOfType<AddToQueueRequest>().Subject.Target;
+        target.Should().BeSameAs(objectId);
+        target.Id.Should().Be(shared.Id);
+        target.LogicalName.Should().Be("email");
+    }
+
+    [Fact]
+    public void Requests_without_a_chain_get_their_own_SDK_copies()
+    {
+        var (create, add, shared) = Requests();
+
+        var (createMirror, createSdk) = PipelineExecutor.CrossOut(create, Invocation(null));
+        var (addMirror, addSdk) = PipelineExecutor.CrossOut(add, Invocation(null));
+
+        addMirror.Should().NotBeSameAs(createMirror);
+        var objectId = ((CreateRequest)createSdk).Target.GetAttributeValue<EntityReference>("objectid");
+        var target = ((AddToQueueRequest)addSdk).Target;
+        target.Should().NotBeSameAs(objectId);
+        target.Id.Should().Be(shared.Id);
+        objectId.Id.Should().Be(shared.Id);
+    }
+
+    [Fact]
+    public void A_given_mirror_comes_before_the_chain()
+    {
+        var chain = new ModelRequestChain();
+        var (create, add, _) = Requests();
+        var (chainMirror, _) = PipelineExecutor.CrossOut(create, Invocation(chain));
+        var own = new Xrmd.Abstractions.Sdk.SdkMirror();
+
+        var (mirror, _) = PipelineExecutor.CrossOut(add, Invocation(chain) with { Mirror = own });
+
+        mirror.Should().BeSameAs(own).And.NotBeSameAs(chainMirror);
+    }
+}

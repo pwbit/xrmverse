@@ -27,9 +27,8 @@ namespace Xrmd.Core;
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
 /// (Elastic, Files and Audit; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones
 /// with S.2e4c1; S.2e4a added the elastic reference bridge of <c>CalculateRollupField</c>'s model Target, <see cref="NormalizeElasticReference"/>,
-/// which S.2e4d removes). Each row bridge first runs
-/// the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is
-/// converted and nothing is counted.
+/// which S.2e4d removes). Each row bridge first runs the helper's own guard, copied from the helper (the comment names it): when the
+/// guard says the helper does nothing, nothing is converted and nothing is counted.
 /// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
 /// on the SDK twin and reads the twin back into the same <see cref="Record"/>, so the helper's changes land in place, in the order
 /// the helper made them. The metadata a helper takes is the cached SDK view of the table (<see cref="SdkMetadataView.SdkView(TableDefinition)"/>,

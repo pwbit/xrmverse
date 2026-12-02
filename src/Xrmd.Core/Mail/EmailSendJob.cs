@@ -4,14 +4,12 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
 
@@ -229,11 +227,11 @@ public sealed class EmailSendJob(IDbConnectionFactory factory, CoreOperations co
     private async Task<Ready> ResolveAsync(DataSession s, AsyncOperationRun run, Guid emailId, string? subject, string? body,
         string? storedMessageId, Guid? parentId, CancellationToken ct)
     {
-        var email = core.Store.GetEntity(Email) ?? throw new InvalidOperationException("The email table is not seeded.");
+        var email = core.Store.GetTable(Email) ?? throw new InvalidOperationException("The email table is not seeded.");
         var parties = (await core.Parties.ReadAsync(s, email, [emailId], ["from", "to", "cc", "bcc"], ct))[emailId];
         var sender = await DemandSenderAsync(s, run, emailId, parties, ct);
 
-        var mailbox = await Mailboxes.ResolveSenderAsync(s, sender.ToModel(), ct);
+        var mailbox = await Mailboxes.ResolveSenderAsync(s, sender, ct);
         if (!mailbox.CanSend) throw new MailSetupException(WhyNot(mailbox, sender));
         if (string.IsNullOrWhiteSpace(mailbox.Address))
             throw new MailSetupException($"The mailbox of {sender.LogicalName} {sender.Id} has no email address.");
@@ -286,11 +284,11 @@ public sealed class EmailSendJob(IDbConnectionFactory factory, CoreOperations co
     /// the owner can still read.
     /// </summary>
     /// <exception cref="MailSetupException">The sender is not allowed (any more).</exception>
-    private async Task<EntityReference> DemandSenderAsync(DataSession s, AsyncOperationRun run, Guid emailId,
-        IReadOnlyDictionary<string, EntityCollection> parties, CancellationToken ct)
+    private async Task<RecordReference> DemandSenderAsync(DataSession s, AsyncOperationRun run, Guid emailId,
+        IReadOnlyDictionary<string, RecordCollection> parties, CancellationToken ct)
     {
-        var sender = parties.TryGetValue("from", out var from) && from.Entities.Count > 0
-            ? from.Entities[0].GetAttributeValue<EntityReference>(ActivitySchema.PartyId)
+        var sender = parties.TryGetValue("from", out var from) && from.Records.Count > 0
+            ? from.Records[0].GetValue<RecordReference>(ActivitySchema.PartyId)
             : null;
         bool queueOnly;
         try
@@ -324,7 +322,7 @@ public sealed class EmailSendJob(IDbConnectionFactory factory, CoreOperations co
     }
 
     /// <summary>Why the mailbox <paramref name="m"/> of <paramref name="sender"/> cannot send.</summary>
-    private static string WhyNot(MailboxState m, EntityReference sender)
+    private static string WhyNot(MailboxState m, RecordReference sender)
     {
         var who = $"{sender.LogicalName} {sender.Id}";
         if (m.Id == Guid.Empty) return $"The sender {who} has no mailbox.";
@@ -336,10 +334,10 @@ public sealed class EmailSendJob(IDbConnectionFactory factory, CoreOperations co
         return $"The outgoing email test of the mailbox of {who} has not succeeded (outgoingemailstatus {m.OutgoingStatus}): test the mailbox first.";
     }
 
-    private static List<MailAddress> Addresses(IReadOnlyDictionary<string, EntityCollection> parties, string list) =>
+    private static List<MailAddress> Addresses(IReadOnlyDictionary<string, RecordCollection> parties, string list) =>
         parties.TryGetValue(list, out var collection)
-            ? [.. collection.Entities.Select(p => Address(p.GetAttributeValue<string>(ActivitySchema.AddressUsed),
-                p.GetAttributeValue<EntityReference>(ActivitySchema.PartyId) is { } r ? $"The recipient {r.LogicalName} {r.Id} in {list}" : $"A recipient in {list}"))]
+            ? [.. collection.Records.Select(p => Address(p.GetValue<string>(ActivitySchema.AddressUsed),
+                p.GetValue<RecordReference>(ActivitySchema.PartyId) is { } r ? $"The recipient {r.LogicalName} {r.Id} in {list}" : $"A recipient in {list}"))]
             : [];
 
     /// <exception cref="MailSetupException">No address, or one that is not valid.</exception>

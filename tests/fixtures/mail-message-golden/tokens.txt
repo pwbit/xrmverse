@@ -1,0 +1,74 @@
+service first call, with Subject (next 7): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0007"
+  nexttrackingnumber=8
+service second call, without Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0008"
+  nexttrackingnumber=9
+service at the maximum (next 9, maximum 9): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0009"
+  nexttrackingnumber=10
+service past the maximum: XrmdFaultException|0x80040203|400|No tracking token is left: the next tracking number 10 is above the organization's maximumtrackingnumber 9. Raise maximumtrackingnumber, or turn tracking tokens off (clear trackingprefix).
+  nexttrackingnumber=10
+pipeline first call, with Subject (next 7): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0007"
+  nexttrackingnumber=8
+pipeline second call, without Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0008"
+  nexttrackingnumber=9
+pipeline at the maximum (next 9, maximum 9): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0009"
+  nexttrackingnumber=10
+pipeline past the maximum: XrmdFaultException|0x80040203|400|No tracking token is left: the next tracking number 10 is above the organization's maximumtrackingnumber 9. Raise maximumtrackingnumber, or turn tracking tokens off (clear trackingprefix).
+  nexttrackingnumber=10
+boundary first call, with Subject (next 7): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0007"
+  nexttrackingnumber=8
+boundary second call, without Subject: OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0008"
+  nexttrackingnumber=9
+boundary at the maximum (next 9, maximum 9): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0009"
+  nexttrackingnumber=10
+boundary past the maximum: XrmdFaultException|0x80040203|400|No tracking token is left: the next tracking number 10 is above the organization's maximumtrackingnumber 9. Raise maximumtrackingnumber, or turn tracking tokens off (clear trackingprefix).
+  nexttrackingnumber=10
+webapi first call, with Subject (next 7): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetTrackingTokenEmailResponse","TrackingToken":"CRM:0007"}
+  nexttrackingnumber=8
+webapi second call, without Subject: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetTrackingTokenEmailResponse","TrackingToken":"CRM:0008"}
+  nexttrackingnumber=9
+webapi at the maximum (next 9, maximum 9): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetTrackingTokenEmailResponse","TrackingToken":"CRM:0009"}
+  nexttrackingnumber=10
+webapi past the maximum: 400 {"error":{"code":"0x80040203","message":"No tracking token is left: the next tracking number 10 is above the organization's maximumtrackingnumber 9. Raise maximumtrackingnumber, or turn tracking tokens off (clear trackingprefix)."}}
+  nexttrackingnumber=10
+boundary rolled back (next 7): OK GetTrackingTokenEmailResponse|GetTrackingTokenEmail
+Type: Microsoft.Crm.Sdk.Messages.GetTrackingTokenEmailResponse
+ResponseName: String:"GetTrackingTokenEmail"
+Results: ParameterCollection[1]
+  TrackingToken: String:"CRM:0007"
+  nexttrackingnumber=7

@@ -130,14 +130,16 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// <summary>
     /// Decision 8: GrantAccess, AddUserToRecordTeam, AddPrivilegesRole, RetrieveExchangeRate and AddToQueue run on the model at the core
     /// (<see cref="IPipelineCore.AnswersOnModel"/>), so the pipeline holds no window for them (<see cref="CoreHandOff.Held"/> never fires);
-    /// SendEmail is bridged and keeps its window.
+    /// so does SendEmail since S.2e4c2 (Decision 4). InitializeFileBlocksUpload is bridged and keeps its window.
     /// </summary>
     [Fact]
     public async Task Moved_messages_hold_no_window()
     {
-        string[] moved = ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue"];
+        string[] moved = ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue", "SendEmail"];
+        // The control must be a message still on the bridge (CoreSdkMessages.Bridged).
+        const string Bridged = "InitializeFileBlocksUpload";
         var held = new List<string?>();
-        foreach (var message in moved.Append("SendEmail"))
+        foreach (var message in moved.Append(Bridged))
         {
             var scenario = CoreScenarios.All.Single(s => s.Message == message);
             await using var kit = await CoreScenarioKit.StartAsync(fx, scenario.OwnDatabase);
@@ -154,7 +156,7 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
                 CoreHandOff.Held.Value = null;
             }
 
-            if (message == "SendEmail") held.Should().Contain("SendEmail", "a bridged message keeps its window");
+            if (message == Bridged) held.Should().Contain(Bridged, "a bridged message keeps its window");
             else held.Should().BeEmpty($"{message} runs on the model request");
         }
     }

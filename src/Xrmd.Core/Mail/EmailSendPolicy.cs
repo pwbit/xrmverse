@@ -1,9 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Core.Mail;
 
@@ -40,7 +40,7 @@ public static class EmailSendPolicy
 
     /// <summary>The refusal of a sender that is not a queue under <c>queueOnly</c>.</summary>
     /// <param name="sender">The <c>from</c> party; null when the email has none.</param>
-    public static string QueueOnlyRefusal(Guid emailId, EntityReference? sender) =>
+    public static string QueueOnlyRefusal(Guid emailId, RecordReference? sender) =>
         $"The email {emailId} cannot be sent: the environment setting {AppModuleSchema.EmailSendFrom} is '{AppModuleSchema.EmailSendFromQueueOnly}', " +
         $"so only a queue sends email, and its sender (from) is {(sender is null ? "empty" : $"{sender.LogicalName} {sender.Id}")}. Set from to a queue.";
 }

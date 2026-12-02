@@ -1,11 +1,10 @@
 using System.Data;
 using System.Globalization;
-using Microsoft.Xrm.Sdk;
 using MimeKit;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Core.Mail;
 
@@ -13,7 +12,7 @@ namespace Xrmd.Core.Mail;
 /// <param name="Method">The correlation method; 0 when nothing matched (then the other two are null). Never 6.</param>
 /// <param name="ParentEmailId">The earlier email that matched.</param>
 /// <param name="Regarding">The regarding record of that email; null when it has none.</param>
-public sealed record Correlation(int Method, Guid? ParentEmailId, EntityReference? Regarding);
+public sealed record Correlation(int Method, Guid? ParentEmailId, RecordReference? Regarding);
 
 /// <summary>
 /// An earlier email that an incoming one correlates with names a regarding record whose table cannot be resolved (plan 4.1c, ruling T8-a):
@@ -117,10 +116,10 @@ public static class EmailCorrelator
     private static Correlation ToCorrelation(IMetadataStore metadata, (Guid Id, Guid? Regarding, int? TypeCode) row)
     {
         if (row.Regarding is not { } regardingId) return new Correlation(MailSchema.CorrelationNone, row.Id, null);
-        var table = row.TypeCode is { } code ? metadata.GetEntityByObjectTypeCode(code)?.LogicalName : null;
+        var table = row.TypeCode is { } code ? metadata.GetTableByObjectTypeCode(code)?.LogicalName : null;
         return table is null
             ? throw new UnresolvedRegardingException(
                 $"The email {row.Id} is regarding record {regardingId}, but its object type code {row.TypeCode?.ToString(CultureInfo.InvariantCulture) ?? "(none)"} names no table.")
-            : new Correlation(MailSchema.CorrelationNone, row.Id, new EntityReference(table, regardingId));
+            : new Correlation(MailSchema.CorrelationNone, row.Id, new RecordReference { LogicalName = table, Id = regardingId });
     }
 }

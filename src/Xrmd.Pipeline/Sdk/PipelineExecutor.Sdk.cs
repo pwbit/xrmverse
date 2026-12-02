@@ -165,7 +165,8 @@ public sealed partial class PipelineExecutor
     /// <exception cref="NotSupportedException">The message is neither a core message nor a custom <c>sdkmessage</c>, or a refused
     /// activity or note message, as for the SDK entry.</exception>
     /// <exception cref="InvalidOperationException"><see cref="InvocationContext.Parent"/> is set, <see cref="InvocationContext.Mirror"/> is
-    /// given and the request is already registered with a different mirror (<see cref="SdkMirror.Register"/>), or any of the conditions of the SDK entry.</exception>
+    /// given and the request is already registered with a different mirror (<see cref="SdkMirror.Register"/>), the invocation's
+    /// <see cref="InvocationContext.Chain"/> is given and the request is already registered with a mirror other than the chain's, or any of the conditions of the SDK entry.</exception>
     public async Task<Response> ExecuteModelAsync(Request request, InvocationContext invocation, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -173,16 +174,29 @@ public sealed partial class PipelineExecutor
         if (invocation.Parent is not null)
             throw new InvalidOperationException(
                 "The model entry of the pipeline takes no parent context: a call from a running plug-in or workflow uses the SDK entry.");
-        var mirror = invocation.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
+        var (mirror, sdk) = CrossOut(request, invocation);
         invocation = invocation with { Mirror = mirror };
+        var response = await ExecuteAsync(sdk, invocation, null, request, ct);
+        return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
+    }
+
+    /// <summary>
+    /// The mirror and the SDK twin of the model request <paramref name="request"/> at the model entry: the mirror is
+    /// <see cref="InvocationContext.Mirror"/>, else the mirror of <see cref="InvocationContext.Chain"/> (created once per chain), else the
+    /// one <paramref name="request"/> is registered with, else a new one; the request is registered with it, and its twin is the one the
+    /// mirror holds, else a typed request of its name (<see cref="CoreResponses.TypedRequest"/>) written out once.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The request is already registered with a different mirror.</exception>
+    internal static (SdkMirror Mirror, OrganizationRequest Sdk) CrossOut(Request request, InvocationContext invocation)
+    {
+        var mirror = invocation.Mirror ?? invocation.Chain?.Mirror ?? SdkMirror.For(request) ?? new SdkMirror();
         SdkMirror.Register(request, mirror);
         if (!mirror.TryGetSdk(request, out var twin) || twin is not OrganizationRequest sdk)
         {
             mirror.Pair(request, CoreResponses.TypedRequest(request.Name));
             sdk = mirror.Out(request)!;
         }
-        var response = await ExecuteAsync(sdk, invocation, null, request, ct);
-        return mirror.TryGetModel(response, out var model) && model is Response paired ? paired : mirror.Shell(response);
+        return (mirror, sdk);
     }
 
     /// <summary>

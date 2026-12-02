@@ -49,8 +49,8 @@ public static class CoreSdkBoundary
     /// that ordinary twin, not a shell. Any other message goes to the core unchanged: the core's bridge crosses it with the request's
     /// chain mirror.
     /// </summary>
-    /// <remarks><see cref="CoreCall.ServerSetValues"/> of <paramref name="call"/> are SDK values, as
-    /// <see cref="InvocationContext.ServerSetValues"/> are.</remarks>
+    /// <remarks><see cref="CoreCall.ServerSetValues"/> of <paramref name="call"/> are SDK or model values, as
+    /// <see cref="InvocationContext.ServerSetValues"/> are: an SDK value is read in, a model value is kept as it is.</remarks>
     /// <inheritdoc cref="IPipelineCore.ExecuteCoreAsync" path="/exception"/>
     internal static async Task<Response> CoreAsync(IPipelineCore core, Request request, SdkMirror mirror, CoreCall call, CancellationToken ct)
     {
@@ -62,7 +62,8 @@ public static class CoreSdkBoundary
         Response response;
         try
         {
-            // The server values of a Create are SDK values (the pipeline's InvocationContext.ServerSetValues): read in as model values.
+            // The server values of a Create are SDK or model values (the pipeline's InvocationContext.ServerSetValues): an SDK value is
+            // read in as a model value, a model value is kept.
             response = await core.ExecuteCoreAsync(request,
                 call with { Nested = CrudNested(mirror, call.Nested), ServerSetValues = ModelValues(call.ServerSetValues) }, ct);
         }
@@ -372,6 +373,9 @@ internal static class CoreResponses
             "UnpublishDuplicateRule" => new UnpublishDuplicateRuleResponse(),
             "RetrieveDuplicates" => new RetrieveDuplicatesResponse(),
             "BulkDetectDuplicates" => new BulkDetectDuplicatesResponse(),
+            // S.2e4c2 Decision 4: the mail messages.
+            "SendEmail" => new SendEmailResponse(),
+            "GetTrackingTokenEmail" => new GetTrackingTokenEmailResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;
@@ -381,8 +385,10 @@ internal static class CoreResponses
     /// <summary>
     /// A new typed request for <paramref name="name"/> (S.2e3b Task 8: the twin of a request the core issues on the model, such as the
     /// Delete of a cascaded child, which the security guard and the plug-ins see as before; S.2e3c1 Task 5, Decision 4: the Create,
-    /// Update and Delete of <c>queueitem</c> and the Associate of <c>queuemembership_association</c> the queue messages issue): one of
-    /// the eight CRUD requests, or a plain <see cref="OrganizationRequest"/> of that name for any other message.
+    /// Update and Delete of <c>queueitem</c> and the Associate of <c>queuemembership_association</c> the queue messages issue; S.2e4c2,
+    /// Decision 2: the AddToQueue an incoming email's import issues on the model, which steps see as the <see cref="AddToQueueRequest"/>
+    /// the importer built before): one of the eight CRUD requests, <see cref="AddToQueueRequest"/>, or a plain
+    /// <see cref="OrganizationRequest"/> of that name for any other message.
     /// </summary>
     public static OrganizationRequest TypedRequest(string? name) => name switch
     {
@@ -394,6 +400,7 @@ internal static class CoreResponses
         "Assign" => new AssignRequest(),
         "Associate" => new AssociateRequest(),
         "Disassociate" => new DisassociateRequest(),
+        "AddToQueue" => new AddToQueueRequest(),
         _ => new OrganizationRequest(name),
     };
 

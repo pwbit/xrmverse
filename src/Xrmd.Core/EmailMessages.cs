@@ -1,15 +1,13 @@
 using System.Data;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 
@@ -25,6 +23,10 @@ namespace Xrmd.Core;
 /// <c>activitypointer</c> row and the audit run, and a later failure rolls it all back, the queued job included), but it is not an
 /// Update message: no Update step fires, only the SendEmail steps around this stage (checklist 3h). The security rules (Write on the
 /// email; a queue sender readable) are the <c>SecurityGuard</c>'s, before stage 10.
+/// <para>
+/// S.2e4c2 (Decision 4): both messages run on the model request (<c>CoreOperations.ExecuteMailAsync</c>) and answer a model
+/// <see cref="Response"/>; the SDK boundary of the pipeline pairs it with today's typed SDK response.
+/// </para>
 /// </remarks>
 public sealed class EmailMessages
 {
@@ -76,7 +78,7 @@ public sealed class EmailMessages
     /// <exception cref="XrmdFaultException">400 for a missing parameter, an email that is not open, one without recipients, one whose
     /// sender is neither the caller nor a queue, an unresolved recipient, a user sender under <c>queueOnly</c>; 404 for an unknown
     /// email; the faults of the Update.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, Caller caller, DataSession s, CancellationToken ct)
+    public async Task<Response> ExecuteAsync(Request request, Caller caller, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
@@ -86,28 +88,28 @@ public sealed class EmailMessages
             ? flag
             : throw XrmdFaultException.InvalidArgument($"Required parameter 'IssueSend' of request '{SendEmail}' is missing or not a Boolean.");
         var token = request.Parameters.TryGetValue("TrackingToken", out var t) ? t as string : null;
-        var email = _store.GetEntity(Email) ?? throw new InvalidOperationException("The email table is not seeded.");
+        var email = _store.GetTable(Email) ?? throw new InvalidOperationException("The email table is not seeded.");
 
         var (state, status, subject, storedToken) = await LockAsync(s, id, ct);
         if (state != Open)
             throw XrmdFaultException.InvalidArgument(
                 $"The email {id} cannot be sent: it is not open (statecode {state}, statuscode {status}). Only a draft or failed email is sent.");
         var parties = (await _core.Parties.ReadAsync(s, email, [id], ["from", .. Recipients], ct))[id];
-        if (!Recipients.Any(name => parties.TryGetValue(name, out var list) && list.Entities.Count > 0))
+        if (!Recipients.Any(name => parties.TryGetValue(name, out var list) && list.Records.Count > 0))
             throw XrmdFaultException.InvalidArgument($"The email {id} cannot be sent: it has no recipient in to, cc or bcc.");
 
-        var update = new Entity(Email, id)
+        var update = new Record(Email, id)
         {
-            ["statecode"] = new OptionSetValue(Completed),
-            ["statuscode"] = new OptionSetValue(issueSend ? MailSchema.EmailPendingSend : MailSchema.EmailSent),
+            ["statecode"] = new ChoiceValue(Completed),
+            ["statuscode"] = new ChoiceValue(issueSend ? MailSchema.EmailPendingSend : MailSchema.EmailSent),
             ["directioncode"] = true,
         };
         // Pending Send clears a senton left by an earlier attempt of a Failed email (from memory: checklist 3h), and its attempts.
         var serverAttributes = new Dictionary<string, object?>(StringComparer.Ordinal) { ["senton"] = issueSend ? null : DateTime.UtcNow };
         var serverParties = new Dictionary<string, RecordCollection>(StringComparer.Ordinal);
         // The sender defaults to the caller (from memory: checklist 3h); it is the caller's own record, so no read check (Y2).
-        EntityReference? sender = null;
-        if (parties.TryGetValue("from", out var from) && from.Entities.Count > 0) sender = DemandSender(id, from, caller);
+        RecordReference? sender = null;
+        if (parties.TryGetValue("from", out var from) && from.Records.Count > 0) sender = DemandSender(id, from, caller);
         else
             serverParties["from"] = new RecordCollection
             {
@@ -156,7 +158,7 @@ public sealed class EmailMessages
         }
         if (!string.IsNullOrEmpty(token)) update["trackingtoken"] = token;
 
-        await _core.UpdateForMessageAsync(s, caller, update, AuditActions.Update,
+        await _core.UpdateRecordForMessageAsync(s, caller, update, AuditActions.Update,
             new CoreOperations.ServerValues(serverAttributes, serverParties), ct);
         if (issueSend)
         {
@@ -166,7 +168,7 @@ public sealed class EmailMessages
             s.OnCommitted(queue.Signal);
             _logger.LogDebug("Email {EmailId} is Pending Send: its send job is queued.", id);
         }
-        return new SendEmailResponse { ResponseName = SendEmail, Results = { ["Subject"] = subject } };
+        return new Response { Name = SendEmail, Results = { ["Subject"] = subject } };
     }
 
     /// <summary>
@@ -176,7 +178,7 @@ public sealed class EmailMessages
     /// </summary>
     /// <exception cref="XrmdFaultException">400 when tracking tokens are off (no <c>trackingprefix</c>), a <c>Subject</c> that is not a
     /// string, or no token left.</exception>
-    public static async Task<OrganizationResponse> GetTrackingTokenAsync(OrganizationRequest request, DataSession s, CancellationToken ct)
+    public static async Task<Response> GetTrackingTokenAsync(Request request, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(s);
@@ -185,7 +187,7 @@ public sealed class EmailMessages
         var token = await TrackingTokens.NextAsync(s, ct)
                     ?? throw XrmdFaultException.InvalidArgument(
                         "Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on.");
-        return new GetTrackingTokenEmailResponse { ResponseName = GetTrackingTokenEmail, Results = { ["TrackingToken"] = token } };
+        return new Response { Name = GetTrackingTokenEmail, Results = { ["TrackingToken"] = token } };
     }
 
     /// <summary>
@@ -194,14 +196,14 @@ public sealed class EmailMessages
     /// </summary>
     internal Task CompleteSendAsync(DataSession s, Caller caller, Guid id, bool sent, CancellationToken ct)
     {
-        var update = new Entity(Email, id)
+        var update = new Record(Email, id)
         {
-            ["statecode"] = new OptionSetValue(sent ? Completed : Open),
-            ["statuscode"] = new OptionSetValue(sent ? MailSchema.EmailSent : MailSchema.EmailFailed),
+            ["statecode"] = new ChoiceValue(sent ? Completed : Open),
+            ["statuscode"] = new ChoiceValue(sent ? MailSchema.EmailSent : MailSchema.EmailFailed),
         };
         var server = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (sent) server["senton"] = DateTime.UtcNow;
-        return _core.UpdateForMessageAsync(s, caller, update, AuditActions.Update,
+        return _core.UpdateRecordForMessageAsync(s, caller, update, AuditActions.Update,
             new CoreOperations.ServerValues(server, new Dictionary<string, RecordCollection>()), ct);
     }
 
@@ -212,14 +214,14 @@ public sealed class EmailMessages
     /// </summary>
     /// <returns>The sender.</returns>
     /// <exception cref="XrmdFaultException">400 for another user, a contact, an account or an unresolved address.</exception>
-    private static EntityReference DemandSender(Guid id, EntityCollection from, Caller caller)
+    private static RecordReference DemandSender(Guid id, RecordCollection from, Caller caller)
     {
-        var party = from.Entities[0]; // one at most (the validator)
-        var reference = party.GetAttributeValue<EntityReference>(ActivitySchema.PartyId);
+        var party = from.Records[0]; // one at most (the validator)
+        var reference = party.GetValue<RecordReference>(ActivitySchema.PartyId);
         if (reference is { LogicalName: "systemuser" } && reference.Id == caller.UserId) return reference;
         if (reference is { LogicalName: QueueSchema.Queue }) return reference;
         var sender = reference is null
-            ? $"the address '{party.GetAttributeValue<string>(ActivitySchema.AddressUsed)}'"
+            ? $"the address '{party.GetValue<string>(ActivitySchema.AddressUsed)}'"
             : $"{reference.LogicalName} {reference.Id}";
         throw XrmdFaultException.InvalidArgument(
             $"The email {id} cannot be sent: its sender (from) is {sender}, neither the calling user nor a queue. Sending on behalf of " +
@@ -232,27 +234,27 @@ public sealed class EmailMessages
     /// bcc party of an email that is sent names a record; an address alone is refused.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the first unresolved address and the setting.</exception>
-    private static async Task DemandResolvedRecipientsAsync(DataSession s, Guid id, IReadOnlyDictionary<string, EntityCollection> parties,
+    private static async Task DemandResolvedRecipientsAsync(DataSession s, Guid id, IReadOnlyDictionary<string, RecordCollection> parties,
         CancellationToken ct)
     {
         var unresolved = Recipients
-            .SelectMany(name => parties.TryGetValue(name, out var list) ? list.Entities.Select(p => (Name: name, Party: p)) : [])
-            .FirstOrDefault(p => p.Party.GetAttributeValue<EntityReference>(ActivitySchema.PartyId) is null);
+            .SelectMany(name => parties.TryGetValue(name, out var list) ? list.Records.Select(p => (Name: name, Party: p)) : [])
+            .FirstOrDefault(p => p.Party.GetValue<RecordReference>(ActivitySchema.PartyId) is null);
         if (unresolved.Party is null) return;
         await using var cmd = s.Command($"SELECT allowunresolvedpartiesonemailsend FROM {s.DataTable("organization")}");
         if (await cmd.ExecuteScalarAsync(ct) is { } allowed and not DBNull && Convert.ToBoolean(allowed)) return;
         throw XrmdFaultException.InvalidArgument(
-            $"The email {id} cannot be sent: the recipient '{unresolved.Party.GetAttributeValue<string>(ActivitySchema.AddressUsed)}' in " +
+            $"The email {id} cannot be sent: the recipient '{unresolved.Party.GetValue<string>(ActivitySchema.AddressUsed)}' in " +
             $"{unresolved.Name} is not resolved to a record, and the organization does not allow unresolved recipients " +
             "(allowunresolvedpartiesonemailsend). Resolve it to a contact, an account, a user or a queue, or turn the setting on.");
     }
 
     /// <summary>The subject with the tracking token appended, refused when it would not fit.</summary>
     /// <exception cref="XrmdFaultException">400 when the subject and the token exceed the column's MaxLength.</exception>
-    private static string WithToken(EntityMetadata email, Guid id, string? subject, string token)
+    private static string WithToken(TableDefinition email, Guid id, string? subject, string token)
     {
         var result = string.IsNullOrEmpty(subject) ? token : subject + " " + token;
-        var max = (email.Attributes ?? []).OfType<StringAttributeMetadata>().FirstOrDefault(a => a.LogicalName == "subject")?.MaxLength;
+        var max = (email.Attributes ?? []).OfType<TextColumn>().FirstOrDefault(a => a.LogicalName == "subject")?.MaxLength;
         if (max is { } limit && result.Length > limit)
             throw XrmdFaultException.InvalidArgument(
                 $"The email {id} cannot be sent: its subject with the tracking token '{token}' is {result.Length} characters long, more than " +
