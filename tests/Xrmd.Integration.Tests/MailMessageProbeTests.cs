@@ -2235,7 +2235,7 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
     // ---- S.2e4c2, Task 4: SendEmail and GetTrackingTokenEmail leave the bridge -----------------------------------------------------
 
     /// <summary>
-    /// Review Focus 1, Decision 4: SendEmail and GetTrackingTokenEmail are no longer bridged (the bridge kept 13 names; 12 since S.2e4d2 moved ExecuteCosmosSqlQuery, 11 since it moved the elastic Upsert, then 6 since S.2f2 moved the five audit messages), the core's SDK
+    /// Review Focus 1, Decision 4: SendEmail and GetTrackingTokenEmail are no longer bridged (the bridge kept 13 names; 12 since S.2e4d2 moved ExecuteCosmosSqlQuery, 11 since it moved the elastic Upsert, then 6 since S.2f2 moved the five audit messages; 0 since S.2f4), the core's SDK
     /// boundary pairs each model response with today's typed SDK response, and through the pipeline and the boundary each reaches the
     /// core as a model request with the parameter types of <c>parameters.txt</c>, answered there: the SDK handler seam
     /// (<see cref="CoreHandOff.HandlerRequest"/>) never fires. Server values on SendEmail at the boundary give the <c>faults.txt</c> line.
@@ -2243,7 +2243,7 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Mail_messages_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().HaveCount(6);
+        CoreSdkMessages.Bridged.Should().BeEmpty();
         CoreSdkMessages.Bridged.Should().NotContain([SendEmail, GetToken]);
         foreach (var (name, type) in new[] { (SendEmail, typeof(SendEmailResponse)), (GetToken, typeof(GetTrackingTokenEmailResponse)) })
         {

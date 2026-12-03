@@ -1035,7 +1035,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 5, Decision 3: the elastic Upsert is no longer bridged (the bridge kept 11 names: the six file messages and the five
-    /// audit messages; 6 since S.2f2 moved the audit messages), the SDK boundary pairs its model response with an <see cref="UpsertResponse"/> named for it, and through
+    /// audit messages; 6 since S.2f2 moved the audit messages; 0 since S.2f4 moved the file messages), the SDK boundary pairs its model response with an <see cref="UpsertResponse"/> named for it, and through
     /// the pipeline the core answers it on the model request: the pipeline holds no window for it (<see cref="CoreHandOff.Held"/>) and no
     /// SDK handler runs (<see cref="CoreHandOff.HandlerRequest"/>). The SDK members only the SDK handler called are gone: the SDK
     /// <c>ElasticRecordKey.From</c>, the SDK <c>ElasticRecords.FindAsync</c> and the SDK <c>ElasticTables.UpsertClearedColumns</c>.
@@ -1045,9 +1045,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Upsert_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEquivalentTo([
-            "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock"]);
-        CoreSdkMessages.Bridged.Should().HaveCount(6);
+        CoreSdkMessages.Bridged.Should().BeEmpty();
         var typed = CoreResponses.Typed("Upsert");
         typed.GetType().Should().Be(typeof(UpsertResponse));
         typed.ResponseName.Should().Be("Upsert");
@@ -1576,7 +1574,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Cosmos_query_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().HaveCount(6); // 12 after Task 2; 11 since Task 3 moved the elastic Upsert; 6 since S.2f2 moved the audit messages
+        CoreSdkMessages.Bridged.Should().BeEmpty(); // 12 after Task 2; 11 since Task 3 moved the elastic Upsert; 6 since S.2f2 moved the audit messages; 0 since S.2f4 moved the file messages
         CoreSdkMessages.Bridged.Should().NotContain(CosmosMessage);
         var typed = CoreResponses.Typed(CosmosMessage);
         typed.GetType().Should().Be(typeof(OrganizationResponse));

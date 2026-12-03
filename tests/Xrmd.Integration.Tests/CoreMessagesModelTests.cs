@@ -152,25 +152,23 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     /// <c>MailMessageProbeTests.Mail_messages_left_the_bridge</c>), ExecuteCosmosSqlQuery in S.2e4d2 (Decision 2;
     /// <c>ElasticMessageProbeTests.Cosmos_query_left_the_bridge</c>), the elastic Upsert in S.2e4d2 (Decision 3;
     /// <c>ElasticMessageProbeTests.Upsert_left_the_bridge</c>), the five audit messages in S.2f2 (Decision 5;
-    /// <c>AuditReadProbeTests.Audit_messages_left_the_bridge</c>): 6 names.</summary>
-    private static readonly string[] Decision1Bridged =
-    [
-        "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
-    ];
+    /// <c>AuditReadProbeTests.Audit_messages_left_the_bridge</c>), the six file messages in S.2f4 (Decision 3;
+    /// <c>FileMessageProbeTests.File_messages_left_the_bridge</c>): 0 names.</summary>
+    private static readonly string[] Decision1Bridged = [];
 
     /// <summary>
     /// S.2e3c1 Task 2 (Decision 2): every core message and every message answered outside the pipeline enters the model dispatch
-    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request); only the bridged messages (<see cref="CoreSdkMessages.Bridged"/>,
-    /// whose bodies belong to later steps) cross to their SDK handler (<see cref="CoreHandOff.HandlerRequest"/> sees their SDK request),
-    /// every other one is answered on the model, the CRUD messages and the six metadata reads (S.2e3c3b2b2) included. The bridge holds
-    /// exactly the Decision 1 list (Task 6: <see cref="Bridged_messages_are_exactly_the_later_steps_ones"/>), and a name that is no core message keeps today's
+    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request) and is answered on the model: since S.2f4 moved the six file
+    /// messages no message is bridged (<see cref="CoreSdkMessages.Bridged"/> is empty, Task 6:
+    /// <see cref="Bridged_messages_are_exactly_the_later_steps_ones"/>), so none crosses to an SDK handler
+    /// (<see cref="CoreHandOff.HandlerRequest"/> never fires; S.2f5 removes both seams), and a name that is no core message keeps today's
     /// <see cref="NotSupportedException"/>.
     /// </summary>
     [Fact]
     public async Task Every_core_message_enters_the_model_dispatch()
     {
         string[] crud = ["Create", "Retrieve", "Update", "Delete", "RetrieveMultiple", "Assign", "Associate", "Disassociate"];
-        CoreSdkMessages.Bridged.Should().Contain(Decision1Bridged);
+        CoreSdkMessages.Bridged.Should().BeEmpty();
         CoreSdkMessages.Bridged.Should().NotContain(crud);
 
         using var scope = fx.App.Services.CreateScope();

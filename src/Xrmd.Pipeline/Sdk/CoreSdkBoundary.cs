@@ -46,8 +46,8 @@ public static class CoreSdkBoundary
     /// caller's Target kept in step (<see cref="KeepCallerTarget"/>, also when the core fails), and the model response paired with
     /// today's typed SDK response (<see cref="CoreResponses.Typed"/>) in <paramref name="mirror"/>, either filled with plain copies of
     /// the rows of a Retrieve, RetrieveMultiple or RetrieveDuplicates (<see cref="CopyReadResults"/>) or written out once. The model response returned is
-    /// that ordinary twin, not a shell. Any other message goes to the core unchanged: the core's bridge crosses it with the request's
-    /// chain mirror.
+    /// that ordinary twin, not a shell. Since S.2f4 (Decision 3) the core answers every core message on the model: a name it does not
+    /// answer on the model is no core message, and the core refuses it (unchanged, nothing paired).
     /// </summary>
     /// <remarks><see cref="CoreCall.ServerSetValues"/> of <paramref name="call"/> are SDK or model values, as
     /// <see cref="InvocationContext.ServerSetValues"/> are: an SDK value is read in, a model value is kept as it is.</remarks>
@@ -192,7 +192,7 @@ public static class CoreSdkBoundary
     }
 
     /// <summary>
-    /// The model response of an SDK response that crosses back to a model caller (the core's bridge and the nested delegates use it):
+    /// The model response of an SDK response that crosses back to a model caller (the nested delegates use it):
     /// an unread shell (<see cref="SdkMirror.Shell"/>) when it has no model twin yet or its twin is still an unread shell; otherwise its
     /// twin, read in first (in before out), so an SDK change made since it last crossed is kept.
     /// </summary>
@@ -388,6 +388,13 @@ internal static class CoreResponses
             "RetrieveAttributeChangeHistory" => new RetrieveAttributeChangeHistoryResponse(),
             "DeleteRecordChangeHistory" => new DeleteRecordChangeHistoryResponse(),
             "DeleteAuditData" => new DeleteAuditDataResponse(),
+            // S.2f4 Decision 3: the file messages.
+            "InitializeFileBlocksUpload" => new InitializeFileBlocksUploadResponse(),
+            "UploadBlock" => new UploadBlockResponse(),
+            "CommitFileBlocksUpload" => new CommitFileBlocksUploadResponse(),
+            "DeleteFile" => new DeleteFileResponse(),
+            "InitializeFileBlocksDownload" => new InitializeFileBlocksDownloadResponse(),
+            "DownloadBlock" => new DownloadBlockResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

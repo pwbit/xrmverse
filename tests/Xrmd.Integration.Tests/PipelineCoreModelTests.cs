@@ -139,12 +139,12 @@ public sealed class PipelineCoreModelTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// A bridged message from a model caller without a mirror (S.2e3c3b1, Decision 2: the bridge is unchanged): an
-    /// InitializeFileBlocksUpload crosses to its SDK handler with a mirror the bridge registers for the request, and the response comes
-    /// back read in, so its <c>FileContinuationToken</c> is there.
+    /// A file message from a model caller without a mirror (S.2f4, Decision 7: the file messages left the bridge): an
+    /// InitializeFileBlocksUpload answers on the model, its <c>FileContinuationToken</c> a non-empty string, and no mirror is registered
+    /// for the request.
     /// </summary>
     [Fact]
-    public async Task Bridged_message_from_a_model_caller_reads_its_response_in()
+    public async Task File_message_from_a_model_caller_answers_on_the_model()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, false);
         var record = await kit.FileRecordAsync();
@@ -170,9 +170,7 @@ public sealed class PipelineCoreModelTests(XrmdFixture fx)
 
         response.Name.Should().Be("InitializeFileBlocksUpload");
         response.Results["FileContinuationToken"].Should().BeOfType<string>().Which.Should().NotBeNullOrEmpty();
-        var mirror = SdkMirror.For(request);
-        mirror.Should().NotBeNull("the bridge registers the mirror the request crossed with");
-        mirror!.IsUnread(response).Should().BeFalse();
+        SdkMirror.For(request).Should().BeNull("the core registers no mirror for a message on the model");
     }
 
     /// <summary>

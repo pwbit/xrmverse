@@ -1,0 +1,5533 @@
+--- messages ---
+service InitializeFileBlocksUpload of a file (a session opened):
+  arranged:
+    data.new_f4files {a:row 400}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 400}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload of an image (a session opened):
+  arranged:
+    data.new_f4files {a:row 401}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 401}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_pic, file name "upload.png", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload without Target:
+  arranged:
+    data.new_f4files {a:row 402}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksUpload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 402}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target an Entity:
+  arranged:
+    data.new_f4files {a:row 403}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksUpload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 403}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target a string:
+  arranged:
+    data.new_f4files {a:row 404}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksUpload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 404}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target without a table:
+  arranged:
+    data.new_f4files {a:row 405}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 405}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target of an unknown table:
+  arranged:
+    data.new_f4files {a:row 406}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 406}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target of an unknown id:
+  arranged:
+    data.new_f4files {a:row 407}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "new_f4files With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 407}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload without FileAttributeName:
+  arranged:
+    data.new_f4files {a:row 408}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute '' not found on entity 'new_f4files'."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 408}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileAttributeName a number:
+  arranged:
+    data.new_f4files {a:row 409}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute '' not found on entity 'new_f4files'."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 409}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileAttributeName a column that is no file column:
+  arranged:
+    data.new_f4files {a:row 410}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f4files' is not a file or image column."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 410}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileAttributeName an unknown column:
+  arranged:
+    data.new_f4files {a:row 411}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_nosuchcolumn' not found on entity 'new_f4files'."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 411}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload without FileName:
+  arranged:
+    data.new_f4files {a:row 412}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 412}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileName empty:
+  arranged:
+    data.new_f4files {a:row 413}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 413}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileName over the length:
+  arranged:
+    data.new_f4files {a:row 414}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The file name is 256 characters long; it is at most 255."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 414}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileName a number:
+  arranged:
+    data.new_f4files {a:row 415}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 415}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target of an unknown id and FileAttributeName a column that is no file column (which check comes first):
+  arranged:
+    data.new_f4files {a:row 416}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "new_f4files With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 416}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with FileAttributeName a column that is no file column and FileName empty (which check comes first):
+  arranged:
+    data.new_f4files {a:row 417}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f4files' is not a file or image column."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 417}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload with Target of an unknown id and FileName empty (which check comes first):
+  arranged:
+    data.new_f4files {a:row 418}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "new_f4files With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 418}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksUpload named in another case (initializefileblocksupload):
+  arranged:
+    data.new_f4files {a:row 419}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 419}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock of a block (staged):
+  arranged:
+    data.new_f4files {a:row 420}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 420}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 1 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 1, blocks 1
+service UploadBlock of 1,500 bytes (over new_doc's MaxSizeInKB: the session ended):
+  arranged:
+    data.new_f4files {a:row 421}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80044A02 400 "The file is larger than the maximum size of the column."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 421}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock without FileContinuationToken:
+  arranged:
+    data.new_f4files {a:row 422}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 422}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with an unknown token:
+  arranged:
+    data.new_f4files {a:row 423}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 423}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with the token of another user:
+  arranged:
+    data.new_f4files {a:row 424}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 424}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with the token of a download:
+  arranged:
+    data.new_f4files {a:row 425}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id1}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 425}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 425}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id1}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 425}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id1}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with a token a number:
+  arranged:
+    data.new_f4files {a:row 426}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 426}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock without BlockId:
+  arranged:
+    data.new_f4files {a:row 427}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockId' of request 'UploadBlock' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 427}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with BlockId not base64:
+  arranged:
+    data.new_f4files {a:row 428}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockId 'f4 not base64' is not a valid Base64 string."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 428}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock without BlockData:
+  arranged:
+    data.new_f4files {a:row 429}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockData' of request 'UploadBlock' is missing or not a Byte[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 429}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock with BlockData a string:
+  arranged:
+    data.new_f4files {a:row 430}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockData' of request 'UploadBlock' is missing or not a Byte[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 430}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock without BlockData and with an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 431}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockData' of request 'UploadBlock' is missing or not a Byte[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 431}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock without BlockId and without BlockData (which check comes first):
+  arranged:
+    data.new_f4files {a:row 432}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockData' of request 'UploadBlock' is missing or not a Byte[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 432}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service UploadBlock named in another case (uploadblock):
+  arranged:
+    data.new_f4files {a:row 433}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 0 block(s)
+  Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 433}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 1 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 1, blocks 1
+service CommitFileBlocksUpload of a file (the file written):
+  arranged:
+    data.new_f4files {a:row 434}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id2}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id2}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 434}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id2}
+      new_doc_name: String:"upload.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id2}
+        filename: String:"upload.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 434}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id2}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without FileContinuationToken:
+  arranged:
+    data.new_f4files {a:row 435}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 435}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with an unknown token:
+  arranged:
+    data.new_f4files {a:row 436}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 436}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with the token of another user:
+  arranged:
+    data.new_f4files {a:row 437}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 437}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without BlockList:
+  arranged:
+    data.new_f4files {a:row 438}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockList' of request 'CommitFileBlocksUpload' is missing or not a String[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 438}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with BlockList a string:
+  arranged:
+    data.new_f4files {a:row 439}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockList' of request 'CommitFileBlocksUpload' is missing or not a String[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 439}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with BlockList naming an unknown block:
+  arranged:
+    data.new_f4files {a:row 440}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockList names the block 'ZjQtYmxvY2stMDc=', which was not uploaded in this session."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 440}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with BlockList naming a block twice:
+  arranged:
+    data.new_f4files {a:row 441}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockList names the block 'ZjQtYmxvY2stMDA=' more than once."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 441}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with BlockList leaving a block out:
+  arranged:
+    data.new_f4files {a:row 442}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockList omits 1 of the uploaded blocks: it must name every block uploaded in this session."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 442}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without FileName:
+  arranged:
+    data.new_f4files {a:row 443}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 443}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with FileName empty:
+  arranged:
+    data.new_f4files {a:row 444}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 444}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with FileName over the length:
+  arranged:
+    data.new_f4files {a:row 445}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file name is 256 characters long; it is at most 255."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 445}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without MimeType:
+  arranged:
+    data.new_f4files {a:row 446}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'MimeType' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 446}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with MimeType a number:
+  arranged:
+    data.new_f4files {a:row 447}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'MimeType' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 447}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without BlockList and with an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 448}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockList' of request 'CommitFileBlocksUpload' is missing or not a String[]."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 448}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without MimeType and with an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 449}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'MimeType' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 449}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload without FileName and without MimeType (which check comes first):
+  arranged:
+    data.new_f4files {a:row 450}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileName' is missing."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 450}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with an unknown token and BlockList naming an unknown block (which check comes first):
+  arranged:
+    data.new_f4files {a:row 451}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 451}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload with the token of a download:
+  arranged:
+    data.new_f4files {a:row 452}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id3}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 452}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 452}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id3}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 452}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id3}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload named in another case (commitfileblocksupload):
+  arranged:
+    data.new_f4files {a:row 453}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id4}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id4}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 453}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id4}
+      new_doc_name: String:"upload.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id4}
+        filename: String:"upload.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 453}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id4}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile of the file of a row (the column cleared):
+  arranged:
+    data.new_f4files {a:row 454}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id5}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id5}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 454}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 454}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id5}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile without FileId:
+  arranged:
+    data.new_f4files {a:row 455}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id6}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 455}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileId' of request 'DeleteFile' is missing or not a Guid."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 455}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id6}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 455}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id6}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile with FileId a string:
+  arranged:
+    data.new_f4files {a:row 456}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id7}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 456}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileId' of request 'DeleteFile' is missing or not a Guid."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 456}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id7}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 456}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id7}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile with FileId unknown:
+  arranged:
+    data.new_f4files {a:row 457}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id8}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 457}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "fileattachment With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 457}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id8}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 457}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id8}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile with FileId a string naming the file of a row:
+  arranged:
+    data.new_f4files {a:row 458}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id9}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 458}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileId' of request 'DeleteFile' is missing or not a Guid."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 458}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id9}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 458}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id9}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile of a note body's file:
+  arranged:
+    data.annotation {a:note 459}: 1 row(s)
+      subject: String:"f4 note"
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 459}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The file {id10} is the body of a note: clear it with an Update of the note's 'documentbody' to null."
+  caller's request: unchanged
+  after the commit:
+    data.annotation {a:note 459}: 1 row(s)
+      subject: String:"f4 note"
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 459}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id10}: length 24 sha256 73281455A5E6186744D4DDBB1D5A10958C9D8E34F150C9F8912EAA4B8F3996AD
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile named in another case (deletefile):
+  arranged:
+    data.new_f4files {a:row 460}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id11}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 460}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 460}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id11}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload of a file (a session opened):
+  arranged:
+    data.new_f4files {a:row 461}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id12}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id12}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 461}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: InitializeFileBlocksDownloadResponse
+    FileContinuationToken: String:{token}
+    FileName: String:"first.txt"
+    FileSizeInBytes: Int64:600
+    IsChunkingSupported: Boolean:True
+    ResponseName: String:"InitializeFileBlocksDownload"
+    Results: ParameterCollection[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"first.txt"
+      FileSizeInBytes: Int64:600
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 461}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id12}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id12}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 461}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id12}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload without Target:
+  arranged:
+    data.new_f4files {a:row 462}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id13}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 462}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksDownload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 462}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id13}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 462}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id13}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target an Entity:
+  arranged:
+    data.new_f4files {a:row 463}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id14}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id14}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 463}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksDownload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 463}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id14}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id14}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 463}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id14}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target a string:
+  arranged:
+    data.new_f4files {a:row 464}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id15}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id15}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 464}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'InitializeFileBlocksDownload' is missing or not a EntityReference."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 464}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id15}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id15}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 464}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id15}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target without a table:
+  arranged:
+    data.new_f4files {a:row 465}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id16}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id16}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 465}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The entity with a name = '' with namemapping = 'Logical' was not found in the MetadataCache."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 465}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id16}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id16}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 465}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id16}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target of an unknown table:
+  arranged:
+    data.new_f4files {a:row 466}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id17}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id17}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 466}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 466}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id17}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id17}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 466}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id17}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target of an unknown id:
+  arranged:
+    data.new_f4files {a:row 467}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id18}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id18}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 467}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "new_f4files With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 467}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id18}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id18}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 467}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id18}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload without FileAttributeName:
+  arranged:
+    data.new_f4files {a:row 468}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id19}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id19}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 468}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute '' not found on entity 'new_f4files'."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 468}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id19}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id19}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 468}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id19}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with FileAttributeName a number:
+  arranged:
+    data.new_f4files {a:row 469}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id20}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id20}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 469}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute '' not found on entity 'new_f4files'."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 469}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id20}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id20}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 469}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id20}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with FileAttributeName a column that is no file column:
+  arranged:
+    data.new_f4files {a:row 470}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id21}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id21}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 470}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f4files' is not a file or image column."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 470}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id21}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id21}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 470}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id21}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload of an empty image column:
+  arranged:
+    data.new_f4files {a:row 471}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id22}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id22}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 471}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "The image column 'new_pic' of new_f4files With Id = {a:row 471} has no image."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 471}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id22}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id22}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 471}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id22}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload with Target of an unknown id and FileAttributeName a column that is no file column (which check comes first):
+  arranged:
+    data.new_f4files {a:row 472}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id23}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id23}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 472}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "new_f4files With Id = {unknown} Does Not Exist"
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 472}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id23}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id23}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 472}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id23}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload of an empty file column:
+  arranged:
+    data.new_f4files {a:row 473}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: XrmdFaultException 0x80040217 404 "The file column 'new_doc' of new_f4files With Id = {a:row 473} has no file."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 473}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service InitializeFileBlocksDownload named in another case (initializefileblocksdownload):
+  arranged:
+    data.new_f4files {a:row 474}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id24}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id24}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 474}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: InitializeFileBlocksDownloadResponse
+    FileContinuationToken: String:{token}
+    FileName: String:"first.txt"
+    FileSizeInBytes: Int64:600
+    IsChunkingSupported: Boolean:True
+    ResponseName: String:"InitializeFileBlocksDownload"
+    Results: ParameterCollection[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"first.txt"
+      FileSizeInBytes: Int64:600
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 474}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id24}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id24}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 474}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id24}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock of the whole file (Offset and BlockLength longs):
+  arranged:
+    data.new_f4files {a:row 475}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id25}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id25}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 475}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 475}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id25}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id25}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 475}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id25}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset an int:
+  arranged:
+    data.new_f4files {a:row 476}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id26}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id26}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 476}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[500] sha256:4CBA9B0B9501239D91A26A72A0DEEB0E125CFA0493C3D0C89E031BC775AE17BA
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[500] sha256:4CBA9B0B9501239D91A26A72A0DEEB0E125CFA0493C3D0C89E031BC775AE17BA
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 476}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id26}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id26}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 476}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id26}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset a long:
+  arranged:
+    data.new_f4files {a:row 477}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id27}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id27}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 477}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[500] sha256:4CBA9B0B9501239D91A26A72A0DEEB0E125CFA0493C3D0C89E031BC775AE17BA
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[500] sha256:4CBA9B0B9501239D91A26A72A0DEEB0E125CFA0493C3D0C89E031BC775AE17BA
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 477}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id27}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id27}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 477}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id27}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset a string:
+  arranged:
+    data.new_f4files {a:row 478}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id28}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id28}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 478}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Offset' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 478}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id28}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id28}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 478}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id28}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset negative:
+  arranged:
+    data.new_f4files {a:row 479}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id29}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id29}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 479}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Offset -1 is negative."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 479}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id29}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id29}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 479}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id29}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset at the end:
+  arranged:
+    data.new_f4files {a:row 480}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id30}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id30}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 480}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Offset 600 is past the end of the file, which is 600 bytes long."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 480}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id30}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id30}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 480}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id30}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset past the end:
+  arranged:
+    data.new_f4files {a:row 481}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id31}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id31}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 481}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Offset 601 is past the end of the file, which is 600 bytes long."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 481}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id31}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id31}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 481}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id31}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without Offset:
+  arranged:
+    data.new_f4files {a:row 482}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id32}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id32}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 482}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Offset' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 482}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id32}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id32}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 482}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id32}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with BlockLength an int:
+  arranged:
+    data.new_f4files {a:row 483}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id33}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id33}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 483}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[100] sha256:4303A0DB0805657F94896CBE70712284DD3D74B1324A92B677B792B63B5D7538
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[100] sha256:4303A0DB0805657F94896CBE70712284DD3D74B1324A92B677B792B63B5D7538
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 483}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id33}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id33}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 483}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id33}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with BlockLength a string:
+  arranged:
+    data.new_f4files {a:row 484}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id34}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id34}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 484}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockLength' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 484}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id34}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id34}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 484}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id34}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with BlockLength 0:
+  arranged:
+    data.new_f4files {a:row 485}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id35}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id35}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 485}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockLength 0 is not valid: this server returns download blocks of 1 to 4194304 bytes (4 MB); read a larger file in several blocks."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 485}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id35}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id35}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 485}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id35}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with BlockLength over 4 MB:
+  arranged:
+    data.new_f4files {a:row 486}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id36}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id36}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 486}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "BlockLength 4194305 is not valid: this server returns download blocks of 1 to 4194304 bytes (4 MB); read a larger file in several blocks."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 486}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id36}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id36}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 486}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id36}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with BlockLength past the end:
+  arranged:
+    data.new_f4files {a:row 487}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id37}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id37}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 487}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[100] sha256:983B980A1DE0EBA6DF85029179C7D7068D095E7D11A8D816AA6CF4EEB618CEC3
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[100] sha256:983B980A1DE0EBA6DF85029179C7D7068D095E7D11A8D816AA6CF4EEB618CEC3
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 487}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id37}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id37}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 487}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id37}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without BlockLength:
+  arranged:
+    data.new_f4files {a:row 488}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id38}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id38}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 488}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockLength' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 488}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id38}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id38}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 488}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id38}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without FileContinuationToken:
+  arranged:
+    data.new_f4files {a:row 489}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id39}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id39}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 489}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 489}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id39}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id39}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 489}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id39}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with an unknown token:
+  arranged:
+    data.new_f4files {a:row 490}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id40}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id40}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 490}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 490}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id40}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id40}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 490}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id40}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with the token of another user:
+  arranged:
+    data.new_f4files {a:row 491}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id41}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id41}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 491}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 491}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id41}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id41}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 491}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id41}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without Offset and without BlockLength (which check comes first):
+  arranged:
+    data.new_f4files {a:row 492}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id42}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id42}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 492}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Offset' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 492}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id42}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id42}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 492}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id42}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without Offset and with an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 493}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id43}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id43}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 493}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Offset' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 493}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id43}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id43}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 493}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id43}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset negative and BlockLength 0 (which check comes first):
+  arranged:
+    data.new_f4files {a:row 494}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id44}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id44}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 494}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Offset -1 is negative."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 494}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id44}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id44}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 494}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id44}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with Offset negative and an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 495}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id45}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id45}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 495}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 495}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id45}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id45}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 495}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id45}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock without BlockLength and with an unknown token (which check comes first):
+  arranged:
+    data.new_f4files {a:row 496}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id46}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id46}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 496}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockLength' of request 'DownloadBlock' is missing or not a number."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 496}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id46}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id46}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 496}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id46}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock with the token of an upload:
+  arranged:
+    data.new_f4files {a:row 497}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "The file continuation token is not valid: it is malformed, expired, or was not issued to this user."
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 497}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DownloadBlock named in another case (downloadblock):
+  arranged:
+    data.new_f4files {a:row 498}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id47}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id47}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 498}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Response: DownloadBlockResponse
+    Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+  caller's request: unchanged
+  after the commit:
+    data.new_f4files {a:row 498}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id47}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id47}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 498}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id47}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload without a nested delegate, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 499}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: InvalidOperationException "'CommitFileBlocksUpload' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 499}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload without a nested delegate and without BlockList (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 500}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'BlockList' of request 'CommitFileBlocksUpload' is missing or not a String[]."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 500}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload without a nested delegate and with an unknown token (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 501}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: InvalidOperationException "'CommitFileBlocksUpload' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 501}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload without a nested delegate and without MimeType (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 502}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: InvalidOperationException "'CommitFileBlocksUpload' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 502}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload without a nested delegate and without FileName (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 503}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: InvalidOperationException "'CommitFileBlocksUpload' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 503}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload with a nested delegate, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 504}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id48}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id48}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id48}
+  after the commit:
+    data.new_f4files {a:row 504}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    blob {id48}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary DeleteFile without a nested delegate, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 505}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id49}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id49}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 505}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: InvalidOperationException "'DeleteFile' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id49}
+  after the commit:
+    data.new_f4files {a:row 505}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id49}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id49}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 505}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id49}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary DeleteFile of the file of a row without a nested delegate, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 506}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id50}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id50}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 506}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: InvalidOperationException "'DeleteFile' writes a record through the pipeline: run it through the PipelineExecutor."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id50}
+  after the commit:
+    data.new_f4files {a:row 506}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id50}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id50}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 506}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id50}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary DeleteFile without a nested delegate and without FileId (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 507}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id51}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id51}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 507}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040203 400 "Required parameter 'FileId' of request 'DeleteFile' is missing or not a Guid."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id51}
+  after the commit:
+    data.new_f4files {a:row 507}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id51}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id51}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 507}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id51}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary InitializeFileBlocksUpload with server values, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 508}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'InitializeFileBlocksUpload'."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 508}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary InitializeFileBlocksUpload with server values and without Target (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 509}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'InitializeFileBlocksUpload'."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 509}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary CommitFileBlocksUpload with server values and without a nested delegate (which check comes first), in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 510}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'CommitFileBlocksUpload'."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 510}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "upload.txt", 2 block(s)
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary DownloadBlock with server values, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 511}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id52}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id52}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 511}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'DownloadBlock'."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id52}
+  after the commit:
+    data.new_f4files {a:row 511}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id52}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id52}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 511}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id52}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary NoSuchMessage with server values, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 512}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'NoSuchMessage'."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 512}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary NoSuchMessage, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 513}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Fault: NotSupportedException "Request 'NoSuchMessage' is not supported yet."
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 513}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+boundary InitializeFileBlocksUpload of a file, in a transaction rolled back:
+  arranged:
+    data.new_f4files {a:row 514}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  after the commit:
+    data.new_f4files {a:row 514}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    no file
+    other blobs left: 0
+    staging folders left: 0, blocks 0

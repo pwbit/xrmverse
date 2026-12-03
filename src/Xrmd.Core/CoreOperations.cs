@@ -1,11 +1,8 @@
 using System.Data;
 using System.Data.Common;
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
@@ -71,8 +68,7 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
 
     /// <summary>The core messages: the eight CRUD messages, dispatched on the model (<see cref="ExecuteCrudAsync"/>, S.2e3b), the other
     /// messages on the model (<see cref="ExecuteMessageAsync"/>; S.2e4d2: the elastic Upsert and ExecuteCosmosSqlQuery,
-    /// <see cref="ExecuteElasticAsync"/>), and the file messages <see cref="ExecuteCoreSdkAsync"/> implements, reached through the bridge
-    /// (<see cref="CoreSdkMessages"/>, S.2e3c1).</summary>
+    /// <see cref="ExecuteElasticAsync"/>), and the file messages, on the model since S.2f4 (<see cref="ExecuteFilesAsync"/>).</summary>
     internal static readonly HashSet<string> CoreMessages = new(StringComparer.OrdinalIgnoreCase)
     {
         "Create", "Retrieve", "Update", "Delete", "RetrieveMultiple", "Assign", "Associate", "Disassociate",
@@ -171,85 +167,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     public bool IsNonPipelineMessage(string messageName) => NonPipelineMessages.Contains(messageName);
 
     /// <summary>
-    /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
-    /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
-    /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>; S.2e4c2:
-    /// SendEmail and GetTrackingTokenEmail too, see <see cref="ExecuteMailAsync"/>; S.2e4d2: ExecuteCosmosSqlQuery and the elastic
-    /// Upsert too, see <see cref="ExecuteElasticAsync"/>): the file messages, reading the parameters from
-    /// <c>request.Parameters</c> (the plug-ins' <c>InputParameters</c>) as they are after the pre-operation stages.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a missing parameter, plus the faults of the operation.</exception>
-    /// <exception cref="NotSupportedException">Any other message.</exception>
-    /// <exception cref="InvalidOperationException">A file message without <paramref name="nested"/> (the pipeline's nested request);
-    /// <paramref name="serverSetValues"/> on a message other than Create.</exception>
-    /// <remarks>
-    /// The SDK handler of <see cref="ExecuteCoreAsync(Xrmd.Model.Messages.Request, CoreCall, CancellationToken)"/> (S.2e3a; S.2e3c1:
-    /// the bridge <see cref="CoreSdkMessages.ExecuteAsync"/> calls it). The file messages (<see cref="FileColumnService"/>): InitializeFileBlocksUpload, UploadBlock,
-    /// CommitFileBlocksUpload (which writes the record with an Update run through <paramref name="nested"/>, so the Update steps fire
-    /// and the guard checks it) and DeleteFile (the same Update, clearing the column).
-    /// </remarks>
-    /// <param name="serverSetValues">Plan 4.1c: the columns the server writes on a Create (<see cref="CreateAsync"/>); null otherwise.</param>
-    internal async Task<OrganizationResponse> ExecuteCoreSdkAsync(OrganizationRequest request, Caller caller, DataSession session,
-        SdkNestedRequest? nested, IReadOnlyDictionary<string, object?>? serverSetValues, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        if (serverSetValues is not null
-            && (CoreMessages.TryGetValue(request.RequestName ?? "", out var serverMessage) ? serverMessage : request.RequestName) != "Create")
-            throw new InvalidOperationException($"Server values are written on a Create only, not on '{request.RequestName}'.");
-        // Message names are case-insensitive (as in the step registry): switch on the canonical name.
-        switch (CoreMessages.TryGetValue(request.RequestName ?? "", out var canonical) ? canonical : request.RequestName)
-        {
-            case "InitializeFileBlocksUpload":
-                var token = await files.InitializeUploadAsync(caller, Parameter<EntityReference>(request, "Target"),
-                    OptionalString(request, "FileAttributeName") ?? "", OptionalString(request, "FileName") ?? "", session, ct);
-                return new InitializeFileBlocksUploadResponse { ResponseName = "InitializeFileBlocksUpload", Results = { ["FileContinuationToken"] = token } };
-            case "UploadBlock":
-                await files.UploadBlockAsync(caller, OptionalString(request, "FileContinuationToken") ?? "", OptionalString(request, "BlockId") ?? "",
-                    new MemoryStream(Parameter<byte[]>(request, "BlockData"), writable: false), session, ct);
-                return new UploadBlockResponse { ResponseName = "UploadBlock" };
-            case "CommitFileBlocksUpload":
-                var (fileId, size) = await files.CommitAsync(caller, OptionalString(request, "FileContinuationToken") ?? "",
-                    Parameter<string[]>(request, "BlockList"), OptionalString(request, "FileName"), OptionalString(request, "MimeType"), session,
-                    RecordUpdate(nested, request, session), ct);
-                return new CommitFileBlocksUploadResponse
-                {
-                    ResponseName = "CommitFileBlocksUpload", Results = { ["FileId"] = fileId, ["FileSizeInBytes"] = size },
-                };
-            case "DeleteFile":
-                await files.DeleteAsync(caller, GuidParameter(request, "FileId"), session, RecordUpdate(nested, request, session), ct);
-                return new DeleteFileResponse { ResponseName = "DeleteFile" };
-            case "InitializeFileBlocksDownload":
-                var download = await files.InitializeDownloadAsync(caller, Parameter<EntityReference>(request, "Target"),
-                    OptionalString(request, "FileAttributeName") ?? "", session, ct);
-                return new InitializeFileBlocksDownloadResponse
-                {
-                    ResponseName = "InitializeFileBlocksDownload",
-                    Results =
-                    {
-                        ["FileContinuationToken"] = download.Token, ["FileSizeInBytes"] = download.Size, ["FileName"] = download.FileName,
-                        ["IsChunkingSupported"] = download.IsChunkingSupported,
-                    },
-                };
-            case "DownloadBlock":
-                await using (var block = await files.DownloadBlockAsync(caller, OptionalString(request, "FileContinuationToken") ?? "",
-                                 LongParameter(request, "Offset"), LongParameter(request, "BlockLength"), session, ct))
-                {
-                    using var data = new MemoryStream();
-                    await block.CopyToAsync(data, ct);
-                    return new DownloadBlockResponse { ResponseName = "DownloadBlock", Results = { ["Data"] = data.ToArray() } };
-                }
-            default:
-                throw new NotSupportedException($"Request '{request.RequestName}' is not supported yet.");
-        }
-    }
-
-    /// <summary>A required <see cref="long"/> parameter of <paramref name="request"/>; InvalidArgument (400) when missing or of another type.</summary>
-    private static long LongParameter(OrganizationRequest request, string name) =>
-        request.Parameters.TryGetValue(name, out var value) && value is long or int
-            ? Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture)
-            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a number.");
-
-    /// <summary>
     /// A unique index other than the primary key rejected the row (SQL Server error 2601; ruling P9): an alternate key or a unique
     /// value of the table, not the record's id.
     /// </summary>
@@ -292,25 +209,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         await using var cmd = session.Command(session.Dialect.Limit($"SELECT plugintracelogsetting FROM {session.DataTable("organization")}", "1"));
         return await cmd.ExecuteScalarAsync(ct) is int setting ? setting : 1;
     }
-
-    /// <summary>
-    /// The Update of a record made by a file message, through the pipeline (its steps fire, the guard checks it); on an elastic
-    /// table it names the row's stored partition (plan 3.4, <see cref="ElasticRecords.FileUpdateAsync"/>).
-    /// </summary>
-    private RecordUpdate RecordUpdate(SdkNestedRequest? nested, OrganizationRequest request, DataSession session) =>
-        nested is null
-            ? throw new InvalidOperationException($"'{request.RequestName}' writes a record through the pipeline: run it through the PipelineExecutor.")
-            : async (target, ct) => await nested(await ElasticRecords.FileUpdateAsync(session, EntityOf(target.LogicalName), target, ct), ct);
-
-    /// <summary>A string parameter of <paramref name="request"/>; null when missing or of another type.</summary>
-    private static string? OptionalString(OrganizationRequest request, string name) =>
-        request.Parameters.TryGetValue(name, out var value) ? value as string : null;
-
-    /// <summary>A required <see cref="Guid"/> parameter of <paramref name="request"/>; InvalidArgument (400) when missing or of another type.</summary>
-    internal static Guid GuidParameter(OrganizationRequest request, string name) =>
-        request.Parameters.TryGetValue(name, out var value) && value is Guid id
-            ? id
-            : throw XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or not a Guid.");
 
     /// <summary>A required parameter of <paramref name="request"/>; InvalidArgument (400) when missing or of another type.</summary>
     internal static T Parameter<T>(OrganizationRequest request, string name) where T : class =>

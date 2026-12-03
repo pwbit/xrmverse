@@ -130,33 +130,38 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// <summary>
     /// Decision 8: GrantAccess, AddUserToRecordTeam, AddPrivilegesRole, RetrieveExchangeRate and AddToQueue run on the model at the core
     /// (<see cref="IPipelineCore.AnswersOnModel"/>), so the pipeline holds no window for them (<see cref="CoreHandOff.Held"/> never fires);
-    /// so does SendEmail since S.2e4c2 (Decision 4). InitializeFileBlocksUpload is bridged and keeps its window.
+    /// so does SendEmail since S.2e4c2 (Decision 4), and InitializeFileBlocksUpload since S.2f4 (Decision 4). ExecuteWorkflow, whose
+    /// stage 30 is not the core's dispatch, keeps its window (until S.2h).
     /// </summary>
     [Fact]
     public async Task Moved_messages_hold_no_window()
     {
-        string[] moved = ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue", "SendEmail"];
-        // The control must be a message still on the bridge (CoreSdkMessages.Bridged).
-        const string Bridged = "InitializeFileBlocksUpload";
+        string[] moved = ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue", "SendEmail",
+            "InitializeFileBlocksUpload"];
+        // The control must be a message whose stage 30 still holds a window (S.2f4: no core message does).
+        const string Control = PipelineExecutor.ExecuteWorkflowMessage;
         var held = new List<string?>();
-        foreach (var message in moved.Append(Bridged))
+        foreach (var message in moved.Append(Control))
         {
             var scenario = CoreScenarios.All.Single(s => s.Message == message);
             await using var kit = await CoreScenarioKit.StartAsync(fx, scenario.OwnDatabase);
             var request = await scenario.Arrange(kit);
+            // The scenario's process does not exist, so the guard refuses it before stage 20: a Draft process reaches stage 30.
+            if (message == Control) await FileMessageProbeTests.DraftWorkflowAsync(fx, kit, (ExecuteWorkflowRequest)request);
             held.Clear();
             CoreHandOff.Held.Value = r => held.Add(r.Name);
             try
             {
                 var (_, fault) = await CoreScenarios.ViaPipelineAsync(kit, request);
-                fault.Should().BeNull(message);
+                // The control fails at stage 30 (the workflows' hook refuses a Draft process): its fault is not checked.
+                if (message != Control) fault.Should().BeNull(message);
             }
             finally
             {
                 CoreHandOff.Held.Value = null;
             }
 
-            if (message == Bridged) held.Should().Contain(Bridged, "a bridged message keeps its window");
+            if (message == Control) held.Should().Contain(Control, "ExecuteWorkflow keeps its window");
             else held.Should().BeEmpty($"{message} runs on the model request");
         }
     }

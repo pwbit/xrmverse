@@ -27,10 +27,8 @@ public sealed record CoreCall(Caller Caller, DataSession Session, NestedRequest?
 /// <para>
 /// A message on the model (<see cref="AnswersOnModel"/>, and the messages answered outside the pipeline whose body runs on the model)
 /// answers with a model response of its own: the core registers no mirror for the request, pairs nothing with the response and keeps
-/// no SDK object in step. A bridged message crosses to its SDK handler with the request's mirror (<c>SdkMirror.For(request)</c>, or a
-/// new one the core registers): when the caller registered the mirror, the response is usually an unread <em>shell</em>
-/// (<c>SdkMirror.Shell</c>) of the handler's typed response, whose results are empty until the twin is read in, so every model read or
-/// write of it calls <c>mirror.In(twin)</c> first; when the core registered it, the response comes back already read in.
+/// no SDK object in step. Since S.2f4 (Decision 3) every core message is on the model: the SDK message bridge, which crossed a message
+/// to its SDK handler with the request's mirror, is gone, and a name that is no core message is refused.
 /// </para>
 /// </summary>
 public interface IPipelineCore
@@ -62,9 +60,9 @@ public interface IPipelineCore
     bool IsCoreMessage(string messageName);
 
     /// <summary>
-    /// True for a core message whose body runs on the model request (S.2e3c2b, Decision 8): a message of <see cref="IsCoreMessage"/>
-    /// that is not bridged to an SDK handler (any case, as <see cref="IsCoreMessage"/>). The pipeline holds no window at the core for
-    /// such a message: the core never works on its SDK request.
+    /// True for a core message whose body runs on the model request (S.2e3c2b, Decision 8): every message of <see cref="IsCoreMessage"/>
+    /// since S.2f4, when the last bridged messages moved to the model (any case, as <see cref="IsCoreMessage"/>). The pipeline holds no
+    /// window at the core for such a message: the core never works on its SDK request.
     /// </summary>
     bool AnswersOnModel(string messageName);
 

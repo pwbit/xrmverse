@@ -79,10 +79,11 @@ public readonly partial record struct ElasticRecordKey
 /// <summary>
 /// S.2e4d1 (Decision 4): the SDK half of <see cref="ElasticRecords"/>, for the SDK callers that stay (the organization service's SDK edge:
 /// <c>CarryParameters</c> and <c>CarrySessionToken</c> on its single-record requests and on the singles of its elastic bulk fan-out, whose
-/// loop is on the model since S.2e4d2 Decision 4; the file messages' Update; <c>WithSessionTokenAsync</c> for the test
+/// loop is on the model since S.2e4d2 Decision 4; <c>WithSessionTokenAsync</c> for the test
 /// <c>CoreCrudModelTests</c> only; S.2e4d2 Decision 3 removed the SDK <c>FindAsync</c>, whose only caller was the SDK <c>ElasticUpsert</c>).
-/// <see cref="StoredPartitionAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> and <see cref="WithSessionTokenAsync"/>
-/// call the model members on the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>); the others are SDK-edge
+/// <see cref="StoredPartitionAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> (for
+/// <c>OrganizationService.StoredPartitionAsync</c> in <c>OrganizationService.Sdk.cs</c>, which the Web API file routes call) and
+/// <see cref="WithSessionTokenAsync"/> call the model members on the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>); the others are SDK-edge
 /// members, moved as they were. Transitional: removed with the SDK callers (S.2f).
 /// </summary>
 public static partial class ElasticRecords
@@ -92,21 +93,6 @@ public static partial class ElasticRecords
     {
         ArgumentNullException.ThrowIfNull(m);
         return StoredPartitionAsync(s, m.ToModel(), id, ct);
-    }
-
-    /// <summary>
-    /// The Update a file message (CommitFileBlocksUpload, DeleteFile) runs on the record of <paramref name="target"/>, which it
-    /// names by id alone: on an elastic table it carries the partition the row is stored in as the <c>partitionId</c> parameter,
-    /// so that a row stored with a partition is found (final review I2). A plain Update by id elsewhere.
-    /// </summary>
-    public static async Task<UpdateRequest> FileUpdateAsync(DataSession s, EntityMetadata m, Entity target, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(m);
-        ArgumentNullException.ThrowIfNull(target);
-        var update = new UpdateRequest { Target = target };
-        if (ElasticTables.IsElastic(m) && await StoredPartitionAsync(s, m, target.Id, ct) is (true, { } partition))
-            update[ElasticRecordKey.PartitionIdParameter] = partition;
-        return update;
     }
 
     /// <summary>

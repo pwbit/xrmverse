@@ -164,6 +164,22 @@ public static partial class ElasticRecords
     }
 
     /// <summary>
+    /// The Update a file message (CommitFileBlocksUpload, DeleteFile) runs on the record of <paramref name="target"/>, which it
+    /// names by id alone: on an elastic table it carries the partition the row is stored in as the <c>partitionId</c> parameter,
+    /// so that a row stored with a partition is found (plan 3.4, final review I2). A plain Update by id elsewhere. On the model since
+    /// S.2f4 (Decision 3): the pipeline's boundary pairs it with today's typed Update request, which a step of the inner Update sees.
+    /// </summary>
+    public static async Task<Request> FileUpdateAsync(DataSession s, TableDefinition table, Record target, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(target);
+        var update = new Request { Name = "Update", Parameters = { ["Target"] = target } };
+        if (ElasticTables.IsElastic(table) && await StoredPartitionAsync(s, table, target.Id, ct) is (true, { } partition))
+            update.Parameters[ElasticRecordKey.PartitionIdParameter] = partition;
+        return update;
+    }
+
+    /// <summary>
     /// The session token of a write of the row <paramref name="id"/> of an elastic table (<see cref="SessionToken"/>): <c>0:</c> and the
     /// row's <c>versionnumber</c>, read in the write's transaction. Null for a standard table or when no row has the id.
     /// </summary>

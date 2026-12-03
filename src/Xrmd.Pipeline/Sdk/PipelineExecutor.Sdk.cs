@@ -85,9 +85,10 @@ public sealed partial class PipelineExecutor
 
         /// <summary>
         /// S.2e3b (Decision 8), S.2e3c2b (Decision 8): true when stage 30 is the core's dispatch of a message it answers on the model
-        /// request (<see cref="IPipelineCore.AnswersOnModel"/>: the CRUD messages and the messages S.2e3c1 moved): no window is held at
-        /// the core for it. Not for a custom action or API, an Upsert or bulk message on a standard table, or <c>ExecuteWorkflow</c>,
-        /// whose stage 30 is not the core's dispatch (pre-flight ruling P3).
+        /// request (<see cref="IPipelineCore.AnswersOnModel"/>: every core message since S.2f4, when the file messages left the bridge):
+        /// no window is held at the core for it. Not for a custom action or API, an Upsert or bulk message on a standard table, or
+        /// <c>ExecuteWorkflow</c>, whose stage 30 is not the core's dispatch (pre-flight ruling P3); of these, the custom actions and
+        /// APIs, the XAML actions and <c>ExecuteWorkflow</c> still hold the window (until S.2h).
         /// </summary>
         public required bool CoreOnModel { get; init; }
 
@@ -111,8 +112,6 @@ public sealed partial class PipelineExecutor
         /// <summary>True when this execution registered its bag in <see cref="AtCore"/> (not one sharing its caller's held bag).</summary>
         public bool OwnsAtCore { get; set; }
 
-        /// <summary>True when this execution opened the <see cref="CoreHandOff"/> window of its model request.</summary>
-        public bool OwnsHeld { get; set; }
         public Guid? ApiMessage { get; set; }
         public Guid? WebhookSecret { get; set; }
     }
@@ -456,12 +455,14 @@ public sealed partial class PipelineExecutor
     /// what it holds today, its attributes in today's order (the write-out removes and sets by key: <c>SdkRecords.Refill</c>); on a refusal it is written out for a table a check writes (<see cref="StageCheckTables"/>: a refusal after a
     /// partial change leaves the caller's Target as today), and for no other table. A check that changed nothing crosses nothing; the
     /// stored rows the checks read are read by the core with no mirror (<see cref="StoredImageAsync"/>).
-    /// S.2e3b and S.2e3c2b (Decision 8): a message the core answers on the model (<see cref="Run.CoreOnModel"/>: the CRUD messages and
-    /// the messages S.2e3c1 moved) runs on the model request, so no window is held for it. For any other message the window opens after
-    /// the checks, with the one <c>Out</c> that also carries what they changed, so the SDK request the core holds carries no secret.
+    /// S.2e3b and S.2e3c2b (Decision 8): a message the core answers on the model (<see cref="Run.CoreOnModel"/>: every core message
+    /// since S.2f4) runs on the model request, so no window is held for it. S.2f4 (Decision 4): the window opens only for a stage 30
+    /// that is not the core's dispatch (a custom action or API, a XAML action, <c>ExecuteWorkflow</c>; until S.2h), after the checks,
+    /// with the one <c>Out</c> that also carries what they changed, so the SDK request its hooks work on carries no secret; the
+    /// <see cref="CoreHandOff.Held"/> seam sees its model request.
     /// S.2e3c3a (Decision 7): a merge run (<see cref="Run.MergeOnModel"/>) holds no window either: the SDK request is current here (every
     /// view's bags are its own collections and were read back; the guard and the checks wrote out what they changed), so nothing is
-    /// written out and <see cref="CoreHandOff.Hold"/> is not called. Its bag is still registered in <see cref="AtCore"/>, so a lend or a
+    /// written out and <see cref="CoreHandOff.Held"/> is not called. Its bag is still registered in <see cref="AtCore"/>, so a lend or a
     /// serialization of this level during stage 30 reads the SDK request first, and <see cref="ReleaseCore"/> still reads it back once:
     /// an inner step that changes in place an SDK instance the caller shares changes the caller's objects as today.
     /// </remarks>
@@ -474,7 +475,7 @@ public sealed partial class PipelineExecutor
         run.HeldAtCore = true;
         run.OwnsAtCore = !AtCore.TryGetValue(run.Request.Parameters, out _);
         if (run.OwnsAtCore) AtCore.Add(run.Request.Parameters, run.Sdk.Parameters);
-        if (!run.MergeOnModel) run.OwnsHeld = CoreHandOff.Hold(run.Request, run.Sdk);
+        if (!run.MergeOnModel) CoreHandOff.Held.Value?.Invoke(run.Request);
     }
 
     /// <summary>
@@ -537,7 +538,6 @@ public sealed partial class PipelineExecutor
         if (!run.HeldAtCore) return;
         run.HeldAtCore = false;
         if (run.OwnsAtCore) AtCore.Remove(run.Request.Parameters);
-        CoreHandOff.Release(run.Request, run.OwnsHeld);
         run.Mirror.In(run.Sdk);
     }
 
@@ -608,28 +608,28 @@ public sealed partial class PipelineExecutor
     }
 
     /// <summary>
-    /// The core operation on the model (S.2e3a): the core gets the model request, which the pipeline holds (<see cref="CoreHandOff"/>),
-    /// so a bridged handler runs on <see cref="Run.Sdk"/> without a conversion. S.2e3c3b1 (Decision 6): the call goes through the SDK
-    /// boundary (<see cref="CoreSdkBoundary.CoreAsync"/>) with the chain's mirror, which pairs the core's model answer with today's typed
-    /// response; a bridged answer is an unread shell paired in the same mirror. The response is that typed SDK twin, which
-    /// <see cref="ResponseToContext"/> reads in only when it is observed.
+    /// The core operation on the model (S.2e3a): the core gets the model request (no window is held for it since S.2f4, when the last
+    /// bridged messages moved to the model). S.2e3c3b1 (Decision 6): the call goes through the SDK boundary
+    /// (<see cref="CoreSdkBoundary.CoreAsync"/>) with the chain's mirror, which pairs the core's model answer with today's typed
+    /// response. The response is that typed SDK twin, which <see cref="ResponseToContext"/> reads in only when it is observed.
     /// </summary>
     private async Task<OrganizationResponse> CoreOperationAsync(Run run, CancellationToken ct)
     {
         var invocation = run.Invocation;
-        var shell = await CoreSdkBoundary.CoreAsync(core, run.Request, run.Mirror,
+        var paired = await CoreSdkBoundary.CoreAsync(core, run.Request, run.Mirror,
             new CoreCall(invocation.Caller, run.Session, (nested, c) => CoreNestedAsync(nested, run, c), invocation.ServerSetValues), ct);
-        run.CoreResponse = shell;
-        return run.Mirror.TryGetSdk(shell, out var twin) && twin is OrganizationResponse response
+        run.CoreResponse = paired;
+        return run.Mirror.TryGetSdk(paired, out var twin) && twin is OrganizationResponse response
             ? response
-            : run.Mirror.Out(shell)!; // a core that answers with a model response of its own
+            : run.Mirror.Out(paired)!; // a core that answers with a model response of its own
     }
 
     /// <summary>
     /// A request the core issues (the record Update of CommitFileBlocksUpload, a delete cascade) runs as a plug-in-issued request would:
     /// one level deeper, with (a copy of) this message's context as its ParentContext. Plan 4.1c: it keeps the server shared variables
     /// (the queueitem Create of a delivery's AddToQueue carries the delivery's), not the server values. The boundary's nested delegate
-    /// (or the core's bridge) has just paired the request, so its SDK twin is the core's own request (its type). The guard reads the core's marks, such as
+    /// has just paired the request (S.2f4: the file messages' Update too, built on the model), so its SDK twin is the typed request of
+    /// its name. The guard reads the core's marks, such as
     /// <see cref="CascadeHint"/>, on <paramref name="nested"/> itself, the model twin of that request (S.2e3c2a, Decision 5). The answer
     /// goes back as the model twin of the nested execution's response (an unread shell when nothing converted it), so the core gets
     /// that SDK response unchanged and filled.
@@ -1358,52 +1358,22 @@ public sealed partial class PipelineExecutor
 }
 
 /// <summary>
-/// S.2e3a: what the pipeline hands the core's bridge. While the pipeline holds a model request at the core (between
-/// <c>HoldAtCoreAsync</c> and <c>ReleaseCore</c>, S.2e2c), its SDK request, so the bridge runs the handler on it without converting the
-/// request again. S.2e3c3b1 (Decision 6): the image mirror is gone; the SDK boundary writes an image out itself
-/// (<see cref="CoreSdkBoundary.ImageAsync"/>). Internal: only the core (<c>InternalsVisibleTo</c>) acts on a held request.
+/// S.2e3a: the hand-off of a request at the core. Since S.2f4 (Decision 4) no core message is held: every one runs on the model request
+/// (the bridge that read the held SDK request, and the held map it read, are gone). What stays are two test seams: <see cref="Held"/>,
+/// for the window the pipeline still opens around a stage 30 that is not the core's dispatch (custom actions and APIs, XAML actions,
+/// <c>ExecuteWorkflow</c>; until S.2h), and <see cref="HandlerRequest"/>, which nothing fires any more (S.2f4 Decision 5).
 /// </summary>
 internal static class CoreHandOff
 {
-    /// <summary>The model request of each execution the pipeline holds at the core, with its SDK request.</summary>
-    private static readonly ConditionalWeakTable<Request, OrganizationRequest> HeldRequests = new();
-
-    /// <summary>Test seam: called by <see cref="Hold"/> with each model request a run holds at the core (S.2e3c2b, Decision 8).</summary>
+    /// <summary>
+    /// Test seam: called by <c>HoldAtCoreAsync</c> with the model request of each run that opens a window at the core (S.2e3c2b,
+    /// Decision 8; S.2f4: only a stage 30 that is not the core's dispatch).
+    /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> Held = new();
 
     /// <summary>
-    /// Test seam: called by the core's bridge with the SDK request its handler runs on (early-bound identity tests).
+    /// Test seam: called by the core's bridge with the SDK request its handler ran on (early-bound identity tests). Since S.2f4 nothing
+    /// fires it: the bridge is gone, so the "never reaches an SDK handler" checks of the probes always see it empty; S.2f5 removes it.
     /// </summary>
     internal static readonly AsyncLocal<Action<OrganizationRequest>?> HandlerRequest = new();
-
-    /// <summary>
-    /// True, with the held SDK request, while the pipeline holds <paramref name="request"/> at the core; the core then works on
-    /// <paramref name="sdk"/> directly and writes nothing back (the pipeline reads it back once). False outside a held window.
-    /// </summary>
-    internal static bool TryGetHeld(Request request, out OrganizationRequest? sdk)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        lock (HeldRequests) return HeldRequests.TryGetValue(request, out sdk);
-    }
-
-    /// <summary>
-    /// The start of a held window (<c>HoldAtCoreAsync</c>). True when this call opened it; false, leaving the entry as it is, when a run
-    /// already holds <paramref name="request"/> (a run that re-enters on the same model request inside the outer window). Like the
-    /// <c>AtCore</c> entry beside it, the window belongs to the run that opened it.
-    /// </summary>
-    internal static bool Hold(Request request, OrganizationRequest sdk)
-    {
-        Held.Value?.Invoke(request);
-        lock (HeldRequests) return HeldRequests.TryAdd(request, sdk);
-    }
-
-    /// <summary>
-    /// The end of a held window (<c>ReleaseCore</c>): only the run that opened it (<paramref name="owns"/>, from <see cref="Hold"/>)
-    /// removes the entry, so an inner run never ends the outer run's window.
-    /// </summary>
-    internal static void Release(Request request, bool owns)
-    {
-        if (!owns) return;
-        lock (HeldRequests) HeldRequests.Remove(request);
-    }
 }

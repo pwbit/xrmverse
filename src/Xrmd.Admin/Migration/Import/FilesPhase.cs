@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Files;
 using Xrmd.Metadata.Sdk;
@@ -104,7 +105,7 @@ public sealed class FilesPhase : IMigrationPhase
         FileValue file, Stream content, CancellationToken ct)
     {
         await using var _ = content;
-        var token = await files.InitializeUploadAsync(caller, target, column, file.FileName, s, ct);
+        var token = await files.InitializeUploadAsync(caller, new Xrmd.Model.Records.RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, file.FileName, s, ct);
         var blocks = new List<string>();
         var buffer = new byte[BlockSize];
         while (true)
@@ -117,8 +118,9 @@ public sealed class FilesPhase : IMigrationPhase
             if (read < BlockSize) break;
         }
         await files.CommitAsync(caller, token, [.. blocks], file.FileName, string.IsNullOrEmpty(file.MimeType) ? "application/octet-stream" : file.MimeType, s,
-            async (entity, token2) =>
+            async (record, token2) =>
             {
+                var entity = record.ToSdk();
                 await ImportRecordWriter.KeepModifiedAsync(s, metadata, entity, token2);
                 await core.UpdateAsync(s, caller, entity, token2);
             }, ct);

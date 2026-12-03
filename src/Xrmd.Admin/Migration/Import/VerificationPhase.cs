@@ -266,7 +266,7 @@ public sealed class VerificationPhase : IMigrationPhase
     {
         string token;
         long size;
-        try { (token, size, _, _) = await files.InitializeDownloadAsync(caller, target, column, s, ct); }
+        try { (token, size, _, _) = await files.InitializeDownloadAsync(caller, new Xrmd.Model.Records.RecordReference { LogicalName = target.LogicalName, Id = target.Id }, column, s, ct); }
         catch (XrmdFaultException ex) when (ex.HttpStatus == 404) { return null; }
         try
         {

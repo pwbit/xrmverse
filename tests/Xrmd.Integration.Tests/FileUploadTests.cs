@@ -11,6 +11,7 @@ using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
@@ -735,7 +736,7 @@ public sealed class FileUploadTests(XrmdFixture fx) : IAsyncLifetime
     private RecordUpdate PipelineUpdate(Caller caller, DataSession session) => async (target, ct) =>
     {
         using var scope = fx.App.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<PipelineExecutor>().ExecuteAsync(new UpdateRequest { Target = target },
+        await scope.ServiceProvider.GetRequiredService<PipelineExecutor>().ExecuteAsync(new UpdateRequest { Target = target.ToSdk() },
             new InvocationContext(caller, caller.UserId, 1, null, session, Guid.NewGuid()), ct);
     };
 
@@ -751,7 +752,7 @@ public sealed class FileUploadTests(XrmdFixture fx) : IAsyncLifetime
 
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
         var session = new DataSession(conn, await conn.BeginTransactionAsync());
-        var token = await Files.InitializeUploadAsync(caller, new EntityReference(table, id), Doc, "inflight.bin", session, default);
+        var token = await Files.InitializeUploadAsync(caller, new Xrmd.Model.Records.RecordReference { LogicalName = table, Id = id }, Doc, "inflight.bin", session, default);
         await Files.UploadBlockAsync(caller, token, BlockId(0), new MemoryStream(Bytes(50, 3)), session, default);
 
         // The session row is not committed: the sweep cannot see it, and must not take its blocks for abandoned ones.

@@ -1,0 +1,1061 @@
+--- steps ---
+service CommitFileBlocksUpload of a file:
+  arranged:
+    data.new_f4files {a:row 300}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id1}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id1}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  dumps: 4
+  --- dump CommitFileBlocksUpload|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @1
+      BlockList: String[][2] @2
+        [0]: String:"ZjQtYmxvY2stMDA="
+        [1]: String:"ZjQtYmxvY2stMDE="
+      FileContinuationToken: String:{token}
+      FileName: String:"steps.txt"
+      MimeType: String:"text/plain"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[0] @3
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @4
+      Target: Entity(new_f4files) @5
+        Id: Guid:{a:row 300}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @6
+          new_doc: Guid:{id1}
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @10
+    ParentContext: Context @11
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @1
+        BlockList: String[][2] @2
+          [0]: String:"ZjQtYmxvY2stMDA="
+          [1]: String:"ZjQtYmxvY2stMDE="
+        FileContinuationToken: String:{token}
+        FileName: String:"steps.txt"
+        MimeType: String:"text/plain"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 300}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @4
+      Target: Entity(new_f4files) @5
+        Id: Guid:{a:row 300}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @6
+          new_doc: Guid:{id1}
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @10
+    ParentContext: Context @11
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @1
+        BlockList: String[][2] @2
+          [0]: String:"ZjQtYmxvY2stMDA="
+          [1]: String:"ZjQtYmxvY2stMDE="
+        FileContinuationToken: String:{token}
+        FileName: String:"steps.txt"
+        MimeType: String:"text/plain"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 300}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:40
+  --- dump CommitFileBlocksUpload|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @1
+      BlockList: String[][2] @2
+        [0]: String:"ZjQtYmxvY2stMDA="
+        [1]: String:"ZjQtYmxvY2stMDE="
+      FileContinuationToken: String:{token}
+      FileName: String:"steps.txt"
+      MimeType: String:"text/plain"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[2] @3
+      FileId: Guid:{id1}
+      FileSizeInBytes: Int64:600
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4files {a:row 300}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id1}
+      new_doc_name: String:"steps.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"steps.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 300}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id1}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload of an image:
+  arranged:
+    data.new_f4files {a:row 301}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id2}
+    FileSizeInBytes: Int64:766
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id2}
+      FileSizeInBytes: Int64:766
+  caller's request: unchanged
+  dumps: 4
+  --- dump CommitFileBlocksUpload|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @12
+      BlockList: String[][2] @13
+        [0]: String:"ZjQtYmxvY2stMDA="
+        [1]: String:"ZjQtYmxvY2stMDE="
+      FileContinuationToken: String:{token}
+      FileName: String:"steps.png"
+      MimeType: String:"image/png"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[0] @14
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @15
+      Target: Entity(new_f4files) @16
+        Id: Guid:{a:row 301}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @17
+          new_pic: Byte[]:length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+        FormattedValues: FormattedValueCollection[0] @18
+        KeyAttributes: KeyAttributeCollection[0] @19
+        RelatedEntities: RelatedEntityCollection[0] @20
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @21
+    ParentContext: Context @22
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @12
+        BlockList: String[][2] @13
+          [0]: String:"ZjQtYmxvY2stMDA="
+          [1]: String:"ZjQtYmxvY2stMDE="
+        FileContinuationToken: String:{token}
+        FileName: String:"steps.png"
+        MimeType: String:"image/png"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 301}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @15
+      Target: Entity(new_f4files) @16
+        Id: Guid:{a:row 301}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @17
+          new_pic: Byte[]:length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+        FormattedValues: FormattedValueCollection[0] @18
+        KeyAttributes: KeyAttributeCollection[0] @19
+        RelatedEntities: RelatedEntityCollection[0] @20
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @21
+    ParentContext: Context @22
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @12
+        BlockList: String[][2] @13
+          [0]: String:"ZjQtYmxvY2stMDA="
+          [1]: String:"ZjQtYmxvY2stMDE="
+        FileContinuationToken: String:{token}
+        FileName: String:"steps.png"
+        MimeType: String:"image/png"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 301}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:40
+  --- dump CommitFileBlocksUpload|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @12
+      BlockList: String[][2] @13
+        [0]: String:"ZjQtYmxvY2stMDA="
+        [1]: String:"ZjQtYmxvY2stMDE="
+      FileContinuationToken: String:{token}
+      FileName: String:"steps.png"
+      MimeType: String:"image/png"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[2] @14
+      FileId: Guid:{id2}
+      FileSizeInBytes: Int64:766
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4files {a:row 301}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id2}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id2}
+        filename: String:"steps.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 301}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id2}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile of a file:
+  arranged:
+    data.new_f4files {a:row 302}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id3}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 302}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  dumps: 4
+  --- dump DeleteFile|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @23
+      FileId: Guid:{id3}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @24
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @25
+      Target: Entity(new_f4files) @26
+        Id: Guid:{a:row 302}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @27
+          new_doc: null
+        FormattedValues: FormattedValueCollection[0] @28
+        KeyAttributes: KeyAttributeCollection[0] @29
+        RelatedEntities: RelatedEntityCollection[0] @30
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @31
+    ParentContext: Context @32
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @23
+        FileId: Guid:{id3}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 302}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @25
+      Target: Entity(new_f4files) @26
+        Id: Guid:{a:row 302}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @27
+          new_doc: null
+        FormattedValues: FormattedValueCollection[0] @28
+        KeyAttributes: KeyAttributeCollection[0] @29
+        RelatedEntities: RelatedEntityCollection[0] @30
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @31
+    ParentContext: Context @32
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @23
+        FileId: Guid:{id3}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 302}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:40
+  --- dump DeleteFile|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @23
+      FileId: Guid:{id3}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @24
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4files {a:row 302}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id3}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile of a full image:
+  arranged:
+    data.new_f4files {a:row 303}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id4}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id4}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 303}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  dumps: 4
+  --- dump DeleteFile|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @33
+      FileId: Guid:{id4}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @34
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @35
+      Target: Entity(new_f4files) @36
+        Id: Guid:{a:row 303}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @37
+          new_pic: null
+        FormattedValues: FormattedValueCollection[0] @38
+        KeyAttributes: KeyAttributeCollection[0] @39
+        RelatedEntities: RelatedEntityCollection[0] @40
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @41
+    ParentContext: Context @42
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @33
+        FileId: Guid:{id4}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 303}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[1] @35
+      Target: Entity(new_f4files) @36
+        Id: Guid:{a:row 303}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @37
+          new_pic: null
+        FormattedValues: FormattedValueCollection[0] @38
+        KeyAttributes: KeyAttributeCollection[0] @39
+        RelatedEntities: RelatedEntityCollection[0] @40
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @41
+    ParentContext: Context @42
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @33
+        FileId: Guid:{id4}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:row 303}
+    PrimaryEntityName: String:"new_f4files"
+    Stage: Int32:40
+  --- dump DeleteFile|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @33
+      FileId: Guid:{id4}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @34
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4files {a:row 303}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id4}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload of a file of a new_f4elastic row stored with a partition:
+  arranged:
+    data.new_f4elastic {a:elastic row 304}: 1 row(s)
+      new_name: String:"f4 elastic"
+      partitionid: String:"f4-partition"
+      new_doc: null
+      new_doc_name: null
+      fileattachment rows: 0
+      sessions: 0
+  Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id5}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id5}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  dumps: 4
+  --- dump CommitFileBlocksUpload|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @43
+      BlockList: String[][1] @44
+        [0]: String:"ZjQtYmxvY2stMDA="
+      FileContinuationToken: String:{token}
+      FileName: String:"elastic.txt"
+      MimeType: String:"text/plain"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[0] @45
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[2] @46
+      Target: Entity(new_f4elastic) @47
+        Id: Guid:{a:elastic row 304}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @48
+          new_doc: Guid:{id5}
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+      partitionId: String:"f4-partition"
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @52
+    ParentContext: Context @53
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @43
+        BlockList: String[][1] @44
+          [0]: String:"ZjQtYmxvY2stMDA="
+        FileContinuationToken: String:{token}
+        FileName: String:"elastic.txt"
+        MimeType: String:"text/plain"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:elastic row 304}
+    PrimaryEntityName: String:"new_f4elastic"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[2] @46
+      Target: Entity(new_f4elastic) @47
+        Id: Guid:{a:elastic row 304}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @48
+          new_doc: Guid:{id5}
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+      partitionId: String:"f4-partition"
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[1] @52
+      x-ms-session-token: String:"0:{version}"
+    ParentContext: Context @53
+      Depth: Int32:1
+      InputParameters: ParameterCollection[4] @43
+        BlockList: String[][1] @44
+          [0]: String:"ZjQtYmxvY2stMDA="
+        FileContinuationToken: String:{token}
+        FileName: String:"elastic.txt"
+        MimeType: String:"text/plain"
+      MessageName: String:"CommitFileBlocksUpload"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:elastic row 304}
+    PrimaryEntityName: String:"new_f4elastic"
+    Stage: Int32:40
+  --- dump CommitFileBlocksUpload|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[4] @43
+      BlockList: String[][1] @44
+        [0]: String:"ZjQtYmxvY2stMDA="
+      FileContinuationToken: String:{token}
+      FileName: String:"elastic.txt"
+      MimeType: String:"text/plain"
+    MessageName: String:"CommitFileBlocksUpload"
+    OutputParameters: ParameterCollection[2] @45
+      FileId: Guid:{id5}
+      FileSizeInBytes: Int64:600
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4elastic {a:elastic row 304}: 1 row(s)
+      new_name: String:"f4 elastic"
+      partitionid: String:"f4-partition"
+      new_doc: Guid:{id5}
+      new_doc_name: String:"elastic.txt"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id5}
+        filename: String:"elastic.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:elastic row 304}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4elastic"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id5}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service DeleteFile of a file of a new_f4elastic row stored with a partition:
+  arranged:
+    data.new_f4elastic {a:elastic row 305}: 1 row(s)
+      new_name: String:"f4 elastic"
+      partitionid: String:"f4-partition"
+      new_doc: Guid:{id6}
+      new_doc_name: String:"elastic.txt"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"elastic.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:elastic row 305}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4elastic"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  dumps: 4
+  --- dump DeleteFile|20|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @54
+      FileId: Guid:{id6}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @55
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:20
+  --- dump Update|20|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[2] @56
+      Target: Entity(new_f4elastic) @57
+        Id: Guid:{a:elastic row 305}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @58
+          new_doc: null
+        FormattedValues: FormattedValueCollection[0] @59
+        KeyAttributes: KeyAttributeCollection[0] @60
+        RelatedEntities: RelatedEntityCollection[0] @61
+      partitionId: String:"f4-partition"
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[0] @62
+    ParentContext: Context @63
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @54
+        FileId: Guid:{id6}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:elastic row 305}
+    PrimaryEntityName: String:"new_f4elastic"
+    Stage: Int32:20
+  --- dump Update|40|0|2 ---
+    Depth: Int32:2
+    InputParameters: ParameterCollection[2] @56
+      Target: Entity(new_f4elastic) @57
+        Id: Guid:{a:elastic row 305}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @58
+          new_doc: null
+        FormattedValues: FormattedValueCollection[0] @59
+        KeyAttributes: KeyAttributeCollection[0] @60
+        RelatedEntities: RelatedEntityCollection[0] @61
+      partitionId: String:"f4-partition"
+    MessageName: String:"Update"
+    OutputParameters: ParameterCollection[1] @62
+      x-ms-session-token: String:"0:{version}"
+    ParentContext: Context @63
+      Depth: Int32:1
+      InputParameters: ParameterCollection[1] @54
+        FileId: Guid:{id6}
+      MessageName: String:"DeleteFile"
+      PrimaryEntityName: String:"none"
+      Stage: Int32:0
+    PrimaryEntityId: Guid:{a:elastic row 305}
+    PrimaryEntityName: String:"new_f4elastic"
+    Stage: Int32:40
+  --- dump DeleteFile|40|0|1 ---
+    Depth: Int32:1
+    InputParameters: ParameterCollection[1] @54
+      FileId: Guid:{id6}
+    MessageName: String:"DeleteFile"
+    OutputParameters: ParameterCollection[0] @55
+    ParentContext: null
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"none"
+    Stage: Int32:40
+  after the commit:
+    data.new_f4elastic {a:elastic row 305}: 1 row(s)
+      new_name: String:"f4 elastic"
+      partitionid: String:"f4-partition"
+      new_doc: null
+      new_doc_name: null
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id6}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+service CommitFileBlocksUpload of a file whose inner Update a stage-20 step refuses:
+  arranged:
+    data.new_f4files {a:row 306}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id7}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 306}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Fault: XrmdFaultException 0x80040265 400 "f4 inner Update refused"
+  caller's request: unchanged
+  dumps: 0
+  after the commit:
+    data.new_f4files {a:row 306}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id7}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 306}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "refused.txt", 2 block(s)
+  after the deletion queue is idle:
+    blob {id7}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 1, blocks 2
+service CommitFileBlocksUpload of an image whose inner Update a stage-20 step refuses:
+  arranged:
+    data.new_f4files {a:row 307}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id8}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 307}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Fault: XrmdFaultException 0x80040265 400 "f4 inner Update refused"
+  caller's request: unchanged
+  dumps: 0
+  after the commit:
+    data.new_f4files {a:row 307}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id8}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 307}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_pic, file name "refused.png", 2 block(s)
+  after the deletion queue is idle:
+    blob {id8}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 1, blocks 2
+service DeleteFile of a file whose inner Update a stage-20 step refuses:
+  arranged:
+    data.new_f4files {a:row 308}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id9}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 308}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Fault: XrmdFaultException 0x80040265 400 "f4 inner Update refused"
+  caller's request: unchanged
+  dumps: 0
+  after the commit:
+    data.new_f4files {a:row 308}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id9}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 308}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id9}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0

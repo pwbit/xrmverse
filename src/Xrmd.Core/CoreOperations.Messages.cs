@@ -19,10 +19,9 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3c1 (Decision 2): the model dispatch every core message enters (<see cref="ExecuteMessageAsync"/>,
-/// <see cref="ExecuteNonPipelineMessageAsync"/>). A message whose body has not moved to the model yet is bridged to its SDK handler
-/// (<see cref="CoreSdkMessages"/>); a name that is no core message goes there too, where the SDK switch refuses it with today's
-/// <see cref="NotSupportedException"/>. Outside the pipeline nothing is bridged since S.2f2 (Decision 5): the model dispatch refuses
-/// such a name itself, with the same text.
+/// <see cref="ExecuteNonPipelineMessageAsync"/>). Every message runs its model body: outside the pipeline since S.2f2 (Decision 5),
+/// through it since S.2f4 (Decision 3), when the file messages left the SDK message bridge, which is gone. A name that is no core
+/// message is refused by the model dispatch itself with today's <see cref="NotSupportedException"/>, before any conversion.
 /// <para>
 /// S.2e3b (Task 8): the eight CRUD messages (Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, Associate, Disassociate)
 /// dispatched on the model request: the parameters are read as model values and the model bodies run, with no conversion of the
@@ -33,8 +32,7 @@ namespace Xrmd.Core;
 /// <para>
 /// S.2e3c3b1 (Decision 2): the core is model only. The members of <see cref="IPipelineCore"/> below are plain calls of the model
 /// dispatch: they register no mirror, pair no response with a typed SDK one and write no image out (the entry adapter
-/// <c>Sdk/CoreOperations.Sdk.cs</c> that did is now <see cref="CoreSdkBoundary"/>). What stays SDK is the bridge,
-/// <see cref="CoreSdkMessages"/>, unchanged.
+/// <c>Sdk/CoreOperations.Sdk.cs</c> that did is now <see cref="CoreSdkBoundary"/>). The bridge that stayed SDK went in S.2f4.
 /// </para>
 /// </summary>
 public sealed partial class CoreOperations
@@ -42,9 +40,8 @@ public sealed partial class CoreOperations
     /// <inheritdoc />
     /// <remarks>
     /// S.2e3c3b1 (Decision 2): every message enters the model dispatch (<see cref="ExecuteMessageAsync"/>) under its canonical name,
-    /// and the answer is the dispatch's own: a model response for a message on the model, the bridge's for a bridged one (or a name
-    /// that is no core message). The query model a front end built rides beside the
-    /// request (<see cref="QueryModelHint"/>).
+    /// and the answer is the dispatch's own: a model response (S.2f4: every core message is on the model; a name that is no core message
+    /// is refused). The query model a front end built rides beside the request (<see cref="QueryModelHint"/>).
     /// </remarks>
     public async Task<Response> ExecuteCoreAsync(Request request, CoreCall call, CancellationToken ct)
     {
@@ -78,55 +75,58 @@ public sealed partial class CoreOperations
     }
 
     /// <summary>
-    /// Test seam: called with each model request <see cref="ExecuteCrudAsync"/> dispatches (the CRUD messages no longer reach the
-    /// adapter's <c>CoreHandOff.HandlerRequest</c> seam, which sees the SDK request of a handler of <c>CoreOperations.cs</c>).
+    /// Test seam: called with each model request <see cref="ExecuteCrudAsync"/> dispatches (the CRUD messages never reached the bridge's
+    /// <c>CoreHandOff.HandlerRequest</c> seam, which nothing fires since S.2f4: no core message has an SDK handler any more).
     /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> CrudRequest = new();
 
     /// <summary>
     /// Test seam: called with each model request that enters the model dispatch (<see cref="ExecuteMessageAsync"/>,
-    /// <see cref="ExecuteNonPipelineMessageAsync"/>), bridged or not. <see cref="CrudRequest"/> still fires for the CRUD branch
-    /// (ruling P1).
+    /// <see cref="ExecuteNonPipelineMessageAsync"/>), a name that is no message included. <see cref="CrudRequest"/> still fires for the
+    /// CRUD branch (ruling P1).
     /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> MessageRequest = new();
 
     /// <summary>
     /// True for a core message whose body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages,
-    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
+    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2; the six file messages, S.2f4): every core message of <see cref="CoreMessages"/> since S.2f4, when the bridge went. The
     /// SDK boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model case in
     /// <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
     /// <c>CoreResponses.Typed(response.Name)</c>.
     /// </summary>
-    private static bool IsOnModel(string canonicalName) =>
-        CoreMessages.Contains(canonicalName) && !CoreSdkMessages.Bridged.Contains(canonicalName);
+    private static bool IsOnModel(string canonicalName) => CoreMessages.Contains(canonicalName);
 
     /// <summary>
     /// True for a message answered outside the pipeline whose body runs on the model (RetrievePrincipalAccess and
     /// RetrieveSharedPrincipalsAndAccess, S.2e3c1 Task 3; RetrieveUserPrivileges, Task 4; WhoAmI, RetrieveAppComponents,
     /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults and the refusals from a plug-in, Task 6; the six metadata
-    /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4; the five audit messages, S.2f2 Decision 5): one of
-    /// <see cref="NonPipelineMessages"/> that is not bridged (none is since S.2f2). As
+    /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4; the five audit messages, S.2f2 Decision 5): every one of
+    /// <see cref="NonPipelineMessages"/>. As
     /// <see cref="IsOnModel"/>, each has a model case in <see cref="ExecuteNonPipelineMessageAsync"/> and a typed response.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
     /// <c>CoreResponses.Typed(response.Name)</c>.
     /// </summary>
-    private static bool IsNonPipelineOnModel(string canonicalName) =>
-        NonPipelineMessages.Contains(canonicalName) && !CoreSdkMessages.Bridged.Contains(canonicalName);
+    private static bool IsNonPipelineOnModel(string canonicalName) => NonPipelineMessages.Contains(canonicalName);
 
     /// <summary>
     /// A core message, named <paramref name="canonicalName"/> (the canonical case of <see cref="CoreMessages"/>, or the request's own
     /// name when it is no core message), on the model request: a message on the model runs its model body (the CRUD messages,
     /// <see cref="ExecuteCrudAsync"/>; the access messages, <see cref="ExecuteAccessAsync"/>; the role privilege, currency and change
-    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>; PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and BulkDetectDuplicates, S.2e4b, <see cref="ExecuteDuplicatesAsync"/>; SendEmail and GetTrackingTokenEmail, S.2e4c2, <see cref="ExecuteMailAsync"/>; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2, <see cref="ExecuteElasticAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
+    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>; PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and BulkDetectDuplicates, S.2e4b, <see cref="ExecuteDuplicatesAsync"/>; SendEmail and GetTrackingTokenEmail, S.2e4c2, <see cref="ExecuteMailAsync"/>; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2, <see cref="ExecuteElasticAsync"/>; the six file messages, S.2f4, <see cref="ExecuteFilesAsync"/>). A name that is no core message is refused here, before any conversion, in the SDK switch's order of today: server values first.
     /// </summary>
-    /// <exception cref="NotSupportedException">A name that is no core message (today's text, from the SDK switch).</exception>
+    /// <exception cref="InvalidOperationException">Server values with a name that is no core message (today's text).</exception>
+    /// <exception cref="NotSupportedException">A name that is no core message (today's text).</exception>
     private async Task<Response> ExecuteMessageAsync(Request request, string canonicalName, CoreCall call, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(call);
         MessageRequest.Value?.Invoke(request);
-        if (!IsOnModel(canonicalName)) return await CoreSdkMessages.ExecuteAsync(this, request, call, ct);
+        if (!IsOnModel(canonicalName))
+            throw call.ServerSetValues is not null
+                ? new InvalidOperationException($"Server values are written on a Create only, not on '{request.Name}'.")
+                : new NotSupportedException($"Request '{request.Name}' is not supported yet.");
+        if (FileMessages.Contains(canonicalName)) return await ExecuteFilesAsync(request, canonicalName, call, ct);
         if (IsAccessMessage(canonicalName)) return await ExecuteAccessAsync(request, canonicalName, call, ct);
         if (IsRoleCurrencyOrChangeMessage(canonicalName)) return await ExecuteRoleCurrencyOrChangeAsync(request, canonicalName, call, ct);
         if (QueueSchema.Messages.Contains(canonicalName)) return await ExecuteQueueAsync(request, call, ct);

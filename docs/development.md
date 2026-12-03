@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -236,12 +236,10 @@ What stays on the SDK, and the step that moves it:
 
 | Still on the SDK | Moves in |
 |---|---|
-| The held window of the bridged messages | With their bodies (S.2f) |
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
-| The file messages (`FileColumnService`'s message members) | S.2f4 |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
 | The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
 
@@ -315,9 +313,11 @@ handler body changes, and every caller sees the same objects, CLR types and in-p
   rather than drop the write.
 
 `CoreHandOff` (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`) is `internal`. Only the core sees it, through
-`InternalsVisibleTo Include="Xrmd.Core"` in `Xrmd.Pipeline.csproj`. It holds two weak tables:
+`InternalsVisibleTo Include="Xrmd.Core"` in `Xrmd.Pipeline.csproj`. It held two weak tables (both are gone: the image mirror
+in S.2e3c3b1, the held request in S.2f4, when the last bridged message moved to the model; since then `CoreHandOff` holds only test
+seams):
 
-- **The held request.** `HoldAtCoreAsync` records the run's model request with the SDK request the pipeline holds, and `ReleaseCore`
+- **The held request (removed in S.2f4).** `HoldAtCoreAsync` records the run's model request with the SDK request the pipeline holds, and `ReleaseCore`
   removes the entry (it runs in a `finally`, so no entry outlives a fault). While the entry exists, `TryGetHeld` gives the adapter that
   SDK request: the handler runs on it directly, nothing is converted, and the pipeline reads it back once, as in S.2e2c.
 - **The image mirror.** `ReadImagesWith(RecordReference, SdkMirror)` names the mirror into which the adapter converts one image read.
@@ -325,7 +325,8 @@ handler body changes, and every caller sees the same objects, CLR types and in-p
   chain mirror, so the record's twin there is the core's own `Entity`.
 
 Two `AsyncLocal` test seams, `HandlerRequest` and `ImageRead`, follow the `AsyncOperationWorker.BeforeAutoDelete` precedent. In
-production each costs one null read per call.
+production each costs one null read per call. (`ImageRead` moved to `CoreSdkBoundary` in S.2e3c3b1; since S.2f4 nothing fires
+`HandlerRequest`, and S.2f5 removes it.)
 
 The pipeline calls the model members. Stage 30 calls `ExecuteCoreAsync` inside the held window (at this step; S.2e3b removed the
 window for the CRUD messages, S.2e3c2b for the messages the core answers on the model, and S.2e3c3a for standard Upsert and bulk)
@@ -467,12 +468,10 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   branch first runs today's server-values check and then reads its parameters in the order of the SDK branch it replaces, with the
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
-- **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages, S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery and S.2f2 the five audit messages, so it is 6 now):
-  - Files: the six file messages (S.2f4);
-
-  A bridged message still runs on the held SDK request, with the same response instance and in-place changes as before
-  (`mutation.txt` pins this). `CoreHandOff.HandlerRequest` fires only for bridged messages.
+- **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) held the SDK switches for the messages whose
+  bodies belonged to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` held 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages, S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery, S.2f2 the five audit messages and S.2f4 the six file messages, so it is empty now and the bridge is gone).
+  No message is bridged since S.2f4 (see [File messages on the model](#file-messages-on-the-model-s2f4)), and
+  `CoreHandOff.HandlerRequest` no longer fires (S.2f5 removes it).
 - **Model values.** Values that crossed the mirror as opaque SDK objects have model twins now. `SdkRecords` and `SdkMirror` convert
   them:
 
@@ -511,7 +510,8 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   `ChangeTracker` still answers with the SDK `BusinessEntityChanges`, built by a bridge, because it has no model twin yet.
 - **The held window.** The model request is current when the core runs a moved message, so the core no longer uses the held SDK
   request for them. The pipeline still holds a window for the moved messages that go through it, which costs one write and one read
-  of the request, as before; the core ignores it. S.2e3c2b removed it for the core's model messages (see below).
+  of the request, as before; the core ignores it. S.2e3c2b removed it for the core's model messages (see below); since S.2f4 it
+  remains for custom actions and APIs, XAML actions and `ExecuteWorkflow` only.
 - **Images.** `RetrieveImageAsync` reads the image on the model (`ReadImageAsync`). When the pipeline named a mirror for the read
   (`CoreHandOff.ReadImagesWith`, removed in S.2e3c3b1; its test seam is now `CoreSdkBoundary.ImageRead`), the record is written out into that mirror once, so its SDK twin there is the core's own `Entity`
   and an image still costs one conversion.
@@ -607,7 +607,7 @@ on SQL Server and PostgreSQL).
   `RoleGrantsAsync` and the private `Sdk(RecordTeams.Target)`. The core calls the model members directly. Their bridge tests in
   `CoreSdkBridgeTests` became tests of the model members in `SecurityModelTests`, which also prove that the row rules on a plain table
   cross no bridge. The change tracking answer and the Files bridges stay
-  (the share and role privilege audit bridges went in S.2f1, the Rollups bridges in S.2e4a, the Duplicates bridges in S.2e4b, the mail row rule bridges in S.2e4c1, the mail messages left the bridge in S.2e4c2 and the elastic bridges went in S.2e4d1).
+  (the share and role privilege audit bridges went in S.2f1, the Rollups bridges in S.2e4a, the Duplicates bridges in S.2e4b, the mail row rule bridges in S.2e4c1, the mail messages left the bridge in S.2e4c2, the elastic bridges went in S.2e4d1 and the file bridges in S.2f3).
 
 The pipeline path converts nothing more: the counts of `PipelineModelBoundaryTests` do not change. The SDK twins convert one small
 request (a Delete of one reference, a Create of one target) for the solution uninstall callers, and the
@@ -685,14 +685,15 @@ endpoint and mail scenarios and the real-time workflow owner.
   after the crossing. The SDK form of the create-only mark was removed in S.2e3c3b2a (the organization service marks the model request, see
   [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)). The create-only guard of an Upsert runs
   `AuthorizeAsync(Request, …)` on the model Target after the stage-20 checks and writes that Target out when the guard changed it.
-- **`AnswersOnModel`.** `IPipelineCore.AnswersOnModel(string messageName)` is true for a core message that is not in
-  `CoreSdkMessages.Bridged` (`CoreOperations`, case-insensitive; the test wrappers delegate). `Run.CoreOnModel` is computed once in
+- **`AnswersOnModel`.** `IPipelineCore.AnswersOnModel(string messageName)` is true for every core message since S.2f4
+  (before, for one not in `CoreSdkMessages.Bridged`; `CoreOperations`, case-insensitive; the test wrappers delegate).
+  `Run.CoreOnModel` is computed once in
   `RunAsync`: it is false for a custom action or API, an Upsert, a bulk message and `ExecuteWorkflow`, whose stage 30 is not the core's
   model dispatch. The checks run first, then the held window opens (one `Out`) only when `CoreOnModel` is false: the window carries
   what the checks wrote, and a message the core answers on the model has no window at all, so the SDK request is no longer written and
   read for it. This was the rule at S.2e3c2b. Since S.2e3c3a, standard Upsert and the bulk messages open no window either
-  (`Run.MergeOnModel`), so the window remains only for custom actions and APIs, XAML actions, `ExecuteWorkflow` and the bridged
-  messages (see the S.2e3c3a section below).
+  (`Run.MergeOnModel`), and since S.2f4 no message is bridged, so the window remains for custom actions and APIs, XAML actions and
+  `ExecuteWorkflow` only (see the S.2e3c3a section below).
 - **Conversions removed.** A message the core answers on the model loses the window's `Out` and `In` of its request. A write of a
   check table loses the `Out` before the checks and the `In` after them; one `Out` remains when a check wrote. Each stage-20 image and
   the real-time owner lookup convert nothing. The counts of `PipelineModelBoundaryTests` do not change.
@@ -760,9 +761,9 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
   inner SDK request.
 - **No window at the core.** `Run.MergeOnModel` is true when `UpsertTable` or `BulkTable` is set. It joins `CoreOnModel` in
   `StageChecksAsync`, which writes the request out once when a check changed it. `HoldAtCoreAsync` of a merge run neither writes the
-  model out nor calls `CoreHandOff.Hold`: the SDK request is already current, because the guard, the checks and the create-only guard
-  write out what they change. The held window now opens only for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) and
-  for the bridged messages (S.2e4, S.2f). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
+  model out nor calls the `CoreHandOff.Held` seam: the SDK request is already current, because the guard, the checks and the create-only guard
+  write out what they change. The held window now opens for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) only
+  (it also opened for the bridged messages until S.2f4 moved the last of them). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
   level (`HeldLevels`, `SyncBoundaries`), and the read-back in `ReleaseCore` after stage 30. The merge level is registered in `AtCore`
   for them (`HeldAtCore`, `OwnsAtCore`). They keep today's semantics for SDK instances the caller shares: an inner step that changes in
   place an `OptionSetValue` held by several rows (or by the caller's Upsert Target and the copy) changes the caller's objects as before,
@@ -806,7 +807,7 @@ the in-place changes to the caller's request and its `Entity` are the same as be
   (`CoreOperations.Messages.cs`) are plain calls of the model handlers after the canonical name lookup. They register no mirror, pair
   nothing and write nothing out, so a model caller converts less than before: no registration, no pairing, no write-out. What still
   crosses in the core is the bridge (`CoreSdkMessages`, unchanged: a bridged message crosses with the request's chain mirror, and a
-  caller without a mirror still gets the response read in) and the SDK twins that `OrganizationService` and the Web API call
+  caller without a mirror still gets the response read in; gone since S.2f4) and the SDK twins that `OrganizationService` and the Web API call
   (`CoreOperations.Records.Sdk.cs`, `AccessMessages.Sdk.cs`; S.2f). The model contract tests
   (`PipelineCoreModelTests.Model_path_*` and the model part of `Nested_request_from_the_core_keeps_the_cascade_mark`) were rewritten
   to this contract; no SDK caller sees a difference.
@@ -814,8 +815,8 @@ the in-place changes to the caller's request and its `Entity` are the same as be
 
   | Member | What it does |
   |---|---|
-  | `internal CoreAsync(core, Request, SdkMirror, CoreCall, ct)` | For a message on the model (`AnswersOnModel`): the nested delegate through `CrudNested` (typed request, SDK cascade mark), the server values read in as model values, the caller's Target kept in step in `finally`, then the model response paired with today's typed SDK response (`CoreResponses.Typed`) in the mirror and either filled with plain copies of the rows of a Retrieve or RetrieveMultiple or written out once. Any other message goes to the core unchanged and the bridge crosses it. `CoreCall.ServerSetValues` holds SDK values here, as `InvocationContext.ServerSetValues` does. The pipeline's stage 30 calls it with its chain mirror |
-  | `internal NonPipelineAsync(core, Request, SdkMirror, Caller, DataSession, ct)` | For a message on the model: pair with the typed response and write out once. A bridged message already has its SDK twin in the mirror and is returned as it is |
+  | `internal CoreAsync(core, Request, SdkMirror, CoreCall, ct)` | For a message on the model (`AnswersOnModel`): the nested delegate through `CrudNested` (typed request, SDK cascade mark), the server values read in as model values, the caller's Target kept in step in `finally`, then the model response paired with today's typed SDK response (`CoreResponses.Typed`) in the mirror and either filled with plain copies of the rows of a Retrieve or RetrieveMultiple or written out once. Since S.2f4 every core message is on the model: a name the core does not answer on the model is no core message, and the core refuses it, with nothing paired. `CoreCall.ServerSetValues` holds SDK values here, as `InvocationContext.ServerSetValues` does. The pipeline's stage 30 calls it with its chain mirror |
+  | `internal NonPipelineAsync(core, Request, SdkMirror, Caller, DataSession, ct)` | For a message on the model: pair with the typed response and write out once |
   | `internal ImageAsync(core, RecordReference, attributes, DataSession, SdkMirror, ct)` and `ImageRead` | The record from the core, written out into the mirror once, so the step's image and the SDK callers read the core's own `Entity`. `ImageRead` is the test seam `CoreHandOff.ImageRead` was (moved; `ReadImagesWith` and `ImageMirror` are removed) |
   | `public ExecuteCoreAsync(core, OrganizationRequest, Caller, DataSession, SdkNestedRequest?, serverSetValues?, ct)` | New mirror, the request crossed in and registered for the model request (with the access team mark copied), `CoreAsync`, the response crossed back with the same mirror. The request a caller passes is the twin the core works on, and the response is the core's typed instance |
   | `public ExecuteNonPipelineAsync(...)`, `RetrieveImageAsync(...)` | The same, with `NonPipelineAsync` and `ImageAsync`; `RetrieveImageAsync` returns the core's own `Entity` |
@@ -1022,7 +1023,7 @@ and the access-denied text are the same as before; the goldens of earlier steps 
 - **The split of S.2e4.** S.2e4 covered 26 SDK files of Core and 9 of the bridged messages, too much for one plan. It is four
   sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail (done: S.2e4c1, the row rules, and S.2e4c2, the messages),
   S.2e4d Elastic (done: S.2e4d1 and S.2e4d2; last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
-  `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit).
+  `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit; empty since S.2f4).
 - **Where Solutions went.** `src/Xrmd.Core/Solutions/` (`ComponentRemover`, `DataLossGuard`, `SolutionUninstaller`) and
   `SolutionComponentMessages.cs` work on `Xrmd.Solution` and are called by Admin; the organization service's solution branches were
   already assigned to S.2g. They move with S.2g and are no longer part of S.2e4.
@@ -1651,6 +1652,97 @@ on the code before the move. Pull request #414.
   | S.2f3 (done) | The file row helpers of `FileColumnService`, `AnnotationBodies` and `AttachmentBodies` on the model, on a table key; the four file bridges and the crossing machinery removed (Files 3 → 1) |
   | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0): `FileColumnService`'s message members, so no bridged message is left |
   | S.2f5 | The organization service's SDK edge, the `CoreSdkBridges` members left and the `CountCrossings` seam |
+  | Later parts | The Web API, then the TDS endpoint |
+
+### File messages on the model (S.2f4)
+
+S.2f4 moves the six file messages onto the model: InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, DeleteFile,
+InitializeFileBlocksDownload and DownloadBlock are answered by the core's model dispatch, `FileColumnService`'s message members
+work on the server's own types, and the message bridge and the held window of bridged messages are gone. It is the fourth part
+of S.2f. External contracts do not change: every door (the organization service and through it SOAP, the Web API's actions and
+its file endpoints, MCP and the CLI; `/Image/download.aspx`; the core boundary a plug-in or a custom workflow activity calls, in
+the caller's transaction; the Admin migration phases, which call the members directly) gives the same responses (CLR types,
+`ResponseName`, each result's name, value and type), the same upload and download sessions, the same `fileattachment` rows, the
+same blobs (written, kept or deleted after the commit, on rollback and by the deletion queue), the same inner Update (its message,
+Target, partition, the steps it fires and their contexts) and the same faults (type, code, status, text and which check comes
+first: server values, then the parameters and the nested delegate in the order the message reads them). The caller's request is
+the same after the call. The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/file-message-golden/`
+were captured on the code before the move. Pull request #415.
+
+- **The members on the model.** `FileColumnService` (`src/Xrmd.Files/FileColumnService.cs`) is SDK-free. The delegate the
+  commit and the delete run their Update through is `RecordUpdate(Record target, CancellationToken)`.
+  `InitializeUploadAsync` and `InitializeDownloadAsync` take a `RecordReference` and read only its table name and id;
+  `CommitAsync`, `UploadBlockAsync`, `DeleteAsync`, `DownloadBlockAsync`, `FindImageRecordAsync`, `DescribeUploadAsync` and
+  `DownloadMimeTypeAsync` keep their signatures. Every table read goes through the store's `TableDefinition`, with the same
+  "was not found in the MetadataCache." text; the private helpers (the upload, download and session columns, the image id column,
+  the stored file, the record check and the image commit) keep their bodies and texts on the model columns, and the model
+  `MaxBytes` and `TooBig` of S.2f3 serve the messages too. The SDK pair of `MaxBytes` and `TooBig` and `RowTable.Of(EntityMetadata)`
+  are removed. The three Updates the members run are model records with the same table, id, one column and value: the image bytes
+  (an image commit), the file id (a file commit), null (DeleteFile). The Admin migration (which stays on the SDK) passes a
+  `RecordReference` and converts the record it gets once, before `KeepModifiedAsync` and its Update, as before.
+- **The messages on the model.** `CoreOperations.Files.cs` (new, SDK-free) holds `FileMessages`, the six canonical names, and
+  `ExecuteFilesAsync`: today's server-values check first, then the parameters read from the model request in the order of the
+  old SDK branch, with today's texts (they still name the SDK types: "missing or not a EntityReference", "Byte[]", "String[]",
+  "Guid", "not a number"). An `Offset` or `BlockLength` is an `int` or a `long`, as before. CommitFileBlocksUpload and DeleteFile
+  build their Update last, after the parameters read before it: without a nested delegate they keep today's
+  `InvalidOperationException`; with one, the Update is built on the model by `ElasticRecords.FileUpdateAsync(DataSession,
+  TableDefinition, Record, …)`, which adds the row's `partitionId` on an elastic table, and runs through the nested delegate.
+  Through the pipeline the boundary's `CrudNested` pairs it with an `UpdateRequest`, so a step on the inner Update sees today's
+  request class, depth and context. The responses are model responses named with the canonical name and carry today's result names
+  and values; `CoreResponses.Typed` pairs them with `InitializeFileBlocksUploadResponse`, `UploadBlockResponse`,
+  `CommitFileBlocksUploadResponse`, `DeleteFileResponse`, `InitializeFileBlocksDownloadResponse` and `DownloadBlockResponse`.
+  `ExecuteMessageAsync` refuses a name that is no core message before anything is converted, in today's order (server values
+  first, then "is not supported yet"). `ExecuteCoreSdkAsync`, the SDK `FileUpdateAsync` and the SDK parameter readers it used are
+  removed.
+- **The bridge and the held window go.** Every core message is now answered on the model (`IPipelineCore.AnswersOnModel` is
+  true for every core message), so the bridge has nothing left: `CoreSdkMessages` loses its crossing of the request and of the
+  nested delegate, and `CoreHandOff` its map of held SDK requests. The pipeline opens the held window (one `Out` and one `In` of
+  the request) only for a stage 30 that is not the core's dispatch: custom actions and APIs, XAML actions and `ExecuteWorkflow`.
+  That window stays until S.2h, with its `AtCore` registration.
+- **Seams left for S.2f5.** As `CountCrossings` in S.2f3, two test seams stay although they see nothing any more:
+  `CoreSdkMessages.Bridged` is empty and nothing fires `CoreHandOff.HandlerRequest`, so the "never reaches an SDK handler" checks
+  of the earlier probes keep their assertions. S.2f5 removes them with `CountCrossings` or rules on them.
+- **The tests.** `FileMessageProbeTests` holds the probes captured before the move (`File_messages_are_todays`,
+  `File_doors_are_todays`, `File_steps_are_todays`) and the model tests: the members (`Members_run_on_the_model`,
+  `Files_are_sdk_free`), the messages off the bridge (`File_messages_left_the_bridge`, `File_parameters_are_read_on_the_model`,
+  `Inner_update_runs_on_the_model`, `Model_caller_gets_model_responses`, `Message_files_are_sdk_free`) and the window
+  (`Held_window_is_only_for_custom_stage_30`, which replaces `CoreHandOffTests`, removed with the held map). The pinned bridged
+  counts drop from 6 to 0 (`CoreMessagesModelTests` and the `left_the_bridge` tests of the mail, rollup, elastic, audit, metadata
+  and duplicate probes). `Stage20ModelTests.Moved_messages_hold_no_window` counts InitializeFileBlocksUpload among the moved messages
+  and takes `ExecuteWorkflow` of a saved Draft process as the control that still opens a window (it reaches stage 30, where it is
+  refused); `PipelineCoreModelTests` pins that a file message from a model caller answers on the model, and
+  `CoreRequestMarksTests` takes `NoSuchMessage` as the name the core does not answer. `FileUploadTests` and `FileLargeWebApiTests`
+  pass a `RecordReference` to the members, with no assertion changed.
+- **What the probes pinned.** The order of the checks: UploadBlock reads BlockData before BlockId and before the token;
+  DownloadBlock reads Offset and BlockLength before the token and checks the token before their values; CommitFileBlocksUpload
+  reads BlockList, then checks the nested delegate, then FileName, MimeType, the token and the blocks named; DeleteFile reads
+  FileId before the nested delegate; server values are refused before anything else, an unknown message name included. A
+  `Target` that is an `Entity` or a string is refused with "missing or not a EntityReference", and a number given for a string
+  parameter is read as missing. A `BlockLength` past the end returns the bytes left (an `Offset` at the end is refused, as
+  [Files and images](files-and-images.md) says). The staged blocks of an upload whose transaction rolls back stay in the store until
+  the sweep, and a commit whose inner Update a step refuses keeps its session and blocks. The inner Update runs at depth 2, after
+  the message's stage 20 and before its stage 40, and carries `partitionId` on an elastic row. `/Image/download.aspx` answers 404 for
+  a replaced or unknown image id and 400 for a column that is no image column or an unknown table. The Admin files phase records a
+  file over its column's `MaxSizeInKB` as an issue and still writes the row's image, and keeps the row's `modifiedon` and
+  `modifiedby`. Every door leaves the same rows, sessions and blobs in a call that commits; their responses differ only in form (SOAP hands no request
+  object, the Web API's DeleteFile answers 204). A model caller without a mirror got the bridge's response read in and a mirror
+  registered for its request; it now gets the core's model response and no mirror (in-process only).
+- **Counts and cost.** The SDK usage count of Files is 0 (from 1: `FileColumnService.cs` is SDK-free, so the project leaves the
+  baseline, and `Xrmd.Files` leaves the list of assemblies that still reference the SDK in `tests/fixtures/sdk-free-assemblies.json`);
+  Core is 17 (from 18: `CoreSdkMessages.cs` names no SDK type); Admin stays 19, Pipeline 20; every other project is unchanged.
+  `CoreSdkMessages.Bridged` is empty (from 6). A file message through the pipeline loses the window's `Out` and `In` of its request
+  and the bridge's crossing; its response is paired and written out once, as for every moved message; the inner Update of a commit or
+  a delete is built on the model and written out once by `CrudNested` instead of being read in by the bridge. The budget is the CI
+  integration shards within 10% of the S.2f3 pull request run (#414), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 (done) | The file row helpers on the model, on a table key; the four file bridges and the crossing machinery removed (Files 3 → 1) |
+  | S.2f4 (done) | The six file messages on the model (`Bridged` 6 → 0): `FileColumnService`'s message members, the model branch and the inner Update; the message bridge and the held window of bridged messages removed (Files 1 → 0, Core 18 → 17) |
+  | S.2f5 | The organization service's SDK edge, the `CoreSdkBridges` members left (`ReadQuery`, `JobQueryData`, `NestedResponse`, `Paging`, `EntityChanges`) and the test seams that no longer see anything (`CountCrossings`, `CoreSdkMessages.Bridged`, `CoreHandOff.HandlerRequest`), and the visibility of `CoreSdkBoundary.ModelResponse` (public, used only inside the boundary) |
   | Later parts | The Web API, then the TDS endpoint |
 
 ## Tests on PostgreSQL

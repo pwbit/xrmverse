@@ -120,7 +120,7 @@ public sealed class FileLargeWebApiTests(XrmdFixture fx) : IAsyncLifetime
         var factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
         string token;
         await using (var init = await factory.OpenAsync())
-            token = await files.InitializeUploadAsync(Caller.Internal, new EntityReference(table, id), Doc, "race.bin", new DataSession(init, null), default);
+            token = await files.InitializeUploadAsync(Caller.Internal, new Xrmd.Model.Records.RecordReference { LogicalName = table, Id = id }, Doc, "race.bin", new DataSession(init, null), default);
 
         await using var conn = await factory.OpenAsync();
         int spid;

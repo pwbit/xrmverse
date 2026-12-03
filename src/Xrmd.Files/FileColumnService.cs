@@ -3,20 +3,17 @@ using System.Data;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
 
 namespace Xrmd.Files;
 
 /// <summary>Writes a record the way an Update message does (through the pipeline: steps and security), in the current transaction.</summary>
-public delegate Task RecordUpdate(Entity target, CancellationToken ct);
+public delegate Task RecordUpdate(Record target, CancellationToken ct);
 
 /// <summary>
 /// The value a commit gives a file column, handed to the Core's Update of the record (the only way a file column gets a value:
@@ -128,19 +125,19 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown entity or attribute, a column that is neither a file nor an image
     /// column, or a missing file name; 404 when the record does not exist.</exception>
-    public async Task<string> InitializeUploadAsync(Caller caller, EntityReference target, string attribute, string fileName,
+    public async Task<string> InitializeUploadAsync(Caller caller, RecordReference target, string attribute, string fileName,
         DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(s);
-        var m = Entity(target.LogicalName);
-        var column = UploadColumn(m, attribute);
+        var table = Table(target.LogicalName);
+        var column = UploadColumn(table, attribute);
         CheckFileName(fileName);
-        await EnsureRecordExistsAsync(s, m, target.Id, ct);
+        await EnsureRecordExistsAsync(s, RowTable.Of(table), target.Id, ct);
 
         var now = UtcNow;
-        var session = new FileSession(Guid.NewGuid(), FileSessionKind.Upload, caller.UserId, m.LogicalName, target.Id, column.LogicalName,
+        var session = new FileSession(Guid.NewGuid(), FileSessionKind.Upload, caller.UserId, table.LogicalName!, target.Id, column.LogicalName!,
             fileName, now, now, null, []);
         await FileSessionStore.InsertAsync(s, session, ct);
         return (await TokensAsync(s, ct)).Issue(session.Id, caller.UserId);
@@ -237,7 +234,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         var session = await ResolveAsync(caller, token, FileSessionKind.Upload, s, ct);
         var blocks = OrderedBlocks(session, blockList);
         var name = fileName!;
-        var m = Entity(session.Entity);
+        var table = Table(session.Entity);
         var column = SessionColumn(session);
         var size = blocks.Sum(b => b.Size);
         if (size > MaxBytes(column))
@@ -245,8 +242,8 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
             EndOnRollback(s, session.Id);
             throw TooBig(column, size);
         }
-        if (column is ImageAttributeMetadata)
-            return (await CommitImageAsync(s, m, session, blocks, name, mimeType, update, ct), size);
+        if (column is ImageColumn)
+            return (await CommitImageAsync(s, table, session, blocks, name, mimeType, update, ct), size);
 
         var fileId = Guid.NewGuid();
         var key = FileKey(s, fileId);
@@ -254,14 +251,14 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         if (blocks.Count == 0) await store.WriteAsync(key, new MemoryStream([], writable: false), ct);
         else await store.ConcatAsync(blocks.Select(b => StagingKey(s, session.Id, b.Index)).ToList(), key, ct);
 
-        await InsertAttachmentAsync(s, RowTable.Of(m), session.RecordId, column.LogicalName, fileId, name, mimeType, size, ct);
-        await UpdateWithGrantAsync(s, new FileCommitGrant(m.LogicalName, session.RecordId, column.LogicalName, fileId, name), update, ct);
+        await InsertAttachmentAsync(s, RowTable.Of(table), session.RecordId, column.LogicalName!, fileId, name, mimeType, size, ct);
+        await UpdateWithGrantAsync(s, new FileCommitGrant(table.LogicalName!, session.RecordId, column.LogicalName!, fileId, name), update, ct);
         await EndCommittedSessionAsync(s, session, ct);
         return (fileId, size);
     }
 
     /// <summary>The commit of an image column: the blocks, in order, are the image the record's Update sets.</summary>
-    private async Task<Guid> CommitImageAsync(DataSession s, EntityMetadata m, FileSession session, List<StagedBlock> blocks, string fileName,
+    private async Task<Guid> CommitImageAsync(DataSession s, TableDefinition table, FileSession session, List<StagedBlock> blocks, string fileName,
         string mimeType, RecordUpdate update, CancellationToken ct)
     {
         using var image = new MemoryStream();
@@ -270,12 +267,12 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
             await using var part = await store.OpenReadAsync(StagingKey(s, session.Id, block.Index), 0, null, ct);
             await part.CopyToAsync(image, ct);
         }
-        var grant = new ImageCommitGrant(m.LogicalName, session.RecordId, session.Attribute, Guid.NewGuid(), fileName, mimeType);
+        var grant = new ImageCommitGrant(table.LogicalName!, session.RecordId, session.Attribute, Guid.NewGuid(), fileName, mimeType);
         var grants = _imageGrants.GetValue(s, static _ => []);
         grants.Add(grant);
         try
         {
-            await update(new Entity(m.LogicalName, session.RecordId) { [session.Attribute] = image.ToArray() }, ct);
+            await update(new Record(table.LogicalName!, session.RecordId) { [session.Attribute] = image.ToArray() }, ct);
         }
         finally
         {
@@ -385,17 +382,17 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     /// image column; 404 when the record does not exist; 404 0x80040217 ObjectDoesNotExist when the column is empty or the
     /// image has no full image (<c>CanStoreFullImage</c> was false when it was set).</exception>
     public async Task<(string Token, long Size, string FileName, bool IsChunkingSupported)> InitializeDownloadAsync(Caller caller,
-        EntityReference target, string attribute, DataSession s, CancellationToken ct)
+        RecordReference target, string attribute, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(s);
-        var m = Entity(target.LogicalName);
-        var column = DownloadColumn(m, attribute);
-        var file = await StoredFileAsync(s, m, target.Id, column, ct);
+        var table = Table(target.LogicalName);
+        var column = DownloadColumn(table, attribute);
+        var file = await StoredFileAsync(s, table, target.Id, column, ct);
 
         var now = UtcNow;
-        var session = new FileSession(Guid.NewGuid(), FileSessionKind.Download, caller.UserId, m.LogicalName, target.Id, column.LogicalName,
+        var session = new FileSession(Guid.NewGuid(), FileSessionKind.Download, caller.UserId, table.LogicalName!, target.Id, column.LogicalName!,
             file.FileName, now, now, file.FileId, []);
         await FileSessionStore.InsertAsync(s, session, ct);
         return ((await TokensAsync(s, ct)).Issue(session.Id, caller.UserId), file.Size, file.FileName, true);
@@ -511,12 +508,12 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     public async Task<Guid?> FindImageRecordAsync(string entity, string attribute, Guid imageId, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
-        var m = Entity(entity);
-        if ((m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute) is not ImageAttributeMetadata image)
-            throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' of entity '{m.LogicalName}' is not an image column.");
+        var table = Table(entity);
+        if ((table.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute) is not ImageColumn image)
+            throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' of entity '{table.LogicalName}' is not an image column.");
         var d = s.Dialect;
         await using var cmd = s.Command(d.Limit(
-            $"SELECT {d.Quote(SystemAttributes.PrimaryIdName(m))} FROM {s.DataTable(m.LogicalName)} WHERE {d.Quote(image.LogicalName + FileColumns.ImageIdSuffix)} = @id",
+            $"SELECT {d.Quote(SystemAttributes.PrimaryIdName(table))} FROM {s.DataTable(table.LogicalName!)} WHERE {d.Quote(image.LogicalName + FileColumns.ImageIdSuffix)} = @id",
             "1"));
         cmd.AddParameter("@id", DbType.Guid, imageId);
         return await cmd.ExecuteScalarAsync(ct) as Guid?;
@@ -526,46 +523,46 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     /// The file a record's file column points to, or the full image of an image column, from its <c>fileattachment</c> row (no
     /// lock: a read).
     /// </summary>
-    private async Task<(Guid FileId, string FileName, string MimeType, long Size)> StoredFileAsync(DataSession s, EntityMetadata m, Guid id,
-        AttributeMetadata column, CancellationToken ct)
+    private async Task<(Guid FileId, string FileName, string MimeType, long Size)> StoredFileAsync(DataSession s, TableDefinition table, Guid id,
+        ColumnDefinition column, CancellationToken ct)
     {
         Guid? fileId;
         var d = s.Dialect;
         await using (var cmd = s.Command(
-                         $"SELECT {d.Quote(IdColumn(column))} FROM {s.DataTable(m.LogicalName)} WHERE {d.Quote(SystemAttributes.PrimaryIdName(m))} = @id"))
+                         $"SELECT {d.Quote(IdColumn(column))} FROM {s.DataTable(table.LogicalName!)} WHERE {d.Quote(SystemAttributes.PrimaryIdName(table))} = @id"))
         {
             cmd.AddParameter("@id", DbType.Guid, id);
             await using var rd = await cmd.ExecuteReaderAsync(ct);
-            if (!await rd.ReadAsync(ct)) throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName, id);
+            if (!await rd.ReadAsync(ct)) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName!, id);
             fileId = rd.IsDBNull(0) ? null : rd.GetGuid(0);
         }
         // Dataverse's text for a column without a file is not published: this one says what is missing.
         if (fileId is not { } file)
-            throw column is ImageAttributeMetadata
-                ? NoImage(m, column, id)
-                : new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"The file column '{column.LogicalName}' of {m.LogicalName} With Id = {id} has no file.", 404);
+            throw column is ImageColumn
+                ? NoImage(table, column, id)
+                : new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"The file column '{column.LogicalName}' of {table.LogicalName} With Id = {id} has no file.", 404);
         await using var row = s.Command(
             $"SELECT filename, mimetype, filesizeinbytes FROM {s.DataTable(Attachment)} WHERE {d.Quote(AttachmentId)} = @file");
         row.AddParameter("@file", DbType.Guid, file);
         await using var reader = await row.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct))
-            throw column is ImageAttributeMetadata
+            throw column is ImageColumn
                 // Learn (image column data): the image was set while CanStoreFullImage was false, so only its thumbnail exists.
                 ? new XrmdFaultException(ErrorCodes.ObjectDoesNotExist,
-                    $"No FileAttachment records found for imagedescriptorId: {file} for image attribute: {column.LogicalName} of {m.LogicalName} record with id {id}.", 404)
+                    $"No FileAttachment records found for imagedescriptorId: {file} for image attribute: {column.LogicalName} of {table.LogicalName} record with id {id}.", 404)
                 : XrmdFaultException.ObjectDoesNotExist(Attachment, file);
         return (file, reader.IsDBNull(0) ? "" : reader.GetString(0), reader.IsDBNull(1) ? "application/octet-stream" : reader.GetString(1),
             reader.IsDBNull(2) ? 0 : reader.GetInt64(2));
     }
 
     /// <summary>The file or image column the download messages read (the same columns the upload messages write).</summary>
-    private static AttributeMetadata DownloadColumn(EntityMetadata m, string? attribute) => UploadColumn(m, attribute);
+    private static ColumnDefinition DownloadColumn(TableDefinition table, string? attribute) => UploadColumn(table, attribute);
 
     /// <summary>404 ObjectDoesNotExist for an empty image column (Dataverse's text for that case is not published).</summary>
     public static XrmdFaultException NoImage(string entity, string column, Guid id) =>
         new(ErrorCodes.ObjectDoesNotExist, $"The image column '{column}' of {entity} With Id = {id} has no image.", 404);
 
-    private static XrmdFaultException NoImage(EntityMetadata m, AttributeMetadata column, Guid id) => NoImage(m.LogicalName, column.LogicalName, id);
+    private static XrmdFaultException NoImage(TableDefinition table, ColumnDefinition column, Guid id) => NoImage(table.LogicalName!, column.LogicalName!, id);
 
     // ---- delete -------------------------------------------------------------------------------------------------------
 
@@ -578,7 +575,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     {
         ArgumentNullException.ThrowIfNull(caller);
         ArgumentNullException.ThrowIfNull(update);
-        Entity(Attachment);
+        Table(Attachment);
         Guid recordId;
         int objectTypeCode;
         string attribute;
@@ -594,19 +591,19 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
                 throw XrmdFaultException.ObjectDoesNotExist(Attachment, fileId);
             (recordId, objectTypeCode, attribute) = (rd.GetGuid(0), rd.GetInt32(1), rd.GetString(2));
         }
-        var m = metadata.GetEntityByObjectTypeCode(objectTypeCode) ?? throw XrmdFaultException.ObjectDoesNotExist(Attachment, fileId);
+        var table = metadata.GetTableByObjectTypeCode(objectTypeCode) ?? throw XrmdFaultException.ObjectDoesNotExist(Attachment, fileId);
         // A note body (plan 2.11 A16) is not a file column's file: it goes with an Update of the note.
-        if (m.LogicalName == ActivitySchema.Annotation && attribute == AnnotationBodies.Attribute)
+        if (table.LogicalName == ActivitySchema.Annotation && attribute == AnnotationBodies.Attribute)
             throw XrmdFaultException.InvalidArgument(
                 $"The file {fileId} is the body of a note: clear it with an Update of the note's '{AnnotationBodies.Attribute}' to null.");
-        if (m.LogicalName == MailSchema.Attachment && attribute == AttachmentBodies.Attribute)
+        if (table.LogicalName == MailSchema.Attachment && attribute == AttachmentBodies.Attribute)
             throw XrmdFaultException.InvalidArgument(
                 $"The file {fileId} is the body of an email attachment: clear it with an Update of the attachment's '{AttachmentBodies.Attribute}' to null.");
-        var column = UploadColumn(m, attribute);
+        var column = UploadColumn(table, attribute);
         // An image kept without its full image has no fileattachment row, so DeleteFile on its image id is the 404 above (what
         // Dataverse answers then is not documented); an Update to null clears such an image.
-        if (await ColumnValueAsync(s, RowTable.Of(m), recordId, IdColumn(column), ct) == fileId)
-            await update(new Entity(m.LogicalName, recordId) { [column.LogicalName] = null }, ct);
+        if (await ColumnValueAsync(s, RowTable.Of(table), recordId, IdColumn(column), ct) == fileId)
+            await update(new Record(table.LogicalName!, recordId) { [column.LogicalName!] = null }, ct);
         else
             await ReleaseAsync(s, fileId, ct);
     }
@@ -780,7 +777,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         }
         var orphanStaging = staged.Except(await ExistingAsync(s, "meta.filesession", "id", staged, ct)).Select(id => StagingPrefix(s, id));
 
-        var orphans = metadata.GetEntity(Attachment) is null
+        var orphans = metadata.GetTable(Attachment) is null
             ? blobs.Keys.ToHashSet()
             : blobs.Keys.Except(await ExistingAsync(s, s.DataTable(Attachment), AttachmentId, blobs.Keys, ct)).ToHashSet();
         await SweepOrphansAsync(s, [.. orphans.Select(o => blobs[o]), .. orphanStaging], nowUtc, ct);
@@ -823,7 +820,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
             else
             {
                 var id = Guid.Parse(segments[^1]);
-                if (metadata.GetEntity(Attachment) is not null
+                if (metadata.GetTable(Attachment) is not null
                     && (await ExistingAsync(s, s.DataTable(Attachment), AttachmentId, [id], ct)).Count > 0)
                     continue;
                 await store.DeleteAsync(key, ct);
@@ -912,7 +909,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         grants.Add(grant);
         try
         {
-            await update(new Entity(grant.Entity, grant.RecordId) { [grant.Attribute] = grant.FileId }, ct);
+            await update(new Record(grant.Entity, grant.RecordId) { [grant.Attribute] = grant.FileId }, ct);
         }
         finally
         {
@@ -935,7 +932,7 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
     private async Task DeleteAttachmentsAsync(DataSession s, string where, CancellationToken ct,
         params (string Name, DbType Type, object Value)[] parameters)
     {
-        if (metadata.GetEntity(Attachment) is null) return;
+        if (metadata.GetTable(Attachment) is null) return;
         var ids = new List<Guid>();
         // Plan 2.7a, Task 6: on the path of every table and record delete (a P11 path), so in the dialect's SQL.
         var d = s.Dialect;
@@ -1003,12 +1000,12 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         return await cmd.ExecuteScalarAsync(ct) as Guid?;
     }
 
-    private static async Task EnsureRecordExistsAsync(DataSession s, EntityMetadata m, Guid id, CancellationToken ct)
+    private static async Task EnsureRecordExistsAsync(DataSession s, RowTable table, Guid id, CancellationToken ct)
     {
         await using var cmd = s.Command(
-            $"SELECT 1 FROM {s.DataTable(m.LogicalName)} WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(m))} = @id");
+            $"SELECT 1 FROM {s.DataTable(table.LogicalName)} WHERE {s.Dialect.Quote(table.PrimaryIdName)} = @id");
         cmd.AddParameter("@id", DbType.Guid, id);
-        if (await cmd.ExecuteScalarAsync(ct) is null) throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName, id);
+        if (await cmd.ExecuteScalarAsync(ct) is null) throw XrmdFaultException.ObjectDoesNotExist(table.LogicalName, id);
     }
 
     /// <summary>The blocks of <paramref name="blockList"/>, in its order: each one staged, each staged one listed, none twice.</summary>
@@ -1065,40 +1062,25 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
             throw XrmdFaultException.InvalidArgument($"The file name is {fileName.Length} characters long; it is at most {FileColumns.FileNameLength}.");
     }
 
-    private EntityMetadata Entity(string? logicalName) =>
-        (logicalName is null ? null : metadata.GetEntity(logicalName))
-        ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
-
-    /// <summary>The model twin of <see cref="Entity(string?)"/>: the table <paramref name="logicalName"/>, with the same fault when it is missing.</summary>
+    /// <summary>The table <paramref name="logicalName"/>; InvalidArgument (400) when it is missing.</summary>
     private TableDefinition Table(string? logicalName) =>
         (logicalName is null ? null : metadata.GetTable(logicalName))
         ?? throw XrmdFaultException.InvalidArgument($"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
 
     /// <summary>The file or image column the upload messages write.</summary>
     /// <exception cref="XrmdFaultException">400 for a missing attribute or one of another type.</exception>
-    private static AttributeMetadata UploadColumn(EntityMetadata m, string? attribute) =>
-        (m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute) switch
+    private static ColumnDefinition UploadColumn(TableDefinition table, string? attribute) =>
+        (table.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute) switch
         {
             { } column when FileColumns.IsFileOrImage(column) => column,
-            null => throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' not found on entity '{m.LogicalName}'."),
-            _ => throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' of entity '{m.LogicalName}' is not a file or image column."),
+            null => throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' not found on entity '{table.LogicalName}'."),
+            _ => throw XrmdFaultException.InvalidArgument($"Attribute '{attribute}' of entity '{table.LogicalName}' is not a file or image column."),
         };
 
     /// <summary>The file or image column of a session (it may have been deleted since the session opened).</summary>
-    private AttributeMetadata SessionColumn(FileSession session) => UploadColumn(Entity(session.Entity), session.Attribute);
+    private ColumnDefinition SessionColumn(FileSession session) => UploadColumn(Table(session.Entity), session.Attribute);
 
-    private static long MaxBytes(AttributeMetadata column) => column switch
-    {
-        ImageAttributeMetadata image => (long)(image.MaxSizeInKB ?? FileColumns.DefaultImageMaxSizeInKB) * 1024,
-        FileAttributeMetadata file => (long)(file.MaxSizeInKB ?? FileColumns.DefaultFileMaxSizeInKB) * 1024,
-        _ => throw new ArgumentException($"'{column.LogicalName}' is not a file or image column.", nameof(column)),
-    };
-
-    /// <summary>The refusal of a file (0x80044a02) or an image (0x80072553) over the column's <c>MaxSizeInKB</c>.</summary>
-    private static XrmdFaultException TooBig(AttributeMetadata column, long size) =>
-        column is ImageAttributeMetadata ? XrmdFaultException.ImageTooBig(MaxBytes(column), size) : XrmdFaultException.AttachmentFileSizeTooBig();
-
-    /// <summary>The bytes a file or image column takes, on the model, for the row members (S.2f3; the message members' twin goes in S.2f4).</summary>
+    /// <summary>The bytes a file or image column takes (<c>MaxSizeInKB</c>, or the default of its type).</summary>
     private static long MaxBytes(ColumnDefinition column) => column switch
     {
         ImageColumn image => (long)(image.MaxSizeInKB ?? FileColumns.DefaultImageMaxSizeInKB) * 1024,
@@ -1106,13 +1088,13 @@ public sealed class FileColumnService(IFileStore store, IMetadataStore metadata,
         _ => throw new ArgumentException($"'{column.LogicalName}' is not a file or image column.", nameof(column)),
     };
 
-    /// <summary>The refusal of a file (0x80044a02) or an image (0x80072553) over the column's <c>MaxSizeInKB</c>, on the model (S.2f3).</summary>
+    /// <summary>The refusal of a file (0x80044a02) or an image (0x80072553) over the column's <c>MaxSizeInKB</c>.</summary>
     private static XrmdFaultException TooBig(ColumnDefinition column, long size) =>
         column is ImageColumn ? XrmdFaultException.ImageTooBig(MaxBytes(column), size) : XrmdFaultException.AttachmentFileSizeTooBig();
 
     /// <summary>The uniqueidentifier column that names a column's file: the file column itself, the image id of an image column.</summary>
-    private static string IdColumn(AttributeMetadata column) =>
-        column is ImageAttributeMetadata ? column.LogicalName + FileColumns.ImageIdSuffix : column.LogicalName;
+    private static string IdColumn(ColumnDefinition column) =>
+        column is ImageColumn ? column.LogicalName + FileColumns.ImageIdSuffix : column.LogicalName!;
 
     private static string NameColumn(string fileColumn) => fileColumn + "_name";
 
@@ -1228,7 +1210,4 @@ internal readonly record struct RowTable(string LogicalName, string PrimaryIdNam
 {
     /// <summary>The key of the model table <paramref name="table"/>.</summary>
     internal static RowTable Of(TableDefinition table) => new(table.LogicalName!, SystemAttributes.PrimaryIdName(table), table.ObjectTypeCode);
-
-    /// <summary>The key of the SDK table <paramref name="m"/>, for the file messages until they move onto the model (S.2f4).</summary>
-    internal static RowTable Of(EntityMetadata m) => new(m.LogicalName, SystemAttributes.PrimaryIdName(m), m.ObjectTypeCode);
 }

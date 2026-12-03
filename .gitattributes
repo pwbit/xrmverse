@@ -17,3 +17,4 @@ tests/fixtures/stage20-golden/** -text
 tests/fixtures/audit-write-golden/** -text
 tests/fixtures/audit-read-golden/** -text
 tests/fixtures/file-row-golden/** -text
+tests/fixtures/file-message-golden/** -text

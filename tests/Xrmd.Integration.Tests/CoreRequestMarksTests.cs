@@ -65,7 +65,7 @@ public sealed class CoreRequestMarksTests(XrmdFixture fx)
     }
 
     [Theory]
-    [InlineData("InitializeFileBlocksUpload")]
+    [InlineData("NoSuchMessage")]
     [InlineData("create")]
     [InlineData("")]
     [InlineData("SetState")]

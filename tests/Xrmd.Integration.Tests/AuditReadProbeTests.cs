@@ -1518,10 +1518,6 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
 
     // ---- Task 4: the audit messages on the model; they leave the bridge --------------------------------------------------------
 
-    /// <summary>The six file messages: what the bridge keeps once the audit messages left it (S.2f2, Decision 5).</summary>
-    private static readonly string[] FileMessages =
-        ["InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock"];
-
     /// <summary>The five audit messages and their typed responses.</summary>
     private static readonly (string Name, Type Type)[] TypedAuditResponses =
     [
@@ -1539,7 +1535,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 1, Decision 5: the bridge keeps the six file messages only and no message answered outside the pipeline; each audit
+    /// Review Focus 1, Decision 5: the bridge keeps no message answered outside the pipeline (none at all since S.2f4); each audit
     /// message has its typed response, named with its name; through the core's model entry each runs on the model request (the SDK
     /// handler seam <see cref="CoreHandOff.HandlerRequest"/> never fires) and answers a model response of its name; the SDK handler of
     /// the non-pipeline messages and its bridge are gone, and <c>AuditMessages.ExecuteAsync</c> takes a model request. What each door
@@ -1548,8 +1544,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Audit_messages_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEquivalentTo(FileMessages);
-        CoreSdkMessages.Bridged.Should().HaveCount(6);
+        CoreSdkMessages.Bridged.Should().BeEmpty();
         CoreSdkMessages.Bridged.Should().NotContain(CoreOperations.NonPipelineMessages);
         AuditMessages.Messages.Should().Equal(TypedAuditResponses.Select(t => t.Name));
         foreach (var (name, type) in TypedAuditResponses)

@@ -3,7 +3,6 @@
     "Xrmd.Abstractions",
     "Xrmd.Admin",
     "Xrmd.Core",
-    "Xrmd.Files",
     "Xrmd.Host",
     "Xrmd.Mcp",
     "Xrmd.Metadata",
