@@ -1,0 +1,212 @@
+create: {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00e9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}}}
+  round trip: {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}}}
+  without new_text: {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}}}
+  without new_secret: {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}}}
+update: {"v":1,"old":{"new_secret":"secret one","new_text":"alpha","new_whole":42},"new":{"new_secret":null,"new_text":"beta","new_whole":43}}
+  round trip: {"v":1,"old":{"new_secret":"secret one","new_text":"alpha","new_whole":42},"new":{"new_secret":null,"new_text":"beta","new_whole":43}}
+  without new_text: {"v":1,"old":{"new_secret":"secret one","new_whole":42},"new":{"new_secret":null,"new_whole":43}}
+  without new_secret: {"v":1,"old":{"new_text":"alpha","new_whole":42},"new":{"new_text":"beta","new_whole":43}}
+delete: {"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00e9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}},"new":{}}
+  round trip: {"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}},"new":{}}
+  without new_text: {"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_secret":"secret one","new_small":-7,"new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}},"new":{}}
+  without new_secret: {"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"An \u00E9 account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_guid":{"$guid":"{a:guid}"},"new_memo":"memo one\nline two \u2026","new_money":{"$money":"12.3400"},"new_null":null,"new_small":-7,"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"}},"new":{}}
+update of new_secret only: {"v":1,"old":{"new_secret":"secret one"},"new":{"new_secret":"secret two"}}
+  round trip: {"v":1,"old":{"new_secret":"secret one"},"new":{"new_secret":"secret two"}}
+  without new_text: {"v":1,"old":{"new_secret":"secret one"},"new":{"new_secret":"secret two"}}
+  without new_secret: {"v":1,"old":{},"new":{}}
+no values: {"v":1,"old":{},"new":{}}
+  round trip: {"v":1,"old":{},"new":{}}
+  without new_text: {"v":1,"old":{},"new":{}}
+  without new_secret: {"v":1,"old":{},"new":{}}
+relationship: {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:user}","logicalName":"account","name":null}}]}
+  round trip: {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:user}","logicalName":"account","name":null}}]}
+  without new_text: {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:user}","logicalName":"account","name":null}}]}
+  without new_secret: {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:user}","logicalName":"account","name":null}}]}
+share: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1,"new":524311}
+  round trip: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1,"new":524311}
+  without new_text: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1,"new":524311}
+  without new_secret: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1,"new":524311}
+roleprivileges: {"v":1,"kind":"roleprivileges","old":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}"}],"new":[{"id":"{a:privilege}","depth":1,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":2,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":3,"businessUnitId":"{a:business unit}"}]}
+  round trip: {"v":1,"kind":"roleprivileges","old":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}"}],"new":[{"id":"{a:privilege}","depth":1,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":2,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":3,"businessUnitId":"{a:business unit}"}]}
+  without new_text: {"v":1,"kind":"roleprivileges","old":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}"}],"new":[{"id":"{a:privilege}","depth":1,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":2,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":3,"businessUnitId":"{a:business unit}"}]}
+  without new_secret: {"v":1,"kind":"roleprivileges","old":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}"}],"new":[{"id":"{a:privilege}","depth":1,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":2,"businessUnitId":"{a:business unit}"},{"id":"{a:privilege}","depth":3,"businessUnitId":"{a:business unit}"}]}
+members out of order: {"new":{"new_text":"b","new_secret":"s"},"old":{},"v":1}
+  round trip: {"v":1,"old":{},"new":{"new_secret":"s","new_text":"b"}}
+  without new_text: {"v":1,"old":{},"new":{"new_secret":"s"}}
+  without new_secret: {"v":1,"old":{},"new":{"new_text":"b"}}
+a name member with an escape: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"caf\u00e9 \"x\""}}}}
+  round trip: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"caf\u00E9 \u0022x\u0022"}}}}
+  without new_text: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"caf\u00e9 \"x\""}}}}
+  without new_secret: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":"caf\u00e9 \"x\""}}}}
+a lookup with no name member: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}}}
+  round trip: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}}}}
+  without new_text: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}}}
+  without new_secret: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}}}
+a relationship target with no name member: {"v":1,"kind":"relationship","relationship":"r","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}]}
+  round trip: {"v":1,"kind":"relationship","relationship":"r","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account","name":null}}]}
+  without new_text: {"v":1,"kind":"relationship","relationship":"r","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}]}
+  without new_secret: {"v":1,"kind":"relationship","relationship":"r","targets":[{"$lookup":{"id":"{a:lookup}","logicalName":"account"}}]}
+a share principal with a name: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"team","name":"a team"}},"old":0,"new":1}
+  round trip: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"team","name":"a team"}},"old":0,"new":1}
+  without new_text: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"team","name":"a team"}},"old":0,"new":1}
+  without new_secret: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"team","name":"a team"}},"old":0,"new":1}
+a text of 5001 characters: {"v":1,"old":{},"new":{"new_text":"ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"}}
+  round trip: {"v":1,"old":{},"new":{"new_text":"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\u2026"}}
+  without new_text: {"v":1,"old":{},"new":{}}
+  without new_secret: {"v":1,"old":{},"new":{"new_text":"ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"}}
+an extra top-level member: {"v":1,"old":{},"new":{},"extra":true}
+  round trip: {"v":1,"old":{},"new":{}}
+  without new_text: {"v":1,"old":{},"new":{},"extra":true}
+  without new_secret: {"v":1,"old":{},"new":{},"extra":true}
+a column twice: {"v":1,"old":{},"new":{"new_text":"one","new_text":"two"}}
+  round trip: {"v":1,"old":{},"new":{"new_text":"two"}}
+  without new_text: {"v":1,"old":{},"new":{}}
+  without new_secret: {"v":1,"old":{},"new":{"new_text":"one","new_text":"two"}}
+a negative whole number: {"v":1,"old":{},"new":{"new_whole":-2147483648}}
+  round trip: {"v":1,"old":{},"new":{"new_whole":-2147483648}}
+  without new_text: {"v":1,"old":{},"new":{"new_whole":-2147483648}}
+  without new_secret: {"v":1,"old":{},"new":{"new_whole":-2147483648}}
+a whole number above a long: {"v":1,"old":{},"new":{"new_big":9223372036854775808}}
+  round trip: throws FormatException "The audit change data holds the number 9223372036854775808, which is not a whole number."
+  without new_text: null
+  without new_secret: null
+a whole number written 1e3: {"v":1,"old":{},"new":{"new_whole":1e3}}
+  round trip: throws FormatException "The audit change data holds the number 1e3, which is not a whole number."
+  without new_text: null
+  without new_secret: null
+a decimal with an exponent: {"v":1,"old":{},"new":{"new_decimal":{"$decimal":"1e3"}}}
+  round trip: throws FormatException "The input string '1e3' was not in a correct format."
+  without new_text: null
+  without new_secret: null
+a money with spaces: {"v":1,"old":{},"new":{"new_money":{"$money":" 12.5 "}}}
+  round trip: {"v":1,"old":{},"new":{"new_money":{"$money":"12.5"}}}
+  without new_text: {"v":1,"old":{},"new":{"new_money":{"$money":" 12.5 "}}}
+  without new_secret: {"v":1,"old":{},"new":{"new_money":{"$money":" 12.5 "}}}
+a money with a thousands separator: {"v":1,"old":{},"new":{"new_money":{"$money":"1,234.5"}}}
+  round trip: {"v":1,"old":{},"new":{"new_money":{"$money":"1234.5"}}}
+  without new_text: {"v":1,"old":{},"new":{"new_money":{"$money":"1,234.5"}}}
+  without new_secret: {"v":1,"old":{},"new":{"new_money":{"$money":"1,234.5"}}}
+a datetime without milliseconds: {"v":1,"old":{},"new":{"new_tzi":{"$datetime":"2020-01-02T03:04:05Z"}}}
+  round trip: throws FormatException "String '2020-01-02T03:04:05Z' was not recognized as a valid DateTime."
+  without new_text: null
+  without new_secret: null
+a double written as a string: {"v":1,"old":{},"new":{"new_float":{"$double":"1.5"}}}
+  round trip: throws FormatException "The audit change data is malformed: The requested operation requires an element of type 'Number', but the target element has type 'String'."
+  without new_text: null
+  without new_secret: null
+a double of 1e300: {"v":1,"old":{},"new":{"new_float":{"$double":1e300}}}
+  round trip: {"v":1,"old":{},"new":{"new_float":{"$double":1E+300}}}
+  without new_text: {"v":1,"old":{},"new":{"new_float":{"$double":1e300}}}
+  without new_secret: {"v":1,"old":{},"new":{"new_float":{"$double":1e300}}}
+a privilege depth of 9: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":9,"businessUnitId":"{a:business unit}"}]}
+  round trip: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":9,"businessUnitId":"{a:business unit}"}]}
+  without new_text: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":9,"businessUnitId":"{a:business unit}"}]}
+  without new_secret: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":9,"businessUnitId":"{a:business unit}"}]}
+a privilege depth of -1: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":-1,"businessUnitId":"{a:business unit}"}]}
+  round trip: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":-1,"businessUnitId":"{a:business unit}"}]}
+  without new_text: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":-1,"businessUnitId":"{a:business unit}"}]}
+  without new_secret: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":-1,"businessUnitId":"{a:business unit}"}]}
+a privilege with an extra member: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}","name":"x"}]}
+  round trip: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}"}]}
+  without new_text: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}","name":"x"}]}
+  without new_secret: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","depth":0,"businessUnitId":"{a:business unit}","name":"x"}]}
+a mask with unknown bits: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1073741825,"new":-1}
+  round trip: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1073741825,"new":-1}
+  without new_text: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1073741825,"new":-1}
+  without new_secret: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":1073741825,"new":-1}
+not JSON: {"v":1,
+  round trip: throws FormatException "The audit change data is not valid JSON."
+  without new_text: null
+  without new_secret: null
+an array: [1]
+  round trip: throws FormatException "The audit change data has no version."
+  without new_text: null
+  without new_secret: null
+no version: {"old":{},"new":{}}
+  round trip: throws FormatException "The audit change data has no version."
+  without new_text: null
+  without new_secret: null
+version 2: {"v":2,"old":{},"new":{}}
+  round trip: throws FormatException "The audit change data has version 2; this server reads version 1 only."
+  without new_text: null
+  without new_secret: null
+version 0: {"v":0,"old":{},"new":{}}
+  round trip: throws FormatException "The audit change data has version 0; this server reads version 1 only."
+  without new_text: null
+  without new_secret: null
+version 1.0: {"v":1.0,"old":{},"new":{}}
+  round trip: throws FormatException "The audit change data has version 1.0; this server reads version 1 only."
+  without new_text: null
+  without new_secret: null
+version as a string: {"v":"1","old":{},"new":{}}
+  round trip: throws FormatException "The audit change data has no version."
+  without new_text: null
+  without new_secret: null
+an unknown kind: {"v":1,"kind":"merge"}
+  round trip: throws FormatException "The audit change data has the unknown kind 'merge'."
+  without new_text: null
+  without new_secret: null
+a kind that is not a string: {"v":1,"kind":3}
+  round trip: throws FormatException "The audit change data is malformed: The requested operation requires an element of type 'String', but the target element has type 'Number'."
+  without new_text: null
+  without new_secret: null
+an unknown tag: {"v":1,"old":{},"new":{"new_text":{"$blob":"x"}}}
+  round trip: throws FormatException "The audit change data holds the unknown value tag '$blob'."
+  without new_text: null
+  without new_secret: null
+an extra member in a tag: {"v":1,"old":{},"new":{"new_choice":{"$option":1,"extra":2}}}
+  round trip: throws FormatException "A tagged value of the audit change data has more than one member."
+  without new_text: null
+  without new_secret: null
+an empty tag object: {"v":1,"old":{},"new":{"new_choice":{}}}
+  round trip: throws FormatException "A tagged value of the audit change data has more than one member."
+  without new_text: null
+  without new_secret: null
+a fraction: {"v":1,"old":{},"new":{"new_whole":1.5}}
+  round trip: throws FormatException "The audit change data holds the number 1.5, which is not a whole number."
+  without new_text: null
+  without new_secret: null
+an array value: {"v":1,"old":{},"new":{"new_whole":[1]}}
+  round trip: throws FormatException "The audit change data holds an unexpected Array."
+  without new_text: null
+  without new_secret: null
+a string where a number belongs in an option: {"v":1,"old":{},"new":{"new_choice":{"$option":"1"}}}
+  round trip: throws FormatException "The audit change data is malformed: The requested operation requires an element of type 'Number', but the target element has type 'String'."
+  without new_text: null
+  without new_secret: null
+a string where a number belongs in a mask: {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:user}","logicalName":"systemuser","name":null}},"old":"1","new":2}
+  round trip: throws FormatException "The audit change data is malformed: The requested operation requires an element of type 'Number', but the target element has type 'String'."
+  without new_text: null
+  without new_secret: null
+a number where a string belongs in a money: {"v":1,"old":{},"new":{"new_money":{"$money":12.5}}}
+  round trip: throws FormatException "The audit change data is malformed: The requested operation requires an element of type 'String', but the target element has type 'Number'."
+  without new_text: null
+  without new_secret: null
+a lookup id that is not a guid: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"x","logicalName":"account","name":null}}}}
+  round trip: throws FormatException "One of the identified items was in an invalid format."
+  without new_text: null
+  without new_secret: null
+a lookup with no logical name: {"v":1,"old":{},"new":{"new_accountid":{"$lookup":{"id":"{a:lookup}","name":null}}}}
+  round trip: throws FormatException "The audit change data has no 'logicalName'."
+  without new_text: null
+  without new_secret: null
+no new: {"v":1,"old":{}}
+  round trip: throws FormatException "The audit change data has no 'new'."
+  without new_text: null
+  without new_secret: null
+an old that is not an object: {"v":1,"old":[],"new":{}}
+  round trip: throws FormatException "The audit change data's 'old' is not an object."
+  without new_text: null
+  without new_secret: null
+a relationship without targets: {"v":1,"kind":"relationship","relationship":"r"}
+  round trip: throws FormatException "The audit change data has no 'targets'."
+  without new_text: null
+  without new_secret: null
+a share without a principal: {"v":1,"kind":"share","old":0,"new":1}
+  round trip: throws FormatException "The audit change data has no 'principal'."
+  without new_text: null
+  without new_secret: null
+a privilege without a depth: {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:privilege}","businessUnitId":"{a:business unit}"}]}
+  round trip: throws FormatException "The audit change data has no 'depth'."
+  without new_text: null
+  without new_secret: null

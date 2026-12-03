@@ -826,10 +826,10 @@ public sealed class ActivityWriteTests(XrmdFixture fx) : IAsyncLifetime
             await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
             await using var cmd = TestSql.Command(conn, "SELECT changedata FROM data.audit WHERE objectid = @id");
             cmd.Parameters.AddWithValue("@id", id);
-            var changes = new List<Xrmd.Audit.AttributeChange>();
+            var changes = new List<SdkAttributeChange>();
             await using (var rd = await cmd.ExecuteReaderAsync())
                 while (await rd.ReadAsync())
-                    if (Xrmd.Audit.ChangeData.Deserialize(rd.GetString(0)) is Xrmd.Audit.AttributeChange change) changes.Add(change);
+                    if (AuditChangeSdk.Deserialize(rd.GetString(0)) is SdkAttributeChange change) changes.Add(change);
             changes.Should().NotBeEmpty("the Create of an audited email is audited");
             changes.SelectMany(c => c.Old.Keys.Concat(c.New.Keys)).Should().NotContain(["to", "from", "cc", "bcc", "related"]);
             (await PartyRowsAsync(id)).Where(r => r.Mask == 2).Select(r => r.PartyId).Should().Equal(ben.Id);

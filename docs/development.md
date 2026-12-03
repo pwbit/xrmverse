@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2, the file rows S.2f3, the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -241,7 +241,7 @@ What stays on the SDK, and the step that moves it:
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
-| Files and Audit, and the bridges that reach them | S.2f |
+| Files, the audit reads and messages, and the bridges that reach them | S.2f2–S.2f4 |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
 | The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
 
@@ -398,7 +398,7 @@ texts that name a value type keep the SDK name they show today.
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
   and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
   bridge; `CoreSdkBridges.Crossings` and `CountCrossings()` are the test seams that prove it. Each bridge goes away with the step
-  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d1 for Elastic, S.2f for Files and Audit).
+  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d1 for Elastic, S.2f1 for the audit writes, S.2f3 for Files).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
   in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
   crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
@@ -469,8 +469,8 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
   bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages and S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery, so it is 11 now):
-  - Files: the six file messages (S.2f);
-  - Audit: the audit messages (S.2f);
+  - Files: the six file messages (S.2f4);
+  - Audit: the audit messages (S.2f2);
 
   A bridged message still runs on the held SDK request, with the same response instance and in-place changes as before
   (`mutation.txt` pins this). `CoreHandOff.HandlerRequest` fires only for bridged messages.
@@ -605,8 +605,8 @@ on SQL Server and PostgreSQL).
   `ShareRowsAsync`, `DemandRecordTeamAsync`, `DemandSameAsChecked`, `TeamShareMaskAsync`, `DemandTeamShareChecked`, `CheckedRequest`,
   `RoleGrantsAsync` and the private `Sdk(RecordTeams.Target)`. The core calls the model members directly. Their bridge tests in
   `CoreSdkBridgeTests` became tests of the model members in `SecurityModelTests`, which also prove that the row rules on a plain table
-  cross no bridge. The share and role privilege audit bridges (S.2f), the change tracking answer and the Files bridges stay
-  (the Rollups bridges went in S.2e4a, the Duplicates bridges in S.2e4b, the mail row rule bridges in S.2e4c1, the mail messages left the bridge in S.2e4c2 and the elastic bridges went in S.2e4d1).
+  cross no bridge. The change tracking answer and the Files bridges stay
+  (the share and role privilege audit bridges went in S.2f1, the Rollups bridges in S.2e4a, the Duplicates bridges in S.2e4b, the mail row rule bridges in S.2e4c1, the mail messages left the bridge in S.2e4c2 and the elastic bridges went in S.2e4d1).
 
 The pipeline path converts nothing more: the counts of `PipelineModelBoundaryTests` do not change. The SDK twins convert one small
 request (a Delete of one reference, a Create of one target) for the solution uninstall callers, and the
@@ -1404,6 +1404,87 @@ gained cases captured on the code before the move as well. Pull request #409.
   Upsert validates its Target once instead of twice through a mirror. The elastic bulk pays one more read of its targets (the read
   of the bulk request into the model) and nothing else. The budget is the CI integration shards within 10% of the S.2e4d1 pull
   request run (#403), sum and slowest shard.
+
+### Audit writes on the model (S.2f1)
+
+S.2f1 moves the audit writes onto the model: the change records, the change data codec, the audit policy and the audit writer
+work on the server's own types, and the core calls them with no bridge. It is the first part of S.2f. External contracts do not
+change: the same stored `changedata` text byte for byte (key order, tags, number and date formats, the 5,000-character cap and its
+surrogate pair rule, `"name":null`), the same audit rows (action, operation, object, type code, user and calling user), the same
+rules for when a row is written and when not, the same fault texts, and the same audit answers. The goldens of earlier steps are
+byte-identical, and the new goldens in `tests/fixtures/audit-write-golden/` were captured on the code before the move. Pull
+request #410.
+
+- **Scope, and the split of S.2f.** S.2f covers the Web API, files, audit and the TDS endpoint, too much for one step, so it is
+  split by subsystem, the smallest self-contained one first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes: the change records and `ChangeData` on model values; `AuditPolicy` and `AuditWriter` on `TableDefinition`, `Record` and `RecordReference`; the six audit bridges removed; `AuditReader` converts the model changes to its SDK answers at its edge |
+  | S.2f2 | The audit reads: the five audit messages leave the bridge; model twins of the audit answers; `AuditReader`, `AuditMessages` and `AuditFieldSecurity` on the model |
+  | S.2f3 | The file row helpers of `FileColumnService`, `AnnotationBodies` and `AttachmentBodies` on the model; the four file bridges removed |
+  | S.2f4 | The six file messages leave the bridge, so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge: the elastic bulk singles as model requests through the model entry, `Sdk/Elastic.Sdk.cs`, and the `CoreSdkBridges` members left after S.2f4 |
+  | Later parts | The Web API, then the TDS endpoint |
+
+  Each later part is measured again when it is planned and may split again. Not in S.2f1: `AuditReader` apart from its edge,
+  `AuditMessages`, `AuditFieldSecurity` (it works on `AuditChange` and `AttributeChange` without reading a value) and the Web API's
+  `AuditEndpoints`, which reads the organization service's SDK answers.
+- **The change records and the codec.** `AuditChange.cs` and `ChangeData.cs` are SDK-free. `RelationshipChange` holds its targets as
+  `RecordReference`s, `ShareChange` its principal as a `RecordReference` and its masks as `AccessMask`, `RolePrivilegesChange` its
+  grants as `PrivilegeGrant`s; `AttributeChange` keeps its shape and holds model values. `ChangeData.Serialize` writes a
+  `RecordReference` as `$lookup` (`id`, `logicalName`, `name` capped or null), `ChoiceValues` as `$options` in list order,
+  `ChoiceValue` as `$option` and `MoneyValue` as `$money`, the primitives as before and in the same order; share masks as numbers;
+  privileges with `id`, `depth` and `businessUnitId`. `Deserialize` gives the same model values back, reads the members in the same
+  order and throws the same `FormatException` texts. The refusal of a value it cannot store ("The value of '…' (…) cannot be stored
+  in the audit change data.") still names the SDK type a caller would have seen: a private `SdkName` maps each model twin to its SDK
+  short name (`RecordReference` to `EntityReference`, `MoneyValue` to `Money`, `Record` to `Entity`, arrays by their element), and
+  any other value keeps its CLR name (`Byte[]`).
+- **The reader's edge until S.2f2.** `AuditReader` stays an SDK file. It converts each model value of a change to its SDK value
+  (`SdkRecords.ValueToSdk`) before typing and formatting it, the relationship targets and the share principal to
+  `EntityReference`s, the masks to `AccessRights` and each grant to a `RolePrivilege` (with today's constructor, so a stored depth
+  that is not defined reads as before). The public `AttributeDetail` keeps its signature. `AuditFieldSecurity.WithoutColumns` keeps
+  its code; its round trip through the codec now runs on model values and gives the same text.
+- **The policy and the writer.** `AuditPolicy.cs` and `AuditWriter.cs` are SDK-free; their SDK overloads are removed.
+  `AuditPolicy.IsAudited(TableDefinition)` and `IsAudited(OrganizationAuditSettings, TableDefinition)` read the table's switch;
+  `AuditedAttributes(TableDefinition)` returns the audited `ColumnDefinition`s in the table's order with today's filter (the column's
+  switch on, not a companion column, not a file or image column, not a base currency column, not a rollup column, stored in at least
+  one database column); `SameValue` compares model values (a `RecordReference` by id and logical name, `ChoiceValues` as sorted
+  lists (duplicates count), `ChoiceValue`, a `MoneyValue` by value, so `1.0` equals `1.00`). `AuditWriter.IsAuditedAsync(DataSession, TableDefinition,
+  …)`, `WriteAsync(…, RecordReference record, AuditChange change, …)` and `AttributeChange(TableDefinition, Record?, Record?)` work on
+  the images as the core reads them, with no conversion.
+  - The core calls them directly. Create, Update and Delete use a private `WriteAttributeAuditAsync` in `CoreOperations.Write.cs`
+    (`AttributeChange` of the images, which gives none when the table is not audited or there is no image, then `WriteAsync`); Associate, the share messages and the role privilege
+    messages build the records above and call `WriteAsync`. A relationship target, a share's target and principal are written with
+    their table and id only, never the caller's name or keys, as before.
+  - Removed from `CoreSdkBridges`: `IsAuditedAsync`, `AuditedColumns`, both `WriteAuditAsync` overloads,
+    `WriteRelationshipAuditAsync`, `WriteShareAuditAsync` and `WriteRolePrivilegesAuditAsync`. What stays in it is the file, query,
+    nested response and change tracking members.
+- **The tests.** New probes (`AuditWriteProbeTests`, captured before the move) pin the stored audit rows of every audited column
+  type in a Create, an Update and a Delete, the no-change rules and the switches, Assign and SetState, Associate and Disassociate,
+  the share messages and the role privilege messages; the answers of `RetrieveAuditDetails`, `RetrieveRecordChangeHistory` and
+  `RetrieveAttributeChangeHistory` through the organization service and the Web API, a reader without the profile of a secured
+  column included; and the codec on stored text written in other ways. Model tests then check that model values give the same
+  bytes (`Attribute_change_is_on_the_model`, `Event_changes_are_on_the_model`, `Codec_is_on_the_model`), that the reader answers the
+  same from model changes (`Reader_answers_from_model_changes`), that the audited writes cross no bridge
+  (`Audit_writes_cross_no_bridge`) and that the moved files are SDK-free. `ChangeDataTests`, `AuditReaderTests` and
+  `AuditPolicyTests` take model inputs with the same expectations. The integration tests that decode stored change data read it
+  through a test-side twin with today's SDK shapes (`AuditChangeSdk`), with no assertion changed. The pinned crossing counts of an
+  audited Create, Update and Delete in `CoreCrudModelTests` drop to 0, and the two bridge tests of the audit write in
+  `CoreSdkBridgeTests` are removed with their bridge.
+- **What the probes pinned.** The organization service and the Web API store the same change data for the same values, since the
+  core reads the audit images from the database. A lookup stores its target's name as read from the database; relationship targets
+  and share principals are stored with `"name":null`. The Web API `audit` entity has no `changedata`, as
+  [Auditing](auditing.md) documents. The grants of a role privilege change are stored in the order the database sorts privilege ids,
+  which differs between SQL Server and PostgreSQL (issue #411): this is a difference between the two engines of xrmverse, not one a
+  client of an organization sees, and the probes use privileges both engines sort alike. No difference from Dataverse was found
+  that is not documented already, so [Known issues](known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage count of Audit is 1 (from 5: `AuditChange.cs`, `ChangeData.cs`, `AuditPolicy.cs` and
+  `AuditWriter.cs` are SDK-free; `AuditReader.cs` stays for S.2f2); Core stays 20, and every other project is unchanged;
+  `CoreSdkMessages.Bridged` still has 11 names. An audited write no longer writes its images out to SDK entities (one crossing per
+  audited Create, Update or Delete before, none now); the audit read path converts each stored value once more (model, then SDK)
+  until S.2f2 removes the SDK answer; nothing else changes. The budget is the CI integration shards within 10% of the S.2e4d2 pull
+  request run (#409), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

@@ -182,9 +182,9 @@ public sealed partial class CoreOperations
         if (m.LogicalName is SystemUser or Team) await InsertDefaultQueueAsync(s, caller, m, id, ct);
         if (activity) await WriteActivityRowsAsync(s, m, id, partyLists!, isCreate: true, ct);
         if (CurrencyMessages.InvalidatesCatalog(m.LogicalName!)) CurrencyMessages.InvalidateAfterTransaction(currencies, s);
-        if (await CoreSdkBridges.IsAuditedAsync(audit, s, m, ct))
-            await CoreSdkBridges.WriteAuditAsync(audit, s, caller, AuditActions.Create, AuditOperations.Create, m, id, null,
-                await AuditImageAsync(s, m, id, CoreSdkBridges.AuditedColumns(m), ct), ct);
+        if (await audit.IsAuditedAsync(s, m, ct))
+            await WriteAttributeAuditAsync(s, caller, AuditActions.Create, AuditOperations.Create, m, id, null,
+                await AuditImageAsync(s, m, id, AuditedColumns(m), ct), ct);
         return id;
     }
 

@@ -694,4 +694,29 @@ public sealed partial class CoreOperations
     /// <summary>Lookups the service fills itself from known records (caller, caller's or owner's business unit).</summary>
     private static bool IsSystemSet(string name) =>
         name is "createdby" or "modifiedby" or "owninguser" or "owningteam" or "owningbusinessunit";
+
+    /// <summary>
+    /// The audit row of a write: <see cref="AuditWriter.AttributeChange"/> of the images (none before a Create, none after a Delete) and
+    /// <see cref="AuditWriter.WriteAsync"/>. Nothing when the table is not audited or there is no image (<see cref="AuditWriter.AttributeChange"/>
+    /// gives no change then); the callers read the images only when <see cref="AuditWriter.IsAuditedAsync"/> says the write is audited.
+    /// </summary>
+    private async Task WriteAttributeAuditAsync(DataSession s, Caller caller, int action, int operation, TableDefinition m, Guid id,
+        Record? before, Record? after, CancellationToken ct)
+    {
+        if (AuditWriter.AttributeChange(m, before, after) is { } change)
+            await audit.WriteAsync(s, caller, action, operation, new RecordReference { LogicalName = m.LogicalName!, Id = id }, change, ct);
+    }
+
+    /// <summary>The logical names of the audited columns of <paramref name="m"/> (<see cref="AuditPolicy.AuditedAttributes"/>).</summary>
+    private static IEnumerable<string> AuditedColumns(TableDefinition m) => AuditPolicy.AuditedAttributes(m).Select(c => c.LogicalName!);
+
+    /// <summary>
+    /// A reference to <paramref name="reference"/>'s table and id only, as the audit rows store a record (never a caller's name or
+    /// keys).
+    /// </summary>
+    private static RecordReference AuditIdentity(RecordReference reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        return new RecordReference { LogicalName = reference.LogicalName, Id = reference.Id };
+    }
 }

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Audit.Tests;
 
@@ -53,9 +54,9 @@ public sealed class AuditReaderTests
     [Fact]
     public void Values_carry_formatted_values_and_a_cleared_value_is_left_out()
     {
-        var user = new EntityReference("systemuser", Guid.NewGuid()) { Name = "Ada" };
+        var user = new RecordReference { LogicalName = "systemuser", Id = Guid.NewGuid(), Name = "Ada" };
         var detail = AuditReader.AttributeDetail(Table(), "new_thing",
-            Change(new() { ["new_size"] = new OptionSetValue(1), ["new_userid"] = null }, new() { ["new_size"] = new OptionSetValue(2), ["new_userid"] = user }));
+            Change(new() { ["new_size"] = new ChoiceValue(1), ["new_userid"] = null }, new() { ["new_size"] = new ChoiceValue(2), ["new_userid"] = user }));
 
         detail.OldValue.LogicalName.Should().Be("new_thing");
         detail.OldValue.Attributes.Keys.Should().BeEquivalentTo(["new_size"], "a null value is not listed");

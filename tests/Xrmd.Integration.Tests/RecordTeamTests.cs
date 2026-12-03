@@ -1059,15 +1059,15 @@ public sealed class RecordTeamTests(XrmdFixture fx) : IAsyncLifetime
             await using var cmd = TestSql.Command(conn, "SELECT action, changedata, userid FROM data.audit WHERE objectid = @id AND action <> @create");
             cmd.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = record.Id;
             cmd.Parameters.Add("@create", SqlDbType.Int).Value = AuditActions.Create;
-            var rows = new List<(int Action, AuditChange Change, Guid User)>();
+            var rows = new List<(int Action, SdkAuditChange Change, Guid User)>();
             await using (var rd = await cmd.ExecuteReaderAsync())
-                while (await rd.ReadAsync()) rows.Add((rd.GetInt32(0), ChangeData.Deserialize(rd.GetString(1)), rd.GetGuid(2)));
+                while (await rd.ReadAsync()) rows.Add((rd.GetInt32(0), AuditChangeSdk.Deserialize(rd.GetString(1)), rd.GetGuid(2)));
 
             // One Share row, written when the team and its share are created; membership changes are not audited (as for teams).
             rows.Should().ContainSingle();
             rows[0].Action.Should().Be(AuditActions.Share);
             rows[0].User.Should().Be(_owner.Id);
-            var change = rows[0].Change.Should().BeOfType<ShareChange>().Subject;
+            var change = rows[0].Change.Should().BeOfType<SdkShareChange>().Subject;
             (change.Principal.LogicalName, change.Principal.Id, change.Old, change.New).Should().Be(("team", team, AccessRights.None, Read | Write));
         }
         finally

@@ -1,7 +1,7 @@
 using FluentAssertions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.Audit.Tests;
 
@@ -13,34 +13,28 @@ public sealed class AuditPolicyTests
 {
     private static readonly Guid Id = Guid.NewGuid();
 
-    private static EntityMetadata Table(bool audited, bool nameAudited = true)
+    private static ManagedFlag Flag(bool value) => new() { Value = value };
+
+    private static TableDefinition Table(bool audited, bool nameAudited = true) => new()
     {
-        var entity = new EntityMetadata { LogicalName = "new_thing", SchemaName = "new_Thing", IsAuditEnabled = new BooleanManagedProperty(audited) };
-        entity.SetAttributes(
+        LogicalName = "new_thing", SchemaName = "new_Thing", IsAuditEnabled = Flag(audited),
+        Attributes =
         [
-            new UniqueIdentifierAttributeMetadata { LogicalName = "new_thingid", SchemaName = "new_ThingId", IsAuditEnabled = new BooleanManagedProperty(false) },
-            new StringAttributeMetadata { LogicalName = "new_name", SchemaName = "new_Name", IsAuditEnabled = new BooleanManagedProperty(nameAudited) },
-            new IntegerAttributeMetadata { LogicalName = "new_count", SchemaName = "new_Count", IsAuditEnabled = new BooleanManagedProperty(true) },
-            new MoneyAttributeMetadata { LogicalName = "new_amount", SchemaName = "new_Amount", IsAuditEnabled = new BooleanManagedProperty(true) },
-            new LookupAttributeMetadata { LogicalName = "new_userid", SchemaName = "new_UserId", Targets = ["systemuser"], IsAuditEnabled = new BooleanManagedProperty(true) },
-            new MultiSelectPicklistAttributeMetadata { LogicalName = "new_colors", SchemaName = "new_Colors", IsAuditEnabled = new BooleanManagedProperty(true) },
-            new DateTimeAttributeMetadata { LogicalName = "modifiedon", SchemaName = "ModifiedOn", IsAuditEnabled = new BooleanManagedProperty(false) },
-            Companion(new StringAttributeMetadata { LogicalName = "new_useridname", SchemaName = "new_UserIdName", IsAuditEnabled = new BooleanManagedProperty(true) }, "new_userid"),
-            new FileAttributeMetadata { LogicalName = "new_doc", SchemaName = "new_Doc", IsAuditEnabled = new BooleanManagedProperty(true) },
-        ]);
-        return entity;
-    }
+            new UniqueIdentifierColumn { LogicalName = "new_thingid", SchemaName = "new_ThingId", IsAuditEnabled = Flag(false) },
+            new TextColumn { LogicalName = "new_name", SchemaName = "new_Name", IsAuditEnabled = Flag(nameAudited) },
+            new IntegerColumn { LogicalName = "new_count", SchemaName = "new_Count", IsAuditEnabled = Flag(true) },
+            new MoneyColumn { LogicalName = "new_amount", SchemaName = "new_Amount", IsAuditEnabled = Flag(true) },
+            new LookupColumn { LogicalName = "new_userid", SchemaName = "new_UserId", Targets = ["systemuser"], IsAuditEnabled = Flag(true) },
+            new MultiChoiceColumn { LogicalName = "new_colors", SchemaName = "new_Colors", IsAuditEnabled = Flag(true) },
+            new DateTimeColumn { LogicalName = "modifiedon", SchemaName = "ModifiedOn", IsAuditEnabled = Flag(false) },
+            new TextColumn { LogicalName = "new_useridname", SchemaName = "new_UserIdName", IsAuditEnabled = Flag(true), AttributeOf = "new_userid" },
+            new FileColumn { LogicalName = "new_doc", SchemaName = "new_Doc", IsAuditEnabled = Flag(true) },
+        ],
+    };
 
-    /// <summary><paramref name="a"/> as a companion of <paramref name="of"/> (<c>AttributeOf</c> has no public setter).</summary>
-    private static AttributeMetadata Companion(AttributeMetadata a, string of)
+    private static Record Row(params (string Name, object? Value)[] values)
     {
-        typeof(AttributeMetadata).GetProperty(nameof(AttributeMetadata.AttributeOf))!.GetSetMethod(nonPublic: true)!.Invoke(a, [of]);
-        return a;
-    }
-
-    private static Entity Row(params (string Name, object? Value)[] values)
-    {
-        var row = new Entity("new_thing", Id);
+        var row = new Record("new_thing", Id);
         foreach (var (name, value) in values) row[name] = value;
         return row;
     }
@@ -56,8 +50,8 @@ public sealed class AuditPolicyTests
         AuditPolicy.IsAudited(off).Should().BeFalse();
         AuditPolicy.IsAudited(new OrganizationAuditSettings(true, 30), off).Should().BeFalse("the table switch is off");
         AuditPolicy.AuditedAttributes(off).Should().BeEmpty();
-        new EntityMetadata { LogicalName = "x" }.Invoking(AuditPolicy.IsAudited).Should().NotThrow();
-        AuditPolicy.IsAudited(new EntityMetadata { LogicalName = "x" }).Should().BeFalse("a table without the setting is not audited");
+        new TableDefinition { LogicalName = "x" }.Invoking(AuditPolicy.IsAudited).Should().NotThrow();
+        AuditPolicy.IsAudited(new TableDefinition { LogicalName = "x" }).Should().BeFalse("a table without the setting is not audited");
 
         AuditPolicy.AuditedAttributes(audited).Select(a => a.LogicalName)
             .Should().BeEquivalentTo(["new_name", "new_count", "new_amount", "new_userid", "new_colors"],
@@ -70,13 +64,13 @@ public sealed class AuditPolicyTests
     public void Update_change_holds_only_changed_audited_columns()
     {
         var entity = Table(audited: true);
-        var before = Row(("new_name", "same"), ("new_count", 1), ("new_amount", new Money(5m)),
-            ("new_userid", new EntityReference("systemuser", Id) { Name = "Old name" }),
-            ("new_colors", new OptionSetValueCollection([new OptionSetValue(2), new OptionSetValue(1)])),
+        var before = Row(("new_name", "same"), ("new_count", 1), ("new_amount", new MoneyValue(5m)),
+            ("new_userid", new RecordReference { LogicalName = "systemuser", Id = Id, Name = "Old name" }),
+            ("new_colors", new ChoiceValues { new(2), new(1) }),
             ("modifiedon", DateTime.UtcNow.AddDays(-1)));
-        var after = Row(("new_name", "same"), ("new_count", 2), ("new_amount", new Money(5m)),
-            ("new_userid", new EntityReference("systemuser", Id)),
-            ("new_colors", new OptionSetValueCollection([new OptionSetValue(1), new OptionSetValue(2)])),
+        var after = Row(("new_name", "same"), ("new_count", 2), ("new_amount", new MoneyValue(5m)),
+            ("new_userid", new RecordReference { LogicalName = "systemuser", Id = Id }),
+            ("new_colors", new ChoiceValues { new(1), new(2) }),
             ("modifiedon", DateTime.UtcNow));
 
         var change = AuditWriter.AttributeChange(entity, before, after);

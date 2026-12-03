@@ -11,6 +11,7 @@ using Xrmd.Metadata.Sdk;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
+using Xrmd.Security.Sdk;
 using static Xrmd.Integration.Tests.SecurityTestHelper;
 
 namespace Xrmd.Integration.Tests;
@@ -386,14 +387,14 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
                 await using var tx = await conn.BeginTransactionAsync();
                 var session = new DataSession(conn, tx);
                 var requested = SecurityAdministration.FromSdk(Privileges());
-                var before = await audit.IsAuditedAsync(session, store.GetEntity("role")!, default)
+                var before = await audit.IsAuditedAsync(session, store.GetTable("role")!, default)
                     ? await security.RolePrivilegesAsync(session, onSdk, default)
                     : null;
                 await security.SetRolePrivilegesAsync(session, onSdk, requested, false, default);
                 var after = await security.RolePrivilegesAsync(session, onSdk, default);
                 before.Should().NotBeNull();
                 await audit.WriteAsync(session, caller, Xrmd.Audit.AuditActions.AddPrivilegesToRole, Xrmd.Audit.AuditOperations.Update,
-                    new EntityReference("role", onSdk), new Xrmd.Audit.RolePrivilegesChange(before!, after), default);
+                    new Xrmd.Model.Records.RecordReference { LogicalName = "role", Id = onSdk }, new Xrmd.Audit.RolePrivilegesChange([.. before!.Select(p => p.ToModel())], [.. after.Select(p => p.ToModel())]), default);
                 await tx.CommitAsync();
                 session.Committed();
             }

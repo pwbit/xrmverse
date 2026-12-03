@@ -392,7 +392,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
     /// <summary>
     /// S.2e3b Task 5 (Review Focus 4): a Create and an Update of <c>pb_pipe</c> (no mail, elastic, image, rollup, audit or duplicate rule)
     /// convert nothing through <see cref="CoreSdkBridges"/>, through the model members and through their SDK twins; in the same flow an
-    /// audited table converts exactly its audit images: one crossing for a Create (the after image), one for an Update (both images).
+    /// audited table converts nothing either (S.2f1 Task 3: the audit writer reads the model images).
     /// </summary>
     [Fact]
     public async Task Plain_table_write_crosses_no_bridge()
@@ -415,9 +415,9 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
             crossings.Value.Should().Be(0, "a plain table converts nothing");
 
             var auditedId = await core.CreateRecordAsync(s, kit.Caller, new Record("new_crgaudited") { ["new_name"] = "ccm audited" }, default);
-            crossings.Value.Should().Be(1, "an audited Create converts its after image");
+            crossings.Value.Should().Be(0, "an audited Create converts nothing");
             await core.UpdateRecordAsync(s, kit.Caller, new Record("new_crgaudited", audited.Id) { ["new_name"] = "ccm audited 2" }, default);
-            crossings.Value.Should().Be(2, "an audited Update converts its two images once");
+            crossings.Value.Should().Be(0, "an audited Update converts nothing");
             (await core.RetrieveRecordAsync(s, Caller.Internal, "new_crgaudited", auditedId, new ColumnSelection { Columns = { "new_name" } }, default))
                 ["new_name"].Should().Be("ccm audited");
         }
@@ -673,7 +673,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
     /// <summary>
     /// S.2e3b Task 6 (Review Focus 4): the Delete of a <c>pb_pipe</c> row (no mail, elastic, image, file, rollup, audit or duplicate rule)
     /// converts nothing through <see cref="CoreSdkBridges"/>, through the model member and through its SDK twin; in the same flow the Delete
-    /// of an audited row converts exactly its audit image (the before image), one crossing.
+    /// of an audited row converts nothing either (S.2f1 Task 3: the audit writer reads the model image).
     /// </summary>
     [Fact]
     public async Task Plain_table_delete_crosses_no_bridge()
@@ -698,7 +698,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
             crossings.Value.Should().Be(0, "a plain table converts nothing");
 
             await core.DeleteRecordAsync(s, kit.Caller, "new_crgaudited", audited, null, default);
-            crossings.Value.Should().Be(1, "an audited Delete converts its before image");
+            crossings.Value.Should().Be(0, "an audited Delete converts nothing");
             await using var cmd = s.Command($"SELECT COUNT(*) FROM data.audit WHERE objectid = '{audited}' AND operation = 3");
             Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture).Should().Be(1, "the Delete wrote its audit row");
         }

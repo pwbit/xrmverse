@@ -1,10 +1,9 @@
 using System.Data;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Audit;
 
@@ -22,12 +21,12 @@ public sealed class AuditWriter(IMetadataStore store, AuditSettings settings)
     private const int SecondsPerDay = 86_400;
 
     /// <summary>
-    /// True when changes of <paramref name="entity"/> are audited: the table's switch (no I/O), then the organization's (cached).
+    /// True when changes of <paramref name="table"/> are audited: the table's switch (no I/O), then the organization's (cached).
     /// The operations call it before reading the "before" image of a record, so nothing is read when auditing is off. Always false
     /// inside a <see cref="MigrationScope"/>: the writes of a migration from Dataverse leave no audit row (migration spec §7.5).
     /// </summary>
-    public async Task<bool> IsAuditedAsync(DataSession s, EntityMetadata entity, CancellationToken ct) =>
-        !MigrationScope.IsActive && AuditPolicy.IsAudited(entity) && (await settings.GetAsync(s, ct)).IsAuditEnabled;
+    public async Task<bool> IsAuditedAsync(DataSession s, TableDefinition table, CancellationToken ct) =>
+        !MigrationScope.IsActive && AuditPolicy.IsAudited(table) && (await settings.GetAsync(s, ct)).IsAuditEnabled;
 
     /// <summary>
     /// Writes the audit row of <paramref name="change"/> on <paramref name="record"/>, in <paramref name="s"/>'s transaction;
@@ -35,16 +34,16 @@ public sealed class AuditWriter(IMetadataStore store, AuditSettings settings)
     /// </summary>
     /// <exception cref="InvalidOperationException">The record's table does not exist.</exception>
     /// <exception cref="NotSupportedException">A value <see cref="ChangeData"/> cannot store.</exception>
-    public async Task WriteAsync(DataSession s, Caller caller, int action, int operation, EntityReference record, AuditChange change,
+    public async Task WriteAsync(DataSession s, Caller caller, int action, int operation, RecordReference record, AuditChange change,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(caller);
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(change);
-        var entity = store.GetEntity(record.LogicalName)
+        var table = store.GetTable(record.LogicalName)
             ?? throw new InvalidOperationException($"The audited record's table '{record.LogicalName}' does not exist.");
-        if (!await IsAuditedAsync(s, entity, ct)) return;
+        if (!await IsAuditedAsync(s, table, ct)) return;
 
         var organization = await settings.GetAsync(s, ct);
         var userId = caller == Caller.Internal || caller.UserId == Guid.Empty ? await settings.SystemUserIdAsync(s, ct) : caller.UserId;
@@ -64,8 +63,8 @@ public sealed class AuditWriter(IMetadataStore store, AuditSettings settings)
         cmd.AddParameter("@action", DbType.Int32, action);
         cmd.AddParameter("@operation", DbType.Int32, operation);
         cmd.AddParameter("@objectid", DbType.Guid, record.Id);
-        cmd.AddParameter("@objecttype", DbType.Int32, (object?)entity.ObjectTypeCode ?? DBNull.Value);
-        cmd.AddParameter("@objecttypecode", DbType.String, entity.LogicalName, 64);
+        cmd.AddParameter("@objecttype", DbType.Int32, (object?)table.ObjectTypeCode ?? DBNull.Value);
+        cmd.AddParameter("@objecttypecode", DbType.String, table.LogicalName, 64);
         cmd.AddParameter("@userid", DbType.Guid, userId);
         cmd.AddParameter("@callinguserid", DbType.Guid, (object?)caller.ImpersonatorId ?? DBNull.Value);
         cmd.AddParameter("@changedata", DbType.String, changeData, -1);
@@ -75,22 +74,22 @@ public sealed class AuditWriter(IMetadataStore store, AuditSettings settings)
     }
 
     /// <summary>
-    /// The attribute change of an event on a record of <paramref name="entity"/>, over its audited columns
+    /// The attribute change of an event on a record of <paramref name="table"/>, over its audited columns
     /// (<see cref="AuditPolicy.AuditedAttributes"/>); a column absent from an image is null in it. A create
     /// (<paramref name="before"/> null) records the non-null values of <paramref name="after"/>, a delete (<paramref name="after"/>
     /// null) those of <paramref name="before"/>, and an update the columns whose value differs (<see cref="AuditPolicy.SameValue"/>)
-    /// with both values.
+    /// with both values. The change holds the values as the images hold them.
     /// </summary>
     /// <returns>Null when the table is not audited, or for an update when no audited column differs.</returns>
-    public static AttributeChange? AttributeChange(EntityMetadata entity, Entity? before, Entity? after)
+    public static AttributeChange? AttributeChange(TableDefinition table, Record? before, Record? after)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-        if (!AuditPolicy.IsAudited(entity) || (before is null && after is null)) return null;
+        ArgumentNullException.ThrowIfNull(table);
+        if (!AuditPolicy.IsAudited(table) || (before is null && after is null)) return null;
         var old = new Dictionary<string, object?>(StringComparer.Ordinal);
         var @new = new Dictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var attribute in AuditPolicy.AuditedAttributes(entity))
+        foreach (var column in AuditPolicy.AuditedAttributes(table))
         {
-            var name = attribute.LogicalName;
+            var name = column.LogicalName!;
             var was = Value(before, name);
             var now = Value(after, name);
             if (before is null)
@@ -111,7 +110,7 @@ public sealed class AuditWriter(IMetadataStore store, AuditSettings settings)
         return new AttributeChange(old, @new);
     }
 
-    private static object? Value(Entity? image, string name) =>
+    private static object? Value(Record? image, string name) =>
         image is not null && image.Attributes.TryGetValue(name, out var value) ? value : null;
 
     /// <summary>

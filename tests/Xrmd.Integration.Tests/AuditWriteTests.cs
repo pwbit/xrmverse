@@ -43,7 +43,7 @@ public sealed class AuditWriteTests(XrmdFixture fx) : IAsyncLifetime
     private sealed record AuditRow(Guid AuditId, int Action, int Operation, Guid ObjectId, int? ObjectIdType, string ObjectTypeCode,
         Guid UserId, Guid? CallingUserId, DateTime CreatedOn, string ChangeData, Guid TransactionId, int TimeToLive)
     {
-        public AttributeChange Change => (AttributeChange)Audit.ChangeData.Deserialize(ChangeData);
+        public SdkAttributeChange Change => (SdkAttributeChange)AuditChangeSdk.Deserialize(ChangeData);
     }
 
     public async Task InitializeAsync()

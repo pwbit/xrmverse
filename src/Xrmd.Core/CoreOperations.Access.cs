@@ -149,11 +149,12 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// The share's audit row on the shared record (ruling A1): the action follows the message (GrantAccess 14, ModifyAccess 48,
-    /// RevokeAccess 49); the rights before and after are in the share change (<see cref="CoreSdkBridges.WriteShareAuditAsync"/>).
+    /// RevokeAccess 49); the rights before and after are in the share change (<see cref="ShareChange"/>), the target and the principal
+    /// by their table and id only (the change stores no name of the principal).
     /// </summary>
     private Task AuditShareAsync(DataSession s, Caller caller, int action, RecordReference target, RecordReference principal,
         AccessMask old, AccessMask now, CancellationToken ct) =>
-        CoreSdkBridges.WriteShareAuditAsync(audit, s, caller, action, target, principal, old, now, ct);
+        audit.WriteAsync(s, caller, action, AuditOperations.Update, AuditIdentity(target), new ShareChange(AuditIdentity(principal), old, now), ct);
 
     /// <summary>The table of a shared record: user or team owned, and the principal a systemuser or a team.</summary>
     /// <exception cref="XrmdFaultException">400 otherwise.</exception>

@@ -1,0 +1,86 @@
+associate new_f1audited_account from the row: rows 1
+  action 33 operation 2 new_f1audited {a:nn row} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:nn account 1}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:nn account 2}","logicalName":"account","name":null}}]}
+associate new_f1audited_account again: rows 0
+  fault: XrmdFaultException 0x80040237 412 "Cannot insert duplicate key."
+disassociate new_f1audited_account from the row: rows 1
+  action 34 operation 2 new_f1audited {a:nn row} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:nn account 1}","logicalName":"account","name":null}},{"$lookup":{"id":"{a:nn account 2}","logicalName":"account","name":null}}]}
+disassociate new_f1audited_account again: rows 0
+associate new_f1audited_account from the account: rows 1
+  action 33 operation 2 account {a:nn account 2} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:nn row}","logicalName":"new_f1audited","name":null}}]}
+assign a role to a user: rows 1
+  action 55 operation 2 systemuser {a:role user} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"systemuserroles_association","targets":[{"$lookup":{"id":"{a:assigned role}","logicalName":"role","name":null}}]}
+remove a role from a user: rows 1
+  action 56 operation 2 systemuser {a:role user} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"systemuserroles_association","targets":[{"$lookup":{"id":"{a:assigned role}","logicalName":"role","name":null}}]}
+assign a role to a team: rows 1
+  action 53 operation 2 team {a:role team} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"teamroles_association","targets":[{"$lookup":{"id":"{a:assigned role}","logicalName":"role","name":null}}]}
+remove a role from a team: rows 1
+  action 54 operation 2 team {a:role team} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"teamroles_association","targets":[{"$lookup":{"id":"{a:assigned role}","logicalName":"role","name":null}}]}
+assign a user to a role from the role: rows 1
+  action 55 operation 2 role {a:assigned role} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"systemuserroles_association","targets":[{"$lookup":{"id":"{a:role user}","logicalName":"systemuser","name":null}}]}
+assign a team to a role from the role: rows 1
+  action 53 operation 2 role {a:assigned role} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"teamroles_association","targets":[{"$lookup":{"id":"{a:role team}","logicalName":"team","name":null}}]}
+remove a user from a role from the role: rows 1
+  action 56 operation 2 role {a:assigned role} user {user} calling null
+    {"v":1,"kind":"relationship","relationship":"systemuserroles_association","targets":[{"$lookup":{"id":"{a:role user}","logicalName":"systemuser","name":null}}]}
+grant to a user: rows 1
+  action 14 operation 2 new_f1audited {a:grant to a user row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":23}
+grant to a user who has a share: rows 1
+  action 14 operation 2 new_f1audited {a:grant to a user who has a share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":1,"new":262147}
+modify a user's share: rows 1
+  action 48 operation 2 new_f1audited {a:modify a user's share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":1,"new":851971}
+modify without a share: rows 1
+  action 48 operation 2 new_f1audited {a:modify without a share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":17}
+revoke a user's share: rows 1
+  action 49 operation 2 new_f1audited {a:revoke a user's share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}
+grant to a team: rows 1
+  action 14 operation 2 new_f1audited {a:grant to a team row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share team}","logicalName":"team","name":null}},"old":0,"new":17}
+modify a team's share: rows 1
+  action 48 operation 2 new_f1audited {a:modify a team's share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share team}","logicalName":"team","name":null}},"old":17,"new":262149}
+revoke a team's share: rows 1
+  action 49 operation 2 new_f1audited {a:revoke a team's share row} user {user} calling null
+    {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share team}","logicalName":"team","name":null}},"old":17,"new":0}
+revoke without a share: rows 0
+grant the rights a user has: rows 0
+add a privilege at Basic: rows 1
+  action 57 operation 2 role {a:add a privilege at Basic role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}]}
+add a privilege at Local: rows 1
+  action 57 operation 2 role {a:add a privilege at Local role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":1,"businessUnitId":"{businessunit}"}]}
+add a privilege at Deep: rows 1
+  action 57 operation 2 role {a:add a privilege at Deep role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":2,"businessUnitId":"{businessunit}"}]}
+add a privilege at Global: rows 1
+  action 57 operation 2 role {a:add a privilege at Global role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}]}
+add privileges at three depths: rows 1
+  action 57 operation 2 role {a:add privileges at three depths role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":1,"businessUnitId":"{businessunit}"},{"id":"{a:prvDeletenew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}]}
+add a privilege at another depth: rows 1
+  action 57 operation 2 role {a:add a privilege at another depth role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}]}
+add a privilege the role has: rows 0
+replace privileges: rows 1
+  action 59 operation 2 role {a:replace privileges role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":1,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":1,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendTonew_f1audited}","depth":2,"businessUnitId":"{businessunit}"},{"id":"{a:prvCreatenew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}]}
+replace privileges with the same: rows 0
+remove a privilege: rows 1
+  action 58 operation 2 role {a:remove a privilege role} user {user} calling null
+    {"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":2,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":1,"businessUnitId":"{businessunit}"},{"id":"{a:prvDeletenew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":2,"businessUnitId":"{businessunit}"},{"id":"{a:prvDeletenew_f1audited}","depth":3,"businessUnitId":"{businessunit}"}]}
+remove a privilege the role lacks: rows 0

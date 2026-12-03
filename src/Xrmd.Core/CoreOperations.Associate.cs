@@ -194,13 +194,15 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// Writes the audit row of an Associate or Disassociate on <paramref name="target"/> (a relationship change of the
-    /// records that really changed); nothing when none did, or when the table or the organization is not audited.
+    /// records that really changed, each by its table and id only); nothing when none did, or when the table or the organization is
+    /// not audited.
     /// </summary>
     private Task AuditRelationshipAsync(DataSession s, Caller caller, RecordReference target, string relationship, int action,
         IReadOnlyList<RecordReference> changed, CancellationToken ct) =>
         changed.Count == 0
             ? Task.CompletedTask
-            : CoreSdkBridges.WriteRelationshipAuditAsync(audit, s, caller, action, target, relationship, changed, ct);
+            : audit.WriteAsync(s, caller, action, AuditOperations.Update, AuditIdentity(target),
+                new RelationshipChange(relationship, [.. changed.Select(AuditIdentity)]), ct);
 
     /// <summary>Associate/Disassociate over a security relationship: one intersect row per (target, related record).</summary>
     /// <exception cref="XrmdFaultException">400 when a record is not of the relationship's entities, plus the faults of

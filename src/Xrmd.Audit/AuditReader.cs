@@ -7,10 +7,12 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Security;
 
 namespace Xrmd.Audit;
 
@@ -207,7 +209,8 @@ public sealed partial class AuditReader(IMetadataStore store)
     /// table no longer has goes to <see cref="AttributeAuditDetail.DeletedAttributes"/> (its logical name, keyed by position:
     /// xrmverse keeps no column number), as do all of them when the table is gone, whose entities are named after
     /// <paramref name="objectTypeCode"/> and carry no values. With <paramref name="attribute"/>, only that column is kept;
-    /// <paramref name="tables"/> resolves the table names of EntityName values.
+    /// <paramref name="tables"/> resolves the table names of EntityName values. The change holds model values; each is answered as
+    /// its SDK value (S.2f1: the reader's edge until its answers are on the model).
     /// </summary>
     public static AttributeAuditDetail AttributeDetail(EntityMetadata? entity, string objectTypeCode, AttributeChange change,
         string? attribute = null, Func<string, EntityMetadata?>? tables = null)
@@ -237,7 +240,7 @@ public sealed partial class AuditReader(IMetadataStore store)
                     continue;
                 }
                 if (stored is null) continue; // a cleared value is not listed (Learn's samples)
-                var value = Typed(column, stored);
+                var value = Typed(column, SdkRecords.ValueToSdk(stored)!);
                 image[name] = value;
                 if (FormattedValues.Format(column, value, tables: tables) is { } formatted) image.FormattedValues[name] = formatted;
             }
@@ -258,8 +261,14 @@ public sealed partial class AuditReader(IMetadataStore store)
         {
             AttributeChange a => AttributeDetail(store.GetEntity(row.ObjectTypeCode), row.ObjectTypeCode, a, attribute, store.GetEntity),
             RelationshipChange r => Relationship(r),
-            ShareChange share => new ShareAuditDetail { Principal = share.Principal, OldPrivileges = share.Old, NewPrivileges = share.New },
-            RolePrivilegesChange p => new RolePrivilegeAuditDetail { OldRolePrivileges = [.. p.Old], NewRolePrivileges = [.. p.New] },
+            ShareChange share => new ShareAuditDetail
+            {
+                Principal = share.Principal.ToSdk(), OldPrivileges = (AccessRights)(int)share.Old, NewPrivileges = (AccessRights)(int)share.New,
+            },
+            RolePrivilegesChange p => new RolePrivilegeAuditDetail
+            {
+                OldRolePrivileges = [.. p.Old.Select(Privilege)], NewRolePrivileges = [.. p.New.Select(Privilege)],
+            },
             _ => throw new InvalidOperationException($"The audit row {row.AuditId} holds a change of an unknown kind."),
         };
         detail.AuditRecord = Record(row);
@@ -269,9 +278,15 @@ public sealed partial class AuditReader(IMetadataStore store)
     private static RelationshipAuditDetail Relationship(RelationshipChange change)
     {
         var detail = new RelationshipAuditDetail { RelationshipName = change.Relationship };
-        foreach (var target in change.Targets) detail.TargetRecords.Add(target);
+        foreach (var target in change.Targets) detail.TargetRecords.Add(target.ToSdk());
         return detail;
     }
+
+    /// <summary>
+    /// A stored grant as the SDK privilege the codec read before S.2f1: today's constructor (depth, id, business unit), so a depth the
+    /// SDK does not define reads as it did, unchecked.
+    /// </summary>
+    private static RolePrivilege Privilege(PrivilegeGrant grant) => new((int)grant.Depth, grant.PrivilegeId, grant.BusinessUnitId);
 
     /// <exception cref="InvalidOperationException">The change data cannot be read (a server fault, not the caller's).</exception>
     private static AuditChange Decode(Row row)

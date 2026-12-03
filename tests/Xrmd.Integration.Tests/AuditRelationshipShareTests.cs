@@ -36,7 +36,7 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
 
     private sealed record Row(int Action, int Operation, string ObjectTypeCode, string ChangeData)
     {
-        public AuditChange Change => Audit.ChangeData.Deserialize(ChangeData);
+        public SdkAuditChange Change => AuditChangeSdk.Deserialize(ChangeData);
     }
 
     public async Task InitializeAsync()
@@ -137,7 +137,7 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
             row.Action.Should().Be(action);
             row.Operation.Should().Be(AuditOperations.Update);
             row.ObjectTypeCode.Should().Be(TestEntities.Project);
-            var change = row.Change.Should().BeOfType<RelationshipChange>().Subject;
+            var change = row.Change.Should().BeOfType<SdkRelationshipChange>().Subject;
             change.Relationship.Should().Be(TestEntities.ProjectTag);
             change.Targets.Select(t => (t.LogicalName, t.Id)).Should().BeEquivalentTo(related.Select(t => (t.LogicalName, t.Id)));
         }
@@ -161,14 +161,14 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
         var userRows = await RowsAsync(user);
         userRows.Select(r => r.Action).Should().Equal(AuditActions.AssignRoleToUser, AuditActions.RemoveRoleFromUser);
         userRows.Should().OnlyContain(r => r.Operation == AuditOperations.Update && r.ObjectTypeCode == "systemuser");
-        var change = userRows[0].Change.Should().BeOfType<RelationshipChange>().Subject;
+        var change = userRows[0].Change.Should().BeOfType<SdkRelationshipChange>().Subject;
         change.Relationship.Should().Be(SystemUserRoles);
         change.Targets.Should().ContainSingle().Which.Id.Should().Be(role);
 
         var teamRows = await RowsAsync(team);
         teamRows.Select(r => r.Action).Should().Equal(AuditActions.AssignRoleToTeam, AuditActions.RemoveRoleFromTeam);
         teamRows.Should().OnlyContain(r => r.ObjectTypeCode == "team");
-        ((RelationshipChange)teamRows[0].Change).Relationship.Should().Be(TeamRoles);
+        ((SdkRelationshipChange)teamRows[0].Change).Relationship.Should().Be(TeamRoles);
 
         // The row is on whichever side the request names: here the role.
         await Admin.ExecuteAsync(Associate(SystemUserRoles, RoleRef(role), User(user)));
@@ -179,7 +179,7 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
         await Admin.ExecuteAsync(Disassociate(TeamRoles, RoleRef(role), Team(team)));
         var all = await RowsAsync(role);
         all.Select(r => r.Action).Should().Contain([AuditActions.AssignRoleToTeam, AuditActions.RemoveRoleFromTeam]);
-        ((RelationshipChange)OfAction(all, AuditActions.AssignRoleToTeam).Single().Change).Targets.Should().ContainSingle().Which.Id.Should().Be(team);
+        ((SdkRelationshipChange)OfAction(all, AuditActions.AssignRoleToTeam).Single().Change).Targets.Should().ContainSingle().Which.Id.Should().Be(team);
     }
 
     [Fact]
@@ -199,16 +199,16 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
         var user2 = await ShareUserAsync();
         await ShareAsync(account, User(user2), AccessRights.ReadAccess, modify: true);
         await ShareAsync(account, User(user2), AccessRights.WriteAccess);
-        var late = (await RowsAsync(account)).Where(r => r.Change is ShareChange c && c.Principal.Id == user2).ToList();
+        var late = (await RowsAsync(account)).Where(r => r.Change is SdkShareChange c && c.Principal.Id == user2).ToList();
         late.Select(r => r.Action).Should().Equal(AuditActions.ModifyShare, AuditActions.Share);
-        var lateChanges = late.Select(r => (ShareChange)r.Change).ToList();
+        var lateChanges = late.Select(r => (SdkShareChange)r.Change).ToList();
         (lateChanges[0].Old, lateChanges[0].New).Should().Be((AccessRights.None, AccessRights.ReadAccess));
         (lateChanges[1].Old, lateChanges[1].New).Should().Be((AccessRights.ReadAccess, AccessRights.ReadAccess | AccessRights.WriteAccess));
 
-        var rows = (await RowsAsync(account)).Where(r => r.Change is ShareChange c && c.Principal.Id != user2).ToList();
+        var rows = (await RowsAsync(account)).Where(r => r.Change is SdkShareChange c && c.Principal.Id != user2).ToList();
         rows.Select(r => r.Action).Should().Equal(AuditActions.Share, AuditActions.ModifyShare, AuditActions.Unshare, AuditActions.Share, AuditActions.Unshare);
         rows.Should().OnlyContain(r => r.Operation == AuditOperations.Update && r.ObjectTypeCode == Account);
-        var changes = rows.Select(r => (ShareChange)r.Change).ToList();
+        var changes = rows.Select(r => (SdkShareChange)r.Change).ToList();
         changes[0].Principal.Id.Should().Be(user);
         (changes[0].Old, changes[0].New).Should().Be((AccessRights.None, AccessRights.ReadAccess));
         (changes[1].Old, changes[1].New).Should().Be((AccessRights.ReadAccess, AccessRights.ReadAccess | AccessRights.WriteAccess));
@@ -241,7 +241,7 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
         var rows = await RowsAsync(role);
         rows.Select(r => r.Action).Should().Equal(AuditActions.AddPrivilegesToRole, AuditActions.RemovePrivilegesFromRole, AuditActions.ReplacePrivilegesInRole);
         rows.Should().OnlyContain(r => r.Operation == AuditOperations.Update && r.ObjectTypeCode == "role");
-        var changes = rows.Select(r => (RolePrivilegesChange)r.Change).ToList();
+        var changes = rows.Select(r => (SdkRolePrivilegesChange)r.Change).ToList();
         static (Guid, int)[] Of(IEnumerable<RolePrivilege> l) => l.Select(p => (p.PrivilegeId, (int)p.Depth)).Order().ToArray();
         Of(changes[0].Old).Should().Equal((PrivilegeNames.IdOf(read), 0));
         Of(changes[0].New).Should().BeEquivalentTo(new[] { (PrivilegeNames.IdOf(read), 0), (PrivilegeNames.IdOf(write), 2) });
@@ -289,9 +289,9 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
             });
         }
 
-        async Task<int> CountAsync() => (await RowsAsync(account)).Count(r => r.Change is ShareChange)
-            + (await RowsAsync(user)).Count(r => r.Change is RelationshipChange)
-            + (await RowsAsync(project)).Count(r => r.Change is RelationshipChange)
+        async Task<int> CountAsync() => (await RowsAsync(account)).Count(r => r.Change is SdkShareChange)
+            + (await RowsAsync(user)).Count(r => r.Change is SdkRelationshipChange)
+            + (await RowsAsync(project)).Count(r => r.Change is SdkRelationshipChange)
             + (await RowsAsync(role)).Count;
 
         // Tables off (account, systemuser, role, project): nothing, even though the organization is on.
@@ -314,9 +314,9 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
         // On again: rows appear.
         await SetOrganizationAuditAsync(true);
         await EventsAsync();
-        (await RowsAsync(account)).Where(r => r.Change is ShareChange).Select(r => r.Action).Should().Equal(AuditActions.Share, AuditActions.Unshare);
-        (await RowsAsync(user)).Where(r => r.Change is RelationshipChange).Select(r => r.Action).Should().Equal(AuditActions.AssignRoleToUser, AuditActions.RemoveRoleFromUser);
-        (await RowsAsync(project)).Where(r => r.Change is RelationshipChange).Select(r => r.Action).Should().Equal(AuditActions.AssociateEntities, AuditActions.DisassociateEntities);
+        (await RowsAsync(account)).Where(r => r.Change is SdkShareChange).Select(r => r.Action).Should().Equal(AuditActions.Share, AuditActions.Unshare);
+        (await RowsAsync(user)).Where(r => r.Change is SdkRelationshipChange).Select(r => r.Action).Should().Equal(AuditActions.AssignRoleToUser, AuditActions.RemoveRoleFromUser);
+        (await RowsAsync(project)).Where(r => r.Change is SdkRelationshipChange).Select(r => r.Action).Should().Equal(AuditActions.AssociateEntities, AuditActions.DisassociateEntities);
         // The privilege of EventsAsync was added in the earlier phases (no change, no row): a new one now is recorded.
         await Admin.ExecuteAsync(new AddPrivilegesRoleRequest
         {
@@ -339,7 +339,7 @@ public sealed class AuditRelationshipShareTests(XrmdFixture fx) : IAsyncLifetime
             await PluginTestHelper.RegisterStepAsync(Admin, type, "GrantAccess", Account, 40, config: "invalid:refused after the share");
 
             (await TestHelpers.FaultAsync(() => ShareAsync(account, User(user), AccessRights.ReadAccess))).Message.Should().Contain("refused");
-            (await RowsAsync(account)).Where(r => r.Change is ShareChange).Should().BeEmpty("the audit row went with the rolled-back share");
+            (await RowsAsync(account)).Where(r => r.Change is SdkShareChange).Should().BeEmpty("the audit row went with the rolled-back share");
         }
         finally
         {

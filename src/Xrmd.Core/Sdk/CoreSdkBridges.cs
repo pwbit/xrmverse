@@ -1,34 +1,26 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
-using AccessRights = Microsoft.Crm.Sdk.Messages.AccessRights;
-using Xrmd.Audit;
 using Xrmd.Files;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
-using Xrmd.Model.Security;
-using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
-using Xrmd.Security;
-using Xrmd.Security.Sdk;
 
 namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (Files and Audit; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones
-/// with S.2e4c1, the elastic ones with S.2e4d1, their helpers on the model). Each row bridge first runs the helper's own guard,
-/// copied from the helper (the comment names it): when the guard says the helper does nothing, nothing is converted and nothing is
-/// counted.
-/// Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
+/// (the file members; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail
+/// ones with S.2e4c1, the elastic ones with S.2e4d1, the audit ones with S.2f1, their helpers on the model), and the query,
+/// nested-response and change tracking members, which read or build SDK values that have no model twin yet. Each row bridge first
+/// runs the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing,
+/// nothing is converted and nothing is counted. Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
 /// on the SDK twin and reads the twin back into the same <see cref="Record"/>, so the helper's changes land in place, in the order
 /// the helper made them. The metadata a helper takes is the cached SDK view of the table (<see cref="SdkMetadataView.SdkView(TableDefinition)"/>,
 /// no conversion). Transitional: each bridge goes when its helper moves to the model.
@@ -40,13 +32,10 @@ internal static class CoreSdkBridges
     /// <summary>
     /// Test seam: the number of bridge calls since the process started whose helper applied, so a row (or a reference of it) was
     /// converted to the SDK and back. A bridge whose guard says the helper does nothing is not counted, and neither is a call that
-    /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="IsAuditedAsync"/>, <see cref="AuditedColumns"/>,
-    /// <see cref="DeleteRecordFilesAsync"/>,
-    /// <see cref="PendingFileCommit"/>, <see cref="WriteRelationshipAuditAsync"/>;
-    /// S.2e3c1 Task 3: the access, share and record team bridges, which pass references built from a table name and an id, the cached
-    /// SDK view of a table, access masks cast to the SDK enum, and the request's own SDK twin; Task 4:
-    /// <see cref="WriteRolePrivilegesAuditAsync"/>, which converts privilege values and a reference built from a table name and an id, <see cref="Paging"/>, and <see cref="EntityChanges"/>, which builds an answer; Task 5:
-    /// <see cref="NestedResponse"/>, which reads in an answer; the queue item bridges are gone, their helpers run on the model).
+    /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="DeleteRecordFilesAsync"/>,
+    /// <see cref="PendingFileCommit"/>; S.2e3c1 Task 4: <see cref="Paging"/>, <see cref="EntityChanges"/>, which builds an answer;
+    /// Task 5: <see cref="NestedResponse"/>, which reads in an answer; the query members <see cref="ReadQuery"/> and
+    /// <see cref="JobQueryData"/> run no helper on a row either).
     /// </summary>
     internal static long Crossings => Interlocked.Read(ref _crossings);
 
@@ -198,90 +187,7 @@ internal static class CoreSdkBridges
             : response;
     }
 
-    /// <summary><see cref="AuditWriter.IsAuditedAsync"/>: whether a write of <paramref name="table"/> is audited now (the cached view only).</summary>
-    public static Task<bool> IsAuditedAsync(AuditWriter audit, DataSession s, TableDefinition table, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(audit);
-        return audit.IsAuditedAsync(s, table.SdkView(), ct);
-    }
-
-    /// <summary><see cref="AuditPolicy.AuditedAttributes"/> by logical name (the cached view only).</summary>
-    public static IEnumerable<string> AuditedColumns(TableDefinition table) =>
-        AuditPolicy.AuditedAttributes(table.SdkView()).Select(a => a.LogicalName);
-
-    /// <summary>
-    /// The audit row of a write: <see cref="AuditWriter.AttributeChange"/> of the images (none before a Create), read on the model, and
-    /// <see cref="AuditWriter.WriteAsync"/>. Guard (<see cref="AuditWriter.AttributeChange"/>'s own): an audited table and an image; the
-    /// caller reads the images only when <see cref="IsAuditedAsync"/> says the write is audited. The images are what crosses: an audited
-    /// table converts exactly its audit images.
-    /// </summary>
-    public static Task WriteAuditAsync(AuditWriter audit, DataSession s, Caller caller, int action, int operation, TableDefinition table, Guid id,
-        Record? before, Record? after, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(audit);
-        ArgumentNullException.ThrowIfNull(table);
-        var view = table.SdkView();
-        if (!AuditPolicy.IsAudited(view) || (before is null && after is null)) return Task.CompletedTask;
-        Count();
-        return WriteAuditAsync(audit, s, caller, action, operation, view, id, before?.ToSdk(), after?.ToSdk(), ct);
-    }
-
-    private static async Task WriteAuditAsync(AuditWriter audit, DataSession s, Caller caller, int action, int operation, EntityMetadata view,
-        Guid id, Entity? before, Entity? after, CancellationToken ct)
-    {
-        if (AuditWriter.AttributeChange(view, before, after) is { } change)
-            await audit.WriteAsync(s, caller, action, operation, new EntityReference(view.LogicalName, id), change, ct);
-    }
-
-    // ---- associate (security relationships, relationship audit) -------------------------------------------------------------
-
-    /// <summary>
-    /// <see cref="AuditWriter.WriteAsync"/> of a relationship change on <paramref name="target"/>: the records that really changed
-    /// (<paramref name="changed"/>, at least one; the caller writes nothing otherwise). The writer takes references built from a table
-    /// name and an id, as the SDK body built them, so nothing is converted.
-    /// </summary>
-    public static Task WriteRelationshipAuditAsync(AuditWriter audit, DataSession s, Caller caller, int action, RecordReference target,
-        string relationship, IReadOnlyList<RecordReference> changed, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(audit);
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(changed);
-        return audit.WriteAsync(s, caller, action, AuditOperations.Update, new EntityReference(target.LogicalName, target.Id),
-            new RelationshipChange(relationship, changed.Select(e => new EntityReference(e.LogicalName, e.Id)).ToList()), ct);
-    }
-
-    // ---- sharing (S.2e3c1 Task 3: the audit writer until S.2f) --------------------------------------------------------------------
-
-    /// <summary>
-    /// The audit row of a share change on <paramref name="target"/> (<see cref="AuditWriter.WriteAsync"/> of a <see cref="ShareChange"/>):
-    /// the writer takes references built from a table name and an id, as the SDK body built them (it reads nothing else of the
-    /// target), so nothing is converted.
-    /// </summary>
-    public static Task WriteShareAuditAsync(AuditWriter audit, DataSession s, Caller caller, int action, RecordReference target,
-        RecordReference principal, AccessMask old, AccessMask now, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(audit);
-        return audit.WriteAsync(s, caller, action, AuditOperations.Update, Reference(target),
-            new ShareChange(Reference(principal), (AccessRights)(int)old, (AccessRights)(int)now), ct);
-    }
-
-    // ---- role privileges, change tracking (S.2e3c1 Task 4: the audit writer until S.2f; the change tracking answer and paging, which
-    // have no model twin as parameter values) ------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The audit row of a role privilege change on the role <paramref name="roleId"/> (<see cref="AuditWriter.WriteAsync"/> of a
-    /// <see cref="RolePrivilegesChange"/>): the grants of <see cref="SecurityAdministration.RoleGrantsAsync"/> go back to the SDK privileges they were read from
-    /// (no name, no record filter), and the role is a reference built from the table name and the id, as the SDK body built it.
-    /// </summary>
-    public static Task WriteRolePrivilegesAuditAsync(AuditWriter audit, DataSession s, Caller caller, int action, Guid roleId,
-        IReadOnlyList<PrivilegeGrant> old, IReadOnlyList<PrivilegeGrant> now, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(audit);
-        ArgumentNullException.ThrowIfNull(old);
-        ArgumentNullException.ThrowIfNull(now);
-        return audit.WriteAsync(s, caller, action, AuditOperations.Update, new EntityReference("role", roleId),
-            new RolePrivilegesChange([.. old.Select(g => g.ToSdk())], [.. now.Select(g => g.ToSdk())]), ct);
-    }
+    // ---- change tracking (S.2e3c1 Task 4: the change tracking answer and paging, which have no model twin as parameter values) --------
 
     /// <summary>
     /// The paging of a RetrieveEntityChanges <c>PageInfo</c> parameter: an SDK <c>PagingInfo</c> crosses the mirror as its own twin (it
@@ -309,12 +215,5 @@ internal static class CoreSdkBridges
             Changes = changes, DataToken = page.DataToken, MoreRecords = page.MoreRecords, PagingCookie = page.PagingCookie,
             GlobalMetadataVersion = page.GlobalMetadataVersion,
         };
-    }
-
-    /// <summary>A reference built from the table name and the id of <paramref name="reference"/>.</summary>
-    private static EntityReference Reference(RecordReference reference)
-    {
-        ArgumentNullException.ThrowIfNull(reference);
-        return new EntityReference(reference.LogicalName, reference.Id);
     }
 }

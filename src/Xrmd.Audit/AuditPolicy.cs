@@ -1,7 +1,7 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Audit;
 
@@ -12,32 +12,32 @@ namespace Xrmd.Audit;
 public static class AuditPolicy
 {
     /// <summary>True when the table's <c>IsAuditEnabled</c> is on.</summary>
-    public static bool IsAudited(EntityMetadata entity)
+    public static bool IsAudited(TableDefinition table)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-        return entity.IsAuditEnabled?.Value == true;
+        ArgumentNullException.ThrowIfNull(table);
+        return table.IsAuditEnabled?.Value == true;
     }
 
     /// <summary>True when both the organization and the table have auditing on.</summary>
-    public static bool IsAudited(OrganizationAuditSettings organization, EntityMetadata entity)
+    public static bool IsAudited(OrganizationAuditSettings organization, TableDefinition table)
     {
         ArgumentNullException.ThrowIfNull(organization);
-        return organization.IsAuditEnabled && IsAudited(entity);
+        return organization.IsAuditEnabled && IsAudited(table);
     }
 
     /// <summary>
-    /// The columns whose values are recorded: none when the table is not audited; otherwise those with <c>IsAuditEnabled</c> on
-    /// that hold a value of their own and can be read back (never a companion such as a lookup's name, a money base value, or a
-    /// file or image column, whose content is not a column value), and never a rollup column (plan 2.12b, ruling R11 candidate: its
-    /// value is the server's calculation, which no caller writes; its companions and <c>_base</c> are companions already).
+    /// The columns whose values are recorded, in the table's order: none when the table is not audited; otherwise those with
+    /// <c>IsAuditEnabled</c> on that hold a value of their own and can be read back (never a companion such as a lookup's name, a money
+    /// base value, or a file or image column, whose content is not a column value), and never a rollup column (plan 2.12b, ruling R11
+    /// candidate: its value is the server's calculation, which no caller writes; its companions and <c>_base</c> are companions already).
     /// </summary>
-    public static IReadOnlyList<AttributeMetadata> AuditedAttributes(EntityMetadata entity)
+    public static IReadOnlyList<ColumnDefinition> AuditedAttributes(TableDefinition table)
     {
-        if (!IsAudited(entity)) return [];
-        return (entity.Attributes ?? [])
-            .Where(a => a.IsAuditEnabled?.Value == true && a.AttributeOf is null && !FileColumns.IsFileOrImage(a)
-                        && a is not MoneyAttributeMetadata { IsBaseCurrency: true } && !RollupColumns.IsRollup(a)
-                        && TypeMapping.ToColumns(a).Count > 0)
+        if (!IsAudited(table)) return [];
+        return (table.Attributes ?? [])
+            .Where(c => c.IsAuditEnabled?.Value == true && c.AttributeOf is null && !FileColumns.IsFileOrImage(c)
+                        && c is not MoneyColumn { IsBaseCurrency: true } && !RollupColumns.IsRollup(c)
+                        && TypeMapping.ToColumns(c).Count > 0)
             .ToList();
     }
 
@@ -49,11 +49,10 @@ public static class AuditPolicy
     {
         (null, null) => true,
         (null, _) or (_, null) => false,
-        (EntityReference x, EntityReference y) => x.Id == y.Id && string.Equals(x.LogicalName, y.LogicalName, StringComparison.Ordinal),
-        (OptionSetValueCollection x, OptionSetValueCollection y) =>
-            x.Select(o => o.Value).Order().SequenceEqual(y.Select(o => o.Value).Order()),
-        (OptionSetValue x, OptionSetValue y) => x.Value == y.Value,
-        (Money x, Money y) => x.Value == y.Value,
+        (RecordReference x, RecordReference y) => x.Id == y.Id && string.Equals(x.LogicalName, y.LogicalName, StringComparison.Ordinal),
+        (ChoiceValues x, ChoiceValues y) => x.Select(o => o.Value).Order().SequenceEqual(y.Select(o => o.Value).Order()),
+        (ChoiceValue x, ChoiceValue y) => x.Value == y.Value,
+        (MoneyValue x, MoneyValue y) => x.Value == y.Value,
         _ => Equals(a, b),
     };
 }

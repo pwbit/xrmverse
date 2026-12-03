@@ -1,0 +1,2741 @@
+RetrieveAuditDetails audit 1:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 1}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:1
+      auditid: Guid:{a:audit 1}
+      changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:1
+      transactionid: Guid:{a:transaction 1}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Create"
+      operation: String:"Create"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[22]
+      exchangerate: Decimal:1.0000000000
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:9000000000
+      new_choice: OptionSetValue
+        Value: Int32:100000000
+      new_choices: OptionSetValueCollection[2]
+        [0]: OptionSetValue
+          Value: Int32:100000002
+        [1]: OptionSetValue
+          Value: Int32:100000000
+      new_customerid: EntityReference
+        LogicalName: String:"contact"
+        Id: Guid:{a:contact}
+        Name: String:"reads contact"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+      new_decimal: Decimal:1.0123456789
+      new_flag: Boolean:True
+      new_float: Double:3.14159
+      new_local: DateTime:2020-01-02T03:04:05.0000000Z
+      new_memo: String:"memo one\nline two"
+      new_money: Money
+        Value: Decimal:12.3400
+      new_name: String:"f1 row"
+      new_secret: String:"secret one"
+      new_text: String:"alpha"
+      new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+      new_whole: Int32:42
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      transactioncurrencyid: EntityReference
+        LogicalName: String:"transactioncurrency"
+        Id: Guid:{a:base currency}
+        Name: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[18]
+      exchangerate: String:"1.0000000000"
+      new_accountid: String:"reads account"
+      new_big: String:"9,000,000,000"
+      new_choice: String:"Alpha"
+      new_choices: String:"Gamma; Alpha"
+      new_customerid: String:"reads contact"
+      new_dateonly: String:"1/2/2020"
+      new_decimal: String:"1.0123456789"
+      new_flag: String:"Yes"
+      new_float: String:"3.14159"
+      new_local: String:"1/2/2020 3:04 AM"
+      new_money: String:"12.34"
+      new_tzi: String:"1/2/2020 3:04 AM"
+      new_whole: String:"42"
+      ownerid: String:"Test Admin"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      transactioncurrencyid: String:"Euro"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 2:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 2}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:2
+      auditid: Guid:{a:audit 2}
+      changedata: String:"{"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_secret":"secret two","new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 2}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Update"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[16]
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:other account}
+        Name: String:"reads other account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:7
+      new_choice: OptionSetValue
+        Value: Int32:100000001
+      new_choices: OptionSetValueCollection[1]
+        [0]: OptionSetValue
+          Value: Int32:100000001
+      new_customerid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2021-12-31T00:00:00.0000000Z
+      new_decimal: Decimal:-0.0000000001
+      new_flag: Boolean:False
+      new_float: Double:-2.5
+      new_local: DateTime:2021-12-31T23:59:59.0000000Z
+      new_memo: String:"memo two"
+      new_money: Money
+        Value: Decimal:0.0100
+      new_secret: String:"secret two"
+      new_text: String:"beta"
+      new_tzi: DateTime:2021-12-31T23:59:59.0000000Z
+      new_whole: Int32:-7
+    FormattedValues: FormattedValueCollection[13]
+      new_accountid: String:"reads other account"
+      new_big: String:"7"
+      new_choice: String:"Beta"
+      new_choices: String:"Beta"
+      new_customerid: String:"reads account"
+      new_dateonly: String:"12/31/2021"
+      new_decimal: String:"-0.0000000001"
+      new_flag: String:"No"
+      new_float: String:"-2.50000"
+      new_local: String:"12/31/2021 11:59 PM"
+      new_money: String:"0.01"
+      new_tzi: String:"12/31/2021 11:59 PM"
+      new_whole: String:"-7"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[16]
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:9000000000
+      new_choice: OptionSetValue
+        Value: Int32:100000000
+      new_choices: OptionSetValueCollection[2]
+        [0]: OptionSetValue
+          Value: Int32:100000002
+        [1]: OptionSetValue
+          Value: Int32:100000000
+      new_customerid: EntityReference
+        LogicalName: String:"contact"
+        Id: Guid:{a:contact}
+        Name: String:"reads contact"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+      new_decimal: Decimal:1.0123456789
+      new_flag: Boolean:True
+      new_float: Double:3.14159
+      new_local: DateTime:2020-01-02T03:04:05.0000000Z
+      new_memo: String:"memo one\nline two"
+      new_money: Money
+        Value: Decimal:12.3400
+      new_secret: String:"secret one"
+      new_text: String:"alpha"
+      new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+      new_whole: Int32:42
+    FormattedValues: FormattedValueCollection[13]
+      new_accountid: String:"reads account"
+      new_big: String:"9,000,000,000"
+      new_choice: String:"Alpha"
+      new_choices: String:"Gamma; Alpha"
+      new_customerid: String:"reads contact"
+      new_dateonly: String:"1/2/2020"
+      new_decimal: String:"1.0123456789"
+      new_flag: String:"Yes"
+      new_float: String:"3.14159"
+      new_local: String:"1/2/2020 3:04 AM"
+      new_money: String:"12.34"
+      new_tzi: String:"1/2/2020 3:04 AM"
+      new_whole: String:"42"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 3:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 3}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:13
+      auditid: Guid:{a:audit 3}
+      changedata: String:"{"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{a:assignee}","logicalName":"systemuser","name":"f1 assignee"}}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 3}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Assign"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{a:assignee}
+        Name: String:"f1 assignee"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[1]
+      ownerid: String:"f1 assignee"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[1]
+      ownerid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 4:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 4}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:41
+      auditid: Guid:{a:audit 4}
+      changedata: String:"{"v":1,"old":{"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"statecode":{"$option":1},"statuscode":{"$option":2}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 4}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Set State"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      statecode: OptionSetValue
+        Value: Int32:1
+      statuscode: OptionSetValue
+        Value: Int32:2
+    FormattedValues: FormattedValueCollection[2]
+      statecode: String:"Inactive"
+      statuscode: String:"Inactive"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[2]
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+    FormattedValues: FormattedValueCollection[2]
+      statecode: String:"Active"
+      statuscode: String:"Active"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 5:
+AuditDetail: RelationshipAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 5}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:33
+      auditid: Guid:{a:audit 5}
+      changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 5}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Associate Entities"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  RelationshipName: String:"new_f1audited_account"
+  TargetRecords: DataCollection[1]
+    [0]: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+RetrieveAuditDetails audit 6:
+AuditDetail: ShareAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 6}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:14
+      auditid: Guid:{a:audit 6}
+      changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 6}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Share"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  NewPrivileges: AccessRights:ReadAccess, WriteAccess
+  OldPrivileges: AccessRights:None
+  Principal: EntityReference
+    LogicalName: String:"systemuser"
+    Id: Guid:{a:share user}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+RetrieveAuditDetails audit 7:
+AuditDetail: ShareAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 7}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:49
+      auditid: Guid:{a:audit 7}
+      changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 7}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Unshare"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  NewPrivileges: AccessRights:None
+  OldPrivileges: AccessRights:ReadAccess, WriteAccess
+  Principal: EntityReference
+    LogicalName: String:"systemuser"
+    Id: Guid:{a:share user}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+RetrieveAuditDetails audit 8:
+AuditDetail: RolePrivilegeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 8}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:57
+      auditid: Guid:{a:audit 8}
+      changedata: String:"{"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"}],"new":[{"id":"{a:prvReadnew_f1audited}","depth":0,"businessUnitId":"{businessunit}"},{"id":"{a:prvAppendnew_f1audited}","depth":2,"businessUnitId":"{businessunit}"}]}"
+      objectid: EntityReference
+        LogicalName: String:"role"
+        Id: Guid:{a:role}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"role"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 8}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Add Privileges to Role"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  InvalidNewPrivileges: DataCollection[0]
+  NewRolePrivileges: RolePrivilege[][2]
+    [0]: RolePrivilege
+      BusinessUnitId: Guid:{businessunit}
+      Depth: PrivilegeDepth:Basic
+      PrivilegeId: Guid:{a:prvReadnew_f1audited}
+      PrivilegeName: String:""
+      RecordFilterId: Guid:{empty}
+      RecordFilterUniqueName: String:""
+    [1]: RolePrivilege
+      BusinessUnitId: Guid:{businessunit}
+      Depth: PrivilegeDepth:Deep
+      PrivilegeId: Guid:{a:prvAppendnew_f1audited}
+      PrivilegeName: String:""
+      RecordFilterId: Guid:{empty}
+      RecordFilterUniqueName: String:""
+  OldRolePrivileges: RolePrivilege[][1]
+    [0]: RolePrivilege
+      BusinessUnitId: Guid:{businessunit}
+      Depth: PrivilegeDepth:Basic
+      PrivilegeId: Guid:{a:prvReadnew_f1audited}
+      PrivilegeName: String:""
+      RecordFilterId: Guid:{empty}
+      RecordFilterUniqueName: String:""
+RetrieveAuditDetails audit 9:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 9}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:1
+      auditid: Guid:{a:audit 9}
+      changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"deleted row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:deleted row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:1
+      transactionid: Guid:{a:transaction 9}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Create"
+      operation: String:"Create"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[22]
+      exchangerate: Decimal:1.0000000000
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:9000000000
+      new_choice: OptionSetValue
+        Value: Int32:100000000
+      new_choices: OptionSetValueCollection[2]
+        [0]: OptionSetValue
+          Value: Int32:100000002
+        [1]: OptionSetValue
+          Value: Int32:100000000
+      new_customerid: EntityReference
+        LogicalName: String:"contact"
+        Id: Guid:{a:contact}
+        Name: String:"reads contact"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+      new_decimal: Decimal:1.0123456789
+      new_flag: Boolean:True
+      new_float: Double:3.14159
+      new_local: DateTime:2020-01-02T03:04:05.0000000Z
+      new_memo: String:"memo one\nline two"
+      new_money: Money
+        Value: Decimal:12.3400
+      new_name: String:"deleted row"
+      new_secret: String:"secret one"
+      new_text: String:"alpha"
+      new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+      new_whole: Int32:42
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      transactioncurrencyid: EntityReference
+        LogicalName: String:"transactioncurrency"
+        Id: Guid:{a:base currency}
+        Name: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[18]
+      exchangerate: String:"1.0000000000"
+      new_accountid: String:"reads account"
+      new_big: String:"9,000,000,000"
+      new_choice: String:"Alpha"
+      new_choices: String:"Gamma; Alpha"
+      new_customerid: String:"reads contact"
+      new_dateonly: String:"1/2/2020"
+      new_decimal: String:"1.0123456789"
+      new_flag: String:"Yes"
+      new_float: String:"3.14159"
+      new_local: String:"1/2/2020 3:04 AM"
+      new_money: String:"12.34"
+      new_tzi: String:"1/2/2020 3:04 AM"
+      new_whole: String:"42"
+      ownerid: String:"Test Admin"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      transactioncurrencyid: String:"Euro"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 10:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 10}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:3
+      auditid: Guid:{a:audit 10}
+      changedata: String:"{"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"deleted row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}},"new":{}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:deleted row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:3
+      transactionid: Guid:{a:transaction 10}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Delete"
+      operation: String:"Delete"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[22]
+      exchangerate: Decimal:1.0000000000
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:9000000000
+      new_choice: OptionSetValue
+        Value: Int32:100000000
+      new_choices: OptionSetValueCollection[2]
+        [0]: OptionSetValue
+          Value: Int32:100000002
+        [1]: OptionSetValue
+          Value: Int32:100000000
+      new_customerid: EntityReference
+        LogicalName: String:"contact"
+        Id: Guid:{a:contact}
+        Name: String:"reads contact"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+      new_decimal: Decimal:1.0123456789
+      new_flag: Boolean:True
+      new_float: Double:3.14159
+      new_local: DateTime:2020-01-02T03:04:05.0000000Z
+      new_memo: String:"memo one\nline two"
+      new_money: Money
+        Value: Decimal:12.3400
+      new_name: String:"deleted row"
+      new_secret: String:"secret one"
+      new_text: String:"alpha"
+      new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+      new_whole: Int32:42
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      transactioncurrencyid: EntityReference
+        LogicalName: String:"transactioncurrency"
+        Id: Guid:{a:base currency}
+        Name: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[18]
+      exchangerate: String:"1.0000000000"
+      new_accountid: String:"reads account"
+      new_big: String:"9,000,000,000"
+      new_choice: String:"Alpha"
+      new_choices: String:"Gamma; Alpha"
+      new_customerid: String:"reads contact"
+      new_dateonly: String:"1/2/2020"
+      new_decimal: String:"1.0123456789"
+      new_flag: String:"Yes"
+      new_float: String:"3.14159"
+      new_local: String:"1/2/2020 3:04 AM"
+      new_money: String:"12.34"
+      new_tzi: String:"1/2/2020 3:04 AM"
+      new_whole: String:"42"
+      ownerid: String:"Test Admin"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      transactioncurrencyid: String:"Euro"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 11:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 11}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:1
+      auditid: Guid:{a:audit 11}
+      changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_f1gone":"gone one","new_name":"gone row","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row of a deleted column}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:1
+      transactionid: Guid:{a:transaction 11}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Create"
+      operation: String:"Create"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[1]
+    0: String:"new_f1gone"
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[6]
+      exchangerate: Decimal:1.0000000000
+      new_name: String:"gone row"
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      transactioncurrencyid: EntityReference
+        LogicalName: String:"transactioncurrency"
+        Id: Guid:{a:base currency}
+        Name: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[5]
+      exchangerate: String:"1.0000000000"
+      ownerid: String:"Test Admin"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      transactioncurrencyid: String:"Euro"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveAuditDetails audit 12:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 12}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:2
+      auditid: Guid:{a:audit 12}
+      changedata: String:"{"v":1,"old":{"new_f1gone":"gone one","new_text":null},"new":{"new_f1gone":"gone two","new_text":"kept"}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row of a deleted column}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:2
+      transactionid: Guid:{a:transaction 12}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Update"
+      operation: String:"Update"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[1]
+    0: String:"new_f1gone"
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[1]
+      new_text: String:"kept"
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+RetrieveRecordChangeHistory row page 1 of 4:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[4]
+    [0]: ShareAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 7}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:49
+          auditid: Guid:{a:audit 7}
+          changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 7}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Unshare"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      NewPrivileges: AccessRights:None
+      OldPrivileges: AccessRights:ReadAccess, WriteAccess
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{a:share user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    [1]: ShareAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 6}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:14
+          auditid: Guid:{a:audit 6}
+          changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 6}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Share"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      NewPrivileges: AccessRights:ReadAccess, WriteAccess
+      OldPrivileges: AccessRights:None
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{a:share user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    [2]: RelationshipAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 5}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:33
+          auditid: Guid:{a:audit 5}
+          changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 5}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Associate Entities"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      RelationshipName: String:"new_f1audited_account"
+      TargetRecords: DataCollection[1]
+        [0]: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+    [3]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 4}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:41
+          auditid: Guid:{a:audit 4}
+          changedata: String:"{"v":1,"old":{"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"statecode":{"$option":1},"statuscode":{"$option":2}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 4}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Set State"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          statecode: OptionSetValue
+            Value: Int32:1
+          statuscode: OptionSetValue
+            Value: Int32:2
+        FormattedValues: FormattedValueCollection[2]
+          statecode: String:"Inactive"
+          statuscode: String:"Inactive"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+        FormattedValues: FormattedValueCollection[2]
+          statecode: String:"Active"
+          statuscode: String:"Active"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:4
+  MoreRecords: Boolean:True
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:7
+RetrieveRecordChangeHistory row page 2 of 4:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[3]
+    [0]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 3}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:13
+          auditid: Guid:{a:audit 3}
+          changedata: String:"{"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{a:assignee}","logicalName":"systemuser","name":"f1 assignee"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 3}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Assign"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:assignee}
+            Name: String:"f1 assignee"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[1]
+          ownerid: String:"f1 assignee"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[1]
+          ownerid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [1]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 2}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:2
+          auditid: Guid:{a:audit 2}
+          changedata: String:"{"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_secret":"secret two","new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 2}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Update"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[16]
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:other account}
+            Name: String:"reads other account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:7
+          new_choice: OptionSetValue
+            Value: Int32:100000001
+          new_choices: OptionSetValueCollection[1]
+            [0]: OptionSetValue
+              Value: Int32:100000001
+          new_customerid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2021-12-31T00:00:00.0000000Z
+          new_decimal: Decimal:-0.0000000001
+          new_flag: Boolean:False
+          new_float: Double:-2.5
+          new_local: DateTime:2021-12-31T23:59:59.0000000Z
+          new_memo: String:"memo two"
+          new_money: Money
+            Value: Decimal:0.0100
+          new_secret: String:"secret two"
+          new_text: String:"beta"
+          new_tzi: DateTime:2021-12-31T23:59:59.0000000Z
+          new_whole: Int32:-7
+        FormattedValues: FormattedValueCollection[13]
+          new_accountid: String:"reads other account"
+          new_big: String:"7"
+          new_choice: String:"Beta"
+          new_choices: String:"Beta"
+          new_customerid: String:"reads account"
+          new_dateonly: String:"12/31/2021"
+          new_decimal: String:"-0.0000000001"
+          new_flag: String:"No"
+          new_float: String:"-2.50000"
+          new_local: String:"12/31/2021 11:59 PM"
+          new_money: String:"0.01"
+          new_tzi: String:"12/31/2021 11:59 PM"
+          new_whole: String:"-7"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[16]
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_secret: String:"secret one"
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+        FormattedValues: FormattedValueCollection[13]
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [2]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 1}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 1}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[22]
+          exchangerate: Decimal:1.0000000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_name: String:"f1 row"
+          new_secret: String:"secret one"
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{a:base currency}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[18]
+          exchangerate: String:"1.0000000000"
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+          ownerid: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:3
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="2" />"
+  TotalRecordCount: Int32:-1
+RetrieveAttributeChangeHistory row new_big:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[2]
+    [0]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 2}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:2
+          auditid: Guid:{a:audit 2}
+          changedata: String:"{"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_secret":"secret two","new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 2}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Update"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_big: Int64:7
+        FormattedValues: FormattedValueCollection[1]
+          new_big: String:"7"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_big: Int64:9000000000
+        FormattedValues: FormattedValueCollection[1]
+          new_big: String:"9,000,000,000"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [1]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 1}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 1}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_big: Int64:9000000000
+        FormattedValues: FormattedValueCollection[1]
+          new_big: String:"9,000,000,000"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:2
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:-1
+RetrieveAttributeChangeHistory row new_choices:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[2]
+    [0]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 2}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:2
+          auditid: Guid:{a:audit 2}
+          changedata: String:"{"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_secret":"secret two","new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 2}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Update"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_choices: OptionSetValueCollection[1]
+            [0]: OptionSetValue
+              Value: Int32:100000001
+        FormattedValues: FormattedValueCollection[1]
+          new_choices: String:"Beta"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+        FormattedValues: FormattedValueCollection[1]
+          new_choices: String:"Gamma; Alpha"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [1]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 1}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 1}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+        FormattedValues: FormattedValueCollection[1]
+          new_choices: String:"Gamma; Alpha"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:2
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:-1
+RetrieveRecordChangeHistory deleted row:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[2]
+    [0]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 10}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:3
+          auditid: Guid:{a:audit 10}
+          changedata: String:"{"v":1,"old":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"deleted row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}},"new":{}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:deleted row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:3
+          transactionid: Guid:{a:transaction 10}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Delete"
+          operation: String:"Delete"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[22]
+          exchangerate: Decimal:1.0000000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_name: String:"deleted row"
+          new_secret: String:"secret one"
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{a:base currency}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[18]
+          exchangerate: String:"1.0000000000"
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+          ownerid: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [1]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 9}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 9}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"deleted row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:deleted row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 9}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[22]
+          exchangerate: Decimal:1.0000000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_name: String:"deleted row"
+          new_secret: String:"secret one"
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{a:base currency}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[18]
+          exchangerate: String:"1.0000000000"
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+          ownerid: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:2
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:-1
+RetrieveRecordChangeHistory row of a deleted column:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[2]
+    [0]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 12}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:2
+          auditid: Guid:{a:audit 12}
+          changedata: String:"{"v":1,"old":{"new_f1gone":"gone one","new_text":null},"new":{"new_f1gone":"gone two","new_text":"kept"}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row of a deleted column}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 12}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Update"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[1]
+        0: String:"new_f1gone"
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_text: String:"kept"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [1]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 11}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 11}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_f1gone":"gone one","new_name":"gone row","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row of a deleted column}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 11}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[1]
+        0: String:"new_f1gone"
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6]
+          exchangerate: Decimal:1.0000000000
+          new_name: String:"gone row"
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{a:base currency}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[5]
+          exchangerate: String:"1.0000000000"
+          ownerid: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:2
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:-1
+reader RetrieveRecordChangeHistory row:
+AuditDetailCollection: AuditDetailCollection
+  AuditDetails: DataCollection[7]
+    [0]: ShareAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 7}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:49
+          auditid: Guid:{a:audit 7}
+          changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 7}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Unshare"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      NewPrivileges: AccessRights:None
+      OldPrivileges: AccessRights:ReadAccess, WriteAccess
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{a:share user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    [1]: ShareAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 6}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:14
+          auditid: Guid:{a:audit 6}
+          changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 6}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Share"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      NewPrivileges: AccessRights:ReadAccess, WriteAccess
+      OldPrivileges: AccessRights:None
+      Principal: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{a:share user}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    [2]: RelationshipAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 5}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:33
+          auditid: Guid:{a:audit 5}
+          changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 5}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Associate Entities"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      RelationshipName: String:"new_f1audited_account"
+      TargetRecords: DataCollection[1]
+        [0]: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+    [3]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 4}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:41
+          auditid: Guid:{a:audit 4}
+          changedata: String:"{"v":1,"old":{"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"statecode":{"$option":1},"statuscode":{"$option":2}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 4}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Set State"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          statecode: OptionSetValue
+            Value: Int32:1
+          statuscode: OptionSetValue
+            Value: Int32:2
+        FormattedValues: FormattedValueCollection[2]
+          statecode: String:"Inactive"
+          statuscode: String:"Inactive"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+        FormattedValues: FormattedValueCollection[2]
+          statecode: String:"Active"
+          statuscode: String:"Active"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [4]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 3}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:13
+          auditid: Guid:{a:audit 3}
+          changedata: String:"{"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{a:assignee}","logicalName":"systemuser","name":"f1 assignee"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 3}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Assign"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:assignee}
+            Name: String:"f1 assignee"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[1]
+          ownerid: String:"f1 assignee"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[1]
+          ownerid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [5]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 2}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:2
+          auditid: Guid:{a:audit 2}
+          changedata: String:"{"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:2
+          transactionid: Guid:{a:transaction 2}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Update"
+          operation: String:"Update"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[15]
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:other account}
+            Name: String:"reads other account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:7
+          new_choice: OptionSetValue
+            Value: Int32:100000001
+          new_choices: OptionSetValueCollection[1]
+            [0]: OptionSetValue
+              Value: Int32:100000001
+          new_customerid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2021-12-31T00:00:00.0000000Z
+          new_decimal: Decimal:-0.0000000001
+          new_flag: Boolean:False
+          new_float: Double:-2.5
+          new_local: DateTime:2021-12-31T23:59:59.0000000Z
+          new_memo: String:"memo two"
+          new_money: Money
+            Value: Decimal:0.0100
+          new_text: String:"beta"
+          new_tzi: DateTime:2021-12-31T23:59:59.0000000Z
+          new_whole: Int32:-7
+        FormattedValues: FormattedValueCollection[13]
+          new_accountid: String:"reads other account"
+          new_big: String:"7"
+          new_choice: String:"Beta"
+          new_choices: String:"Beta"
+          new_customerid: String:"reads account"
+          new_dateonly: String:"12/31/2021"
+          new_decimal: String:"-0.0000000001"
+          new_flag: String:"No"
+          new_float: String:"-2.50000"
+          new_local: String:"12/31/2021 11:59 PM"
+          new_money: String:"0.01"
+          new_tzi: String:"12/31/2021 11:59 PM"
+          new_whole: String:"-7"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[15]
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+        FormattedValues: FormattedValueCollection[13]
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+    [6]: AttributeAuditDetail
+      AuditRecord: Entity(audit)
+        Id: Guid:{a:audit 1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[8]
+          action: OptionSetValue
+            Value: Int32:1
+          auditid: Guid:{a:audit 1}
+          changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+          objectid: EntityReference
+            LogicalName: String:"new_f1audited"
+            Id: Guid:{a:row}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          objecttypecode: String:"new_f1audited"
+          operation: OptionSetValue
+            Value: Int32:1
+          transactionid: Guid:{a:transaction 1}
+          userid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[3]
+          action: String:"Create"
+          operation: String:"Create"
+          userid: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      DeletedAttributes: Dictionary[0]
+      InvalidNewValueAttributes: DataCollection[0]
+      LocLabelLanguageCode: Int32:0
+      NewValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[21]
+          exchangerate: Decimal:1.0000000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: String:"reads account"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_big: Int64:9000000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_choices: OptionSetValueCollection[2]
+            [0]: OptionSetValue
+              Value: Int32:100000002
+            [1]: OptionSetValue
+              Value: Int32:100000000
+          new_customerid: EntityReference
+            LogicalName: String:"contact"
+            Id: Guid:{a:contact}
+            Name: String:"reads contact"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+          new_decimal: Decimal:1.0123456789
+          new_flag: Boolean:True
+          new_float: Double:3.14159
+          new_local: DateTime:2020-01-02T03:04:05.0000000Z
+          new_memo: String:"memo one\nline two"
+          new_money: Money
+            Value: Decimal:12.3400
+          new_name: String:"f1 row"
+          new_text: String:"alpha"
+          new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+          new_whole: Int32:42
+          ownerid: EntityReference
+            LogicalName: String:"systemuser"
+            Id: Guid:{user}
+            Name: String:"Test Admin"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          statecode: OptionSetValue
+            Value: Int32:0
+          statuscode: OptionSetValue
+            Value: Int32:1
+          transactioncurrencyid: EntityReference
+            LogicalName: String:"transactioncurrency"
+            Id: Guid:{a:base currency}
+            Name: String:"Euro"
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[18]
+          exchangerate: String:"1.0000000000"
+          new_accountid: String:"reads account"
+          new_big: String:"9,000,000,000"
+          new_choice: String:"Alpha"
+          new_choices: String:"Gamma; Alpha"
+          new_customerid: String:"reads contact"
+          new_dateonly: String:"1/2/2020"
+          new_decimal: String:"1.0123456789"
+          new_flag: String:"Yes"
+          new_float: String:"3.14159"
+          new_local: String:"1/2/2020 3:04 AM"
+          new_money: String:"12.34"
+          new_tzi: String:"1/2/2020 3:04 AM"
+          new_whole: String:"42"
+          ownerid: String:"Test Admin"
+          statecode: String:"Active"
+          statuscode: String:"Active"
+          transactioncurrencyid: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      OldValue: Entity(new_f1audited)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[0]
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+  Count: Int32:7
+  MoreRecords: Boolean:False
+  PagingCookie: String:"<cookie page="1" />"
+  TotalRecordCount: Int32:-1
+reader RetrieveAuditDetails audit 1:
+AuditDetail: AttributeAuditDetail
+  AuditRecord: Entity(audit)
+    Id: Guid:{a:audit 1}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[8]
+      action: OptionSetValue
+        Value: Int32:1
+      auditid: Guid:{a:audit 1}
+      changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+      objectid: EntityReference
+        LogicalName: String:"new_f1audited"
+        Id: Guid:{a:row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      objecttypecode: String:"new_f1audited"
+      operation: OptionSetValue
+        Value: Int32:1
+      transactionid: Guid:{a:transaction 1}
+      userid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[3]
+      action: String:"Create"
+      operation: String:"Create"
+      userid: String:"Test Admin"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  DeletedAttributes: Dictionary[0]
+  InvalidNewValueAttributes: DataCollection[0]
+  LocLabelLanguageCode: Int32:0
+  NewValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[21]
+      exchangerate: Decimal:1.0000000000
+      new_accountid: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: String:"reads account"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_big: Int64:9000000000
+      new_choice: OptionSetValue
+        Value: Int32:100000000
+      new_choices: OptionSetValueCollection[2]
+        [0]: OptionSetValue
+          Value: Int32:100000002
+        [1]: OptionSetValue
+          Value: Int32:100000000
+      new_customerid: EntityReference
+        LogicalName: String:"contact"
+        Id: Guid:{a:contact}
+        Name: String:"reads contact"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      new_dateonly: DateTime:2020-01-02T00:00:00.0000000Z
+      new_decimal: Decimal:1.0123456789
+      new_flag: Boolean:True
+      new_float: Double:3.14159
+      new_local: DateTime:2020-01-02T03:04:05.0000000Z
+      new_memo: String:"memo one\nline two"
+      new_money: Money
+        Value: Decimal:12.3400
+      new_name: String:"f1 row"
+      new_text: String:"alpha"
+      new_tzi: DateTime:2020-01-02T03:04:05.0000000Z
+      new_whole: Int32:42
+      ownerid: EntityReference
+        LogicalName: String:"systemuser"
+        Id: Guid:{user}
+        Name: String:"Test Admin"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+      statecode: OptionSetValue
+        Value: Int32:0
+      statuscode: OptionSetValue
+        Value: Int32:1
+      transactioncurrencyid: EntityReference
+        LogicalName: String:"transactioncurrency"
+        Id: Guid:{a:base currency}
+        Name: String:"Euro"
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+    FormattedValues: FormattedValueCollection[18]
+      exchangerate: String:"1.0000000000"
+      new_accountid: String:"reads account"
+      new_big: String:"9,000,000,000"
+      new_choice: String:"Alpha"
+      new_choices: String:"Gamma; Alpha"
+      new_customerid: String:"reads contact"
+      new_dateonly: String:"1/2/2020"
+      new_decimal: String:"1.0123456789"
+      new_flag: String:"Yes"
+      new_float: String:"3.14159"
+      new_local: String:"1/2/2020 3:04 AM"
+      new_money: String:"12.34"
+      new_tzi: String:"1/2/2020 3:04 AM"
+      new_whole: String:"42"
+      ownerid: String:"Test Admin"
+      statecode: String:"Active"
+      statuscode: String:"Active"
+      transactioncurrencyid: String:"Euro"
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+  OldValue: Entity(new_f1audited)
+    Id: Guid:{empty}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+admin RetrieveMultiple audit changedata of row:
+  {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}
+  {"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\nline two","new_money":{"$money":"12.3400"},"new_secret":"secret one","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_secret":"secret two","new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}
+  {"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{a:assignee}","logicalName":"systemuser","name":"f1 assignee"}}}}
+  {"v":1,"old":{"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"statecode":{"$option":1},"statuscode":{"$option":2}}}
+  {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}
+  {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}
+  {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}
+reader RetrieveMultiple audit changedata of row:
+  {"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\nline two","new_money":{"$money":"12.3400"},"new_name":"f1 row","new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}
+  {"v":1,"old":{"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_big":9000000000,"new_choice":{"$option":100000000},"new_choices":{"$options":[100000002,100000000]},"new_customerid":{"$lookup":{"id":"{a:contact}","logicalName":"contact","name":"reads contact"}},"new_dateonly":{"$datetime":"2020-01-02T00:00:00.000Z"},"new_decimal":{"$decimal":"1.0123456789"},"new_flag":true,"new_float":{"$double":3.14159},"new_local":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_memo":"memo one\nline two","new_money":{"$money":"12.3400"},"new_text":"alpha","new_tzi":{"$datetime":"2020-01-02T03:04:05.000Z"},"new_whole":42},"new":{"new_accountid":{"$lookup":{"id":"{a:other account}","logicalName":"account","name":"reads other account"}},"new_big":7,"new_choice":{"$option":100000001},"new_choices":{"$options":[100000001]},"new_customerid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"reads account"}},"new_dateonly":{"$datetime":"2021-12-31T00:00:00.000Z"},"new_decimal":{"$decimal":"-0.0000000001"},"new_flag":false,"new_float":{"$double":-2.5},"new_local":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_memo":"memo two","new_money":{"$money":"0.0100"},"new_text":"beta","new_tzi":{"$datetime":"2021-12-31T23:59:59.000Z"},"new_whole":-7}}
+  {"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{a:assignee}","logicalName":"systemuser","name":"f1 assignee"}}}}
+  {"v":1,"old":{"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"statecode":{"$option":1},"statuscode":{"$option":2}}}
+  {"v":1,"kind":"relationship","relationship":"new_f1audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}
+  {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}
+  {"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":0}
+GET audits(audit 1)/RetrieveAuditDetails: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","exchangerate":1,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}}
+GET audits(audit 2)/RetrieveAuditDetails: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_secret":"secret one","new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:other account}","new_big":7,"new_choice":100000001,"new_choices":"100000001","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","new_dateonly":"2021-12-31T00:00:00Z","new_decimal":-0.0000000001,"new_flag":false,"new_float":-2.5,"new_local":"2021-12-31T23:59:59Z","new_memo":"memo two","new_money":0.01,"new_secret":"secret two","new_text":"beta","new_tzi":"2021-12-31T23:59:59Z","new_whole":-7}}}
+GET RetrieveRecordChangeHistory(row): 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f1audited_account","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","statecode":0,"statuscode":1},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","statecode":1,"statuscode":2}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:assignee}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_secret":"secret one","new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:other account}","new_big":7,"new_choice":100000001,"new_choices":"100000001","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","new_dateonly":"2021-12-31T00:00:00Z","new_decimal":-0.0000000001,"new_flag":false,"new_float":-2.5,"new_local":"2021-12-31T23:59:59Z","new_memo":"memo two","new_money":0.01,"new_secret":"secret two","new_text":"beta","new_tzi":"2021-12-31T23:59:59Z","new_whole":-7}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","exchangerate":1,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_name":"f1 row","new_secret":"secret one","new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+GET RetrieveAttributeChangeHistory(row, new_big): 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_big":9000000000},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_big":7}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_big":9000000000}}]}}
+GET RetrieveAttributeChangeHistory(row, new_choices): 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_choices":"100000002,100000000"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_choices":"100000001"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","new_choices":"100000002,100000000"}}]}}
+GET audits changedata of row: 400
+  {"error":{"code":"0x80040203","message":"Could not find a property named 'changedata' on type 'Microsoft.Dynamics.CRM.audit'."}}
+reader GET RetrieveRecordChangeHistory(row): 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f1audited_account","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","statecode":0,"statuscode":1},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","statecode":1,"statuscode":2}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:assignee}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:other account}","new_big":7,"new_choice":100000001,"new_choices":"100000001","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","new_dateonly":"2021-12-31T00:00:00Z","new_decimal":-0.0000000001,"new_flag":false,"new_float":-2.5,"new_local":"2021-12-31T23:59:59Z","new_memo":"memo two","new_money":0.01,"new_text":"beta","new_tzi":"2021-12-31T23:59:59Z","new_whole":-7}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f1audited","exchangerate":1,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_choices":"100000002,100000000","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:contact}","new_dateonly":"2020-01-02T00:00:00Z","new_decimal":1.0123456789,"new_flag":true,"new_float":3.14159,"new_local":"2020-01-02T03:04:05Z","new_memo":"memo one\nline two","new_money":12.34,"new_name":"f1 row","new_text":"alpha","new_tzi":"2020-01-02T03:04:05Z","new_whole":42,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+reader GET audits changedata of row: 400
+  {"error":{"code":"0x80040203","message":"Could not find a property named 'changedata' on type 'Microsoft.Dynamics.CRM.audit'."}}

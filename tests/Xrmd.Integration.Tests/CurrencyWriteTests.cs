@@ -648,7 +648,7 @@ public sealed class CurrencyWriteTests(XrmdFixture fx) : IAsyncLifetime
 
         var changedata = (string)(await ScalarAsync("SELECT changedata FROM data.audit WHERE objectid = @id AND action = @action",
             ("@id", id), ("@action", AuditActions.Update)))!;
-        var change = (AttributeChange)ChangeData.Deserialize(changedata);
+        var change = (SdkAttributeChange)AuditChangeSdk.Deserialize(changedata);
         change.New.Keys.Should().BeEquivalentTo([CurrencySchema.CurrencyId, CurrencySchema.ExchangeRate],
             "the computed rate is audited as any server-set column (fullname); a _base column is never audited");
         Convert.ToDecimal(change.Old[CurrencySchema.ExchangeRate], System.Globalization.CultureInfo.InvariantCulture).Should().Be(1.1m);

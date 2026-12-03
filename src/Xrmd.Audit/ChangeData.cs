@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 
 namespace Xrmd.Audit;
 
@@ -21,6 +23,9 @@ namespace Xrmd.Audit;
 /// </list>
 /// A whole number decodes as <see cref="int"/> when it fits and as <see cref="long"/> otherwise: the format does not tell an
 /// integer column from a big integer one, so a reader with the metadata converts a small big integer back to <see cref="long"/>.
+/// The codec writes and reads model values (<see cref="RecordReference"/>, <see cref="ChoiceValue"/>, <see cref="ChoiceValues"/>,
+/// <see cref="MoneyValue"/>, <see cref="AccessMask"/>, <see cref="PrivilegeGrant"/>); the stored text is the one the SDK values of
+/// the same columns gave before S.2f1, byte for byte.
 /// </remarks>
 public static class ChangeData
 {
@@ -114,8 +119,8 @@ public static class ChangeData
                     null => new AttributeChange(ReadValues(root, Old), ReadValues(root, New)),
                     Relationship => new RelationshipChange(Required(root, Relationship).GetString() ?? "",
                         Required(root, "targets").EnumerateArray().Select(ReadLookup).ToList()),
-                    Share => new ShareChange(ReadLookup(Required(root, "principal")), (AccessRights)Required(root, Old).GetInt32(),
-                        (AccessRights)Required(root, New).GetInt32()),
+                    Share => new ShareChange(ReadLookup(Required(root, "principal")), (AccessMask)Required(root, Old).GetInt32(),
+                        (AccessMask)Required(root, New).GetInt32()),
                     RolePrivileges => new RolePrivilegesChange(ReadPrivileges(Required(root, Old)), ReadPrivileges(Required(root, New))),
                     _ => throw new FormatException($"The audit change data has the unknown kind '{kind}'."),
                 };
@@ -160,20 +165,20 @@ public static class ChangeData
             case long number:
                 w.WriteNumberValue(number);
                 break;
-            case EntityReference reference:
+            case RecordReference reference:
                 WriteLookup(w, reference);
                 break;
-            case OptionSetValueCollection options:
+            case ChoiceValues options:
                 w.WriteStartObject();
                 w.WriteStartArray(Options);
                 foreach (var option in options) w.WriteNumberValue(option.Value);
                 w.WriteEndArray();
                 w.WriteEndObject();
                 break;
-            case OptionSetValue option:
+            case ChoiceValue option:
                 Tagged(w, Option, () => w.WriteNumberValue(option.Value));
                 break;
-            case Money money:
+            case MoneyValue money:
                 Tagged(w, MoneyTag, () => w.WriteStringValue(money.Value.ToString(CultureInfo.InvariantCulture)));
                 break;
             case decimal number:
@@ -191,8 +196,39 @@ public static class ChangeData
                 break;
             default:
                 throw new NotSupportedException(
-                    $"The value of '{attribute}' ({value.GetType().Name}) cannot be stored in the audit change data.");
+                    $"The value of '{attribute}' ({SdkName(value)}) cannot be stored in the audit change data.");
         }
+    }
+
+    /// <summary>
+    /// The type name the fault text of an unstorable value prints: the SDK name of a model twin of an SDK value (a record, a reference,
+    /// a collection, a choice, money, an access mask, a privilege, a column set, a query, a relationship, a parameter collection or an
+    /// aliased value), as a caller saw it when the change held SDK values (Dataverse's public type names, as text); an array by the
+    /// name of its element, then its brackets; the CLR name of anything else (a byte array's <c>Byte[]</c>).
+    /// </summary>
+    private static string SdkName(object value) => SdkName(value.GetType());
+
+    private static string SdkName(Type type)
+    {
+        if (type.IsArray && type.GetElementType() is { } element) return SdkName(element) + type.Name[element.Name.Length..];
+        return type == typeof(Record) ? "Entity"
+            : type == typeof(RecordReference) ? "EntityReference"
+            : type == typeof(RecordCollection) ? "EntityCollection"
+            : type == typeof(RecordReferenceCollection) ? "EntityReferenceCollection"
+            : type == typeof(AliasedColumnValue) ? "AliasedValue"
+            : type == typeof(ChoiceValue) ? "OptionSetValue"
+            : type == typeof(ChoiceValues) ? "OptionSetValueCollection"
+            : type == typeof(MoneyValue) ? "Money"
+            : type == typeof(ColumnSelection) ? "ColumnSet"
+            : type == typeof(RelationshipName) ? "Relationship"
+            : type == typeof(AccessMask) ? "AccessRights"
+            : type == typeof(PrivilegeGrant) ? "RolePrivilege"
+            : type == typeof(PrincipalAccessValue) ? "PrincipalAccess"
+            : type == typeof(RecordQuery) ? "QueryExpression"
+            : type == typeof(AttributeQuery) ? "QueryByAttribute"
+            : type == typeof(FetchQuery) ? "FetchExpression"
+            : type == typeof(ParameterBag) ? "ParameterCollection"
+            : type.Name;
     }
 
     private static void Tagged(Utf8JsonWriter w, string tag, Action write)
@@ -203,7 +239,7 @@ public static class ChangeData
         w.WriteEndObject();
     }
 
-    private static void WriteLookup(Utf8JsonWriter w, EntityReference reference)
+    private static void WriteLookup(Utf8JsonWriter w, RecordReference reference)
     {
         w.WriteStartObject();
         w.WriteStartObject(Lookup);
@@ -215,7 +251,7 @@ public static class ChangeData
         w.WriteEndObject();
     }
 
-    private static void WritePrivileges(Utf8JsonWriter w, string name, IReadOnlyList<RolePrivilege> privileges)
+    private static void WritePrivileges(Utf8JsonWriter w, string name, IReadOnlyList<PrivilegeGrant> privileges)
     {
         w.WriteStartArray(name);
         foreach (var privilege in privileges)
@@ -274,9 +310,9 @@ public static class ChangeData
                 return tag switch
                 {
                     Lookup => ReadLookup(e),
-                    Option => new OptionSetValue(value.GetInt32()),
-                    Options => new OptionSetValueCollection(value.EnumerateArray().Select(o => new OptionSetValue(o.GetInt32())).ToList()),
-                    MoneyTag => new Money(decimal.Parse(value.GetString()!, NumberStyles.Number, CultureInfo.InvariantCulture)),
+                    Option => new ChoiceValue(value.GetInt32()),
+                    Options => ReadOptions(value),
+                    MoneyTag => new MoneyValue(decimal.Parse(value.GetString()!, NumberStyles.Number, CultureInfo.InvariantCulture)),
                     DecimalTag => decimal.Parse(value.GetString()!, NumberStyles.Number, CultureInfo.InvariantCulture),
                     DoubleTag => value.GetDouble(),
                     DateTimeTag => DateTime.SpecifyKind(DateTime.ParseExact(value.GetString()!, DateTimeFormat, CultureInfo.InvariantCulture,
@@ -289,16 +325,34 @@ public static class ChangeData
         }
     }
 
-    private static EntityReference ReadLookup(JsonElement e)
+    private static ChoiceValues ReadOptions(JsonElement value)
+    {
+        var options = new ChoiceValues();
+        foreach (var option in value.EnumerateArray()) options.Add(new ChoiceValue(option.GetInt32()));
+        return options;
+    }
+
+    private static RecordReference ReadLookup(JsonElement e)
     {
         var lookup = Required(e, Lookup);
-        return new EntityReference(Required(lookup, "logicalName").GetString(), Required(lookup, "id").GetGuid())
+        // A stored null logical name passes through as today (the "!" only satisfies the non-nullable member).
+        // Read in today's order (logical name, then id), so a lookup missing both names the same member as before.
+        var logicalName = Required(lookup, "logicalName").GetString();
+        var id = Required(lookup, "id").GetGuid();
+        return new RecordReference
         {
+            LogicalName = logicalName!,
+            Id = id,
             Name = lookup.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String ? name.GetString() : null,
         };
     }
 
-    private static List<RolePrivilege> ReadPrivileges(JsonElement e) =>
-        e.EnumerateArray().Select(p => new RolePrivilege(Required(p, "depth").GetInt32(), Required(p, "id").GetGuid(),
-            Required(p, "businessUnitId").GetGuid())).ToList();
+    // A depth is cast as it is stored: an undefined depth reads back unchanged, as the SDK privilege's constructor kept it.
+    private static List<PrivilegeGrant> ReadPrivileges(JsonElement e) =>
+        e.EnumerateArray().Select(p =>
+        {
+            var depth = Required(p, "depth").GetInt32();
+            var id = Required(p, "id").GetGuid();
+            return new PrivilegeGrant(id, null, Required(p, "businessUnitId").GetGuid(), (PrivilegeScope)depth);
+        }).ToList();
 }

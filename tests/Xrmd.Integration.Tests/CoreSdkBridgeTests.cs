@@ -23,10 +23,11 @@ namespace Xrmd.Integration.Tests;
 /// S.2e3b Task 4 (plan Decision 5): each write bridge of <see cref="CoreSdkBridges"/> skips its SDK helper when the helper's own guard
 /// says it does nothing (no crossing counted, the row untouched) and otherwise crosses once, the helper's change read back into the
 /// same <see cref="Record"/> (or its fault raised). The crossings are counted for this test's flow only
-/// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. Task 5 adds the bridges after the write
-/// (audit). The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
+/// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. (Task 5 added the bridges after the write, the audit ones, which went
+/// in S.2f1.) The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
 /// <see cref="Stage20ModelTests"/>, S.2e4a Task 3 to <see cref="RollupEdgeProbeTests"/>, S.2e4c1 Tasks 2 to 4 to
-/// <see cref="MailEdgeProbeTests"/>, S.2e4d1 Tasks 2 and 3 to <see cref="ElasticEdgeProbeTests"/>.
+/// <see cref="MailEdgeProbeTests"/>, S.2e4d1 Tasks 2 and 3 to <see cref="ElasticEdgeProbeTests"/>, S.2f1 Task 3 (the audit bridge) to
+/// <see cref="AuditWriteProbeTests.Audit_writes_cross_no_bridge"/>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class CoreSdkBridgeTests(XrmdFixture fx)
@@ -84,37 +85,6 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
     {
         result.Fault.Should().BeNull();
         result.Crossings.Should().Be(1);
-    }
-
-    [Fact]
-    public async Task Bridge_skips_WriteAudit_when_not_audited()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await using var scope = kit.Services.CreateAsyncScope();
-        var audit = scope.ServiceProvider.GetRequiredService<Xrmd.Audit.AuditWriter>();
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        await TestEntities.EnsurePipeAsync(kit.Store);
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.WriteAuditAsync(audit, session.S, kit.Caller, 1, 1,
-            kit.Store.GetTable(TestEntities.Pipe)!, Unknown, null, new Record(TestEntities.Pipe) { ["pb_name"] = "crb" }, default)));
-        var audited = (await kit.AuditedRowAsync()).Row;
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.WriteAuditAsync(audit, session.S, kit.Caller, 1, 1,
-            kit.Store.GetTable(audited.LogicalName)!, audited.Id, null, null, default)));
-    }
-
-    [Fact]
-    public async Task Bridge_runs_WriteAudit_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var audited = (await kit.AuditedRowAsync()).Row;
-        await using var scope = kit.Services.CreateAsyncScope();
-        var audit = scope.ServiceProvider.GetRequiredService<Xrmd.Audit.AuditWriter>();
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.WriteAuditAsync(audit, session.S, kit.Caller, 2, 2,
-            kit.Store.GetTable(audited.LogicalName)!, audited.Id, new Record(audited.LogicalName) { ["new_name"] = "crb before" },
-            new Record(audited.LogicalName) { ["new_name"] = "crb after" }, default)));
-        await using var cmd = session.S.Command("SELECT COUNT(*) FROM data.audit WHERE objectid = @id AND changedata LIKE '%crb after%'");
-        cmd.AddParameter("@id", System.Data.DbType.Guid, audited.Id);
-        Convert.ToInt32(await cmd.ExecuteScalarAsync()).Should().Be(1, "the audit row of the change is written");
     }
 
     // ---- Files, duplicates, rollups ----

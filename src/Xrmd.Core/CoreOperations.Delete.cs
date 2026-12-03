@@ -78,8 +78,8 @@ public sealed partial class CoreOperations
             }
             // The audited columns of the record, read before it goes under an update lock (only when the table is audited).
             Record? before = null;
-            if (await CoreSdkBridges.IsAuditedAsync(audit, s, m, ct) && await LockRowAsync(s, m, id, ct))
-                before = await AuditImageAsync(s, m, id, CoreSdkBridges.AuditedColumns(m), ct);
+            if (await audit.IsAuditedAsync(s, m, ct) && await LockRowAsync(s, m, id, ct))
+                before = await AuditImageAsync(s, m, id, AuditedColumns(m), ct);
             // Plan 4.1b: an attachment's email counts its attachments (unless the email is the one being deleted); locked before the row goes.
             Guid? attachedTo = null;
             if (table == MailSchema.Attachment && await EmailAttachments.StoredEmailAsync(s, m, id, ct) is { } owner
@@ -105,7 +105,7 @@ public sealed partial class CoreOperations
             if (table == DuplicateDetectionSchema.Rule) await duplicates.OnRuleDeletedAsync(s, id, ct);
             if (table == AsyncOperation) await duplicates.OnJobEndedAsync(s, id, ct);
             if (before is not null)
-                await CoreSdkBridges.WriteAuditAsync(audit, s, caller, AuditActions.Delete, AuditOperations.Delete, m, id, before, null, ct);
+                await WriteAttributeAuditAsync(s, caller, AuditActions.Delete, AuditOperations.Delete, m, id, before, null, ct);
             await DeleteDependentRowsAsync(s, table, id, ct);
             // Plan 2.11 (A10, pre-flight C10): a deleted party record keeps its party rows, marked ispartydeleted (users are never deleted).
             if (ActivitySchema.PartyRecordTables.Contains(table) || table == Team)

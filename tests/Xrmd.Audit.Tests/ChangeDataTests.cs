@@ -1,12 +1,12 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 
 namespace Xrmd.Audit.Tests;
 
 /// <summary>
-/// The <c>changedata</c> codec (plan 13, ruling A3): every value type round-trips to the same SDK type without metadata, long
+/// The <c>changedata</c> codec (plan 13, ruling A3): every value type round-trips to the same model type without metadata, long
 /// strings are capped, and the format carries a version that unknown readers refuse.
 /// </summary>
 public sealed class ChangeDataTests
@@ -29,15 +29,15 @@ public sealed class ChangeDataTests
             ["numberofemployees"] = 42,
             ["new_big"] = 9_000_000_000L,
             ["donotemail"] = true,
-            ["industrycode"] = new OptionSetValue(7),
-            ["new_colors"] = new OptionSetValueCollection([new OptionSetValue(1), new OptionSetValue(3)]),
-            ["revenue"] = new Money(1234567.89m),
+            ["industrycode"] = new ChoiceValue(7),
+            ["new_colors"] = new ChoiceValues { new(1), new(3) },
+            ["revenue"] = new MoneyValue(1234567.89m),
             ["new_rate"] = 0.1234567890m,
             ["new_ratio"] = 2.5e-7,
             ["new_when"] = when,
             ["new_key"] = AccountId,
-            ["primarycontactid"] = new EntityReference("contact", UserId) { Name = "Ada Lovelace" },
-            ["new_owner"] = new EntityReference("team", AccountId),
+            ["primarycontactid"] = new RecordReference { LogicalName = "contact", Id = UserId, Name = "Ada Lovelace" },
+            ["new_owner"] = new RecordReference { LogicalName = "team", Id = AccountId },
             ["fax"] = null,
         };
 
@@ -51,9 +51,9 @@ public sealed class ChangeDataTests
         n["numberofemployees"].Should().BeOfType<int>().Which.Should().Be(42);
         n["new_big"].Should().BeOfType<long>().Which.Should().Be(9_000_000_000L);
         n["donotemail"].Should().Be(true);
-        n["industrycode"].Should().BeOfType<OptionSetValue>().Which.Value.Should().Be(7);
-        n["new_colors"].Should().BeOfType<OptionSetValueCollection>().Which.Select(o => o.Value).Should().Equal(1, 3);
-        n["revenue"].Should().BeOfType<Money>().Which.Value.Should().Be(1234567.89m);
+        n["industrycode"].Should().BeOfType<ChoiceValue>().Which.Value.Should().Be(7);
+        n["new_colors"].Should().BeOfType<ChoiceValues>().Which.Select(o => o.Value).Should().Equal(1, 3);
+        n["revenue"].Should().BeOfType<MoneyValue>().Which.Value.Should().Be(1234567.89m);
         n["new_rate"].Should().BeOfType<decimal>().Which.Should().Be(0.1234567890m);
         n["new_ratio"].Should().BeOfType<double>().Which.Should().Be(2.5e-7);
         var date = n["new_when"].Should().BeOfType<DateTime>().Subject;
@@ -61,9 +61,9 @@ public sealed class ChangeDataTests
         date.Kind.Should().Be(DateTimeKind.Utc);
         date.Millisecond.Should().Be(123);
         n["new_key"].Should().BeOfType<Guid>().Which.Should().Be(AccountId);
-        var lookup = n["primarycontactid"].Should().BeOfType<EntityReference>().Subject;
+        var lookup = n["primarycontactid"].Should().BeOfType<RecordReference>().Subject;
         (lookup.LogicalName, lookup.Id, lookup.Name).Should().Be(("contact", UserId, "Ada Lovelace"));
-        var polymorphic = n["new_owner"].Should().BeOfType<EntityReference>().Subject;
+        var polymorphic = n["new_owner"].Should().BeOfType<RecordReference>().Subject;
         (polymorphic.LogicalName, polymorphic.Id).Should().Be(("team", AccountId));
         polymorphic.Name.Should().BeNull();
         n["fax"].Should().BeNull();
@@ -109,36 +109,71 @@ public sealed class ChangeDataTests
         act.Should().Throw<NotSupportedException>().WithMessage("*image*");
     }
 
+    /// <summary>
+    /// The refusal names the SDK type a caller saw when the change held SDK values, for every model twin of an SDK value (arrays by
+    /// their element), and the CLR name of any other type: never a model type name.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Unstorable))]
+    public void ChangeData_refusal_names_the_sdk_type(object value, string name)
+    {
+        var change = new AttributeChange(new Dictionary<string, object?>(), new Dictionary<string, object?> { ["new_x"] = value });
+        var act = () => ChangeData.Serialize(change);
+        act.Should().Throw<NotSupportedException>().WithMessage($"The value of 'new_x' ({name}) cannot be stored in the audit change data.");
+    }
+
+    public static TheoryData<object, string> Unstorable() => new()
+    {
+        { AccessMask.ReadAccess, "AccessRights" },
+        { new PrivilegeGrant(AccountId, null, UserId, PrivilegeScope.Basic), "RolePrivilege" },
+        { new PrincipalAccessValue(new RecordReference { LogicalName = "team", Id = UserId }, AccessMask.ReadAccess), "PrincipalAccess" },
+        { new ColumnSelection(), "ColumnSet" },
+        { new RelationshipName("new_rel", null), "Relationship" },
+        { new Xrmd.Model.Messages.ParameterBag(), "ParameterCollection" },
+        { new Xrmd.Model.Query.FetchQuery(), "FetchExpression" },
+        { new Xrmd.Model.Records.Record("account"), "Entity" },
+        { new[] { new RecordReference { LogicalName = "contact", Id = UserId } }, "EntityReference[]" },
+        { new[] { new ChoiceValue(1) }, "OptionSetValue[]" },
+        { new[] { new MoneyValue(1m) }, "Money[]" },
+        { new[] { new PrivilegeGrant(AccountId, null, UserId, PrivilegeScope.Basic) }, "RolePrivilege[]" },
+        { new[] { new Xrmd.Model.Records.Record("account") }, "Entity[]" },
+        { new[] { new[] { new ChoiceValue(1) } }, "OptionSetValue[][]" },
+        { new ChoiceValue[1, 1], "OptionSetValue[,]" },
+        { new byte[] { 1 }, "Byte[]" },
+        { new object[] { 1 }, "Object[]" },
+        { TimeSpan.Zero, "TimeSpan" },
+    };
+
     [Fact]
     public void ChangeData_round_trips_relationship_share_and_role_privilege_events()
     {
         var relationship = new RelationshipChange("new_account_new_tag",
-            [new EntityReference("new_tag", AccountId) { Name = "Red" }, new EntityReference("new_tag", UserId)]);
+            [new RecordReference { LogicalName = "new_tag", Id = AccountId, Name = "Red" }, new RecordReference { LogicalName = "new_tag", Id = UserId }]);
         var json = ChangeData.Serialize(relationship);
         JsonNode.Parse(json)!["kind"]!.GetValue<string>().Should().Be("relationship");
         var r = ChangeData.Deserialize(json).Should().BeOfType<RelationshipChange>().Subject;
         r.Relationship.Should().Be("new_account_new_tag");
         r.Targets.Select(t => (t.LogicalName, t.Id, t.Name ?? "<null>")).Should().Equal(("new_tag", AccountId, "Red"), ("new_tag", UserId, "<null>"));
 
-        var share = new ShareChange(new EntityReference("systemuser", UserId) { Name = "Bob" }, AccessRights.ReadAccess,
-            AccessRights.ReadAccess | AccessRights.WriteAccess);
+        var share = new ShareChange(new RecordReference { LogicalName = "systemuser", Id = UserId, Name = "Bob" }, AccessMask.ReadAccess,
+            AccessMask.ReadAccess | AccessMask.WriteAccess);
         json = ChangeData.Serialize(share);
         JsonNode.Parse(json)!["kind"]!.GetValue<string>().Should().Be("share");
-        JsonNode.Parse(json)!["new"]!.GetValue<int>().Should().Be((int)(AccessRights.ReadAccess | AccessRights.WriteAccess));
+        JsonNode.Parse(json)!["new"]!.GetValue<int>().Should().Be((int)(AccessMask.ReadAccess | AccessMask.WriteAccess));
         var s = ChangeData.Deserialize(json).Should().BeOfType<ShareChange>().Subject;
         (s.Principal.LogicalName, s.Principal.Id, s.Principal.Name).Should().Be(("systemuser", UserId, "Bob"));
-        s.Old.Should().Be(AccessRights.ReadAccess);
-        s.New.Should().Be(AccessRights.ReadAccess | AccessRights.WriteAccess);
+        s.Old.Should().Be(AccessMask.ReadAccess);
+        s.New.Should().Be(AccessMask.ReadAccess | AccessMask.WriteAccess);
 
         var bu = Guid.NewGuid();
         var privileges = new RolePrivilegesChange(
-            [new RolePrivilege((int)PrivilegeDepth.Basic, AccountId, bu)],
-            [new RolePrivilege((int)PrivilegeDepth.Global, AccountId, bu), new RolePrivilege((int)PrivilegeDepth.Local, UserId)]);
+            [new PrivilegeGrant(AccountId, null, bu, PrivilegeScope.Basic)],
+            [new PrivilegeGrant(AccountId, null, bu, PrivilegeScope.Global), new PrivilegeGrant(UserId, null, Guid.Empty, PrivilegeScope.Local)]);
         json = ChangeData.Serialize(privileges);
         JsonNode.Parse(json)!["kind"]!.GetValue<string>().Should().Be("roleprivileges");
         var p = ChangeData.Deserialize(json).Should().BeOfType<RolePrivilegesChange>().Subject;
-        p.Old.Select(x => (x.PrivilegeId, x.Depth, x.BusinessUnitId)).Should().Equal((AccountId, PrivilegeDepth.Basic, bu));
+        p.Old.Select(x => (x.PrivilegeId, x.Depth, x.BusinessUnitId)).Should().Equal((AccountId, PrivilegeScope.Basic, bu));
         p.New.Select(x => (x.PrivilegeId, x.Depth, x.BusinessUnitId))
-            .Should().Equal((AccountId, PrivilegeDepth.Global, bu), (UserId, PrivilegeDepth.Local, Guid.Empty));
+            .Should().Equal((AccountId, PrivilegeScope.Global, bu), (UserId, PrivilegeScope.Local, Guid.Empty));
     }
 }

@@ -167,9 +167,9 @@ public sealed partial class CoreOperations
         // The audited columns this Update writes, read before it under an update lock (only when the table is audited).
         string[] audited = [];
         Record? before = null;
-        if (await CoreSdkBridges.IsAuditedAsync(audit, s, m, ct))
+        if (await audit.IsAuditedAsync(s, m, ct))
         {
-            audited = CoreSdkBridges.AuditedColumns(m).Where(row.Contains).ToArray();
+            audited = AuditedColumns(m).Where(row.Contains).ToArray();
             if (audited.Length > 0 && await LockRowAsync(s, m, id, ct)) before = await AuditImageAsync(s, m, id, audited, ct);
         }
 
@@ -213,7 +213,7 @@ public sealed partial class CoreOperations
             await CurrencyMessages.CopyBaseCurrencyAsync(s, id, ct);
         if (CurrencyMessages.InvalidatesCatalog(m.LogicalName!)) CurrencyMessages.InvalidateAfterTransaction(currencies, s);
         if (before is not null)
-            await CoreSdkBridges.WriteAuditAsync(audit, s, caller, auditAction, AuditOperations.Update, m, id, before,
+            await WriteAttributeAuditAsync(s, caller, auditAction, AuditOperations.Update, m, id, before,
                 await AuditImageAsync(s, m, id, audited, ct), ct);
         if (ComponentType.OfTable(m.LogicalName!) is { } componentType) await MarkChangedAsync(s, caller, componentType, id, ct);
         await MarkParentChangedAsync(s, caller, m.LogicalName, id, null, ct);
