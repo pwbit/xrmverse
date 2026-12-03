@@ -14,8 +14,8 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the Assign, Associate and Disassociate bodies on the model. The SDK twins <c>AssignAsync</c> and <c>AssociateAsync</c>
-/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) read their parameters in and run the same bodies; <see cref="SecurityAdministration"/> and
-/// the audit writer, which still take SDK references, are reached through <see cref="CoreSdkBridges"/>.
+/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) read their parameters in and run the same bodies. <see cref="SecurityAdministration"/> and
+/// the audit writer took SDK references until S.2e3c2a and S.2f1.
 /// </summary>
 public sealed partial class CoreOperations
 {

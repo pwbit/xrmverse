@@ -19,8 +19,7 @@ namespace Xrmd.Core;
 /// <summary>
 /// S.2e3b: the write helpers of Create and Update on the model (validation, owner, state and status, business unit, full name, note
 /// and attachment bodies, auto-numbers, references, activity rows). They read <see cref="TableDefinition"/> and
-/// <see cref="ColumnDefinition"/> metadata and change <see cref="Record"/> rows; a helper of another step that still takes SDK records
-/// is reached through <see cref="CoreSdkBridges"/>.
+/// <see cref="ColumnDefinition"/> metadata and change <see cref="Record"/> rows.
 /// </summary>
 public sealed partial class CoreOperations
 {

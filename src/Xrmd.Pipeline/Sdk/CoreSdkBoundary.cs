@@ -45,9 +45,10 @@ public static class CoreSdkBoundary
     /// S.2e3c1, Decision 7): the nested delegate through <see cref="CrudNested"/>, the server values read in as model values, the
     /// caller's Target kept in step (<see cref="KeepCallerTarget"/>, also when the core fails), and the model response paired with
     /// today's typed SDK response (<see cref="CoreResponses.Typed"/>) in <paramref name="mirror"/>, either filled with plain copies of
-    /// the rows of a Retrieve, RetrieveMultiple or RetrieveDuplicates (<see cref="CopyReadResults"/>) or written out once. The model response returned is
-    /// that ordinary twin, not a shell. Since S.2f4 (Decision 3) the core answers every core message on the model: a name it does not
-    /// answer on the model is no core message, and the core refuses it (unchanged, nothing paired).
+    /// the rows of a Retrieve, RetrieveMultiple, RetrieveDuplicates or RetrieveEntityChanges (<see cref="CopyReadResults"/>) or written
+    /// out once. The model response returned is that ordinary twin, not a shell. Since S.2f4 (Decision 3) the core answers every core
+    /// message on the model: a name it does not answer on the model is no core message, and the core refuses it (unchanged, nothing
+    /// paired).
     /// </summary>
     /// <remarks><see cref="CoreCall.ServerSetValues"/> of <paramref name="call"/> are SDK or model values, as
     /// <see cref="InvocationContext.ServerSetValues"/> are: an SDK value is read in, a model value is kept as it is.</remarks>
@@ -74,7 +75,7 @@ public static class CoreSdkBoundary
         // The core answers a message on the model with its canonical name (S.2e3c3b1 Task 2, F2).
         var typed = CoreResponses.Typed(response.Name ?? "");
         mirror.Pair(response, typed);
-        if (response.Name is "Retrieve" or "RetrieveMultiple" or "RetrieveDuplicates") CopyReadResults(response, typed);
+        if (response.Name is "Retrieve" or "RetrieveMultiple" or "RetrieveDuplicates" or "RetrieveEntityChanges") CopyReadResults(response, typed);
         else mirror.Out(response);
         return response;
     }
@@ -235,9 +236,10 @@ public static class CoreSdkBoundary
         values?.ToDictionary(kv => kv.Key, kv => SdkRecords.ValueToModel(kv.Value), StringComparer.Ordinal);
 
     /// <summary>
-    /// Ruling 8a: the rows of a Retrieve, RetrieveMultiple or RetrieveDuplicates (S.2e4b, Decision 6) answer go into the typed SDK
-    /// response as plain copies (<see cref="SdkRecords.ValueToSdk"/>), as the SDK handler built them before S.2e3b (and RetrieveDuplicates'
-    /// before S.2e4b), not through the chain mirror: an SDK caller
+    /// Ruling 8a: the rows of a Retrieve, RetrieveMultiple, RetrieveDuplicates (S.2e4b, Decision 6) or RetrieveEntityChanges answer go
+    /// into the typed SDK response as plain copies, as the SDK handler built them before S.2e3b (RetrieveDuplicates' before S.2e4b),
+    /// not through the chain mirror. S.2f5c (Decision 3): the change page, a top-level part, goes through
+    /// <see cref="SdkMessages.TopValueToSdk"/>, the same as <see cref="SdkRecords.ValueToSdk"/> for every other result. An SDK caller
     /// that only reads them (the Web API, the organization service, a plug-in's own call) pays one copy per row and no mirror pairing.
     /// The model response stays paired with the typed one, so a reader that needs the same instances back (the observed pipeline: a step
     /// at stage 40, a workflow, <c>FinishResponse</c>) gets the model rows and writes them out through the mirror itself, which replaces
@@ -247,7 +249,7 @@ public static class CoreSdkBoundary
     {
         typed.ResponseName = response.Name;
         typed.Results.Clear();
-        foreach (var (key, value) in response.Results) typed.Results[key] = SdkRecords.ValueToSdk(value);
+        foreach (var (key, value) in response.Results) typed.Results[key] = SdkMessages.TopValueToSdk(value);
     }
 
     /// <summary>
@@ -295,18 +297,23 @@ public static class CoreSdkBoundary
     /// built is registered with the mirror and written out into today's typed SDK request (<see cref="CoreResponses.TypedRequest"/>, a
     /// <see cref="DeleteRequest"/> for a cascaded child) carrying the SDK cascade mark. The guard and the pipeline read the cascade mark
     /// on the model request; the SDK copy serves only the SDK-typed callers of <see cref="ExecuteCoreAsync"/> and a plug-in that casts
-    /// the request. The model delegate runs on the model request itself.
+    /// the request. The model delegate runs on the model request itself. The answer the core gets is current (S.2f5c, Decision 4): when
+    /// the mirror holds its SDK twin (an unread shell, or a response the pipeline answered after its steps, which a post-operation step
+    /// may have changed), that twin is read in first, so its results are the ones the SDK response holds; otherwise the answer is
+    /// returned as it is.
     /// </summary>
     private static NestedRequest? CrudNested(SdkMirror mirror, NestedRequest? nested) =>
         nested is null
             ? null
-            : (request, ct) =>
+            : async (request, ct) =>
             {
                 SdkMirror.Register(request, mirror);
                 if (!mirror.TryGetSdk(request, out _)) mirror.Pair(request, CoreResponses.TypedRequest(request.Name));
                 var sdk = mirror.Out(request)!;
                 if (CascadeHint.IsMarked(request)) CascadeHint.Mark(sdk);
-                return nested(request, ct);
+                var answer = await nested(request, ct);
+                if (answer is null) return answer!;
+                return mirror.TryGetSdk(answer, out var twin) && twin is OrganizationResponse response ? mirror.In(response)! : answer;
             };
 }
 

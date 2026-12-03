@@ -535,7 +535,7 @@ public sealed class QueueMessages
         {
             if (nested is null) return await core.CreateRecordAsync(s, caller, record, ct);
             var request = new Request { Name = "Create", Parameters = { ["Target"] = record } };
-            return (Guid)CoreSdkBridges.NestedResponse(request, await nested(request, ct)).Results["id"]!;
+            return (Guid)(await nested(request, ct)).Results["id"]!;
         }
 
         public Task UpdateAsync(Record record, CancellationToken ct) => nested is null

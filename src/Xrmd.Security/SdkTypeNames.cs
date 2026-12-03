@@ -43,6 +43,13 @@ internal static class SdkTypeNames
         [typeof(ShareAuditEntry)] = "Microsoft.Crm.Sdk.Messages.ShareAuditDetail",
         [typeof(RolePrivilegeAuditEntry)] = "Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail",
         [typeof(AuditEntryCollection)] = "Microsoft.Crm.Sdk.Messages.AuditDetailCollection",
+        // S.2f5c Task 2 (Decision 2): the paging, which the SDK mirror reads in as its twin when it is a top-level value.
+        [typeof(QueryPaging)] = "Microsoft.Xrm.Sdk.Query.PagingInfo",
+        // S.2f5c Task 3 (Decision 3): the change page and its items, which the SDK mirror reads in as their twins when the page is a
+        // top-level value.
+        [typeof(RecordChanges)] = "Microsoft.Xrm.Sdk.BusinessEntityChanges",
+        [typeof(ChangedRecord)] = "Microsoft.Xrm.Sdk.NewOrUpdatedItem",
+        [typeof(RemovedRecord)] = "Microsoft.Xrm.Sdk.RemovedOrDeletedItem",
     };
 
     /// <summary>The name a fault text shows for a value of <paramref name="type"/>.</summary>

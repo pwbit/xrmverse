@@ -1,0 +1,29 @@
+--- organization service ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:case 0 stored queueitem}
+  queueitem rows of the queue: 1
+    queueitemid={n:case 0 stored queueitem}, objectid={n:case 0 email}
+--- organization service, step at 40 on the queueitem Create sets id ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:id the step sets}
+  queueitem rows of the queue: 1
+    queueitemid={n:case 1 stored queueitem}, objectid={n:case 1 email}
+--- pipeline, step at 40 on the queueitem Create sets id ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:id the step sets}
+  queueitem rows of the queue: 1
+    queueitemid={n:case 2 stored queueitem}, objectid={n:case 2 email}
+--- public boundary, nested delegate runs the pipeline, step at 40 on the queueitem Create sets id ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:id the step sets}
+  queueitem rows of the queue: 1
+    queueitemid={n:case 3 stored queueitem}, objectid={n:case 3 email}
+--- public boundary, nested delegate answers a CreateResponse with a fixed id and writes nothing ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:id the delegate answers}
+  queueitem rows of the queue: 0
+--- public boundary without a nested delegate ---
+OK AddToQueueResponse|AddToQueue
+  QueueItemId: {n:case 5 stored queueitem}
+  queueitem rows of the queue: 1
+    queueitemid={n:case 5 stored queueitem}, objectid={n:case 5 email}

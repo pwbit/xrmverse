@@ -1281,9 +1281,8 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     /// Decisions 5 and 6: for the four duplicate messages the core's SDK boundary pairs each model response with today's typed SDK
     /// response, and through the pipeline each reaches the core as a model request (<c>BusinessEntity</c> a
     /// <see cref="Xrmd.Model.Records.Record"/>, <c>Query</c> a model query definition), answered there. RetrieveDuplicates'
-    /// <c>PagingInfo</c> is a top-level SDK <c>PagingInfo</c>, which the mirror carries as its own twin (as RetrieveEntityChanges'
-    /// <c>PageInfo</c>): the core reads it as a <see cref="Xrmd.Model.Query.QueryPaging"/> (a model caller's) or through the paging
-    /// bridge (an SDK caller's).
+    /// <c>PagingInfo</c> is a top-level SDK <c>PagingInfo</c>, which the mirror carries as a top-level part (S.2f5c, as
+    /// RetrieveEntityChanges' <c>PageInfo</c>): the core reads it as its <see cref="Xrmd.Model.Query.QueryPaging"/> twin.
     /// </summary>
     [Fact]
     public async Task Duplicate_messages_left_the_bridge()
@@ -1338,7 +1337,8 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
             foreach (var name in DuplicateMessages) entered.Where(r => r.Name == name).Should().ContainSingle(name);
             var retrieve = entered.Single(r => r.Name == Retrieve);
             retrieve.Parameters["BusinessEntity"].Should().BeOfType<Xrmd.Model.Records.Record>();
-            retrieve.Parameters["PagingInfo"].Should().BeSameAs(paging, "a top-level PagingInfo is its own twin, read by the paging bridge");
+            retrieve.Parameters["PagingInfo"].Should().BeOfType<Xrmd.Model.Query.QueryPaging>("a top-level PagingInfo crosses as its QueryPaging twin")
+                .Which.Should().Match<Xrmd.Model.Query.QueryPaging>(p => p.Count == 1 && p.PageNumber == 1);
             entered.Single(r => r.Name == Bulk).Parameters["Query"].Should().BeOfType<Xrmd.Model.Query.RecordQuery>();
         }
         finally

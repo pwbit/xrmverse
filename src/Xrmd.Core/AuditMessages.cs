@@ -203,15 +203,14 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
         request.Parameters.TryGetValue(name, out var value) && value is T typed ? typed : throw Missing(request, name);
 
     /// <summary>
-    /// The optional <c>PagingInfo</c>: a model caller's <see cref="QueryPaging"/>, or an SDK caller's paging, which crosses the mirror as
-    /// its own twin and is read through the paging bridge (<see cref="CoreSdkBridges.Paging"/>, as RetrieveDuplicates reads it); any
-    /// other value is refused with today's text.
+    /// The optional <c>PagingInfo</c>: a <see cref="QueryPaging"/>, a model caller's or an SDK caller's paging, which crosses the
+    /// mirror as a top-level part, its twin (S.2f5c, as RetrieveDuplicates reads it); any other value is refused with today's text.
     /// </summary>
     private static QueryPaging? Paging(Request request)
     {
         const string name = "PagingInfo";
         if (!request.Parameters.TryGetValue(name, out var value) || value is null) return null;
-        return value as QueryPaging ?? CoreSdkBridges.Paging(value) ?? throw XrmdFaultException.InvalidArgument(
+        return value as QueryPaging ?? throw XrmdFaultException.InvalidArgument(
             $"The parameter '{name}' of request '{request.Name}' must be a {SdkName(typeof(QueryPaging))}.");
     }
 

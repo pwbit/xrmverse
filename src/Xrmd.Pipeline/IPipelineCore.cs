@@ -6,7 +6,9 @@ namespace Xrmd.Pipeline;
 
 /// <summary>
 /// Runs a message through the pipeline within the current execution (see <see cref="CoreCall.Nested"/>). The model request belongs to
-/// the core's chain: its mirror (<c>SdkMirror.For</c>) is the core call's, so its SDK twin is the request the core built.
+/// the core's chain: its mirror (<c>SdkMirror.For</c>) is the core call's, so its SDK twin is the request the core built. The answer the
+/// core gets is current (S.2f5c, Decision 4): the SDK boundary reads in the SDK response the mirror pairs with it, so its results are
+/// the ones the pipeline's steps left.
 /// </summary>
 public delegate Task<Response> NestedRequest(Request request, CancellationToken ct);
 

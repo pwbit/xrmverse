@@ -47,8 +47,8 @@ public sealed record ChangePage(IReadOnlyList<Record> Updated, IReadOnlyList<Rec
 /// last restore (its time is raised to the whole second after <c>restored_at</c> when the clock is behind it), so the token of
 /// a sync right after a restore is valid.</para>
 /// <para>The caller's Global read on the table is the guard's (<c>SecurityGuard.DemandGlobalReadAsync</c>), not checked here.</para>
-/// <para>S.2e3c1 (Task 4): on the model request and records. The answer's <c>BusinessEntityChanges</c> has no model twin: it is built
-/// by <see cref="CoreSdkBridges.EntityChanges"/> and crosses the mirror as its own twin, as before. <see cref="ReadRequest(Request)"/>
+/// <para>S.2e3c1 (Task 4): on the model request and records. The answer's page is the model twin <see cref="RecordChanges"/> of the
+/// SDK's <c>BusinessEntityChanges</c> (S.2f5c, Decision 3), which the mirror pairs as a top-level part. <see cref="ReadRequest(Request)"/>
 /// has no SDK twin: nothing outside the core calls it (Task 4 ruling 4c; the Web API delta sends the request through the organization
 /// service).</para>
 /// </remarks>
@@ -71,8 +71,8 @@ public sealed class ChangeTracker(CoreOperations core, IMetadataStore store)
         var entity = CoreOperations.Parameter<string>(request, "EntityName", "String");
         var columns = CoreOperations.Parameter<ColumnSelection>(request, "Columns", "ColumnSet");
         var token = request.Parameters.TryGetValue("DataVersion", out var v) ? v as string : null;
-        // A PagingInfo parameter crosses the mirror as its own twin (it is a query part only inside a query).
-        var page = request.Parameters.TryGetValue("PageInfo", out var p) ? p as QueryPaging ?? CoreSdkBridges.Paging(p) : null;
+        // A PagingInfo parameter crosses the mirror as a top-level part, its QueryPaging twin (S.2f5c); any other value is no paging.
+        var page = request.Parameters.TryGetValue("PageInfo", out var p) ? p as QueryPaging : null;
         var metadataVersion = request.Parameters.TryGetValue("GetGlobalMetadataVersion", out var g) && g is true;
         return new ChangeQuery(entity, columns, token,
             page is { Count: not 0 } ? page.Count : MaxPageSize,
@@ -82,13 +82,22 @@ public sealed class ChangeTracker(CoreOperations core, IMetadataStore store)
     }
 
     /// <summary>
-    /// The RetrieveEntityChanges response of <paramref name="page"/>: its <c>EntityChanges</c>, updates as <c>NewOrUpdatedItem</c>,
-    /// then deletions (<see cref="CoreSdkBridges.EntityChanges"/>).
+    /// The RetrieveEntityChanges response of <paramref name="page"/>: its <c>EntityChanges</c>, a <see cref="RecordChanges"/> (S.2f5c)
+    /// holding a <see cref="ChangedRecord"/> per new or updated record (the record itself), then a <see cref="RemovedRecord"/> per
+    /// deletion (a reference of the table name and the id), and the page's token, paging and metadata version.
     /// </summary>
     public static Response ToResponse(ChangePage page)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return new Response { Name = MessageName, Results = { ["EntityChanges"] = CoreSdkBridges.EntityChanges(page) } };
+        var changes = new RecordChanges
+        {
+            DataToken = page.DataToken, MoreRecords = page.MoreRecords, PagingCookie = page.PagingCookie,
+            GlobalMetadataVersion = page.GlobalMetadataVersion,
+        };
+        foreach (var record in page.Updated) changes.Changes.Add(new ChangedRecord { NewOrUpdatedEntity = record });
+        foreach (var deleted in page.Deleted)
+            changes.Changes.Add(new RemovedRecord { RemovedItem = new RecordReference { LogicalName = deleted.LogicalName, Id = deleted.Id } });
+        return new Response { Name = MessageName, Results = { ["EntityChanges"] = changes } };
     }
 
     /// <summary>Reads one page of the changes of <paramref name="q"/> for <paramref name="caller"/> in <paramref name="s"/>.</summary>

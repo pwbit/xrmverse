@@ -9,8 +9,9 @@ namespace Xrmd.Abstractions.Sdk;
 
 /// <summary>
 /// Converters between the SDK's <see cref="RemoteExecutionContext"/> and our <see cref="RemoteContext"/>, recursive over the
-/// parent chain; values convert with <see cref="SdkRecords.ValueToModel"/> / <see cref="SdkRecords.ValueToSdk"/>. Every
-/// conversion copies into new instances.
+/// parent chain; parameter values convert with <see cref="SdkMessages.TopValueToModel"/> / <see cref="SdkMessages.TopValueToSdk"/>
+/// (S.2f5c: a top-level <c>PagingInfo</c> to its <c>QueryPaging</c> and back, every other value as
+/// <see cref="SdkRecords.ValueToModel"/> / <see cref="SdkRecords.ValueToSdk"/>). Every conversion copies into new instances.
 /// <para>
 /// <see cref="ModelCanCarry(RemoteExecutionContext)"/> and <see cref="ModelCanCarry(QueryBase)"/> decide, on the SDK object and
 /// before any conversion, whether the model set can carry every value (primitives string, bool, int, long, double, decimal, Guid,
@@ -26,9 +27,9 @@ public static class SdkRemoteContext
         ArgumentNullException.ThrowIfNull(context);
         var result = Scalars(context);
         result.ParentContext = context.ParentContext?.ToModel();
-        foreach (var p in context.InputParameters) result.InputParameters[p.Key] = SdkRecords.ValueToModel(p.Value);
-        foreach (var p in context.OutputParameters) result.OutputParameters[p.Key] = SdkRecords.ValueToModel(p.Value);
-        foreach (var p in context.SharedVariables) result.SharedVariables[p.Key] = SdkRecords.ValueToModel(p.Value);
+        foreach (var p in context.InputParameters) result.InputParameters[p.Key] = SdkMessages.TopValueToModel(p.Value);
+        foreach (var p in context.OutputParameters) result.OutputParameters[p.Key] = SdkMessages.TopValueToModel(p.Value);
+        foreach (var p in context.SharedVariables) result.SharedVariables[p.Key] = SdkMessages.TopValueToModel(p.Value);
         foreach (var i in context.PreEntityImages) result.PreEntityImages[i.Key] = i.Value.ToModel();
         foreach (var i in context.PostEntityImages) result.PostEntityImages[i.Key] = i.Value.ToModel();
         return result;
@@ -45,8 +46,8 @@ public static class SdkRemoteContext
         ArgumentNullException.ThrowIfNull(mirror);
         var result = Scalars(context);
         result.ParentContext = context.ParentContext?.ToModel(mirror);
-        // The collections cross whole, so their values convert by the value rules (an inner request or a paging held as a value is
-        // its own twin, as in ValueToModel).
+        // The collections cross whole, so their values convert by the top-level rules (an inner request is its own twin, as in
+        // ValueToModel; a PagingInfo is twinned as its QueryPaging, as in TopValueToModel, S.2f5c).
         foreach (var p in mirror.In(context.InputParameters)!) result.InputParameters[p.Key] = p.Value;
         foreach (var p in mirror.In(context.OutputParameters)!) result.OutputParameters[p.Key] = p.Value;
         foreach (var p in mirror.In(context.SharedVariables)!) result.SharedVariables[p.Key] = p.Value;
@@ -114,9 +115,9 @@ public static class SdkRemoteContext
             UserAzureActiveDirectoryObjectId = context.UserAzureActiveDirectoryObjectId,
             UserId = context.UserId,
         };
-        foreach (var p in context.InputParameters) result.InputParameters[p.Key] = SdkRecords.ValueToSdk(p.Value);
-        foreach (var p in context.OutputParameters) result.OutputParameters[p.Key] = SdkRecords.ValueToSdk(p.Value);
-        foreach (var p in context.SharedVariables) result.SharedVariables[p.Key] = SdkRecords.ValueToSdk(p.Value);
+        foreach (var p in context.InputParameters) result.InputParameters[p.Key] = SdkMessages.TopValueToSdk(p.Value);
+        foreach (var p in context.OutputParameters) result.OutputParameters[p.Key] = SdkMessages.TopValueToSdk(p.Value);
+        foreach (var p in context.SharedVariables) result.SharedVariables[p.Key] = SdkMessages.TopValueToSdk(p.Value);
         foreach (var i in context.PreEntityImages) result.PreEntityImages[i.Key] = i.Value.ToSdk();
         foreach (var i in context.PostEntityImages) result.PostEntityImages[i.Key] = i.Value.ToSdk();
         return result;

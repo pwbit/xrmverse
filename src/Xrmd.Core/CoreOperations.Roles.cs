@@ -14,8 +14,8 @@ namespace Xrmd.Core;
 /// S.2e3c1 (Task 4, Decisions 1 and 5): the role privilege messages (AddPrivilegesRole, ReplacePrivilegesRole, RemovePrivilegeRole and,
 /// outside the pipeline, RetrieveUserPrivileges), RetrieveExchangeRate (<see cref="CurrencyMessages"/>) and RetrieveEntityChanges
 /// (<see cref="Core.ChangeTracker"/>) on the model request. The privileges are model <see cref="PrivilegeGrant"/>s; the role's privileges
-/// before and after a change and the audit row still go through the SDK members of <see cref="SecurityAdministration"/> and the audit
-/// writer, reached through <see cref="CoreSdkBridges"/> (Decision 6). The SDK twin <c>RetrieveUserPrivilegesAsync</c> keeps today's
+/// before and after a change and the audit row went through the SDK members of <see cref="SecurityAdministration"/> and the audit
+/// writer (Decision 6) until S.2e3c2a and S.2f1. The SDK twin <c>RetrieveUserPrivilegesAsync</c> keeps today's
 /// name for the organization service.
 /// </summary>
 public sealed partial class CoreOperations

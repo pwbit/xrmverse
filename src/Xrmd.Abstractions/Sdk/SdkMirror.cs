@@ -40,9 +40,13 @@ namespace Xrmd.Abstractions.Sdk;
 /// exact known types are twinned by instance and refilled in place while their length stays. Attribute, parameter and condition values
 /// convert exactly like <see cref="SdkRecords.ValueToModel"/> (a <c>ParameterCollection</c> held as a value, a subclass
 /// included, S.2e4d2): values of any other type (<c>BooleanManagedProperty</c>, <c>byte[]</c>,
-/// <c>string[]</c>, subtype arrays, primitives, but also a <c>PagingInfo</c> parameter, an inner request or a filter held as a
-/// value) are their own twin, the same instance both ways. The parts of a query, record or message are twinned wherever they are
-/// members, and a part or message handed to <see cref="In(object?)"/> directly is twinned.
+/// <c>string[]</c>, subtype arrays, primitives, but also an inner request or a filter held as a value) are their own twin, the same
+/// instance both ways. The parts of a query, record or message are twinned wherever they are members, and a part or message handed
+/// to <see cref="In(object?)"/> directly is twinned. S.2f5c (Decision 2): a top-level value (directly in a request's parameters, a
+/// response's results or a context bag crossed whole) that is a top-level part (<see cref="SdkMessages.IsTopLevelPart"/>: a
+/// <c>PagingInfo</c>, or a change page, below) is twinned as a query part, by instance, the caller's own <c>PagingInfo</c> written in
+/// place on the way out; the same value anywhere else (an attribute, a condition value, a <c>ParameterCollection</c> held as a value)
+/// is still its own twin.
 /// </para>
 /// <para>
 /// Instance sharing survives as it exists on the SDK side: one SDK value held in several slots (the same <c>OptionSetValue</c> in
@@ -86,6 +90,14 @@ namespace Xrmd.Abstractions.Sdk;
 /// like a record, and only the members it carries are written, so its SDK twin keeps its own values for the others (a fresh one its
 /// constructor's). An SDK relationship detail with a null target, and a detail collection holding a detail of another kind, a null one or such a
 /// relationship detail, is its own twin.
+/// </para>
+/// <para>
+/// The change page (S.2f5c, Decision 3): a <c>BusinessEntityChanges</c> that is a top-level value
+/// (<see cref="SdkMessages.IsTopLevelPart"/>) is twinned by instance with a <see cref="RecordChanges"/>, its items with
+/// <see cref="ChangedRecord"/> and <see cref="RemovedRecord"/>. A page the model cannot carry whole
+/// (<see cref="SdkRecords.HasChangesTwin"/>: a null <c>Changes</c>, a null item, an item of another kind or with a mismatched
+/// <c>Type</c> or a null record or reference, a non-default <c>RecordCountLessThanMarv</c>, extension data, a subclass) is its own twin, and so is a page held anywhere else (an attribute, a
+/// <c>ParameterCollection</c> held as a value).
 /// </para>
 /// <para>
 /// One lock per mirror serializes every crossing. <see cref="SyncCount"/> counts the objects written so far (an object
@@ -302,6 +314,10 @@ public sealed class SdkMirror
         [typeof(ShareAuditEntry)] = typeof(ShareAuditDetail),
         [typeof(RolePrivilegeAuditEntry)] = typeof(RolePrivilegeAuditDetail),
         [typeof(AuditEntryCollection)] = typeof(AuditDetailCollection),
+        // S.2f5c (Decision 3): the change page.
+        [typeof(RecordChanges)] = typeof(BusinessEntityChanges),
+        [typeof(ChangedRecord)] = typeof(NewOrUpdatedItem),
+        [typeof(RemovedRecord)] = typeof(RemovedOrDeletedItem),
     };
 
     private object? Cross(object? value, bool toSdk)
@@ -379,6 +395,10 @@ public sealed class SdkMirror
         QueryLink l => Twin(l, _toSdk, _toModel, () => new LinkEntity(), SdkQueries.Fill, _sdkMap),
         QueryOrder o => Twin(o, _toSdk, _toModel, () => new OrderExpression(), (f, t, _) => SdkQueries.Fill(f, t), _sdkMap),
         QueryPaging p => Twin(p, _toSdk, _toModel, () => new PagingInfo(), (f, t, _) => SdkQueries.Fill(f, t), _sdkMap),
+        // S.2f5c (Decision 3): the change page, a top-level part, and its items, reached from the page's fill.
+        RecordChanges c => Twin(c, _toSdk, _toModel, () => new BusinessEntityChanges(), SdkRecords.Fill, _sdkMap),
+        ChangedRecord i => Twin(i, _toSdk, _toModel, () => new NewOrUpdatedItem(), SdkRecords.Fill, _sdkMap),
+        RemovedRecord i => Twin(i, _toSdk, _toModel, () => new RemovedOrDeletedItem(), SdkRecords.Fill, _sdkMap),
         _ => ToSdkValue(value, null, false),
     };
 
@@ -390,6 +410,11 @@ public sealed class SdkMirror
         LinkEntity l => Twin(l, _toModel, _toSdk, () => new QueryLink(), SdkQueries.Fill, _modelMap),
         OrderExpression o => Twin(o, _toModel, _toSdk, () => new QueryOrder(), (f, t, _) => SdkQueries.Fill(f, t), _modelMap),
         PagingInfo p => Twin(p, _toModel, _toSdk, () => new QueryPaging(), (f, t, _) => SdkQueries.Fill(f, t), _modelMap),
+        // S.2f5c (Decision 3): a change page the model can carry whole, and its items, reached from the page's fill; any other page
+        // is its own twin (the value rule below).
+        BusinessEntityChanges c when SdkRecords.HasChangesTwin(c) => Twin(c, _toModel, _toSdk, () => new RecordChanges(), SdkRecords.Fill, _modelMap),
+        NewOrUpdatedItem i when SdkRecords.HasChangeItemTwin(i) => Twin(i, _toModel, _toSdk, () => new ChangedRecord(), SdkRecords.Fill, _modelMap),
+        RemovedOrDeletedItem i when SdkRecords.HasChangeItemTwin(i) => Twin(i, _toModel, _toSdk, () => new RemovedRecord(), SdkRecords.Fill, _modelMap),
         _ => ToModelValue(value),
     };
 
@@ -411,7 +436,7 @@ public sealed class SdkMirror
         RelationshipName r => ValueOut(r, current, hasSlot, () => new Relationship(), (s, m) => SdkRecords.Fill(m, s)),
         AliasedColumnValue a => AliasedOut(a, current, hasSlot),
         // S.2e4d2 (ruling F1): a parameter bag held as a value (ExecuteCosmosSqlQuery's QueryParameters), twinned like the top-level one.
-        ParameterBag b => Twin(b, _toSdk, _toModel, () => new ParameterCollection(), SdkMessages.Fill, _sdkMap),
+        ParameterBag b => Twin(b, _toSdk, _toModel, () => new ParameterCollection(), SdkMessages.FillNested, _sdkMap),
         // S.2e3c1 Task 3 (Decision 3): the access values.
         AccessMask m => (AccessRights)(int)m,
         PrincipalAccessValue p => ValueOut(p, current, hasSlot, () => new PrincipalAccess(), (s, v) =>
@@ -469,7 +494,7 @@ public sealed class SdkMirror
         AliasedValue a => ValueIn(a, () => new AliasedColumnValue(a.EntityLogicalName, a.AttributeLogicalName, ToModelValue(a.Value))),
         // S.2e4d2 (ruling F1, final I1): a parameter collection held as a value, a subclass included, twinned like the top-level one;
         // the pairing gives the caller's own instance (of its own type) back on the way out.
-        ParameterCollection b => Twin(b, _toModel, _toSdk, () => new ParameterBag(), SdkMessages.Fill, _modelMap),
+        ParameterCollection b => Twin(b, _toModel, _toSdk, () => new ParameterBag(), SdkMessages.FillNested, _modelMap),
         // S.2e3c1 Task 3 (Decision 3): the access values. A PrincipalAccess is mutable on the SDK side and immutable on the model side,
         // paired by instance like an option value; its principal is twinned, so an unchanged one keeps its model value.
         AccessRights r => (AccessMask)(int)r,

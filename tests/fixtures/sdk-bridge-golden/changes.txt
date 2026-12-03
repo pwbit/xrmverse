@@ -1,0 +1,1224 @@
+=== members ===
+Microsoft.Xrm.Sdk.BusinessEntityChanges
+  ctor()
+  BusinessEntityChangesCollection Changes { get; set; }
+  String DataToken { get; set; }
+  ExtensionDataObject ExtensionData { get; set; }
+  String GlobalMetadataVersion { get; set; }
+  Boolean MoreRecords { get; set; }
+  String PagingCookie { get; set; }
+  Int32 RecordCountLessThanMarv { get; set; }
+Microsoft.Xrm.Sdk.NewOrUpdatedItem
+  ctor()
+  ctor(ChangeType type, Entity entity)
+  ExtensionDataObject ExtensionData { get; set; }
+  Entity NewOrUpdatedEntity { get; set; }
+  ChangeType Type { get; set; }
+Microsoft.Xrm.Sdk.RemovedOrDeletedItem
+  ctor()
+  ctor(ChangeType type, EntityReference entityReference)
+  ExtensionDataObject ExtensionData { get; set; }
+  EntityReference RemovedItem { get; set; }
+  ChangeType Type { get; set; }
+--- the steps leave the page as it is / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[3]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+--- the steps leave the page as it is / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[3]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+--- in place: DataToken set, the first item removed, new_name of every updated row set / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+--- in place: DataToken set, the first item removed, new_name of every updated row set / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+--- a replacement page with no item / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="replaced" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: null
+  the instance the step at rank 7 held: true
+--- a replacement page with no item / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="replaced" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: null
+  the instance the step at rank 7 held: true
+--- an item with a null entity appended / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[4]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+    [3] NewOrUpdatedItem Type=NewOrUpdated NewOrUpdatedEntity=null
+  the instance the step at rank 7 held: true
+--- an item with a null entity appended / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[4]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+    [3] NewOrUpdatedItem Type=NewOrUpdated NewOrUpdatedEntity=null
+  the instance the step at rank 7 held: true
+--- a webhook step after no change / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[3]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id1}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id2}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 1}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-1 updated"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 1}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-3"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              }
+            ],
+            "DataToken": "{token}",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id3}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id4}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- a webhook step after no change / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[3]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id5}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id6}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 1}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-1 updated"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 1}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-3"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              }
+            ],
+            "DataToken": "{token}",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id7}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id8}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- a webhook step after the in-place changes / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id9}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id10}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-set"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              }
+            ],
+            "DataToken": "f5c-token",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id11}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id12}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- a webhook step after the in-place changes / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id13}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id14}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-set"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              }
+            ],
+            "DataToken": "f5c-token",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id15}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id16}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- a webhook step after an item with a null entity / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[4]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+    [3] NewOrUpdatedItem Type=NewOrUpdated NewOrUpdatedEntity=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id17}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id18}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 1}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-1 updated"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 1}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-3"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": null,
+                "Type": 0
+              }
+            ],
+            "DataToken": "{token}",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id19}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id20}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- a webhook step after an item with a null entity / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="{token}" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[4]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 1} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 1}
+        new_name=String:"f5c-change-1 updated"
+    [1] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-change-3"
+    [2] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+    [3] NewOrUpdatedItem Type=NewOrUpdated NewOrUpdatedEntity=null
+  the instance the step at rank 7 held: true
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id21}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "EntityName",
+          "value": "new_f5ctracked"
+        },
+        {
+          "key": "DataVersion",
+          "value": "{token}"
+        },
+        {
+          "key": "PageInfo",
+          "value": {
+            "__type": "PagingInfo:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Count": 50,
+            "PageNumber": 1,
+            "PagingCookie": null,
+            "ReturnRecordCountLessThanMarv": false,
+            "ReturnTotalRecordCount": false
+          }
+        },
+        {
+          "key": "Columns",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "new_name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "RetrieveEntityChanges",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id22}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "EntityChanges",
+          "value": {
+            "__type": "BusinessEntityChanges:http://schemas.microsoft.com/xrm/7.1/Contracts",
+            "Changes": [
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 1}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-1 updated"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 1}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": {
+                  "Attributes": [
+                    {
+                      "key": "new_f5ctrackedid",
+                      "value": "{c:row 3}"
+                    },
+                    {
+                      "key": "new_name",
+                      "value": "f5c-change-3"
+                    }
+                  ],
+                  "EntityState": null,
+                  "FormattedValues": [],
+                  "Id": "{c:row 3}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "RelatedEntities": [],
+                  "RowVersion": "{rowversion}"
+                },
+                "Type": 0
+              },
+              {
+                "__type": "RemovedOrDeletedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "RemovedItem": {
+                  "Id": "{c:row 2}",
+                  "KeyAttributes": [],
+                  "LogicalName": "new_f5ctracked",
+                  "Name": null,
+                  "RowVersion": null
+                },
+                "Type": 1
+              },
+              {
+                "__type": "NewOrUpdatedItem:http://schemas.microsoft.com/xrm/7.1/Contracts",
+                "NewOrUpdatedEntity": null,
+                "Type": 0
+              }
+            ],
+            "DataToken": "{token}",
+            "GlobalMetadataVersion": null,
+            "MoreRecords": false,
+            "PagingCookie": null,
+            "RecordCountLessThanMarv": 0
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id23}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f5c hook RetrieveEntityChanges 40",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_f5ctracked",
+      "RequestId": "{id24}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+--- an asynchronous step at 40 (queued, not run) after the in-place changes / service ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  queued jobs: 1
+    messagename="RetrieveEntityChanges", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id25}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_f5ctracked</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>DataVersion</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">{token}</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PageInfo</d2p1:key>
+            <d2p1:value i:type="PagingInfo">
+              <Count>50</Count>
+              <PageNumber>1</PageNumber>
+              <PagingCookie i:nil="true" />
+              <ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv>
+              <ReturnTotalRecordCount>false</ReturnTotalRecordCount>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Columns</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>new_name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>RetrieveEntityChanges</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id26}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityChanges</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://schemas.microsoft.com/xrm/7.1/Contracts" i:type="d4p1:BusinessEntityChanges">
+              <d4p1:Changes>
+                <d4p1:anyType i:type="d4p1:NewOrUpdatedItem">
+                  <d4p1:NewOrUpdatedEntity>
+                    <Attributes>
+                      <KeyValuePairOfstringanyType>
+                        <d2p1:key>new_f5ctrackedid</d2p1:key>
+                        <d2p1:value xmlns:d10p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d10p1:guid">{c:row 3}</d2p1:value>
+                      </KeyValuePairOfstringanyType>
+                      <KeyValuePairOfstringanyType>
+                        <d2p1:key>new_name</d2p1:key>
+                        <d2p1:value xmlns:d10p1="http://www.w3.org/2001/XMLSchema" i:type="d10p1:string">f5c-set</d2p1:value>
+                      </KeyValuePairOfstringanyType>
+                    </Attributes>
+                    <EntityState i:nil="true" />
+                    <FormattedValues />
+                    <Id>{c:row 3}</Id>
+                    <KeyAttributes />
+                    <LogicalName>new_f5ctracked</LogicalName>
+                    <RelatedEntities />
+                    <RowVersion>{rowversion}</RowVersion>
+                  </d4p1:NewOrUpdatedEntity>
+                  <d4p1:Type>NewOrUpdated</d4p1:Type>
+                </d4p1:anyType>
+                <d4p1:anyType i:type="d4p1:RemovedOrDeletedItem">
+                  <d4p1:RemovedItem>
+                    <Id>{c:row 2}</Id>
+                    <KeyAttributes />
+                    <LogicalName>new_f5ctracked</LogicalName>
+                    <Name i:nil="true" />
+                    <RowVersion i:nil="true" />
+                  </d4p1:RemovedItem>
+                  <d4p1:Type>RemoveOrDeleted</d4p1:Type>
+                </d4p1:anyType>
+              </d4p1:Changes>
+              <d4p1:DataToken>f5c-token</d4p1:DataToken>
+              <d4p1:GlobalMetadataVersion i:nil="true" />
+              <d4p1:MoreRecords>false</d4p1:MoreRecords>
+              <d4p1:PagingCookie i:nil="true" />
+              <d4p1:RecordCountLessThanMarv>0</d4p1:RecordCountLessThanMarv>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id27}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>RetrieveEntityChanges::40:8</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_f5ctracked</PrimaryEntityName>
+        <RequestId>{id28}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- an asynchronous step at 40 (queued, not run) after the in-place changes / pipeline ---
+OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: BusinessEntityChanges DataToken="f5c-token" MoreRecords=false PagingCookie=null GlobalMetadataVersion=null
+    Changes: BusinessEntityChangesCollection[2]
+    [0] NewOrUpdatedItem Type=NewOrUpdated Entity(new_f5ctracked) Id={c:row 3} RowVersion={rowversion}
+        new_f5ctrackedid=Guid:{c:row 3}
+        new_name=String:"f5c-set"
+    [1] RemovedOrDeletedItem Type=RemoveOrDeleted EntityReference new_f5ctracked:{c:row 2} Name=null
+  the instance the step at rank 7 held: true
+  queued jobs: 1
+    messagename="RetrieveEntityChanges", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id29}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_f5ctracked</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>DataVersion</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">{token}</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PageInfo</d2p1:key>
+            <d2p1:value i:type="PagingInfo">
+              <Count>50</Count>
+              <PageNumber>1</PageNumber>
+              <PagingCookie i:nil="true" />
+              <ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv>
+              <ReturnTotalRecordCount>false</ReturnTotalRecordCount>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Columns</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>new_name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>RetrieveEntityChanges</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id30}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityChanges</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://schemas.microsoft.com/xrm/7.1/Contracts" i:type="d4p1:BusinessEntityChanges">
+              <d4p1:Changes>
+                <d4p1:anyType i:type="d4p1:NewOrUpdatedItem">
+                  <d4p1:NewOrUpdatedEntity>
+                    <Attributes>
+                      <KeyValuePairOfstringanyType>
+                        <d2p1:key>new_f5ctrackedid</d2p1:key>
+                        <d2p1:value xmlns:d10p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d10p1:guid">{c:row 3}</d2p1:value>
+                      </KeyValuePairOfstringanyType>
+                      <KeyValuePairOfstringanyType>
+                        <d2p1:key>new_name</d2p1:key>
+                        <d2p1:value xmlns:d10p1="http://www.w3.org/2001/XMLSchema" i:type="d10p1:string">f5c-set</d2p1:value>
+                      </KeyValuePairOfstringanyType>
+                    </Attributes>
+                    <EntityState i:nil="true" />
+                    <FormattedValues />
+                    <Id>{c:row 3}</Id>
+                    <KeyAttributes />
+                    <LogicalName>new_f5ctracked</LogicalName>
+                    <RelatedEntities />
+                    <RowVersion>{rowversion}</RowVersion>
+                  </d4p1:NewOrUpdatedEntity>
+                  <d4p1:Type>NewOrUpdated</d4p1:Type>
+                </d4p1:anyType>
+                <d4p1:anyType i:type="d4p1:RemovedOrDeletedItem">
+                  <d4p1:RemovedItem>
+                    <Id>{c:row 2}</Id>
+                    <KeyAttributes />
+                    <LogicalName>new_f5ctracked</LogicalName>
+                    <Name i:nil="true" />
+                    <RowVersion i:nil="true" />
+                  </d4p1:RemovedItem>
+                  <d4p1:Type>RemoveOrDeleted</d4p1:Type>
+                </d4p1:anyType>
+              </d4p1:Changes>
+              <d4p1:DataToken>f5c-token</d4p1:DataToken>
+              <d4p1:GlobalMetadataVersion i:nil="true" />
+              <d4p1:MoreRecords>false</d4p1:MoreRecords>
+              <d4p1:PagingCookie i:nil="true" />
+              <d4p1:RecordCountLessThanMarv>0</d4p1:RecordCountLessThanMarv>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id31}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>RetrieveEntityChanges::40:8</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_f5ctracked</PrimaryEntityName>
+        <RequestId>{id32}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>

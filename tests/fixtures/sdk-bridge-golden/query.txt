@@ -1,0 +1,6 @@
+Query absent / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+Query null / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+Query a string / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+Query absent / service: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+Query null / service: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+Query a string / service: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.

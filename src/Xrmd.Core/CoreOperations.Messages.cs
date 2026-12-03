@@ -26,8 +26,8 @@ namespace Xrmd.Core;
 /// S.2e3b (Task 8): the eight CRUD messages (Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, Associate, Disassociate)
 /// dispatched on the model request: the parameters are read as model values and the model bodies run, with no conversion of the
 /// request. The answer is a model <see cref="Response"/> with today's results; the SDK boundary of the pipeline
-/// (<see cref="CoreSdkBoundary"/>, S.2e3c3b1) pairs it with today's typed SDK response for an SDK caller. A helper of another step
-/// that is still on the SDK is reached through <see cref="CoreSdkBridges"/>, which converts only when the helper applies.
+/// (<see cref="CoreSdkBoundary"/>, S.2e3c3b1) pairs it with today's typed SDK response for an SDK caller. The helpers of other
+/// steps that took SDK values moved onto the model (S.2e3c2a, S.2f1, S.2f5c).
 /// </para>
 /// <para>
 /// S.2e3c3b1 (Decision 2): the core is model only. The members of <see cref="IPipelineCore"/> below are plain calls of the model
@@ -320,10 +320,12 @@ public sealed partial class CoreOperations
     internal static bool DetectDuplicates(Request request)
     {
         if (!request.Parameters.TryGetValue(DuplicateFinder.SuppressParameter, out var value)) return false;
-        return value is bool suppress
-            ? !suppress
-            : throw XrmdFaultException.InvalidArgument(
-                $"The parameter '{DuplicateFinder.SuppressParameter}' of request '{request.Name}' must be a Boolean, got '{value ?? "null"}'.");
+        // S.2f5c (Decision 6): a top-level PagingInfo reads in as its QueryPaging twin, a change page as its RecordChanges twin; the text
+        // prints the SDK name it printed before.
+        if (value is bool suppress) return !suppress;
+        var shown = value is QueryPaging or RecordChanges ? SdkTypeNames.FullName(value) : value ?? "null";
+        throw XrmdFaultException.InvalidArgument(
+            $"The parameter '{DuplicateFinder.SuppressParameter}' of request '{request.Name}' must be a Boolean, got '{shown}'.");
     }
 
     /// <summary>The optional <c>SolutionUniqueName</c> parameter (a Create in a solution); null when absent or empty.</summary>
@@ -342,23 +344,15 @@ public sealed partial class CoreOperations
             : null;
 
     /// <summary>
-    /// The query of a RetrieveMultiple request, read from its <c>Query</c> parameter: a model query definition, or (through
-    /// <see cref="CoreSdkBridges.ReadQuery"/>) any other value, which the SDK reader answers or refuses as today.
+    /// The query of a RetrieveMultiple request, read from its <c>Query</c> parameter: a model query definition (S.2f5c, Decision 5: the
+    /// core reads model query definitions only; every SDK door crosses its query through a mirror, which twins it); any other value, a
+    /// missing one included, is today's 400 for a parameter that is missing or not a <c>QueryBase</c>.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an invalid or unsupported query, or a missing one.</exception>
-    private static QueryModel ReadQuery(Request request)
-    {
-        var query = request.Parameters.TryGetValue("Query", out var value) ? value : null;
-        if (query is RecordQuery or AttributeQuery or FetchQuery) return ReadQuery((QueryDefinition)query);
-        try
-        {
-            return CoreSdkBridges.ReadQuery(query, request.Name);
-        }
-        catch (XrmdValidationException ex)
-        {
-            throw XrmdFaultException.InvalidArgument(ex.Message);
-        }
-    }
+    private static QueryModel ReadQuery(Request request) =>
+        request.Parameters.TryGetValue("Query", out var query) && query is QueryDefinition definition
+            ? ReadQuery(definition)
+            : throw XrmdFaultException.InvalidArgument($"Required parameter 'Query' of request '{request.Name}' is missing or not a QueryBase.");
 
     /// <summary>
     /// Reads a model query definition into the query model (S.2e4b, Decision 4): a <see cref="RecordQuery"/> or

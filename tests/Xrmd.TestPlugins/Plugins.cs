@@ -1283,6 +1283,84 @@ namespace Xrmd.TestPlugins
         }
     }
 
+    /// <summary>
+    /// S.2f5c probes of the top-level paging and the change page a step sees (configuration by the unsecure string):
+    /// <c>"page|count={n}"</c> sets <c>Count</c> of the held <c>InputParameters["PageInfo"]</c> in place; <c>"page|replace={n}"</c> puts a
+    /// new <see cref="PagingInfo"/> <c>{ Count = n, PageNumber = 1 }</c> there; <c>"page|string"</c> puts the string <c>"no paging"</c>
+    /// there; <c>"page|capture|{key}"</c> and <c>"changes|capture|{key}"</c> hand the held <c>InputParameters["PageInfo"]</c> or
+    /// <c>OutputParameters["EntityChanges"]</c> instance to the process (<c>AppDomain.SetData(key, value)</c>, as <see cref="QueryPlugin"/>
+    /// does); <c>"changes|token={text}"</c> sets <c>DataToken</c> of the held page in place; <c>"changes|dropfirst"</c> removes its first
+    /// item; <c>"changes|set={attr}={text}"</c> sets the string column on every updated row; <c>"changes|replace"</c> puts a new
+    /// <see cref="BusinessEntityChanges"/> <c>{ DataToken = "replaced" }</c> with no item there; <c>"changes|nullitem"</c> appends a
+    /// <see cref="NewOrUpdatedItem"/> with a null entity; <c>"id|{guid}"</c> sets <c>OutputParameters["id"]</c>; <c>"put|{key}"</c> sets
+    /// <c>InputParameters[key]</c> to a new <see cref="PagingInfo"/> <c>{ Count = 7 }</c>, and <c>"put|{key}|{capture}"</c> also hands
+    /// that instance to the process under <c>capture</c>.
+    /// </summary>
+    public class BridgeProbePlugin : IPlugin
+    {
+        private readonly string[] _parts;
+
+        public BridgeProbePlugin(string unsecure, string secure) { _parts = unsecure.Split('|'); }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var argument = _parts.Length > 1 ? _parts[1] : "";
+            switch (_parts[0])
+            {
+                case "page":
+                    if (argument.StartsWith("count=", StringComparison.Ordinal))
+                        ((PagingInfo)context.InputParameters["PageInfo"]).Count = int.Parse(argument.Substring(6), CultureInfo.InvariantCulture);
+                    else if (argument.StartsWith("replace=", StringComparison.Ordinal))
+                        context.InputParameters["PageInfo"] = new PagingInfo { Count = int.Parse(argument.Substring(8), CultureInfo.InvariantCulture), PageNumber = 1 };
+                    else if (argument == "string") context.InputParameters["PageInfo"] = "no paging";
+                    else if (argument == "capture") AppDomain.CurrentDomain.SetData(Part(2), context.InputParameters["PageInfo"]);
+                    else throw new InvalidPluginExecutionException("Unknown page mode " + argument);
+                    break;
+                case "changes":
+                    Changes(context, argument);
+                    break;
+                case "id":
+                    context.OutputParameters["id"] = new Guid(argument);
+                    break;
+                case "put":
+                    var paging = new PagingInfo { Count = 7 };
+                    context.InputParameters[argument] = paging;
+                    if (_parts.Length > 2) AppDomain.CurrentDomain.SetData(_parts[2], paging);
+                    break;
+                default:
+                    throw new InvalidPluginExecutionException("Unknown mode " + _parts[0]);
+            }
+        }
+
+        /// <summary>The configuration part at <paramref name="index"/>; a missing part is a malformed configuration.</summary>
+        private string Part(int index) =>
+            index < _parts.Length ? _parts[index] : throw new InvalidPluginExecutionException("The configuration " + string.Join("|", _parts) + " has no part " + index.ToString(CultureInfo.InvariantCulture));
+
+        private void Changes(IPluginExecutionContext context, string argument)
+        {
+            if (argument == "replace")
+            {
+                context.OutputParameters["EntityChanges"] = new BusinessEntityChanges { DataToken = "replaced" };
+                return;
+            }
+            var page = (BusinessEntityChanges)context.OutputParameters["EntityChanges"];
+            if (argument == "capture") AppDomain.CurrentDomain.SetData(Part(2), page);
+            else if (argument.StartsWith("token=", StringComparison.Ordinal)) page.DataToken = argument.Substring(6);
+            else if (argument == "dropfirst") page.Changes.RemoveAt(0);
+            else if (argument.StartsWith("set=", StringComparison.Ordinal))
+            {
+                var column = argument.Substring(4);
+                var i = column.IndexOf('=');
+                if (i < 0) throw new InvalidPluginExecutionException("The changes mode set= needs {attr}={text}: " + argument);
+                foreach (var item in page.Changes.OfType<NewOrUpdatedItem>())
+                    item.NewOrUpdatedEntity[column.Substring(0, i)] = column.Substring(i + 1);
+            }
+            else if (argument == "nullitem") page.Changes.Add(new NewOrUpdatedItem(ChangeType.NewOrUpdated, null));
+            else throw new InvalidPluginExecutionException("Unknown changes mode " + argument);
+        }
+    }
+
 #nullable disable
     /// <summary>
     /// S.2e2c golden dumps. Config <c>"{entity}"</c> or <c>"{entity}|{mutation}"</c>. The mutation (applied to <c>Target</c>, every

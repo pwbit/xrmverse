@@ -1,0 +1,115 @@
+=== ToString ===
+new PagingInfo { Count = 3, PageNumber = 1 }: "Microsoft.Xrm.Sdk.Query.PagingInfo"
+new BusinessEntityChanges { DataToken = "f5c" }: "Microsoft.Xrm.Sdk.BusinessEntityChanges"
+=== sites ===
+Create of new_f5ctracked with SuppressDuplicateDetection = value / PagingInfo / service: XrmdFaultException|0x80040203|400|The parameter 'SuppressDuplicateDetection' of request 'Create' must be a Boolean, got 'Microsoft.Xrm.Sdk.Query.PagingInfo'.
+Create of new_f5ctracked with SuppressDuplicateDetection = value / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|The parameter 'SuppressDuplicateDetection' of request 'Create' must be a Boolean, got 'Microsoft.Xrm.Sdk.Query.PagingInfo'.
+Create of new_f5ctracked with SuppressDuplicateDetection = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|The parameter 'SuppressDuplicateDetection' of request 'Create' must be a Boolean, got 'Microsoft.Xrm.Sdk.BusinessEntityChanges'.
+Create of new_f5ctracked with SuppressDuplicateDetection = value / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|The parameter 'SuppressDuplicateDetection' of request 'Create' must be a Boolean, got 'Microsoft.Xrm.Sdk.BusinessEntityChanges'.
+Create with Target = value / PagingInfo / service: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Create' is missing or not a Entity.
+Create with Target = value / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Create' is missing or not a Entity.
+Create with Target = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Create' is missing or not a Entity.
+Create with Target = value / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Create' is missing or not a Entity.
+AddUserToRecordTeam with Record = value / PagingInfo / service: XrmdFaultException|0x80040203|400|Required parameter 'Record' of request 'AddUserToRecordTeam' is missing or not a EntityReference.
+AddUserToRecordTeam with Record = value / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Record' of request 'AddUserToRecordTeam' is missing or not a EntityReference.
+AddUserToRecordTeam with Record = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|Required parameter 'Record' of request 'AddUserToRecordTeam' is missing or not a EntityReference.
+AddUserToRecordTeam with Record = value / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Record' of request 'AddUserToRecordTeam' is missing or not a EntityReference.
+RetrieveMultiple with Query = value / PagingInfo / service: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+RetrieveMultiple with Query = value / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+RetrieveMultiple with Query = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+RetrieveMultiple with Query = value / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase.
+RetrieveEntityChanges of new_f5ctracked with PageInfo = value / PagingInfo / service: OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: change page, 0 item(s), DataToken="{token}", MoreRecords=false, PagingCookie=null, GlobalMetadataVersion=null
+RetrieveEntityChanges of new_f5ctracked with PageInfo = value / PagingInfo / pipeline: OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: change page, 0 item(s), DataToken="{token}", MoreRecords=false, PagingCookie=null, GlobalMetadataVersion=null
+RetrieveEntityChanges of new_f5ctracked with PageInfo = value / BusinessEntityChanges / service: OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: change page, 0 item(s), DataToken="{token}", MoreRecords=false, PagingCookie=null, GlobalMetadataVersion=null
+RetrieveEntityChanges of new_f5ctracked with PageInfo = value / BusinessEntityChanges / pipeline: OK RetrieveEntityChangesResponse|RetrieveEntityChanges
+  EntityChanges: change page, 0 item(s), DataToken="{token}", MoreRecords=false, PagingCookie=null, GlobalMetadataVersion=null
+RetrieveRecordChangeHistory with PagingInfo = value / PagingInfo / service: OK RetrieveRecordChangeHistoryResponse|RetrieveRecordChangeHistory
+  AuditDetailCollection: audit details 0, MoreRecords=false, PagingCookie="<cookie page="1" />", TotalRecordCount=-1
+RetrieveRecordChangeHistory with PagingInfo = value / PagingInfo / core boundary outside the pipeline: OK RetrieveRecordChangeHistoryResponse|RetrieveRecordChangeHistory
+  AuditDetailCollection: audit details 0, MoreRecords=false, PagingCookie="<cookie page="1" />", TotalRecordCount=-1
+RetrieveRecordChangeHistory with PagingInfo = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|The parameter 'PagingInfo' of request 'RetrieveRecordChangeHistory' must be a PagingInfo.
+RetrieveRecordChangeHistory with PagingInfo = value / BusinessEntityChanges / core boundary outside the pipeline: XrmdFaultException|0x80040203|400|The parameter 'PagingInfo' of request 'RetrieveRecordChangeHistory' must be a PagingInfo.
+ExecuteCosmosSqlQuery with QueryParameters { @p = value } / PagingInfo / service: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@p' has an unsupported type 'Microsoft.Xrm.Sdk.Query.PagingInfo'.
+ExecuteCosmosSqlQuery with QueryParameters { @p = value } / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@p' has an unsupported type 'Microsoft.Xrm.Sdk.Query.PagingInfo'.
+ExecuteCosmosSqlQuery with QueryParameters { @p = value } / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@p' has an unsupported type 'Microsoft.Xrm.Sdk.BusinessEntityChanges'.
+ExecuteCosmosSqlQuery with QueryParameters { @p = value } / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@p' has an unsupported type 'Microsoft.Xrm.Sdk.BusinessEntityChanges'.
+Create of new_f5ctracked with new_name = value / PagingInfo / service: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_f5ctracked' expects a value of type String, got PagingInfo.
+Create of new_f5ctracked with new_name = value / PagingInfo / pipeline: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_f5ctracked' expects a value of type String, got PagingInfo.
+Create of new_f5ctracked with new_name = value / BusinessEntityChanges / service: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_f5ctracked' expects a value of type String, got BusinessEntityChanges.
+Create of new_f5ctracked with new_name = value / BusinessEntityChanges / pipeline: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_f5ctracked' expects a value of type String, got BusinessEntityChanges.
+=== extra parameters ===
+--- Extra sent by the caller, replaced by a step at 20 (put|Extra) / service ---
+OK CreateResponse|Create
+  caller's Extra after the call: PagingInfo PageNumber=1 Count=3 PagingCookie=null ReturnTotalRecordCount=false ReturnRecordCountLessThanMarv=false
+    the caller's own instance: true; the instance the step at rank 1 held: false
+  the step at rank 1 held the caller's instance: false
+  dumps: 1
+  --- dump Create|20|0|1 ---
+    InputParameters: ParameterCollection[2] @1
+      Extra: PagingInfo
+        Count: Int32:7
+        PageNumber: Int32:0
+        PagingCookie: null
+        ReturnTotalRecordCount: Boolean:False
+      Target: Entity(new_f5ctracked) @2
+        Id: Guid:{m:created row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @3
+          new_name: String:"f5c-extra"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+--- Extra sent by the caller, replaced by a step at 20 (put|Extra) / pipeline ---
+OK CreateResponse|Create
+  caller's Extra after the call: PagingInfo PageNumber=0 Count=7 PagingCookie=null ReturnTotalRecordCount=false ReturnRecordCountLessThanMarv=false
+    the caller's own instance: false; the instance the step at rank 1 held: true
+  the step at rank 1 held the caller's instance: false
+  dumps: 1
+  --- dump Create|20|0|1 ---
+    InputParameters: ParameterCollection[2] @1
+      Extra: PagingInfo
+        Count: Int32:7
+        PageNumber: Int32:0
+        PagingCookie: null
+        ReturnTotalRecordCount: Boolean:False
+      Target: Entity(new_f5ctracked) @2
+        Id: Guid:{m:created row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @3
+          new_name: String:"f5c-extra"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+--- PageInfo sent by the caller, captured by a step at 20 / service ---
+XrmdFaultException|0x80040224|500|Unexpected exception from plug-in (Execute): Xrmd.TestPlugins.BridgeProbePlugin: System.Collections.Generic.KeyNotFoundException: The given key 'PageInfo' was not present in the dictionary.
+  caller's PageInfo after the call: PagingInfo PageNumber=1 Count=3 PagingCookie=null ReturnTotalRecordCount=false ReturnRecordCountLessThanMarv=false
+    the caller's own instance: true; the instance the step at rank 1 held: false
+  the step at rank 1 held the caller's instance: false
+  dumps: 0
+--- PageInfo sent by the caller, captured by a step at 20 / pipeline ---
+OK CreateResponse|Create
+  caller's PageInfo after the call: PagingInfo PageNumber=1 Count=3 PagingCookie=null ReturnTotalRecordCount=false ReturnRecordCountLessThanMarv=false
+    the caller's own instance: true; the instance the step at rank 1 held: true
+  the step at rank 1 held the caller's instance: true
+  dumps: 1
+  --- dump Create|20|0|1 ---
+    InputParameters: ParameterCollection[2] @1
+      PageInfo: PagingInfo
+        Count: Int32:3
+        PageNumber: Int32:1
+        PagingCookie: null
+        ReturnTotalRecordCount: Boolean:False
+      Target: Entity(new_f5ctracked) @2
+        Id: Guid:{m:created row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @3
+          new_name: String:"f5c-extra"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6

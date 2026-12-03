@@ -73,7 +73,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     /// audited <c>new_text</c>, <c>new_big</c>, <c>new_choices</c>, <c>new_money</c>, the lookup <c>new_accountid</c>, the secured
     /// audited <c>new_secret</c> (no field security profile grants it) and the N:N <c>new_f2audited_account</c>.
     /// </summary>
-    private static async Task EnsureTableAsync(CoreScenarioKit kit)
+    internal static async Task EnsureTableAsync(CoreScenarioKit kit)
     {
         await TableLock.WaitAsync();
         try

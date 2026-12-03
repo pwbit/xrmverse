@@ -142,7 +142,7 @@ public class SdkMirrorIdentityTests
         foreach (var key in expected.Parameters.Keys)
             Assert.Equal(expected.Parameters[key]?.GetType(), model.Parameters[key]?.GetType());
         Assert.Same(inner, model.Parameters["Async"]);
-        Assert.IsType<PagingInfo>(model.Parameters["Paging"]);
+        Assert.IsType<QueryPaging>(model.Parameters["Paging"]); // S.2f5c: a top-level PagingInfo is twinned as its QueryPaging
 
         var back = mirror.Out(model)!;
         Assert.Same(request, back);

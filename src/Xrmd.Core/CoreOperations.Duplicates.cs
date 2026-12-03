@@ -40,12 +40,11 @@ public sealed partial class CoreOperations
                 return new Response { Name = DuplicateRulePublisher.PublishMessage, Results = { ["JobId"] = jobId } };
             case DuplicateFinder.RetrieveMessage:
                 UnmaskedData.Refuse(request);
-                // The caller's record is read as it is (the finder never writes it). A PagingInfo of an SDK caller crosses the mirror as its
-                // own twin (a top-level paging is no query part), read as a model copy; any other value is no paging, as the SDK body's
-                // "as PagingInfo" said.
+                // The caller's record is read as it is (the finder never writes it). A PagingInfo of an SDK caller crosses the mirror as a
+                // top-level part, its QueryPaging twin (S.2f5c); any other value is no paging, as the SDK body's "as PagingInfo" said.
                 var collection = await DuplicateFinder.RetrieveAsync(call.Session, call.Caller,
                     Parameter<Record>(request, "BusinessEntity", "Entity"), StringParameter(request, "MatchingEntityName"),
-                    request.Parameters.TryGetValue("PagingInfo", out var paging) ? paging as QueryPaging ?? CoreSdkBridges.Paging(paging) : null, ct);
+                    request.Parameters.TryGetValue("PagingInfo", out var paging) ? paging as QueryPaging : null, ct);
                 return new Response { Name = DuplicateFinder.RetrieveMessage, Results = { ["DuplicateCollection"] = collection } };
             case BulkDetectDuplicatesJob.Message:
                 var bulkJob = await BulkDetectDuplicatesJob.EnqueueAsync(call.Session, call.Caller, request, store, duplicates.MatchCodes.Cache,

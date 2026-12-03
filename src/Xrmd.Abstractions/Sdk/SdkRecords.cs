@@ -20,6 +20,11 @@ namespace Xrmd.Abstractions.Sdk;
 /// SDK object and the model object, not copied.
 /// </para>
 /// <para>
+/// S.2f5c: a top-level parameter or result value that is a top-level part (<see cref="SdkMessages.IsTopLevelPart"/>: a
+/// <c>PagingInfo</c>, or a <c>BusinessEntityChanges</c> the model can carry, <see cref="HasChangesTwin"/>) is converted as a part by
+/// <see cref="SdkMessages"/>; these value converters still pass it through.
+/// </para>
+/// <para>
 /// Not carried by the ColumnSet conversion: <c>ExtensionData</c> and the lazy-file members (<c>HasLazyFileAttribute</c>,
 /// <c>LazyFileAttributeEntityName</c>, <c>LazyFileAttributeKey</c>, <c>LazyFileAttributeValue</c>,
 /// <c>LazyFileAttributeSizeLimit</c>); they are not part of the data contract.
@@ -347,6 +352,71 @@ public static class SdkRecords
         foreach (var d in details) into.AuditDetails.Add(d);
     }
 
+    // S.2f5c (Decision 3): the change page of RetrieveEntityChanges. The page's items are refilled through map.Child (an SDK list that
+    // already holds the same items is left as it is); each item's record or reference goes through map.Child, and out, its Type is set
+    // to the item's kind. Only a page that holds nothing else is twinned (HasChangesTwin).
+
+    internal static void Fill(BusinessEntityChanges from, RecordChanges into, IFillMap map)
+    {
+        into.DataToken = from.DataToken;
+        into.MoreRecords = from.MoreRecords;
+        into.PagingCookie = from.PagingCookie;
+        into.GlobalMetadataVersion = from.GlobalMetadataVersion;
+        Refill(into.Changes, [.. (from.Changes ?? []).Select(c => (RecordChange)map.Child(NotNull(c, map, "change"))!)]);
+    }
+
+    internal static void Fill(RecordChanges from, BusinessEntityChanges into, IFillMap map)
+    {
+        into.DataToken = from.DataToken;
+        into.MoreRecords = from.MoreRecords;
+        into.PagingCookie = from.PagingCookie;
+        into.GlobalMetadataVersion = from.GlobalMetadataVersion;
+        var items = from.Changes.Select(c => (IChangedItem)map.Child(NotNull(c, map, "change"))!).ToList();
+        Refill(into.Changes ??= new BusinessEntityChangesCollection(), items);
+    }
+
+    internal static void Fill(NewOrUpdatedItem from, ChangedRecord into, IFillMap map) =>
+        into.NewOrUpdatedEntity = (Record?)map.Child(from.NewOrUpdatedEntity);
+
+    internal static void Fill(ChangedRecord from, NewOrUpdatedItem into, IFillMap map)
+    {
+        into.Type = ChangeType.NewOrUpdated;
+        into.NewOrUpdatedEntity = (Entity?)map.Child(from.NewOrUpdatedEntity);
+    }
+
+    internal static void Fill(RemovedOrDeletedItem from, RemovedRecord into, IFillMap map) =>
+        into.RemovedItem = (RecordReference?)map.Child(from.RemovedItem);
+
+    internal static void Fill(RemovedRecord from, RemovedOrDeletedItem into, IFillMap map)
+    {
+        into.Type = ChangeType.RemoveOrDeleted;
+        into.RemovedItem = (EntityReference?)map.Child(from.RemovedItem);
+    }
+
+    /// <summary>
+    /// True when an SDK change page has a model twin (S.2f5c, Decision 3): it is exactly a <c>BusinessEntityChanges</c> with no
+    /// extension data and a <c>RecordCountLessThanMarv</c> of 0 (members <see cref="RecordChanges"/> does not hold), its <c>Changes</c>
+    /// is not null and every item is exactly a <c>NewOrUpdatedItem</c> whose <c>Type</c> is <c>NewOrUpdated</c> and whose record is not
+    /// null, or exactly a <c>RemovedOrDeletedItem</c> whose <c>Type</c> is <c>RemoveOrDeleted</c> and whose reference is not null, with no
+    /// extension data. Any other page (a null <c>Changes</c>, a null item, an item of another kind, a subclass, a mismatched
+    /// <c>Type</c>, a non-default <c>RecordCountLessThanMarv</c>, extension data) is its own twin, as every page was before S.2f5c, so
+    /// nothing the model cannot carry is lost, by the mirror or by the converter copies.
+    /// </summary>
+    // Re-checked at every crossing on purpose: an SDK page can change between crossings (an item appended, a record set to null).
+    internal static bool HasChangesTwin(BusinessEntityChanges changes) =>
+        changes.GetType() == typeof(BusinessEntityChanges) && changes.ExtensionData is null && changes.RecordCountLessThanMarv == 0
+        && changes.Changes is { } items && items.All(item => HasChangeItemTwin(item));
+
+    /// <summary>The per-item condition of <see cref="HasChangesTwin"/>: an item the model carries whole as a <see cref="ChangedRecord"/> or a <see cref="RemovedRecord"/>.</summary>
+    internal static bool HasChangeItemTwin(object? item) => item switch
+    {
+        NewOrUpdatedItem n => n.GetType() == typeof(NewOrUpdatedItem) && n.ExtensionData is null && n.Type == ChangeType.NewOrUpdated
+                              && n.NewOrUpdatedEntity is not null,
+        RemovedOrDeletedItem r => r.GetType() == typeof(RemovedOrDeletedItem) && r.ExtensionData is null && r.Type == ChangeType.RemoveOrDeleted
+                                  && r.RemovedItem is not null,
+        _ => false,
+    };
+
     /// <summary>
     /// True when an SDK audit answer has a model twin: an attribute, share or role privilege detail always; a relationship detail
     /// without a null target; a detail collection whose every detail is one of those (a subclass included, none null). Any other
@@ -505,6 +575,9 @@ public static class SdkRecords
         OrderExpression o => o.ToModel(),
         PagingInfo p => p.ToModel(),
         XrmAttributeExpression e => e.ToModel(),
+        BusinessEntityChanges c when HasChangesTwin(c) => Converted(c, new RecordChanges(), Fill, ToModelMap),
+        NewOrUpdatedItem i when HasChangeItemTwin(i) => Converted(i, new ChangedRecord(), Fill, ToModelMap),
+        RemovedOrDeletedItem i when HasChangeItemTwin(i) => Converted(i, new RemovedRecord(), Fill, ToModelMap),
         _ => ValueToModel(value),
     };
 
@@ -517,6 +590,9 @@ public static class SdkRecords
         QueryOrder o => o.ToSdk(),
         QueryPaging p => p.ToSdk(),
         ColumnExpression e => e.ToSdk(),
+        RecordChanges c => Converted(c, new BusinessEntityChanges(), Fill, ToSdkMap),
+        ChangedRecord i => Converted(i, new NewOrUpdatedItem(), Fill, ToSdkMap),
+        RemovedRecord i => Converted(i, new RemovedOrDeletedItem(), Fill, ToSdkMap),
         _ => ValueToSdk(value),
     };
 

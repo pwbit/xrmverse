@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (the `CoreSdkBridges` members), then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -393,7 +393,7 @@ texts that name a value type keep the SDK name they show today.
   | `QueryExecutor.ExecuteRecordsAsync` | `QueryExecutorSdk.ExecuteAsync` |
 
 - **The bridges.** `src/Xrmd.Core/Sdk/CoreSdkBridges.cs` (internal) is the only place where the moved code reaches the SDK-typed
-  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates, mail row rule, elastic, audit (S.2f1) and file (S.2f3) bridges have gone, and the Mail section is gone). The guard rule: a bridge first
+  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates, mail row rule, elastic, audit (S.2f1) and file (S.2f3) bridges have gone, and the Mail section is gone; since S.2f5c only `JobQueryData` is left, until S.2i). The guard rule: a bridge first
   runs the helper's own guard (the table name, an elastic table, an image column, a rollup column, an audited table,
   `detectDuplicates`), copied from the helper and commented with its name. If the guard says the helper does nothing, nothing is
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
@@ -508,7 +508,8 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
 - **Security stays on the SDK.** The moved code calls `SecurityGuard` and the Security row rules through their model overloads where
   S.2d made one, and through bridges in `CoreSdkBridges` otherwise (the access checks, the share rows, the record team checks, the role
   grants, and the share and privilege audit rows). As in S.2e3b, a bridge runs the helper's guard first. S.2e3c2a removes these bridges.
-  `ChangeTracker` still answers with the SDK `BusinessEntityChanges`, built by a bridge, because it has no model twin yet.
+  `ChangeTracker` still answers with the SDK `BusinessEntityChanges`, built by a bridge, because it has no model twin yet (until
+  S.2f5c).
 - **The held window.** The model request is current when the core runs a moved message, so the core no longer uses the held SDK
   request for them. The pipeline still holds a window for the moved messages that go through it, which costs one write and one read
   of the request, as before; the core ignores it. S.2e3c2b removed it for the core's model messages (see below); since S.2f4 it
@@ -1134,7 +1135,8 @@ earlier steps are byte-identical. Pull request #394.
   `AsyncContextSerializer.SerializeQuery(QueryDefinition)`. It passes the request's own twin and is not counted; S.2i removes it with the
   SDK serializer fallback. The top-level `PagingInfo` of RetrieveDuplicates reaches the core as the caller's SDK object (the mirror
   twins paging only inside a query), so the core reads it with `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted
-  bridge call stays until S.2i, as for the `PageInfo` of RetrieveEntityChanges.
+  bridge call stays until S.2f5c, when the mirror learned the top-level `PagingInfo` pair, as for the `PageInfo` of
+  RetrieveEntityChanges.
 - **The rows as plain copies.** `CoreSdkBoundary` treats RetrieveDuplicates as it treats Retrieve and RetrieveMultiple: the rows of
   `DuplicateCollection` are copied once through `SdkRecords.ValueToSdk` (the same converter as `CopyReadResults`), so an SDK caller
   gets plain `Entity` rows with their CLR types and the observed pipeline still gets mirror twins. None of the four messages changes its
@@ -1553,7 +1555,8 @@ request #413.
   same order, with the same checks and texts (the wrong-type text still names `PagingInfo`), and answers a model `Response` with
   today's result names (`AuditDetail`, `AuditDetailCollection`, `DeletedEntriesCount`, `PartitionsDeleted`). An SDK caller's
   `PagingInfo` crosses the mirror as the caller's own object, as the top-level paging of RetrieveDuplicates does, so it is read with
-  `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted bridge call stays until S.2i.
+  `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted bridge call stays until S.2f5c, when the mirror learned the
+  top-level `PagingInfo` pair.
   `ExecuteNonPipelineMessageAsync` answers the five messages in the caller's session and refuses any other name that is no
   non-pipeline message with the same `NotSupportedException` as before. `CoreSdkMessages.Bridged` loses the five names, and
   `CoreSdkMessages.ExecuteNonPipelineAsync` and `CoreOperations.ExecuteNonPipelineSdkAsync` are removed. `CoreResponses.Typed`
@@ -1846,7 +1849,7 @@ a plug-in's service or a custom workflow activity calls). The goldens of earlier
   |---|---|
   | S.2f5a (done) | The three seams removed (`CountCrossings`, `CoreSdkMessages` with `Bridged`, `HandlerRequest`), `AnswersOnModel` merged into `IsCoreMessage`, `CoreSdkBoundary.ModelResponse` private, the test-only SDK `WithSessionTokenAsync` and `RetrieveMultipleAsync(DataSession, …)` removed. No count changes (Core 17, Pipeline 20) |
   | S.2f5b (done) | The organization service's elastic edge: the elastic bulk singles run as model requests through the model entry, in a request chain; the SDK `StoredPartitionAsync(EntityMetadata)`, `ElasticRecordKey.Of`/`Normalize` and `CoreOperations.NormalizeRollupTarget(EntityReference)` replaced by their model members at the edge; `CarryParameters`, `CarrySessionToken` and `NeedsKey` leave `Sdk/Elastic.Sdk.cs`, which is removed (Core 17 → 16) |
-  | S.2f5c | The `CoreSdkBridges` members `ReadQuery`, `NestedResponse`, `Paging` and `EntityChanges`; `JobQueryData` stays as the last member until S.2i |
+  | S.2f5c (done) | The `CoreSdkBridges` members `ReadQuery`, `NestedResponse`, `Paging` and `EntityChanges`; `JobQueryData` stays as the last member until S.2i |
   | S.2f6 and later | The Web API, then the TDS endpoint |
 
   Of the items carried from earlier steps: S.2f5a took the SDK `RetrieveMultipleAsync(DataSession, …)` and the SDK
@@ -1934,6 +1937,127 @@ never call these edge members. The goldens of earlier steps are byte-identical, 
   instead of being read into two fresh mirrors (validation and run), about the same work; a `CalculateRollupField` through the
   service reads its `Target` into one mirror instead of converting it twice. The tests gain `OrgElasticEdgeProbeTests`.
   The budget is the CI integration shards within 10% of the S.2f5a pull request run (#417), sum and slowest shard.
+
+### The `CoreSdkBridges` members on the model (S.2f5c)
+
+S.2f5c removes four of the five members of `CoreSdkBridges` (`src/Xrmd.Core/Sdk/CoreSdkBridges.cs`): `Paging`, `EntityChanges`,
+`NestedResponse` and `ReadQuery`. `JobQueryData` stays as the last member until S.2i. It is the third and last part of S.2f5, so
+S.2f5 is done. Nothing changes for an SDK caller: every response (CLR type, `ResponseName`, each result's name, value and type, the
+instances it shares with the request), every fault (type, code, status, text and which check comes first), every stored row, every
+plug-in step context, every webhook body and queued job context, and every change to the caller's own objects stays as it was. This
+holds through every door that reaches the four members: the SDK clients, SOAP, the Web API (the audit functions,
+RetrieveDuplicates, the delta queries), MCP and the CLI through the organization service, a plug-in's own service call and the
+core's public boundary (`CoreSdkBoundary.ExecuteCoreAsync`). The goldens of earlier steps are byte-identical, and the new goldens in
+`tests/fixtures/sdk-bridge-golden/` were captured on the code before the change. Pull request #420.
+
+- **The top-level rule.** Until now a `PagingInfo` held directly as a request parameter crossed the mirror as its own twin (the
+  mirror twinned paging only inside a query), so the three readers (RetrieveEntityChanges, RetrieveDuplicates and the two audit
+  history reads) made a model copy of it with `CoreSdkBridges.Paging`. Now a *top-level value*, a value directly in a request's
+  `Parameters`, a response's `Results` or a context bag (`InputParameters`, `OutputParameters`, `SharedVariables`) crossed as a
+  whole, that is a *top-level part* (`SdkMessages.IsTopLevelPart`: a `PagingInfo` or `QueryPaging`, a `BusinessEntityChanges` or
+  `RecordChanges`) crosses as a query part does. The mirror twins it by instance and writes the caller's own `PagingInfo` in place
+  on the way out; the converters copy it (the new public `SdkMessages.TopValueToModel` and `TopValueToSdk`, which the copy
+  overloads of `SdkRemoteContext` use for their three parameter bags). `SdkMessages.Fill` of a bag is the top-level fill; the new
+  `FillNested` keeps the former rule for a bag held as a value. The readers take the twin as it is: RetrieveEntityChanges
+  `p as QueryPaging` (any other value is no paging, as before), RetrieveDuplicates `paging as QueryPaging`, the audit reads
+  `value as QueryPaging` or the same "must be a PagingInfo" 400 as before. `SdkTypeNames` maps `QueryPaging` to
+  `Microsoft.Xrm.Sdk.Query.PagingInfo` (and the change page types to their SDK names), so a fault text that prints a value through
+  it prints the same name.
+
+  Only the top level changes. A `PagingInfo` anywhere else (an attribute value, a condition value, a value inside a
+  `ParameterCollection` held as a value, a query's own `PageInfo`, which is already a query part) keeps its rule, so no record,
+  query or nested-bag value changes, and no fault text that prints such a value changes. A step's `InputParameters` still hold the
+  caller's own `PagingInfo` (the twin is that instance), and after the call the caller's `PagingInfo` holds its five members as sent
+  (`QueryPaging` carries all five, and none of the readers writes them). A webhook body or a queued job context that holds a
+  top-level `QueryPaging` or `RecordChanges` is outside what the model writers carry (`ModelSet.CanCarry` is false), so the SDK
+  serializer writes it from the mirror's view, which lends the caller's instance, as before.
+- **The change page twin.** RetrieveEntityChanges used to answer with an SDK `BusinessEntityChanges` that
+  `CoreSdkBridges.EntityChanges` built and that crossed the mirror as its own twin. The model now has its twin,
+  `Xrmd.Model.Records.RecordChanges` (SDK-free; `Changes`, `DataToken`, `MoreRecords`, `PagingCookie`, `GlobalMetadataVersion`),
+  with the items `ChangedRecord` (`NewOrUpdatedEntity`, the twin of `NewOrUpdatedItem`) and `RemovedRecord` (`RemovedItem`, a
+  `RecordReference`, the twin of `RemovedOrDeletedItem`) of the abstract `RecordChange`. `ChangeTracker.ToResponse` builds it: a
+  `ChangedRecord` per new or updated record, then a `RemovedRecord` per deletion (the table name and the id), and the four scalars.
+  The mirror pairs the page as a top-level part and its items as its children, by instance; out, each item's `Type` is set to its
+  kind. A page the model cannot carry whole stays its own twin, so nothing is lost: `SdkRecords.HasChangesTwin` requires exactly a
+  `BusinessEntityChanges` with `Changes` set, `RecordCountLessThanMarv` 0 and no `ExtensionData`, whose every item is exactly a
+  `NewOrUpdatedItem` of type `NewOrUpdated` with an entity or a `RemovedOrDeletedItem` of type `RemoveOrDeleted` with a reference,
+  with no `ExtensionData`. A page held in an attribute or in a nested bag also stays its own twin.
+
+  The rows stay copies. `CoreSdkBoundary.CopyReadResults` now takes RetrieveEntityChanges, as it takes Retrieve,
+  RetrieveMultiple and RetrieveDuplicates, and copies each result with `SdkMessages.TopValueToSdk` (the same as
+  `SdkRecords.ValueToSdk` for every other result). An SDK caller that only reads the page (the organization service, the Web API's
+  delta queries, a plug-in's own call) gets plain `Entity` rows and `EntityReference`s, as the bridge built them, for one copy per
+  row and no mirror pairing. A reader that needs the instances (a stage 40 step, a workflow, `FinishResponse`) writes the model page
+  out through the mirror, which replaces the copy with the twin, so a step's in-place change or replacement page reaches the
+  caller, the webhook body and the queued context as before.
+- **The nested answer.** `QueueMessages` (AddToQueue) read the answer of its nested `queueitem` Create through
+  `CoreSdkBridges.NestedResponse`, which read the SDK twin in when the mirror paired one. That rule now lives in
+  `CoreSdkBoundary.CrudNested`, the one place every nested call of a core message passes (the pipeline's nested call and the
+  public boundary's SDK delegate): after the nested call, when the mirror holds the answer's SDK twin (an unread shell, or the
+  response the pipeline answered after its steps, which a post-operation step may have changed), that twin is read in and returned;
+  otherwise the answer is returned as it is. The answer the core gets is therefore current (the `NestedRequest` summary says so), and
+  `QueueMessages` reads `Results["id"]` directly. AddToQueue still answers the queue item id a post-operation step on the nested
+  Create sets.
+- **The query read.** The core reads the `Query` of a RetrieveMultiple only as a model query definition (`RecordQuery`,
+  `AttributeQuery`, `FetchQuery`); any other value, a missing one included, is the 400 "Required parameter 'Query' of request
+  'RetrieveMultiple' is missing or not a QueryBase." it was before. Every SDK door crosses its query through a mirror, which twins
+  `QueryExpression`, `QueryByAttribute` and `FetchExpression`, and the Web API and the TDS endpoint attach a model query.
+  `CoreSdkBridges.ReadQuery` is removed, and `CoreSdkBridges` holds `JobQueryData` only.
+- **What changes for a model caller.** Four outcomes change for an in-process model caller only (a model request built by
+  xrmverse's own code or a test, run through the pipeline's model entry or `IPipelineCore`). They are xrmverse's in-process API, not
+  Dataverse-visible, and no public door produces them:
+  - a top-level `QueryPaging` reaches a step's `InputParameters` as its `PagingInfo` twin (before, the model object itself); the
+    core still gets the caller's own `QueryPaging`;
+  - the RetrieveEntityChanges answer's `EntityChanges` is a `RecordChanges`, with or without a step (before, the SDK
+    `BusinessEntityChanges`), and carries what a step changed; a page a step replaced with one the model cannot carry whole stays
+    that SDK page;
+  - an SDK query object (a `QueryExpression`, for example) in a model RetrieveMultiple that reaches the core as it is (through
+    `IPipelineCore.ExecuteCoreAsync`, or the model entry without a step) is refused with the 400 above (before, the SDK reader
+    answered it);
+  - a model query definition of the caller's own class gets the 400 "Query type '<class>' is not supported." (before, the
+    "missing or not a QueryBase" 400).
+
+  Fault texts that print a parameter value are unchanged: `DetectDuplicates` (the `SuppressDuplicateDetection` of a Create, which
+  printed the value itself) prints `SdkTypeNames.FullName` of a `QueryPaging` or `RecordChanges`, the name the SDK value printed;
+  the other sites print a fixed name or go through `SdkTypeNames`.
+- **The tests.** No golden is regenerated. Two assertions that pinned a top-level `PagingInfo` as its own twin follow the new rule:
+  `SdkMirrorIdentityTests.Values_the_converters_pass_through_are_their_own_twin` (the model holds a `QueryPaging`; the SDK side
+  gets the same instance back) and `DuplicateEdgeProbeTests.Duplicate_messages_left_the_bridge` (the core sees a `QueryPaging` with
+  `Count` 1 and `PageNumber` 1). `AuditReadProbeTests.EnsureTableAsync` became `internal`, so that the probes reuse its table. New:
+  `SdkBridgeProbeTests` (the five golden probes `Paging_is_todays`, `Change_pages_are_todays`, `Nested_answers_are_todays`,
+  `Queries_are_todays` and `Misplaced_values_are_todays`; then `Top_level_paging_is_one_instance`,
+  `Paging_reaches_the_core_as_a_model_value`, `Change_page_is_one_instance`, `Nested_answers_are_current`,
+  `Queries_are_model_definitions` and `Bridges_left_are_job_data_only`, which also check by reflection that the removed members are
+  gone), `SdkMirrorTopLevelTests` (the top-level rule, paging elsewhere, the copies, the change page twin and the pages that stay
+  their own twin) and the test plug-in `BridgeProbePlugin`.
+- **What the probes pinned.** `tests/fixtures/sdk-bridge-golden/` holds five files:
+  - `paging.txt`: a stage 20 step on RetrieveEntityChanges that leaves `PageInfo`, sets `Count` in place, replaces it with a new
+    `PagingInfo` or with a string (the core reads what the step left; any other value is no paging); page 2 of RetrieveEntityChanges,
+    RetrieveDuplicates and both audit history reads with every paging member set, alike on every door and the model entry, the
+    caller's `PagingInfo` being its own instance with the five members as sent. RetrieveDuplicates and the two audit reads take no
+    step (404 `sdkmessage With Id = … Does Not Exist`).
+  - `changes.txt`: the public members of the three SDK page types; stage 40 steps that leave the page, change it in place, replace
+    it or append an item with a null entity, each followed by a capturing step, a webhook step or a queued asynchronous step: the
+    caller's page, the webhook body and the queued context hold the page as the steps left it.
+  - `nested.txt`: AddToQueue through the organization service, the pipeline and the public boundary, with and without a
+    post-operation step on the nested Create that sets the id, and with a delegate that answers a fixed id and writes nothing.
+  - `query.txt`: a RetrieveMultiple whose `Query` is absent, null or a string: the 400 above.
+  - `misplaced.txt`: a `PagingInfo` and a `BusinessEntityChanges` held where another value is read (a Create's
+    `SuppressDuplicateDetection`, `Target` and attribute value, AddUserToRecordTeam's `Record`, RetrieveMultiple's `Query`,
+    RetrieveEntityChanges' and RetrieveRecordChangeHistory's paging, ExecuteCosmosSqlQuery's `QueryParameters`), and a parameter a
+    Create does not read, replaced or captured by a step.
+
+  Three outcomes are pinned as they are and not yet verified against Dataverse (issue #422): RetrieveDuplicates answers
+  `TotalRecordCount` 0 when `ReturnTotalRecordCount` is true; an organization service Create carries only the parameters a Create
+  reads, so a parameter the caller adds does not reach a step; AddToQueue answers the queue item id a post-operation step on the
+  nested Create sets. No other divergence was found.
+- **Counts and cost.** No SDK usage count changes (Core 16: `CoreSdkBridges.cs` keeps `JobQueryData`; Abstractions 6, Security 4,
+  Pipeline 20, every other project as before), and `tests/fixtures/sdk-free-assemblies.json` is unchanged (`RecordChanges.cs` names
+  no SDK type). At run time a top-level paging is twinned instead of copied (one pairing per request); a change page's rows are
+  still copied once, and written out through the mirror only when observed; each nested call reads one small response in (a
+  cascaded Delete's empty answer included), against a pipeline run per call. The tests gain `SdkBridgeProbeTests` (about 30
+  seconds) and `SdkMirrorTopLevelTests`. The budget is the CI integration shards within 10% of the S.2f5b pull request run (#419),
+  sum and slowest shard.
 
 ## Tests on PostgreSQL
 
