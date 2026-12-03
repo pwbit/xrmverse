@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (the elastic edge) and S.2f5c (the `CoreSdkBridges` members), then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (the `CoreSdkBridges` members), then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -1055,7 +1055,9 @@ and the access-denied text are the same as before; the goldens of earlier steps 
   fill of a Target by key keeps today's behaviour at the SDK boundary through the `KeepCallerTarget` rule: for
   `CalculateRollupField` with a `Target` `RecordReference` that has key attributes and an SDK twin, `CoreSdkBoundary` writes the
   model Target back to the caller's twin (`mirror.Out`), also when the core fails (it runs in `finally`). The organization service
-  keeps its SDK `NormalizeRollupTarget(EntityReference)`, which runs before the guard as before.
+  kept its SDK `NormalizeRollupTarget(EntityReference)`; since S.2f5b it reads the request into the model and normalises the Target
+  with the model `NormalizeRollupTarget(RecordReference)` on its model twin, then the request runs as usual, and the SDK member is
+  removed.
   `CoreSdkMessages.Bridged` goes from 20 names to 19.
 - **The path through `PipelineExecutor`.** The probes of Task 1 pin this as it is today, and it did not change: a
   `CalculateRollupField` whose Target is given by key is not filled in place on that path, and a standard table by key answers 404
@@ -1239,7 +1241,9 @@ and webhooks see is the same. The goldens of earlier steps are byte-identical, a
   type). Several model requests run on one chain share one SDK mirror at the edge, so the steps see one instance for a reference
   that those requests share. The incoming email import runs all its requests on one chain: the attachment, the note and AddToQueue
   still see the same target instance, as they did when the importer built SDK requests. A caller without a chain keeps the previous
-  mirror choice.
+  mirror choice. Since S.2f5b, `ModelRequestChain.Over(SdkMirror)` (in `Sdk/ModelRequestChain.Sdk.cs`) builds a chain over a mirror
+  the edge already holds; the organization service's elastic bulk fan-out runs its singles on such a chain, over the mirror it read
+  the bulk request with.
 - **The sender policy and the send job.** `EmailSendPolicy.QueueOnlyRefusal(Guid, RecordReference?)` words the refusal as before
   ("empty" for no sender). `EmailSendJob` reads the email table from `core.Store` and the parties as model records through
   `core.Parties.ReadAsync`; the sender is a `RecordReference` that `Mailboxes.ResolveSenderAsync` takes directly, so the interim
@@ -1300,7 +1304,8 @@ move. Pull request #403.
   `CarrySessionToken`, `NeedsKey`), `CoreOperations.NormalizeRollupTarget(EntityReference)` (`ElasticRecordKey.Of` and
   `Normalize` on an `EntityReference`) and the file messages' update (`FileUpdateAsync`) in S.2f. The SDK `WithSessionTokenAsync`,
   which `CoreCrudModelTests` called, was removed in S.2f5a (its test calls the model `SessionTokenAsync`). The SDK
-  `Normalize(EntityMetadata, Entity, ...)` and the `DemandOneRowId` twin had no caller left and are removed.
+  `Normalize(EntityMetadata, Entity, ...)` and the `DemandOneRowId` twin had no caller left and are removed. `Sdk/Elastic.Sdk.cs` was
+  removed in S.2f5b: the edge's helpers are private to `OrganizationService.Sdk.cs`, the rest called the model members.
 - **Queries, the sweep and the per-stage commit.** `ElasticQueryRules` is SDK-free: `Demand` and `WithDefaultPageSize` read the table
   from the store, a sort on a lookup is refused, a distinct query is refused on a user-owned table, and
   `ApplyRequest(QueryModel, Request, IMetadataStore)` replaces the SDK overload. `ElasticTtl.PurgeAsync` iterates
@@ -1340,7 +1345,8 @@ gained cases captured on the code before the move as well. Pull request #409.
   436 lines), the last two cases of `CoreOperations.ExecuteCoreSdkAsync`, and the SDK members only they called: the SDK
   `ElasticRecordKey.From`, `ElasticRecords.FindAsync` and `ElasticTables.UpsertClearedColumns(EntityMetadata, Entity)`, which are
   removed. Four tasks of code and one of docs, so no further split. What stays, with its step: `Sdk/Elastic.Sdk.cs` for the
-  organization service's SDK edge, the rollup target and the file messages (S.2f); the SDK `WithSessionTokenAsync`, whose only
+  organization service's SDK edge, the rollup target and the file messages (S.2f; the file was removed in S.2f5b: the edge's
+  helpers are private to `OrganizationService.Sdk.cs`, the rest called the model members); the SDK `WithSessionTokenAsync`, whose only
   caller was the test `CoreCrudModelTests` (S.2f; it was removed in S.2f5a, its test calls the model `SessionTokenAsync`); the SDK twins of `CosmosQueryTranslator.Translate` and `JsonPaths.IsJson` used by
   the query tests (S.2i). The Web API endpoints that build SDK requests for the organization service (S.2f) and the pipeline's
   primary entity of ExecuteCosmosSqlQuery (S.2i) are not in scope.
@@ -1388,6 +1394,10 @@ gained cases captured on the code before the move as well. Pull request #409.
     of the last write.
   - No request chain is needed until the singles run as model requests through the model entry (S.2f); the probes pin the identity
     across rows, so that step cannot change it silently.
+  - Since S.2f5b the edge keeps the one mirror it read the bulk request with, and each single runs as the model single
+    `ElasticBulkMessages` hands it, through the pipeline's model entry on one request chain over that mirror (see
+    [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)); the
+    identity across rows and the typed bulk response are as before.
 - **The tests.** New probes (`ElasticMessageProbeTests`) pin the Upsert, the query, the bulk fan-out, the parameters each path hands
   the core and the steps and webhooks, each on the organization service, the pipeline, the core's SDK boundary and the Web API, and
   check that the moved files are SDK-free and that the two messages hold no window and reach no SDK handler. Model tests replace the
@@ -1805,7 +1815,7 @@ a plug-in's service or a custom workflow activity calls). The goldens of earlier
   | `CoreOperations.RetrieveMultipleAsync(DataSession, Caller, QueryModel, CancellationToken)` (`Sdk/CoreOperations.Records.Sdk.cs`) | `QueryExecutorSdk.ExecuteAsync` (the same reader with the SDK row sink; `CoreCrudModelTests`, `ElasticMessageProbeTests`) or the model `RetrieveRecordsAsync` (`CoreOperationsTests`) |
 
   `SdkSeamProbeTests.Test_only_twins_are_gone` checks that both are absent. Both files stay SDK files for their other members:
-  `Elastic.Sdk.cs` for the organization service's elastic edge, `CoreOperations.Records.Sdk.cs` for the twins product code still
+  `Elastic.Sdk.cs` for the organization service's elastic edge (until S.2f5b removed it), `CoreOperations.Records.Sdk.cs` for the twins product code still
   calls.
 - **What the probes pinned.** `SdkSeamProbeTests` (`Names_are_todays`, `Windows_are_todays`, `Boundary_names_are_todays`, then
   `One_predicate_for_every_name`, `Seams_are_gone` and `Test_only_twins_are_gone`) and `dispatch.txt`, in three sections:
@@ -1835,7 +1845,7 @@ a plug-in's service or a custom workflow activity calls). The goldens of earlier
   | Part | Scope |
   |---|---|
   | S.2f5a (done) | The three seams removed (`CountCrossings`, `CoreSdkMessages` with `Bridged`, `HandlerRequest`), `AnswersOnModel` merged into `IsCoreMessage`, `CoreSdkBoundary.ModelResponse` private, the test-only SDK `WithSessionTokenAsync` and `RetrieveMultipleAsync(DataSession, …)` removed. No count changes (Core 17, Pipeline 20) |
-  | S.2f5b | The organization service's elastic edge: the elastic bulk singles run as model requests through the model entry, in a request chain; the SDK `StoredPartitionAsync(EntityMetadata)`, `ElasticRecordKey.Of`/`Normalize` and `CoreOperations.NormalizeRollupTarget(EntityReference)` replaced by their model members at the edge; `CarryParameters`, `CarrySessionToken` and `NeedsKey` leave `Sdk/Elastic.Sdk.cs`, which is removed (Core 17 → 16) |
+  | S.2f5b (done) | The organization service's elastic edge: the elastic bulk singles run as model requests through the model entry, in a request chain; the SDK `StoredPartitionAsync(EntityMetadata)`, `ElasticRecordKey.Of`/`Normalize` and `CoreOperations.NormalizeRollupTarget(EntityReference)` replaced by their model members at the edge; `CarryParameters`, `CarrySessionToken` and `NeedsKey` leave `Sdk/Elastic.Sdk.cs`, which is removed (Core 17 → 16) |
   | S.2f5c | The `CoreSdkBridges` members `ReadQuery`, `NestedResponse`, `Paging` and `EntityChanges`; `JobQueryData` stays as the last member until S.2i |
   | S.2f6 and later | The Web API, then the TDS endpoint |
 
@@ -1847,6 +1857,83 @@ a plug-in's service or a custom workflow activity calls). The goldens of earlier
   (the `asyncoperation.data` of a BulkDetectDuplicates job, written by the SDK serializer fallback byte for byte; it goes when S.2i
   removes that fallback) and `SdkFormattedValues.Format(AttributeMetadata, …)` (no src caller since S.2f2; only its unit tests
   call it, and S.2i removes it with the SDK view of the metadata).
+
+### The organization service's elastic edge on the model (S.2f5b)
+
+S.2f5b moves the organization service's elastic edge onto the model: the singles of an elastic bulk message, the stored partition
+of a row, the `Target` of `CalculateRollupField` and the key routing of Retrieve and Delete. It is the second part of S.2f5. No
+behaviour changes: every response (CLR type, `ResponseName`, each result's name, value and type), every fault (type, code, status,
+text, `Plugin.BulkApiErrorDetails`), every stored row, every plug-in context and webhook delivery, and every change to the caller's
+own objects stays as it was, through every door that reaches the edge (the SDK clients, SOAP, the Web API's bulk actions and file
+routes, MCP and the CLI). The pipeline and the core's SDK boundary refuse an elastic bulk request before any target, as before, and
+never call these edge members. The goldens of earlier steps are byte-identical, and the new goldens in
+`tests/fixtures/org-elastic-golden/` were captured on the code before the change. Pull request #419.
+
+- **The bulk singles on the model entry, in a request chain.** Until now the edge's `ElasticBulkAsync` read the bulk request into a
+  mirror of its own, set aside the model single that `ElasticBulkMessages.ExecuteAsync` handed it, and ran each target as an SDK
+  single through the edge's own message switch, with a new mirror per single. Now it reads the request into one mirror, builds one
+  chain over it (`ModelRequestChain.Over(SdkMirror)`, new in `Xrmd.Pipeline`'s `Sdk/ModelRequestChain.Sdk.cs`; a null mirror is an
+  `ArgumentNullException`), and for each target:
+  1. reads the caller's target in again (`mirror.In`): a step of an earlier target may have changed in place a value this target
+     shares after the bulk was read, and the mirror's rule is "always `In` before `Out`", so the model is current, as the fresh
+     read of each SDK single made it;
+  2. runs the single's checks on the model (`OrganizationService.ValidateBulkSingle`, SDK-free: the migration lock, then for a
+     Create, an Update or an Upsert the validation of its `Target` in place, as a Create for an Upsert; nothing more for a Delete),
+     the checks the switch made for a single, with the same texts, and writes the target out after them in a `finally`
+     (`mirror.Out`), so the validation's in-place changes (an id filled from a key, a `partitionid` appended, calculated values
+     removed) land in the caller's object also when it throws, as before;
+  3. runs the model single through the pipeline's model entry on the chain (`RunAsync(Request, ModelRequestChain?, …)`): the entry
+     pairs it with today's typed request (`CreateRequest`, `UpdateRequest`, `UpsertRequest`, `DeleteRequest`) and writes its
+     `Target` out into the caller's own `Entity` or `EntityReference`.
+
+  The chain, rather than registering the mirror on each single, is the pipeline's documented mechanism for consecutive model
+  requests that share SDK objects (S.2e4c2), and it keeps the sharing visible on `InvocationContext.Chain`. A value several rows share
+  stays one instance, and a step's in-place change to it is seen by the later rows, as before. The edge reads the responses back as
+  before (the SDK twin of each model answer, the typed bulk response from `BulkTargets.Response`, the session token of the last
+  write); the singles' SDK responses are now the pipeline's own typed responses instead of the switch's rebuilt ones, and the bulk
+  response reads only their id, their session token and, for UpsertMultiple, `RecordCreated` and `Target`. The model single carries
+  `Target` and the `partitionId` parameters only, as the SDK single did.
+- **The stored partition.** `OrganizationService.StoredPartitionAsync(string, Guid, …)`, public, moved to the SDK-free
+  `OrganizationService.cs`: it reads the model table (`CoreOperations.TableOf`, with the same texts as before), answers null for a
+  standard table, and otherwise reads the partition with the model `ElasticRecords.StoredPartitionAsync`.
+- **The rollup `Target`.** The edge reads a `CalculateRollupField` request into a mirror of its own, normalises a `RecordReference`
+  `Target` with the model `CoreOperations.NormalizeRollupTarget(RecordReference)` and writes it out, so the caller's
+  `EntityReference` gets the id filled from a key as before; then it runs the request it read (`RunCrossedAsync`, split out of
+  `RunAsync(OrganizationRequest, …)`). The model member changes the reference only after every check, so a refused key leaves the
+  caller's reference as it is. The SDK `CoreOperations.NormalizeRollupTarget(EntityReference)` is removed.
+- **The edge's helpers.** `CarryParameters`, `CarrySessionToken` and `NeedsKey` are private members of `OrganizationService.Sdk.cs`,
+  with their bodies; `NeedsKey` takes the model table. `Sdk/Elastic.Sdk.cs` is removed with the SDK `ElasticRecordKey.Of` and
+  `Normalize`, the SDK `ElasticRecords.StoredPartitionAsync(DataSession, EntityMetadata, …)` and the three helpers, and
+  `ElasticRecordKey` and `ElasticRecords` are no longer `partial`.
+- **The tests.** No existing assertion changes and no golden is regenerated. `ElasticMessageProbeTests.EnsureCosmosTableAsync`
+  became `internal` so that the new probes reuse the table. New: `OrgElasticEdgeProbeTests` (`Bulk_singles_are_todays`,
+  `Rollup_targets_are_todays`, `Stored_partitions_are_todays`, `Key_references_are_todays`, then
+  `Bulk_singles_share_one_model_value`, which checks that the rows of a bulk request share one model value, and
+  `Elastic_sdk_half_is_gone`, which checks by reflection that the SDK members and the file are gone) and
+  `ModelRequestChainTests.A_chain_over_a_mirror_crosses_out_with_it`.
+- **What the probes pinned.** `tests/fixtures/org-elastic-golden/` holds four files, each case as the administrator or as a caller
+  who is no member of the organization:
+  - `bulk.txt`: a shared choice changed in place by a post-operation step of the first row (the first row is stored with the old
+    value, the second with the new one, and the caller's entities still hold one instance); an invalid first target with a valid
+    second one; an UpdateMultiple by key whose first target is invalid (the caller's `Entity` holds the id from its key after the call,
+    but no `partitionid` attribute: an Update by key keeps the partition as a key attribute only); a DeleteMultiple by key; the bulk
+    request's optional parameters (a single's step sees `Target` and `partitionId` only); a null target (refused before any
+    single); and the bulk request in a change set.
+  - `rollup.txt`: a standard table by key and by id, an elastic primary-id key with and without a stored row, a key whose id
+    differs from the id given, a key attribute that is not a key, an unknown table, upper-case table names (refused as unknown:
+    table names are logical names, which are lower case) and a `Target` that is an `Entity`.
+  - `partition.txt`: a standard table, a missing row, rows in two partitions and without one, an unknown table and upper-case names.
+  - `keys.txt`: Retrieve and Delete by id with the `partitionId` parameter, by key, of an unknown table and of upper-case names.
+
+  One difference from Dataverse is pinned as it is: through the organization service, a Delete by alternate key of a standard
+  table's row answers 404 (`<table> With Id = 00000000-… Does Not Exist`) instead of the explicit key refusal a Retrieve by key
+  gives; it is now listed in [Known issues](known-issues.md#known-issues). No other divergence was found.
+- **Counts and cost.** The SDK usage count of Core goes from 17 to 16 (`Sdk/Elastic.Sdk.cs` removed); Pipeline stays 20
+  (`ModelRequestChain.Sdk.cs` was already an SDK file) and every other project as before; `tests/fixtures/sdk-free-assemblies.json`
+  is unchanged. An elastic bulk target is read in once more and written out twice (after its validation and at the model entry)
+  instead of being read into two fresh mirrors (validation and run), about the same work; a `CalculateRollupField` through the
+  service reads its `Target` into one mirror instead of converting it twice. The tests gain `OrgElasticEdgeProbeTests`.
+  The budget is the CI integration shards within 10% of the S.2f5a pull request run (#417), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

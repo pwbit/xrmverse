@@ -75,7 +75,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     /// <c>account</c>, <c>new_payload</c> (String, JSON) and <c>new_secret</c> (String, JSON, secured: no field security profile grants it to
     /// the probe user). Currency, Choices and Customer are refused on an elastic table (E9), so the table has none.
     /// </summary>
-    private static async Task EnsureCosmosTableAsync(CoreScenarioKit kit)
+    internal static async Task EnsureCosmosTableAsync(CoreScenarioKit kit)
     {
         await CosmosLock.WaitAsync();
         try

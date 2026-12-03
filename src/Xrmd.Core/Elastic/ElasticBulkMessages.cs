@@ -21,6 +21,7 @@ namespace Xrmd.Core.Elastic;
 /// <remarks>
 /// On the model (S.2e4d2 Decision 4): the loop reads the model bulk request and answers the model response of each target, in order;
 /// the bulk response itself (and the session token of the last write) is built by the caller's edge, as the pipeline's bulk response is.
+/// The organization service runs each single through the pipeline's model entry on one request chain (S.2f5b).
 /// </remarks>
 public static class ElasticBulkMessages
 {

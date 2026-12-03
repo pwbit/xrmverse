@@ -14,9 +14,9 @@ namespace Xrmd.Core.Elastic;
 /// The data steps of the single-record messages on an elastic table (plan 3.4) that <see cref="CoreOperations"/> calls: the row
 /// checked in its partition under an update lock before an Update or a Delete, the partition column of a lookup to an elastic row and
 /// the session token of a write. Nothing happens on a standard table, except that key attributes are refused. On the model (S.2e4d1,
-/// Decision 4); the members the SDK callers still use are in <c>Sdk/Elastic.Sdk.cs</c>.
+/// Decision 4).
 /// </summary>
-public static partial class ElasticRecords
+public static class ElasticRecords
 {
     /// <summary>The result (SDK) and header (Web API) that carry the session token of a write on an elastic table.</summary>
     public const string SessionToken = "x-ms-session-token";

@@ -1,0 +1,20 @@
+=== administrator ===
+standard table, a stored row: null
+standard table, no row: null
+elastic table, missing row: null
+elastic row in f5b-p1: "f5b-p1"
+elastic row in f5b-p2: "f5b-p2"
+elastic row without partition: null
+unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+upper-case elastic table: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.
+=== non-member ===
+standard table, a stored row: null
+standard table, no row: null
+elastic table, missing row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+elastic row in f5b-p1: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+elastic row in f5b-p2: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+elastic row without partition: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+upper-case elastic table: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.

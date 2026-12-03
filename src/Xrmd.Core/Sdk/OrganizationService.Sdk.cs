@@ -8,6 +8,9 @@ using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Solutions;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Bulk;
 using Xrmd.Pipeline.Merge;
@@ -97,22 +100,6 @@ public sealed partial class OrganizationService : IOrganizationService
     }
 
     /// <summary>
-    /// The partition the row <paramref name="id"/> of an elastic table is stored in, found by id alone (the id is unique, plan 3.4
-    /// ruling E1), for a front end that names a row by id alone and must reach it whatever its partition (the file routes of the
-    /// Web API, final review I2); null for a standard table, a missing row or a row stored without partition. It checks no access:
-    /// the request that then carries the partition is checked as any other.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for an unknown entity.</exception>
-    public async Task<string?> StoredPartitionAsync(string entityName, Guid id, CancellationToken ct = default)
-    {
-        var m = ops.EntityOf(entityName);
-        if (!ElasticTables.IsElastic(m)) return null;
-        await using var conn = await factory.OpenAsync(ct);
-        await CallerAsync(conn, ct);
-        return (await ElasticRecords.StoredPartitionAsync(new DataSession(conn, null), m, id, ct)).Partition;
-    }
-
-    /// <summary>
     /// Writes only the given (updatable) attributes plus modifiedon/modifiedby. Read-only attributes are ignored, so a
     /// retrieved entity can be sent back. A new ownerid also moves owninguser and owningbusinessunit.
     /// </summary>
@@ -164,7 +151,7 @@ public sealed partial class OrganizationService : IOrganizationService
         await callerResolver.ResolveAsync(ct); // before parsing, so that an unknown caller is a 403 whatever the query
         CoreOperations.ReadQuery(query); // an invalid query is a 400 before any plug-in runs
         var request = new RetrieveMultipleRequest { Query = query };
-        var response = await RunAsync(source is null ? request : ElasticRecords.CarryParameters(source, request), false, ct); // partitionId, plan 3.4
+        var response = await RunAsync(source is null ? request : CarryParameters(source, request), false, ct); // partitionId, plan 3.4
         return (EntityCollection)response.Results["EntityCollection"];
     }
 
@@ -180,7 +167,7 @@ public sealed partial class OrganizationService : IOrganizationService
         var request = QueryRequest(query);
         var mirror = new SdkMirror();
         SdkMirror.Register(request, mirror);
-        var response = await RunAsync(request, ct);
+        var response = await RunAsync(request, null, ct);
         return mirror.TryGetSdk(response, out var sdk) && sdk is OrganizationResponse typed
             ? (EntityCollection)typed.Results["EntityCollection"]
             : throw new InvalidOperationException("The model response of 'RetrieveMultiple' has no SDK twin.");
@@ -200,38 +187,97 @@ public sealed partial class OrganizationService : IOrganizationService
     private async Task<OrganizationResponse> RunAsync(OrganizationRequest request, bool createOnly, CancellationToken ct)
     {
         var mirror = new SdkMirror();
-        var model = mirror.In(request)!;
-        SdkMirror.Register(model, mirror);
-        if (createOnly) StandardUpsert.MarkCreateOnly(model);
-        var response = await RunAsync(model, ct);
-        return mirror.TryGetSdk(response, out var sdk) && sdk is OrganizationResponse typed
-            ? typed
-            : throw new InvalidOperationException($"The model response of '{request.RequestName}' has no SDK twin.");
+        return await RunCrossedAsync(mirror, mirror.In(request)!, request.RequestName, createOnly, ct);
     }
 
     /// <summary>
-    /// The SDK edge of the elastic bulk fan-out (S.2e4d2 Decision 4): the bulk request is read into the model once, in a mirror of its
-    /// own, and only read (no model row is ever written back into the caller's objects: a stale row would overwrite a change a step
-    /// made in place to a value several rows share). <see cref="ElasticBulkMessages.ExecuteAsync"/> runs the loop on the model; each
-    /// target runs as today's SDK single-record request on the caller's own objects (<see cref="BulkTargets.Read(OrganizationRequest)"/>,
-    /// with the bulk request's <c>partitionId</c> parameters) through <see cref="ExecuteAsync(OrganizationRequest, bool, CancellationToken)"/>,
-    /// so rows that share one value keep sharing it (S.2f moves the singles onto the model). The answer is
-    /// <see cref="BulkTargets.Response"/> of the singles' SDK responses, with the session token of the last write.
+    /// The run of <see cref="RunAsync(OrganizationRequest, bool, CancellationToken)"/> after its read (S.2f5b): <paramref name="model"/>
+    /// is the caller's request read into <paramref name="mirror"/>, its SDK twin current; it is registered for that mirror, marked
+    /// create-only when <paramref name="createOnly"/>, run, and answered with the SDK twin of the model response.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser, else the faults of the model run.</exception>
+    /// <exception cref="InvalidOperationException">The model response has no SDK twin (a server bug).</exception>
+    private async Task<OrganizationResponse> RunCrossedAsync(SdkMirror mirror, Request model, string requestName, bool createOnly,
+        CancellationToken ct)
+    {
+        SdkMirror.Register(model, mirror);
+        if (createOnly) StandardUpsert.MarkCreateOnly(model);
+        var response = await RunAsync(model, null, ct);
+        return mirror.TryGetSdk(response, out var sdk) && sdk is OrganizationResponse typed
+            ? typed
+            : throw new InvalidOperationException($"The model response of '{requestName}' has no SDK twin.");
+    }
+
+    /// <summary>
+    /// <paramref name="to"/> with the parameters of <paramref name="from"/> that name the row's partition (<c>partitionId</c>), so
+    /// the request the organization service rebuilds for the pipeline keeps them.
+    /// </summary>
+    private static T CarryParameters<T>(OrganizationRequest from, T to) where T : OrganizationRequest
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        foreach (var (name, value) in from.Parameters)
+            if (string.Equals(name, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase))
+                to[name] = value;
+        return to;
+    }
+
+    /// <summary><paramref name="to"/> with the <see cref="ElasticRecords.SessionToken"/> of <paramref name="from"/>, if any.</summary>
+    private static T CarrySessionToken<T>(OrganizationResponse from, T to) where T : OrganizationResponse
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        if (from.Results.TryGetValue(ElasticRecords.SessionToken, out var token)) to.Results[ElasticRecords.SessionToken] = token;
+        return to;
+    }
+
+    /// <summary>
+    /// True when the Retrieve or Delete of <paramref name="target"/> must reach the pipeline with the reference as given (its key
+    /// attributes and partition): a reference by key, or any reference to an elastic table.
+    /// </summary>
+    private static bool NeedsKey(TableDefinition table, EntityReference target)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(target);
+        return target.KeyAttributes is { Count: > 0 } || ElasticTables.IsElastic(table);
+    }
+
+    /// <summary>
+    /// The SDK edge of the elastic bulk fan-out (S.2e4d2 Decision 4, S.2f5b Decision 2): the bulk request is read into the model once,
+    /// in a mirror of its own, and <see cref="ElasticBulkMessages.ExecuteAsync"/> runs the loop on the model. Each target's model
+    /// single runs through the pipeline's model entry on one request chain over that mirror (<see cref="ModelRequestChain.Over"/>), so
+    /// it runs on the caller's own objects and rows that share one value keep sharing it: the caller's target is read in again first
+    /// (a step of an earlier target may have changed in place a value this target shares), the single is checked
+    /// (<see cref="ValidateBulkSingle"/>) and the validation's in-place changes are written back into the caller's target, also when
+    /// it throws. The answer is <see cref="BulkTargets.Response"/> of the singles' SDK responses, with the session token of the last
+    /// write.
     /// </summary>
     private async Task<OrganizationResponse> ElasticBulkAsync(OrganizationRequest request, CancellationToken ct)
     {
         var mirror = new SdkMirror();
         var model = mirror.In(request)!;
+        var chain = ModelRequestChain.Over(mirror);
         var targets = BulkTargets.Read(request);
-        var singles = await ElasticBulkMessages.ExecuteAsync(model, async (_, i) =>
-            mirror.Shell(await ExecuteAsync(ElasticRecords.CarryParameters(request, targets.Single(i)), false, ct)), ops.Store, ct);
+        var singles = await ElasticBulkMessages.ExecuteAsync(model, async (single, i) =>
+        {
+            var target = mirror.In(targets.Items[i]);
+            try
+            {
+                ValidateBulkSingle(single);
+            }
+            finally
+            {
+                if (target is not null) mirror.Out(target);
+            }
+            return await RunAsync(single, chain, ct);
+        }, ops.Store, ct);
         var sdk = singles.Select(single => single is null ? null
             : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse typed ? typed
             : throw new InvalidOperationException($"The model response of a target of '{request.RequestName}' has no SDK twin.")).ToArray();
         var response = BulkTargets.Response(targets.Message, sdk);
         // The session token of the last target written (a failure throws, so every other entry ran); a delete carries none.
         var lastWrite = targets.Message == BulkTargets.DeleteMultiple ? null : sdk.LastOrDefault(single => single is not null);
-        return lastWrite is null ? response : ElasticRecords.CarrySessionToken(lastWrite, response);
+        return lastWrite is null ? response : CarrySessionToken(lastWrite, response);
     }
 
     /// <summary>
@@ -319,9 +365,9 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <see cref="DeleteAsync"/>); StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync go to the
     /// <see cref="SolutionPromoter"/> (plan 2.6, ruling M11); CloneAsPatch and CloneAsSolution are refused (400: solution patches
     /// are not supported yet); Upsert goes to the pipeline (plan 3.4, ruling E6; on a standard table #76, ruling B10); CreateMultiple,
-    /// UpdateMultiple, UpsertMultiple and DeleteMultiple run each target as the single-record message through this method on an
-    /// elastic table (the loop on the model, <see cref="ElasticBulkMessages"/>, ruling E5 and S.2e4d2 Decision 4; each target on the
-    /// caller's own objects); on a standard table the first three run as one pipeline
+    /// UpdateMultiple, UpsertMultiple and DeleteMultiple run each target as the single-record message on an
+    /// elastic table (the loop on the model, <see cref="ElasticBulkMessages"/>, ruling E5 and S.2e4d2 Decision 4; each target through
+    /// the pipeline's model entry on one request chain, on the caller's own objects, S.2f5b); on a standard table the first three run as one pipeline
     /// execution, all or nothing (#76, <see cref="BulkTargets.Prepare"/>), and DeleteMultiple is refused; any other request throws
     /// <see cref="NotSupportedException"/>.
     /// </summary>
@@ -346,15 +392,15 @@ public sealed partial class OrganizationService : IOrganizationService
                 if (request.Parameters.TryGetValue("SolutionUniqueName", out var solution) && solution is string { Length: > 0 })
                     create["SolutionUniqueName"] = solution;
                 CopySuppressDuplicateDetection(request, create);
-                var createdResponse = await RunAsync(ElasticRecords.CarryParameters(request, create), false, ct);
-                return ElasticRecords.CarrySessionToken(createdResponse,
+                var createdResponse = await RunAsync(CarryParameters(request, create), false, ct);
+                return CarrySessionToken(createdResponse,
                     new CreateResponse { ResponseName = "Create", Results = { ["id"] = (Guid)createdResponse.Results["id"] } });
             case "Retrieve":
                 UnmaskedData.Refuse(request);
                 var target = Parameter<EntityReference>(request, "Target");
-                var entity = ElasticRecords.NeedsKey(ops.EntityOf(target.LogicalName), target)
+                var entity = NeedsKey(ops.TableOf(target.LogicalName), target)
                     // Plan 3.4: a row by key or of an elastic table keeps its key attributes and partition.
-                    ? (Entity)(await RunAsync(ElasticRecords.CarryParameters(request,
+                    ? (Entity)(await RunAsync(CarryParameters(request,
                         new RetrieveRequest { Target = target, ColumnSet = Parameter<ColumnSet>(request, "ColumnSet") }), false, ct)).Results["Entity"]
                     : await RetrieveAsync(target.LogicalName, target.Id, Parameter<ColumnSet>(request, "ColumnSet"), ct);
                 return new RetrieveResponse { ResponseName = "Retrieve", Results = { ["Entity"] = entity } };
@@ -363,12 +409,12 @@ public sealed partial class OrganizationService : IOrganizationService
                 ops.ValidateWrite(updated, isCreate: false);
                 var update = new UpdateRequest { Target = updated };
                 CopySuppressDuplicateDetection(request, update);
-                return ElasticRecords.CarrySessionToken(await RunAsync(ElasticRecords.CarryParameters(request, update), false, ct),
+                return CarrySessionToken(await RunAsync(CarryParameters(request, update), false, ct),
                     new UpdateResponse { ResponseName = "Update" });
             case "Delete":
                 var deleted = Parameter<EntityReference>(request, "Target");
-                if (ElasticRecords.NeedsKey(ops.EntityOf(deleted.LogicalName), deleted))
-                    await RunAsync(ElasticRecords.CarryParameters(request, new DeleteRequest { Target = deleted }), false, ct); // plan 3.4
+                if (NeedsKey(ops.TableOf(deleted.LogicalName), deleted))
+                    await RunAsync(CarryParameters(request, new DeleteRequest { Target = deleted }), false, ct); // plan 3.4
                 else
                     await DeleteAsync(deleted.LogicalName, deleted.Id, ct);
                 return new DeleteResponse { ResponseName = "Delete" };
@@ -389,7 +435,7 @@ public sealed partial class OrganizationService : IOrganizationService
                     // and gets the optional parameters a direct Create or Update would get (StandardUpsert.CarryParameters).
                     CopySuppressDuplicateDetection(request, upsert);
                 // The create-only mark goes onto the crossed model request (Decision 5).
-                return await RunAsync(ElasticRecords.CarryParameters(request, upsert), createOnly, ct);
+                return await RunAsync(CarryParameters(request, upsert), createOnly, ct);
             case var name when ElasticBulkMessages.IsBulkMessage(name):
                 var bulk = BulkTargets.Prepare(request, ops.Store, out var bulkTable);
                 if (ElasticTables.IsElastic(bulkTable) || bulk.RequestName == BulkTargets.DeleteMultiple)
@@ -402,12 +448,19 @@ public sealed partial class OrganizationService : IOrganizationService
                     foreach (var bulkTarget in ((EntityCollection)bulk[BulkTargets.TargetsParameter]).Entities)
                         ops.ValidateWrite(bulkTarget, isCreate: bulk.RequestName == BulkTargets.CreateMultiple);
                 CopySuppressDuplicateDetection(request, bulk);
-                return await RunAsync(ElasticRecords.CarryParameters(request, bulk), false, ct);
+                return await RunAsync(CarryParameters(request, bulk), false, ct);
             case CoreOperations.CalculateRollupFieldMessage:
                 // Plan 2.12b: a Target given by key is resolved (or refused) before the security check, which then reads the same row.
-                if (request.Parameters.TryGetValue("Target", out var rollupTarget) && rollupTarget is EntityReference rollupRow)
+                // The model Target is normalised and written out into the caller's reference, so the twin is current before the run.
+                // Reading the request into the mirror raises no fault, so the normalisation's faults come first.
+                var rollupMirror = new SdkMirror();
+                var rollup = rollupMirror.In(request)!;
+                if (rollup.Parameters.TryGetValue("Target", out var rollupTarget) && rollupTarget is RecordReference rollupRow)
+                {
                     ops.NormalizeRollupTarget(rollupRow);
-                return await RunAsync(request, false, ct);
+                    rollupMirror.Out(rollupRow);
+                }
+                return await RunCrossedAsync(rollupMirror, rollup, request.RequestName, false, ct);
             case "RetrieveMultiple":
                 UnmaskedData.Refuse(request);
                 var collection = await RetrieveMultipleAsync(Parameter<QueryBase>(request, "Query"), request, ct);

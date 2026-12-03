@@ -1,0 +1,110 @@
+post-op shared choice: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[2] [{a:case 0 row 0}, {a:case 0 row 1}]
+  result x-ms-session-token: 0:{version} = version of row {a:case 0 row 1}
+  caller Targets[0]: new_ed2cosmos Id={a:case 0 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets[1]: new_ed2cosmos Id={a:case 0 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:case 0 row 0}, pb_name="f5b-row1", partitionid="f5b-p1", new_choice=100000000
+  new_ed2cosmosid={a:case 0 row 1}, pb_name="f5b-row2", partitionid="f5b-p1", new_choice=100000001
+non-member order: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 104 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 1 row 0}","StatusCode":400},{"RequestIndex":1,"Id":"{a:case 1 row 1}","StatusCode":403}]
+  caller Targets[0]: new_ed1sensor Id={a:case 1 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 1 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+non-member valid targets: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 2 row 0}","StatusCode":403},{"RequestIndex":1,"Id":"{a:case 2 row 1}","StatusCode":403}]
+  caller Targets[0]: new_ed1sensor Id={a:case 2 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 2 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+administrator order twin: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 104 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 3 row 0}","StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:case 3 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 3 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:case 3 row 1}, new_name="f5b-valid", partitionid="f5b-p1"
+  --- stored new_ed2cosmos: no row ---
+validation after key fill: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 104 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 4 row 0}","StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:case 4 row 0}, partitionid=absent, KeyAttributes=[new_ed1sensorid={a:case 4 row 0}, partitionid="f5b-p1"], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={a:case 4 row 1}, partitionid=absent, KeyAttributes=[new_ed1sensorid={a:case 4 row 1}, partitionid="f5b-p1"], Attributes=[new_name]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:case 4 row 0}, new_name="f5b-arranged", partitionid="f5b-p1"
+  new_ed1sensorid={a:case 4 row 1}, new_name="f5b-updated", partitionid="f5b-p1"
+  --- stored new_ed2cosmos: no row ---
+validation after key fill, non-member: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 104 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 5 row 0}","StatusCode":400},{"RequestIndex":1,"Id":"{a:case 5 row 1}","StatusCode":403}]
+  caller Targets[0]: new_ed1sensor Id={a:case 5 row 0}, partitionid=absent, KeyAttributes=[new_ed1sensorid={a:case 5 row 0}, partitionid="f5b-p1"], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={a:case 5 row 1}, partitionid=absent, KeyAttributes=[new_ed1sensorid={a:case 5 row 1}, partitionid="f5b-p1"], Attributes=[new_name]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:case 5 row 0}, new_name="f5b-arranged", partitionid="f5b-p1"
+  new_ed1sensorid={a:case 5 row 1}, new_name="f5b-arranged", partitionid="f5b-p1"
+  --- stored new_ed2cosmos: no row ---
+non-member DeleteMultiple by key: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 6 row 0}","StatusCode":403},{"RequestIndex":1,"Id":"{a:case 6 row 1}","StatusCode":403}]
+  caller Targets[0]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:case 6 row 0}, partitionid="f5b-p1"]
+  caller Targets[1]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:case 6 row 1}, partitionid="f5b-p1"]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:case 6 row 0}, new_name="f5b-arranged", partitionid="f5b-p1"
+  new_ed1sensorid={a:case 6 row 1}, new_name="f5b-arranged", partitionid="f5b-p1"
+  --- stored new_ed2cosmos: no row ---
+optional parameters: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[2] [{a:case 7 row 0}, {a:case 7 row 1}]
+  result x-ms-session-token: 0:{version} = version of row {a:case 7 row 1}
+  caller Targets[0]: new_ed2cosmos Id={a:case 7 row 0}, partitionid=absent, KeyAttributes=[], Attributes=[pb_name]
+  caller Targets[1]: new_ed2cosmos Id={a:case 7 row 1}, partitionid=absent, KeyAttributes=[], Attributes=[pb_name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:case 7 row 0}, pb_name="f5b-opt1", partitionid=null, new_choice=null
+  new_ed2cosmosid={a:case 7 row 1}, pb_name="f5b-opt2", partitionid=null, new_choice=null
+  dumps: 2
+  --- dump Create|20|0|1 ---
+    InputParameters: ParameterCollection[2] @1
+      Target: Entity(new_ed2cosmos) @2
+        Id: Guid:{a:case 7 row 0}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @3
+          pb_name: String:"f5b-opt1"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+      partitionId: String:"f5b-p2"
+  --- dump Create|20|0|1 ---
+    InputParameters: ParameterCollection[2] @7
+      Target: Entity(new_ed2cosmos) @8
+        Id: Guid:{a:case 7 row 1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @9
+          pb_name: String:"f5b-opt2"
+        FormattedValues: FormattedValueCollection[0] @10
+        KeyAttributes: KeyAttributeCollection[0] @11
+        RelatedEntities: RelatedEntityCollection[0] @12
+      partitionId: String:"f5b-p2"
+null target: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a '(none)' record: every target must be a record of 'new_ed1sensor'.
+  caller Targets[0]: new_ed1sensor Id={a:case 8 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: null
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+change set, administrator: XrmdFaultException|0x80040203|400|The elastic table 'new_ed1sensor' does not support transactions: it cannot be written in a change set.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 9 row 0}","StatusCode":400},{"RequestIndex":1,"Id":"{a:case 9 row 1}","StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:case 9 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 9 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+change set, non-member: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 10 row 0}","StatusCode":403},{"RequestIndex":1,"Id":"{a:case 10 row 1}","StatusCode":403}]
+  caller Targets[0]: new_ed1sensor Id={a:case 10 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 10 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+change set, invalid first target: XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 104 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"RequestIndex":0,"Id":"{a:case 11 row 0}","StatusCode":400},{"RequestIndex":1,"Id":"{a:case 11 row 1}","StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:case 11 row 0}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:case 11 row 1}, partitionid="f5b-p1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---

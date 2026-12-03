@@ -509,23 +509,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         ?? throw XrmdFaultException.InvalidArgument(
             $"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
 
-    /// <summary>
-    /// The row a <c>CalculateRollupField</c> names, normalised by the organization service on the caller's SDK reference before the
-    /// security check reads it (<see cref="OrganizationService"/>); the core normalises its model Target again with the model twin
-    /// (<see cref="NormalizeRollupTarget(Xrmd.Model.Records.RecordReference)"/>, any other way into the pipeline), so both read the
-    /// same id: key attributes are refused on a standard table (400, xrmverse has no alternate keys there); on an elastic table a
-    /// primary-id key fills an empty <see cref="EntityReference.Id"/> (400 when it differs from the id given). Returns the table.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for an unknown table or a refused key.</exception>
-    internal EntityMetadata NormalizeRollupTarget(EntityReference target)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        var m = EntityOf(target.LogicalName);
-        ElasticRecordKey.Of(m, target, null);
-        ElasticRecordKey.Normalize(m, target);
-        return m;
-    }
-
     private static Dictionary<string, AttributeMetadata> AttributesOf(EntityMetadata m) =>
         (m.Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
 

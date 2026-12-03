@@ -1,0 +1,160 @@
+=== administrator ===
+standard table by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      accountnumber: String:"f5b-1"
+    RowVersion: null
+standard table by id, no row: XrmdFaultException|0x80040217|404|account With Id = {a:missing account} Does Not Exist
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+elastic primary-id key, no row: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:missing sensor} Does Not Exist
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:missing sensor}
+    RowVersion: null
+elastic primary-id key and partition of a stored row: XrmdFaultException|0x80060554|400|The column 'new_ed1sensor.name' is not a rollup column, so it cannot be recalculated.
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:stored sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:stored sensor}
+      partitionid: String:"f5b-p1"
+    RowVersion: null
+elastic id and key differ: XrmdFaultException|0x80040203|400|The record id {a:other id} and the key attribute new_ed1sensorid = {a:missing sensor} of entity 'new_ed1sensor' differ.
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:other id}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:missing sensor}
+    RowVersion: null
+elastic key attribute that is not a key: XrmdFaultException|0x80040203|400|Key attribute 'new_name' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_name: String:"f5b-rollup"
+    RowVersion: null
+unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"new_f5bnosuch"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"ACCOUNT"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+upper-case elastic table by key: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"NEW_ED1SENSOR"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:upper-case sensor key}
+    RowVersion: null
+Target an Entity: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'CalculateRollupField' is missing or not a EntityReference.
+  caller Target: Entity(account)
+    Id: Guid:{a:missing account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]
+=== non-member ===
+standard table by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      accountnumber: String:"f5b-1"
+    RowVersion: null
+standard table by id, no row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  caller Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+elastic primary-id key, no row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:missing sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:missing sensor}
+    RowVersion: null
+elastic primary-id key and partition of a stored row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:stored sensor}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[2]
+      new_ed1sensorid: Guid:{a:stored sensor}
+      partitionid: String:"f5b-p1"
+    RowVersion: null
+elastic id and key differ: XrmdFaultException|0x80040203|400|The record id {a:other id} and the key attribute new_ed1sensorid = {a:missing sensor} of entity 'new_ed1sensor' differ.
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:other id}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:missing sensor}
+    RowVersion: null
+elastic key attribute that is not a key: XrmdFaultException|0x80040203|400|Key attribute 'new_name' is not a key of the elastic table 'new_ed1sensor': its only key is new_ed1sensorid and partitionid.
+  caller Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_name: String:"f5b-rollup"
+    RowVersion: null
+unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"new_f5bnosuch"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"ACCOUNT"
+    Id: Guid:{a:missing account}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+upper-case elastic table by key: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Target: EntityReference
+    LogicalName: String:"NEW_ED1SENSOR"
+    Id: Guid:{empty}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[1]
+      new_ed1sensorid: Guid:{a:upper-case sensor key}
+    RowVersion: null
+Target an Entity: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  caller Target: Entity(account)
+    Id: Guid:{a:missing account}
+    EntityState: null
+    RowVersion: null
+    Attributes: AttributeCollection[0]
+    FormattedValues: FormattedValueCollection[0]
+    KeyAttributes: KeyAttributeCollection[0]
+    RelatedEntities: RelatedEntityCollection[0]

@@ -76,4 +76,24 @@ public class ModelRequestChainTests
 
         mirror.Should().BeSameAs(own).And.NotBeSameAs(chainMirror);
     }
+
+    /// <summary>
+    /// S.2f5b: a chain over the mirror that read a caller's SDK bulk request crosses a model single built from it out with that mirror,
+    /// and its SDK twin holds the caller's own <see cref="Entity"/>.
+    /// </summary>
+    [Fact]
+    public void A_chain_over_a_mirror_crosses_out_with_it()
+    {
+        var m = new Xrmd.Abstractions.Sdk.SdkMirror();
+        var e = new Entity("account", Guid.NewGuid()) { ["name"] = "f5b" };
+        var bulk = m.In(new CreateMultipleRequest { Targets = new EntityCollection([e]) { EntityName = "account" } })!;
+        var twin = ((RecordCollection)bulk.Parameters["Targets"]!).Records[0];
+        var single = new Request { Name = "Create", Parameters = { ["Target"] = twin } };
+
+        var (mirror, sdk) = PipelineExecutor.CrossOut(single, Invocation(ModelRequestChain.Over(m)));
+
+        mirror.Should().BeSameAs(m);
+        sdk.Should().BeOfType<CreateRequest>().Subject.Target.Should().BeSameAs(e);
+        FluentActions.Invoking(() => ModelRequestChain.Over(null!)).Should().Throw<ArgumentNullException>();
+    }
 }

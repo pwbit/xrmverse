@@ -15,7 +15,7 @@ namespace Xrmd.Core.Elastic;
 /// </summary>
 /// <param name="Id">The row's id (the primary key stays unique on its own, ruling E1).</param>
 /// <param name="PartitionId">The partition id given, null when none was.</param>
-public readonly partial record struct ElasticRecordKey(Guid Id, string? PartitionId)
+public readonly record struct ElasticRecordKey(Guid Id, string? PartitionId)
 {
     /// <summary>The optional request parameter that names the partition of the row a request reads or writes.</summary>
     public const string PartitionIdParameter = "partitionId";

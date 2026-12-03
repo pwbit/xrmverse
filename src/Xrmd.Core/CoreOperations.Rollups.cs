@@ -47,9 +47,9 @@ public sealed partial class CoreOperations
     }
 
     /// <summary>
-    /// The model row a <c>CalculateRollupField</c> names, normalised by the core (the organization service normalises the caller's SDK
-    /// reference before the security check with the SDK twin of this member, so both read the same id): key attributes are refused on
-    /// a standard table (400, xrmverse has no alternate keys there); on an elastic table a primary-id key fills an empty
+    /// The model row a <c>CalculateRollupField</c> names, normalised by the core (the organization service normalises the caller's
+    /// reference with this member on its model twin before the security check, S.2f5b, so both read the same id): key attributes are
+    /// refused on a standard table (400, xrmverse has no alternate keys there); on an elastic table a primary-id key fills an empty
     /// <see cref="RecordReference.Id"/> in place (400 when it differs from the id given), on the model
     /// (<see cref="ElasticRecordKey.Of(TableDefinition, RecordReference, Request?)"/> then
     /// <see cref="ElasticRecordKey.Normalize(TableDefinition, RecordReference)"/>, S.2e4d1). Returns the table.

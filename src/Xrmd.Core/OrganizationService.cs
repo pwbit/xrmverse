@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
+using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Solutions;
 using Xrmd.Metadata;
@@ -75,17 +76,53 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
-    /// Runs a model request through the pipeline's model entry as the resolved caller, at depth 1, in the open change set if any.
-    /// The request is the one the SDK edge crossed (its twin current in the mirror registered for it), with its marks.
+    /// The partition the row <paramref name="id"/> of an elastic table is stored in, found by id alone (the id is unique, plan 3.4
+    /// ruling E1), for a front end that names a row by id alone and must reach it whatever its partition (the file routes of the
+    /// Web API, final review I2): the stored partition of the row, or null for a standard table, a missing row or a row stored without
+    /// partition; the request that then carries the partition is handled as any other. On the model (S.2f5b).
     /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for an unknown entity.</exception>
+    public async Task<string?> StoredPartitionAsync(string entityName, Guid id, CancellationToken ct = default)
+    {
+        var table = ops.TableOf(entityName);
+        if (!ElasticTables.IsElastic(table)) return null;
+        await using var conn = await factory.OpenAsync(ct);
+        await CallerAsync(conn, ct);
+        return (await ElasticRecords.StoredPartitionAsync(new DataSession(conn, null), table, id, ct)).Partition;
+    }
+
+    /// <summary>
+    /// Runs a model request through the pipeline's model entry as the resolved caller, at depth 1, in the open change set if any.
+    /// The request is the one the SDK edge crossed (its twin current in the mirror registered for it), with its marks, or a model
+    /// request derived from it on <paramref name="chain"/> (the elastic bulk singles, S.2f5b).
+    /// </summary>
+    /// <param name="request">The model request.</param>
+    /// <param name="chain">The request chain the request runs on (<see cref="InvocationContext.Chain"/>), or null.</param>
+    /// <param name="ct">Cancellation.</param>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for a request in a change set whose Target or Targets is an elastic table;
     /// else the pipeline's faults.</exception>
-    private async Task<Response> RunAsync(Request request, CancellationToken ct)
+    private async Task<Response> RunAsync(Request request, ModelRequestChain? chain, CancellationToken ct)
     {
         var caller = await callerResolver.ResolveAsync(ct);
         var session = changeSet?.Session;
         if (session is not null) RefuseElasticInChangeSet(request);
-        return await executor.ExecuteModelAsync(request, new InvocationContext(caller, caller.UserId, 1, null, session, Guid.NewGuid()), ct);
+        return await executor.ExecuteModelAsync(request,
+            new InvocationContext(caller, caller.UserId, 1, null, session, Guid.NewGuid()) { Chain = chain }, ct);
+    }
+
+    /// <summary>
+    /// The checks of an elastic bulk single (<see cref="Elastic.ElasticBulkMessages"/>) before it runs (S.2f5b), in the order a
+    /// single-record message made them: the migration lock, then for a Create, an Update or an Upsert the validation of its model
+    /// <c>Target</c> in place (<see cref="CoreOperations.ValidateRecord"/>; an Upsert as a Create); nothing more for a Delete. The run
+    /// follows in <see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">503 when the organization is locked for a migration; 400 for a missing or invalid
+    /// Target.</exception>
+    private void ValidateBulkSingle(Request single)
+    {
+        DemandNotLocked(single.Name!);
+        if (single.Name is "Create" or "Update" or "Upsert")
+            ops.ValidateRecord(CoreOperations.Parameter<Record>(single, "Target", "Entity"), isCreate: single.Name != "Update");
     }
 
     /// <summary>

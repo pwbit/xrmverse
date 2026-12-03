@@ -1,0 +1,30 @@
+Delete standard row by id with the partitionId parameter: OK DeleteResponse|Delete
+  seam: Delete(Target) Target=account {a:Delete standard row by id with the partitionId parameter row} KeyAttributes=[]
+  row: gone
+Delete standard row by key: XrmdFaultException|0x80040217|404|account With Id = {empty} Does Not Exist
+  seam: not reached
+  row: kept
+Retrieve unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+Delete unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+Retrieve upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+  row: kept
+Delete upper-case standard table: XrmdFaultException|0x80040203|400|The entity with a name = 'ACCOUNT' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+  row: kept
+Retrieve upper-case elastic table with the partitionId parameter: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+  row: kept
+Delete upper-case elastic table by key: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED1SENSOR' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+  row: kept
+non-member Retrieve unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f5bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  seam: not reached
+non-member Retrieve standard row by id: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  seam: not reached
+  row: kept
+non-member Delete standard row by key: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  seam: not reached
+  row: kept
