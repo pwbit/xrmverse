@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions.Sdk;
@@ -12,33 +11,11 @@ namespace Xrmd.Core;
 /// query, nested-response and change tracking members. The row bridges went as their helpers moved to the model (the Security ones
 /// with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones with S.2e4c1, the elastic ones with
 /// S.2e4d1, the audit ones with S.2f1, the file ones, the last, with S.2f3, and with them the crossing that wrote a row out to an SDK
-/// twin and read it back). Transitional: S.2f5 removes what is left.
+/// twin and read it back; the seam that counted those crossings went with S.2f5a). Transitional: S.2f5c removes the members left but
+/// <see cref="JobQueryData"/>, which S.2i removes.
 /// </summary>
 internal static class CoreSdkBridges
 {
-    private static readonly AsyncLocal<StrongBox<long>?> Scope = new();
-
-    /// <summary>
-    /// Test seam: counts the crossings of this asynchronous flow (the calls awaited under it) from now until disposed, the seam the
-    /// "crosses no bridge" assertions of other tests use. Since S.2f3 no member converts a row any more, so nothing counts and a count
-    /// is always 0; S.2f5 removes the seam with the class, or rules on it.
-    /// </summary>
-    internal static CrossingCount CountCrossings() => new();
-
-    /// <summary>The crossings of one asynchronous flow (<see cref="CountCrossings"/>): always 0 since S.2f3.</summary>
-    internal sealed class CrossingCount : IDisposable
-    {
-        private readonly StrongBox<long>? _previous = Scope.Value;
-        private readonly StrongBox<long> _box = new();
-
-        internal CrossingCount() => Scope.Value = _box;
-
-        /// <summary>The crossings counted so far.</summary>
-        public long Value => Interlocked.Read(ref _box.Value);
-
-        public void Dispose() => Scope.Value = _previous;
-    }
-
     /// <summary>
     /// The <c>Query</c> of a model RetrieveMultiple that is not a model query definition: an SDK query the mirror keeps as its own twin
     /// (a <c>QueryBase</c> subclass it does not twin) is read or refused by <see cref="CoreOperations.ReadQuery(Microsoft.Xrm.Sdk.Query.QueryBase)"/>
@@ -54,8 +31,8 @@ internal static class CoreSdkBridges
     /// twin of <paramref name="query"/> (an SDK caller's own <c>QueryBase</c>), that twin written by
     /// <see cref="AsyncContextSerializer.SerializeQuery(Microsoft.Xrm.Sdk.Query.QueryBase)"/>, exactly today's call on the caller's object,
     /// so a query the model writer cannot carry is still written by the SDK serializer fallback, byte for byte; otherwise (a model
-    /// caller) the model query through <see cref="AsyncContextSerializer.SerializeQuery(Xrmd.Model.Query.QueryDefinition)"/>. It passes
-    /// the request's own twin, so it is not counted in <see cref="CountCrossings"/>; S.2i removes it with the SDK serializer fallback.
+    /// caller) the model query through <see cref="AsyncContextSerializer.SerializeQuery(Xrmd.Model.Query.QueryDefinition)"/>. S.2i
+    /// removes it with the SDK serializer fallback.
     /// </summary>
     /// <exception cref="System.Runtime.Serialization.SerializationException">As the serializer.</exception>
     public static string JobQueryData(Xrmd.Model.Messages.Request request, Xrmd.Model.Query.QueryDefinition query)
@@ -71,8 +48,7 @@ internal static class CoreSdkBridges
     /// The answer of a request the core issued through the nested delegate (S.2e3c1 Task 5: the <c>queueitem</c> Create of
     /// AddToQueue), current: when the request's chain mirror holds the SDK twin of <paramref name="response"/> (an unread shell, or a
     /// response the pipeline answered after its steps), that twin is read in first, so its results are the ones the SDK response holds,
-    /// as the SDK body read them; otherwise <paramref name="response"/> as it is. Not counted in <see cref="CountCrossings"/>: it converts an
-    /// answer, no row of the core.
+    /// as the SDK body read them; otherwise <paramref name="response"/> as it is.
     /// </summary>
     public static Response NestedResponse(Request request, Response response)
     {
@@ -96,8 +72,7 @@ internal static class CoreSdkBridges
     /// The <c>EntityChanges</c> result of RetrieveEntityChanges for <paramref name="page"/>: the SDK <c>BusinessEntityChanges</c> (no model
     /// twin; the mirror carries it as its own twin, as the SDK body's answer was), the updates as <c>NewOrUpdatedItem</c>s of the
     /// records written out as plain copies (as the read answers are, ruling 8a), then the deletions as <c>RemovedOrDeletedItem</c>s of
-    /// references built from the table name and the id. This builds the answer and runs no helper, so it is not counted in
-    /// <see cref="CountCrossings"/>.
+    /// references built from the table name and the id.
     /// </summary>
     public static object EntityChanges(ChangePage page)
     {

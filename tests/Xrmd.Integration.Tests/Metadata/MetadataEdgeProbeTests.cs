@@ -368,15 +368,12 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
     ];
 
     /// <summary>
-    /// Task 4 (Decision 4): the six reads are no longer bridged (the bridge kept its 20 other names; 19 since S.2e4a moved
-    /// CalculateRollupField, 15 since S.2e4b moved the four duplicate messages, 13 since S.2e4c2 moved the two mail messages, 12 since S.2e4d2 moved ExecuteCosmosSqlQuery, 11 since it moved the elastic Upsert, then 6 since S.2f2 moved the five audit messages; 0 since S.2f4), and the core's SDK boundary pairs each of their model responses with today's typed SDK response, named
+    /// Task 4 (Decision 4): the core's SDK boundary pairs each model response of the six reads with today's typed SDK response, named
     /// with the canonical name.
     /// </summary>
     [Fact]
     public void Metadata_reads_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
-        CoreSdkMessages.Bridged.Should().NotContain(MetadataReads.Messages);
         MetadataReads.Messages.Should().BeEquivalentTo(TypedReads.Select(r => r.Name));
         foreach (var (name, type) in TypedReads)
         {
@@ -388,8 +385,7 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Task 4 (Decision 4): through the core's SDK boundary (the plug-in path) the six reads reach the core as model requests and are
-    /// answered there: RetrieveAllEntities' <c>EntityFilters</c> arrives as a <see cref="MetadataFilters"/> of the same value, and the SDK
-    /// handler seam (<see cref="CoreHandOff.HandlerRequest"/>) never fires.
+    /// answered there: RetrieveAllEntities' <c>EntityFilters</c> arrives as a <see cref="MetadataFilters"/> of the same value.
     /// </summary>
     [Fact]
     public async Task Boundary_reads_answer_on_the_model()
@@ -397,9 +393,7 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
         await MetadataReadProbeTests.ArrangeAsync(kit);
         var entered = new List<Xrmd.Model.Messages.Request>();
-        var handled = new List<string?>();
         CoreOperations.MessageRequest.Value = r => entered.Add(r);
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         try
         {
             var all = await MetadataReadProbeTests.ViaBoundaryAsync(kit, new RetrieveAllEntitiesRequest { EntityFilters = EntityFilters.Attributes });
@@ -415,12 +409,10 @@ public sealed class MetadataEdgeProbeTests(XrmdFixture fx)
                 outcome.Fault.Should().BeNull(label);
                 outcome.Response!.ResponseName.Should().Be(label);
             }
-            handled.Should().BeEmpty("the six reads never reach an SDK handler");
         }
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
         }
     }
 

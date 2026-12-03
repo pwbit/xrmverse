@@ -1343,12 +1343,10 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     /// Review Focus 3, Decision 5 (replaces the bridge pair of <c>ApplyProfileRules</c>): <see cref="ProfileRules.Apply"/> settles an SMTP
     /// profile's Auto Detect as Basic, writes nothing the stored row already holds, leaves another table's row alone, and writes nothing
     /// when the rules refuse the row; <see cref="ProfileRules.Validate"/> gives a Graph profile without an incoming side the outgoing one.
-    /// No call crosses a bridge.
     /// </summary>
     [Fact]
     public void Profile_rules_are_on_the_model()
     {
-        using var count = CoreSdkBridges.CountCrossings();
         var row = new Record(Profile) { ["name"] = "crb", ["servertype"] = new ChoiceValue(MailSchema.ServerTypeImapSmtp) };
         ProfileRules.Apply(row, null);
         row.Attributes.Keys.Should().Equal("name", "servertype", "outgoingauthenticationprotocol");
@@ -1391,7 +1389,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
         // A merged row without a name or an id names the empty id, as the SDK entity did.
         var noName = () => ProfileRules.Apply(new Record(Profile) { ["servertype"] = new ChoiceValue(1) }, null);
         noName.Should().Throw<XrmdFaultException>().WithMessage($"Email server profile '{Guid.Empty}': server type 1 (Other (POP3/SMTP))*");
-        count.Value.Should().Be(0, "the rules run on the model");
     }
 
     /// <summary>
@@ -1402,7 +1399,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Organization_column_rule_is_on_the_model()
     {
         var golden = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), "tests", "fixtures", Golden, "faults.txt"));
-        using var count = CoreSdkBridges.CountCrossings();
         var act = () => TrackingTokens.DemandSupportedOrganizationColumns(new Record("organization") { [TrackingTokens.IdBaseColumn] = 7 }, "organization");
         var fault = act.Should().Throw<XrmdFaultException>().Which;
         golden.Should().Contain(FaultLine("service", $"organization {TrackingTokens.IdBaseColumn} 7", null, fault));
@@ -1418,12 +1414,11 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             TrackingTokens.DemandSupportedOrganizationColumns(row, table);
             row.Attributes.Keys.Should().Equal(keys);
         }
-        count.Value.Should().Be(0, "the rule runs on the model");
     }
 
     /// <summary>
     /// Decision 2: a profile Create and Update and an organization Update of <c>trackingtokenidbase</c> 0 through the organization service
-    /// cross no bridge and answer and store as in <c>rows.txt</c> and <c>faults.txt</c>.
+    /// answer and store as in <c>rows.txt</c> and <c>faults.txt</c>.
     /// </summary>
     [Fact]
     public async Task Profile_and_organization_writes_cross_no_bridge()
@@ -1450,21 +1445,15 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             {
                 OrganizationResponse? response;
                 Exception? fault;
-                using (var count = CoreSdkBridges.CountCrossings())
-                {
-                    (response, fault) = await ViaServiceAsync(kit, request);
-                    count.Value.Should().Be(0, $"the {name} crosses no bridge");
-                }
+                (response, fault) = await ViaServiceAsync(kit, request);
                 rows.Should().Contain(Text(kit, run, FaultLine("service", name, response, fault) + await ProfileRowAsync(kit, id)),
                     $"the {name} answers and stores as in rows.txt");
             }
 
             var caseName = $"organization {TrackingTokens.IdBaseColumn} 0";
-            using (var count = CoreSdkBridges.CountCrossings())
             {
                 var (response, fault) = await ViaServiceAsync(kit,
                     new UpdateRequest { Target = new Entity("organization", organization) { [TrackingTokens.IdBaseColumn] = 0 } });
-                count.Value.Should().Be(0, "the organization Update crosses no bridge");
                 faults.Should().Contain(FaultLine("service", caseName, response, fault), "the organization Update answers as in faults.txt");
             }
         }
@@ -1518,7 +1507,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     /// Review Focus 2 and 4, Decision 5 (replaces the bridge pairs of <c>DemandSupportedDeliveryMethods</c>, <c>DemandMailboxWritable</c>,
     /// <c>ApplyIncomingChangeAsync</c>, <c>ApplyAddressChangeAsync</c>, <c>ChangedDeliveryColumnsAsync</c> and <c>SyncMailboxAsync</c>):
     /// each mailbox rule runs on the model row, and a row the rule has nothing to do with is left as it is, nothing read or written.
-    /// No call crosses a bridge.
     /// </summary>
     [Fact]
     public async Task Mailbox_rules_are_on_the_model()
@@ -1539,7 +1527,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             var (closedConnection, closed) = await ClosedSessionAsync(kit);
             await using var closedConnectionScope = closedConnection;
             await using var session = await CoreSdkBridgeTests.Session.OpenAsync(kit.ConnectionString);
-            using var count = CoreSdkBridges.CountCrossings();
 
             // Outlook and Forward Mailbox are refused with the text of faults.txt; an int, None, another table and no delivery column pass.
             var outlook = () => Mailboxes.DemandSupportedDeliveryMethods(
@@ -1632,7 +1619,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             var nothing = new Record(Queue) { ["description"] = "crb", ["name"] = "" };
             await Mailboxes.SyncAsync(closed, Queue, queue, nothing, false, default, kit.Store, new HashSet<string>());
             nothing.Attributes.Keys.Should().Equal("description", "name");
-            count.Value.Should().Be(0, "the mailbox rules run on the model");
         }
         finally
         {
@@ -1642,7 +1628,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Decision 3: a user Create, Updates of the user's address and delivery methods, a queue Update of its owner, and mailbox Updates by
-    /// a caller, through the organization service, cross no bridge and answer and store as in <c>rows.txt</c> (the steps of its service
+    /// a caller, through the organization service, answer and store as in <c>rows.txt</c> (the steps of its service
     /// path, with the same names and labels, on fixtures of their own).
     /// </summary>
     [Fact]
@@ -1686,11 +1672,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
             {
                 OrganizationResponse? response;
                 Exception? fault;
-                using (var count = CoreSdkBridges.CountCrossings())
-                {
-                    (response, fault) = await ViaServiceAsync(kit, request);
-                    count.Value.Should().Be(0, $"the {name} crosses no bridge");
-                }
+                (response, fault) = await ViaServiceAsync(kit, request);
                 var text = FaultLine(path, name, response, fault) + (fault is null && after is not null ? await after() : "");
                 rows.Should().Contain(Text(kit, run, text), $"the {name} answers and stores as in rows.txt");
             }
@@ -1762,14 +1744,13 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     /// <summary>
     /// Decision 4, Decision 5 (replaces the bridge pair of <c>TakeMailSecrets</c>): <see cref="MailSecrets.Take"/> on a mailbox record
     /// without a secret column returns the claimed secrets and leaves the same record; with <c>password</c> it returns it too and the
-    /// record becomes a copy without it (the caller's record keeps it). Nothing crosses a bridge.
+    /// record becomes a copy without it (the caller's record keeps it).
     /// </summary>
     [Fact]
     public async Task Mail_secrets_are_taken_on_the_model()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         var table = kit.Store.GetTable(Mailbox)!;
-        using var count = CoreSdkBridges.CountCrossings();
 
         var record = new Record(Mailbox) { ["name"] = "crb" };
         var original = record;
@@ -1784,14 +1765,13 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
         record.Should().NotBeSameAs(original);
         record.Attributes.Keys.Should().Equal("name");
         original.Contains("password").Should().BeTrue();
-        count.Value.Should().Be(0, "the secrets are taken on the model");
     }
 
     /// <summary>
     /// Decision 4, Decision 5 (replaces the bridge pair of <c>EnqueueMailboxTestAsync</c>): <see cref="MailboxTestJob.EnqueueIfScheduledAsync"/>
     /// on the model row. Not scheduled, or scheduled by the server, it reads and writes nothing (a closed session); scheduled by a caller it
     /// adds the <c>asyncoperation</c> row of <c>jobs.txt</c>, and a second call while that one waits adds none. All in one session that is
-    /// never committed, so the worker never sees the row. Nothing crosses a bridge.
+    /// never committed, so the worker never sees the row.
     /// </summary>
     [Fact]
     public async Task Mailbox_test_is_enqueued_on_the_model()
@@ -1802,7 +1782,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
         kit.Name(mailbox, "extra mailbox");
         await using var scope = kit.Services.CreateAsyncScope();
         var queue = scope.ServiceProvider.GetRequiredService<CoreOperations>().JobQueue;
-        using var count = CoreSdkBridges.CountCrossings();
 
         await using (var conn = await TestProvider.OpenAsync(kit.ConnectionString))
         {
@@ -1846,24 +1825,6 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
 
         await MailboxTestJob.EnqueueIfScheduledAsync(session.S, kit.Caller, queue, Mailbox, mailbox, row, default);
         (await JobsAsync()).Should().Equal(queued, "one test of the mailbox is still waiting");
-        count.Value.Should().Be(0, "the test job is queued on the model");
-    }
-
-    /// <summary>
-    /// Decision 4: every write of <c>rows.txt</c>, <c>attachments.txt</c> and <c>jobs.txt</c> (the tests that write them, run again
-    /// under one count: their service writes, the other paths and the arrangement) crosses no bridge, and answers and stores as their
-    /// goldens hold.
-    /// </summary>
-    [Fact]
-    public async Task Mail_writes_cross_no_bridge()
-    {
-        using var count = CoreSdkBridges.CountCrossings();
-        await Mail_rows_are_todays();
-        count.Value.Should().Be(0, "the writes of rows.txt cross no bridge");
-        await Attachment_rules_are_todays();
-        count.Value.Should().Be(0, "the writes of attachments.txt cross no bridge");
-        await Mailbox_test_jobs_are_todays();
-        count.Value.Should().Be(0, "the writes of jobs.txt cross no bridge");
     }
 
     /// <summary>

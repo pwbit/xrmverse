@@ -1760,10 +1760,10 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// The audited writes cross no bridge (Review Focus 2, 3): an audited Create, Update and Delete of <c>new_f1audited</c>, an
-    /// Associate, a Grant and an AddPrivilegesRole convert nothing (<see cref="CoreSdkBridges.CountCrossings"/>) and write the rows
-    /// <c>changedata.txt</c> and <c>events.txt</c> hold for the same cases; <see cref="CoreSdkBridges"/> keeps none of the six audit
-    /// members, and <see cref="AuditWriter"/> and <see cref="AuditPolicy"/> no member taking or giving an SDK type.
+    /// The audited writes on the model (Review Focus 2, 3): an audited Create, Update and Delete of <c>new_f1audited</c>, an Associate,
+    /// a Grant and an AddPrivilegesRole write the rows <c>changedata.txt</c> and <c>events.txt</c> hold for the same cases;
+    /// <see cref="CoreSdkBridges"/> keeps none of the six audit members, and <see cref="AuditWriter"/> and <see cref="AuditPolicy"/> no
+    /// member taking or giving an SDK type.
     /// </summary>
     [Fact]
     public async Task Audit_writes_cross_no_bridge()
@@ -1788,11 +1788,7 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
         {
             var objects = watched.ToList();
             await kit.ExecAsync($"DELETE FROM data.audit WHERE objectid IN ({InList(objects)})");
-            using (var crossings = CoreSdkBridges.CountCrossings())
-            {
-                await act();
-                crossings.Value.Should().Be(0, $"{name} converts nothing");
-            }
+            await act();
             kit.Normalize(string.Concat(await AuditRowsAsync(kit, objects)), keepFixedDates: true)
                 .Should().Be(Rows(golden, name), $"{name} writes today's row");
         }

@@ -45,8 +45,8 @@ is created in its partition (or without one). No case sees what an earlier case 
 | `parameters.txt` | `Elastic_message_parameters_reach_the_core_as_today` | Review Focus 2 and 5. Through the service, the pipeline and the boundary: what the `CoreOperations.MessageRequest` seam saw at the core (`seam:` then each parameter with its CLR type, a record's values with theirs; `not reached` when the core never saw the request), the outcome line, and `CoreDump.RequestText` of the caller's request after the call. The cases are an Upsert of `new_ed2cosmos` with a value of every column type (by id and by key), the key forms of the sensor's Upsert, the lookup by key, a lower-case `upsert`, UpsertMultiple and CreateMultiple with optional parameters, and every `ExecuteCosmosSqlQuery` parameter case of `cosmos.txt`. |
 | `steps.txt` | `Elastic_message_steps_are_todays` | Review Focus 1 and 5. The catalog rows (`sdkmessage`, `sdkmessagefilter`, `IsEventOn`) of six (message, table) pairs; the step registrations and the ones refused. Then, through the service and the pipeline: the context dump step at 20 and 40 on Upsert (create by id, replace by key, create by key) and on ExecuteCosmosSqlQuery, an Upsert issued by a step through its own service (depth 2), and an elastic CreateMultiple and UpsertMultiple whose two rows share one choice value that a step at 20 changes in place on the first row. Per call: the dumps (`PrimaryEntityName`, `InputParameters` and `OutputParameters` by name with CLR types and object tokens), the Target's column order at 40, the webhook deliveries (`MessageName`, `PrimaryEntityName`, `InputParameters` names), the caller's objects and the stored rows. |
 
-The `CoreHandOff.HandlerRequest` names each case saw (the bridge, which Tasks 2 and 3 change by design) are written per
-test to `elastic-message-handlers/{test}.txt` in the test's output directory, never in these files.
+The tests wrote the names of the SDK handler requests each case reached (`CoreHandOff.HandlerRequest`) to
+`elastic-message-handlers/{test}.txt` in the test's output directory, never in these files; that seam was removed in S.2f5a.
 
 ### What each case changes
 

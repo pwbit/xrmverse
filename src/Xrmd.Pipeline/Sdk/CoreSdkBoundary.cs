@@ -41,7 +41,7 @@ public static class CoreSdkBoundary
     /// <summary>
     /// <see cref="IPipelineCore.ExecuteCoreAsync"/> for a caller that holds <paramref name="mirror"/>, the mirror registered for
     /// <paramref name="request"/> (the pipeline's chain mirror, or the call's own mirror of <see cref="ExecuteCoreAsync"/>). A message
-    /// on the model (<see cref="IPipelineCore.AnswersOnModel"/>) runs as the core's entry adapter ran it (S.2e3b, Decisions 7 and 8;
+    /// on the model (<see cref="IPipelineCore.IsCoreMessage"/>) runs as the core's entry adapter ran it (S.2e3b, Decisions 7 and 8;
     /// S.2e3c1, Decision 7): the nested delegate through <see cref="CrudNested"/>, the server values read in as model values, the
     /// caller's Target kept in step (<see cref="KeepCallerTarget"/>, also when the core fails), and the model response paired with
     /// today's typed SDK response (<see cref="CoreResponses.Typed"/>) in <paramref name="mirror"/>, either filled with plain copies of
@@ -58,7 +58,7 @@ public static class CoreSdkBoundary
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(call);
-        if (!core.AnswersOnModel(request.Name ?? "")) return await core.ExecuteCoreAsync(request, call, ct);
+        if (!core.IsCoreMessage(request.Name ?? "")) return await core.ExecuteCoreAsync(request, call, ct);
         Response response;
         try
         {
@@ -196,7 +196,7 @@ public static class CoreSdkBoundary
     /// an unread shell (<see cref="SdkMirror.Shell"/>) when it has no model twin yet or its twin is still an unread shell; otherwise its
     /// twin, read in first (in before out), so an SDK change made since it last crossed is kept.
     /// </summary>
-    public static Response ModelResponse(SdkMirror mirror, OrganizationResponse sdk)
+    private static Response ModelResponse(SdkMirror mirror, OrganizationResponse sdk)
     {
         ArgumentNullException.ThrowIfNull(mirror);
         ArgumentNullException.ThrowIfNull(sdk);

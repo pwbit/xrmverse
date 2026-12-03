@@ -85,7 +85,7 @@ public sealed partial class PipelineExecutor
 
         /// <summary>
         /// S.2e3b (Decision 8), S.2e3c2b (Decision 8): true when stage 30 is the core's dispatch of a message it answers on the model
-        /// request (<see cref="IPipelineCore.AnswersOnModel"/>: every core message since S.2f4, when the file messages left the bridge):
+        /// request (<see cref="IPipelineCore.IsCoreMessage"/>: every core message since S.2f4, when the file messages left the bridge):
         /// no window is held at the core for it. Not for a custom action or API, an Upsert or bulk message on a standard table, or
         /// <c>ExecuteWorkflow</c>, whose stage 30 is not the core's dispatch (pre-flight ruling P3); of these, the custom actions and
         /// APIs, the XAML actions and <c>ExecuteWorkflow</c> still hold the window (until S.2h).
@@ -399,7 +399,7 @@ public sealed partial class PipelineExecutor
             BulkInner = InnerExecution.KindOf(model) == InnerKind.Bulk,
             MapsOutput = ReadMessages.Contains(message),
             CoreOnModel = !customAction && upsertTable is null && bulkTable is null
-                          && !string.Equals(message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase) && core.AnswersOnModel(message),
+                          && !string.Equals(message, ExecuteWorkflowMessage, StringComparison.OrdinalIgnoreCase) && core.IsCoreMessage(message),
             MergeOnModel = upsertTable is not null || bulkTable is not null,
         };
         await RunStagesAsync(run, ct);
@@ -1359,9 +1359,9 @@ public sealed partial class PipelineExecutor
 
 /// <summary>
 /// S.2e3a: the hand-off of a request at the core. Since S.2f4 (Decision 4) no core message is held: every one runs on the model request
-/// (the bridge that read the held SDK request, and the held map it read, are gone). What stays are two test seams: <see cref="Held"/>,
-/// for the window the pipeline still opens around a stage 30 that is not the core's dispatch (custom actions and APIs, XAML actions,
-/// <c>ExecuteWorkflow</c>; until S.2h), and <see cref="HandlerRequest"/>, which nothing fires any more (S.2f4 Decision 5).
+/// (the bridge that read the held SDK request, and the held map it read, are gone; the seam of the SDK handler it ran went with
+/// S.2f5a). What stays is the test seam <see cref="Held"/>, for the window the pipeline still opens around a stage 30 that is not the
+/// core's dispatch (custom actions and APIs, XAML actions, <c>ExecuteWorkflow</c>; until S.2h).
 /// </summary>
 internal static class CoreHandOff
 {
@@ -1370,10 +1370,4 @@ internal static class CoreHandOff
     /// Decision 8; S.2f4: only a stage 30 that is not the core's dispatch).
     /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> Held = new();
-
-    /// <summary>
-    /// Test seam: called by the core's bridge with the SDK request its handler ran on (early-bound identity tests). Since S.2f4 nothing
-    /// fires it: the bridge is gone, so the "never reaches an SDK handler" checks of the probes always see it empty; S.2f5 removes it.
-    /// </summary>
-    internal static readonly AsyncLocal<Action<OrganizationRequest>?> HandlerRequest = new();
 }

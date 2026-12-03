@@ -1535,17 +1535,14 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 1, Decision 5: the bridge keeps no message answered outside the pipeline (none at all since S.2f4); each audit
-    /// message has its typed response, named with its name; through the core's model entry each runs on the model request (the SDK
-    /// handler seam <see cref="CoreHandOff.HandlerRequest"/> never fires) and answers a model response of its name; the SDK handler of
-    /// the non-pipeline messages and its bridge are gone, and <c>AuditMessages.ExecuteAsync</c> takes a model request. What each door
-    /// answers stays as <c>doors.txt</c> pins it (<see cref="Audit_doors_are_todays"/>, byte-identical).
+    /// Review Focus 1, Decision 5: each audit message has its typed response, named with its name; through the core's model entry each
+    /// runs on the model request and answers a model response of its name; the SDK handler of the non-pipeline messages is gone, and
+    /// <c>AuditMessages.ExecuteAsync</c> takes a model request. What each door answers stays as <c>doors.txt</c> pins it
+    /// (<see cref="Audit_doors_are_todays"/>, byte-identical).
     /// </summary>
     [Fact]
     public async Task Audit_messages_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
-        CoreSdkMessages.Bridged.Should().NotContain(CoreOperations.NonPipelineMessages);
         AuditMessages.Messages.Should().Equal(TypedAuditResponses.Select(t => t.Name));
         foreach (var (name, type) in TypedAuditResponses)
         {
@@ -1556,7 +1553,6 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
         const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
             | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
         typeof(CoreOperations).GetMethods(all).Select(m => m.Name).Should().NotContain("ExecuteNonPipelineSdkAsync");
-        typeof(CoreSdkMessages).GetMethods(all).Select(m => m.Name).Should().NotContain("ExecuteNonPipelineAsync");
         var execute = typeof(AuditMessages).GetMethods(all).Where(m => m.Name == "ExecuteAsync").Should().ContainSingle().Subject;
         execute.GetParameters()[0].ParameterType.Should().Be(typeof(Xrmd.Model.Messages.Request));
         execute.ReturnType.Should().Be(typeof(Task<Xrmd.Model.Messages.Response>));
@@ -1572,38 +1568,28 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
             ModelRequest("DeleteRecordChangeHistory", ("Target", target)),
             ModelRequest("DeleteAuditData", ("EndDate", new DateTime(2001, 1, 1, 0, 0, 0, DateTimeKind.Utc))),
         };
-        var handled = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
-        try
+        foreach (var request in requests)
         {
-            foreach (var request in requests)
+            var (response, fault) = await RolledBackAsync(kit, async (core, session, _) =>
             {
-                var (response, fault) = await RolledBackAsync(kit, async (core, session, _) =>
+                try
                 {
-                    try
-                    {
-                        return ((Xrmd.Model.Messages.Response?)await core.ExecuteNonPipelineAsync(request, kit.Caller, session, default), (Exception?)null);
-                    }
-                    catch (Exception ex)
-                    {
-                        return (null, ex);
-                    }
-                });
-                SdkMirror.For(request).Should().BeNull("{0} crosses no mirror", request.Name);
-                if (request.Name == "RetrieveAuditDetails")
-                {
-                    fault.Should().BeOfType<Xrmd.Core.Errors.XrmdFaultException>().Which.HttpStatus.Should().Be(404);
-                    continue;
+                    return ((Xrmd.Model.Messages.Response?)await core.ExecuteNonPipelineAsync(request, kit.Caller, session, default), (Exception?)null);
                 }
-                fault.Should().BeNull(request.Name);
-                response!.Name.Should().Be(request.Name);
-                response.GetType().Should().Be(typeof(Xrmd.Model.Messages.Response), "{0} answers a model response", request.Name);
+                catch (Exception ex)
+                {
+                    return (null, ex);
+                }
+            });
+            SdkMirror.For(request).Should().BeNull("{0} crosses no mirror", request.Name);
+            if (request.Name == "RetrieveAuditDetails")
+            {
+                fault.Should().BeOfType<Xrmd.Core.Errors.XrmdFaultException>().Which.HttpStatus.Should().Be(404);
+                continue;
             }
-            handled.Should().BeEmpty("no audit message reaches an SDK handler");
-        }
-        finally
-        {
-            CoreHandOff.HandlerRequest.Value = null;
+            fault.Should().BeNull(request.Name);
+            response!.Name.Should().Be(request.Name);
+            response.GetType().Should().Be(typeof(Xrmd.Model.Messages.Response), "{0} answers a model response", request.Name);
         }
     }
 
@@ -1650,30 +1636,20 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
         other.Should().BeOfType<NotSupportedException>().Which.Message.Should().Be("Request 'WhoAmI' is not an audit message.");
 
         var unknown = ModelRequest("NoSuchMessage");
-        var handled = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
-        try
+        var refused = await RolledBackAsync(kit, async (core, session, _) =>
         {
-            var refused = await RolledBackAsync(kit, async (core, session, _) =>
+            try
             {
-                try
-                {
-                    await core.ExecuteNonPipelineAsync(unknown, kit.Caller, session, default);
-                    return (Exception?)null;
-                }
-                catch (Exception ex)
-                {
-                    return ex;
-                }
-            });
-            refused.Should().BeOfType<NotSupportedException>().Which.Message.Should().Be("Request 'NoSuchMessage' is not supported yet.");
-        }
-        finally
-        {
-            CoreHandOff.HandlerRequest.Value = null;
-        }
+                await core.ExecuteNonPipelineAsync(unknown, kit.Caller, session, default);
+                return (Exception?)null;
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+        });
+        refused.Should().BeOfType<NotSupportedException>().Which.Message.Should().Be("Request 'NoSuchMessage' is not supported yet.");
         SdkMirror.For(unknown).Should().BeNull("the refusal comes before any crossing");
-        handled.Should().BeEmpty();
     }
 
     /// <summary>

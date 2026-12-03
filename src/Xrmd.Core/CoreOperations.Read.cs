@@ -15,9 +15,9 @@ namespace Xrmd.Core;
 /// <summary>
 /// S.2e3b: Retrieve and RetrieveMultiple on the model. The bodies read <see cref="TableDefinition"/> metadata and answer
 /// <see cref="Record"/> and <see cref="RecordCollection"/>, shaped by <see cref="QueryExecutor.ExecuteRecordsAsync(QueryModel, Caller, DataSession, CancellationToken)"/>.
-/// Their SDK twins (<c>RetrieveAsync</c>, <c>RetrieveMultipleAsync</c>, in <c>Sdk/CoreOperations.Records.Sdk.cs</c>) keep the old
-/// signatures and write the answer out once. The model members are named apart from the twins, which differ only in their return
-/// types; S.2e3c and S.2f rename them back when the twins go.
+/// Their SDK twin <c>RetrieveAsync</c> (in <c>Sdk/CoreOperations.Records.Sdk.cs</c>) keeps the old signature and writes the answer out
+/// once; the SDK <c>RetrieveMultipleAsync</c> on a session, which only tests called, went with S.2f5a. The model members are named apart
+/// from the twins, which differed only in their return types; S.2e3c and S.2f rename them back when the twins go.
 /// </summary>
 public sealed partial class CoreOperations
 {

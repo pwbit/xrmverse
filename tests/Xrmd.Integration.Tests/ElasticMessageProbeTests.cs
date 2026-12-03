@@ -14,6 +14,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
+using Xrmd.Core.Query;
 using Xrmd.Metadata;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
@@ -33,8 +34,7 @@ namespace Xrmd.Integration.Tests;
 /// shared organization with the S.2e4d1 tables (<see cref="ElasticEdgeProbeTests.EnsureTablesAsync"/>) and <c>new_ed2cosmos</c>, made once
 /// (never deleted), and fixed ids for the rows it creates (<see cref="Fixed"/>, each test its own hundred; every row with one of a case's
 /// ids is deleted before the case). The goldens are under <c>tests/fixtures/elastic-message-golden/</c>: written once, never rewritten
-/// (see its README). The names of the SDK handler requests each case reached (<c>CoreHandOff.HandlerRequest</c>) are written beside the
-/// test assembly (<c>elastic-message-handlers/</c>), never into a golden.
+/// (see its README).
 /// </summary>
 [Collection("xrmd")]
 public sealed class ElasticMessageProbeTests(XrmdFixture fx)
@@ -328,24 +328,18 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         ("boundary", (k, r) => ViaBoundaryAsync(k, r, who)),
     ];
 
-    /// <summary>What the core saw of one call: the model requests of <c>CoreOperations.MessageRequest</c> and the SDK handler requests.</summary>
+    /// <summary>What the core saw of one call: the model requests of <c>CoreOperations.MessageRequest</c>.</summary>
     private sealed class Seen
     {
         public List<ModelRequest> Requests { get; } = [];
-
-        public List<string?> Handled { get; } = [];
     }
 
-    /// <summary>
-    /// A call with the seams of <c>CoreOperations.MessageRequest</c> and <c>CoreHandOff.HandlerRequest</c> on: the outcome, what the core
-    /// saw, and a line <c>{label}: [names]</c> in <paramref name="handlers"/> (the handler requests, never written into a golden).
-    /// </summary>
-    private static async Task<((OrganizationResponse? Response, Exception? Fault) Outcome, Seen Seen)> SeamAsync(StringBuilder handlers, string label,
+    /// <summary>A call with the seam of <c>CoreOperations.MessageRequest</c> on: the outcome and what the core saw.</summary>
+    private static async Task<((OrganizationResponse? Response, Exception? Fault) Outcome, Seen Seen)> SeamAsync(
         Func<Task<(OrganizationResponse? Response, Exception? Fault)>> run)
     {
         var seen = new Seen();
         CoreOperations.MessageRequest.Value = seen.Requests.Add;
-        CoreHandOff.HandlerRequest.Value = r => seen.Handled.Add(r.RequestName);
         try
         {
             return (await run(), seen);
@@ -353,17 +347,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            handlers.Append(label).Append(": [").Append(string.Join(", ", seen.Handled)).Append("]\n");
         }
-    }
-
-    /// <summary>Writes the handler requests of a test beside the test assembly (<c>elastic-message-handlers/{test}.txt</c>).</summary>
-    private static void WriteHandlers(string test, StringBuilder handlers)
-    {
-        var directory = Path.Combine(AppContext.BaseDirectory, "elastic-message-handlers");
-        Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory, test + ".txt"), handlers.ToString());
     }
 
     /// <summary>A Web API call as the administrator, with extra request headers.</summary>
@@ -769,7 +753,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         await ForgetAsync(kit, mine, "ed2-u-");
         await ForgetUserAsync(kit, owner);
         var file = new StringBuilder();
-        var handlers = new StringBuilder();
         try
         {
             kit.Name(owner, "owner");
@@ -806,8 +789,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                     {
                         var request = c.Request(ids);
                         var sent = Sent(request);
-                        var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {c.Name}", () => paths[p].Run(kit, request));
-                        seen.Handled.Should().BeEmpty($"{path} {c.Name}: the elastic Upsert is answered on the model (S.2e4d2 Task 3)");
+                        var ((response, fault), seen) = await SeamAsync(() => paths[p].Run(kit, request));
                         file.Append(FaultLine(path, c.Name, response, fault)).Append(ResultsText(response, versions: await VersionsAsync(kit, [ids.Row, ids.New], ids.Name)))
                             .Append(CallerText(request, sent));
                     }
@@ -829,7 +811,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                     await ForgetAsync(kit, [extraRow, extraNew], Extra);
                     if (arranged) await ArrangeAsync(extraRow, "ed2-upsert-1", Extra);
                     var target = new Entity(Sensor, Keys(SensorId, arranged ? extraRow : extraNew, "ed2-upsert-1")) { ["new_name"] = Extra, ["new_value"] = 5 };
-                    var ((response, fault), seen) = await SeamAsync(handlers, "service " + name, async () =>
+                    var ((response, fault), seen) = await SeamAsync(async () =>
                     {
                         try
                         {
@@ -840,7 +822,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                             return (null, Unwrap(ex));
                         }
                     });
-                    seen.Handled.Should().BeEmpty($"service {name}: the elastic Upsert is answered on the model (S.2e4d2 Task 3)");
                     file.Append(FaultLine("service", name, response, fault)).Append(ResultsText(response, versions: await VersionsAsync(kit, [extraRow, extraNew], Extra)))
                         .Append(EntityText("caller Target", target))
                         .Append(await SensorRowsAsync(kit, [extraRow, extraNew], Extra));
@@ -854,8 +835,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
             {
                 await ForgetAsync(kit, [extraRow, extraNew], Extra);
                 var request = new UpsertRequest { Target = new Entity(Sensor, Keys(SensorId, extraNew, "ed2-upsert-1")) { ["new_name"] = Extra } };
-                var ((response, fault), seen) = await SeamAsync(handlers, $"{path} server values", () => run(request));
-                seen.Handled.Should().BeEmpty($"{path} server values: the elastic Upsert is answered on the model (S.2e4d2 Task 3)");
+                var ((response, fault), seen) = await SeamAsync(() => run(request));
                 file.Append(FaultLine(path, "server values", response, fault)).Append(CallerText(request))
                     .Append(await SensorRowsAsync(kit, [extraRow, extraNew], Extra));
             }
@@ -888,8 +868,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                         },
                     };
                     var sent = Sent(request);
-                    var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {name}", () => paths[p].Run(kit, request));
-                    seen.Handled.Should().BeEmpty($"{path} {name}: the elastic Upsert is answered on the model (S.2e4d2 Task 3)");
+                    var ((response, fault), seen) = await SeamAsync(() => paths[p].Run(kit, request));
                     file.Append(FaultLine(path, name, response, fault)).Append(ResultsText(response, versions: await VersionsAsync(kit, [row], CosmosName)))
                         .Append(CallerText(request, sent))
                         .Append(await RowsAsync(kit, "stored " + Cosmos,
@@ -910,8 +889,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            WriteHandlers(nameof(Upserts_are_todays), handlers);
             await ForgetAsync(kit, mine, "ed2-u-");
             await ForgetUserAsync(kit, owner);
         }
@@ -1034,18 +1011,16 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 5, Decision 3: the elastic Upsert is no longer bridged (the bridge kept 11 names: the six file messages and the five
-    /// audit messages; 6 since S.2f2 moved the audit messages; 0 since S.2f4 moved the file messages), the SDK boundary pairs its model response with an <see cref="UpsertResponse"/> named for it, and through
-    /// the pipeline the core answers it on the model request: the pipeline holds no window for it (<see cref="CoreHandOff.Held"/>) and no
-    /// SDK handler runs (<see cref="CoreHandOff.HandlerRequest"/>). The SDK members only the SDK handler called are gone: the SDK
-    /// <c>ElasticRecordKey.From</c>, the SDK <c>ElasticRecords.FindAsync</c> and the SDK <c>ElasticTables.UpsertClearedColumns</c>.
-    /// <c>upsert.txt</c> and <c>steps.txt</c> stay byte-identical (their own probes), and <c>parameters.txt</c> too except the two lines
-    /// edited by hand under the Task 3 seam note of the golden README.
+    /// Review Focus 5, Decision 3: the SDK boundary pairs the elastic Upsert's model response with an <see cref="UpsertResponse"/>
+    /// named for it, and through the pipeline the core answers it on the model request: the pipeline holds no window for it
+    /// (<see cref="CoreHandOff.Held"/>). The SDK members only the SDK handler called are gone: the SDK <c>ElasticRecordKey.From</c>,
+    /// the SDK <c>ElasticRecords.FindAsync</c> and the SDK <c>ElasticTables.UpsertClearedColumns</c>. <c>upsert.txt</c> and
+    /// <c>steps.txt</c> stay byte-identical (their own probes), and <c>parameters.txt</c> too except the two lines edited by hand under
+    /// the Task 3 seam note of the golden README.
     /// </summary>
     [Fact]
     public async Task Upsert_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
         var typed = CoreResponses.Typed("Upsert");
         typed.GetType().Should().Be(typeof(UpsertResponse));
         typed.ResponseName.Should().Be("Upsert");
@@ -1066,9 +1041,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         const string P = "ed2-upsert-1", Name = "ed2-u-l";
         var (id, other) = (Fixed(193), Fixed(194));
         await ForgetAsync(kit, [id, other], Name);
-        var handled = new List<string?>();
         var held = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         CoreHandOff.Held.Value = r => held.Add(r.Name);
         try
         {
@@ -1085,12 +1058,10 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
             var (replaced, replaceFault) = await ViaPipelineAsync(kit, replace);
             replaceFault.Should().BeNull();
             replaced.Should().BeOfType<UpsertResponse>().Which.RecordCreated.Should().BeFalse();
-            handled.Should().BeEmpty("the elastic Upsert never reaches an SDK handler");
             held.Should().NotContain(n => string.Equals(n, "Upsert", StringComparison.OrdinalIgnoreCase), "the pipeline holds no window for the elastic Upsert");
         }
         finally
         {
-            CoreHandOff.HandlerRequest.Value = null;
             CoreHandOff.Held.Value = null;
             await ForgetAsync(kit, [id, other], Name);
         }
@@ -1320,7 +1291,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         await ForgetAsync(kit, mine, "ed2-c-");
         await ForgetUserAsync(kit, user);
         var file = new StringBuilder();
-        var handlers = new StringBuilder();
         try
         {
             for (var k = 0; k < rows.Count; k++) kit.Name(rows[k], "row " + k);
@@ -1355,7 +1325,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                 }
                 var session = new DataSession(conn, null);
                 var model = (await core.RetrieveRecordsAsync(session, kit.Caller, Model(), default)).Records.Single();
-                var sdk = (await core.RetrieveMultipleAsync(session, kit.Caller, Model(), default)).Entities.Single();
+                var sdk = (await scope.ServiceProvider.GetRequiredService<QueryExecutor>().ExecuteAsync(Model(), kit.Caller, session)).Entities.Single();
                 foreach (var name in model.Attributes.Keys.Union(sdk.Attributes.Keys).Order(StringComparer.Ordinal))
                     file.Append("  ").Append(name).Append(": model ")
                         .Append(model.Attributes.TryGetValue(name, out var m) ? TypeName(m) : "absent").Append(", sdk ")
@@ -1376,8 +1346,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                     {
                         var run = c.AsUser ? Paths(probeUser)[p].Run : paths[p].Run;
                         var request = c.Request();
-                        var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {c.Name}", () => run(kit, request));
-                        seen.Handled.Should().BeEmpty($"{path} {c.Name}: ExecuteCosmosSqlQuery is answered on the model (S.2e4d2 Task 2)");
+                        var ((response, fault), seen) = await SeamAsync(() => run(kit, request));
                         file.Append(FaultLine(path, c.Name, response, fault)).Append(ExpandoText(response));
                     }
                     else
@@ -1398,8 +1367,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                     if (p < 3)
                     {
                         var request = Query(Ordered, ("PageSize", 2), ("PagingCookie", cookie ?? Omit));
-                        var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {name}", () => paths[p].Run(kit, request));
-                        seen.Handled.Should().BeEmpty($"{path} {name}: ExecuteCosmosSqlQuery is answered on the model (S.2e4d2 Task 2)");
+                        var ((response, fault), seen) = await SeamAsync(() => paths[p].Run(kit, request));
                         file.Append(FaultLine(path, name, response, fault)).Append(ExpandoText(response));
                         next = response?.Results["Result"] is Entity e && e.Attributes.TryGetValue("PagingCookie", out var c) ? c as string : null;
                     }
@@ -1426,12 +1394,10 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
             var values = new Dictionary<string, object?> { ["new_whole"] = 1 };
             {
                 var request = Query("SELECT c.props.pb_name AS n FROM c");
-                var ((response, fault), seen) = await SeamAsync(handlers, "boundary server values", () => ViaBoundaryAsync(kit, request, null, values));
-                seen.Handled.Should().BeEmpty("boundary server values: ExecuteCosmosSqlQuery is answered on the model (S.2e4d2 Task 2)");
+                var ((response, fault), seen) = await SeamAsync(() => ViaBoundaryAsync(kit, request, null, values));
                 file.Append(FaultLine("boundary", "server values", response, fault)).Append(ExpandoText(response));
                 request = Query("SELECT c.props.pb_name AS n FROM c");
-                ((response, fault), seen) = await SeamAsync(handlers, "pipeline server values", () => ViaPipelineAsync(kit, request, null, values));
-                seen.Handled.Should().BeEmpty("pipeline server values: ExecuteCosmosSqlQuery is answered on the model (S.2e4d2 Task 2)");
+                ((response, fault), seen) = await SeamAsync(() => ViaPipelineAsync(kit, request, null, values));
                 file.Append(FaultLine("pipeline", "server values", response, fault)).Append(ExpandoText(response));
             }
             CoreDump.AssertGolden("cosmos.txt", kit.Normalize(file.ToString()), Golden);
@@ -1439,8 +1405,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            WriteHandlers(nameof(Cosmos_queries_are_todays), handlers);
             await ForgetAsync(kit, mine, "ed2-c-");
             await ForgetUserAsync(kit, user);
         }
@@ -1563,19 +1527,16 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 5, Decision 2: ExecuteCosmosSqlQuery is no longer bridged (the bridge kept 12 names; 11 since Task 3, then 6 since S.2f2 moved the five audit messages), the SDK boundary pairs its
-    /// model response with the plain <see cref="OrganizationResponse"/> named for it, and through the service, the pipeline and the
-    /// boundary it reaches the core as a model request whose <c>QueryParameters</c> is a <see cref="Xrmd.Model.Messages.ParameterBag"/>
-    /// of model values (ruling F1), answered there: no SDK handler runs (<see cref="CoreHandOff.HandlerRequest"/>) and the pipeline holds
-    /// no window (<see cref="CoreHandOff.Held"/>). The caller's own <c>ParameterCollection</c> and the values in it are the same instances
-    /// after the call. <c>steps.txt</c> stays byte-identical (its own probe), and <c>parameters.txt</c> too except the two lines edited by
-    /// hand under the Task 3 seam note of the golden README.
+    /// Review Focus 5, Decision 2: the SDK boundary pairs the model response of ExecuteCosmosSqlQuery with the plain
+    /// <see cref="OrganizationResponse"/> named for it, and through the service, the pipeline and the boundary it reaches the core as a
+    /// model request whose <c>QueryParameters</c> is a <see cref="Xrmd.Model.Messages.ParameterBag"/> of model values (ruling F1),
+    /// answered there: the pipeline holds no window (<see cref="CoreHandOff.Held"/>). The caller's own <c>ParameterCollection</c> and
+    /// the values in it are the same instances after the call. <c>steps.txt</c> stays byte-identical (its own probe), and
+    /// <c>parameters.txt</c> too except the two lines edited by hand under the Task 3 seam note of the golden README.
     /// </summary>
     [Fact]
     public async Task Cosmos_query_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty(); // 12 after Task 2; 11 since Task 3 moved the elastic Upsert; 6 since S.2f2 moved the audit messages; 0 since S.2f4 moved the file messages
-        CoreSdkMessages.Bridged.Should().NotContain(CosmosMessage);
         var typed = CoreResponses.Typed(CosmosMessage);
         typed.GetType().Should().Be(typeof(OrganizationResponse));
         typed.ResponseName.Should().Be(CosmosMessage);
@@ -1584,10 +1545,8 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         await ElasticEdgeProbeTests.EnsureTablesAsync(kit);
         await EnsureCosmosTableAsync(kit);
         var entered = new List<ModelRequest>();
-        var handled = new List<string?>();
         var held = new List<string?>();
         CoreOperations.MessageRequest.Value = entered.Add;
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         CoreHandOff.Held.Value = r => held.Add(r.Name);
         try
         {
@@ -1617,13 +1576,11 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                 refusedRequest["QueryParameters"].Should().BeSameAs(nested, path);
                 nested["@v"].Should().BeSameAs(reference, path);
             }
-            handled.Should().BeEmpty("ExecuteCosmosSqlQuery never reaches an SDK handler");
             held.Should().NotContain(CosmosMessage, "the pipeline holds no window for ExecuteCosmosSqlQuery");
         }
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
             CoreHandOff.Held.Value = null;
         }
     }
@@ -1949,7 +1906,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         var mine = Hundred(3);
         await ForgetAsync(kit, mine, "ed2-b-");
         var file = new StringBuilder();
-        var handlers = new StringBuilder();
         try
         {
             kit.Name(shared, "shared account");
@@ -1984,7 +1940,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                         var request = c.Request!(ids);
                         using var cancelled = new CancellationTokenSource();
                         if (c.Cancelled) await cancelled.CancelAsync();
-                        var ((response, fault), _) = await SeamAsync(handlers, $"{path} {c.Name}",
+                        var ((response, fault), _) = await SeamAsync(
                             () => c.Cancelled ? ViaServiceAsync(kit, request, null, cancelled.Token) : paths[p].Run(kit, request));
                         file.Append(FaultLine(path, c.Name, response, fault)).Append(ResultsText(response, versions: await VersionsAsync(kit, ids.All, ids.Name)))
                             .Append(TargetsText(request));
@@ -2033,8 +1989,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            WriteHandlers(nameof(Bulk_fan_out_is_todays), handlers);
             await ForgetAsync(kit, mine, "ed2-b-");
         }
     }
@@ -2348,7 +2302,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         var mine = Hundred(4);
         await ForgetAsync(kit, mine, "ed2-p");
         var file = new StringBuilder();
-        var handlers = new StringBuilder();
         try
         {
             kit.Name(account, "account");
@@ -2406,7 +2359,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                             ? new Entity(Cosmos, id) { ["pb_name"] = "ed2-p-arranged", [Pid] = P }
                             : new Entity(Sensor, id) { ["new_name"] = "ed2-p-arranged", [Pid] = P });
                     var request = build();
-                    var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {name}", () => run(kit, request));
+                    var ((response, fault), seen) = await SeamAsync(() => run(kit, request));
                     file.Append(FaultLine(path, name, response, fault)).Append(SeamText(seen))
                         .Append(Indent(CoreDump.RequestText(request, fixedDates: true)));
                 }
@@ -2416,8 +2369,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            WriteHandlers(nameof(Elastic_message_parameters_reach_the_core_as_today), handlers);
             await ForgetAsync(kit, mine, "ed2-p");
         }
     }
@@ -2505,7 +2456,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         var allowAnyPort = pipelineOptions.WebhookAllowAnyPort;
         using var receiver = new WebhookDeliveryTests.Receiver();
         var file = new StringBuilder();
-        var handlers = new StringBuilder();
         try
         {
             kit.Name(endpoint, "endpoint");
@@ -2667,10 +2617,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
                     await kit.ExecAsync($"DELETE FROM data.{TestEntities.PipeLog}");
                     receiver.Requests.Clear();
                     var request = build();
-                    var ((response, fault), seen) = await SeamAsync(handlers, $"{path} {name}", () => run(kit, request));
-                    // S.2e4d2 Task 3: the Upserts (and the UpsertMultiple's singles, and a step's own Upsert) are answered on the model,
-                    // as the query (Task 2) and the Creates are: no call here reaches an SDK handler.
-                    seen.Handled.Should().BeEmpty($"{path} {name}: answered on the model (S.2e4d2 Tasks 2 and 3)");
+                    var ((response, fault), seen) = await SeamAsync(() => run(kit, request));
                     file.Append(FaultLine(path, name, response, fault));
                     await ReportAsync();
                     file.Append(request.Parameters.ContainsKey("Targets") ? TargetsText(request) : request.Parameters.ContainsKey("Target") ? CallerText(request) : "")
@@ -2682,8 +2629,6 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
-            WriteHandlers(nameof(Elastic_message_steps_are_todays), handlers);
             await PluginTestHelper.ClearAsync(fx);
             await ForgetEndpointAsync(kit, endpoint);
             pipelineOptions.WebhookAllowAnyPort = allowAnyPort;

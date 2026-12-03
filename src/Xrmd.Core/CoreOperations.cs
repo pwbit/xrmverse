@@ -66,9 +66,19 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     private const string PrincipalObjectAccess = "principalobjectaccess";
     private const string IdParameter = "@_id"; // logical names start with a letter: never clashes with a column parameter
 
-    /// <summary>The core messages: the eight CRUD messages, dispatched on the model (<see cref="ExecuteCrudAsync"/>, S.2e3b), the other
-    /// messages on the model (<see cref="ExecuteMessageAsync"/>; S.2e4d2: the elastic Upsert and ExecuteCosmosSqlQuery,
-    /// <see cref="ExecuteElasticAsync"/>), and the file messages, on the model since S.2f4 (<see cref="ExecuteFilesAsync"/>).</summary>
+    /// <summary>The core messages: the eight CRUD messages (<see cref="ExecuteCrudAsync"/>, S.2e3b), the other
+    /// messages (<see cref="ExecuteMessageAsync"/>; S.2e4d2: the elastic Upsert and ExecuteCosmosSqlQuery,
+    /// <see cref="ExecuteElasticAsync"/>), and the file messages (<see cref="ExecuteFilesAsync"/>, S.2f4).
+    /// <para>
+    /// Every core message's body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages, S.2e3c1 Task 3;
+    /// the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow,
+    /// refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2;
+    /// ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2; the six file messages, S.2f4), since S.2f4, when the bridge went. The SDK
+    /// boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model
+    /// case in <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>. Invariant: the model response
+    /// of each such message is named with its canonical name, because the boundary pairs it with <c>CoreResponses.Typed(response.Name)</c>.
+    /// </para>
+    /// </summary>
     internal static readonly HashSet<string> CoreMessages = new(StringComparer.OrdinalIgnoreCase)
     {
         "Create", "Retrieve", "Update", "Delete", "RetrieveMultiple", "Assign", "Associate", "Disassociate",
@@ -159,9 +169,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
 
     /// <inheritdoc />
     public bool IsCoreMessage(string messageName) => CoreMessages.Contains(messageName);
-
-    /// <inheritdoc />
-    public bool AnswersOnModel(string messageName) => IsOnModel(messageName);
 
     /// <inheritdoc />
     public bool IsNonPipelineMessage(string messageName) => NonPipelineMessages.Contains(messageName);

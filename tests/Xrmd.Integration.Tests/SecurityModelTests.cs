@@ -25,8 +25,8 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// S.2e3c2a: the Security rules on the model. Task 2: the row rules (<see cref="CurrencyRules"/>, <see cref="DuplicateRuleRules"/>,
 /// <see cref="EnvironmentVariableRules"/>, <see cref="OrganizationSettingRules"/>, <see cref="RollupJobRules"/>) take <see cref="Record"/>
-/// rows, and the core calls them directly: a write of their tables crosses no <see cref="CoreSdkBridges"/> bridge. The behaviour checks of
-/// the removed row rule bridges (<c>CoreSdkBridgeTests</c>, ruling P2) are ported here onto the model members, which cross nothing.
+/// rows, and the core calls them directly. The behaviour checks of the removed row rule bridges (<c>CoreSdkBridgeTests</c>, ruling P2)
+/// are ported here onto the model members.
 /// Task 3: <see cref="AccessTeamRules"/> and <see cref="SecurityAdministration"/> on the model; the core's record team target is
 /// <see cref="AccessTeamRules.RecordTeamTarget"/>.
 /// </summary>
@@ -35,10 +35,9 @@ public sealed class SecurityModelTests(XrmdFixture fx)
 {
     private static readonly Guid Unknown = CoreScenarioKit.UnknownId;
 
-    /// <summary>The fault <paramref name="call"/> raises (null when none), checked to cross no bridge in this flow.</summary>
+    /// <summary>The fault <paramref name="call"/> raises (null when none).</summary>
     private static async Task<XrmdFaultException?> NoCrossingAsync(Func<Task> call)
     {
-        using var count = CoreSdkBridges.CountCrossings();
         XrmdFaultException? fault = null;
         try
         {
@@ -48,13 +47,14 @@ public sealed class SecurityModelTests(XrmdFixture fx)
         {
             fault = ex;
         }
-        count.Value.Should().Be(0, "a model row rule converts nothing");
         return fault;
     }
 
     /// <summary>
     /// Task 2 Step 1: a Create and an Update of a <c>transactioncurrency</c>, a <c>duplicaterule</c>, an <c>environmentvariablevalue</c>
-    /// and an <c>organizationsetting</c> (none of them audited here) run their row rules on the model: no crossing.
+    /// and an <c>organizationsetting</c> (none of them audited here) run their row rules on the model and store today's rows: the
+    /// currency's values, the rule's server columns (type codes, unique name, state and status), the value's schema name copied from
+    /// its definition, and the setting's unique name and value.
     /// </summary>
     [Fact]
     public async Task Row_rules_on_a_plain_table_cross_nothing()
@@ -78,7 +78,6 @@ public sealed class SecurityModelTests(XrmdFixture fx)
                 ["displayname"] = "smt " + suffix,
             }, default);
 
-            using var crossings = CoreSdkBridges.CountCrossings();
             var currency = await core.CreateRecordAsync(s, kit.Caller, new Record(CurrencySchema.Table)
             {
                 ["currencyname"] = "smt currency",
@@ -125,7 +124,44 @@ public sealed class SecurityModelTests(XrmdFixture fx)
                 ["settingdefinitionid"] = new RecordReference { LogicalName = AppModuleSchema.SettingDefinition, Id = setting },
             }, default);
 
-            crossings.Value.Should().Be(0, "the row rules of these tables run on the model");
+            async Task<Record> StoredAsync(string table, Guid id, params string[] columns) =>
+                await core.RetrieveRecordAsync(s, Caller.Internal, table, id, new ColumnSelection { Columns = [.. columns] }, default);
+            var storedCurrency = await StoredAsync(CurrencySchema.Table, currency, "currencyname", CurrencySchema.Symbol, CurrencySchema.IsoCode,
+                CurrencySchema.CurrencyType, CurrencySchema.ExchangeRate, CurrencySchema.Precision, "statecode", "statuscode");
+            storedCurrency["currencyname"].Should().Be("smt currency 2");
+            storedCurrency[CurrencySchema.Symbol].Should().Be("S$");
+            storedCurrency[CurrencySchema.IsoCode].Should().Be("QSM");
+            storedCurrency[CurrencySchema.CurrencyType].Should().Be(new ChoiceValue(1));
+            storedCurrency[CurrencySchema.ExchangeRate].Should().Be(3m);
+            storedCurrency[CurrencySchema.Precision].Should().Be(2);
+            storedCurrency["statecode"].Should().Be(new ChoiceValue(0));
+            storedCurrency["statuscode"].Should().Be(new ChoiceValue(1));
+
+            var storedRule = await StoredAsync(DuplicateDetectionSchema.Rule, rule, "name", DuplicateDetectionSchema.BaseEntityName,
+                DuplicateDetectionSchema.MatchingEntityName, "baseentitytypecode", "matchingentitytypecode", "uniquename",
+                "excludeinactiverecords", "iscasesensitive", "statecode", "statuscode");
+            storedRule["name"].Should().Be("smt rule 2");
+            storedRule[DuplicateDetectionSchema.BaseEntityName].Should().Be("account");
+            storedRule[DuplicateDetectionSchema.MatchingEntityName].Should().Be("account");
+            storedRule["baseentitytypecode"].Should().Be(new ChoiceValue(1));
+            storedRule["matchingentitytypecode"].Should().Be(new ChoiceValue(1));
+            storedRule["uniquename"].Should().Be("duplicaterule_" + rule.ToString("N"));
+            storedRule["excludeinactiverecords"].Should().Be(false);
+            storedRule["iscasesensitive"].Should().Be(false);
+            storedRule["statecode"].Should().Be(new ChoiceValue(0));
+            storedRule["statuscode"].Should().Be(new ChoiceValue(0));
+
+            var storedValue = await StoredAsync(EnvironmentVariableSchema.Value, value, EnvironmentVariableSchema.ValueColumn, "schemaname",
+                EnvironmentVariableSchema.DefinitionLookup);
+            storedValue[EnvironmentVariableSchema.ValueColumn].Should().Be("b");
+            storedValue["schemaname"].Should().Be("new_smt" + suffix, "the value takes the schema name of its definition");
+            storedValue[EnvironmentVariableSchema.DefinitionLookup].Should().BeOfType<RecordReference>().Which.Id.Should().Be(definition);
+
+            var storedSetting = await StoredAsync(AppModuleSchema.OrganizationSetting, organizationSetting, "uniquename", "value",
+                "settingdefinitionid");
+            storedSetting["uniquename"].Should().Be("new_smt" + suffix);
+            storedSetting["value"].Should().Be("b");
+            storedSetting["settingdefinitionid"].Should().BeOfType<RecordReference>().Which.Id.Should().Be(setting);
         }
         finally
         {
@@ -261,7 +297,7 @@ public sealed class SecurityModelTests(XrmdFixture fx)
     /// <summary>
     /// Task 3 Step 1: a template Create, AddUserToRecordTeam, RemoveUserFromRecordTeam (each marked as checked with the model
     /// <see cref="AccessTeamRules.RecordTeamTarget"/>, as the guard marks it), an Associate of a role to a user and AddPrivilegesRole,
-    /// through the core in one transaction that is rolled back, cross no bridge.
+    /// through the core in one transaction that is rolled back.
     /// </summary>
     [Fact]
     public async Task Record_teams_and_role_grants_cross_no_security_bridge()
@@ -276,7 +312,6 @@ public sealed class SecurityModelTests(XrmdFixture fx)
         var account = kit.Store.GetTable("account")!;
         try
         {
-            using var crossings = CoreSdkBridges.CountCrossings();
             var template = await core.CreateRecordAsync(s, kit.Caller, new Record(AccessTeamSchema.TeamTemplate)
             {
                 ["teamtemplatename"] = "smt template " + Guid.NewGuid().ToString("N")[..8],
@@ -306,8 +341,6 @@ public sealed class SecurityModelTests(XrmdFixture fx)
                 RoleId = role,
                 Privileges = [new RolePrivilege { PrivilegeName = "prvReadAccount", Depth = PrivilegeDepth.Basic }],
             }, kit.Caller, s, default);
-
-            crossings.Value.Should().Be(0, "the record team, template and role rules run on the model");
         }
         finally
         {
@@ -317,7 +350,7 @@ public sealed class SecurityModelTests(XrmdFixture fx)
 
     /// <summary>
     /// From <c>CoreSdkBridgeTests</c> (ruling P2): the template rules refuse a mask that is not a subset of the template rights, on the
-    /// model and with no crossing. The other tables are passed by the core's own branch (<c>ApplyAccessTeamRulesAsync</c> runs the rule
+    /// model. The other tables are passed by the core's own branch (<c>ApplyAccessTeamRulesAsync</c> runs the rule
     /// for a <c>teamtemplate</c> only), which the bridge's pre-filter copied.
     /// </summary>
     [Fact]
@@ -670,8 +703,9 @@ public sealed class SecurityModelTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Task 5 Step 1 (Decision 7): the guard, run on the model request of each Task 1 scenario as the pipeline now runs it, crosses no
-    /// <see cref="CoreSdkBridges"/> bridge, whether it passes or refuses.
+    /// Task 5 Step 1 (Decision 7): the guard runs on the model request of each Task 1 scenario as the pipeline now runs it and gives
+    /// today's outcome (<see cref="GuardOutcomes"/>): it passes, or it raises the fault with today's code, status and text (ids by
+    /// role, as <see cref="GuardKit.Normalize"/> writes them).
     /// </summary>
     [Theory]
     [MemberData(nameof(GuardFaultGoldenTests.Names), MemberType = typeof(GuardFaultGoldenTests))]
@@ -685,21 +719,76 @@ public sealed class SecurityModelTests(XrmdFixture fx)
         var model = new SdkMirror().In(call.Request)!;
         await using var scope = kit.Services.CreateAsyncScope();
         var guard = scope.ServiceProvider.GetRequiredService<SecurityGuard>();
+        XrmdFaultException? fault = null;
         await using (var session = await Session.OpenAsync(kit.ConnectionString))
         {
-            using var crossings = CoreSdkBridges.CountCrossings();
             try
             {
                 await guard.AuthorizeAsync(model, call.Caller, session.S, default);
             }
-            catch (XrmdFaultException)
+            catch (XrmdFaultException ex)
             {
-                // A refusal crosses nothing either.
+                fault = ex;
             }
-            crossings.Value.Should().Be(0, "the guard runs on the model request");
         }
+        var outcome = fault is null ? "none\n" : GuardKit.Normalize(kit, CoreDump.Response(null, fault));
         kit.Cache.Invalidate();
+        var expected = GuardOutcomes.Should().ContainKey(name).WhoseValue;
+        outcome.Should().Be(expected == "none" ? "none\n" : "Fault: " + expected + "\n", name);
     }
+
+    /// <summary>
+    /// The guard's outcome for each scenario of <see cref="GuardScenarios"/>, observed on today's code: <c>none</c> when it passes,
+    /// otherwise the fault's type, code, HTTP status and text (<see cref="CoreDump.Response"/>, without its <c>Fault: </c> prefix).
+    /// </summary>
+    private static readonly Dictionary<string, string> GuardOutcomes = new(StringComparer.Ordinal)
+    {
+        ["AddPrivilegesRoleDepth7"] = "none",
+        ["AddToQueue"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have ReadAccess right(s) for record with id {a:email} of entity email.\"",
+        ["AssignAssigneeWithoutRead"] = "XrmdFaultException 0x80040231 403 \"The target user or team lacks a privilege the operation needs.\"",
+        ["AssociateLookup"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvAppendAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["AssociateRoleWiderThanCaller"] = "XrmdFaultException 0x80048D3C 403 \"User {a:caller} cannot grant prvReadAccount at depth Global without holding it at that depth.\"",
+        ["AssociateSecurityRelationship"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvWriteSystemUser privilege (Id={id1}) on OTC=8 for entity 'systemuser'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["BulkDetectDuplicatesFetchXml"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvReadContact privilege (Id={id1}) on OTC=2 for entity 'contact'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["CalculateRollupField"] = "XrmdFaultException 0x8004E027 403 \"Cannot calculate the column 'account.xrmv_ordertotal' for the row {a:account}: the caller has no Write access to the row. Principal user (Id={a:caller}, type=8) is missing prvWriteAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["Create"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvCreateAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["CreateCurrencyStringRate"] = "XrmdFaultException 0x80040203 400 \"The exchangerate of a currency must be a number (Edm.Decimal); got a String.\"",
+        ["CreateEnvironmentVariableValueWithoutDefinition"] = "XrmdFaultException 0x80040203 400 \"An environment variable value needs environmentvariabledefinitionid, the definition it gives a value to.\"",
+        ["CreateMultiple"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvCreateAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["CreateSecuredColumns"] = "XrmdFaultException 0x8004F502 403 \"User {a:caller} has no field security permission to set the secured column new_gfgs2 of new_gfgsecure on create.\"",
+        ["CreateTargetIsReference"] = "none",
+        ["CreateWorkflowType2"] = "XrmdFaultException 0x80040203 400 \"Create of 'workflow' is refused: Only a definition (type 1) is written, not type 2: activations are made by SetState.\"",
+        ["Delete"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvDeleteAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["DeleteByKeyOnly"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have DeleteAccess right(s) for record with id {a:account} of entity account.\"",
+        ["DeleteRollupJob"] = "XrmdFaultException 0x80040203 400 \"Rollup calculation jobs cannot be cancelled or deleted: postpone them instead.\"",
+        ["FieldShareCreate"] = "none",
+        ["FieldShareUpdateFixedColumn"] = "XrmdFaultException 0x80040203 400 \"Only readaccess and updateaccess of a field share can be changed; delete the share and create another one instead.\"",
+        ["GrantAccessNullPrincipal"] = "none",
+        ["GrantAccessRightCallerLacks"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have WriteAccess right(s) for record with id {a:account} of entity account.\"",
+        ["PickFromQueuePrivateQueue"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have ReadAccess right(s) for record with id {a:queue} of entity queue.\"",
+        ["PublishDuplicateRule"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvWriteDuplicateRule privilege (Id={id1}) on OTC=4414 for entity 'duplicaterule'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RecordTeamStep1TemplateMissing"] = "XrmdFaultException 0x80040217 404 \"teamtemplate With Id = {unknown} Does Not Exist\"",
+        ["RecordTeamStep2RecordOfAnotherTable"] = "XrmdFaultException 0x80040203 400 \"The record is a 'contact', but the access team template {a:template} is for the table 'account'.\"",
+        ["RecordTeamStep3TableWithoutAccessTeams"] = "XrmdFaultException 0x80040203 400 \"The table 'contact' does not have AutoCreateAccessTeams.\"",
+        ["RecordTeamStep4RecordMissing"] = "XrmdFaultException 0x80040217 404 \"account With Id = {unknown} Does Not Exist\"",
+        ["RecordTeamStep5UserDisabled"] = "XrmdFaultException 0x80040203 400 \"The user {a:disabled} is disabled and cannot be a member of an access team.\"",
+        ["RecordTeamStep5UserMissing"] = "XrmdFaultException 0x80040217 404 \"systemuser With Id = {unknown} Does Not Exist\"",
+        ["RecordTeamStep6CallerWithoutShare"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvShareAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RecordTeamStep7AddedUserWithoutRead"] = "XrmdFaultException 0x80040203 400 \"The user {a:added} cannot be added to the access team of this 'account' record: the team grants ReadAccess, so the user needs prvReadAccount at Basic depth or wider.\"",
+        ["RemovePrivilegeRole"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvWriteRole privilege (Id={id1}) on OTC=1036 for entity 'role'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RetrieveDuplicates"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvReadContact privilege (Id={id1}) on OTC=2 for entity 'contact'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RetrieveEntityChanges"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvReadAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RetrieveExchangeRateMissingCurrency"] = "XrmdFaultException 0x80040217 404 \"transactioncurrency With Id = {unknown} Does Not Exist\"",
+        ["RetrieveUserQueuesOfAnotherUser"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvReadQueue privilege (Id={id1}) on OTC=2020 for entity 'queue'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RevokeAccess"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvShareAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["RouteTo"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have ReadAccess right(s) for record with id {a:email} of entity email.\"",
+        ["SendEmailFromQueue"] = "XrmdFaultException 0x80048306 403 \"Principal user with id {a:caller} does not have ReadAccess right(s) for record with id {a:queue} of entity queue.\"",
+        ["SystemCreatesPrivilege"] = "XrmdFaultException 0x80040220 403 \"Create of privilege is not allowed: the table is maintained by the system.\"",
+        ["Update"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvWriteAccount privilege (Id={id1}) on OTC=1 for entity 'account'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["UpdateDuplicateRuleCondition"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvWriteDuplicateRule privilege (Id={id1}) on OTC=4414 for entity 'duplicaterule'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+        ["UpdateSecuredColumns"] = "XrmdFaultException 0x8004F507 403 \"User {a:caller} has no field security permission to update the secured column new_gfgs2 of new_gfgsecure.\"",
+        ["UpsertElastic"] = "XrmdFaultException 0x80040220 403 \"Principal user (Id={a:caller}, type=8) is missing prvCreatenew_crgelastic privilege (Id={id1}) on OTC={otc} for entity 'new_crgelastic'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.\"",
+    };
 
     // ---- Fix round 1 (ruling 4b): the cast error texts ----
 

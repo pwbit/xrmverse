@@ -13,7 +13,6 @@ using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
 using Xrmd.Model.Security;
 using Xrmd.Pipeline;
-using Xrmd.Query.Model;
 
 namespace Xrmd.Core;
 
@@ -34,11 +33,6 @@ public sealed partial class CoreOperations
     public async Task<Entity> RetrieveAsync(
         DataSession s, Caller caller, string entityName, Guid id, ColumnSet? columns, CancellationToken ct, ElasticRecordKey? key = null) =>
         QueryExecutorSdk.ToSdk(await RetrieveRowAsync(s, caller, entityName, id, columns?.ToModel(), QueryExecutorSdk.Rows, ct, key));
-
-    /// <summary>The SDK twin of <see cref="RetrieveRecordsAsync"/>: the entities shaped from the reader (Decision 4).</summary>
-    /// <exception cref="Errors.XrmdFaultException">As <see cref="RetrieveRecordsAsync"/>.</exception>
-    public async Task<EntityCollection> RetrieveMultipleAsync(DataSession s, Caller caller, QueryModel query, CancellationToken ct) =>
-        QueryExecutorSdk.ToSdk(await RetrievePageAsync(s, caller, query, QueryExecutorSdk.Rows, ct));
 
     /// <summary>
     /// The SDK twin of <see cref="ValidateRecord"/>, for the caller still on the SDK (the <c>OrganizationService</c>): it changes <paramref name="entity"/> in place as before (the ids of key

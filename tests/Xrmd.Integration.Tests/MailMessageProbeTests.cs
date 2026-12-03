@@ -2235,16 +2235,14 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
     // ---- S.2e4c2, Task 4: SendEmail and GetTrackingTokenEmail leave the bridge -----------------------------------------------------
 
     /// <summary>
-    /// Review Focus 1, Decision 4: SendEmail and GetTrackingTokenEmail are no longer bridged (the bridge kept 13 names; 12 since S.2e4d2 moved ExecuteCosmosSqlQuery, 11 since it moved the elastic Upsert, then 6 since S.2f2 moved the five audit messages; 0 since S.2f4), the core's SDK
-    /// boundary pairs each model response with today's typed SDK response, and through the pipeline and the boundary each reaches the
-    /// core as a model request with the parameter types of <c>parameters.txt</c>, answered there: the SDK handler seam
-    /// (<see cref="CoreHandOff.HandlerRequest"/>) never fires. Server values on SendEmail at the boundary give the <c>faults.txt</c> line.
+    /// Review Focus 1, Decision 4: for SendEmail and GetTrackingTokenEmail the core's SDK boundary pairs each model response with
+    /// today's typed SDK response, and through the pipeline and the boundary each reaches the core as a model request with the
+    /// parameter types of <c>parameters.txt</c>, answered there. Server values on SendEmail at the boundary give the <c>faults.txt</c>
+    /// line.
     /// </summary>
     [Fact]
     public async Task Mail_messages_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
-        CoreSdkMessages.Bridged.Should().NotContain([SendEmail, GetToken]);
         foreach (var (name, type) in new[] { (SendEmail, typeof(SendEmailResponse)), (GetToken, typeof(GetTrackingTokenEmailResponse)) })
         {
             var typed = CoreResponses.Typed(name);
@@ -2261,7 +2259,6 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
         var org = await SaveOrgAsync(kit);
         var faults = File.ReadAllLines(Path.Combine(RepositoryRoot(), "tests", "fixtures", Golden, "faults.txt"));
         var entered = new List<ModelRequest>();
-        var handled = new List<string?>();
         try
         {
             await kit.Admin.CreateAsync(NewContact(recipient, "crg-bridge", $"crg.bridge.recipient.{run}@example.com"));
@@ -2269,7 +2266,6 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
                 await DraftAsync(kit, id, $"crg-bridge {id:N} {run}", [Party("contact", recipient)]);
 
             CoreOperations.MessageRequest.Value = entered.Add;
-            CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
             foreach (var (path, runPath, email) in new[] { ("pipeline", Paths()[1].Run, viaPipeline), ("boundary", Paths()[2].Run, viaBoundary) })
             {
                 await SetOrgAsync(kit);
@@ -2297,12 +2293,10 @@ public sealed class MailMessageProbeTests(XrmdFixture fx)
                 new Dictionary<string, object?> { ["senton"] = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc) });
             FaultLine("boundary", "SendEmail with server values (boundary)", response, fault).TrimEnd('\n')
                 .Should().Be(faults.Single(l => l.StartsWith("boundary SendEmail with server values (boundary): ", StringComparison.Ordinal)));
-            handled.Should().BeEmpty("SendEmail and GetTrackingTokenEmail never reach an SDK handler");
         }
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
             await RestoreOrgAsync(kit, org);
             await ForgetAsync(kit, fixtures);
         }

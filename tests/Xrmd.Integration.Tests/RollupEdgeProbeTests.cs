@@ -589,10 +589,10 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     };
 
     /// <summary>
-    /// <see cref="RollupCalculator.ApplyInitialValues"/> on the model, on the arrangement of <c>create.txt</c>, crosses to the SDK no more
-    /// and leaves the row's columns in today's order (Review Focus 1: each removed key's slot taken by the next new one, as the bridge's
-    /// SDK row did) with <c>create.txt</c>'s values: the two rollups over related rows at the value of an empty set with state 1 (the
-    /// Currency one a <see cref="MoneyValue"/>, its given <c>_base</c> dropped), the hierarchical one removed with state 0; <c>_date</c> now.
+    /// <see cref="RollupCalculator.ApplyInitialValues"/> on the model, on the arrangement of <c>create.txt</c>, leaves the row's
+    /// columns in today's order (Review Focus 1: each removed key's slot taken by the next new one, as the bridge's SDK row did) with
+    /// <c>create.txt</c>'s values: the two rollups over related rows at the value of an empty set with state 1 (the Currency one a
+    /// <see cref="MoneyValue"/>, its given <c>_base</c> dropped), the hierarchical one removed with state 0; <c>_date</c> now.
     /// </summary>
     [Fact]
     public async Task Initial_values_apply_on_the_model_without_a_crossing()
@@ -603,11 +603,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
         var now = new DateTime(2015, 3, 4, 5, 6, 7, DateTimeKind.Utc);
         var row = CreateRow(account);
 
-        using (var count = CoreSdkBridges.CountCrossings())
-        {
-            calculator.ApplyInitialValues(kit.Store.GetTable(Account)!, row, now);
-            count.Value.Should().Be(0);
-        }
+        calculator.ApplyInitialValues(kit.Store.GetTable(Account)!, row, now);
 
         row.Attributes.Keys.Should().Equal(
             "telephone1", Tree + "_state", "parentaccountid", MoneyRollup + "_state", "name", Total, "xrmv_budget", MoneyRollup,
@@ -622,9 +618,9 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// The initial values skip what has no rollup, without a crossing: the model member on a table without a rollup column leaves the
-    /// row as it is; a Create on a table without rollup columns crosses nothing for them; a Create of an account (with rollups) by a core
-    /// without a calculator stores no initial value.
+    /// The initial values skip what has no rollup: the model member on a table without a rollup column leaves the row as it is; a
+    /// Create on a table without rollup columns succeeds; a Create of an account (with rollups) by a core without a calculator stores
+    /// no initial value.
     /// </summary>
     [Fact]
     public async Task Initial_values_skip_a_table_without_rollups()
@@ -639,11 +635,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
             Attributes = [new UniqueIdentifierColumn { LogicalName = "new_crbrollupid" }, new IntegerColumn { LogicalName = "new_total" }],
         };
         var row = new ModelRecord("new_crbrollup") { ["new_total"] = 1 };
-        using (var count = CoreSdkBridges.CountCrossings())
-        {
-            calculator.ApplyInitialValues(table, row, DateTime.UtcNow);
-            count.Value.Should().Be(0);
-        }
+        calculator.ApplyInitialValues(table, row, DateTime.UtcNow);
         row.Attributes.Keys.Should().Equal("new_total");
         row["new_total"].Should().Be(1);
 
@@ -651,9 +643,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
         await using (var scope = kit.Services.CreateAsyncScope())
         {
             var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-            using var count = CoreSdkBridges.CountCrossings();
             await core.CreateRecordAsync(session.S, kit.Caller, new ModelRecord(Order) { ["xrmv_amount"] = 3m }, CancellationToken.None);
-            count.Value.Should().Be(0);
         }
 
         var services = kit.Services;
@@ -665,12 +655,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
             services.GetRequiredService<AuditWriter>(), services.GetRequiredService<AuditMessages>(),
             services.GetRequiredService<DuplicateRulePublisher>(), services.GetRequiredService<ICurrencyCatalog>(),
             services.GetRequiredService<AccessMessages>());
-        Guid id;
-        using (var count = CoreSdkBridges.CountCrossings())
-        {
-            id = await withoutCalculator.CreateRecordAsync(session.S, kit.Caller, CreateRow(account), CancellationToken.None);
-            count.Value.Should().Be(0);
-        }
+        var id = await withoutCalculator.CreateRecordAsync(session.S, kit.Caller, CreateRow(account), CancellationToken.None);
         await using var cmd = TestSql.Command(session.S.Connection, session.S.Transaction,
             $"SELECT [{Total}_state], [{MoneyRollup}_state], [{Tree}_date] FROM [data].[account] WHERE accountid = @id", ("@id", id));
         await using var rd = await cmd.ExecuteReaderAsync();
@@ -682,7 +667,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     /// <summary>
     /// The initial values of a rollup whose definition cannot be read (a never-stored <c>new_crbrollup</c> whose rollup column has no
     /// formula): the definition faults, <see cref="RollupCalculator.ApplyInitialValues"/> catches it, so the row is still created (ruling
-    /// R7) with the value removed, <c>_state</c> 0 (NotCalculated) and <c>_date</c> now, without a crossing (the arrangement of the
+    /// R7) with the value removed, <c>_state</c> 0 (NotCalculated) and <c>_date</c> now (the arrangement of the
     /// removed <c>Bridge_runs_ApplyRollupInitialValues_when_it_applies</c>, S.2e4a final review).
     /// </summary>
     [Fact]
@@ -703,11 +688,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
             .WithMessage("The rollup column 'new_crbrollup.new_total' has no FormulaDefinition."); // the branch catches this one
 
         var row = new ModelRecord("new_crbrollup") { ["new_total"] = 1 };
-        using (var count = CoreSdkBridges.CountCrossings())
-        {
-            calculator.ApplyInitialValues(table, row, now);
-            count.Value.Should().Be(0);
-        }
+        calculator.ApplyInitialValues(table, row, now);
         row.Attributes.Keys.Should().Equal("new_total" + RollupColumns.StateSuffix, "new_total" + RollupColumns.DateSuffix);
         row["new_total" + RollupColumns.StateSuffix].Should().Be(0); // not calculated
         row["new_total" + RollupColumns.DateSuffix].Should().Be(now);
@@ -728,18 +709,13 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     // ---- S.2e4a, Task 4: CalculateRollupField leaves the bridge ----------------------------------------------------------------
 
     /// <summary>
-    /// Decision 6: <c>CalculateRollupField</c> is no longer bridged (the bridge kept 19 names; 15 since S.2e4b moved the four duplicate
-    /// messages, 13 since S.2e4c2 moved the two mail messages, 12 since S.2e4d2 moved ExecuteCosmosSqlQuery and 11 since it moved
-    /// the elastic Upsert, then 6 since S.2f2 moved the five audit messages; 0 since S.2f4), the core's SDK boundary pairs its model
-    /// response with today's <see cref="CalculateRollupFieldResponse"/>, and through the pipeline it reaches the core as a model request
-    /// whose <c>Target</c> is a <see cref="RecordReference"/>, answered there: the SDK handler seam (<see cref="CoreHandOff.HandlerRequest"/>)
-    /// never fires.
+    /// Decision 6: the core's SDK boundary pairs the model response of <c>CalculateRollupField</c> with today's
+    /// <see cref="CalculateRollupFieldResponse"/>, and through the pipeline it reaches the core as a model request whose <c>Target</c>
+    /// is a <see cref="RecordReference"/>, answered there.
     /// </summary>
     [Fact]
     public async Task CalculateRollupField_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
-        CoreSdkMessages.Bridged.Should().NotContain("CalculateRollupField");
         var typed = CoreResponses.Typed("CalculateRollupField");
         typed.Should().BeOfType<CalculateRollupFieldResponse>();
         typed.ResponseName.Should().Be("CalculateRollupField");
@@ -747,9 +723,7 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
         var account = await ArrangeAsync(kit);
         var entered = new List<Xrmd.Model.Messages.Request>();
-        var handled = new List<string?>();
         CoreOperations.MessageRequest.Value = entered.Add;
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         try
         {
             var (response, fault) = await ViaPipelineAsync(kit, Calculate(account, Total));
@@ -759,12 +733,10 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
             var target = request.Parameters["Target"].Should().BeOfType<RecordReference>().Subject;
             target.LogicalName.Should().Be(Account);
             target.Id.Should().Be(account);
-            handled.Should().BeEmpty("CalculateRollupField never reaches an SDK handler");
         }
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
         }
     }
 
@@ -773,8 +745,8 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     /// exactly its <c>faults.txt</c> line, the id of the caller's own <see cref="EntityReference"/> included: the organization service
     /// fills it before the security check (404); the pipeline's security check refuses the row by its empty id before the core (404,
     /// not filled, as today); the SDK boundary fills it in place (the core's model Target, kept in step by <c>KeepCallerTarget</c>)
-    /// before the "not a rollup" fault, with no bridge crossing (S.2e4d1: the elastic reference is normalised on the model). On
-    /// <c>account</c> without keys nothing crosses.
+    /// before the "not a rollup" fault (S.2e4d1: the elastic reference is normalised on the model). On <c>account</c> without keys the
+    /// boundary answers today's typed response.
     /// </summary>
     [Fact]
     public async Task Target_by_key_is_filled_in_place_after_the_move()
@@ -796,22 +768,18 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
         foreach (var (path, run) in Paths())
         {
             var request = ByKey();
-            using var count = CoreSdkBridges.CountCrossings();
             var (response, fault) = await run(kit, request);
             FaultLine(path, Case, request, response, fault).Should().Be(Expected(path), path);
             if (path == "boundary")
             {
                 request.Target.Id.Should().Be(ElasticKey, "the boundary fills the caller's Target in place");
-                count.Value.Should().Be(0, "the elastic reference is normalised on the model");
             }
         }
 
-        using (var count = CoreSdkBridges.CountCrossings())
         {
             var (response, fault) = await ViaBoundaryAsync(kit, Calculate(account, Total));
             fault.Should().BeNull();
             response.Should().BeOfType<CalculateRollupFieldResponse>();
-            count.Value.Should().Be(0, "a standard table without key attributes converts nothing");
         }
     }
 

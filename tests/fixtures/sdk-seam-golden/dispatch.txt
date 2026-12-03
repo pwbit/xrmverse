@@ -1,0 +1,130 @@
+=== names ===
+: core=False nonpipeline=False
+AddPrincipalToQueue: core=True nonpipeline=False
+AddPrivilegesRole: core=True nonpipeline=False
+AddSolutionComponent: core=False nonpipeline=True
+AddToQueue: core=True nonpipeline=False
+AddUserToRecordTeam: core=True nonpipeline=False
+Assign: core=True nonpipeline=False
+Associate: core=True nonpipeline=False
+BulkDetectDuplicates: core=True nonpipeline=False
+CalculateRollupField: core=True nonpipeline=False
+CommitFileBlocksUpload: core=True nonpipeline=False
+Create: core=True nonpipeline=False
+CreateAttribute: core=False nonpipeline=True
+CreateCustomerRelationships: core=False nonpipeline=True
+CreateEntity: core=False nonpipeline=True
+CreateManyToMany: core=False nonpipeline=True
+CreateMultiple: core=False nonpipeline=False
+CreateOneToMany: core=False nonpipeline=True
+CreateOptionSet: core=False nonpipeline=True
+Delete: core=True nonpipeline=False
+DeleteAndPromote: core=False nonpipeline=True
+DeleteAndPromoteAsync: core=False nonpipeline=True
+DeleteAttribute: core=False nonpipeline=True
+DeleteAuditData: core=False nonpipeline=True
+DeleteEntity: core=False nonpipeline=True
+DeleteFile: core=True nonpipeline=False
+DeleteOptionSet: core=False nonpipeline=True
+DeleteRecordChangeHistory: core=False nonpipeline=True
+DeleteRelationship: core=False nonpipeline=True
+Disassociate: core=True nonpipeline=False
+DownloadBlock: core=True nonpipeline=False
+ExecuteAsync: core=False nonpipeline=True
+ExecuteCosmosSqlQuery: core=True nonpipeline=False
+ExecuteWorkflow: core=True nonpipeline=False
+ExportSolution: core=False nonpipeline=True
+GetTrackingTokenEmail: core=True nonpipeline=False
+GrantAccess: core=True nonpipeline=False
+ImportSolution: core=False nonpipeline=True
+ImportSolutionAsync: core=False nonpipeline=True
+InitializeFileBlocksDownload: core=True nonpipeline=False
+InitializeFileBlocksUpload: core=True nonpipeline=False
+InitializeFrom: core=False nonpipeline=True
+InsertOptionValue: core=False nonpipeline=True
+ModifyAccess: core=True nonpipeline=False
+NoSuchMessage: core=False nonpipeline=False
+PickFromQueue: core=True nonpipeline=False
+PublishAllXml: core=False nonpipeline=True
+PublishDuplicateRule: core=True nonpipeline=False
+PublishXml: core=False nonpipeline=True
+RETRIEVEMULTIPLE: core=True nonpipeline=False
+ReleaseToQueue: core=True nonpipeline=False
+RemoveFromQueue: core=True nonpipeline=False
+RemovePrivilegeRole: core=True nonpipeline=False
+RemoveSolutionComponent: core=False nonpipeline=True
+RemoveUserFromRecordTeam: core=True nonpipeline=False
+ReplacePrivilegesRole: core=True nonpipeline=False
+Retrieve: core=True nonpipeline=False
+RetrieveAllEntities: core=False nonpipeline=True
+RetrieveAllOptionSets: core=False nonpipeline=True
+RetrieveAppComponents: core=False nonpipeline=True
+RetrieveAttribute: core=False nonpipeline=True
+RetrieveAttributeChangeHistory: core=False nonpipeline=True
+RetrieveAuditDetails: core=False nonpipeline=True
+RetrieveDuplicates: core=True nonpipeline=False
+RetrieveEntity: core=False nonpipeline=True
+RetrieveEntityChanges: core=True nonpipeline=False
+RetrieveExchangeRate: core=True nonpipeline=False
+RetrieveFormattedImportJobResults: core=False nonpipeline=True
+RetrieveMultiple: core=True nonpipeline=False
+RetrieveOptionSet: core=False nonpipeline=True
+RetrievePrincipalAccess: core=False nonpipeline=True
+RetrieveRecordChangeHistory: core=False nonpipeline=True
+RetrieveRelationship: core=False nonpipeline=True
+RetrieveSharedPrincipalsAndAccess: core=False nonpipeline=True
+RetrieveUnpublished: core=False nonpipeline=True
+RetrieveUserPrivileges: core=False nonpipeline=True
+RetrieveUserQueues: core=True nonpipeline=False
+RevokeAccess: core=True nonpipeline=False
+RouteTo: core=True nonpipeline=False
+SendEmail: core=True nonpipeline=False
+StageAndUpgrade: core=False nonpipeline=True
+StageAndUpgradeAsync: core=False nonpipeline=True
+UninstallSolutionAsync: core=False nonpipeline=True
+UnpublishDuplicateRule: core=True nonpipeline=False
+Update: core=True nonpipeline=False
+UpdateAttribute: core=False nonpipeline=True
+UpdateEntity: core=False nonpipeline=True
+UpdateOptionSet: core=False nonpipeline=True
+UpdateOptionValue: core=False nonpipeline=True
+UploadBlock: core=True nonpipeline=False
+Upsert: core=True nonpipeline=False
+WhoAmI: core=False nonpipeline=True
+create: core=True nonpipeline=False
+initializefileblocksupload: core=True nonpipeline=False
+xt_f5seamapi: core=False nonpipeline=False
+
+=== windows ===
+Create: held=[]
+  Type: String:"Microsoft.Xrm.Sdk.Messages.CreateResponse"
+  ResponseName: String:"Create"
+create (lower case): held=[]
+  Type: String:"Microsoft.Xrm.Sdk.Messages.CreateResponse"
+  ResponseName: String:"Create"
+Upsert (standard table): held=[]
+  Type: String:"Microsoft.Xrm.Sdk.Messages.UpsertResponse"
+  ResponseName: String:"Upsert"
+CreateMultiple (standard table): held=[]
+  Type: String:"Microsoft.Xrm.Sdk.Messages.CreateMultipleResponse"
+  ResponseName: String:"CreateMultiple"
+xt_f5seamapi (custom API, no plug-in): held=[xt_f5seamapi]
+  Type: String:"Microsoft.Xrm.Sdk.OrganizationResponse"
+  ResponseName: String:"xt_f5seamapi"
+ExecuteWorkflow (Draft process): held=[ExecuteWorkflow]
+  Fault: XrmdFaultException 0x80040203 400 "The workflow 'f4 draft {name}' cannot run on demand: it is not activated."
+NoSuchMessage: held=[]
+  Fault: NotSupportedException "Request 'NoSuchMessage' is not supported yet."
+
+=== boundary ===
+NoSuchMessage (no server values):
+  Fault: NotSupportedException "Request 'NoSuchMessage' is not supported yet."
+NoSuchMessage (server values):
+  Fault: InvalidOperationException "Server values are written on a Create only, not on 'NoSuchMessage'."
+create (lower case, account):
+  Type: String:"Microsoft.Xrm.Sdk.Messages.CreateResponse"
+  ResponseName: String:"Create"
+WhoAmI (answered outside the pipeline):
+  Fault: NotSupportedException "Request 'WhoAmI' is not supported yet."
+ExecuteWorkflow:
+  Fault: InvalidOperationException "ExecuteWorkflow runs through the pipeline, which hands it to the classic workflows."

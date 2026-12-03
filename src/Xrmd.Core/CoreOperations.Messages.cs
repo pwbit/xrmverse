@@ -75,8 +75,7 @@ public sealed partial class CoreOperations
     }
 
     /// <summary>
-    /// Test seam: called with each model request <see cref="ExecuteCrudAsync"/> dispatches (the CRUD messages never reached the bridge's
-    /// <c>CoreHandOff.HandlerRequest</c> seam, which nothing fires since S.2f4: no core message has an SDK handler any more).
+    /// Test seam: called with each model request <see cref="ExecuteCrudAsync"/> dispatches.
     /// </summary>
     internal static readonly AsyncLocal<Action<Request>?> CrudRequest = new();
 
@@ -88,22 +87,12 @@ public sealed partial class CoreOperations
     internal static readonly AsyncLocal<Action<Request>?> MessageRequest = new();
 
     /// <summary>
-    /// True for a core message whose body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages,
-    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2; the six file messages, S.2f4): every core message of <see cref="CoreMessages"/> since S.2f4, when the bridge went. The
-    /// SDK boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model case in
-    /// <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>.
-    /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
-    /// <c>CoreResponses.Typed(response.Name)</c>.
-    /// </summary>
-    private static bool IsOnModel(string canonicalName) => CoreMessages.Contains(canonicalName);
-
-    /// <summary>
     /// True for a message answered outside the pipeline whose body runs on the model (RetrievePrincipalAccess and
     /// RetrieveSharedPrincipalsAndAccess, S.2e3c1 Task 3; RetrieveUserPrivileges, Task 4; WhoAmI, RetrieveAppComponents,
     /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults and the refusals from a plug-in, Task 6; the six metadata
     /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4; the five audit messages, S.2f2 Decision 5): every one of
-    /// <see cref="NonPipelineMessages"/>. As
-    /// <see cref="IsOnModel"/>, each has a model case in <see cref="ExecuteNonPipelineMessageAsync"/> and a typed response.
+    /// <see cref="NonPipelineMessages"/>. As every core message (<see cref="CoreMessages"/>), each has a model case in
+    /// <see cref="ExecuteNonPipelineMessageAsync"/> and a typed response.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
     /// <c>CoreResponses.Typed(response.Name)</c>.
     /// </summary>
@@ -122,7 +111,7 @@ public sealed partial class CoreOperations
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(call);
         MessageRequest.Value?.Invoke(request);
-        if (!IsOnModel(canonicalName))
+        if (!CoreMessages.Contains(canonicalName))
             throw call.ServerSetValues is not null
                 ? new InvalidOperationException($"Server values are written on a Create only, not on '{request.Name}'.")
                 : new NotSupportedException($"Request '{request.Name}' is not supported yet.");

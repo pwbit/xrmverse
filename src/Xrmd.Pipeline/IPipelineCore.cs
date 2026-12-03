@@ -25,7 +25,7 @@ public sealed record CoreCall(Caller Caller, DataSession Session, NestedRequest?
 /// Decision 2). The SDK signatures of the callers that still hold SDK objects are the members of the SDK boundary
 /// (<see cref="CoreSdkBoundary"/>).
 /// <para>
-/// A message on the model (<see cref="AnswersOnModel"/>, and the messages answered outside the pipeline whose body runs on the model)
+/// A message on the model (<see cref="IsCoreMessage"/>, and the messages answered outside the pipeline whose body runs on the model)
 /// answers with a model response of its own: the core registers no mirror for the request, pairs nothing with the response and keeps
 /// no SDK object in step. Since S.2f4 (Decision 3) every core message is on the model: the SDK message bridge, which crossed a message
 /// to its SDK handler with the request's mirror, is gone, and a name that is no core message is refused.
@@ -55,16 +55,10 @@ public interface IPipelineCore
 
     /// <summary>
     /// True for the messages <see cref="ExecuteCoreAsync"/> implements; any other message runs only as a custom action
-    /// (a custom <c>sdkmessage</c>), without a core operation.
+    /// (a custom <c>sdkmessage</c>), without a core operation. The comparison ignores case. The core answers every such message on the model request: the
+    /// pipeline holds no window at the core for it.
     /// </summary>
     bool IsCoreMessage(string messageName);
-
-    /// <summary>
-    /// True for a core message whose body runs on the model request (S.2e3c2b, Decision 8): every message of <see cref="IsCoreMessage"/>
-    /// since S.2f4, when the last bridged messages moved to the model (any case, as <see cref="IsCoreMessage"/>). The pipeline holds no
-    /// window at the core for such a message: the core never works on its SDK request.
-    /// </summary>
-    bool AnswersOnModel(string messageName);
 
     /// <summary>
     /// The entities a write message changes besides its primary entity (e.g. the intersect of a security relationship), so

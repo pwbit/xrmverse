@@ -904,8 +904,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// Review Focus 2 (<c>rows.txt</c>): a row created with and without a partition; Retrieve, Update and Delete of it by key, by the
     /// <c>partitionId</c> parameter, by the <c>partitionid</c> value (Update), in the wrong partition and with a trailing space (404); the
     /// precedence key, then parameter, then value; the same id created in another partition. Per case and path the outcome, the
-    /// session token (the result, the Web API header) and the stored rows after it. No case crosses to the SDK on the in-process
-    /// paths (S.2e4d1).
+    /// session token (the result, the Web API header) and the stored rows after it.
     /// </summary>
     [Fact]
     public async Task Rows_are_todays()
@@ -934,9 +933,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
                     await kit.Admin.CreateAsync(NewSensor(b, null, name: "ed1-rows"));
                     if (p < 3)
                     {
-                        using var count = CoreSdkBridges.CountCrossings();
                         var (response, fault) = await paths[p].Run(kit, c.Request(a, b, n));
-                        count.Value.Should().Be(0, $"{path} {c.Name} crosses nothing");
                         file.Append(FaultLine(path, c.Name, response, fault)).Append(ResultsText(response));
                         if (response is not null && !response.Results.ContainsKey(SessionToken)) file.Append("  result ").Append(SessionToken).Append(": none\n");
                     }
@@ -1080,7 +1077,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// aggregate with sort and group by, and one without the sort; a <c>top</c>. Through the service (<c>RetrieveMultipleRequest</c> with
     /// <c>["partitionId"]</c>), the pipeline, the boundary and the Web API (<c>?partitionId=</c> with <c>$filter</c>, <c>$expand</c>,
     /// <c>$orderby</c>, <c>$apply</c>, <c>$top</c>): the outcome, the rows returned (id by role and the values selected, in the order of
-    /// their masked text) and <c>MoreRecords</c>. No query crosses to the SDK on the in-process paths (S.2e4d1).
+    /// their masked text) and <c>MoreRecords</c>.
     /// </summary>
     [Fact]
     public async Task Queries_are_todays()
@@ -1227,9 +1224,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
                         if (c.Web is not null) file.Append(await WebAsync(kit, c.Name, new WebCall(HttpMethod.Get, c.Web)));
                         continue;
                     }
-                    using var count = CoreSdkBridges.CountCrossings();
                     var (response, fault) = await paths[p].Run(kit, c.Request!());
-                    count.Value.Should().Be(0, $"{path} {c.Name} crosses nothing");
                     file.Append(FaultLine(path, c.Name, response, fault));
                     if (response?.Results["EntityCollection"] is EntityCollection rows)
                     {
@@ -1778,7 +1773,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// Review Focus 1 and 2 on the model: <see cref="ElasticRecordKey.From(TableDefinition, Guid, IDictionary{string, object?}?, ModelRequest?, ModelRecord?)"/>,
     /// <c>Of</c> and both <c>Normalize</c> overloads on <c>new_ed1sensor</c> with model inputs give the key of each case and the fault of
     /// the matching <c>keys.txt</c> case (its service line, ids by role); <c>Normalize</c> of a Create by key fills the id and appends
-    /// <c>partitionid</c> last, and fills the id of a lookup value given by key; nothing crosses to the SDK.
+    /// <c>partitionid</c> last, and fills the id of a lookup value given by key.
     /// </summary>
     [Fact]
     public async Task Keys_are_on_the_model()
@@ -1794,7 +1789,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         kit.Name(created, "new service");
         kit.Name(other, "other service");
         var sensorKey = ModelKeys((SensorId, row), (Pid, P));
-        using var count = CoreSdkBridges.CountCrossings();
 
         // The keys: from the key attributes, then the partitionId parameter (the last non-null one, any case), then the Target's value.
         ElasticRecordKey.From(table, Guid.Empty, ModelKeys((SensorId, row), (Pid, P)), null).Should().Be(new ElasticRecordKey(row, P));
@@ -1867,14 +1861,12 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         var reference = new RecordReference { LogicalName = Sensor, KeyAttributes = sensorKey };
         ElasticRecordKey.Normalize(table, reference);
         reference.Id.Should().Be(row);
-
-        count.Value.Should().Be(0, "the keys are on the model");
     }
 
     /// <summary>
     /// The write rules on the model: <see cref="ElasticWriteRules"/> on <c>new_ed1sensor</c> with model records gives the faults of the
     /// matching <c>writes.txt</c> cases (the time to live, JSON not well-formed, a deep insert, <c>partitionid</c> changed, sharing); a Memo
-    /// holding text that is not JSON passes; <c>account</c> passes every check; nothing crosses to the SDK.
+    /// holding text that is not JSON passes; <c>account</c> passes every check.
     /// </summary>
     [Fact]
     public async Task Write_rules_are_on_the_model()
@@ -1894,7 +1886,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             };
             return record;
         }
-        using var count = CoreSdkBridges.CountCrossings();
 
         var refusals = new List<(string Line, Action Call)>
         {
@@ -1948,13 +1939,11 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         FaultOf(() => ElasticWriteRules.DemandWrite(account, accountRow, true)).Should().BeNull("a standard table passes every check");
         FaultOf(() => ElasticWriteRules.DemandUpdate(account, accountRow, P)).Should().BeNull("a standard table passes every check");
         FaultOf(() => ElasticWriteRules.DemandShareable(account)).Should().BeNull("a standard table is shared");
-
-        count.Value.Should().Be(0, "the write rules are on the model");
     }
 
     /// <summary>
     /// The four former <c>CoreSdkBridgeTests</c> cases of the key normalisation and the write rules (Decision 6), on the model members
-    /// with the same inputs and outcomes, and no crossing.
+    /// with the same inputs and outcomes.
     /// </summary>
     [Fact]
     public async Task Rows_rules_moved_from_the_bridge()
@@ -1962,7 +1951,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
         await kit.EnsureElasticTableAsync();
         var elastic = kit.Store.GetTable("new_crgelastic")!;
-        using var count = CoreSdkBridges.CountCrossings();
 
         // NormalizeElasticKeys on a standard table without keys: nothing filled.
         var contact = new ModelRecord("contact") { ["lastname"] = "crb" };
@@ -1985,8 +1973,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         // DemandElasticWrite when it applies: refused (400).
         FaultOf(() => ElasticWriteRules.DemandWrite(elastic, new ModelRecord("new_crgelastic") { [ElasticTables.TtlInSeconds] = 0 }, true))
             .Should().BeOfType<XrmdFaultException>().Which.HttpStatus.Should().Be(400);
-
-        count.Value.Should().Be(0, "the rules are on the model");
     }
 
     /// <summary>An SDK namespace, which a file on the model never names.</summary>
@@ -2049,8 +2035,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// <see cref="ElasticRecords.BeforeDeleteAsync"/> on the <c>rows.txt</c> cases with model inputs give the outcome of each case's
     /// service line (the 404 text, the immutable-partition text; the id to delete); <see cref="ElasticRecords.FindAsync(DataSession, TableDefinition, ElasticRecordKey, bool, CancellationToken)"/>
     /// finds a row only in its own partition (a trailing space is another partition); <see cref="ElasticRecords.SessionTokenAsync"/> is
-    /// <c>0:</c> and digits for an elastic row, null for a missing row and for <c>account</c>; nothing crosses to the SDK. That no write
-    /// or read of a <c>rows.txt</c> case crosses on the in-process paths is checked by <see cref="Rows_are_todays"/> itself.
+    /// <c>0:</c> and digits for an elastic row, null for a missing row and for <c>account</c>.
     /// </summary>
     [Fact]
     public async Task Record_steps_are_on_the_model()
@@ -2078,7 +2063,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             await using (var session = await CoreSdkBridgeTests.Session.OpenAsync(kit.ConnectionString))
             {
                 var s = session.S;
-                using var count = CoreSdkBridges.CountCrossings();
                 var updates = new List<(string Case, ModelRecord Target, ModelRequest Request)>
                 {
                     ("Update by key", new ModelRecord(Sensor) { KeyAttributes = ModelKeys((SensorId, a), (Pid, P)), ["new_value"] = 2 }, ModelCall("Update")),
@@ -2123,8 +2107,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
                 (await ElasticRecords.SessionTokenAsync(s, table, a, default)).Should().MatchRegex(SessionTokenPattern.ToString());
                 (await ElasticRecords.SessionTokenAsync(s, table, n, default)).Should().BeNull("no row has the id");
                 (await ElasticRecords.SessionTokenAsync(s, account, a, default)).Should().BeNull("a standard table has no session token");
-
-                count.Value.Should().Be(0, "the record steps are on the model");
             }
         }
         finally
@@ -2151,7 +2133,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// <c>new_ed1reading</c> row with <c>new_sensorid</c> as each Create case of <c>lookups.txt</c> sets <c>new_sensoridpid</c> as the
     /// golden stores it, appended after the row's own columns, or raises the case's fault; <c>new_ed1sensor</c>'s own lookup to
     /// <c>account</c> is left alone. The two former <c>CoreSdkBridgeTests</c> cases on <see cref="LookupTable"/> (Decision 6) keep their
-    /// inputs and outcomes. Nothing crosses to the SDK.
+    /// inputs and outcomes.
     /// </summary>
     [Fact]
     public async Task Lookup_partitions_are_on_the_model()
@@ -2188,7 +2170,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             };
 
             await using var session = await CoreSdkBridgeTests.Session.OpenAsync(kit.ConnectionString);
-            using var count = CoreSdkBridges.CountCrossings();
             for (var k = 0; k < cases.Count; k++)
             {
                 var (name, value) = cases[k];
@@ -2225,8 +2206,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             (await FaultOfAsync(() => ElasticRecords.ApplyLookupPartitionsAsync(null!, kit.Store, columns, cleared, default))).Should().BeNull();
             cleared.Attributes.Keys.Should().Equal("new_parentid", "new_parentidpid");
             cleared["new_parentidpid"].Should().BeNull();
-
-            count.Value.Should().Be(0, "the lookup partitions are on the model");
         }
         finally
         {
@@ -2274,8 +2253,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// standard root; a string partition wraps the original filter (an <c>or</c>) as one nested filter beside the one
     /// <c>partitionid</c> condition with binary collation; no partition (absent or null) leaves the query as it is.
     /// <see cref="ElasticQueryRules.Demand"/> gives the <c>queries.txt</c> fault of each refused construct (links from and to an elastic
-    /// table, sorts on lookups, the distinct and aggregate shapes) and passes the shapes it allows. Nothing crosses to the SDK. That no
-    /// query of <c>queries.txt</c> crosses on the in-process paths is checked by <see cref="Queries_are_todays"/> itself.
+    /// table, sorts on lookups, the distinct and aggregate shapes) and passes the shapes it allows.
     /// </summary>
     [Fact]
     public async Task Query_rules_are_on_the_model()
@@ -2290,7 +2268,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
             else golden.Should().Contain("\n" + kit.Normalize(FaultLine("service", name, null, fault)), name);
         }
         static ModelRequest Multiple(object? partition) => ModelCall("RetrieveMultiple", (PartitionParameter, partition));
-        using var count = CoreSdkBridges.CountCrossings();
 
         // The partitionId parameter.
         Expect("partitionId an int", FaultOf(() => ElasticQueryRules.ApplyRequest(ModelQuery(Sensor, "new_value"), Multiple(5), kit.Store)));
@@ -2361,8 +2338,6 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
         top.Top = 1;
         top.Root.Orders.Add(new Xrmd.Query.Model.OrderNode("new_value", true));
         Expect("a top", FaultOf(() => ElasticQueryRules.Demand(top, kit.Store)));
-
-        count.Value.Should().Be(0, "the query rules are on the model");
     }
 
     /// <summary>
@@ -2370,7 +2345,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// model table deletes a row expired at the sweep's instant and keeps a "renewed" row (a row whose <c>modifiedon</c> is
     /// moved later, past the expiry, before the re-check; the real read/delete race is covered by <c>ElasticTtlTests</c>); <see cref="CoreOperations.ElasticTableDefinitions"/> lists <c>new_ed1sensor</c> and <c>new_ed1log</c> in the order of
     /// <see cref="IMetadataStore.GetAllTables"/>; <see cref="ElasticStages.CommitPerStage"/> on the model tables commits per stage only
-    /// for a first-level single-record write on an elastic table. Nothing crosses to the SDK. <c>ttl.txt</c> and <c>steps.txt</c> are
+    /// for a first-level single-record write on an elastic table. <c>ttl.txt</c> and <c>steps.txt</c> are
     /// kept by <see cref="Sweep_is_todays"/> and <see cref="Steps_are_todays"/>.
     /// </summary>
     [Fact]
@@ -2406,11 +2381,9 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
                 }
                 await ModifiedOnAsync(expired, SweepBase);
                 await ModifiedOnAsync(renewed, SweepBase.AddSeconds(30));
-                using var count = CoreSdkBridges.CountCrossings();
                 (await ElasticTtl.DeleteIfExpiredAsync(core, s, log, expired, SweepAt, default)).Should().BeTrue("the row expired at the sweep's instant");
                 (await ElasticTtl.DeleteIfExpiredAsync(core, s, log, renewed, SweepAt, default)).Should().BeFalse("the row was renewed");
                 (await ElasticTtl.DeleteIfExpiredAsync(core, s, log, expired, SweepAt, default)).Should().BeFalse("the row is gone");
-                count.Value.Should().Be(0, "the sweep is on the model");
                 (await PresentAsync(expired)).Should().BeFalse();
                 (await PresentAsync(renewed)).Should().BeTrue();
             }

@@ -76,8 +76,8 @@ public sealed class CoreOperationsTests(XrmdFixture fx) : IAsyncLifetime
 
             var read = await _ops.RetrieveAsync(session, _caller, Project, id, new ColumnSet("pb_name"), default);
             read.GetAttributeValue<string>("pb_name").Should().Be(name);
-            var many = await _ops.RetrieveMultipleAsync(session, _caller, ByName(name), default);
-            many.Entities.Should().ContainSingle();
+            var many = await _ops.RetrieveRecordsAsync(session, _caller, ByName(name), default);
+            many.Records.Should().ContainSingle();
 
             await tx.RollbackAsync();
         }

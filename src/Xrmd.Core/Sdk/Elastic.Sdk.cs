@@ -79,11 +79,11 @@ public readonly partial record struct ElasticRecordKey
 /// <summary>
 /// S.2e4d1 (Decision 4): the SDK half of <see cref="ElasticRecords"/>, for the SDK callers that stay (the organization service's SDK edge:
 /// <c>CarryParameters</c> and <c>CarrySessionToken</c> on its single-record requests and on the singles of its elastic bulk fan-out, whose
-/// loop is on the model since S.2e4d2 Decision 4; <c>WithSessionTokenAsync</c> for the test
-/// <c>CoreCrudModelTests</c> only; S.2e4d2 Decision 3 removed the SDK <c>FindAsync</c>, whose only caller was the SDK <c>ElasticUpsert</c>).
+/// loop is on the model since S.2e4d2 Decision 4; S.2e4d2 Decision 3 removed the SDK <c>FindAsync</c>, whose only caller was the SDK
+/// <c>ElasticUpsert</c>).
 /// <see cref="StoredPartitionAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> (for
-/// <c>OrganizationService.StoredPartitionAsync</c> in <c>OrganizationService.Sdk.cs</c>, which the Web API file routes call) and
-/// <see cref="WithSessionTokenAsync"/> call the model members on the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>); the others are SDK-edge
+/// <c>OrganizationService.StoredPartitionAsync</c> in <c>OrganizationService.Sdk.cs</c>, which the Web API file routes call) calls the
+/// model member on the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>); the others are SDK-edge
 /// members, moved as they were. Transitional: removed with the SDK callers (S.2f).
 /// </summary>
 public static partial class ElasticRecords
@@ -93,19 +93,6 @@ public static partial class ElasticRecords
     {
         ArgumentNullException.ThrowIfNull(m);
         return StoredPartitionAsync(s, m.ToModel(), id, ct);
-    }
-
-    /// <summary>
-    /// Adds <see cref="SessionToken"/> to <paramref name="response"/> after a write of the row <paramref name="id"/> of an elastic
-    /// table: the model <see cref="SessionTokenAsync"/>. Nothing for a standard table.
-    /// </summary>
-    public static async Task<T> WithSessionTokenAsync<T>(DataSession s, EntityMetadata m, Guid id, T response, CancellationToken ct)
-        where T : OrganizationResponse
-    {
-        ArgumentNullException.ThrowIfNull(m);
-        ArgumentNullException.ThrowIfNull(response);
-        if (await SessionTokenAsync(s, m.ToModel(), id, ct) is { } token) response.Results[SessionToken] = token;
-        return response;
     }
 
     /// <summary>

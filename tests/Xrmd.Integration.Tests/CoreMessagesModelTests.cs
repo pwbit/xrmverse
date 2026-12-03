@@ -145,37 +145,18 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         data.Should().Contain("PrincipalAccess");
     }
 
-    /// <summary>The bridged messages of Decision 1: their bodies belong to later steps (S.2e4, S.2f). The six metadata reads left the
-    /// bridge in S.2e3c3b2b2 (Decision 4; <c>MetadataEdgeProbeTests.Metadata_reads_left_the_bridge</c>), CalculateRollupField in S.2e4a
-    /// (Decision 6; <c>RollupEdgeProbeTests.CalculateRollupField_left_the_bridge</c>), the four duplicate messages in S.2e4b (Decision 5;
-    /// <c>DuplicateEdgeProbeTests.Duplicate_messages_left_the_bridge</c>), SendEmail and GetTrackingTokenEmail in S.2e4c2 (Decision 4;
-    /// <c>MailMessageProbeTests.Mail_messages_left_the_bridge</c>), ExecuteCosmosSqlQuery in S.2e4d2 (Decision 2;
-    /// <c>ElasticMessageProbeTests.Cosmos_query_left_the_bridge</c>), the elastic Upsert in S.2e4d2 (Decision 3;
-    /// <c>ElasticMessageProbeTests.Upsert_left_the_bridge</c>), the five audit messages in S.2f2 (Decision 5;
-    /// <c>AuditReadProbeTests.Audit_messages_left_the_bridge</c>), the six file messages in S.2f4 (Decision 3;
-    /// <c>FileMessageProbeTests.File_messages_left_the_bridge</c>): 0 names.</summary>
-    private static readonly string[] Decision1Bridged = [];
-
     /// <summary>
     /// S.2e3c1 Task 2 (Decision 2): every core message and every message answered outside the pipeline enters the model dispatch
-    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request) and is answered on the model: since S.2f4 moved the six file
-    /// messages no message is bridged (<see cref="CoreSdkMessages.Bridged"/> is empty, Task 6:
-    /// <see cref="Bridged_messages_are_exactly_the_later_steps_ones"/>), so none crosses to an SDK handler
-    /// (<see cref="CoreHandOff.HandlerRequest"/> never fires; S.2f5 removes both seams), and a name that is no core message keeps today's
+    /// (<see cref="CoreOperations.MessageRequest"/> sees the model request) once, and a name that is no core message keeps today's
     /// <see cref="NotSupportedException"/>.
     /// </summary>
     [Fact]
     public async Task Every_core_message_enters_the_model_dispatch()
     {
-        string[] crud = ["Create", "Retrieve", "Update", "Delete", "RetrieveMultiple", "Assign", "Associate", "Disassociate"];
-        CoreSdkMessages.Bridged.Should().BeEmpty();
-        CoreSdkMessages.Bridged.Should().NotContain(crud);
-
         using var scope = fx.App.Services.CreateScope();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
         var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
         var entered = new List<string?>();
-        var handled = new List<string?>();
 
         // Each message without its parameters, in a transaction rolled back: the handler refuses it or reads nothing of interest.
         async Task<Exception?> RunAsync(Func<DataSession, Task> run)
@@ -200,24 +181,19 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         }
 
         CoreOperations.MessageRequest.Value = r => entered.Add(r.Name);
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         try
         {
             foreach (var name in CoreOperations.CoreMessages)
             {
                 entered.Clear();
-                handled.Clear();
                 await RunAsync(s => core.ExecuteCoreAsync(new Xrmd.Model.Messages.Request { Name = name }, new CoreCall(caller, s), default));
                 entered.Should().Equal([name], "{0} enters the model dispatch once", name);
-                handled.Should().Equal(CoreSdkMessages.Bridged.Contains(name) ? [name] : [], "{0} reaches an SDK handler only when bridged", name);
             }
             foreach (var name in CoreOperations.NonPipelineMessages)
             {
                 entered.Clear();
-                handled.Clear();
                 await RunAsync(s => core.ExecuteNonPipelineAsync(new Xrmd.Model.Messages.Request { Name = name }, caller, s, default));
                 entered.Should().Equal([name], "{0} enters the model dispatch once", name);
-                handled.Should().Equal(CoreSdkMessages.Bridged.Contains(name) ? [name] : [], "{0} reaches an SDK handler only when bridged", name);
             }
 
             entered.Clear();
@@ -232,7 +208,6 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         finally
         {
             CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
         }
     }
     /// <summary>The messages of Task 3: access, sharing and record teams.</summary>
@@ -243,77 +218,63 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     ];
 
     /// <summary>
-    /// S.2e3c1 Task 3 (Decisions 1, 5 and 7): the access, sharing and record team messages are no longer bridged and run on the model
-    /// request: <see cref="CoreHandOff.HandlerRequest"/> never fires for them, through the pipeline or outside it, and the caller still
-    /// gets today's typed responses.
+    /// S.2e3c1 Task 3 (Decisions 1, 5 and 7): the access, sharing and record team messages run on the model request, through the
+    /// pipeline or outside it, and the caller still gets today's typed responses.
     /// </summary>
     [Fact]
     public async Task Access_messages_run_on_the_model()
     {
-        CoreSdkMessages.Bridged.Should().NotContain(AccessMessageNames);
-
-        var handled = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
-        try
+        await _admin.ExecuteAsync(Grant(AccessRights.ReadAccess));
+        await _admin.ExecuteAsync(new ModifyAccessRequest
         {
-            await _admin.ExecuteAsync(Grant(AccessRights.ReadAccess));
-            await _admin.ExecuteAsync(new ModifyAccessRequest
+            Target = new EntityReference(Project, _project),
+            PrincipalAccess = new PrincipalAccess
+            {
+                Principal = new EntityReference("systemuser", _principal), AccessMask = AccessRights.ReadAccess | AccessRights.WriteAccess,
+            },
+        });
+        (await MasksAsync()).Should().Equal(((int)(AccessRights.ReadAccess | AccessRights.WriteAccess)).ToString());
+
+        // Outside the pipeline, as a plug-in calls them: the core's non-pipeline entry.
+        using var scope = fx.App.Services.CreateScope();
+        var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
+        var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
+        await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
+        {
+            var session = new DataSession(conn, null);
+            var rights = (RetrievePrincipalAccessResponse)await core.ExecuteNonPipelineAsync(new RetrievePrincipalAccessRequest
             {
                 Target = new EntityReference(Project, _project),
-                PrincipalAccess = new PrincipalAccess
-                {
-                    Principal = new EntityReference("systemuser", _principal), AccessMask = AccessRights.ReadAccess | AccessRights.WriteAccess,
-                },
-            });
-            (await MasksAsync()).Should().Equal(((int)(AccessRights.ReadAccess | AccessRights.WriteAccess)).ToString());
-
-            // Outside the pipeline, as a plug-in calls them: the core's non-pipeline entry.
-            using var scope = fx.App.Services.CreateScope();
-            var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
-            var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
-            await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
-            {
-                var session = new DataSession(conn, null);
-                var rights = (RetrievePrincipalAccessResponse)await core.ExecuteNonPipelineAsync(new RetrievePrincipalAccessRequest
-                {
-                    Target = new EntityReference(Project, _project),
-                    Principal = new EntityReference("systemuser", _principal),
-                }, caller, session, default);
-                // The share's Write needs prvWrite, which the principal does not hold.
-                rights.AccessRights.Should().Be(AccessRights.ReadAccess);
-                var shared = (RetrieveSharedPrincipalsAndAccessResponse)await core.ExecuteNonPipelineAsync(
-                    new RetrieveSharedPrincipalsAndAccessRequest { Target = new EntityReference(Project, _project) }, caller, session, default);
-                shared.PrincipalAccesses.Should().ContainSingle().Which.AccessMask.Should().Be(AccessRights.ReadAccess | AccessRights.WriteAccess);
-                shared.Results["PrincipalAccesses"].Should().BeOfType<PrincipalAccess[]>();
-            }
-
-            await _admin.ExecuteAsync(new RevokeAccessRequest
-            {
-                Target = new EntityReference(Project, _project),
-                Revokee = new EntityReference("systemuser", _principal),
-            });
-            (await MasksAsync()).Should().BeEmpty();
-            handled.Should().BeEmpty("the access messages no longer cross to an SDK handler");
-
-            // Each message without its parameters (refused by its model body), through the core's entries.
-            foreach (var name in AccessMessageNames)
-            {
-                await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-                await using var tx = await conn.BeginTransactionAsync();
-                var session = new DataSession(conn, tx);
-                var request = new Xrmd.Model.Messages.Request { Name = name };
-                var run = CoreOperations.NonPipelineMessages.Contains(name)
-                    ? () => core.ExecuteNonPipelineAsync(request, caller, session, default)
-                    : (Func<Task>)(() => core.ExecuteCoreAsync(request, new CoreCall(caller, session), default));
-                (await run.Should().ThrowAsync<Xrmd.Core.Errors.XrmdFaultException>()).Which.Message.Should().StartWith("Required parameter");
-                await tx.RollbackAsync();
-                session.RolledBack();
-            }
-            handled.Should().BeEmpty();
+                Principal = new EntityReference("systemuser", _principal),
+            }, caller, session, default);
+            // The share's Write needs prvWrite, which the principal does not hold.
+            rights.AccessRights.Should().Be(AccessRights.ReadAccess);
+            var shared = (RetrieveSharedPrincipalsAndAccessResponse)await core.ExecuteNonPipelineAsync(
+                new RetrieveSharedPrincipalsAndAccessRequest { Target = new EntityReference(Project, _project) }, caller, session, default);
+            shared.PrincipalAccesses.Should().ContainSingle().Which.AccessMask.Should().Be(AccessRights.ReadAccess | AccessRights.WriteAccess);
+            shared.Results["PrincipalAccesses"].Should().BeOfType<PrincipalAccess[]>();
         }
-        finally
+
+        await _admin.ExecuteAsync(new RevokeAccessRequest
         {
-            CoreHandOff.HandlerRequest.Value = null;
+            Target = new EntityReference(Project, _project),
+            Revokee = new EntityReference("systemuser", _principal),
+        });
+        (await MasksAsync()).Should().BeEmpty();
+
+        // Each message without its parameters (refused by its model body), through the core's entries.
+        foreach (var name in AccessMessageNames)
+        {
+            await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
+            await using var tx = await conn.BeginTransactionAsync();
+            var session = new DataSession(conn, tx);
+            var request = new Xrmd.Model.Messages.Request { Name = name };
+            var run = CoreOperations.NonPipelineMessages.Contains(name)
+                ? () => core.ExecuteNonPipelineAsync(request, caller, session, default)
+                : (Func<Task>)(() => core.ExecuteCoreAsync(request, new CoreCall(caller, session), default));
+            (await run.Should().ThrowAsync<Xrmd.Core.Errors.XrmdFaultException>()).Which.Message.Should().StartWith("Required parameter");
+            await tx.RollbackAsync();
+            session.RolledBack();
         }
     }
 
@@ -346,16 +307,13 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         ("@role", role));
 
     /// <summary>
-    /// S.2e3c1 Task 4 (Decisions 1, 5 and 7): the role privilege, exchange rate and change tracking messages are no longer bridged and run
-    /// on the model request: <see cref="CoreHandOff.HandlerRequest"/> never fires for them, the caller gets today's typed responses, and an
-    /// AddPrivilegesRole writes the <c>roleprivileges</c> rows and the audit row that the SDK body wrote (replayed here on a second role
-    /// with the same SDK members it called).
+    /// S.2e3c1 Task 4 (Decisions 1, 5 and 7): the role privilege, exchange rate and change tracking messages run on the model request:
+    /// the caller gets today's typed responses, and an AddPrivilegesRole writes the <c>roleprivileges</c> rows and the audit row that
+    /// the SDK body wrote (replayed here on a second role with the same SDK members it called).
     /// </summary>
     [Fact]
     public async Task Role_currency_and_change_messages_run_on_the_model()
     {
-        CoreSdkMessages.Bridged.Should().NotContain(RoleCurrencyChangeNames);
-
         using var scope = fx.App.Services.CreateScope();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
         var security = scope.ServiceProvider.GetRequiredService<SecurityAdministration>();
@@ -370,8 +328,6 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
             new() { PrivilegeId = PrivilegeNames.IdOf("prvReadpb_Project"), Depth = PrivilegeDepth.Local },
         ];
 
-        var handled = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         var (organizationAudit, roleAudit) = await SetAuditAsync(true, true);
         try
         {
@@ -428,7 +384,6 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
                 typed.Results["RolePrivileges"].Should().BeOfType<RolePrivilege[]>();
                 typed.RolePrivileges.Should().ContainSingle(p => p.PrivilegeName == "prvReadpb_Project" && p.Depth == PrivilegeDepth.Basic);
             }
-            handled.Should().BeEmpty("these messages no longer cross to an SDK handler");
 
             // Each message without its parameters (refused by its model body), through the core's entries.
             foreach (var name in RoleCurrencyChangeNames)
@@ -444,11 +399,9 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
                 await tx.RollbackAsync();
                 session.RolledBack();
             }
-            handled.Should().BeEmpty();
         }
         finally
         {
-            CoreHandOff.HandlerRequest.Value = null;
             await SetAuditAsync(organizationAudit, roleAudit);
         }
     }
@@ -459,18 +412,16 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     ];
 
     /// <summary>
-    /// S.2e3c1 Task 5 (Decisions 1, 4 and 7): the queue messages are no longer bridged and run on the model request. The item and
-    /// membership writes they issue through the nested delegate are model requests whose SDK twins are today's request classes
+    /// S.2e3c1 Task 5 (Decisions 1, 4 and 7): the queue messages run on the model request. The item and membership writes they issue
+    /// through the nested delegate are model requests whose SDK twins are today's request classes
     /// (<see cref="CoreResponses.TypedRequest"/>): a pre-operation step on the <c>queueitem</c> Create during AddToQueue sees a
     /// <c>CreateRequest</c> whose Target is an <c>Entity</c> with today's columns and value types, a step on the Associate of
     /// <c>queuemembership_association</c> during AddPrincipalToQueue sees an <c>AssociateRequest</c>, and the caller gets today's typed
-    /// responses. <see cref="CoreHandOff.HandlerRequest"/> never fires for them.
+    /// responses.
     /// </summary>
     [Fact]
     public async Task Queue_write_steps_see_todays_requests()
     {
-        CoreSdkMessages.Bridged.Should().NotContain(QueueMessageNames);
-
         using var scope = fx.App.Services.CreateScope();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
         var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
@@ -486,14 +437,12 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
         await PluginTestHelper.RegisterStepAsync(_admin, recorder, "Associate", null, 20, config: PipeLog);
 
         var nested = new List<Xrmd.Model.Messages.Request>();
-        var handled = new List<string?>();
         CoreOperations.CrudRequest.Value = r =>
         {
             if (r.Parameters.TryGetValue("Target", out var t) && (t is Xrmd.Model.Records.Record { LogicalName: "queueitem" }
                     or Xrmd.Model.Records.RecordReference { LogicalName: "queueitem" or "queue" }))
                 nested.Add(r);
         };
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         try
         {
             var added = await _admin.ExecuteAsync(new AddToQueueRequest { Target = new EntityReference("email", email), DestinationQueueId = queue });
@@ -509,7 +458,6 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
             queues.Should().BeOfType<RetrieveUserQueuesResponse>().Which.EntityCollection.Entities.Select(e => e.Id)
                 .Should().Contain([queue, next]);
             (await _admin.ExecuteAsync(new RemoveFromQueueRequest { QueueItemId = item })).Should().BeOfType<RemoveFromQueueResponse>();
-            handled.Should().BeEmpty("the queue messages no longer cross to an SDK handler");
 
             // The nested writes: model requests whose SDK twins are today's request classes.
             nested.Select(r => r.Name).Should().Equal("Create", "Update", "Associate", "Update", "Update", "Delete");
@@ -548,23 +496,12 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
                 await tx.RollbackAsync();
                 session.RolledBack();
             }
-            handled.Should().BeEmpty();
         }
         finally
         {
             CoreOperations.CrudRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
         }
     }
-
-    /// <summary>
-    /// S.2e3c1 Task 6 (Decision 1): the SDK message bridge holds exactly the messages whose bodies belong to later steps (mail,
-    /// duplicates, elastic and rollups: S.2e4; files and audit: S.2f; the metadata reads left in S.2e3c3b2b2). Every other core message
-    /// runs on the model.
-    /// </summary>
-    [Fact]
-    public void Bridged_messages_are_exactly_the_later_steps_ones() =>
-        CoreSdkMessages.Bridged.Should().BeEquivalentTo(Decision1Bridged);
 
     /// <summary>The messages answered outside the pipeline that Task 6 moves (the refusals are added in the test).</summary>
     private static readonly string[] NonPipelineReadNames =
@@ -575,7 +512,7 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     /// <summary>
     /// S.2e3c1 Task 6 (Decisions 1 and 7, review focus 5): the non-pipeline reads (WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents,
     /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults), the refusals of the caller-only and metadata-write messages
-    /// and ExecuteWorkflow are no longer bridged: <see cref="CoreHandOff.HandlerRequest"/> never fires for them. RetrievePrincipalAccess and
+    /// and ExecuteWorkflow run on the model. RetrievePrincipalAccess and
     /// WhoAmI from a plug-in run in its session and see its uncommitted row; the refusal of <c>ExportSolution</c> from a plug-in keeps its
     /// 400 text; the caller gets today's typed responses; ExecuteWorkflow keeps its <see cref="InvalidOperationException"/>.
     /// </summary>
@@ -584,93 +521,75 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     {
         var refusals = CoreOperations.CallerOnlyMessages.Concat(MetadataOperations.Messages.Where(MetadataOperations.IsWriteMessage))
             .Append("ImportSolution").ToArray();
-        CoreSdkMessages.Bridged.Should().NotContain(NonPipelineReadNames);
-        CoreSdkMessages.Bridged.Should().NotContain(refusals);
-        CoreSdkMessages.Bridged.Should().NotContain(PipelineExecutor.ExecuteWorkflowMessage);
 
         using var scope = fx.App.Services.CreateScope();
         var core = scope.ServiceProvider.GetRequiredService<CoreOperations>();
         var caller = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
-        var handled = new List<string?>();
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
-        try
+        // From plug-ins, in their transaction: RetrievePrincipalAccess on the uncommitted Target and WhoAmI (on the pipe's Create),
+        // and the refused ExportSolution (on the Create of the log row the first plug-in writes).
+        var access = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "AccessMessagesPlugin");
+        await PluginTestHelper.RegisterStepAsync(_admin, access, "Create", TestEntities.Pipe, 40, config: PipeLog);
+        var calls = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "NonPipelineCallsPlugin");
+        await PluginTestHelper.RegisterStepAsync(_admin, calls, "Create", TestEntities.Pipe, 20, config: "caller");
+        var tryExecute = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "TryExecutePlugin");
+        await PluginTestHelper.RegisterStepAsync(_admin, tryExecute, "Create", PipeLog, 20, config: "ExportSolution");
+        var organizationId = Guid.Parse((await ColumnAsync("SELECT organizationid FROM data.organization")).Single());
+
+        var pipe = await _admin.CreateAsync(new Entity(TestEntities.Pipe) { ["pb_name"] = _tag });
+
+        var log = (await LogsAsync()).Should().ContainSingle().Subject;
+        log.Should().StartWith("rights=").And.EndWith("|shares=0");
+        ((AccessRights)int.Parse(log["rights=".Length..log.IndexOf('|', StringComparison.Ordinal)], System.Globalization.CultureInfo.InvariantCulture))
+            .Should().HaveFlag(AccessRights.ReadAccess, "the plug-in's read sees the row its transaction has not committed");
+        (await ColumnAsync($"SELECT pb_data FROM data.{TestEntities.Pipe} WHERE {TestEntities.Pipe}id = @id", ("@id", pipe))).Should().Equal(
+            $"user={caller.UserId}|bu={caller.BusinessUnitId}|org={organizationId}|entity={TestEntities.Pipe}|attr=pb_name");
+        (await ColumnAsync($"SELECT pb_data FROM data.{PipeLog}")).Should().Equal(
+            $"caught {Xrmd.Core.Errors.ErrorCodes.InvalidArgument}|The message 'ExportSolution' cannot be executed from a plug-in in xrmverse.");
+
+        // Through the core's non-pipeline entry: today's typed responses.
+        await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
         {
-            // From plug-ins, in their transaction: RetrievePrincipalAccess on the uncommitted Target and WhoAmI (on the pipe's Create),
-            // and the refused ExportSolution (on the Create of the log row the first plug-in writes).
-            var access = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "AccessMessagesPlugin");
-            await PluginTestHelper.RegisterStepAsync(_admin, access, "Create", TestEntities.Pipe, 40, config: PipeLog);
-            var calls = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "NonPipelineCallsPlugin");
-            await PluginTestHelper.RegisterStepAsync(_admin, calls, "Create", TestEntities.Pipe, 20, config: "caller");
-            var tryExecute = await PluginTestHelper.RegisterTypeAsync(_admin, _assemblyId, Plugins + "TryExecutePlugin");
-            await PluginTestHelper.RegisterStepAsync(_admin, tryExecute, "Create", PipeLog, 20, config: "ExportSolution");
-            var organizationId = Guid.Parse((await ColumnAsync("SELECT organizationid FROM data.organization")).Single());
-
-            var pipe = await _admin.CreateAsync(new Entity(TestEntities.Pipe) { ["pb_name"] = _tag });
-
-            var log = (await LogsAsync()).Should().ContainSingle().Subject;
-            log.Should().StartWith("rights=").And.EndWith("|shares=0");
-            ((AccessRights)int.Parse(log["rights=".Length..log.IndexOf('|', StringComparison.Ordinal)], System.Globalization.CultureInfo.InvariantCulture))
-                .Should().HaveFlag(AccessRights.ReadAccess, "the plug-in's read sees the row its transaction has not committed");
-            (await ColumnAsync($"SELECT pb_data FROM data.{TestEntities.Pipe} WHERE {TestEntities.Pipe}id = @id", ("@id", pipe))).Should().Equal(
-                $"user={caller.UserId}|bu={caller.BusinessUnitId}|org={organizationId}|entity={TestEntities.Pipe}|attr=pb_name");
-            (await ColumnAsync($"SELECT pb_data FROM data.{PipeLog}")).Should().Equal(
-                $"caught {Xrmd.Core.Errors.ErrorCodes.InvalidArgument}|The message 'ExportSolution' cannot be executed from a plug-in in xrmverse.");
-            handled.Should().NotContain(["WhoAmI", "RetrievePrincipalAccess", "RetrieveSharedPrincipalsAndAccess", "ExportSolution"],
-                "these run on the model");
-            handled.Should().NotContain(["RetrieveEntity", "RetrieveAttribute"],
-                "the metadata reads the same plug-in calls run on the model too (S.2e3c3b2b2 Decision 4)");
-            handled.Clear();
-
-            // Through the core's non-pipeline entry: today's typed responses.
-            await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
-            {
-                var session = new DataSession(conn, null);
-                var me = (WhoAmIResponse)await core.ExecuteNonPipelineAsync(new WhoAmIRequest(), caller, session, default);
-                (me.UserId, me.BusinessUnitId, me.OrganizationId).Should().Be((caller.UserId, caller.BusinessUnitId, organizationId));
-                var privileges = await core.ExecuteNonPipelineAsync(new RetrieveUserPrivilegesRequest { UserId = caller.UserId }, caller, session, default);
-                privileges.Should().BeOfType<RetrieveUserPrivilegesResponse>().Which.RolePrivileges.Should().NotBeEmpty();
-            }
-
-            // Each message without its parameters (refused by its model body) and each refusal, through the core's entry.
-            foreach (var name in NonPipelineReadNames.Where(n => n != "WhoAmI").Concat(refusals))
-            {
-                await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-                await using var tx = await conn.BeginTransactionAsync();
-                var session = new DataSession(conn, tx);
-                var fault = (await FluentActions.Awaiting(() => core.ExecuteNonPipelineAsync(new Xrmd.Model.Messages.Request { Name = name }, caller, session, default))
-                    .Should().ThrowAsync<Xrmd.Core.Errors.XrmdFaultException>()).Which;
-                fault.HttpStatus.Should().Be(400);
-                fault.Message.Should().Be(name switch
-                {
-                    _ when refusals.Take(CoreOperations.CallerOnlyMessages.Length).Contains(name) =>
-                        $"The message '{name}' cannot be executed from a plug-in in xrmverse.",
-                    _ when refusals.Contains(name) => $"The metadata message '{name}' cannot be executed from a plug-in.",
-                    "RetrieveUserPrivileges" => $"Required parameter 'UserId' of request '{name}' is missing.",
-                    "RetrieveAppComponents" => $"Required parameter 'AppModuleId' of request '{name}' is missing.",
-                    "RetrieveUnpublished" => $"Required parameter 'Target' of request '{name}' is missing.",
-                    "InitializeFrom" => $"Required parameter 'EntityMoniker' of request '{name}' is missing.",
-                    _ => $"Required parameter 'ImportJobId' of request '{name}' is missing.",
-                });
-                await tx.RollbackAsync();
-                session.RolledBack();
-            }
-
-            // ExecuteWorkflow at the core: today's InvalidOperationException.
-            await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
-            {
-                await using var tx = await conn.BeginTransactionAsync();
-                var session = new DataSession(conn, tx);
-                (await FluentActions.Awaiting(() => core.ExecuteCoreAsync(new Xrmd.Model.Messages.Request { Name = PipelineExecutor.ExecuteWorkflowMessage },
-                        new CoreCall(caller, session), default)).Should().ThrowAsync<InvalidOperationException>())
-                    .Which.Message.Should().Be("ExecuteWorkflow runs through the pipeline, which hands it to the classic workflows.");
-                await tx.RollbackAsync();
-                session.RolledBack();
-            }
-            handled.Should().BeEmpty("the non-pipeline reads, the refusals and ExecuteWorkflow no longer cross to an SDK handler");
+            var session = new DataSession(conn, null);
+            var me = (WhoAmIResponse)await core.ExecuteNonPipelineAsync(new WhoAmIRequest(), caller, session, default);
+            (me.UserId, me.BusinessUnitId, me.OrganizationId).Should().Be((caller.UserId, caller.BusinessUnitId, organizationId));
+            var privileges = await core.ExecuteNonPipelineAsync(new RetrieveUserPrivilegesRequest { UserId = caller.UserId }, caller, session, default);
+            privileges.Should().BeOfType<RetrieveUserPrivilegesResponse>().Which.RolePrivileges.Should().NotBeEmpty();
         }
-        finally
+
+        // Each message without its parameters (refused by its model body) and each refusal, through the core's entry.
+        foreach (var name in NonPipelineReadNames.Where(n => n != "WhoAmI").Concat(refusals))
         {
-            CoreHandOff.HandlerRequest.Value = null;
+            await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
+            await using var tx = await conn.BeginTransactionAsync();
+            var session = new DataSession(conn, tx);
+            var fault = (await FluentActions.Awaiting(() => core.ExecuteNonPipelineAsync(new Xrmd.Model.Messages.Request { Name = name }, caller, session, default))
+                .Should().ThrowAsync<Xrmd.Core.Errors.XrmdFaultException>()).Which;
+            fault.HttpStatus.Should().Be(400);
+            fault.Message.Should().Be(name switch
+            {
+                _ when refusals.Take(CoreOperations.CallerOnlyMessages.Length).Contains(name) =>
+                    $"The message '{name}' cannot be executed from a plug-in in xrmverse.",
+                _ when refusals.Contains(name) => $"The metadata message '{name}' cannot be executed from a plug-in.",
+                "RetrieveUserPrivileges" => $"Required parameter 'UserId' of request '{name}' is missing.",
+                "RetrieveAppComponents" => $"Required parameter 'AppModuleId' of request '{name}' is missing.",
+                "RetrieveUnpublished" => $"Required parameter 'Target' of request '{name}' is missing.",
+                "InitializeFrom" => $"Required parameter 'EntityMoniker' of request '{name}' is missing.",
+                _ => $"Required parameter 'ImportJobId' of request '{name}' is missing.",
+            });
+            await tx.RollbackAsync();
+            session.RolledBack();
+        }
+
+        // ExecuteWorkflow at the core: today's InvalidOperationException.
+        await using (var conn = await TestProvider.OpenAsync(fx.ConnectionString))
+        {
+            await using var tx = await conn.BeginTransactionAsync();
+            var session = new DataSession(conn, tx);
+            (await FluentActions.Awaiting(() => core.ExecuteCoreAsync(new Xrmd.Model.Messages.Request { Name = PipelineExecutor.ExecuteWorkflowMessage },
+                    new CoreCall(caller, session), default)).Should().ThrowAsync<InvalidOperationException>())
+                .Which.Message.Should().Be("ExecuteWorkflow runs through the pipeline, which hands it to the classic workflows.");
+            await tx.RollbackAsync();
+            session.RolledBack();
         }
     }
 }

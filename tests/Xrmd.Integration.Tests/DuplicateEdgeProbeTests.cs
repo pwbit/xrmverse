@@ -1111,7 +1111,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 1, Decision 3: with the duplicate bridge gone, the Create/Update check runs on the model row, so a Create and an
-    /// Update of <c>contact</c> (detection on, a Published rule) cross no bridge and keep the outcomes of <c>codes.txt</c> (412 for the
+    /// Update of <c>contact</c> (detection on, a Published rule) keep the outcomes of <c>codes.txt</c> (412 for the
     /// duplicate, a pass for the matched value re-sent). The finder's own guard, the table's flag, returns before reading anything (no
     /// session), as the bridge's guard did (replaces <c>CoreSdkBridgeTests</c>' two DemandNoDuplicate tests).
     /// </summary>
@@ -1139,9 +1139,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
             foreach (var (name, request) in checks)
             {
                 request["SuppressDuplicateDetection"] = false;
-                using var count = Xrmd.Core.CoreSdkBridges.CountCrossings();
                 var (response, fault) = await ViaServiceAsync(kit, request);
-                count.Value.Should().Be(0, $"the {name} crosses no bridge");
                 golden.Should().Contain(FaultLine("service", name, response, fault), $"the {name} answers as in codes.txt");
             }
         }
@@ -1157,12 +1155,8 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
         {
             LogicalName = "new_crbnone", IsDuplicateDetectionEnabled = new Xrmd.Model.Metadata.ManagedFlag { Value = false },
         };
-        using (var count = Xrmd.Core.CoreSdkBridges.CountCrossings())
-        {
-            await core.DuplicateFinder.DemandNoDuplicateAsync(null!, off, new Xrmd.Model.Records.Record("new_crbnone"), CoreScenarioKit.UnknownId,
-                null, default);
-            count.Value.Should().Be(0);
-        }
+        await core.DuplicateFinder.DemandNoDuplicateAsync(null!, off, new Xrmd.Model.Records.Record("new_crbnone"), CoreScenarioKit.UnknownId,
+            null, default);
     }
 
     /// <summary>
@@ -1197,7 +1191,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     /// <summary>
     /// Review Focus 4, Decision 4: the jobs of <c>jobs.txt</c> queued and run again (the job reads its query with
     /// <c>DeserializeQueryDefinition</c>, pages with the model reader and writes model rows) write the same <c>duplicaterecord</c> rows
-    /// and end with the same outcomes, and the run of each job crosses no bridge.
+    /// and end with the same outcomes, and each job runs.
     /// </summary>
     [Fact]
     public async Task Bulk_job_run_is_on_the_model()
@@ -1254,11 +1248,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
             kit.Name(job, "job " + label);
             file.Append(await RowsAsync(kit, "asyncoperation",
                 "SELECT name, operationtype, primaryentitytype, messagename, data FROM data.asyncoperation WHERE asyncoperationid = @id", ("@id", job)));
-            using (var count = Xrmd.Core.CoreSdkBridges.CountCrossings())
-            {
-                await dup.RunJobAsync(job);
-                count.Value.Should().Be(0, $"the run of the job of '{label}' crosses no bridge");
-            }
+            await dup.RunJobAsync(job);
             var (state, status, message) = await dup.JobAsync(job);
             file.Append("job: ").Append(state.ToString(CultureInfo.InvariantCulture)).Append('/').Append(status.ToString(CultureInfo.InvariantCulture))
                 .Append('/').Append(message ?? "null").Append('\n');
@@ -1288,18 +1278,16 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
     private static readonly string[] DuplicateMessages = [Publish, Unpublish, Retrieve, Bulk];
 
     /// <summary>
-    /// Decisions 5 and 6: the four duplicate messages are no longer bridged (the bridge kept 15 names; 13 since S.2e4c2 moved the two mail messages, 12 since S.2e4d2 moved ExecuteCosmosSqlQuery, 11 since it moved the elastic Upsert, then 6 since S.2f2 moved the five audit messages; 0 since S.2f4), the core's SDK boundary pairs
-    /// each model response with today's typed SDK response, and through the pipeline each reaches the core as a model request
-    /// (<c>BusinessEntity</c> a <see cref="Xrmd.Model.Records.Record"/>, <c>Query</c> a model query definition), answered there: the SDK
-    /// handler seam (<see cref="CoreHandOff.HandlerRequest"/>) never fires. RetrieveDuplicates' <c>PagingInfo</c> is a top-level SDK
-    /// <c>PagingInfo</c>, which the mirror carries as its own twin (as RetrieveEntityChanges' <c>PageInfo</c>): the core reads it as a
-    /// <see cref="Xrmd.Model.Query.QueryPaging"/> (a model caller's) or through the paging bridge (an SDK caller's).
+    /// Decisions 5 and 6: for the four duplicate messages the core's SDK boundary pairs each model response with today's typed SDK
+    /// response, and through the pipeline each reaches the core as a model request (<c>BusinessEntity</c> a
+    /// <see cref="Xrmd.Model.Records.Record"/>, <c>Query</c> a model query definition), answered there. RetrieveDuplicates'
+    /// <c>PagingInfo</c> is a top-level SDK <c>PagingInfo</c>, which the mirror carries as its own twin (as RetrieveEntityChanges'
+    /// <c>PageInfo</c>): the core reads it as a <see cref="Xrmd.Model.Query.QueryPaging"/> (a model caller's) or through the paging
+    /// bridge (an SDK caller's).
     /// </summary>
     [Fact]
     public async Task Duplicate_messages_left_the_bridge()
     {
-        Xrmd.Core.CoreSdkMessages.Bridged.Should().BeEmpty();
-        Xrmd.Core.CoreSdkMessages.Bridged.Should().NotContain(DuplicateMessages);
         (string Name, Type Type)[] typed =
         [
             (Publish, typeof(PublishDuplicateRuleResponse)), (Unpublish, typeof(UnpublishDuplicateRuleResponse)),
@@ -1319,9 +1307,7 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
             await kit.Admin.CreateAsync(new Entity(Contact) { ["lastname"] = "crg-left " + dup.Run, [Email] = mail });
         var rule = await dup.RuleAsync();
         var entered = new List<Xrmd.Model.Messages.Request>();
-        var handled = new List<string?>();
         Xrmd.Core.CoreOperations.MessageRequest.Value = entered.Add;
-        CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
         try
         {
             var (published, publishFault) = await ViaPipelineAsync(kit, new PublishDuplicateRuleRequest { DuplicateRuleId = rule });
@@ -1354,12 +1340,10 @@ public sealed class DuplicateEdgeProbeTests(XrmdFixture fx)
             retrieve.Parameters["BusinessEntity"].Should().BeOfType<Xrmd.Model.Records.Record>();
             retrieve.Parameters["PagingInfo"].Should().BeSameAs(paging, "a top-level PagingInfo is its own twin, read by the paging bridge");
             entered.Single(r => r.Name == Bulk).Parameters["Query"].Should().BeOfType<Xrmd.Model.Query.RecordQuery>();
-            handled.Should().NotContain(DuplicateMessages, "the duplicate messages never reach an SDK handler");
         }
         finally
         {
             Xrmd.Core.CoreOperations.MessageRequest.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
             await kit.Admin.ExecuteAsync(new UnpublishDuplicateRuleRequest { DuplicateRuleId = rule });
         }
     }

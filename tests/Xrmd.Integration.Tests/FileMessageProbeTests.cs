@@ -1962,16 +1962,14 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 2 and 4: the bridge is empty, each file message has its typed response named for it, and through the pipeline (the
-    /// organization service) none of the six messages opens a held window (<see cref="CoreHandOff.Held"/>) or reaches an SDK handler
-    /// (<see cref="CoreHandOff.HandlerRequest"/>); the core's SDK handler, the bridge's crossing and the held map are gone, and so is the
-    /// SDK <c>FileUpdateAsync</c>. <c>doors.txt</c> and <c>steps.txt</c> stay byte-identical (<see cref="File_doors_are_todays"/>,
-    /// <see cref="File_steps_are_todays"/>).
+    /// Review Focus 2 and 4: each file message has its typed response named for it, and through the pipeline (the organization service)
+    /// none of the six messages opens a held window (<see cref="CoreHandOff.Held"/>); the core's SDK handler, the bridge's crossing and
+    /// the held map are gone, and so is the SDK <c>FileUpdateAsync</c>. <c>doors.txt</c> and <c>steps.txt</c> stay byte-identical
+    /// (<see cref="File_doors_are_todays"/>, <see cref="File_steps_are_todays"/>).
     /// </summary>
     [Fact]
     public async Task File_messages_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().BeEmpty();
         foreach (var (name, type) in TypedFileResponses)
         {
             var typed = CoreResponses.Typed(name);
@@ -1980,7 +1978,6 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
         }
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         typeof(CoreOperations).GetMethods(all).Select(m => m.Name).Should().NotContain("ExecuteCoreSdkAsync");
-        typeof(CoreSdkMessages).GetMethods(all).Select(m => m.Name).Should().NotContain("ExecuteAsync");
         typeof(CoreHandOff).GetMethods(all).Select(m => m.Name).Should().NotContain(["TryGetHeld", "Hold", "Release"]);
         var updates = typeof(ElasticRecords).GetMethods(all).Where(m => m.Name == "FileUpdateAsync").ToList();
         updates.Should().ContainSingle();
@@ -1993,12 +1990,10 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
         var used = new List<Guid>();
         var next = 620;
         var held = new List<string?>();
-        var handled = new List<string?>();
         try
         {
             var id = await Task3RowAsync(kit, used, () => next++);
             CoreHandOff.Held.Value = r => held.Add(r.Name);
-            CoreHandOff.HandlerRequest.Value = r => handled.Add(r.RequestName);
             var commit = await UploadAsync(kit, new EntityReference(Files, id), Doc, "bridge.txt", "text/plain", Small);
             var token = await InitializeDownloadAsync(kit, new EntityReference(Files, id), Doc);
             var block = (DownloadBlockResponse)await kit.Admin.ExecuteAsync(new DownloadBlockRequest
@@ -2008,12 +2003,10 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
             block.Data.Should().Equal(Small);
             await kit.Admin.ExecuteAsync(new DeleteFileRequest { FileId = commit.FileId });
             held.Should().BeEmpty("no file message opens a held window");
-            handled.Should().BeEmpty("no file message reaches an SDK handler");
         }
         finally
         {
             CoreHandOff.Held.Value = null;
-            CoreHandOff.HandlerRequest.Value = null;
             await EndAsync(kit, used);
         }
     }
@@ -2254,9 +2247,9 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
         }
     }
 
-    /// <summary>Task 3: the files of the model branch, the emptied bridge and the members they call name no SDK type, view or conversion.</summary>
+    /// <summary>Task 3: the files of the model branch and the members they call name no SDK type, view or conversion.</summary>
     [Fact]
     public void Message_files_are_sdk_free() =>
-        AuditWriteProbeTests.ShouldBeSdkFree("src/Xrmd.Core/CoreOperations.Files.cs", "src/Xrmd.Core/Sdk/CoreSdkMessages.cs",
-            "src/Xrmd.Core/CoreOperations.Messages.cs", "src/Xrmd.Core/Elastic/ElasticRecords.cs", "src/Xrmd.Files/FileColumnService.cs");
+        AuditWriteProbeTests.ShouldBeSdkFree("src/Xrmd.Core/CoreOperations.Files.cs", "src/Xrmd.Core/CoreOperations.Messages.cs",
+            "src/Xrmd.Core/Elastic/ElasticRecords.cs", "src/Xrmd.Files/FileColumnService.cs");
 }

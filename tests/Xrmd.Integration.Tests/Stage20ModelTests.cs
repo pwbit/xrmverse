@@ -43,19 +43,19 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     // ---- Task 2: the S.2e3c1 messages without a window (Decision 8, Review Focus 5) ----------------------------------
 
     /// <summary>
-    /// For every message of <c>mutation.txt</c> that runs through the pipeline and is not bridged (<see cref="CoreSdkMessages.Bridged"/>),
-    /// a PreOperation and a PostOperation step (<c>ContextDumpPlugin</c>) dump their context: the <c>InputParameters</c> of the two dumps
-    /// are equal, identity tokens included (the core leaves its model request as sent, and the view of stage 40 holds the instances the
-    /// view of stage 20 held). The role privilege messages have no <c>sdkmessage</c> row (<see cref="Xrmd.Metadata.SdkMessageCatalog"/>),
-    /// so no step can be registered on them; for every message, the caller's request is also unchanged after the call (the probe of
-    /// <see cref="CoreRequestMutationProbeTests"/>, through the pipeline). ExecuteWorkflow keeps its window (pre-flight ruling P3) and its
-    /// scenario fails at stage 30 (no stage 40).
+    /// For every message of <c>mutation.txt</c> that runs through the pipeline, a PreOperation and a PostOperation step
+    /// (<c>ContextDumpPlugin</c>) dump their context: the <c>InputParameters</c> of the two dumps are equal, identity tokens included
+    /// (the core leaves its model request as sent, and the view of stage 40 holds the instances the view of stage 20 held). The role
+    /// privilege messages have no <c>sdkmessage</c> row (<see cref="Xrmd.Metadata.SdkMessageCatalog"/>), so no step can be registered
+    /// on them; for every message, the caller's request is also unchanged after the call (the probe of
+    /// <see cref="CoreRequestMutationProbeTests"/>, through the pipeline). ExecuteWorkflow keeps its window (pre-flight ruling P3) and
+    /// its scenario fails at stage 30 (no stage 40).
     /// </summary>
     [Fact]
     public async Task Moved_messages_leave_their_model_request_as_sent()
     {
         var scenarios = CoreScenarios.All
-            .Where(s => !s.NonPipeline && !CoreSdkMessages.Bridged.Contains(s.Message) && s.Message != PipelineExecutor.ExecuteWorkflowMessage)
+            .Where(s => !s.NonPipeline && s.Message != PipelineExecutor.ExecuteWorkflowMessage)
             .ToList();
         scenarios.Select(s => s.Message).Should().Contain(
             ["GrantAccess", "AddUserToRecordTeam", "AddPrivilegesRole", "RetrieveExchangeRate", "AddToQueue", "RetrieveEntityChanges", "Create"]);
@@ -129,7 +129,7 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
 
     /// <summary>
     /// Decision 8: GrantAccess, AddUserToRecordTeam, AddPrivilegesRole, RetrieveExchangeRate and AddToQueue run on the model at the core
-    /// (<see cref="IPipelineCore.AnswersOnModel"/>), so the pipeline holds no window for them (<see cref="CoreHandOff.Held"/> never fires);
+    /// (<see cref="IPipelineCore.IsCoreMessage"/>), so the pipeline holds no window for them (<see cref="CoreHandOff.Held"/> never fires);
     /// so does SendEmail since S.2e4c2 (Decision 4), and InitializeFileBlocksUpload since S.2f4 (Decision 4). ExecuteWorkflow, whose
     /// stage 30 is not the core's dispatch, keeps its window (until S.2h).
     /// </summary>
@@ -422,7 +422,7 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
     /// <summary>
     /// Moved from <see cref="CoreSdkBridgeTests"/> (S.2e3b Task 5, the claim bridges are gone): the claim of the secrets the pipeline
     /// stripped from a model Target is keyed by that <see cref="Record"/> instance (another record with the same values claims nothing),
-    /// once, and nothing is converted.
+    /// once.
     /// </summary>
     [Fact]
     public void Claim_gives_the_stripped_secrets_once_by_the_model_target()
@@ -432,13 +432,9 @@ public sealed class Stage20ModelTests(XrmdFixture fx)
         PendingMailSecrets.Strip(stripped, table).Should().BeTrue();
         var twin = new Record(MailSchema.Mailbox) { ["name"] = "crb" };
         IReadOnlyDictionary<string, string?> none, claimed, again;
-        using (var count = CoreSdkBridges.CountCrossings())
-        {
-            none = PendingMailSecrets.Claim(twin);
-            claimed = PendingMailSecrets.Claim(stripped);
-            again = PendingMailSecrets.Claim(stripped);
-            count.Value.Should().Be(0);
-        }
+        none = PendingMailSecrets.Claim(twin);
+        claimed = PendingMailSecrets.Claim(stripped);
+        again = PendingMailSecrets.Claim(stripped);
         none.Should().BeEmpty("another instance is not the stripped Target");
         claimed.Should().Equal(new Dictionary<string, string?> { ["password"] = "crb-secret" });
         again.Should().BeEmpty("the values are claimed once");

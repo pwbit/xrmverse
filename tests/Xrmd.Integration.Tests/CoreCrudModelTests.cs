@@ -38,7 +38,7 @@ namespace Xrmd.Integration.Tests;
 /// answers model records that, written out, are the Task 1 read goldens byte for byte; the SDK twins convert each row once. Task 5: Create
 /// and Update (<see cref="CoreOperations.CreateRecordAsync(DataSession, Caller, Record, CancellationToken, bool, IReadOnlyDictionary{string, object?}?)"/>,
 /// <see cref="CoreOperations.UpdateRecordAsync(DataSession, Caller, Record, CancellationToken, bool)"/>) store the Task 1 golden rows, a plain
-/// table crosses no bridge, and the SDK twins and their direct callers behave as on <c>main</c>. Task 6: Delete and its cascades. Task 7:
+/// table is written on the model, and the SDK twins and their direct callers behave as on <c>main</c>. Task 6: Delete and its cascades. Task 7:
 /// Assign, Associate and Disassociate (<see cref="CoreOperations.AssignRecordAsync"/>, <see cref="CoreOperations.AssociateRecordsAsync"/>)
 /// store the Task 1 golden rows.
 /// </summary>
@@ -244,7 +244,7 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
         try
         {
             retrieved = await core.RetrieveAsync(session, kit.Caller, RowKit.TypesTable, id, new ColumnSet(true), default);
-            retrievedMany = await core.RetrieveMultipleAsync(session, kit.Caller, CoreOperations.ReadQuery(all), default);
+            retrievedMany = await executor.ExecuteAsync(CoreOperations.ReadQuery(all), kit.Caller, session);
         }
         finally
         {
@@ -359,16 +359,21 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
                     using (scenario.Migration ? MigrationScope.Enter() : null)
                         id = await core.CreateRecordAsync(session, kit.Caller, target, default, detect);
                     // The answer the dispatch gives around the body (the elastic session token included).
-                    response = scenario.Migration
-                        ? new CreateResponse { Results = { ["id"] = id } }
-                        : await ElasticRecords.WithSessionTokenAsync(session, kit.Store.GetEntity(target.LogicalName)!, id,
-                            new CreateResponse { ResponseName = "Create", Results = { ["id"] = id } }, default);
+                    if (scenario.Migration)
+                        response = new CreateResponse { Results = { ["id"] = id } };
+                    else
+                    {
+                        response = new CreateResponse { ResponseName = "Create", Results = { ["id"] = id } };
+                        if (await ElasticRecords.SessionTokenAsync(session, kit.Store.GetTable(target.LogicalName)!, id, default) is { } token)
+                            response.Results[ElasticRecords.SessionToken] = token;
+                    }
                 }
                 else
                 {
                     await core.UpdateRecordAsync(session, kit.Caller, target, default, detect);
-                    response = await ElasticRecords.WithSessionTokenAsync(session, kit.Store.GetEntity(target.LogicalName)!, target.Id,
-                        new UpdateResponse { ResponseName = "Update" }, default);
+                    response = new UpdateResponse { ResponseName = "Update" };
+                    if (await ElasticRecords.SessionTokenAsync(session, kit.Store.GetTable(target.LogicalName)!, target.Id, default) is { } token)
+                        response.Results[ElasticRecords.SessionToken] = token;
                 }
                 await tx.CommitAsync();
             }
@@ -390,9 +395,9 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// S.2e3b Task 5 (Review Focus 4): a Create and an Update of <c>pb_pipe</c> (no mail, elastic, image, rollup, audit or duplicate rule)
-    /// convert nothing through <see cref="CoreSdkBridges"/>, through the model members and through their SDK twins; in the same flow an
-    /// audited table converts nothing either (S.2f1 Task 3: the audit writer reads the model images).
+    /// S.2e3b Task 5 (Review Focus 4): a Create and an Update of <c>pb_pipe</c> (no mail, elastic, image, rollup, audit or duplicate
+    /// rule) run through the model members and through their SDK twins; in the same flow an audited table is written too, and the
+    /// audited Create reads back (S.2f1 Task 3: the audit writer reads the model images).
     /// </summary>
     [Fact]
     public async Task Plain_table_write_crosses_no_bridge()
@@ -407,17 +412,13 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
         var s = new DataSession(conn, tx);
         try
         {
-            using var crossings = CoreSdkBridges.CountCrossings();
             var id = await core.CreateRecordAsync(s, kit.Caller, new Record(TestEntities.Pipe) { ["pb_name"] = "ccm plain", ["pb_count"] = 1 }, default);
             await core.UpdateRecordAsync(s, kit.Caller, new Record(TestEntities.Pipe, id) { ["pb_name"] = "ccm plain 2", ["pb_count"] = 2 }, default);
             var sdkId = await core.CreateAsync(s, kit.Caller, new Entity(TestEntities.Pipe) { ["pb_name"] = "ccm plain sdk" }, default);
             await core.UpdateAsync(s, kit.Caller, new Entity(TestEntities.Pipe, sdkId) { ["pb_count"] = 3 }, default);
-            crossings.Value.Should().Be(0, "a plain table converts nothing");
 
             var auditedId = await core.CreateRecordAsync(s, kit.Caller, new Record("new_crgaudited") { ["new_name"] = "ccm audited" }, default);
-            crossings.Value.Should().Be(0, "an audited Create converts nothing");
             await core.UpdateRecordAsync(s, kit.Caller, new Record("new_crgaudited", audited.Id) { ["new_name"] = "ccm audited 2" }, default);
-            crossings.Value.Should().Be(0, "an audited Update converts nothing");
             (await core.RetrieveRecordAsync(s, Caller.Internal, "new_crgaudited", auditedId, new ColumnSelection { Columns = { "new_name" } }, default))
                 ["new_name"].Should().Be("ccm audited");
         }
@@ -671,9 +672,9 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// S.2e3b Task 6 (Review Focus 4): the Delete of a <c>pb_pipe</c> row (no mail, elastic, image, file, rollup, audit or duplicate rule)
-    /// converts nothing through <see cref="CoreSdkBridges"/>, through the model member and through its SDK twin; in the same flow the Delete
-    /// of an audited row converts nothing either (S.2f1 Task 3: the audit writer reads the model image).
+    /// S.2e3b Task 6 (Review Focus 4): the Delete of a <c>pb_pipe</c> row (no mail, elastic, image, file, rollup, audit or duplicate
+    /// rule) runs through the model member and through its SDK twin; in the same flow the Delete of an audited row writes its audit row
+    /// (S.2f1 Task 3: the audit writer reads the model image).
     /// </summary>
     [Fact]
     public async Task Plain_table_delete_crosses_no_bridge()
@@ -692,13 +693,10 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
             var plainSdk = await core.CreateRecordAsync(s, kit.Caller, new Record(TestEntities.Pipe) { ["pb_name"] = "ccm delete sdk" }, default);
             var audited = await core.CreateRecordAsync(s, kit.Caller, new Record("new_crgaudited") { ["new_name"] = "ccm audited delete" }, default);
 
-            using var crossings = CoreSdkBridges.CountCrossings();
             await core.DeleteRecordAsync(s, kit.Caller, TestEntities.Pipe, plain, null, default);
             await core.DeleteAsync(s, kit.Caller, TestEntities.Pipe, plainSdk, default);
-            crossings.Value.Should().Be(0, "a plain table converts nothing");
 
             await core.DeleteRecordAsync(s, kit.Caller, "new_crgaudited", audited, null, default);
-            crossings.Value.Should().Be(0, "an audited Delete converts nothing");
             await using var cmd = s.Command($"SELECT COUNT(*) FROM data.audit WHERE objectid = '{audited}' AND operation = 3");
             Convert.ToInt32(await cmd.ExecuteScalarAsync(), CultureInfo.InvariantCulture).Should().Be(1, "the Delete wrote its audit row");
         }
@@ -862,11 +860,10 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// S.2e3b Task 8 (Decisions 7 and 8): the eight CRUD messages reach the core's model handler as the model request: the adapter's
-    /// <see cref="CoreHandOff.HandlerRequest"/> seam (the SDK request a handler of <c>CoreOperations.cs</c> runs on) never fires for them,
-    /// <see cref="CoreOperations.CrudRequest"/> sees each one. The request crosses once, at the pipeline's entry: an Update of 5 attributes
-    /// with no step writes its request once (it wrote it 3 times before: in at the entry, out and in at the boundary) and its typed
-    /// response once.
+    /// S.2e3b Task 8 (Decisions 7 and 8): the eight CRUD messages reach the core's model handler as the model request:
+    /// <see cref="CoreOperations.CrudRequest"/> sees each one. The request crosses once, at the pipeline's entry: an Update of 5
+    /// attributes with no step writes its request once (it wrote it 3 times before: in at the entry, out and in at the boundary) and
+    /// its typed response once.
     /// </summary>
     [Fact]
     public async Task Crud_messages_do_not_cross_the_request()
@@ -883,10 +880,8 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
             },
         };
         Relationship ProjectTag() => new(TestEntities.ProjectTag);
-        var handled = new List<OrganizationRequest>();
         var crud = new List<Xrmd.Model.Messages.Request>();
 
-        CoreHandOff.HandlerRequest.Value = handled.Add;
         CoreOperations.CrudRequest.Value = crud.Add;
         Guid project;
         try
@@ -912,11 +907,9 @@ public sealed class CoreCrudModelTests(XrmdFixture fx)
         }
         finally
         {
-            CoreHandOff.HandlerRequest.Value = null;
             CoreOperations.CrudRequest.Value = null;
         }
 
-        handled.Should().BeEmpty("no CRUD message reaches an SDK handler");
         crud.Select(r => r.Name).Should().Equal("Create", "Retrieve", "Update", "RetrieveMultiple", "Assign", "Associate", "Disassociate", "Delete");
 
         project = await kit.Admin.CreateAsync(new Entity(TestEntities.Project) { ["pb_name"] = "ccm cross" });
