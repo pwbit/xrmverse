@@ -43,6 +43,12 @@ public class SdkTypeNamesTests
         { typeof(PrincipalAccessValue[]), typeof(PrincipalAccess[]) },
         { typeof(PrivilegeGrant[]), typeof(RolePrivilege[]) },
         { typeof(Xrmd.Model.Metadata.MetadataFilters), typeof(Microsoft.Xrm.Sdk.Metadata.EntityFilters) },
+        // S.2f2 Task 2: the model twins of the audit answers.
+        { typeof(AttributeAuditEntry), typeof(AttributeAuditDetail) },
+        { typeof(RelationshipAuditEntry), typeof(RelationshipAuditDetail) },
+        { typeof(ShareAuditEntry), typeof(ShareAuditDetail) },
+        { typeof(RolePrivilegeAuditEntry), typeof(RolePrivilegeAuditDetail) },
+        { typeof(AuditEntryCollection), typeof(AuditDetailCollection) },
     };
 
     [Theory]

@@ -37,6 +37,12 @@ internal static class SdkTypeNames
         [typeof(ParameterBag)] = "Microsoft.Xrm.Sdk.ParameterCollection",
         // S.2e4d2 Task 2 (fix round 1): the entity filters, which the SDK mirror reads in by value.
         [typeof(MetadataFilters)] = "Microsoft.Xrm.Sdk.Metadata.EntityFilters",
+        // S.2f2 Task 2: the audit answers, which the SDK mirror reads in as their twins.
+        [typeof(AttributeAuditEntry)] = "Microsoft.Crm.Sdk.Messages.AttributeAuditDetail",
+        [typeof(RelationshipAuditEntry)] = "Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail",
+        [typeof(ShareAuditEntry)] = "Microsoft.Crm.Sdk.Messages.ShareAuditDetail",
+        [typeof(RolePrivilegeAuditEntry)] = "Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail",
+        [typeof(AuditEntryCollection)] = "Microsoft.Crm.Sdk.Messages.AuditDetailCollection",
     };
 
     /// <summary>The name a fault text shows for a value of <paramref name="type"/>.</summary>

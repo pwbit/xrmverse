@@ -2,28 +2,25 @@ using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
-using Xrmd.Model.Security;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Audit;
 
 /// <summary>
 /// Reads and deletes <c>audit</c> rows for the audit messages (plan 13, rulings A7 and A8).
 /// <list type="bullet">
-/// <item>A row becomes the <see cref="AuditDetail"/> of its change data: <see cref="AttributeAuditDetail"/>,
-/// <see cref="RelationshipAuditDetail"/>, <see cref="ShareAuditDetail"/> or <see cref="RolePrivilegeAuditDetail"/>, whose
-/// <see cref="AuditDetail.AuditRecord"/> is the row as an <c>audit</c> entity (formatted <c>createdon</c>, <c>action</c> and
-/// <c>operation</c>; <c>userid</c> and <c>callinguserid</c> with the user's name).</item>
-/// <item>A history is newest first (<c>createdon</c> descending, then <c>auditid</c>). <see cref="PagingInfo"/>: <c>PageNumber</c>
+/// <item>A row becomes the <see cref="AuditEntry"/> of its change data: <see cref="AttributeAuditEntry"/>,
+/// <see cref="RelationshipAuditEntry"/>, <see cref="ShareAuditEntry"/> or <see cref="RolePrivilegeAuditEntry"/>, whose
+/// <see cref="AuditEntry.AuditRecord"/> is the row as an <c>audit</c> record (formatted <c>createdon</c>, <c>action</c> and
+/// <c>operation</c>; <c>userid</c> and <c>callinguserid</c> with the user's name). The answers are on the model (S.2f2): the
+/// organization service's edge and the core boundary write them out as the SDK's audit answers.</item>
+/// <item>A history is newest first (<c>createdon</c> descending, then <c>auditid</c>). <see cref="QueryPaging"/>: <c>PageNumber</c>
 /// (from 1), <c>Count</c> (1 to <see cref="MaxPageSize"/>; <see cref="MaxPageSize"/> when the paging info is null or its count
 /// is 0), <c>ReturnTotalRecordCount</c> (<c>TotalRecordCount</c> is -1 otherwise). The paging cookie returned is
 /// <c>&lt;cookie page="N" /&gt;</c>; it is accepted back as it is, but paging follows <c>PageNumber</c>. Any other cookie is
@@ -59,9 +56,9 @@ public sealed partial class AuditReader(IMetadataStore store)
     private sealed record Row(Guid AuditId, DateTime CreatedOn, int Action, int Operation, Guid ObjectId, string ObjectTypeCode,
         Guid UserId, string? UserName, Guid? CallingUserId, string? CallingUserName, string ChangeData, Guid? TransactionId);
 
-    /// <summary>The audit detail of the row <paramref name="auditId"/>.</summary>
+    /// <summary>The audit entry of the row <paramref name="auditId"/>.</summary>
     /// <exception cref="XrmdFaultException">404 ObjectDoesNotExist for an unknown id.</exception>
-    public async Task<AuditDetail> DetailAsync(DataSession s, Guid auditId, CancellationToken ct)
+    public async Task<AuditEntry> DetailAsync(DataSession s, Guid auditId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         await using var cmd = s.Command($"SELECT {Columns(s.Dialect)} FROM {From(s.Dialect)} WHERE a.{s.Quote(AuditTable.AuditId)} = @id");
@@ -75,13 +72,13 @@ public sealed partial class AuditReader(IMetadataStore store)
     /// <paramref name="attribute"/>, only the attribute changes that hold that column, reduced to it.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an invalid count or a paging cookie xrmverse did not write.</exception>
-    public async Task<AuditDetailCollection> HistoryAsync(DataSession s, EntityReference target, string? attribute, PagingInfo? paging,
+    public async Task<AuditEntryCollection> HistoryAsync(DataSession s, RecordReference target, string? attribute, QueryPaging? paging,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(target);
         var (page, count, withTotal) = Paging(paging);
-        var collection = new AuditDetailCollection { TotalRecordCount = -1 };
+        var collection = new AuditEntryCollection { TotalRecordCount = -1 };
 
         if (attribute is null)
         {
@@ -134,7 +131,7 @@ public sealed partial class AuditReader(IMetadataStore store)
     }
 
     /// <summary>Deletes every row of <paramref name="target"/> (by id and table); returns how many.</summary>
-    public async Task<int> DeleteRecordAsync(DataSession s, EntityReference target, CancellationToken ct)
+    public async Task<int> DeleteRecordAsync(DataSession s, RecordReference target, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(target);
@@ -203,25 +200,24 @@ public sealed partial class AuditReader(IMetadataStore store)
     // ---- details ----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The attribute detail of <paramref name="change"/> on a record of <paramref name="entity"/>, the table's current metadata
-    /// (null when the table has been deleted). Values are typed by the metadata (a big integer read back as an <see cref="int"/>
-    /// becomes a <see cref="long"/>) and carry their formatted values; a cleared (null) value is left out. A stored column the
-    /// table no longer has goes to <see cref="AttributeAuditDetail.DeletedAttributes"/> (its logical name, keyed by position:
-    /// xrmverse keeps no column number), as do all of them when the table is gone, whose entities are named after
+    /// The attribute entry of <paramref name="change"/> on a record of <paramref name="table"/>, the table's current metadata
+    /// (null when the table has been deleted). Values are the model values the codec reads, typed by the column (a big integer read
+    /// back as an <see cref="int"/> becomes a <see cref="long"/>), and carry their formatted values; a cleared (null) value is left
+    /// out. A stored column the table no longer has goes to <see cref="AttributeAuditEntry.DeletedAttributes"/> (its logical name,
+    /// keyed by position: xrmverse keeps no column number), as do all of them when the table is gone, whose records are named after
     /// <paramref name="objectTypeCode"/> and carry no values. With <paramref name="attribute"/>, only that column is kept;
-    /// <paramref name="tables"/> resolves the table names of EntityName values. The change holds model values; each is answered as
-    /// its SDK value (S.2f1: the reader's edge until its answers are on the model).
+    /// <paramref name="tables"/> resolves the table names of table-name values.
     /// </summary>
-    public static AttributeAuditDetail AttributeDetail(EntityMetadata? entity, string objectTypeCode, AttributeChange change,
-        string? attribute = null, Func<string, EntityMetadata?>? tables = null)
+    public static AttributeAuditEntry AttributeDetail(TableDefinition? table, string objectTypeCode, AttributeChange change,
+        string? attribute = null, Func<string, TableDefinition?>? tables = null)
     {
         ArgumentNullException.ThrowIfNull(change);
-        var detail = new AttributeAuditDetail
+        var detail = new AttributeAuditEntry
         {
-            OldValue = new Entity(entity?.LogicalName ?? objectTypeCode),
-            NewValue = new Entity(entity?.LogicalName ?? objectTypeCode),
+            OldValue = new Record(table?.LogicalName ?? objectTypeCode),
+            NewValue = new Record(table?.LogicalName ?? objectTypeCode),
         };
-        var columns = (entity?.Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
+        var columns = (table?.Attributes ?? []).ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
         var deleted = new SortedSet<string>(StringComparer.Ordinal);
         Fill(detail.OldValue, change.Old);
         Fill(detail.NewValue, change.New);
@@ -229,7 +225,7 @@ public sealed partial class AuditReader(IMetadataStore store)
         foreach (var name in deleted) detail.DeletedAttributes[position++] = name;
         return detail;
 
-        void Fill(Entity image, IReadOnlyDictionary<string, object?> values)
+        void Fill(Record image, IReadOnlyDictionary<string, object?> values)
         {
             foreach (var (name, stored) in values)
             {
@@ -240,53 +236,42 @@ public sealed partial class AuditReader(IMetadataStore store)
                     continue;
                 }
                 if (stored is null) continue; // a cleared value is not listed (Learn's samples)
-                var value = Typed(column, SdkRecords.ValueToSdk(stored)!);
+                var value = Typed(column, stored);
                 image[name] = value;
                 if (FormattedValues.Format(column, value, tables: tables) is { } formatted) image.FormattedValues[name] = formatted;
             }
         }
     }
 
-    /// <summary>A decoded value in the SDK type of <paramref name="column"/>: the codec reads every whole number that fits as an <see cref="int"/>.</summary>
-    private static object Typed(AttributeMetadata column, object value) => (column, value) switch
+    /// <summary>A decoded value in the type of <paramref name="column"/>: the codec reads every whole number that fits as an <see cref="int"/>.</summary>
+    private static object Typed(ColumnDefinition column, object value) => (column, value) switch
     {
-        (BigIntAttributeMetadata, int number) => (long)number,
+        (BigIntColumn, int number) => (long)number,
         _ => value,
     };
 
-    private AuditDetail ToDetail(Row row, AuditChange? change, string? attribute = null)
+    private AuditEntry ToDetail(Row row, AuditChange? change, string? attribute = null)
     {
         change ??= Decode(row);
-        AuditDetail detail = change switch
+        AuditEntry detail = change switch
         {
-            AttributeChange a => AttributeDetail(store.GetEntity(row.ObjectTypeCode), row.ObjectTypeCode, a, attribute, store.GetEntity),
+            AttributeChange a => AttributeDetail(store.GetTable(row.ObjectTypeCode), row.ObjectTypeCode, a, attribute, store.GetTable),
             RelationshipChange r => Relationship(r),
-            ShareChange share => new ShareAuditDetail
-            {
-                Principal = share.Principal.ToSdk(), OldPrivileges = (AccessRights)(int)share.Old, NewPrivileges = (AccessRights)(int)share.New,
-            },
-            RolePrivilegesChange p => new RolePrivilegeAuditDetail
-            {
-                OldRolePrivileges = [.. p.Old.Select(Privilege)], NewRolePrivileges = [.. p.New.Select(Privilege)],
-            },
+            ShareChange share => new ShareAuditEntry { Principal = share.Principal, OldPrivileges = share.Old, NewPrivileges = share.New },
+            // The stored grants as they are: a depth no scope defines (a row written in SQL) reads back unchecked.
+            RolePrivilegesChange p => new RolePrivilegeAuditEntry { OldRolePrivileges = [.. p.Old], NewRolePrivileges = [.. p.New] },
             _ => throw new InvalidOperationException($"The audit row {row.AuditId} holds a change of an unknown kind."),
         };
-        detail.AuditRecord = Record(row);
+        detail.AuditRecord = AuditRecord(row);
         return detail;
     }
 
-    private static RelationshipAuditDetail Relationship(RelationshipChange change)
+    private static RelationshipAuditEntry Relationship(RelationshipChange change)
     {
-        var detail = new RelationshipAuditDetail { RelationshipName = change.Relationship };
-        foreach (var target in change.Targets) detail.TargetRecords.Add(target.ToSdk());
+        var detail = new RelationshipAuditEntry { RelationshipName = change.Relationship };
+        foreach (var target in change.Targets) detail.TargetRecords.Add(target);
         return detail;
     }
-
-    /// <summary>
-    /// A stored grant as the SDK privilege the codec read before S.2f1: today's constructor (depth, id, business unit), so a depth the
-    /// SDK does not define reads as it did, unchecked.
-    /// </summary>
-    private static RolePrivilege Privilege(PrivilegeGrant grant) => new((int)grant.Depth, grant.PrivilegeId, grant.BusinessUnitId);
 
     /// <exception cref="InvalidOperationException">The change data cannot be read (a server fault, not the caller's).</exception>
     private static AuditChange Decode(Row row)
@@ -301,28 +286,28 @@ public sealed partial class AuditReader(IMetadataStore store)
         }
     }
 
-    /// <summary>The row as an <c>audit</c> entity, as the SDK returns it in <see cref="AuditDetail.AuditRecord"/>.</summary>
-    private Entity Record(Row row)
+    /// <summary>The row as an <c>audit</c> record, the <see cref="AuditEntry.AuditRecord"/> of its entry.</summary>
+    private Record AuditRecord(Row row)
     {
-        var record = new Entity(AuditTable.Name, row.AuditId)
+        var record = new Record(AuditTable.Name, row.AuditId)
         {
             [AuditTable.AuditId] = row.AuditId,
             [AuditTable.CreatedOn] = row.CreatedOn,
-            [AuditTable.Action] = new OptionSetValue(row.Action),
-            [AuditTable.Operation] = new OptionSetValue(row.Operation),
-            [AuditTable.ObjectId] = new EntityReference(row.ObjectTypeCode, row.ObjectId),
+            [AuditTable.Action] = new ChoiceValue(row.Action),
+            [AuditTable.Operation] = new ChoiceValue(row.Operation),
+            [AuditTable.ObjectId] = new RecordReference { LogicalName = row.ObjectTypeCode, Id = row.ObjectId },
             [AuditTable.ObjectTypeCodeColumn] = row.ObjectTypeCode,
-            [AuditTable.UserId] = new EntityReference("systemuser", row.UserId) { Name = row.UserName },
+            [AuditTable.UserId] = new RecordReference { LogicalName = "systemuser", Id = row.UserId, Name = row.UserName },
             [AuditTable.ChangeData] = row.ChangeData,
         };
         if (row.CallingUserId is { } calling)
-            record[AuditTable.CallingUserId] = new EntityReference("systemuser", calling) { Name = row.CallingUserName };
+            record[AuditTable.CallingUserId] = new RecordReference { LogicalName = "systemuser", Id = calling, Name = row.CallingUserName };
         if (row.TransactionId is { } transaction) record[AuditTable.TransactionId] = transaction;
 
-        var columns = (store.GetEntity(AuditTable.Name)?.Attributes ?? []).ToDictionary(a => a.LogicalName, StringComparer.Ordinal);
+        var columns = (store.GetTable(AuditTable.Name)?.Attributes ?? []).ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
         foreach (var name in new[] { AuditTable.CreatedOn, AuditTable.Action, AuditTable.Operation, AuditTable.UserId, AuditTable.CallingUserId })
             if (record.Attributes.TryGetValue(name, out var value) && value is not null && columns.TryGetValue(name, out var column)
-                && FormattedValues.Format(column, value, tables: store.GetEntity) is { } formatted)
+                && FormattedValues.Format(column, value, tables: store.GetTable) is { } formatted)
                 record.FormattedValues[name] = formatted;
         return record;
     }
@@ -331,7 +316,7 @@ public sealed partial class AuditReader(IMetadataStore store)
 
     /// <exception cref="XrmdFaultException">400 for a count above <see cref="MaxPageSize"/> or a negative one, a negative page,
     /// or a paging cookie other than the one this reader writes.</exception>
-    private static (int Page, int Count, bool WithTotal) Paging(PagingInfo? paging)
+    private static (int Page, int Count, bool WithTotal) Paging(QueryPaging? paging)
     {
         if (paging is null) return (1, MaxPageSize, false);
         if (paging.Count is < 0 or > MaxPageSize)
@@ -345,7 +330,7 @@ public sealed partial class AuditReader(IMetadataStore store)
         return (Math.Max(paging.PageNumber, 1), paging.Count == 0 ? MaxPageSize : paging.Count, paging.ReturnTotalRecordCount);
     }
 
-    private static void AddTarget(DbCommand cmd, EntityReference target)
+    private static void AddTarget(DbCommand cmd, RecordReference target)
     {
         cmd.AddParameter("@id", DbType.Guid, target.Id);
         cmd.AddParameter("@type", DbType.String, target.LogicalName ?? "", 64);

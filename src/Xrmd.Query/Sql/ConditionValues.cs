@@ -28,6 +28,12 @@ internal static class ConditionValues
         MoneyValue => "Microsoft.Xrm.Sdk.Money",
         ChoiceValue => "Microsoft.Xrm.Sdk.OptionSetValue",
         RecordReference => "Microsoft.Xrm.Sdk.EntityReference",
+        // S.2f2 Task 2 (ruling F1): the audit answers, which the SDK mirror reads in as their twins.
+        AttributeAuditEntry => "Microsoft.Crm.Sdk.Messages.AttributeAuditDetail",
+        RelationshipAuditEntry => "Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail",
+        ShareAuditEntry => "Microsoft.Crm.Sdk.Messages.ShareAuditDetail",
+        RolePrivilegeAuditEntry => "Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail",
+        AuditEntryCollection => "Microsoft.Crm.Sdk.Messages.AuditDetailCollection",
         _ => null,
     };
 

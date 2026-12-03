@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of December 2, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 3, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -89,6 +89,7 @@ Features that are missing or partial today. Each one fails explicitly where it i
 | Query size limits | At most 32 nested filters, 10 levels of link-entity and 2000 SQL parameters per query; beyond that, 400. Dataverse does not state these limits. | Stays |
 | Dates in queries | Dates are evaluated in UTC, also in `dategrouping`; ordering by a lookup sorts by id, not by name. See [Supported queries](queries.md#known-deviations). | Stays |
 | Personal formats: dates only | Each user picks the date and time formats in Personalization; there is no region list and no number, currency or long date format, and the time zone is set through the Web API or the SDK. Aggregate values grouped by date, audit history and the SQL endpoint show dates in en-US and UTC. See [Model-driven apps](model-driven-apps.md#known-limits-of-time-zones-and-date-formats-131). | Not scheduled |
+| Audit deletes in a change set | `DeleteRecordChangeHistory` and `DeleteAuditData` are refused inside a Web API `$batch` change set with a 400 that names the request (for example "The request 'POST /api/data/v9.2/DeleteRecordChangeHistory' cannot run in a change set: only record writes, $ref and actions can."), and no audit row is deleted. Send them outside a change set. See [Bulk operations](bulk-operations.md#web-api-batch) and [Auditing](auditing.md#deleting-on-demand). | Stays |
 | Elastic tables in solutions (#77) | An elastic table cannot be exported in a solution. See [Elastic tables](elastic-tables.md#known-gaps). | Not scheduled |
 
 ### Solutions and metadata

@@ -171,32 +171,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     public bool IsNonPipelineMessage(string messageName) => NonPipelineMessages.Contains(messageName);
 
     /// <summary>
-    /// The SDK handler of <see cref="ExecuteNonPipelineAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/>
-    /// (S.2e3a; S.2e3c1: the bridge <see cref="CoreSdkMessages.ExecuteNonPipelineAsync"/> calls it).
-    /// </summary>
-    /// <remarks>
-    /// The bridged messages answered outside the pipeline (S.2e3c1 Decision 1): the audit messages, answered by <see cref="AuditMessages"/>
-    /// in the plug-in's session (so a delete rolls back with it). The others run on the model (<see cref="ExecuteNonPipelineMessageAsync"/>):
-    /// the access reads (Task 3), RetrieveUserPrivileges (Task 4), the reads and the refusals of Task 6, and the six metadata reads
-    /// (<see cref="MetadataReads.Execute"/>, S.2e3c3b2b2 Decision 4).
-    /// </remarks>
-    /// <exception cref="NotSupportedException">Any other message.</exception>
-    internal async Task<OrganizationResponse> ExecuteNonPipelineSdkAsync(OrganizationRequest request, Caller caller, DataSession session,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ArgumentNullException.ThrowIfNull(caller);
-        switch (NonPipelineMessages.TryGetValue(request.RequestName ?? "", out var canonical) ? canonical : request.RequestName)
-        {
-            case var name when AuditMessages.IsAuditMessage(name):
-                // In the plug-in's session: the reads see its uncommitted rows, the deletes roll back with it.
-                return await auditMessages.ExecuteAsync(request, caller, session, ct);
-            default:
-                throw new NotSupportedException($"Request '{request.RequestName}' is not supported yet.");
-        }
-    }
-
-    /// <summary>
     /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
     /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
     /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>; S.2e4c2:

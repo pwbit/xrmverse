@@ -202,8 +202,8 @@ public static class ChangeData
 
     /// <summary>
     /// The type name the fault text of an unstorable value prints: the SDK name of a model twin of an SDK value (a record, a reference,
-    /// a collection, a choice, money, an access mask, a privilege, a column set, a query, a relationship, a parameter collection or an
-    /// aliased value), as a caller saw it when the change held SDK values (Dataverse's public type names, as text); an array by the
+    /// a collection, a choice, money, an access mask, a privilege, a column set, a query, a relationship, a parameter collection, an
+    /// aliased value or an audit answer), as a caller saw it when the change held SDK values (Dataverse's public type names, as text); an array by the
     /// name of its element, then its brackets; the CLR name of anything else (a byte array's <c>Byte[]</c>).
     /// </summary>
     private static string SdkName(object value) => SdkName(value.GetType());
@@ -228,6 +228,11 @@ public static class ChangeData
             : type == typeof(AttributeQuery) ? "QueryByAttribute"
             : type == typeof(FetchQuery) ? "FetchExpression"
             : type == typeof(ParameterBag) ? "ParameterCollection"
+            : type == typeof(AttributeAuditEntry) ? "AttributeAuditDetail"
+            : type == typeof(RelationshipAuditEntry) ? "RelationshipAuditDetail"
+            : type == typeof(ShareAuditEntry) ? "ShareAuditDetail"
+            : type == typeof(RolePrivilegeAuditEntry) ? "RolePrivilegeAuditDetail"
+            : type == typeof(AuditEntryCollection) ? "AuditDetailCollection"
             : type.Name;
     }
 

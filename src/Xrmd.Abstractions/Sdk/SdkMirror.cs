@@ -8,9 +8,14 @@ using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Model.Security;
 using AccessRights = Microsoft.Crm.Sdk.Messages.AccessRights;
+using AttributeAuditDetail = Microsoft.Crm.Sdk.Messages.AttributeAuditDetail;
+using AuditDetailCollection = Microsoft.Crm.Sdk.Messages.AuditDetailCollection;
 using PrincipalAccess = Microsoft.Crm.Sdk.Messages.PrincipalAccess;
 using PrivilegeDepth = Microsoft.Crm.Sdk.Messages.PrivilegeDepth;
+using RelationshipAuditDetail = Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail;
 using RolePrivilege = Microsoft.Crm.Sdk.Messages.RolePrivilege;
+using RolePrivilegeAuditDetail = Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail;
+using ShareAuditDetail = Microsoft.Crm.Sdk.Messages.ShareAuditDetail;
 
 namespace Xrmd.Abstractions.Sdk;
 
@@ -74,6 +79,13 @@ namespace Xrmd.Abstractions.Sdk;
 /// a write request) is its own twin. <c>EntityFilters</c> and <see cref="MetadataFilters"/> cross by value, unchecked; out, a slot
 /// that already holds an <c>EntityFilters</c> of the same value keeps that boxed instance, so a request written back into the
 /// caller's object is not changed in place.
+/// </para>
+/// <para>
+/// The audit answers (S.2f2, Decision 3): an <see cref="AttributeAuditEntry"/>, <see cref="RelationshipAuditEntry"/>,
+/// <see cref="ShareAuditEntry"/>, <see cref="RolePrivilegeAuditEntry"/> or <see cref="AuditEntryCollection"/> is twinned by instance
+/// like a record, and only the members it carries are written, so its SDK twin keeps its own values for the others (a fresh one its
+/// constructor's). An SDK relationship detail with a null target, and a detail collection holding a detail of another kind, a null one or such a
+/// relationship detail, is its own twin.
 /// </para>
 /// <para>
 /// One lock per mirror serializes every crossing. <see cref="SyncCount"/> counts the objects written so far (an object
@@ -284,6 +296,12 @@ public sealed class SdkMirror
         [typeof(RecordReference[])] = typeof(EntityReference[]),
         [typeof(ChoiceValue[])] = typeof(OptionSetValue[]),
         [typeof(MoneyValue[])] = typeof(Money[]),
+        // S.2f2 (Decision 3): the audit answers.
+        [typeof(AttributeAuditEntry)] = typeof(AttributeAuditDetail),
+        [typeof(RelationshipAuditEntry)] = typeof(RelationshipAuditDetail),
+        [typeof(ShareAuditEntry)] = typeof(ShareAuditDetail),
+        [typeof(RolePrivilegeAuditEntry)] = typeof(RolePrivilegeAuditDetail),
+        [typeof(AuditEntryCollection)] = typeof(AuditDetailCollection),
     };
 
     private object? Cross(object? value, bool toSdk)
@@ -419,6 +437,12 @@ public sealed class SdkMirror
         ChoiceValue[] a when a.GetType() == typeof(ChoiceValue[]) => ArrayTwin<ChoiceValue, OptionSetValue>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
         MoneyValue[] a when a.GetType() == typeof(MoneyValue[]) => ArrayTwin<MoneyValue, Money>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
         object[] a when a.GetType() == typeof(object[]) => ArrayTwin<object, object>(a, _toSdk, _toModel, (v, c) => ToSdkValue(v, c, true)),
+        // S.2f2 (Decision 3): the audit answers, twinned by instance like a record; only the members the twin carries are written.
+        AttributeAuditEntry e => Twin(e, _toSdk, _toModel, () => new AttributeAuditDetail(), SdkRecords.Fill, _sdkMap),
+        RelationshipAuditEntry e => Twin(e, _toSdk, _toModel, () => new RelationshipAuditDetail(), SdkRecords.Fill, _sdkMap),
+        ShareAuditEntry e => Twin(e, _toSdk, _toModel, () => new ShareAuditDetail(), SdkRecords.Fill, _sdkMap),
+        RolePrivilegeAuditEntry e => Twin(e, _toSdk, _toModel, () => new RolePrivilegeAuditDetail(), SdkRecords.Fill, _sdkMap),
+        AuditEntryCollection c => Twin(c, _toSdk, _toModel, () => new AuditDetailCollection(), SdkRecords.Fill, _sdkMap),
         // S.2e3c3b2b2 Task 3 (Decision 3): the metadata twins and the entity filters (see the class remarks).
         TableDefinition or ColumnDefinition or RelationshipDefinition or ChoiceSetBase => MetadataOut(value),
         TableDefinition[] a when a.GetType() == typeof(TableDefinition[]) => MetadataOut(a),
@@ -463,6 +487,12 @@ public sealed class SdkMirror
         OptionSetValue[] a when a.GetType() == typeof(OptionSetValue[]) => ArrayTwin<OptionSetValue, ChoiceValue>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
         Money[] a when a.GetType() == typeof(Money[]) => ArrayTwin<Money, MoneyValue>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
         object[] a when a.GetType() == typeof(object[]) => ArrayTwin<object, object>(a, _toModel, _toSdk, (v, _) => ToModelValue(v)),
+        // S.2f2 (Decision 3): the audit answers, each only when it has a twin (see SdkRecords.HasAuditTwin).
+        AttributeAuditDetail d => Twin(d, _toModel, _toSdk, () => new AttributeAuditEntry(), SdkRecords.Fill, _modelMap),
+        RelationshipAuditDetail d when SdkRecords.HasAuditTwin(d) => Twin(d, _toModel, _toSdk, () => new RelationshipAuditEntry(), SdkRecords.Fill, _modelMap),
+        ShareAuditDetail d => Twin(d, _toModel, _toSdk, () => new ShareAuditEntry(), SdkRecords.Fill, _modelMap),
+        RolePrivilegeAuditDetail d => Twin(d, _toModel, _toSdk, () => new RolePrivilegeAuditEntry(), SdkRecords.Fill, _modelMap),
+        AuditDetailCollection c when SdkRecords.HasAuditTwin(c) => Twin(c, _toModel, _toSdk, () => new AuditEntryCollection(), SdkRecords.Fill, _modelMap),
         // S.2e3c3b2b2 Task 3 (Decision 3): a paired SDK metadata value comes in as its model, an unpaired one is its own twin; the
         // entity filters by value, unchecked (an undefined value is cast as it is, as a privilege depth).
         MetadataBase or EntityMetadata[] or OptionSetMetadataBase[] => _toModel.TryGetValue(value, out var model) ? model : value,

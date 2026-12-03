@@ -151,11 +151,11 @@ public sealed class CoreMessagesModelTests(XrmdFixture fx) : IAsyncLifetime
     /// <c>DuplicateEdgeProbeTests.Duplicate_messages_left_the_bridge</c>), SendEmail and GetTrackingTokenEmail in S.2e4c2 (Decision 4;
     /// <c>MailMessageProbeTests.Mail_messages_left_the_bridge</c>), ExecuteCosmosSqlQuery in S.2e4d2 (Decision 2;
     /// <c>ElasticMessageProbeTests.Cosmos_query_left_the_bridge</c>), the elastic Upsert in S.2e4d2 (Decision 3;
-    /// <c>ElasticMessageProbeTests.Upsert_left_the_bridge</c>): 11 names.</summary>
+    /// <c>ElasticMessageProbeTests.Upsert_left_the_bridge</c>), the five audit messages in S.2f2 (Decision 5;
+    /// <c>AuditReadProbeTests.Audit_messages_left_the_bridge</c>): 6 names.</summary>
     private static readonly string[] Decision1Bridged =
     [
         "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
-        "RetrieveAuditDetails", "RetrieveRecordChangeHistory", "RetrieveAttributeChangeHistory", "DeleteRecordChangeHistory", "DeleteAuditData",
     ];
 
     /// <summary>

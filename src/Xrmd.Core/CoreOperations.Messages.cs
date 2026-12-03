@@ -21,7 +21,8 @@ namespace Xrmd.Core;
 /// S.2e3c1 (Decision 2): the model dispatch every core message enters (<see cref="ExecuteMessageAsync"/>,
 /// <see cref="ExecuteNonPipelineMessageAsync"/>). A message whose body has not moved to the model yet is bridged to its SDK handler
 /// (<see cref="CoreSdkMessages"/>); a name that is no core message goes there too, where the SDK switch refuses it with today's
-/// <see cref="NotSupportedException"/>.
+/// <see cref="NotSupportedException"/>. Outside the pipeline nothing is bridged since S.2f2 (Decision 5): the model dispatch refuses
+/// such a name itself, with the same text.
 /// <para>
 /// S.2e3b (Task 8): the eight CRUD messages (Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, Associate, Disassociate)
 /// dispatched on the model request: the parameters are read as model values and the model bodies run, with no conversion of the
@@ -104,8 +105,8 @@ public sealed partial class CoreOperations
     /// True for a message answered outside the pipeline whose body runs on the model (RetrievePrincipalAccess and
     /// RetrieveSharedPrincipalsAndAccess, S.2e3c1 Task 3; RetrieveUserPrivileges, Task 4; WhoAmI, RetrieveAppComponents,
     /// RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults and the refusals from a plug-in, Task 6; the six metadata
-    /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4): one of <see cref="NonPipelineMessages"/> that is not bridged (the
-    /// audit messages still are). As
+    /// reads of <see cref="MetadataReads"/>, S.2e3c3b2b2 Decision 4; the five audit messages, S.2f2 Decision 5): one of
+    /// <see cref="NonPipelineMessages"/> that is not bridged (none is since S.2f2). As
     /// <see cref="IsOnModel"/>, each has a model case in <see cref="ExecuteNonPipelineMessageAsync"/> and a typed response.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
     /// <c>CoreResponses.Typed(response.Name)</c>.
@@ -164,19 +165,23 @@ public sealed partial class CoreOperations
     /// <see cref="NonPipelineMessages"/>, or the request's own name), on the model request: the access reads, RetrieveUserPrivileges, the
     /// six metadata reads (<see cref="MetadataReads.Execute"/> on the published cache, S.2e3c3b2b2 Decision 4) and the reads and refusals
     /// of <see cref="ExecuteNonPipelineReadAsync"/> run their model body (<see cref="AccessMessages"/>, in the caller's session, so a
-    /// plug-in's call sees its uncommitted rows: plan 3.5 UI-1b final review, I3); any other name (the audit messages, still bridged)
-    /// goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteNonPipelineAsync"/>.
+    /// plug-in's call sees its uncommitted rows: plan 3.5 UI-1b final review, I3); the five audit messages run theirs
+    /// (<see cref="AuditMessages.ExecuteAsync"/>, S.2f2 Decision 5) in the caller's session too, so the reads see its uncommitted rows
+    /// and the deletes roll back with it. Any other name is refused with today's text (the SDK switch's before S.2f2), before anything
+    /// crosses to the SDK.
     /// </summary>
-    /// <exception cref="NotSupportedException">A name that is no such message (today's text, from the SDK switch).</exception>
+    /// <exception cref="NotSupportedException">A name that is no such message.</exception>
     private async Task<Response> ExecuteNonPipelineMessageAsync(Request request, string canonicalName, Caller caller, DataSession session,
         CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         MessageRequest.Value?.Invoke(request);
-        if (!IsNonPipelineOnModel(canonicalName)) return await CoreSdkMessages.ExecuteNonPipelineAsync(this, request, caller, session, ct);
+        // The caller is checked first, as the SDK switch did before S.2f2.
         ArgumentNullException.ThrowIfNull(caller);
+        if (!IsNonPipelineOnModel(canonicalName)) throw new NotSupportedException($"Request '{request.Name}' is not supported yet.");
         return canonicalName switch
         {
+            _ when AuditMessages.IsAuditMessage(canonicalName) => await auditMessages.ExecuteAsync(request, caller, session, ct),
             AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess =>
                 await accessMessages.ExecuteAsync(request, caller, session, ct),
             "RetrieveUserPrivileges" => await RetrieveUserPrivilegesAsync(request, caller, session, ct),

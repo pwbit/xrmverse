@@ -1,0 +1,3610 @@
+arranged: {a:create}, {a:update 1}, {a:update 2}, {a:associate}, {a:share}, {a:share modified}, {a:role privilege}, {a:role privilege removed}, {a:role privilege of depth 9}
+service RetrieveAuditDetails of the attribute row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:create}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:create}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of create}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[12]
+        exchangerate: Decimal:1.0000000000
+        new_accountid: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: String:"f2 doors account"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[2]
+          [0]: OptionSetValue
+            Value: Int32:100000002
+          [1]: OptionSetValue
+            Value: Int32:100000000
+        new_money: Money
+          Value: Decimal:12.3400
+        new_name: String:"f2 doors row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[9]
+        exchangerate: String:"1.0000000000"
+        new_accountid: String:"f2 doors account"
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Gamma; Alpha"
+        new_money: String:"12.34"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+service RetrieveAuditDetails of the attribute update row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:update 2}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:2
+        auditid: Guid:{a:update 2}
+        changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of update 2}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Update"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        new_big: Int64:7
+      FormattedValues: FormattedValueCollection[1]
+        new_big: String:"7"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3]
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_money: Money
+          Value: Decimal:12.3400
+      FormattedValues: FormattedValueCollection[3]
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Beta"
+        new_money: String:"12.34"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+service RetrieveAuditDetails of the relationship row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RelationshipAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:associate}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:33
+        auditid: Guid:{a:associate}
+        changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of associate}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Associate Entities"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    RelationshipName: String:"new_f2audited_account"
+    TargetRecords: DataCollection[1]
+      [0]: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+service RetrieveAuditDetails of the share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:14
+        auditid: Guid:{a:share}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess, WriteAccess
+    OldPrivileges: AccessRights:None
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+service RetrieveAuditDetails of the modified share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share modified}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:48
+        auditid: Guid:{a:share modified}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share modified}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Modify Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess
+    OldPrivileges: AccessRights:ReadAccess, WriteAccess
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+service RetrieveAuditDetails of the role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:57
+        auditid: Guid:{a:role privilege}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Add Privileges to Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+    OldRolePrivileges: RolePrivilege[][0]
+service RetrieveAuditDetails of the removed role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege removed}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:58
+        auditid: Guid:{a:role privilege removed}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}],"new":[]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege removed}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Remove Privileges From Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][0]
+    OldRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+service RetrieveAuditDetails of the role privilege of depth 9 row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege of depth 9}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:57
+        auditid: Guid:{a:role privilege of depth 9}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvWritenew_f2audited}","depth":9,"businessUnitId":"{businessunit}"}]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:depth 9 role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege of depth 9}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Add Privileges to Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:9
+        PrivilegeId: Guid:{a:prvWritenew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+    OldRolePrivileges: RolePrivilege[][0]
+service RetrieveRecordChangeHistory page 1 of 2 with the total:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:6
+service RetrieveRecordChangeHistory page 2 of 2 with the cookie:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="2" />"
+    TotalRecordCount: Int32:6
+service RetrieveAttributeChangeHistory new_choices:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[3]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_secret":"secret one","new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [2]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:3
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service reader RetrieveRecordChangeHistory (new_secret hidden):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[6]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [2]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [3]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [4]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [5]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[11]
+            exchangerate: Decimal:1.0000000000
+            new_accountid: EntityReference
+              LogicalName: String:"account"
+              Id: Guid:{a:account}
+              Name: String:"f2 doors account"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_money: Money
+              Value: Decimal:12.3400
+            new_name: String:"f2 doors row"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[9]
+            exchangerate: String:"1.0000000000"
+            new_accountid: String:"f2 doors account"
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Gamma; Alpha"
+            new_money: String:"12.34"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:6
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service DeleteRecordChangeHistory:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:2
+  audit rows left: 0
+service DeleteAuditData until 2001-06-30T00:00:00 Utc:
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:2
+  audit rows left: 3 {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+soap RetrieveAuditDetails of the attribute row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:create}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:create}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of create}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[12]
+        exchangerate: Decimal:1.0000000000
+        new_accountid: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: String:"f2 doors account"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[2]
+          [0]: OptionSetValue
+            Value: Int32:100000002
+          [1]: OptionSetValue
+            Value: Int32:100000000
+        new_money: Money
+          Value: Decimal:12.3400
+        new_name: String:"f2 doors row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[9]
+        exchangerate: String:"1.0000000000"
+        new_accountid: String:"f2 doors account"
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Gamma; Alpha"
+        new_money: String:"12.34"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+soap RetrieveAuditDetails of the attribute update row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:update 2}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:2
+        auditid: Guid:{a:update 2}
+        changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of update 2}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Update"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        new_big: Int64:7
+      FormattedValues: FormattedValueCollection[1]
+        new_big: String:"7"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3]
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_money: Money
+          Value: Decimal:12.3400
+      FormattedValues: FormattedValueCollection[3]
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Beta"
+        new_money: String:"12.34"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+soap RetrieveAuditDetails of the relationship row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RelationshipAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:associate}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:33
+        auditid: Guid:{a:associate}
+        changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of associate}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Associate Entities"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    RelationshipName: String:"new_f2audited_account"
+    TargetRecords: DataCollection[1]
+      [0]: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+soap RetrieveAuditDetails of the share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:14
+        auditid: Guid:{a:share}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess, WriteAccess
+    OldPrivileges: AccessRights:None
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+soap RetrieveAuditDetails of the modified share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share modified}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:48
+        auditid: Guid:{a:share modified}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share modified}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Modify Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess
+    OldPrivileges: AccessRights:ReadAccess, WriteAccess
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+soap RetrieveAuditDetails of the role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:57
+        auditid: Guid:{a:role privilege}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Add Privileges to Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+    OldRolePrivileges: RolePrivilege[][0]
+soap RetrieveAuditDetails of the removed role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege removed}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:58
+        auditid: Guid:{a:role privilege removed}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}],"new":[]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege removed}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Remove Privileges From Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][0]
+    OldRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+soap RetrieveAuditDetails of the role privilege of depth 9 row:
+SOAP fault: 500 0x80040216 "An unexpected error occurred."
+soap RetrieveRecordChangeHistory page 1 of 2 with the total:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:6
+soap RetrieveRecordChangeHistory page 2 of 2 with the cookie:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="2" />"
+    TotalRecordCount: Int32:6
+soap RetrieveAttributeChangeHistory new_choices:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[3]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_secret":"secret one","new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [2]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:3
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+soap reader RetrieveRecordChangeHistory (new_secret hidden):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[6]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [2]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [3]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [4]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [5]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[11]
+            exchangerate: Decimal:1.0000000000
+            new_accountid: EntityReference
+              LogicalName: String:"account"
+              Id: Guid:{a:account}
+              Name: String:"f2 doors account"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_money: Money
+              Value: Decimal:12.3400
+            new_name: String:"f2 doors row"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[9]
+            exchangerate: String:"1.0000000000"
+            new_accountid: String:"f2 doors account"
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Gamma; Alpha"
+            new_money: String:"12.34"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:6
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+soap DeleteRecordChangeHistory:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:2
+  audit rows left: 0
+soap DeleteAuditData until 2001-06-30T00:00:00 Utc:
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:2
+  audit rows left: 3 {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+boundary RetrieveAuditDetails of the attribute row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:create}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:create}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of create}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[12]
+        exchangerate: Decimal:1.0000000000
+        new_accountid: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:account}
+          Name: String:"f2 doors account"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[2]
+          [0]: OptionSetValue
+            Value: Int32:100000002
+          [1]: OptionSetValue
+            Value: Int32:100000000
+        new_money: Money
+          Value: Decimal:12.3400
+        new_name: String:"f2 doors row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[9]
+        exchangerate: String:"1.0000000000"
+        new_accountid: String:"f2 doors account"
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Gamma; Alpha"
+        new_money: String:"12.34"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+boundary RetrieveAuditDetails of the attribute update row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:update 2}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:2
+        auditid: Guid:{a:update 2}
+        changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of update 2}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Update"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        new_big: Int64:7
+      FormattedValues: FormattedValueCollection[1]
+        new_big: String:"7"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[3]
+        new_big: Int64:9000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_money: Money
+          Value: Decimal:12.3400
+      FormattedValues: FormattedValueCollection[3]
+        new_big: String:"9,000,000,000"
+        new_choices: String:"Beta"
+        new_money: String:"12.34"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+boundary RetrieveAuditDetails of the relationship row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RelationshipAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:associate}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:33
+        auditid: Guid:{a:associate}
+        changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of associate}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Associate Entities"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    RelationshipName: String:"new_f2audited_account"
+    TargetRecords: DataCollection[1]
+      [0]: EntityReference
+        LogicalName: String:"account"
+        Id: Guid:{a:account}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0]
+        RowVersion: null
+boundary RetrieveAuditDetails of the share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:14
+        auditid: Guid:{a:share}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess, WriteAccess
+    OldPrivileges: AccessRights:None
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+boundary RetrieveAuditDetails of the modified share row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: ShareAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:share modified}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:48
+        auditid: Guid:{a:share modified}
+        changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of share modified}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Modify Share"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    NewPrivileges: AccessRights:ReadAccess
+    OldPrivileges: AccessRights:ReadAccess, WriteAccess
+    Principal: EntityReference
+      LogicalName: String:"systemuser"
+      Id: Guid:{a:share user}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+boundary RetrieveAuditDetails of the role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:57
+        auditid: Guid:{a:role privilege}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Add Privileges to Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+    OldRolePrivileges: RolePrivilege[][0]
+boundary RetrieveAuditDetails of the removed role privilege row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege removed}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:58
+        auditid: Guid:{a:role privilege removed}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[{"id":"{a:prvReadnew_f2audited}","depth":2,"businessUnitId":"{businessunit}"}],"new":[]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege removed}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Remove Privileges From Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][0]
+    OldRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:Deep
+        PrivilegeId: Guid:{a:prvReadnew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+boundary RetrieveAuditDetails of the role privilege of depth 9 row:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: RolePrivilegeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:role privilege of depth 9}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:57
+        auditid: Guid:{a:role privilege of depth 9}
+        changedata: String:"{"v":1,"kind":"roleprivileges","old":[],"new":[{"id":"{a:prvWritenew_f2audited}","depth":9,"businessUnitId":"{businessunit}"}]}"
+        objectid: EntityReference
+          LogicalName: String:"role"
+          Id: Guid:{a:depth 9 role}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"role"
+        operation: OptionSetValue
+          Value: Int32:2
+        transactionid: Guid:{a:transaction of role privilege of depth 9}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Add Privileges to Role"
+        operation: String:"Update"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    InvalidNewPrivileges: DataCollection[0]
+    NewRolePrivileges: RolePrivilege[][1]
+      [0]: RolePrivilege
+        BusinessUnitId: Guid:{businessunit}
+        Depth: PrivilegeDepth:9
+        PrivilegeId: Guid:{a:prvWritenew_f2audited}
+        PrivilegeName: String:""
+        RecordFilterId: Guid:{empty}
+        RecordFilterUniqueName: String:""
+    OldRolePrivileges: RolePrivilege[][0]
+boundary RetrieveRecordChangeHistory page 1 of 2 with the total:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:6
+boundary RetrieveRecordChangeHistory page 2 of 2 with the cookie:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="2" />"
+    TotalRecordCount: Int32:6
+boundary RetrieveAttributeChangeHistory new_choices:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[3]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_secret":"secret one","new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [2]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:3
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+boundary reader RetrieveRecordChangeHistory (new_secret hidden):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[6]
+      [0]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share modified}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:48
+            auditid: Guid:{a:share modified}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":3,"new":1}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share modified}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Modify Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess
+        OldPrivileges: AccessRights:ReadAccess, WriteAccess
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [1]: ShareAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:share}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:14
+            auditid: Guid:{a:share}
+            changedata: String:"{"v":1,"kind":"share","principal":{"$lookup":{"id":"{a:share user}","logicalName":"systemuser","name":null}},"old":0,"new":3}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of share}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Share"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        NewPrivileges: AccessRights:ReadAccess, WriteAccess
+        OldPrivileges: AccessRights:None
+        Principal: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{a:share user}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      [2]: RelationshipAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:associate}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:33
+            auditid: Guid:{a:associate}
+            changedata: String:"{"v":1,"kind":"relationship","relationship":"new_f2audited_account","targets":[{"$lookup":{"id":"{a:account}","logicalName":"account","name":null}}]}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of associate}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Associate Entities"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        RelationshipName: String:"new_f2audited_account"
+        TargetRecords: DataCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      [3]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 2}
+            changedata: String:"{"v":1,"old":{"new_big":9000000000,"new_choices":{"$options":[100000001]},"new_money":{"$money":"12.3400"}},"new":{"new_big":7,"new_choices":null,"new_money":null}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_big: Int64:7
+          FormattedValues: FormattedValueCollection[1]
+            new_big: String:"7"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[3]
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_money: Money
+              Value: Decimal:12.3400
+          FormattedValues: FormattedValueCollection[3]
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Beta"
+            new_money: String:"12.34"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [4]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update 1}
+            changedata: String:"{"v":1,"old":{"new_choices":{"$options":[100000002,100000000]},"new_text":"one"},"new":{"new_choices":{"$options":[100000001]},"new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of update 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Beta"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[1]
+            new_choices: String:"Gamma; Alpha"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [5]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:create}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:create}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_accountid":{"$lookup":{"id":"{a:account}","logicalName":"account","name":"f2 doors account"}},"new_big":9000000000,"new_choices":{"$options":[100000002,100000000]},"new_money":{"$money":"12.3400"},"new_name":"f2 doors row","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of create}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[11]
+            exchangerate: Decimal:1.0000000000
+            new_accountid: EntityReference
+              LogicalName: String:"account"
+              Id: Guid:{a:account}
+              Name: String:"f2 doors account"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            new_big: Int64:9000000000
+            new_choices: OptionSetValueCollection[2]
+              [0]: OptionSetValue
+                Value: Int32:100000002
+              [1]: OptionSetValue
+                Value: Int32:100000000
+            new_money: Money
+              Value: Decimal:12.3400
+            new_name: String:"f2 doors row"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[9]
+            exchangerate: String:"1.0000000000"
+            new_accountid: String:"f2 doors account"
+            new_big: String:"9,000,000,000"
+            new_choices: String:"Gamma; Alpha"
+            new_money: String:"12.34"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:6
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+boundary DeleteRecordChangeHistory:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:2
+  audit rows left: 2 {a:boundary delete create}, {a:boundary delete update}
+boundary DeleteAuditData until 2001-06-30T00:00:00 Utc:
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:2
+  audit rows left: 5 {a:2001 q1}, {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+boundary RetrieveRecordChangeHistory page 1 of 1 after an Update in the same transaction:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:update in the transaction}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:update in the transaction}
+            changedata: String:"{"v":1,"old":{"new_text":"two"},"new":{"new_text":"in the transaction"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of the update in the transaction}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"in the transaction"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:7
+boundary DeleteRecordChangeHistory of the row in the same transaction:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:7
+  audit rows of the row in the transaction: 0
+after the rollback:
+  audit rows left: 6 {a:create}, {a:update 1}, {a:update 2}, {a:associate}, {a:share}, {a:share modified}
+webapi GET audits(attribute row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","exchangerate":1,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choices":"100000002,100000000","new_money":12.34,"new_name":"f2 doors row","new_secret":"secret one","new_text":"one","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}}
+webapi GET audits(attribute update row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":9000000000,"new_choices":"100000001","new_money":12.34},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":7}}}
+webapi GET audits(relationship row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f2audited_account","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}]}}
+webapi GET audits(share row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}}}
+webapi GET audits(modified share row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}}}
+webapi GET audits(role privilege row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{"Depth":"Deep","PrivilegeId":"{a:prvReadnew_f2audited}","BusinessUnitId":"{businessunit}"}]}}
+webapi GET audits(removed role privilege row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{"Depth":"Deep","PrivilegeId":"{a:prvReadnew_f2audited}","BusinessUnitId":"{businessunit}"}],"NewRolePrivileges":[]}}
+webapi GET audits(role privilege of depth 9 row)/RetrieveAuditDetails:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{"Depth":"9","PrivilegeId":"{a:prvWritenew_f2audited}","BusinessUnitId":"{businessunit}"}]}}
+webapi GET RetrieveRecordChangeHistory page 1 of 2 with the total:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":6,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}}]}}
+webapi GET RetrieveRecordChangeHistory page 2 of 2 with the cookie:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"<cookie page=\"2\" />","TotalRecordCount":6,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f2audited_account","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":9000000000,"new_choices":"100000001","new_money":12.34},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":7}}]}}
+webapi GET RetrieveAttributeChangeHistory new_choices:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000001"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000002,100000000"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000001"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000002,100000000"}}]}}
+webapi reader GET RetrieveRecordChangeHistory (new_secret hidden):
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:share user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f2audited_account","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":9000000000,"new_choices":"100000001","new_money":12.34},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_big":7}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000002,100000000","new_text":"one"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_choices":"100000001","new_text":"two"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","exchangerate":1,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_big":9000000000,"new_choices":"100000002,100000000","new_money":12.34,"new_name":"f2 doors row","new_text":"one","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+webapi POST DeleteRecordChangeHistory:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteRecordChangeHistoryResponse","DeletedEntriesCount":2}
+  audit rows left: 0
+webapi POST DeleteAuditData until 2001-06-30T00:00:00Z:
+Status: 200
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAuditDataResponse","PartitionsDeleted":2}
+  audit rows left: 3 {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+plugin AuditHistoryPlugin on Update at stage 20: pb_data "total=1|first=AttributeAuditDetail|name=f2 audited"

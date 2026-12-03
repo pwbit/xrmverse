@@ -1,14 +1,14 @@
-using Microsoft.Crm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Audit;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 
 namespace Xrmd.Core;
 
 /// <summary>
 /// Field security on audit data (plan 14, ruling F11): which secured columns of an audited record a caller cannot read, and the
-/// change data and audit details without them. Shared by the audit messages (<see cref="AuditMessages"/>) and by queries over the
+/// change data and the model audit entries (<see cref="Xrmd.Model.Records.AttributeAuditEntry"/>) without them. Shared by the audit messages (<see cref="AuditMessages"/>) and by queries over the
 /// <c>audit</c> table (<see cref="Query.QueryExecutor"/>), so that both doors to the same rows hide the same values.
 /// </summary>
 internal static class AuditFieldSecurity
@@ -65,10 +65,10 @@ internal static class AuditFieldSecurity
     }
 
     /// <summary>
-    /// Removes <paramref name="hidden"/> from an attribute detail: the old and new values with their formatted values, the deleted
-    /// attributes and the <c>changedata</c> of its audit record.
+    /// Removes <paramref name="hidden"/> from an attribute entry: the old and new values with their formatted values, the deleted
+    /// attributes (by position, the others keep theirs) and the <c>changedata</c> of its audit record.
     /// </summary>
-    public static void Hide(AttributeAuditDetail detail, IReadOnlySet<string> hidden)
+    public static void Hide(AttributeAuditEntry detail, IReadOnlySet<string> hidden)
     {
         if (hidden.Count == 0) return;
         foreach (var image in new[] { detail.OldValue, detail.NewValue })
@@ -82,7 +82,7 @@ internal static class AuditFieldSecurity
         }
         foreach (var position in detail.DeletedAttributes.Where(d => hidden.Contains(d.Value)).Select(d => d.Key).ToList())
             detail.DeletedAttributes.Remove(position);
-        if (detail.AuditRecord.GetAttributeValue<string>(AuditTable.ChangeData) is { } json)
+        if (detail.AuditRecord?.GetValue<string>(AuditTable.ChangeData) is { } json)
             detail.AuditRecord[AuditTable.ChangeData] = WithoutColumns(json, hidden);
     }
 }

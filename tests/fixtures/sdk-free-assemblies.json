@@ -2,7 +2,6 @@
   "referenceSdk": [
     "Xrmd.Abstractions",
     "Xrmd.Admin",
-    "Xrmd.Audit",
     "Xrmd.Core",
     "Xrmd.Files",
     "Xrmd.Host",

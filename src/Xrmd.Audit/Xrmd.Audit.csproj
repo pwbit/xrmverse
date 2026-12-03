@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Auditing (plan 13): action codes, organization settings, policy, change data codec and writer. No package of its own:
-       the SDK types come through Xrmd.Abstractions (compile time only, legal guardrails §3). -->
+  <!-- Auditing (plan 13): action codes, organization settings, policy, change data codec, writer and reader. No package of its own,
+       and SDK-free since S.2f2: no file names an SDK type (the model types come through Xrmd.Abstractions); the organization
+       service's edge writes the audit answers out as the SDK's (legal guardrails §3). -->
   <ItemGroup>
     <ProjectReference Include="..\Xrmd.Abstractions\Xrmd.Abstractions.csproj" />
     <ProjectReference Include="..\Xrmd.Metadata\Xrmd.Metadata.csproj" />

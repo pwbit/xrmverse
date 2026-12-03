@@ -2,9 +2,8 @@
   "files": {
     "Xrmd.Abstractions": 6,
     "Xrmd.Admin": 19,
-    "Xrmd.Audit": 1,
     "Xrmd.Cli": 3,
-    "Xrmd.Core": 20,
+    "Xrmd.Core": 18,
     "Xrmd.Files": 3,
     "Xrmd.Host": 5,
     "Xrmd.Mcp": 8,

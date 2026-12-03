@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2, the file rows S.2f3, the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3, the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -241,7 +241,7 @@ What stays on the SDK, and the step that moves it:
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
-| Files, the audit reads and messages, and the bridges that reach them | S.2f2–S.2f4 |
+| Files and the bridges that reach them | S.2f3–S.2f4 |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
 | The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
 
@@ -468,9 +468,8 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages and S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery, so it is 11 now):
+  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages, S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery and S.2f2 the five audit messages, so it is 6 now):
   - Files: the six file messages (S.2f4);
-  - Audit: the audit messages (S.2f2);
 
   A bridged message still runs on the held SDK request, with the same response instance and in-place changes as before
   (`mutation.txt` pins this). `CoreHandOff.HandlerRequest` fires only for bridged messages.
@@ -482,6 +481,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   | `PrincipalAccess`, `PrincipalAccess[]` | `Xrmd.Model.Security.PrincipalAccessValue(RecordReference Principal, AccessMask AccessMask)`, `PrincipalAccessValue[]` |
   | `RolePrivilege`, `RolePrivilege[]` | `PrivilegeGrant`, `PrivilegeGrant[]` |
   | `AccessRights` | `AccessMask` |
+  | `AttributeAuditDetail`, `RelationshipAuditDetail`, `ShareAuditDetail`, `RolePrivilegeAuditDetail`, `AuditDetailCollection` | `AttributeAuditEntry`, `RelationshipAuditEntry`, `ShareAuditEntry`, `RolePrivilegeAuditEntry`, `AuditEntryCollection` (`Xrmd.Model.Records`) |
 
   Arrays convert for the exact array type only, as for `Entity[]`. The mirror pairs these values by instance, like any other value,
   so a plug-in that reads or replaces a `PrincipalAccess` or a `RolePrivilege` sees the same CLR types, values and in-place semantics
@@ -489,10 +489,11 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   which the model does not carry. Unlike `SdkRecords`, the mirror does not range-check the privilege depth and keeps a null element,
   so a bad depth or a null privilege still reaches the core and gets today's 400.
 - **Async payloads (note for S.2i).** `SdkRemoteContext.ModelCanCarry` and the model writers (`ContextXml`, `ContextJson`) do not
-  know these three value types. A context that holds one is serialized from the SDK view, as before, so the `asyncoperation.data` of
-  an async step on GrantAccess or AddPrivilegesRole and the body of a webhook on those messages do not change. Before S.2i removes the
-  SDK fallbacks, the own writer and reader must learn `PrincipalAccessValue`, `PrivilegeGrant` and `AccessMask`, with the bytes the SDK
-  serializer writes today.
+  know these value types: the three access values, nor the five audit twins of S.2f2. A context that holds one is serialized from the
+  SDK view, as before, so the `asyncoperation.data` of an async step on GrantAccess or AddPrivilegesRole and the body of a webhook on
+  those messages do not change. Before S.2i removes the SDK fallbacks, the own writer and reader must learn `PrincipalAccessValue`,
+  `PrivilegeGrant` and `AccessMask`, and `AttributeAuditEntry`, `RelationshipAuditEntry`, `ShareAuditEntry`,
+  `RolePrivilegeAuditEntry` and `AuditEntryCollection`, with the bytes the SDK serializer writes today.
 - **Typed responses and requests.** `CoreResponses.Typed(name)` covers every moved message (`GrantAccessResponse`,
   `RetrieveUserQueuesResponse`, `WhoAmIResponse`, `InitializeFromResponse`, ...), with the class each SDK branch returned before. The
   queue messages write `queueitem` and `queuemembership` rows through the nested delegate as model `Create`, `Update`, `Delete` and
@@ -1485,6 +1486,105 @@ request #410.
   audited Create, Update or Delete before, none now); the audit read path converts each stored value once more (model, then SDK)
   until S.2f2 removes the SDK answer; nothing else changes. The budget is the CI integration shards within 10% of the S.2e4d2 pull
   request run (#409), sum and slowest shard.
+
+### Audit reads on the model (S.2f2)
+
+S.2f2 moves the audit reads onto the model: the audit reader, field security on audit data and the five audit messages
+(RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and
+DeleteAuditData) work on the server's own types, and the messages no longer cross the bridge. It is the second part of S.2f.
+External contracts do not change: every door gives the same answers (the same detail classes, every public member, values,
+formatted values, `DeletedAttributes` positions, paging, cookie and total count), the same faults (type, code, status, text and
+which check comes first), the same deletes (counts, rows left, quarter rules, transactions and sessions) and the same response
+classes and `ResponseName`s. The doors are the organization service (and through it SOAP, the Web API, MCP and the CLI), the core
+boundary `CoreSdkBoundary.ExecuteNonPipelineAsync` (what the plug-in service and the custom workflow activity service call, in the
+caller's session), a real plug-in, and the model entry `IPipelineCore.ExecuteNonPipelineAsync`. The goldens of earlier steps are
+byte-identical, and the new goldens in `tests/fixtures/audit-read-golden/` were captured on the code before the move. Pull
+request #413.
+
+- **The model twins.** `src/Xrmd.Model/Records/AuditEntries.cs` holds the server's own audit answers, with our own class names and
+  the SDK's public member names: an abstract `AuditEntry` (`AuditRecord`, a `Record`), `AttributeAuditEntry` (`OldValue`,
+  `NewValue`, `DeletedAttributes`), `RelationshipAuditEntry` (`RelationshipName`, `TargetRecords` as `RecordReference`s),
+  `ShareAuditEntry` (`Principal`, `OldPrivileges` and `NewPrivileges` as `AccessMask`s), `RolePrivilegeAuditEntry`
+  (`OldRolePrivileges` and `NewRolePrivileges` as `PrivilegeGrant` arrays) and `AuditEntryCollection` (`AuditDetails`,
+  `MoreRecords`, `PagingCookie`, `TotalRecordCount`). Each carries exactly the members the reader sets; the collections are never
+  null and keep their order. The SDK members the reader never sets (`InvalidNewValueAttributes`, `LocLabelLanguageCode`,
+  `InvalidNewPrivileges`) are not carried.
+- **The SDK pairs.** `SdkRecords` (`ValueToSdk`, `ValueToModel`) and `SdkMirror` convert each twin to and from its SDK class
+  (`AttributeAuditDetail`, `RelationshipAuditDetail`, `ShareAuditDetail`, `RolePrivilegeAuditDetail`, `AuditDetailCollection`); the
+  mirror pairs them by instance, like a `Record`. A conversion writes only the members the twin carries: a new SDK object keeps its
+  constructor's values for the others (empty `InvalidNewValueAttributes` and `InvalidNewPrivileges`, `LocLabelLanguageCode` 0), and
+  a caller's own object keeps what it holds. The grants of a role privilege entry are written as the reader wrote them before:
+  each `PrivilegeGrant` becomes a `RolePrivilege` built with its depth, privilege id and business unit, and gets its
+  `PrivilegeName` only when the grant has one, so a fresh grant keeps the constructor's `""` for `PrivilegeName` and
+  `RecordFilterUniqueName`. When a caller's own role privilege detail is written back with grant arrays of the same length, its
+  `RolePrivilege` elements are updated in place and keep their record filter members. A grant is read back with its depth as stored,
+  unchecked, and a null element stays null. Every map that gives a model value its SDK name in a fault text (`SdkTypeNames.FullNames`,
+  `EntityValidator`, `ChangeData` and the query condition texts of `ConditionValues`) knows the five twins, so a caller who sends an
+  SDK audit answer as a column value, a condition value or a parameter gets the same text, naming the SDK type. An SDK audit detail
+  the converters cannot take (a relationship detail without a target, a collection holding a null or an unknown kind) stays its own
+  twin, as before. `SdkRemoteContext.ModelCanCarry` and the model context writers do not learn the twins (see the S.2i note on
+  [async payloads](#the-other-core-messages-on-the-model-s2e3c1)).
+- **The reader and field security on the model.** `AuditReader` (`src/Xrmd.Audit`) is SDK-free: `DetailAsync` answers an
+  `AuditEntry`, `HistoryAsync` takes a `RecordReference` and a `QueryPaging` and answers an `AuditEntryCollection`,
+  `DeleteRecordAsync` takes a `RecordReference`, and the public `AttributeDetail` takes a `TableDefinition` and answers an
+  `AttributeAuditEntry`. The values are the model values the change data codec reads, typed by the model column and formatted with
+  the model `FormattedValues.Format`; the `audit` record is a model `Record` with its choices, references (the user with its name)
+  and formatted values. The paging, cookie, unknown kind, unreadable change data and not-found texts do not change, and the deletes
+  (`DeleteUntilAsync`, the quarter rules, the batches) are untouched. `AuditFieldSecurity` (`src/Xrmd.Core`) is SDK-free: `Hide`
+  makes the same removals on an `AttributeAuditEntry` as before on the SDK detail, and `HiddenAsync` and `WithoutColumns` are
+  unchanged, so what is hidden, when and from whom does not change.
+- **The messages off the bridge.** `AuditMessages` (`src/Xrmd.Core`) is SDK-free. `ExecuteAsync(Request, Caller, DataSession?,
+  CancellationToken)` reads `AuditId`, `Target`, `AttributeLogicalName`, `PagingInfo` and `EndDate` from the model request in the
+  same order, with the same checks and texts (the wrong-type text still names `PagingInfo`), and answers a model `Response` with
+  today's result names (`AuditDetail`, `AuditDetailCollection`, `DeletedEntriesCount`, `PartitionsDeleted`). An SDK caller's
+  `PagingInfo` crosses the mirror as the caller's own object, as the top-level paging of RetrieveDuplicates does, so it is read with
+  `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted bridge call stays until S.2i.
+  `ExecuteNonPipelineMessageAsync` answers the five messages in the caller's session and refuses any other name that is no
+  non-pipeline message with the same `NotSupportedException` as before. `CoreSdkMessages.Bridged` loses the five names, and
+  `CoreSdkMessages.ExecuteNonPipelineAsync` and `CoreOperations.ExecuteNonPipelineSdkAsync` are removed. `CoreResponses.Typed`
+  types the five responses (`RetrieveAuditDetailsResponse`, …, `DeleteAuditDataResponse`), and `CoreSdkBoundary.NonPipelineAsync`
+  no longer has a branch for a bridged response, since no non-pipeline message is bridged.
+- **The organization service's edge.** `Sdk/OrganizationService.Sdk.cs` answers the audit messages with a private
+  `ExecuteAuditSdkAsync`: it resolves the caller first, as before, then reads the SDK request into the model, runs `AuditMessages`,
+  pairs the response with its typed SDK class and writes it out. The refusal of an audit message inside a change set of the service is unchanged. A model
+  caller without a mirror got the SDK answer inside its model response before and gets the model twin now; this is in-process
+  only.
+- **The tests.** `AuditReadProbeTests` holds the probes captured before the move (`Audit_messages_are_todays`,
+  `Audit_doors_are_todays`) and the model tests: the twins written out as today's details and read in from SDK details
+  (`Audit_entries_write_out_as_todays_details`, `Audit_entries_read_in_from_sdk_details`,
+  `Audit_role_privileges_written_back_keep_the_callers_grants`), their SDK names in faults (`Audit_twins_keep_sdk_names`), the
+  reader and field security on the model (`Reader_answers_on_the_model`, `Field_security_hides_on_the_model`), the messages off the
+  bridge (`Audit_messages_left_the_bridge`, `Audit_parameters_are_read_on_the_model`, `Plugin_session_is_kept`,
+  `Model_caller_gets_model_entries`) and the SDK-free files (`Reader_files_are_sdk_free`, `Message_files_are_sdk_free`).
+  `AuditReaderTests` and `AuditWriteProbeTests.Reader_answers_from_model_changes` take model inputs and assert on the SDK twin of
+  the answer, with no assertion changed. The pinned bridged counts drop from 11 to 6 (`CoreMessagesModelTests` and the
+  `left_the_bridge` tests of the mail, rollup, elastic, metadata and duplicate probes), and `Xrmd.Audit` leaves
+  the list of assemblies that still reference the SDK (`referenceSdk` in `tests/fixtures/sdk-free-assemblies.json`).
+- **What the probes pinned.** The answers are the same through the organization service, SOAP, the core boundary in and out of a
+  transaction, the Web API and a real plug-in. From the boundary in a transaction, a history sees an uncommitted audited update and
+  a DeleteRecordChangeHistory rolls back with the transaction; without a session each delete commits on its own. A message name in
+  a fault is printed as the caller wrote it; a parameter name must be written as documented. In the Web API, DeleteRecordChangeHistory
+  and DeleteAuditData are refused inside a `$batch` change set with a 400, now listed in
+  [Known issues](known-issues.md#columns-queries-and-the-web-api). A role privilege row whose stored depth is not a defined
+  depth (only possible through SQL) is answered with that depth by the organization service, the boundary and the Web API, while
+  SOAP cannot serialize it and answers 500; no message can write such a row.
+- **Counts and cost.** The SDK usage count of Audit is 0 (from 1: `AuditReader.cs` is SDK-free, so the project leaves the baseline);
+  Core is 18 (from 20: `AuditFieldSecurity.cs` and `AuditMessages.cs`; `CoreOperations.cs`, `CoreSdkMessages.cs` and
+  `OrganizationService.Sdk.cs` stay for the file messages and the service's edge); every other project is unchanged.
+  `CoreSdkMessages.Bridged` has 6 names (from 11), the six file messages. An audit answer is built on the model and written out once
+  at the edge (one copy of each entry's records), in place of S.2f1's conversion of each value inside the reader; the organization
+  service reads the small audit request into the model once; the bridge's crossing of the request goes. The budget is the CI
+  integration shards within 10% of the S.2f1 pull request run (#410), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads: model twins of the audit answers with their SDK pairs; `AuditReader`, `AuditFieldSecurity` and `AuditMessages` on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 | The file row helpers on the model; the four file bridges removed |
+  | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0), so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge and the `CoreSdkBridges` members left after S.2f4 |
+  | Later parts | The Web API (its `AuditEndpoints` read the organization service's SDK answers until then), then the TDS endpoint |
 
 ## Tests on PostgreSQL
 

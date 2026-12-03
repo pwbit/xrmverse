@@ -1,0 +1,1730 @@
+service RetrieveAuditDetails:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:audit 1}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:audit 1}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of audit 1}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[9]
+        exchangerate: Decimal:1.0000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_name: String:"f2 messages row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[6]
+        exchangerate: String:"1.0000000000"
+        new_choices: String:"Beta"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  the caller's request after the call:
+Request: RetrieveAuditDetailsRequest
+  RequestName: String:"RetrieveAuditDetails"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    AuditId: Guid:{a:audit 1}
+service RetrieveAuditDetails without AuditId:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service RetrieveAuditDetails with AuditId as a string:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service RetrieveAuditDetails with AuditId null:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service RetrieveAuditDetails of an unknown audit id:
+Fault: XrmdFaultException 0x80040217 404 "audit With Id = {unknown} Does Not Exist"
+service retrieveauditdetails (the message name in lower case):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:audit 1}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:audit 1}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of audit 1}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[9]
+        exchangerate: Decimal:1.0000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_name: String:"f2 messages row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[6]
+        exchangerate: String:"1.0000000000"
+        new_choices: String:"Beta"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+service RetrieveAuditDetails with auditid (the parameter name in lower case):
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service RetrieveRecordChangeHistory:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[9]
+            exchangerate: Decimal:1.0000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_name: String:"f2 messages row"
+            new_secret: String:"secret one"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[6]
+            exchangerate: String:"1.0000000000"
+            new_choices: String:"Beta"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+  the caller's request after the call:
+Request: RetrieveRecordChangeHistoryRequest
+  RequestName: String:"RetrieveRecordChangeHistory"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: EntityReference
+      LogicalName: String:"new_f2audited"
+      Id: Guid:{a:row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+service RetrieveRecordChangeHistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveRecordChangeHistory' is missing or of the wrong type."
+service RetrieveRecordChangeHistory with Target as an Entity:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveRecordChangeHistory' is missing or of the wrong type."
+service RetrieveRecordChangeHistory with Target without an id:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Target' of request 'RetrieveRecordChangeHistory' must name a table and a record id."
+service RetrieveRecordChangeHistory with Target without a table:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Target' of request 'RetrieveRecordChangeHistory' must name a table and a record id."
+service RetrieveRecordChangeHistory with Target of an unknown table:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[0]
+    Count: Int32:0
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service RetrieveRecordChangeHistory with PagingInfo as a string:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'PagingInfo' of request 'RetrieveRecordChangeHistory' must be a PagingInfo."
+service RetrieveRecordChangeHistory with PagingInfo as an AuditDetailCollection:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'PagingInfo' of request 'RetrieveRecordChangeHistory' must be a PagingInfo."
+service RetrieveRecordChangeHistory with Count -1:
+Fault: XrmdFaultException 0x80040203 400 "PagingInfo.Count -1 is not supported: a page holds 1 to 5000 audit records."
+service RetrieveRecordChangeHistory with Count 0 (a page of 5000):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[9]
+            exchangerate: Decimal:1.0000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_name: String:"f2 messages row"
+            new_secret: String:"secret one"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[6]
+            exchangerate: String:"1.0000000000"
+            new_choices: String:"Beta"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:2
+service RetrieveRecordChangeHistory with Count 5001:
+Fault: XrmdFaultException 0x80040203 400 "PagingInfo.Count 5001 is not supported: a page holds 1 to 5000 audit records."
+service RetrieveRecordChangeHistory with PageNumber -1:
+Fault: XrmdFaultException 0x80040203 400 "PagingInfo.PageNumber -1 is not valid: pages are numbered from 1."
+service RetrieveRecordChangeHistory with PageNumber 0 (the first page):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:2
+service RetrieveRecordChangeHistory page 1 of 1 with the total:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:2
+service RetrieveRecordChangeHistory page 2 of 1 with its own cookie:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[9]
+            exchangerate: Decimal:1.0000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_name: String:"f2 messages row"
+            new_secret: String:"secret one"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[6]
+            exchangerate: String:"1.0000000000"
+            new_choices: String:"Beta"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="2" />"
+    TotalRecordCount: Int32:-1
+service RetrieveRecordChangeHistory page 3 of 1 (past the end):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[0]
+    Count: Int32:0
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="3" />"
+    TotalRecordCount: Int32:2
+service RetrieveRecordChangeHistory with a foreign cookie:
+Fault: XrmdFaultException 0x80040203 400 "The PagingInfo.PagingCookie was not written by xrmverse: send back the AuditDetailCollection.PagingCookie of the previous page, or none."
+service retrieverecordchangehistory (the message name in lower case):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service RetrieveRecordChangeHistory with target and paginginfo (the parameter names in lower case):
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveRecordChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory new_text:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[1]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:1
+    MoreRecords: Boolean:True
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:2
+  the caller's request after the call:
+Request: RetrieveAttributeChangeHistoryRequest
+  RequestName: String:"RetrieveAttributeChangeHistory"
+  RequestId: null
+  Parameters: ParameterCollection[3]
+    AttributeLogicalName: String:"new_text"
+    PagingInfo: PagingInfo
+      Count: Int32:1
+      PageNumber: Int32:1
+      PagingCookie: null
+      ReturnRecordCountLessThanMarv: Boolean:False
+      ReturnTotalRecordCount: Boolean:True
+    Target: EntityReference
+      LogicalName: String:"new_f2audited"
+      Id: Guid:{a:row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+service RetrieveAttributeChangeHistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory without AttributeLogicalName:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory with AttributeLogicalName empty:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory with AttributeLogicalName a number:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory of a column the table does not have:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[0]
+    Count: Int32:0
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service RetrieveAttributeChangeHistory of NEW_TEXT (the column name in upper case):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[0]
+    Count: Int32:0
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service RetrieveAttributeChangeHistory page 2 of 1 past the end:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[0]
+    Count: Int32:0
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="2" />"
+    TotalRecordCount: Int32:1
+service DeleteRecordChangeHistory of a row with two audit rows:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:2
+  audit rows left: 0
+  the caller's request after the call:
+Request: DeleteRecordChangeHistoryRequest
+  RequestName: String:"DeleteRecordChangeHistory"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Target: EntityReference
+      LogicalName: String:"new_f2audited"
+      Id: Guid:{a:deleted history row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+service DeleteRecordChangeHistory of the same row again:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:0
+  audit rows left: 0
+service DeleteRecordChangeHistory of a record with no audit rows:
+Type: Microsoft.Crm.Sdk.Messages.DeleteRecordChangeHistoryResponse
+ResponseName: String:"DeleteRecordChangeHistory"
+Results: ParameterCollection[1]
+  DeletedEntriesCount: Int32:0
+  audit rows left: 0
+service DeleteRecordChangeHistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'DeleteRecordChangeHistory' is missing or of the wrong type."
+service DeleteRecordChangeHistory with Target as an Entity:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'DeleteRecordChangeHistory' is missing or of the wrong type."
+service DeleteAuditData until 2001-03-31T23:59:59 Utc (the last day of a quarter):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:1
+  audit rows left: 4 {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+  the caller's request after the call:
+Request: DeleteAuditDataRequest
+  RequestName: String:"DeleteAuditData"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    EndDate: DateTime:2001-03-31T23:59:59.0000000Z
+service DeleteAuditData until 2001-06-29T12:00:00 Unspecified (the day before the last of a quarter):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:1
+  audit rows left: 4 {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+service DeleteAuditData until 2001-06-30T00:00:00 Unspecified (the last day of a quarter):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:2
+  audit rows left: 3 {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+service DeleteAuditData until 2001-11-15T12:00:00 Local (inside a quarter):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:3
+  audit rows left: 2 {a:2001 q4}, {a:this quarter}
+service DeleteAuditData until DateTime.MaxValue (the closed quarters only):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:4
+  audit rows left: 1 {a:this quarter}
+service DeleteAuditData until now (a date in the current quarter):
+Type: Microsoft.Crm.Sdk.Messages.DeleteAuditDataResponse
+ResponseName: String:"DeleteAuditData"
+Results: ParameterCollection[1]
+  PartitionsDeleted: Int32:4
+  audit rows left: 1 {a:this quarter}
+service DeleteAuditData without EndDate:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EndDate' of request 'DeleteAuditData' is missing or of the wrong type."
+  audit rows left: 5 {a:2001 q1}, {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+service DeleteAuditData with EndDate as a string:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EndDate' of request 'DeleteAuditData' is missing or of the wrong type."
+  audit rows left: 5 {a:2001 q1}, {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+webapi DeleteRecordChangeHistory in a change set:
+Status: 400
+  Content-Type: application/http
+  Content-Transfer-Encoding: binary
+  Content-ID: 1
+  HTTP/1.1 400 Bad Request
+  Content-Type: application/json; odata.metadata=minimal
+  OData-Version: 4.0
+  {"error":{"code":"0x80040203","message":"The request 'POST /api/data/v9.2/DeleteRecordChangeHistory' cannot run in a change set: only record writes, $ref and actions can."}}
+  audit rows left: 2 {a:deleted history create}, {a:deleted history update}
+webapi DeleteAuditData in a change set:
+Status: 400
+  Content-Type: application/http
+  Content-Transfer-Encoding: binary
+  Content-ID: 1
+  HTTP/1.1 400 Bad Request
+  Content-Type: application/json; odata.metadata=minimal
+  OData-Version: 4.0
+  {"error":{"code":"0x80040203","message":"The request 'POST /api/data/v9.2/DeleteAuditData' cannot run in a change set: only record writes, $ref and actions can."}}
+  audit rows left: 5 {a:2001 q1}, {a:2001 q2}, {a:2001 q3}, {a:2001 q4}, {a:this quarter}
+service RetrieveAuditHistory (no such message):
+Fault: NotSupportedException "Request 'RetrieveAuditHistory' is not supported yet."
+boundary RetrieveAuditHistory (no such message):
+Fault: NotSupportedException "Request 'RetrieveAuditHistory' is not supported yet."
+boundary retrieveauditdetails (the message name in lower case):
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:audit 1}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:audit 1}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of audit 1}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[9]
+        exchangerate: Decimal:1.0000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_name: String:"f2 messages row"
+        new_secret: String:"secret one"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[6]
+        exchangerate: String:"1.0000000000"
+        new_choices: String:"Beta"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+boundary RetrieveAuditDetails without AuditId:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service retrieveauditdetails without AuditId:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'retrieveauditdetails' is missing or of the wrong type."
+boundary retrieveauditdetails without AuditId:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'retrieveauditdetails' is missing or of the wrong type."
+service retrieverecordchangehistory with PagingInfo as a string:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'PagingInfo' of request 'retrieverecordchangehistory' must be a PagingInfo."
+boundary retrieverecordchangehistory with PagingInfo as a string:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'PagingInfo' of request 'retrieverecordchangehistory' must be a PagingInfo."
+service retrieverecordchangehistory with Target without an id:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Target' of request 'retrieverecordchangehistory' must name a table and a record id."
+boundary retrieverecordchangehistory with Target without an id:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Target' of request 'retrieverecordchangehistory' must name a table and a record id."
+service retrieveattributechangehistory without AttributeLogicalName:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'retrieveattributechangehistory' is missing or of the wrong type."
+boundary retrieveattributechangehistory without AttributeLogicalName:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'retrieveattributechangehistory' is missing or of the wrong type."
+service deleterecordchangehistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'deleterecordchangehistory' is missing or of the wrong type."
+boundary deleterecordchangehistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'deleterecordchangehistory' is missing or of the wrong type."
+service deleteauditdata without EndDate:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EndDate' of request 'deleteauditdata' is missing or of the wrong type."
+boundary deleteauditdata without EndDate:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'EndDate' of request 'deleteauditdata' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory with Target as an Entity, no AttributeLogicalName and PagingInfo as a string:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service RetrieveAttributeChangeHistory without AttributeLogicalName and with PagingInfo as a string:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AttributeLogicalName' of request 'RetrieveAttributeChangeHistory' is missing or of the wrong type."
+service no audit RetrieveAuditDetails:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:no audit}, type=8) is missing prvReadAuditSummary privilege (Id={a:prvReadAuditSummary}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service no audit RetrieveAuditDetails without AuditId:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service no audit RetrieveRecordChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:no audit}, type=8) is missing prvReadRecordAuditHistory privilege (Id={a:prvReadRecordAuditHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service no audit RetrieveRecordChangeHistory without Target:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Target' of request 'RetrieveRecordChangeHistory' is missing or of the wrong type."
+service no audit RetrieveAttributeChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:no audit}, type=8) is missing prvReadRecordAuditHistory privilege (Id={a:prvReadRecordAuditHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service no audit DeleteRecordChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:no audit}, type=8) is missing prvDeleteRecordChangeHistory privilege (Id={a:prvDeleteRecordChangeHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service no audit DeleteAuditData:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:no audit}, type=8) is missing prvDeleteAuditPartitions privilege (Id={a:prvDeleteAuditPartitions}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service summary only RetrieveRecordChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:summary only}, type=8) is missing prvReadRecordAuditHistory privilege (Id={a:prvReadRecordAuditHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service summary only RetrieveAttributeChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:summary only}, type=8) is missing prvReadRecordAuditHistory privilege (Id={a:prvReadRecordAuditHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service history only RetrieveAuditDetails:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:history only}, type=8) is missing prvReadAuditSummary privilege (Id={a:prvReadAuditSummary}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service history only RetrieveRecordChangeHistory:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:history only}, type=8) is missing prvReadAuditSummary privilege (Id={a:prvReadAuditSummary}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service summary only RetrieveAttributeChangeHistory new_secret:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:summary only}, type=8) is missing prvReadRecordAuditHistory privilege (Id={a:prvReadRecordAuditHistory}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service history only RetrieveAttributeChangeHistory new_secret:
+Fault: XrmdFaultException 0x80040220 403 "Principal user (Id={a:history only}, type=8) is missing prvReadAuditSummary privilege (Id={a:prvReadAuditSummary}) on OTC=0 for entity 'audit'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."
+service reader RetrieveAuditDetails of the create:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAuditDetailsResponse
+ResponseName: String:"RetrieveAuditDetails"
+Results: ParameterCollection[1]
+  AuditDetail: AttributeAuditDetail
+    AuditRecord: Entity(audit)
+      Id: Guid:{a:audit 1}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        action: OptionSetValue
+          Value: Int32:1
+        auditid: Guid:{a:audit 1}
+        changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+        objectid: EntityReference
+          LogicalName: String:"new_f2audited"
+          Id: Guid:{a:row}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        objecttypecode: String:"new_f2audited"
+        operation: OptionSetValue
+          Value: Int32:1
+        transactionid: Guid:{a:transaction of audit 1}
+        userid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[3]
+        action: String:"Create"
+        operation: String:"Create"
+        userid: String:"Test Admin"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    DeletedAttributes: Dictionary[0]
+    InvalidNewValueAttributes: DataCollection[0]
+    LocLabelLanguageCode: Int32:0
+    NewValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[8]
+        exchangerate: Decimal:1.0000000000
+        new_choices: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000001
+        new_name: String:"f2 messages row"
+        new_text: String:"one"
+        ownerid: EntityReference
+          LogicalName: String:"systemuser"
+          Id: Guid:{user}
+          Name: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+        statecode: OptionSetValue
+          Value: Int32:0
+        statuscode: OptionSetValue
+          Value: Int32:1
+        transactioncurrencyid: EntityReference
+          LogicalName: String:"transactioncurrency"
+          Id: Guid:{a:base currency}
+          Name: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      FormattedValues: FormattedValueCollection[6]
+        exchangerate: String:"1.0000000000"
+        new_choices: String:"Beta"
+        ownerid: String:"Test Admin"
+        statecode: String:"Active"
+        statuscode: String:"Active"
+        transactioncurrencyid: String:"Euro"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    OldValue: Entity(new_f2audited)
+      Id: Guid:{empty}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+service reader RetrieveRecordChangeHistory:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_text":"one"},"new":{"new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            exchangerate: Decimal:1.0000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_name: String:"f2 messages row"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[6]
+            exchangerate: String:"1.0000000000"
+            new_choices: String:"Beta"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service reader RetrieveAttributeChangeHistory new_secret without its profile:
+Fault: XrmdFaultException 0x8004F504 403 "User {a:reader} has no field security permission to read the secured column new_secret of new_f2audited."
+service reader RetrieveAttributeChangeHistory new_secret of a record with no audit rows without its profile:
+Fault: XrmdFaultException 0x8004F504 403 "User {a:reader} has no field security permission to read the secured column new_secret of new_f2audited."
+service reader RetrieveAttributeChangeHistory new_secret with a field share:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveAttributeChangeHistoryResponse
+ResponseName: String:"RetrieveAttributeChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_secret: String:"secret two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_secret: String:"secret one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            new_secret: String:"secret one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service reader RetrieveRecordChangeHistory with a field share:
+Type: Microsoft.Crm.Sdk.Messages.RetrieveRecordChangeHistoryResponse
+ResponseName: String:"RetrieveRecordChangeHistory"
+Results: ParameterCollection[1]
+  AuditDetailCollection: AuditDetailCollection
+    AuditDetails: DataCollection[2]
+      [0]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 2}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:2
+            auditid: Guid:{a:audit 2}
+            changedata: String:"{"v":1,"old":{"new_secret":"secret one","new_text":"one"},"new":{"new_secret":"secret two","new_text":"two"}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:2
+            transactionid: Guid:{a:transaction of audit 2}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Update"
+            operation: String:"Update"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret two"
+            new_text: String:"two"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[2]
+            new_secret: String:"secret one"
+            new_text: String:"one"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      [1]: AttributeAuditDetail
+        AuditRecord: Entity(audit)
+          Id: Guid:{a:audit 1}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[8]
+            action: OptionSetValue
+              Value: Int32:1
+            auditid: Guid:{a:audit 1}
+            changedata: String:"{"v":1,"old":{},"new":{"exchangerate":{"$decimal":"1.0000000000"},"new_choices":{"$options":[100000001]},"new_name":"f2 messages row","new_secret":"secret one","new_text":"one","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"statecode":{"$option":0},"statuscode":{"$option":1},"transactioncurrencyid":{"$lookup":{"id":"{a:base currency}","logicalName":"transactioncurrency","name":"Euro"}}}}"
+            objectid: EntityReference
+              LogicalName: String:"new_f2audited"
+              Id: Guid:{a:row}
+              Name: null
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            objecttypecode: String:"new_f2audited"
+            operation: OptionSetValue
+              Value: Int32:1
+            transactionid: Guid:{a:transaction of audit 1}
+            userid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[3]
+            action: String:"Create"
+            operation: String:"Create"
+            userid: String:"Test Admin"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        DeletedAttributes: Dictionary[0]
+        InvalidNewValueAttributes: DataCollection[0]
+        LocLabelLanguageCode: Int32:0
+        NewValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[9]
+            exchangerate: Decimal:1.0000000000
+            new_choices: OptionSetValueCollection[1]
+              [0]: OptionSetValue
+                Value: Int32:100000001
+            new_name: String:"f2 messages row"
+            new_secret: String:"secret one"
+            new_text: String:"one"
+            ownerid: EntityReference
+              LogicalName: String:"systemuser"
+              Id: Guid:{user}
+              Name: String:"Test Admin"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+            statecode: OptionSetValue
+              Value: Int32:0
+            statuscode: OptionSetValue
+              Value: Int32:1
+            transactioncurrencyid: EntityReference
+              LogicalName: String:"transactioncurrency"
+              Id: Guid:{a:base currency}
+              Name: String:"Euro"
+              KeyAttributes: KeyAttributeCollection[0]
+              RowVersion: null
+          FormattedValues: FormattedValueCollection[6]
+            exchangerate: String:"1.0000000000"
+            new_choices: String:"Beta"
+            ownerid: String:"Test Admin"
+            statecode: String:"Active"
+            statuscode: String:"Active"
+            transactioncurrencyid: String:"Euro"
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+        OldValue: Entity(new_f2audited)
+          Id: Guid:{empty}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[0]
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+    Count: Int32:2
+    MoreRecords: Boolean:False
+    PagingCookie: String:"<cookie page="1" />"
+    TotalRecordCount: Int32:-1
+service RetrieveAuditDetails with AuditId as an AttributeAuditDetail:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'AuditId' of request 'RetrieveAuditDetails' is missing or of the wrong type."
+service RetrieveRecordChangeHistory with PagingInfo as an AttributeAuditDetail:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'PagingInfo' of request 'RetrieveRecordChangeHistory' must be a PagingInfo."
+service Create with an AttributeAuditDetail as the value of new_text:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f2audited' expects a value of type String, got AttributeAuditDetail."
+  audit rows left: 0
+service RetrieveMultiple with an AttributeAuditDetail as the value of an Equal condition:
+Fault: XrmdFaultException 0x80040203 400 "Invalid value 'Microsoft.Crm.Sdk.Messages.AttributeAuditDetail' for attribute 'new_name' of type String."
+service RetrieveMultiple with an AttributeAuditDetail as the value of a LastXDays condition:
+Fault: XrmdFaultException 0x80040203 400 "Operator LastXDays on attribute 'createdon' requires a positive integer, got 'Microsoft.Crm.Sdk.Messages.AttributeAuditDetail'."
+service ExecuteCosmosSqlQuery with an AttributeAuditDetail as a query parameter:
+Fault: XrmdFaultException 0x80040203 400 "ExecuteCosmosSqlQuery: the parameter 'p' has an unsupported type 'Microsoft.Crm.Sdk.Messages.AttributeAuditDetail'."
+service Create with a RelationshipAuditDetail as the value of new_text:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f2audited' expects a value of type String, got RelationshipAuditDetail."
+  audit rows left: 0
+service RetrieveMultiple with a RelationshipAuditDetail as the value of an Equal condition:
+Fault: XrmdFaultException 0x80040203 400 "Invalid value 'Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail' for attribute 'new_name' of type String."
+service RetrieveMultiple with a RelationshipAuditDetail as the value of a LastXDays condition:
+Fault: XrmdFaultException 0x80040203 400 "Operator LastXDays on attribute 'createdon' requires a positive integer, got 'Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail'."
+service ExecuteCosmosSqlQuery with a RelationshipAuditDetail as a query parameter:
+Fault: XrmdFaultException 0x80040203 400 "ExecuteCosmosSqlQuery: the parameter 'p' has an unsupported type 'Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail'."
+service Create with a ShareAuditDetail as the value of new_text:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f2audited' expects a value of type String, got ShareAuditDetail."
+  audit rows left: 0
+service RetrieveMultiple with a ShareAuditDetail as the value of an Equal condition:
+Fault: XrmdFaultException 0x80040203 400 "Invalid value 'Microsoft.Crm.Sdk.Messages.ShareAuditDetail' for attribute 'new_name' of type String."
+service RetrieveMultiple with a ShareAuditDetail as the value of a LastXDays condition:
+Fault: XrmdFaultException 0x80040203 400 "Operator LastXDays on attribute 'createdon' requires a positive integer, got 'Microsoft.Crm.Sdk.Messages.ShareAuditDetail'."
+service ExecuteCosmosSqlQuery with a ShareAuditDetail as a query parameter:
+Fault: XrmdFaultException 0x80040203 400 "ExecuteCosmosSqlQuery: the parameter 'p' has an unsupported type 'Microsoft.Crm.Sdk.Messages.ShareAuditDetail'."
+service Create with a RolePrivilegeAuditDetail as the value of new_text:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f2audited' expects a value of type String, got RolePrivilegeAuditDetail."
+  audit rows left: 0
+service RetrieveMultiple with a RolePrivilegeAuditDetail as the value of an Equal condition:
+Fault: XrmdFaultException 0x80040203 400 "Invalid value 'Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail' for attribute 'new_name' of type String."
+service RetrieveMultiple with a RolePrivilegeAuditDetail as the value of a LastXDays condition:
+Fault: XrmdFaultException 0x80040203 400 "Operator LastXDays on attribute 'createdon' requires a positive integer, got 'Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail'."
+service ExecuteCosmosSqlQuery with a RolePrivilegeAuditDetail as a query parameter:
+Fault: XrmdFaultException 0x80040203 400 "ExecuteCosmosSqlQuery: the parameter 'p' has an unsupported type 'Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail'."
+service Create with an AuditDetailCollection as the value of new_text:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f2audited' expects a value of type String, got AuditDetailCollection."
+  audit rows left: 0
+service RetrieveMultiple with an AuditDetailCollection as the value of an Equal condition:
+Fault: XrmdFaultException 0x80040203 400 "Invalid value 'Microsoft.Crm.Sdk.Messages.AuditDetailCollection' for attribute 'new_name' of type String."
+service RetrieveMultiple with an AuditDetailCollection as the value of a LastXDays condition:
+Fault: XrmdFaultException 0x80040203 400 "Operator LastXDays on attribute 'createdon' requires a positive integer, got 'Microsoft.Crm.Sdk.Messages.AuditDetailCollection'."
+service ExecuteCosmosSqlQuery with an AuditDetailCollection as a query parameter:
+Fault: XrmdFaultException 0x80040203 400 "ExecuteCosmosSqlQuery: the parameter 'p' has an unsupported type 'Microsoft.Crm.Sdk.Messages.AuditDetailCollection'."
+service RetrieveMultiple with an AttributeAuditDetail as Query:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase."
+pipeline RetrieveMultiple with an AttributeAuditDetail as Query:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase."
+boundary core RetrieveMultiple with an AttributeAuditDetail as Query:
+Fault: XrmdFaultException 0x80040203 400 "Required parameter 'Query' of request 'RetrieveMultiple' is missing or not a QueryBase."
+service Create transactioncurrency with an AttributeAuditDetail exchangerate:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'exchangerate' of entity 'transactioncurrency' expects a value of type Decimal, got AttributeAuditDetail."
+  audit rows left: 0
+service Create teamtemplate with an AttributeAuditDetail defaultaccessrightsmask:
+Fault: XrmdFaultException 0x80040203 400 "Attribute 'defaultaccessrightsmask' of entity 'teamtemplate' expects a value of type Int32, got AttributeAuditDetail."
+  audit rows left: 0
+service UpdateOptionValue with an AttributeAuditDetail Label:
+Fault: XrmdFaultException 0x80040203 400 "Parameter 'Label' of request 'UpdateOptionValue' must be a Label, not a AttributeAuditDetail."
+service ExportSolution with an AttributeAuditDetail Managed:
+Fault: XrmdFaultException 0x80040203 400 "The parameter 'Managed' of ExportSolution must be a Boolean, not AttributeAuditDetail ('Microsoft.Crm.Sdk.Messages.AttributeAuditDetail')."

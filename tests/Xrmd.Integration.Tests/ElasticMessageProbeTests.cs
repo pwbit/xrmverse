@@ -1034,8 +1034,8 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 5, Decision 3: the elastic Upsert is no longer bridged (the bridge keeps 11 names: the six file messages and the five
-    /// audit messages of S.2f), the SDK boundary pairs its model response with an <see cref="UpsertResponse"/> named for it, and through
+    /// Review Focus 5, Decision 3: the elastic Upsert is no longer bridged (the bridge kept 11 names: the six file messages and the five
+    /// audit messages; 6 since S.2f2 moved the audit messages), the SDK boundary pairs its model response with an <see cref="UpsertResponse"/> named for it, and through
     /// the pipeline the core answers it on the model request: the pipeline holds no window for it (<see cref="CoreHandOff.Held"/>) and no
     /// SDK handler runs (<see cref="CoreHandOff.HandlerRequest"/>). The SDK members only the SDK handler called are gone: the SDK
     /// <c>ElasticRecordKey.From</c>, the SDK <c>ElasticRecords.FindAsync</c> and the SDK <c>ElasticTables.UpsertClearedColumns</c>.
@@ -1046,9 +1046,8 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     public async Task Upsert_left_the_bridge()
     {
         CoreSdkMessages.Bridged.Should().BeEquivalentTo([
-            "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
-            .. AuditMessages.Messages]);
-        CoreSdkMessages.Bridged.Should().HaveCount(11);
+            "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock"]);
+        CoreSdkMessages.Bridged.Should().HaveCount(6);
         var typed = CoreResponses.Typed("Upsert");
         typed.GetType().Should().Be(typeof(UpsertResponse));
         typed.ResponseName.Should().Be("Upsert");
@@ -1566,7 +1565,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// Review Focus 5, Decision 2: ExecuteCosmosSqlQuery is no longer bridged (the bridge kept 12 names; 11 since Task 3), the SDK boundary pairs its
+    /// Review Focus 5, Decision 2: ExecuteCosmosSqlQuery is no longer bridged (the bridge kept 12 names; 11 since Task 3, then 6 since S.2f2 moved the five audit messages), the SDK boundary pairs its
     /// model response with the plain <see cref="OrganizationResponse"/> named for it, and through the service, the pipeline and the
     /// boundary it reaches the core as a model request whose <c>QueryParameters</c> is a <see cref="Xrmd.Model.Messages.ParameterBag"/>
     /// of model values (ruling F1), answered there: no SDK handler runs (<see cref="CoreHandOff.HandlerRequest"/>) and the pipeline holds
@@ -1577,7 +1576,7 @@ public sealed class ElasticMessageProbeTests(XrmdFixture fx)
     [Fact]
     public async Task Cosmos_query_left_the_bridge()
     {
-        CoreSdkMessages.Bridged.Should().HaveCount(11); // 12 after Task 2; 11 since Task 3 moved the elastic Upsert
+        CoreSdkMessages.Bridged.Should().HaveCount(6); // 12 after Task 2; 11 since Task 3 moved the elastic Upsert; 6 since S.2f2 moved the audit messages
         CoreSdkMessages.Bridged.Should().NotContain(CosmosMessage);
         var typed = CoreResponses.Typed(CosmosMessage);
         typed.GetType().Should().Be(typeof(OrganizationResponse));

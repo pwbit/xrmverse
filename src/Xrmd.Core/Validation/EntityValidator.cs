@@ -345,5 +345,11 @@ public static partial class EntityValidator
         [typeof(Model.Query.RecordQuery)] = "QueryExpression",
         [typeof(Model.Query.AttributeQuery)] = "QueryByAttribute",
         [typeof(Model.Query.FetchQuery)] = "FetchExpression",
+        // S.2f2 Task 2: the audit answers, which the SDK mirror reads in as their twins.
+        [typeof(AttributeAuditEntry)] = "AttributeAuditDetail",
+        [typeof(RelationshipAuditEntry)] = "RelationshipAuditDetail",
+        [typeof(ShareAuditEntry)] = "ShareAuditDetail",
+        [typeof(RolePrivilegeAuditEntry)] = "RolePrivilegeAuditDetail",
+        [typeof(AuditEntryCollection)] = "AuditDetailCollection",
     };
 }

@@ -220,6 +220,8 @@ record may already be deleted.
 - `DeleteAuditData` stands in for Dataverse's quarterly partitions. It deletes the rows of every calendar quarter (UTC) that
   ended on or before `EndDate`, never the current quarter, and returns the number of quarters that had rows. It runs in one
   transaction, which holds the locks of the deleted rows until it commits.
+- Both are refused with an explicit error (400) inside a Web API `$batch` change set; send them outside a change set (see
+  [Known issues](known-issues.md#columns-queries-and-the-web-api)).
 
 ## Solutions and auditing
 

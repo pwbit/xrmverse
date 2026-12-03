@@ -12,6 +12,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Audit;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
@@ -1534,7 +1535,7 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
         var change = ChangeData.Deserialize(stored).Should().BeOfType<AttributeChange>().Subject;
         change.New["new_big"].Should().BeOfType<int>("the codec reads a whole number that fits as an int");
 
-        var detail = AuditReader.AttributeDetail(kit.Store.GetEntity(Table), Table, change, tables: kit.Store.GetEntity);
+        var detail = (AttributeAuditDetail)SdkRecords.ValueToSdk(AuditReader.AttributeDetail(kit.Store.GetTable(Table), Table, change, tables: kit.Store.GetTable))!;
 
         detail.OldValue["new_big"].Should().BeOfType<long>().Which.Should().Be(5L);
         detail.NewValue["new_big"].Should().BeOfType<long>().Which.Should().Be(6L);
@@ -1560,7 +1561,7 @@ public sealed class AuditWriteProbeTests(XrmdFixture fx)
     /// <paramref name="files"/> name no SDK namespace, member of xrmverse's SDK edge, SDK view or conversion, and no SDK type outside a
     /// string literal holding only its name (the codec's fault text prints such names, as <c>"EntityReference"</c> or <c>"Money[]"</c>).
     /// </summary>
-    private static void ShouldBeSdkFree(params string[] files)
+    internal static void ShouldBeSdkFree(params string[] files)
     {
         foreach (var file in files)
         {

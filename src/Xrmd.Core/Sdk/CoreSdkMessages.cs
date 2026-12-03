@@ -1,17 +1,15 @@
 using Microsoft.Xrm.Sdk;
-using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Pipeline;
-using Xrmd.Security;
 
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2e3c1 (Decision 2): the SDK message bridge. The model dispatch (<c>CoreOperations.ExecuteMessageAsync</c>,
-/// <c>ExecuteNonPipelineMessageAsync</c>) hands it every message whose body is still an SDK handler (<see cref="Bridged"/>) and every
-/// name that is no core message, which the SDK switches of <c>CoreOperations.cs</c> refuse with today's
-/// <see cref="NotSupportedException"/>.
+/// S.2e3c1 (Decision 2): the SDK message bridge. The model dispatch (<c>CoreOperations.ExecuteMessageAsync</c>) hands it every core
+/// message whose body is still an SDK handler (<see cref="Bridged"/>) and every name that is no core message, which the SDK switch of
+/// <c>CoreOperations.cs</c> refuses with today's <see cref="NotSupportedException"/>. Since S.2f2 (Decision 5) no message answered
+/// outside the pipeline crosses it: <c>ExecuteNonPipelineMessageAsync</c> answers them all on the model and refuses any other name itself.
 /// <para>
 /// A message crosses with the request's chain mirror (<see cref="SdkMirror.For"/>, or a new mirror registered for the request), so
 /// the handler gets the SDK twin of the request: the same instance the caller or the pipeline holds, with its CLR type, its
@@ -25,18 +23,19 @@ internal static class CoreSdkMessages
 {
     /// <summary>
     /// The messages that go to their SDK handler (canonical case; looked up ignoring case): exactly the ones whose bodies belong to
-    /// later steps (Decision 1): files and audit (S.2f): 11 names. Every other core message runs on the model
+    /// later steps (Decision 1): the file messages (S.2f): 6 names. Every other core message runs on the model
     /// (Tasks 3 to 6 removed their names from this list; S.2e3c3b2b2 Decision 4 removed the six metadata reads, which the core answers
     /// with <see cref="MetadataReads.Execute"/>; S.2e4a Decision 6 removed CalculateRollupField, which the core answers with
     /// <c>CoreOperations.CalculateRollupFieldAsync</c>; S.2e4b Decision 5 removed the four duplicate messages, which the core answers
     /// with <c>CoreOperations.ExecuteDuplicatesAsync</c>; S.2e4c2 Decision 4 removed SendEmail and GetTrackingTokenEmail, which the core
     /// answers with <c>CoreOperations.ExecuteMailAsync</c>; S.2e4d2 Decision 2 removed ExecuteCosmosSqlQuery and Decision 3 the elastic
-    /// Upsert, which the core answers with <c>CoreOperations.ExecuteElasticAsync</c>).
+    /// Upsert, which the core answers with <c>CoreOperations.ExecuteElasticAsync</c>; S.2f2 Decision 5 removed the five audit messages,
+    /// which the core answers outside the pipeline with <see cref="AuditMessages.ExecuteAsync"/>). No message answered outside the
+    /// pipeline is bridged.
     /// </summary>
     public static IReadOnlySet<string> Bridged { get; } = new HashSet<string>(
         [
             "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
-            .. AuditMessages.Messages,
         ],
         StringComparer.OrdinalIgnoreCase);
 
@@ -50,16 +49,6 @@ internal static class CoreSdkMessages
         ArgumentNullException.ThrowIfNull(call);
         var (mirror, sdk, held, created) = Enter(request);
         var response = await core.ExecuteCoreSdkAsync(sdk, call.Caller, call.Session, Nested(mirror, call.Nested), call.ServerSetValues, ct);
-        return Leave(mirror, sdk, held, created, response);
-    }
-
-    /// <summary>A message answered outside the pipeline on its SDK handler (<c>CoreOperations.ExecuteNonPipelineSdkAsync</c>).</summary>
-    public static async Task<Response> ExecuteNonPipelineAsync(CoreOperations core, Request request, Caller caller, DataSession session,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(core);
-        var (mirror, sdk, held, created) = Enter(request);
-        var response = await core.ExecuteNonPipelineSdkAsync(sdk, caller, session, ct);
         return Leave(mirror, sdk, held, created, response);
     }
 

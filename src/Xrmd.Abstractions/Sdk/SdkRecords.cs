@@ -14,7 +14,7 @@ namespace Xrmd.Abstractions.Sdk;
 /// copies into new instances; the model and the SDK object never share a mutable collection.
 /// <para>
 /// Known value types, converted recursively both ways: AccessRights (to AccessMask), PrincipalAccess, RolePrivilege and their exact arrays (see <c>Xrmd.Model.Security</c>), OptionSetValue, OptionSetValueCollection, Money, EntityReference,
-/// Entity, EntityCollection, EntityReferenceCollection, AliasedValue, ParameterCollection held as a value (a subclass included, to ParameterBag, S.2e4d2), ColumnSet (with its AttributeExpressions), QueryExpression, QueryByAttribute and FetchExpression (see <see cref="SdkQueries"/>), Relationship and exact arrays of Entity, EntityReference, OptionSetValue,
+/// Entity, EntityCollection, EntityReferenceCollection, AliasedValue, ParameterCollection held as a value (a subclass included, to ParameterBag, S.2e4d2), ColumnSet (with its AttributeExpressions), QueryExpression, QueryByAttribute and FetchExpression (see <see cref="SdkQueries"/>), Relationship, the audit answers (AttributeAuditDetail, RelationshipAuditDetail, ShareAuditDetail, RolePrivilegeAuditDetail and an AuditDetailCollection of those, to their twins in <c>AuditEntries</c>, S.2f2) and exact arrays of Entity, EntityReference, OptionSetValue,
 /// Money or object (exact array types only; string[], arrays of other types and subtype arrays pass through). Primitives and anything else (for example BooleanManagedProperty, byte[])
 /// pass through unchanged, as the same instance: byte[], string[] and the other pass-through values are shared by reference between the
 /// SDK object and the model object, not copied.
@@ -261,6 +261,154 @@ public static class SdkRecords
         into.PrimaryEntityRole = from.PrimaryEntityRole is { } role ? (EntityRole)(int)role : null;
     }
 
+    // S.2f2 (Decision 3): the audit answers. A fill writes only the members the twin carries, so an SDK detail keeps its own values for
+    // the others (a fresh one its constructor's: empty invalid values and privileges, label language 0; a paired one what it holds).
+    // Records and references go through map.Child, the masks by value; the grants of a role privilege entry as today's reader wrote
+    // them (AuditPrivilege), never through the PrivilegeGrant value arm.
+
+    internal static void Fill(AttributeAuditEntry from, AttributeAuditDetail into, IFillMap map)
+    {
+        into.AuditRecord = (Entity?)map.Child(from.AuditRecord);
+        into.OldValue = (Entity?)map.Child(from.OldValue);
+        into.NewValue = (Entity?)map.Child(from.NewValue);
+        Refill(into.DeletedAttributes, [.. from.DeletedAttributes]);
+    }
+
+    internal static void Fill(AttributeAuditDetail from, AttributeAuditEntry into, IFillMap map)
+    {
+        into.AuditRecord = (Record?)map.Child(from.AuditRecord);
+        into.OldValue = (Record?)map.Child(from.OldValue);
+        into.NewValue = (Record?)map.Child(from.NewValue);
+        into.DeletedAttributes.Clear();
+        foreach (var d in from.DeletedAttributes) into.DeletedAttributes.Add(d.Key, d.Value);
+    }
+
+    internal static void Fill(RelationshipAuditEntry from, RelationshipAuditDetail into, IFillMap map)
+    {
+        into.AuditRecord = (Entity?)map.Child(from.AuditRecord);
+        into.RelationshipName = from.RelationshipName;
+        Refill(into.TargetRecords, [.. from.TargetRecords.Select(r => (EntityReference)map.Child(NotNull(r, map, "reference"))!)]);
+    }
+
+    internal static void Fill(RelationshipAuditDetail from, RelationshipAuditEntry into, IFillMap map)
+    {
+        into.AuditRecord = (Record?)map.Child(from.AuditRecord);
+        into.RelationshipName = from.RelationshipName;
+        var targets = from.TargetRecords.Select(r => (RecordReference)map.Child(NotNull(r, map, "reference"))!).ToList();
+        into.TargetRecords.Clear();
+        foreach (var t in targets) into.TargetRecords.Add(t);
+    }
+
+    internal static void Fill(ShareAuditEntry from, ShareAuditDetail into, IFillMap map)
+    {
+        into.AuditRecord = (Entity?)map.Child(from.AuditRecord);
+        into.Principal = (EntityReference?)map.Child(from.Principal);
+        into.OldPrivileges = (AccessRights)(int)from.OldPrivileges;
+        into.NewPrivileges = (AccessRights)(int)from.NewPrivileges;
+    }
+
+    internal static void Fill(ShareAuditDetail from, ShareAuditEntry into, IFillMap map)
+    {
+        into.AuditRecord = (Record?)map.Child(from.AuditRecord);
+        into.Principal = (RecordReference?)map.Child(from.Principal);
+        into.OldPrivileges = (AccessMask)(int)from.OldPrivileges;
+        into.NewPrivileges = (AccessMask)(int)from.NewPrivileges;
+    }
+
+    internal static void Fill(RolePrivilegeAuditEntry from, RolePrivilegeAuditDetail into, IFillMap map)
+    {
+        into.AuditRecord = (Entity?)map.Child(from.AuditRecord);
+        into.OldRolePrivileges = AuditPrivileges(from.OldRolePrivileges, into.OldRolePrivileges);
+        into.NewRolePrivileges = AuditPrivileges(from.NewRolePrivileges, into.NewRolePrivileges);
+    }
+
+    internal static void Fill(RolePrivilegeAuditDetail from, RolePrivilegeAuditEntry into, IFillMap map)
+    {
+        into.AuditRecord = (Record?)map.Child(from.AuditRecord);
+        into.OldRolePrivileges = AuditGrants(from.OldRolePrivileges);
+        into.NewRolePrivileges = AuditGrants(from.NewRolePrivileges);
+    }
+
+    internal static void Fill(AuditEntryCollection from, AuditDetailCollection into, IFillMap map)
+    {
+        into.MoreRecords = from.MoreRecords;
+        into.PagingCookie = from.PagingCookie;
+        into.TotalRecordCount = from.TotalRecordCount;
+        Refill(into.AuditDetails, [.. from.AuditDetails.Select(d => (AuditDetail)map.Child(NotNull(d, map, "detail"))!)]);
+    }
+
+    internal static void Fill(AuditDetailCollection from, AuditEntryCollection into, IFillMap map)
+    {
+        into.MoreRecords = from.MoreRecords;
+        into.PagingCookie = from.PagingCookie;
+        into.TotalRecordCount = from.TotalRecordCount;
+        var details = from.AuditDetails.Select(d => (AuditEntry)map.Child(NotNull(d, map, "detail"))!).ToList();
+        into.AuditDetails.Clear();
+        foreach (var d in details) into.AuditDetails.Add(d);
+    }
+
+    /// <summary>
+    /// True when an SDK audit answer has a model twin: an attribute, share or role privilege detail always; a relationship detail
+    /// without a null target; a detail collection whose every detail is one of those (a subclass included, none null). Any other
+    /// (the base detail, another kind, a null element) is its own twin, as every audit answer was before S.2f2, so reading one in
+    /// never fails where it passed through before.
+    /// </summary>
+    // Re-checked at every crossing on purpose: an SDK answer can change between crossings (a target set to null, a detail added).
+    internal static bool HasAuditTwin(object detail) => detail switch
+    {
+        AttributeAuditDetail or ShareAuditDetail or RolePrivilegeAuditDetail => true,
+        RelationshipAuditDetail r => r.TargetRecords.All(t => t is not null),
+        AuditDetailCollection c => c.AuditDetails.All(d => d is not null && HasAuditTwin(d)),
+        _ => false,
+    };
+
+    /// <summary>
+    /// The grants written into a role privilege detail. When <paramref name="current"/> (what the detail holds: a paired one keeps
+    /// what it holds) has as many elements as <paramref name="grants"/>, it is kept and its elements are written in place (depth, id,
+    /// business unit, and the name only when the grant carries one), so their record filter members and a null name stay. Otherwise
+    /// (a fresh detail, a null array, another length) a new array of the grants as today's reader wrote them (see
+    /// <see cref="AuditPrivilege"/>). A null grant gives a null element.
+    /// </summary>
+    private static RolePrivilege[]? AuditPrivileges(PrivilegeGrant[]? grants, RolePrivilege[]? current)
+    {
+        if (grants is null) return null;
+        if (current is null || current.Length != grants.Length)
+            return Array.ConvertAll(grants, g => g is null ? null! : AuditPrivilege(g));
+        for (var i = 0; i < grants.Length; i++)
+        {
+            var g = grants[i];
+            if (g is null) current[i] = null!;
+            else if (current[i] is null) current[i] = AuditPrivilege(g);
+            else
+            {
+                var p = current[i];
+                p.Depth = (PrivilegeDepth)(int)g.Depth;
+                p.PrivilegeId = g.PrivilegeId;
+                p.BusinessUnitId = g.BusinessUnitId;
+                if (g.PrivilegeName is not null) p.PrivilegeName = g.PrivilegeName;
+            }
+        }
+        return current;
+    }
+
+    /// <summary>
+    /// A grant of a role privilege entry as today's reader wrote it: the SDK constructor (depth, id, business unit), which gives
+    /// <c>PrivilegeName</c> and <c>RecordFilterUniqueName</c> as empty strings and takes a depth the SDK does not define as it is; the
+    /// name is set only when the grant carries one. The <see cref="PrivilegeGrant"/> value arm would write a null name.
+    /// </summary>
+    private static RolePrivilege AuditPrivilege(PrivilegeGrant g)
+    {
+        var privilege = new RolePrivilege((int)g.Depth, g.PrivilegeId, g.BusinessUnitId);
+        if (g.PrivilegeName is not null) privilege.PrivilegeName = g.PrivilegeName;
+        return privilege;
+    }
+
+    /// <summary>The grants of an SDK role privilege detail, the depth cast by value, unchecked (a stored depth 9 reads back as it is).</summary>
+    private static PrivilegeGrant[]? AuditGrants(RolePrivilege[]? privileges) =>
+        privileges is null ? null : Array.ConvertAll(privileges, p => p is null
+            ? null!
+            : new PrivilegeGrant(p.PrivilegeId, p.PrivilegeName, p.BusinessUnitId, (PrivilegeScope)(int)p.Depth));
+
     internal static readonly IFillMap ToModelMap = new ConverterMap(true);
 
     internal static readonly IFillMap ToSdkMap = new ConverterMap(false);
@@ -395,6 +543,11 @@ public static class SdkRecords
         RolePrivilege p => PrivilegeToModel(p),
         PrincipalAccess[] a when a.GetType() == typeof(PrincipalAccess[]) => Array.ConvertAll(a, PrincipalToModel),
         RolePrivilege[] a when a.GetType() == typeof(RolePrivilege[]) => Array.ConvertAll(a, PrivilegeToModel),
+        AttributeAuditDetail d => Converted(d, new AttributeAuditEntry(), Fill, ToModelMap),
+        RelationshipAuditDetail d when HasAuditTwin(d) => Converted(d, new RelationshipAuditEntry(), Fill, ToModelMap),
+        ShareAuditDetail d => Converted(d, new ShareAuditEntry(), Fill, ToModelMap),
+        RolePrivilegeAuditDetail d => Converted(d, new RolePrivilegeAuditEntry(), Fill, ToModelMap),
+        AuditDetailCollection c when HasAuditTwin(c) => Converted(c, new AuditEntryCollection(), Fill, ToModelMap),
         Entity[] a when a.GetType() == typeof(Entity[]) => Array.ConvertAll(a, e => e.ToModel()),
         EntityReference[] a when a.GetType() == typeof(EntityReference[]) => Array.ConvertAll(a, r => r.ToModel()),
         OptionSetValue[] a when a.GetType() == typeof(OptionSetValue[]) => Array.ConvertAll(a, o => new ChoiceValue(o.Value)),
@@ -426,6 +579,11 @@ public static class SdkRecords
         PrivilegeGrant g => PrivilegeToSdk(g),
         PrincipalAccessValue[] a when a.GetType() == typeof(PrincipalAccessValue[]) => Array.ConvertAll(a, PrincipalToSdk),
         PrivilegeGrant[] a when a.GetType() == typeof(PrivilegeGrant[]) => Array.ConvertAll(a, PrivilegeToSdk),
+        AttributeAuditEntry e => Converted(e, new AttributeAuditDetail(), Fill, ToSdkMap),
+        RelationshipAuditEntry e => Converted(e, new RelationshipAuditDetail(), Fill, ToSdkMap),
+        ShareAuditEntry e => Converted(e, new ShareAuditDetail(), Fill, ToSdkMap),
+        RolePrivilegeAuditEntry e => Converted(e, new RolePrivilegeAuditDetail(), Fill, ToSdkMap),
+        AuditEntryCollection c => Converted(c, new AuditDetailCollection(), Fill, ToSdkMap),
         Record[] a when a.GetType() == typeof(Record[]) => Array.ConvertAll(a, e => e.ToSdk()),
         RecordReference[] a when a.GetType() == typeof(RecordReference[]) => Array.ConvertAll(a, r => r.ToSdk()),
         ChoiceValue[] a when a.GetType() == typeof(ChoiceValue[]) => Array.ConvertAll(a, o => new OptionSetValue(o.Value)),
@@ -433,6 +591,13 @@ public static class SdkRecords
         object[] a when a.GetType() == typeof(object[]) => Array.ConvertAll(a, ValueToSdk),
         _ => value,
     };
+
+    /// <summary>A fresh conversion of an audit answer: <paramref name="into"/> filled from <paramref name="from"/> with <paramref name="map"/>.</summary>
+    private static TTo Converted<TFrom, TTo>(TFrom from, TTo into, Action<TFrom, TTo, IFillMap> fill, IFillMap map)
+    {
+        fill(from, into, map);
+        return into;
+    }
 
     // S.2e4d2 (ruling F1): a parameter collection held as a value (ExecuteCosmosSqlQuery's QueryParameters), its values converted
     // recursively, in order. These converters copy, so a collection that holds itself (directly or through a record) would recurse

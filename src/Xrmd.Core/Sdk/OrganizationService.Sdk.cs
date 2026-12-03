@@ -250,6 +250,23 @@ public sealed partial class OrganizationService : IOrganizationService
         return mirror.Out(response)!;
     }
 
+    /// <summary>
+    /// An audit message (S.2f2, Decision 5) on the model: the caller resolved first (as before), then the request read into the model
+    /// with a mirror of the call, answered by <see cref="AuditMessages.ExecuteAsync"/> without a session (each read on a connection of
+    /// its own, each delete in a transaction of its own), and its model response paired with today's typed SDK response
+    /// (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once, as <see cref="ReadMetadataSdkAsync"/>.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser or lacks the privilege; 400 for a missing or invalid
+    /// parameter; 404 for an unknown audit id.</exception>
+    private async Task<OrganizationResponse> ExecuteAuditSdkAsync(OrganizationRequest request, CancellationToken ct)
+    {
+        var caller = await callerResolver.ResolveAsync(ct);
+        var mirror = new SdkMirror();
+        var response = await audit.ExecuteAsync(mirror.In(request)!, caller, null, ct);
+        mirror.Pair(response, CoreResponses.Typed(response.Name!));
+        return mirror.Out(response)!;
+    }
+
     private void RefuseOutsideChangeSet(OrganizationRequest request)
     {
         if (changeSet?.Session is null) return;
@@ -482,7 +499,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 return await RetrieveFormattedImportJobResultsAsync(request, ct);
             case var name when AuditMessages.IsAuditMessage(name):
                 // Outside the pipeline, as Dataverse registers no plug-in step on them; each in a connection of its own.
-                return await audit.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+                return await ExecuteAuditSdkAsync(request, ct);
             case var name when AutoNumberMessages.IsAutoNumberMessage(name):
                 // Outside the pipeline, like the metadata messages.
                 return await autoNumbers.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);

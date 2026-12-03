@@ -82,12 +82,12 @@ public static class CoreSdkBoundary
     /// <summary>
     /// <see cref="IPipelineCore.ExecuteNonPipelineAsync"/> for a caller that holds <paramref name="mirror"/>, the mirror registered for
     /// <paramref name="request"/>. A message on the model (the access reads, RetrieveUserPrivileges, the reads of S.2e3c1 Task 6 and
-    /// the six metadata reads of S.2e3c3b2b2) answers with a model response of its own: it is paired with today's typed SDK response
-    /// (<see cref="CoreResponses.Typed"/>) and written out once, as the core's entry adapter did. A bridged message crossed with the
-    /// request's mirror, so its response already has its SDK twin there and is returned as it is.
+    /// the six metadata reads of S.2e3c3b2b2, the five audit messages of S.2f2) answers with a model response of its own: it is paired
+    /// with today's typed SDK response (<see cref="CoreResponses.Typed"/>) and written out once, as the core's entry adapter did. Since
+    /// S.2f2 (Decision 5) no message answered outside the pipeline is bridged, so every response is the core's model response.
     /// </summary>
     /// <remarks>Precondition: <paramref name="mirror"/> is <c>SdkMirror.For(request)</c>, the mirror registered for
-    /// <paramref name="request"/> (a bridged message crosses with it, and the twin test relies on it).</remarks>
+    /// <paramref name="request"/>.</remarks>
     /// <inheritdoc cref="IPipelineCore.ExecuteNonPipelineAsync" path="/exception"/>
     internal static async Task<Response> NonPipelineAsync(IPipelineCore core, Request request, SdkMirror mirror, Caller caller,
         DataSession session, CancellationToken ct)
@@ -95,7 +95,6 @@ public static class CoreSdkBoundary
         ArgumentNullException.ThrowIfNull(core);
         ArgumentNullException.ThrowIfNull(mirror);
         var response = await core.ExecuteNonPipelineAsync(request, caller, session, ct);
-        if (mirror.TryGetSdk(response, out _)) return response;
         mirror.Pair(response, CoreResponses.Typed(response.Name ?? ""));
         mirror.Out(response);
         return response;
@@ -383,6 +382,12 @@ internal static class CoreResponses
             "ExecuteCosmosSqlQuery" => new OrganizationResponse(),
             // S.2e4d2 Decision 3: the elastic Upsert (a standard one is answered by the pipeline's merge stage, never by the core).
             "Upsert" => new UpsertResponse(),
+            // S.2f2 Decision 5: the audit messages, answered outside the pipeline.
+            "RetrieveAuditDetails" => new RetrieveAuditDetailsResponse(),
+            "RetrieveRecordChangeHistory" => new RetrieveRecordChangeHistoryResponse(),
+            "RetrieveAttributeChangeHistory" => new RetrieveAttributeChangeHistoryResponse(),
+            "DeleteRecordChangeHistory" => new DeleteRecordChangeHistoryResponse(),
+            "DeleteAuditData" => new DeleteAuditDataResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

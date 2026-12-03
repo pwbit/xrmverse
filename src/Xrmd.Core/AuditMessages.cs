@@ -1,11 +1,11 @@
 using System.Data.Common;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Audit;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 
 namespace Xrmd.Core;
@@ -28,6 +28,11 @@ namespace Xrmd.Core;
 /// Access to the target record is not checked: the record may have been deleted, its history stays. A missing or mistyped
 /// parameter is 400. Without a session (the organization service's callers) a read runs on a connection of its own and a delete
 /// in a transaction of its own; a plug-in's call runs in the plug-in's session.
+/// <para>
+/// S.2f2 (Decision 5): on the model request and the model entries (<see cref="AuditEntry"/>, <see cref="AuditEntryCollection"/>); the
+/// core's SDK boundary and the organization service's edge write the answer out as today's typed response. The texts name the
+/// request as the caller named it and the paging type by its SDK name.
+/// </para>
 /// </summary>
 public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbConnectionFactory factory, TimeProvider time, FieldSecurity fields)
 {
@@ -44,15 +49,19 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
     /// <summary>True for one of <see cref="Messages"/> (ignoring case).</summary>
     public static bool IsAuditMessage(string? name) => name is not null && Messages.Contains(name, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Runs <paramref name="request"/> for <paramref name="caller"/>, in <paramref name="session"/> when given.</summary>
+    /// <summary>
+    /// Runs <paramref name="request"/> for <paramref name="caller"/>, in <paramref name="session"/> when given. The answer is named with
+    /// the canonical name and holds model values: an <see cref="AuditEntry"/> (<c>AuditDetail</c>), an <see cref="AuditEntryCollection"/>
+    /// (<c>AuditDetailCollection</c>), or an <see cref="int"/> (<c>DeletedEntriesCount</c>, <c>PartitionsDeleted</c>).
+    /// </summary>
     /// <exception cref="XrmdFaultException">403 PrivilegeDenied; 400 for a missing or invalid parameter; 404 for an unknown audit id.</exception>
     /// <exception cref="NotSupportedException">Not an audit message.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, Caller caller, DataSession? session, CancellationToken ct)
+    public async Task<Response> ExecuteAsync(Request request, Caller caller, DataSession? session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
-        var name = Messages.FirstOrDefault(m => string.Equals(m, request.RequestName, StringComparison.OrdinalIgnoreCase))
-                   ?? throw new NotSupportedException($"Request '{request.RequestName}' is not an audit message.");
+        var name = Messages.FirstOrDefault(m => string.Equals(m, request.Name, StringComparison.OrdinalIgnoreCase))
+                   ?? throw new NotSupportedException($"Request '{request.Name}' is not an audit message.");
         switch (name)
         {
             case RetrieveAuditDetails:
@@ -65,13 +74,13 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
                     await HideUnreadableAsync(caller, [read], s, token);
                     return read;
                 }, ct);
-                return new RetrieveAuditDetailsResponse { ResponseName = name, Results = { ["AuditDetail"] = detail } };
+                return new Response { Name = name, Results = { ["AuditDetail"] = detail } };
             }
             case RetrieveRecordChangeHistory or RetrieveAttributeChangeHistory:
             {
                 var target = Target(request);
                 var attribute = name == RetrieveAttributeChangeHistory ? AttributeName(request) : null;
-                var paging = Optional<PagingInfo>(request, "PagingInfo");
+                var paging = Paging(request);
                 await DemandAsync(caller, ct, PrivilegeNames.ReadRecordAuditHistory, PrivilegeNames.ReadAuditSummary);
                 var collection = await ReadAsync(session, async (s, token) =>
                 {
@@ -80,19 +89,14 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
                     await HideUnreadableAsync(caller, read.AuditDetails, s, token);
                     return read;
                 }, ct);
-                OrganizationResponse response = name == RetrieveRecordChangeHistory
-                    ? new RetrieveRecordChangeHistoryResponse()
-                    : new RetrieveAttributeChangeHistoryResponse();
-                response.ResponseName = name;
-                response.Results["AuditDetailCollection"] = collection;
-                return response;
+                return new Response { Name = name, Results = { ["AuditDetailCollection"] = collection } };
             }
             case DeleteRecordChangeHistory:
             {
                 var target = Target(request);
                 await DemandAsync(caller, ct, PrivilegeNames.DeleteRecordChangeHistory);
                 var count = await WriteAsync(session, (s, token) => reader.DeleteRecordAsync(s, target, token), ct);
-                return new DeleteRecordChangeHistoryResponse { ResponseName = name, Results = { ["DeletedEntriesCount"] = count } };
+                return new Response { Name = name, Results = { ["DeletedEntriesCount"] = count } };
             }
             default: // DeleteAuditData
             {
@@ -101,7 +105,7 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
                 await DemandAsync(caller, ct, PrivilegeNames.DeleteAuditPartitions);
                 var now = time.GetUtcNow().UtcDateTime;
                 var partitions = await WriteAsync(session, (s, token) => reader.DeleteUntilAsync(s, endUtc, now, token), ct);
-                return new DeleteAuditDataResponse { ResponseName = name, Results = { ["PartitionsDeleted"] = partitions } };
+                return new Response { Name = name, Results = { ["PartitionsDeleted"] = partitions } };
             }
         }
     }
@@ -110,28 +114,31 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
 
     /// <summary>The attribute history of a secured column needs read on it: through the caller's profiles or a field share on the record.</summary>
     /// <exception cref="XrmdFaultException">403 FieldReadDenied.</exception>
-    private async Task DemandFieldReadAsync(Caller caller, EntityReference target, string attribute, DataSession s, CancellationToken ct)
+    private async Task DemandFieldReadAsync(Caller caller, RecordReference target, string attribute, DataSession s, CancellationToken ct)
     {
-        var set = await fields.ForAsync(caller, target.LogicalName, ct);
+        var table = target.LogicalName!;
+        var set = await fields.ForAsync(caller, table, ct);
         if (set.CanRead(attribute)) return;
-        var shares = await fields.SharesAsync(caller, target.LogicalName, [target.Id], [attribute], s, ct);
+        var shares = await fields.SharesAsync(caller, table, [target.Id], [attribute], s, ct);
         if (shares.TryGetValue(target.Id, out var grant) && grant.Read.Contains(attribute)) return;
-        throw XrmdFaultException.FieldReadDenied(target.LogicalName, attribute, caller.UserId);
+        throw XrmdFaultException.FieldReadDenied(table, attribute, caller.UserId);
     }
 
     /// <summary>
-    /// Leaves out of each attribute detail the secured columns of its table the caller cannot read on its record
-    /// (<see cref="AuditFieldSecurity"/>).
+    /// Leaves out of each attribute entry the secured columns of its table the caller cannot read on its record
+    /// (<see cref="AuditFieldSecurity"/>). An attribute entry always has its audit record (the reader sets it): one without it throws
+    /// (fails closed).
     /// </summary>
-    private async Task HideUnreadableAsync(Caller caller, IEnumerable<AuditDetail> details, DataSession s, CancellationToken ct)
+    private async Task HideUnreadableAsync(Caller caller, IEnumerable<AuditEntry> details, DataSession s, CancellationToken ct)
     {
-        var attributes = details.OfType<AttributeAuditDetail>().ToList();
+        var attributes = details.OfType<AttributeAuditEntry>().ToList();
         if (attributes.Count == 0) return;
         var hidden = await AuditFieldSecurity.HiddenAsync(fields, caller, attributes.Select(d => (TableOf(d), RecordOf(d))), s, ct);
         foreach (var detail in attributes) AuditFieldSecurity.Hide(detail, hidden(TableOf(detail), RecordOf(detail)));
 
-        static string TableOf(AttributeAuditDetail d) => d.AuditRecord.GetAttributeValue<string>(AuditTable.ObjectTypeCodeColumn) ?? "";
-        static Guid RecordOf(AttributeAuditDetail d) => d.AuditRecord.GetAttributeValue<EntityReference>(AuditTable.ObjectId)?.Id ?? Guid.Empty;
+        // AuditRecord!: an entry without its record throws (a NullReferenceException, as before S.2f2).
+        static string TableOf(AttributeAuditEntry d) => d.AuditRecord!.GetValue<string>(AuditTable.ObjectTypeCodeColumn) ?? "";
+        static Guid RecordOf(AttributeAuditEntry d) => d.AuditRecord!.GetValue<RecordReference>(AuditTable.ObjectId)?.Id ?? Guid.Empty;
     }
 
     private async Task DemandAsync(Caller caller, CancellationToken ct, params string[] privileges)
@@ -177,30 +184,40 @@ public sealed class AuditMessages(AuditReader reader, SecurityGuard guard, IDbCo
 
     // ---- parameters -------------------------------------------------------------------------------------------------
 
-    private static EntityReference Target(OrganizationRequest request)
+    private static RecordReference Target(Request request)
     {
-        var target = Required<EntityReference>(request, "Target");
+        var target = Required<RecordReference>(request, "Target");
         if (string.IsNullOrEmpty(target.LogicalName) || target.Id == Guid.Empty)
             throw XrmdFaultException.InvalidArgument(
-                $"The parameter 'Target' of request '{request.RequestName}' must name a table and a record id.");
+                $"The parameter 'Target' of request '{request.Name}' must name a table and a record id.");
         return target;
     }
 
-    private static string AttributeName(OrganizationRequest request)
+    private static string AttributeName(Request request)
     {
         var name = Required<string>(request, "AttributeLogicalName");
         return name.Length > 0 ? name : throw Missing(request, "AttributeLogicalName");
     }
 
-    private static T Required<T>(OrganizationRequest request, string name) =>
+    private static T Required<T>(Request request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is T typed ? typed : throw Missing(request, name);
 
-    private static T? Optional<T>(OrganizationRequest request, string name) where T : class =>
-        !request.Parameters.TryGetValue(name, out var value) || value is null
-            ? null
-            : value as T ?? throw XrmdFaultException.InvalidArgument(
-                $"The parameter '{name}' of request '{request.RequestName}' must be a {typeof(T).Name}.");
+    /// <summary>
+    /// The optional <c>PagingInfo</c>: a model caller's <see cref="QueryPaging"/>, or an SDK caller's paging, which crosses the mirror as
+    /// its own twin and is read through the paging bridge (<see cref="CoreSdkBridges.Paging"/>, as RetrieveDuplicates reads it); any
+    /// other value is refused with today's text.
+    /// </summary>
+    private static QueryPaging? Paging(Request request)
+    {
+        const string name = "PagingInfo";
+        if (!request.Parameters.TryGetValue(name, out var value) || value is null) return null;
+        return value as QueryPaging ?? CoreSdkBridges.Paging(value) ?? throw XrmdFaultException.InvalidArgument(
+            $"The parameter '{name}' of request '{request.Name}' must be a {SdkName(typeof(QueryPaging))}.");
+    }
 
-    private static XrmdFaultException Missing(OrganizationRequest request, string name) =>
-        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or of the wrong type.");
+    /// <summary>The name a fault text gives <paramref name="type"/>: the SDK's for the paging type (as before S.2f2), else its own.</summary>
+    private static string SdkName(Type type) => type == typeof(QueryPaging) ? "PagingInfo" : type.Name;
+
+    private static XrmdFaultException Missing(Request request, string name) =>
+        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing or of the wrong type.");
 }
