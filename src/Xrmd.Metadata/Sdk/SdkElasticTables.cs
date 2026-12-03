@@ -1,4 +1,3 @@
-using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Sdk;
@@ -42,14 +41,6 @@ public static partial class ElasticTables
         ArgumentNullException.ThrowIfNull(referenced);
         ArgumentNullException.ThrowIfNull(referencing);
         DemandValidRelationship(SdkTwin.Model(r), SdkTwin.Model(referenced), SdkTwin.Model(referencing));
-    }
-
-    /// <summary>The SDK twin of <see cref="UpsertClearedColumns(TableDefinition, Func{string, bool})"/>, for a request record.</summary>
-    public static IReadOnlyList<string> UpsertClearedColumns(EntityMetadata e, Entity target)
-    {
-        ArgumentNullException.ThrowIfNull(e);
-        ArgumentNullException.ThrowIfNull(target);
-        return UpsertClearedColumns(SdkTwin.Model(e), target.Contains);
     }
 
     /// <summary>The SDK twin of <see cref="DemandNotElastic(TableDefinition, string)"/>.</summary>

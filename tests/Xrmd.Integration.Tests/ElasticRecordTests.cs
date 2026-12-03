@@ -432,8 +432,9 @@ public sealed class ElasticRecordTests(XrmdFixture fx)
         {
             var first = await new Xrmd.Core.Elastic.ElasticUpsert(scope.ServiceProvider.GetRequiredService<CoreOperations>()).ExecuteAsync(
                 new Xrmd.Abstractions.DataSession(conn, tx), Xrmd.Abstractions.Caller.Internal,
-                new Entity(table, Keys(table, id, "race")) { ["new_name"] = "first" }, new UpsertRequest(), default);
-            first.RecordCreated.Should().BeTrue();
+                new Xrmd.Model.Records.Record(table) { KeyAttributes = { [Pk(table)] = id, [ElasticTables.PartitionId] = "race" }, ["new_name"] = "first" },
+                new Xrmd.Model.Messages.Request { Name = "Upsert" }, default);
+            first.Results["RecordCreated"].Should().Be(true);
 
             second = Admin.ExecuteAsync(new UpsertRequest { Target = new Entity(table, Keys(table, id, "race")) { ["new_name"] = "second" } });
             var deadline = DateTime.UtcNow.AddSeconds(30);

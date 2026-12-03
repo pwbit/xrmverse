@@ -6,9 +6,10 @@ using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
 
-// S.2e3c3a Decision 4: the SDK halves of the merge stages (standard Upsert and bulk), for the callers still on the SDK:
-// OrganizationService and ElasticBulkMessages (S.2e3c3b, S.2e4) and the pipeline's own SDK edge (the primary entity of a bulk
-// request and its typed response). The create-only mark of an Upsert is on the model request only (S.2e3c3b2a, Decision 5).
+// S.2e3c3a Decision 4: the SDK halves of the merge stages (standard Upsert and bulk), for the callers still on the SDK: the
+// organization service's SDK edge (S.2e3c3b, S.2f; the elastic bulk fan-out is on the model since S.2e4d2) and the pipeline's own
+// SDK edge (the primary entity of a bulk request and its typed response). The create-only mark of an Upsert is on the model
+// request only (S.2e3c3b2a, Decision 5).
 // Each member keeps its old name, signature and texts; the texts come from the private helpers of the model half, so both halves
 // fault alike. They go with the SDK view (S.2i).
 
@@ -61,10 +62,7 @@ namespace Xrmd.Pipeline.Bulk
             ArgumentNullException.ThrowIfNull(store);
             var name = string.IsNullOrEmpty(targets.CollectionName) ? targets.Names[0] : targets.CollectionName;
             DemandOneTable(targets, name);
-            return (name is null ? null : store.GetEntity(name))
-                   // Exact Dataverse text, as CoreOperations.EntityOf: client code matches on it to detect an unknown table.
-                   ?? throw XrmdFaultException.InvalidArgument(
-                       $"The entity with a name = '{name}' with namemapping = 'Logical' was not found in the MetadataCache.");
+            return (name is null ? null : store.GetEntity(name)) ?? throw UnknownTable(name);
         }
 
         /// <summary>Every target must be a record of <paramref name="table"/>.</summary>
@@ -109,12 +107,7 @@ namespace Xrmd.Pipeline.Bulk
         public static void DemandDistinctIds(EntityMetadata table, IEnumerable<Guid> ids)
         {
             ArgumentNullException.ThrowIfNull(table);
-            ArgumentNullException.ThrowIfNull(ids);
-            var seen = new HashSet<Guid>();
-            foreach (var id in ids)
-                if (id != Guid.Empty && !seen.Add(id))
-                    throw XrmdFaultException.InvalidArgument(
-                        $"UpsertMultiple names the '{table.LogicalName}' record {id} more than once: each target must be a different record.");
+            DemandDistinctIds(table.LogicalName, ids);
         }
 
         /// <summary>

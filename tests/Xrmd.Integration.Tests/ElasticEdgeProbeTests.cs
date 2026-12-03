@@ -77,7 +77,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// audited and change tracked: <c>new_name</c>, <c>new_value</c>); <c>new_ed1reading</c> (standard: <c>new_name</c>, the lookup
     /// <c>new_sensorid</c> to <c>new_ed1sensor</c>, which gets <c>new_sensoridpid</c>).
     /// </summary>
-    private static async Task EnsureTablesAsync(CoreScenarioKit kit)
+    internal static async Task EnsureTablesAsync(CoreScenarioKit kit)
     {
         await TablesLock.WaitAsync();
         try
@@ -154,7 +154,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     /// Deletes every row of the three tables with one of <paramref name="ids"/> (readings naming one of them too), and the accounts and
     /// contacts with one of them (through the service, contacts first).
     /// </summary>
-    private static async Task ForgetRowsAsync(CoreScenarioKit kit, IEnumerable<Guid> ids)
+    internal static async Task ForgetRowsAsync(CoreScenarioKit kit, IEnumerable<Guid> ids)
     {
         var list = ids.ToList();
         var inList = string.Join(", ", list.Select(i => "'" + i.ToString("D") + "'"));
@@ -1733,7 +1733,7 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
 
     // ---- S.2e4d1, Task 2: the keys and the write rules on the model --------------------------------------------------------------
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "xrmverse.sln"))) dir = dir.Parent;
@@ -1990,10 +1990,10 @@ public sealed class ElasticEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>An SDK namespace, which a file on the model never names.</summary>
-    private static readonly Regex SdkNamespace = new(@"Microsoft\.(Xrm|Crm|PowerPlatform)\b");
+    internal static readonly Regex SdkNamespace = new(@"Microsoft\.(Xrm|Crm|PowerPlatform)\b");
 
     /// <summary>What a file on the model never holds: the SDK members of xrmverse, the SDK views and conversions, the SDK metadata types.</summary>
-    private static readonly string[] NotOnTheModel =
+    internal static readonly string[] NotOnTheModel =
     [
         "Xrmd.Metadata.Sdk", "Xrmd.Abstractions.Sdk", "SdkView", "GetEntity(", "GetAllEntities(", "ToSdk(", "ToModel(", "EntityMetadata",
         "AttributeMetadata",

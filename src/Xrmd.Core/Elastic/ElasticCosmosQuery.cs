@@ -2,13 +2,15 @@ using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Query.Cosmos;
 using Xrmd.Query.Sql;
+using Xrmd.Security;
 
 namespace Xrmd.Core.Elastic;
 
@@ -17,6 +19,11 @@ namespace Xrmd.Core.Elastic;
 /// text, translates it to an ordinary query model on the elastic table, runs it through the core query path (read privilege,
 /// row and field security, partition filter, paging) and writes the rows as the JSON array of the response. Paths inside a JSON
 /// column are read in C# from the column value, so a column the caller cannot read simply yields "undefined" (omitted).
+/// <para>
+/// S.2e4d2 (Decision 2): on the model request. The parameters are model values (<c>QueryParameters</c> a <see cref="ParameterBag"/>),
+/// the rows model records, and the answer a model <see cref="Response"/>; the SDK boundary pairs it with the plain typed response.
+/// A fault text that names the type of a parameter value names the SDK type the caller sent (<see cref="SdkFullName"/>).
+/// </para>
 /// </summary>
 public static class ElasticCosmosQuery
 {
@@ -31,12 +38,11 @@ public static class ElasticCosmosQuery
     private static XrmdFaultException Invalid(string detail) => XrmdFaultException.InvalidArgument($"{MessageName}: {detail}");
 
     /// <summary>Runs the message.</summary>
-    /// <returns>A response whose <c>Result</c> is an <c>expando</c> entity with <c>HasMore</c>, <c>Result</c> (a JSON array as
+    /// <returns>A response whose <c>Result</c> is an <c>expando</c> record with <c>HasMore</c>, <c>Result</c> (a JSON array as
     /// a string) and, only when more rows follow, <c>PagingCookie</c>.</returns>
     /// <exception cref="XrmdFaultException">400 for a bad parameter, an unsupported construct or a table that is not elastic;
     /// 403 for the read denials of the query itself.</exception>
-    public static async Task<OrganizationResponse> ExecuteAsync(CoreOperations core, DataSession s, Caller caller,
-        OrganizationRequest request, CancellationToken ct)
+    public static async Task<Response> ExecuteAsync(CoreOperations core, DataSession s, Caller caller, Request request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(core);
         ArgumentNullException.ThrowIfNull(request);
@@ -48,7 +54,7 @@ public static class ElasticCosmosQuery
         var partition = OptionalString(request, "PartitionId");
         var parameters = Parameters(request);
 
-        var table = core.EntityOf(tableName);
+        var table = core.TableOf(tableName);
         if (!ElasticTables.IsElastic(table))
             throw XrmdFaultException.InvalidArgument($"{MessageName} applies to elastic tables only; '{table.LogicalName}' is not an elastic table.");
 
@@ -62,12 +68,12 @@ public static class ElasticCosmosQuery
             throw XrmdFaultException.InvalidArgument(ex.Message);
         }
         var model = partition is null ? plan.Model : ElasticQueryRules.WithPartition(plan.Model, partition);
-        var rows = await core.RetrieveMultipleAsync(s, caller, model, ct);
+        var rows = await core.RetrieveRecordsAsync(s, caller, model, ct);
 
-        var result = new Entity("expando")
+        var result = new Record("expando")
         {
             ["HasMore"] = rows.MoreRecords,
-            ["Result"] = WriteResult(rows.Entities, plan.Projection, table),
+            ["Result"] = WriteResult([.. rows.Records], plan.Projection, table),
         };
         if (rows.MoreRecords)
         {
@@ -76,7 +82,7 @@ public static class ElasticCosmosQuery
                 throw new InvalidOperationException("The query reported more rows but returned no paging cookie.");
             result["PagingCookie"] = CosmosPagingCookie.Encode(rows.PagingCookie);
         }
-        return new OrganizationResponse { ResponseName = MessageName, Results = { ["Result"] = result } };
+        return new Response { Name = MessageName, Results = { ["Result"] = result } };
     }
 
     /// <summary>
@@ -85,12 +91,12 @@ public static class ElasticCosmosQuery
     /// step on a value of the wrong kind, or a column value that is not valid JSON.
     /// </summary>
     /// <param name="table">When given, a projected JSON column without steps is embedded as JSON rather than as a string.</param>
-    public static string WriteResult(IReadOnlyList<Entity> rows, IReadOnlyList<CosmosProjection> projection, EntityMetadata? table = null)
+    public static string WriteResult(IReadOnlyList<Record> rows, IReadOnlyList<CosmosProjection> projection, TableDefinition? table = null)
     {
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(projection);
         // Per projected item, once: is its column a JSON column (so a whole-column item is embedded as JSON)?
-        var json = projection.Select(item => table?.Attributes.FirstOrDefault(a =>
+        var json = projection.Select(item => table?.Attributes?.FirstOrDefault(a =>
             string.Equals(a.LogicalName, item.Attribute, StringComparison.OrdinalIgnoreCase)) is { } column && JsonPaths.IsJson(column)).ToArray();
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
@@ -196,10 +202,10 @@ public static class ElasticCosmosQuery
                 writer.WriteString(name, (v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v).ToString(DateFormat, CultureInfo.InvariantCulture));
                 break;
             case Guid v: writer.WriteString(name, v.ToString("D")); break;
-            case EntityReference v: writer.WriteString(name, v.Id.ToString("D")); break;
-            case OptionSetValue v: writer.WriteNumber(name, v.Value); break;
-            case Money v: writer.WriteNumber(name, v.Value); break;
-            case OptionSetValueCollection v:
+            case RecordReference v: writer.WriteString(name, v.Id.ToString("D")); break;
+            case ChoiceValue v: writer.WriteNumber(name, v.Value); break;
+            case MoneyValue v: writer.WriteNumber(name, v.Value); break;
+            case ChoiceValues v:
                 writer.WriteStartArray(name);
                 foreach (var option in v) writer.WriteNumberValue(option.Value);
                 writer.WriteEndArray();
@@ -209,7 +215,7 @@ public static class ElasticCosmosQuery
 
     // ---- request parameters -----------------------------------------------------------------------------------------------
 
-    private static string StringParameter(OrganizationRequest request, string name)
+    private static string StringParameter(Request request, string name)
     {
         if (!request.Parameters.TryGetValue(name, out var value) || value is null) throw Invalid($"{name} is required.");
         if (value is not string text) throw Invalid($"{name} must be a string.");
@@ -217,13 +223,13 @@ public static class ElasticCosmosQuery
         return text;
     }
 
-    private static string? OptionalString(OrganizationRequest request, string name)
+    private static string? OptionalString(Request request, string name)
     {
         if (!request.Parameters.TryGetValue(name, out var value) || value is null) return null;
         return value as string ?? throw Invalid($"{name} must be a string.");
     }
 
-    private static int? PageSizeParameter(OrganizationRequest request)
+    private static int? PageSizeParameter(Request request)
     {
         if (!request.Parameters.TryGetValue("PageSize", out var value) || value is null) return null;
         long size = value switch
@@ -237,18 +243,25 @@ public static class ElasticCosmosQuery
     }
 
     /// <summary>The <c>QueryParameters</c> with every key starting with <c>@</c> (ruling J6) and a value of an accepted type.</summary>
-    private static Dictionary<string, object?> Parameters(OrganizationRequest request)
+    private static Dictionary<string, object?> Parameters(Request request)
     {
         var normalized = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (!request.Parameters.TryGetValue("QueryParameters", out var raw) || raw is null) return normalized;
-        if (raw is not ParameterCollection collection) throw Invalid("QueryParameters must be a ParameterCollection.");
+        if (raw is not ParameterBag collection) throw Invalid("QueryParameters must be a ParameterCollection.");
         foreach (var (key, value) in collection)
         {
             if (value is not (string or int or long or double or decimal or bool))
-                throw Invalid($"the parameter '{key}' has an unsupported type '{value?.GetType().FullName ?? "null"}'.");
+                throw Invalid($"the parameter '{key}' has an unsupported type '{SdkFullName(value)}'.");
             var name = key.StartsWith('@') ? key : "@" + key;
             if (!normalized.TryAdd(name, value)) throw Invalid($"the parameter '{name}' is given twice.");
         }
         return normalized;
     }
+
+    /// <summary>
+    /// The type a fault text names for a parameter value: the full name of the SDK type the caller sent (the SDK boundary read it in
+    /// as its model twin; an array of one with <c>[]</c>), <c>null</c> for a null value, and the value's own full name for any other
+    /// type (a <see cref="Guid"/>, a <see cref="DateTime"/>, an <c>int[]</c>). The names are those of <see cref="SdkTypeNames"/>.
+    /// </summary>
+    private static string SdkFullName(object? value) => SdkTypeNames.FullName(value);
 }

@@ -1,0 +1,2651 @@
+=== service ===
+service Upsert of new_ed2cosmos with every column type, creating by id: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 service} KeyAttributes=[]
+      partitionid: System.String="ed2-parameters-1"
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          partitionid: String:"ed2-parameters-1"
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+service Upsert of new_ed2cosmos with every column type, replacing by key: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 service} KeyAttributes=[new_ed2cosmosid: System.Guid, partitionid: System.String]
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed2cosmosid: Guid:{a:row 0 service}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+service Upsert of new_ed1sensor by key (pk and partitionid): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 service} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 service}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+service Upsert of new_ed1sensor by key (pk alone): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 service} KeyAttributes=[new_ed1sensorid: System.Guid]
+      new_name: System.String="ed2-p"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[1]
+          new_ed1sensorid: Guid:{a:row 1 service}
+        RelatedEntities: RelatedEntityCollection[0]
+service Upsert of new_ed1sensor by key (pk as a Guid string): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 service} KeyAttributes=[new_ed1sensorid: System.String, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: String:"{a:row 1 service}"
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+service Upsert of new_ed1sensor by id with the partitionId parameter: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 service} KeyAttributes=[]
+      new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      partitionId: String:"ed2-parameters-1"
+service Upsert of new_ed1sensor with a lookup value by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: not reached
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3]
+          new_name: String:"ed2-p"
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{empty}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[1]
+              accountnumber: String:"ed2"
+            RowVersion: null
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 service}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+service lower-case upsert: OK UpsertResponse|Upsert
+  seam: upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 service} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: OrganizationRequest
+    RequestName: String:"upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 service}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+service UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: OK UpsertMultipleResponse|UpsertMultiple
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 2 service} KeyAttributes=[]
+      new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 3 service} KeyAttributes=[]
+      new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  Request: UpsertMultipleRequest
+    RequestName: String:"UpsertMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      SolutionUniqueName: String:"ed2nosuchsolution"
+      SuppressDuplicateDetection: Boolean:True
+      Targets: EntityCollection
+        EntityName: String:"new_ed1sensor"
+        Entities: DataCollection[2]
+          [0]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 2 service}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+          [1]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 3 service}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+      partitionId: String:"ed2-parameters-1"
+service CreateMultiple of new_ed2cosmos with every column type: OK CreateMultipleResponse|CreateMultiple
+  seam: Create
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 2 service} KeyAttributes=[]
+      partitionid: System.String="ed2-parameters-1"
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+  Request: CreateMultipleRequest
+    RequestName: String:"CreateMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      SuppressDuplicateDetection: Boolean:False
+      Targets: EntityCollection
+        EntityName: String:"new_ed2cosmos"
+        Entities: DataCollection[1]
+          [0]: Entity(new_ed2cosmos)
+            Id: Guid:{a:row 2 service}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[17]
+              partitionid: String:"ed2-parameters-1"
+              pb_name: String:"ed2-p"
+              new_text: String:"text"
+              new_memo: String:"memo"
+              new_whole: Int32:1
+              new_big: Int64:2
+              new_decimal: Decimal:3.5
+              new_float: Double:4.5
+              new_flag: Boolean:True
+              new_local: DateTime:2001-02-03T04:05:06.0000000Z
+              new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+              new_tzi: DateTime:2001-02-03T04:05:06.0000000
+              new_choice: OptionSetValue
+                Value: Int32:100000000
+              new_accountid: EntityReference
+                LogicalName: String:"account"
+                Id: Guid:{a:account}
+                Name: null
+                KeyAttributes: KeyAttributeCollection[0]
+                RowVersion: null
+              new_payload: String:"{"a":1}"
+              new_secret: String:"{"b":2}"
+              ttlinseconds: Int32:3600
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+service QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32:10
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+service QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int64:9000000002
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+service QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Double
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Double:3.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+service QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Decimal
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Decimal:15.34
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+service QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Boolean
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Boolean:True
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+service QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Guid
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Guid:{a:parameter reference}
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.DateTime
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: DateTime:2001-02-03T04:05:06.0000000Z
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:parameter reference}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValue
+          Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Money
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Money
+          Value: Decimal:1.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: null
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.ParameterCollection
+        @w: System.String="x"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: ParameterCollection[1]
+          @w: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32[]
+        [0]: System.Int32
+        [1]: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32[][2]
+          [0]: Int32:1
+          [1]: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Entity
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Entity(account)
+          Id: Guid:{a:parameter reference}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            name: String:"x"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityCollection
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityCollection
+          EntityName: String:"account"
+          Entities: DataCollection[1]
+            [0]: Entity(account)
+              Id: Guid:{a:parameter reference}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[0]
+              FormattedValues: FormattedValueCollection[0]
+              KeyAttributes: KeyAttributeCollection[0]
+              RelatedEntities: RelatedEntityCollection[0]
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReferenceCollection
+        [0]: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReferenceCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:parameter reference}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValueCollection
+        [0]: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.AliasedValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: AliasedValue
+          AttributeLogicalName: String:"name"
+          EntityLogicalName: String:"account"
+          Value: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.String="@v=text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: String:"@v=text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.Collections.Generic.Dictionary<System.String, System.Object>
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: Dictionary[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[2]
+        @v: String:"text 1"
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+service QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.Int32
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: Int32:5
+service PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:0
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:5001
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.String="2"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: String:"2"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.String="not a cookie!"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: String:"not a cookie!"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+service PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_w…"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_whole = 40"
+service UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:True
+service UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:False
+service the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: executecosmossqlquery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"executecosmossqlquery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+=== pipeline ===
+pipeline Upsert of new_ed2cosmos with every column type, creating by id: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 pipeline} KeyAttributes=[]
+      partitionid: System.String="ed2-parameters-1"
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          partitionid: String:"ed2-parameters-1"
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline Upsert of new_ed2cosmos with every column type, replacing by key: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 pipeline} KeyAttributes=[new_ed2cosmosid: System.Guid, partitionid: System.String]
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed2cosmosid: Guid:{a:row 0 pipeline}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline Upsert of new_ed1sensor by key (pk and partitionid): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 pipeline} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 pipeline}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline Upsert of new_ed1sensor by key (pk alone): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 pipeline} KeyAttributes=[new_ed1sensorid: System.Guid]
+      new_name: System.String="ed2-p"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[1]
+          new_ed1sensorid: Guid:{a:row 1 pipeline}
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline Upsert of new_ed1sensor by key (pk as a Guid string): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 pipeline} KeyAttributes=[new_ed1sensorid: System.String, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: String:"{a:row 1 pipeline}"
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline Upsert of new_ed1sensor by id with the partitionId parameter: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 pipeline} KeyAttributes=[]
+      new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      partitionId: String:"ed2-parameters-1"
+pipeline Upsert of new_ed1sensor with a lookup value by key: XrmdFaultException|0x80040217|404|account With Id = {empty} Does Not Exist
+  seam: not reached
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{empty}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[1]
+              accountnumber: String:"ed2"
+            RowVersion: null
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 pipeline}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline lower-case upsert: OK UpsertResponse|Upsert
+  seam: upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 pipeline} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: OrganizationRequest
+    RequestName: String:"upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 pipeline}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+pipeline UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: InvalidOperationException|-|-|UpsertMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  seam: not reached
+  Request: UpsertMultipleRequest
+    RequestName: String:"UpsertMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      SolutionUniqueName: String:"ed2nosuchsolution"
+      SuppressDuplicateDetection: Boolean:True
+      Targets: EntityCollection
+        EntityName: String:"new_ed1sensor"
+        Entities: DataCollection[2]
+          [0]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 2 pipeline}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+          [1]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 3 pipeline}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+      partitionId: String:"ed2-parameters-1"
+pipeline CreateMultiple of new_ed2cosmos with every column type: InvalidOperationException|-|-|CreateMultiple on 'new_ed2cosmos' is not a standard-table bulk request: the organization service routes it.
+  seam: not reached
+  Request: CreateMultipleRequest
+    RequestName: String:"CreateMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      SuppressDuplicateDetection: Boolean:False
+      Targets: EntityCollection
+        EntityName: String:"new_ed2cosmos"
+        Entities: DataCollection[1]
+          [0]: Entity(new_ed2cosmos)
+            Id: Guid:{a:row 2 pipeline}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[17]
+              partitionid: String:"ed2-parameters-1"
+              pb_name: String:"ed2-p"
+              new_text: String:"text"
+              new_memo: String:"memo"
+              new_whole: Int32:1
+              new_big: Int64:2
+              new_decimal: Decimal:3.5
+              new_float: Double:4.5
+              new_flag: Boolean:True
+              new_local: DateTime:2001-02-03T04:05:06.0000000Z
+              new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+              new_tzi: DateTime:2001-02-03T04:05:06.0000000
+              new_choice: OptionSetValue
+                Value: Int32:100000000
+              new_accountid: EntityReference
+                LogicalName: String:"account"
+                Id: Guid:{a:account}
+                Name: null
+                KeyAttributes: KeyAttributeCollection[0]
+                RowVersion: null
+              new_payload: String:"{"a":1}"
+              new_secret: String:"{"b":2}"
+              ttlinseconds: Int32:3600
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+pipeline QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32:10
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+pipeline QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int64:9000000002
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+pipeline QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Double
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Double:3.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+pipeline QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Decimal
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Decimal:15.34
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+pipeline QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Boolean
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Boolean:True
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+pipeline QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Guid
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Guid:{a:parameter reference}
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.DateTime
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: DateTime:2001-02-03T04:05:06.0000000Z
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:parameter reference}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValue
+          Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Money
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Money
+          Value: Decimal:1.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: null
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.ParameterCollection
+        @w: System.String="x"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: ParameterCollection[1]
+          @w: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32[]
+        [0]: System.Int32
+        [1]: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32[][2]
+          [0]: Int32:1
+          [1]: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Entity
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Entity(account)
+          Id: Guid:{a:parameter reference}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            name: String:"x"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityCollection
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityCollection
+          EntityName: String:"account"
+          Entities: DataCollection[1]
+            [0]: Entity(account)
+              Id: Guid:{a:parameter reference}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[0]
+              FormattedValues: FormattedValueCollection[0]
+              KeyAttributes: KeyAttributeCollection[0]
+              RelatedEntities: RelatedEntityCollection[0]
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReferenceCollection
+        [0]: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReferenceCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:parameter reference}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValueCollection
+        [0]: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.AliasedValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: AliasedValue
+          AttributeLogicalName: String:"name"
+          EntityLogicalName: String:"account"
+          Value: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.String="@v=text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: String:"@v=text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.Collections.Generic.Dictionary<System.String, System.Object>
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: Dictionary[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[2]
+        @v: String:"text 1"
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+pipeline QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.Int32
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: Int32:5
+pipeline PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:0
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:5001
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.String="2"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: String:"2"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.String="not a cookie!"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: String:"not a cookie!"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+pipeline PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_w…"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_whole = 40"
+pipeline UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:True
+pipeline UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:False
+pipeline the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: executecosmossqlquery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"executecosmossqlquery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+=== boundary ===
+boundary Upsert of new_ed2cosmos with every column type, creating by id: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 boundary} KeyAttributes=[]
+      partitionid: System.String="ed2-parameters-1"
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          partitionid: String:"ed2-parameters-1"
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+boundary Upsert of new_ed2cosmos with every column type, replacing by key: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 0 boundary} KeyAttributes=[new_ed2cosmosid: System.Guid, partitionid: System.String]
+      pb_name: System.String="ed2-p"
+      new_text: System.String="text"
+      new_memo: System.String="memo"
+      new_whole: System.Int32
+      new_big: System.Int64
+      new_decimal: System.Decimal
+      new_float: System.Double
+      new_flag: System.Boolean
+      new_local: System.DateTime
+      new_dateonly: System.DateTime
+      new_tzi: System.DateTime
+      new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+      new_payload: System.String="{"a":1}"
+      new_secret: System.String="{"b":2}"
+      ttlinseconds: System.Int32
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed2cosmos)
+        Id: Guid:{a:row 0 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[17]
+          pb_name: String:"ed2-p"
+          new_text: String:"text"
+          new_memo: String:"memo"
+          new_whole: Int32:1
+          new_big: Int64:2
+          new_decimal: Decimal:3.5
+          new_float: Double:4.5
+          new_flag: Boolean:True
+          new_local: DateTime:2001-02-03T04:05:06.0000000Z
+          new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+          new_tzi: DateTime:2001-02-03T04:05:06.0000000
+          new_choice: OptionSetValue
+            Value: Int32:100000000
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:account}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+          new_payload: String:"{"a":1}"
+          new_secret: String:"{"b":2}"
+          ttlinseconds: Int32:3600
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed2cosmosid: Guid:{a:row 0 boundary}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+boundary Upsert of new_ed1sensor by key (pk and partitionid): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 boundary}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+boundary Upsert of new_ed1sensor by key (pk alone): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[new_ed1sensorid: System.Guid]
+      new_name: System.String="ed2-p"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[1]
+          new_ed1sensorid: Guid:{a:row 1 boundary}
+        RelatedEntities: RelatedEntityCollection[0]
+boundary Upsert of new_ed1sensor by key (pk as a Guid string): OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[new_ed1sensorid: System.String, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: String:"{a:row 1 boundary}"
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+boundary Upsert of new_ed1sensor by id with the partitionId parameter: OK UpsertResponse|Upsert
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[]
+      new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1]
+          new_name: String:"ed2-p"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[0]
+        RelatedEntities: RelatedEntityCollection[0]
+      partitionId: String:"ed2-parameters-1"
+boundary Upsert of new_ed1sensor with a lookup value by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  seam: Upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={empty} KeyAttributes=[accountnumber: System.String]
+      partitionid: System.String="ed2-parameters-1"
+  Request: UpsertRequest
+    RequestName: String:"Upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3]
+          new_name: String:"ed2-p"
+          new_accountid: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{empty}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[1]
+              accountnumber: String:"ed2"
+            RowVersion: null
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 boundary}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+boundary lower-case upsert: OK UpsertResponse|Upsert
+  seam: upsert
+    Target: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 1 boundary} KeyAttributes=[new_ed1sensorid: System.Guid, partitionid: System.String]
+      new_name: System.String="ed2-p"
+      partitionid: System.String="ed2-parameters-1"
+  Request: OrganizationRequest
+    RequestName: String:"upsert"
+    RequestId: null
+    Parameters: ParameterCollection[1]
+      Target: Entity(new_ed1sensor)
+        Id: Guid:{a:row 1 boundary}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2]
+          new_name: String:"ed2-p"
+          partitionid: String:"ed2-parameters-1"
+        FormattedValues: FormattedValueCollection[0]
+        KeyAttributes: KeyAttributeCollection[2]
+          new_ed1sensorid: Guid:{a:row 1 boundary}
+          partitionid: String:"ed2-parameters-1"
+        RelatedEntities: RelatedEntityCollection[0]
+boundary UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  seam: UpsertMultiple
+    SolutionUniqueName: System.String="ed2nosuchsolution"
+    SuppressDuplicateDetection: System.Boolean
+    Targets: Microsoft.Xrm.Sdk.EntityCollection EntityName=new_ed1sensor
+      [0]: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 2 boundary} KeyAttributes=[]
+        new_name: System.String="ed2-p"
+      [1]: Microsoft.Xrm.Sdk.Entity new_ed1sensor Id={a:row 3 boundary} KeyAttributes=[]
+        new_name: System.String="ed2-p"
+    partitionId: System.String="ed2-parameters-1"
+  Request: UpsertMultipleRequest
+    RequestName: String:"UpsertMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      SolutionUniqueName: String:"ed2nosuchsolution"
+      SuppressDuplicateDetection: Boolean:True
+      Targets: EntityCollection
+        EntityName: String:"new_ed1sensor"
+        Entities: DataCollection[2]
+          [0]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 2 boundary}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+          [1]: Entity(new_ed1sensor)
+            Id: Guid:{a:row 3 boundary}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[1]
+              new_name: String:"ed2-p"
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+      partitionId: String:"ed2-parameters-1"
+boundary CreateMultiple of new_ed2cosmos with every column type: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  seam: CreateMultiple
+    SuppressDuplicateDetection: System.Boolean
+    Targets: Microsoft.Xrm.Sdk.EntityCollection EntityName=new_ed2cosmos
+      [0]: Microsoft.Xrm.Sdk.Entity new_ed2cosmos Id={a:row 2 boundary} KeyAttributes=[]
+        partitionid: System.String="ed2-parameters-1"
+        pb_name: System.String="ed2-p"
+        new_text: System.String="text"
+        new_memo: System.String="memo"
+        new_whole: System.Int32
+        new_big: System.Int64
+        new_decimal: System.Decimal
+        new_float: System.Double
+        new_flag: System.Boolean
+        new_local: System.DateTime
+        new_dateonly: System.DateTime
+        new_tzi: System.DateTime
+        new_choice: Microsoft.Xrm.Sdk.OptionSetValue
+        new_accountid: Microsoft.Xrm.Sdk.EntityReference account Id={a:account} KeyAttributes=[]
+        new_payload: System.String="{"a":1}"
+        new_secret: System.String="{"b":2}"
+        ttlinseconds: System.Int32
+  Request: CreateMultipleRequest
+    RequestName: String:"CreateMultiple"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      SuppressDuplicateDetection: Boolean:False
+      Targets: EntityCollection
+        EntityName: String:"new_ed2cosmos"
+        Entities: DataCollection[1]
+          [0]: Entity(new_ed2cosmos)
+            Id: Guid:{a:row 2 boundary}
+            EntityState: null
+            RowVersion: null
+            Attributes: AttributeCollection[17]
+              partitionid: String:"ed2-parameters-1"
+              pb_name: String:"ed2-p"
+              new_text: String:"text"
+              new_memo: String:"memo"
+              new_whole: Int32:1
+              new_big: Int64:2
+              new_decimal: Decimal:3.5
+              new_float: Double:4.5
+              new_flag: Boolean:True
+              new_local: DateTime:2001-02-03T04:05:06.0000000Z
+              new_dateonly: DateTime:2001-02-03T00:00:00.0000000
+              new_tzi: DateTime:2001-02-03T04:05:06.0000000
+              new_choice: OptionSetValue
+                Value: Int32:100000000
+              new_accountid: EntityReference
+                LogicalName: String:"account"
+                Id: Guid:{a:account}
+                Name: null
+                KeyAttributes: KeyAttributeCollection[0]
+                RowVersion: null
+              new_payload: String:"{"a":1}"
+              new_secret: String:"{"b":2}"
+              ttlinseconds: Int32:3600
+            FormattedValues: FormattedValueCollection[0]
+            KeyAttributes: KeyAttributeCollection[0]
+            RelatedEntities: RelatedEntityCollection[0]
+        MoreRecords: Boolean:False
+        PagingCookie: null
+        TotalRecordCount: Int32:0
+        TotalRecordCountLimitExceeded: Boolean:False
+boundary QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32:10
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = @v"
+boundary QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int64:9000000002
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_big = @v"
+boundary QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Double
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Double:3.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_float = @v"
+boundary QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Decimal
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Decimal:15.34
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_decimal = @v"
+boundary QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Boolean
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Boolean:True
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_flag = @v"
+boundary QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Guid
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Guid:{a:parameter reference}
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.DateTime
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: DateTime:2001-02-03T04:05:06.0000000Z
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReference
+          LogicalName: String:"account"
+          Id: Guid:{a:parameter reference}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0]
+          RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValue
+          Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Money
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Money
+          Value: Decimal:1.5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: null
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.ParameterCollection
+        @w: System.String="x"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: ParameterCollection[1]
+          @w: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: System.Int32[]
+        [0]: System.Int32
+        [1]: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Int32[][2]
+          [0]: Int32:1
+          [1]: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.Entity
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: Entity(account)
+          Id: Guid:{a:parameter reference}
+          EntityState: null
+          RowVersion: null
+          Attributes: AttributeCollection[1]
+            name: String:"x"
+          FormattedValues: FormattedValueCollection[0]
+          KeyAttributes: KeyAttributeCollection[0]
+          RelatedEntities: RelatedEntityCollection[0]
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityCollection
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityCollection
+          EntityName: String:"account"
+          Entities: DataCollection[1]
+            [0]: Entity(account)
+              Id: Guid:{a:parameter reference}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[0]
+              FormattedValues: FormattedValueCollection[0]
+              KeyAttributes: KeyAttributeCollection[0]
+              RelatedEntities: RelatedEntityCollection[0]
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.EntityReferenceCollection
+        [0]: Microsoft.Xrm.Sdk.EntityReference
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: EntityReferenceCollection[1]
+          [0]: EntityReference
+            LogicalName: String:"account"
+            Id: Guid:{a:parameter reference}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0]
+            RowVersion: null
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.OptionSetValueCollection
+        [0]: Microsoft.Xrm.Sdk.OptionSetValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: OptionSetValueCollection[1]
+          [0]: OptionSetValue
+            Value: Int32:100000000
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      @v: Microsoft.Xrm.Sdk.AliasedValue
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        @v: AliasedValue
+          AttributeLogicalName: String:"name"
+          EntityLogicalName: String:"account"
+          Value: String:"x"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.String="@v=text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: String:"@v=text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: System.Collections.Generic.Dictionary<System.String, System.Object>
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: Dictionary[1]
+        @v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[1]
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryParameters: Microsoft.Xrm.Sdk.ParameterCollection
+      v: System.String="text 1"
+      @v: System.String="text 1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryParameters: ParameterCollection[2]
+        @v: String:"text 1"
+        v: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @v"
+boundary QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.Int32
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: Int32:5
+boundary PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int64
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:0
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:5001
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.String="2"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: String:"2"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.String="not a cookie!"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: String:"not a cookie!"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PageSize: System.Int32
+    PagingCookie: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[4]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int32:2
+      PagingCookie: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.Int32
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: Int32:5
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+boundary PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    PartitionId: System.String="ed2-cosmos-1"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_w…"
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-cosmos-1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_whole = 10 OR c.props.new_whole = 40"
+boundary UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:True
+boundary UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: ExecuteCosmosSqlQuery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+    UnMaskedData: System.Boolean
+  Request: OrganizationRequest
+    RequestName: String:"ExecuteCosmosSqlQuery"
+    RequestId: null
+    Parameters: ParameterCollection[3]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+      UnMaskedData: Boolean:False
+boundary the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  seam: executecosmossqlquery
+    EntityLogicalName: System.String="new_ed2cosmos"
+    QueryText: System.String="SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"
+  Request: OrganizationRequest
+    RequestName: String:"executecosmossqlquery"
+    RequestId: null
+    Parameters: ParameterCollection[2]
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c ORDER BY c.props.new_whole"

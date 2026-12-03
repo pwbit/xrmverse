@@ -1,0 +1,646 @@
+catalog Upsert on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, the message's filters some, IsEventOn=true
+catalog Upsert on new_ed2cosmos: sdkmessage rows=1, sdkmessagefilter rows=1, the message's filters some, IsEventOn=true
+catalog Create on new_ed2cosmos: sdkmessage rows=1, sdkmessagefilter rows=1, the message's filters some, IsEventOn=true
+catalog ExecuteCosmosSqlQuery on new_ed2cosmos: sdkmessage rows=1, sdkmessagefilter rows=0, the message's filters none, IsEventOn=false
+catalog CreateMultiple on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, the message's filters some, IsEventOn=true
+catalog UpsertMultiple on new_ed1sensor: sdkmessage rows=1, sdkmessagefilter rows=1, the message's filters some, IsEventOn=true
+dump step on Upsert of new_ed1sensor at 20 (rank 2): registered
+dump step on Upsert of new_ed1sensor at 40 (rank 2): registered
+dump step on ExecuteCosmosSqlQuery of (none) at 20 (rank 2): registered
+dump step on ExecuteCosmosSqlQuery of (none) at 40 (rank 2): registered
+service dump step on ExecuteCosmosSqlQuery of new_ed2cosmos at 20 (rank 2): XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:ExecuteCosmosSqlQuery filter of new_ed2cosmos} Does Not Exist
+service dump step on ExecuteCosmosSqlQuery of new_ed2cosmos at 40 (rank 2): XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:ExecuteCosmosSqlQuery filter of new_ed2cosmos} Does Not Exist
+dump step on Create of new_ed2cosmos at 20 (rank 2): registered
+dump step on Create of new_ed2cosmos at 40 (rank 2): registered
+dump step on Upsert of new_ed2cosmos at 20 (rank 2): registered
+dump step on Upsert of new_ed2cosmos at 40 (rank 2): registered
+column order step on Upsert of new_ed1sensor at 40 (rank 3): registered
+column order step on Create of new_ed2cosmos at 40 (rank 3): registered
+column order step on Upsert of new_ed2cosmos at 40 (rank 3): registered
+in-place choice step on Create of new_ed2cosmos at 20 (rank 1): registered
+in-place choice step on Upsert of new_ed2cosmos at 20 (rank 1): registered
+upserting step on Create of pb_pipe at 20: registered
+bulk-issuing step on Create of pb_pipe at 10: registered
+service dump step on CreateMultiple of new_ed2cosmos at 20: XrmdFaultException|0x80040203|400|Plug-in steps on 'CreateMultiple' are not supported for the elastic table 'new_ed2cosmos': register on the single-record message.
+service dump step on UpsertMultiple of new_ed2cosmos at 20: XrmdFaultException|0x80040203|400|Plug-in steps on 'UpsertMultiple' are not supported for the elastic table 'new_ed2cosmos': register on the single-record message.
+webhook step on Upsert of new_ed1sensor at 20: registered
+webhook step on ExecuteCosmosSqlQuery at 20: registered
+=== service ===
+service Upsert of new_ed1sensor creating by id in a partition: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @1
+      Target: Entity(new_ed1sensor) @2
+        Id: Guid:{a:sensor upserted by id service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @3
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+    OutputParameters: ParameterCollection[0] @7
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @1
+      Target: Entity(new_ed1sensor) @2
+        Id: Guid:{a:sensor upserted by id service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @3
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @4
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RelatedEntities: RelatedEntityCollection[0] @6
+    OutputParameters: ParameterCollection[3] @7
+      RecordCreated: Boolean:True
+      Target: EntityReference @8
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor upserted by id service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @9
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor upserted by id service}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor upserted by id service}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+service Upsert of new_ed1sensor replacing by key: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @10
+      Target: Entity(new_ed1sensor) @11
+        Id: Guid:{a:sensor replaced by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @12
+          new_name: String:"ed2-steps"
+          new_notes: String:"n"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @13
+        KeyAttributes: KeyAttributeCollection[2] @14
+          new_ed1sensorid: Guid:{a:sensor replaced by key service}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @15
+    OutputParameters: ParameterCollection[0] @16
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @10
+      Target: Entity(new_ed1sensor) @11
+        Id: Guid:{a:sensor replaced by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @12
+          new_name: String:"ed2-steps"
+          new_notes: String:"n"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @13
+        KeyAttributes: KeyAttributeCollection[2] @14
+          new_ed1sensorid: Guid:{a:sensor replaced by key service}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @15
+    OutputParameters: ParameterCollection[3] @16
+      RecordCreated: Boolean:False
+      Target: EntityReference @17
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor replaced by key service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,new_notes,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor replaced by key service}, partitionid="ed2-steps-1", KeyAttributes=[new_ed1sensorid: Guid={a:sensor replaced by key service}, partitionid: String="ed2-steps-1"], Attributes=[new_name, new_notes, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor replaced by key service}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes="n", new_accountid=null, ownerid={user}
+service Upsert of new_ed1sensor creating by key: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @19
+      Target: Entity(new_ed1sensor) @20
+        Id: Guid:{a:sensor created by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @21
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @22
+        KeyAttributes: KeyAttributeCollection[2] @23
+          new_ed1sensorid: Guid:{a:sensor created by key service}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @24
+    OutputParameters: ParameterCollection[0] @25
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @19
+      Target: Entity(new_ed1sensor) @20
+        Id: Guid:{a:sensor created by key service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @21
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @22
+        KeyAttributes: KeyAttributeCollection[2] @23
+          new_ed1sensorid: Guid:{a:sensor created by key service}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @24
+    OutputParameters: ParameterCollection[3] @25
+      RecordCreated: Boolean:True
+      Target: EntityReference @26
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor created by key service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @27
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor created by key service}, partitionid="ed2-steps-1", KeyAttributes=[new_ed1sensorid: Guid={a:sensor created by key service}, partitionid: String="ed2-steps-1"], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor created by key service}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+service ExecuteCosmosSqlQuery on new_ed2cosmos: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  dumps: 2
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[4] @28
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-steps-1"
+      QueryParameters: ParameterCollection[1] @29
+        @n: String:"ed2-s-q"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = @n"
+    OutputParameters: ParameterCollection[0] @30
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[4] @28
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-steps-1"
+      QueryParameters: ParameterCollection[1] @29
+        @n: String:"ed2-s-q"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = @n"
+    OutputParameters: ParameterCollection[1] @30
+      Result: Entity(expando) @31
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @32
+          HasMore: Boolean:False
+          Result: String:"[{"n":"ed2-s-q"}]"
+        FormattedValues: FormattedValueCollection[0] @33
+        KeyAttributes: KeyAttributeCollection[0] @34
+        RelatedEntities: RelatedEntityCollection[0] @35
+  webhooks: 1
+    ExecuteCosmosSqlQuery: MessageName=ExecuteCosmosSqlQuery, PrimaryEntityName=new_ed2cosmos, InputParameters=[EntityLogicalName, PartitionId, QueryParameters, QueryText]
+service Create of pb_pipe whose step upserts a new_ed2cosmos row: OK CreateResponse|Create
+  dumps: 2
+  --- dump Upsert|20|0|2 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @36
+      Target: Entity(new_ed2cosmos) @37
+        Id: Guid:{a:row the step upserts}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @38
+          pb_name: String:"upsert"
+        FormattedValues: FormattedValueCollection[0] @39
+        KeyAttributes: KeyAttributeCollection[0] @40
+        RelatedEntities: RelatedEntityCollection[0] @41
+    OutputParameters: ParameterCollection[0] @42
+  --- dump Upsert|40|0|2 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @36
+      Target: Entity(new_ed2cosmos) @37
+        Id: Guid:{a:row the step upserts}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @38
+          pb_name: String:"upsert"
+        FormattedValues: FormattedValueCollection[0] @39
+        KeyAttributes: KeyAttributeCollection[0] @40
+        RelatedEntities: RelatedEntityCollection[0] @41
+    OutputParameters: ParameterCollection[3] @42
+      RecordCreated: Boolean:True
+      Target: EntityReference @43
+        LogicalName: String:"new_ed2cosmos"
+        Id: Guid:{a:row the step upserts}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @44
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|2: Target: pb_name
+  webhooks: 0
+  caller Target: pb_pipe Id={empty}, partitionid=absent, KeyAttributes=[], Attributes=[pb_name, pb_data]
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:row the step upserts}, partitionid=null, pb_name="upsert", new_choice=null, new_accountid=null, ttlinseconds=null, ownerid={user}
+  --- stored pb_pipe: 1 row(s) ---
+  pb_name="ed2-steps", pb_data="caught -2147220989|CreateMultiple cannot be called from plug-in code."
+service CreateMultiple of new_ed2cosmos whose rows share one choice: OK CreateMultipleResponse|CreateMultiple
+  dumps: 4
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @45
+      Target: Entity(new_ed2cosmos) @46
+        Id: Guid:{a:created row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @47
+          new_choice: OptionSetValue @48
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row1"
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+    OutputParameters: ParameterCollection[0] @52
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @45
+      Target: Entity(new_ed2cosmos) @46
+        Id: Guid:{a:created row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @47
+          new_choice: OptionSetValue @48
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row1"
+        FormattedValues: FormattedValueCollection[0] @49
+        KeyAttributes: KeyAttributeCollection[0] @50
+        RelatedEntities: RelatedEntityCollection[0] @51
+    OutputParameters: ParameterCollection[2] @52
+      id: Guid:{a:created row 1 service}
+      x-ms-session-token: String:"0:{version}"
+  --- dump Create|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @53
+      Target: Entity(new_ed2cosmos) @54
+        Id: Guid:{a:created row 2 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @55
+          new_choice: OptionSetValue @48
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row2"
+        FormattedValues: FormattedValueCollection[0] @56
+        KeyAttributes: KeyAttributeCollection[0] @57
+        RelatedEntities: RelatedEntityCollection[0] @58
+    OutputParameters: ParameterCollection[0] @59
+  --- dump Create|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @53
+      Target: Entity(new_ed2cosmos) @54
+        Id: Guid:{a:created row 2 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @55
+          new_choice: OptionSetValue @48
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row2"
+        FormattedValues: FormattedValueCollection[0] @56
+        KeyAttributes: KeyAttributeCollection[0] @57
+        RelatedEntities: RelatedEntityCollection[0] @58
+    OutputParameters: ParameterCollection[2] @59
+      id: Guid:{a:created row 2 service}
+      x-ms-session-token: String:"0:{version}"
+  column order Create|40|0|1: Target: pb_name,partitionid,new_choice
+  column order Create|40|0|1: Target: pb_name,partitionid,new_choice
+  webhooks: 0
+  caller Targets[0]: new_ed2cosmos Id={a:created row 1 service}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets[1]: new_ed2cosmos Id={a:created row 2 service}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:created row 1 service}, partitionid="ed2-steps-1", pb_name="ed2-s-row1", new_choice=100000001, new_accountid=null, ttlinseconds=null, ownerid={user}
+  new_ed2cosmosid={a:created row 2 service}, partitionid="ed2-steps-1", pb_name="ed2-s-row2", new_choice=100000001, new_accountid=null, ttlinseconds=null, ownerid={user}
+service UpsertMultiple of new_ed2cosmos whose rows share one choice: OK UpsertMultipleResponse|UpsertMultiple
+  dumps: 4
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @60
+      Target: Entity(new_ed2cosmos) @61
+        Id: Guid:{a:upserted row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @62
+          new_choice: OptionSetValue @63
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row1"
+        FormattedValues: FormattedValueCollection[0] @64
+        KeyAttributes: KeyAttributeCollection[0] @65
+        RelatedEntities: RelatedEntityCollection[0] @66
+    OutputParameters: ParameterCollection[0] @67
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @60
+      Target: Entity(new_ed2cosmos) @61
+        Id: Guid:{a:upserted row 1 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @62
+          new_choice: OptionSetValue @63
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row1"
+        FormattedValues: FormattedValueCollection[0] @64
+        KeyAttributes: KeyAttributeCollection[0] @65
+        RelatedEntities: RelatedEntityCollection[0] @66
+    OutputParameters: ParameterCollection[3] @67
+      RecordCreated: Boolean:False
+      Target: EntityReference @68
+        LogicalName: String:"new_ed2cosmos"
+        Id: Guid:{a:upserted row 1 service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @69
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @70
+      Target: Entity(new_ed2cosmos) @71
+        Id: Guid:{a:upserted row 2 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @72
+          new_choice: OptionSetValue @63
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row2"
+        FormattedValues: FormattedValueCollection[0] @73
+        KeyAttributes: KeyAttributeCollection[0] @74
+        RelatedEntities: RelatedEntityCollection[0] @75
+    OutputParameters: ParameterCollection[0] @76
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @70
+      Target: Entity(new_ed2cosmos) @71
+        Id: Guid:{a:upserted row 2 service}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @72
+          new_choice: OptionSetValue @63
+            Value: Int32:100000001
+          partitionid: String:"ed2-steps-1"
+          pb_name: String:"ed2-s-row2"
+        FormattedValues: FormattedValueCollection[0] @73
+        KeyAttributes: KeyAttributeCollection[0] @74
+        RelatedEntities: RelatedEntityCollection[0] @75
+    OutputParameters: ParameterCollection[3] @76
+      RecordCreated: Boolean:True
+      Target: EntityReference @77
+        LogicalName: String:"new_ed2cosmos"
+        Id: Guid:{a:upserted row 2 service}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @78
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: pb_name,partitionid,new_choice
+  column order Upsert|40|0|1: Target: pb_name,partitionid,new_choice
+  webhooks: 0
+  caller Targets[0]: new_ed2cosmos Id={a:upserted row 1 service}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets[1]: new_ed2cosmos Id={a:upserted row 2 service}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:upserted row 1 service}, partitionid="ed2-steps-1", pb_name="ed2-s-row1", new_choice=100000001, new_accountid=null, ttlinseconds=null, ownerid={user}
+  new_ed2cosmosid={a:upserted row 2 service}, partitionid="ed2-steps-1", pb_name="ed2-s-row2", new_choice=100000001, new_accountid=null, ttlinseconds=null, ownerid={user}
+=== pipeline ===
+pipeline Upsert of new_ed1sensor creating by id in a partition: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @79
+      Target: Entity(new_ed1sensor) @80
+        Id: Guid:{a:sensor upserted by id pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @81
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @82
+        KeyAttributes: KeyAttributeCollection[0] @83
+        RelatedEntities: RelatedEntityCollection[0] @84
+    OutputParameters: ParameterCollection[0] @85
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @79
+      Target: Entity(new_ed1sensor) @80
+        Id: Guid:{a:sensor upserted by id pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @81
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @82
+        KeyAttributes: KeyAttributeCollection[0] @83
+        RelatedEntities: RelatedEntityCollection[0] @84
+    OutputParameters: ParameterCollection[3] @85
+      RecordCreated: Boolean:True
+      Target: EntityReference @86
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor upserted by id pipeline}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @87
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor upserted by id pipeline}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor upserted by id pipeline}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+pipeline Upsert of new_ed1sensor replacing by key: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @88
+      Target: Entity(new_ed1sensor) @89
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @90
+          new_name: String:"ed2-steps"
+          new_notes: String:"n"
+        FormattedValues: FormattedValueCollection[0] @91
+        KeyAttributes: KeyAttributeCollection[2] @92
+          new_ed1sensorid: Guid:{a:sensor replaced by key pipeline}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @93
+    OutputParameters: ParameterCollection[0] @94
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @88
+      Target: Entity(new_ed1sensor) @89
+        Id: Guid:{a:sensor replaced by key pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @90
+          new_name: String:"ed2-steps"
+          new_notes: String:"n"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @91
+        KeyAttributes: KeyAttributeCollection[2] @92
+          new_ed1sensorid: Guid:{a:sensor replaced by key pipeline}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @93
+    OutputParameters: ParameterCollection[3] @94
+      RecordCreated: Boolean:False
+      Target: EntityReference @95
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor replaced by key pipeline}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @96
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,new_notes,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor replaced by key pipeline}, partitionid="ed2-steps-1", KeyAttributes=[new_ed1sensorid: Guid={a:sensor replaced by key pipeline}, partitionid: String="ed2-steps-1"], Attributes=[new_name, new_notes, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor replaced by key pipeline}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes="n", new_accountid=null, ownerid={user}
+pipeline Upsert of new_ed1sensor creating by key: OK UpsertResponse|Upsert
+  dumps: 2
+  --- dump Upsert|20|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @97
+      Target: Entity(new_ed1sensor) @98
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @99
+          new_name: String:"ed2-steps"
+        FormattedValues: FormattedValueCollection[0] @100
+        KeyAttributes: KeyAttributeCollection[2] @101
+          new_ed1sensorid: Guid:{a:sensor created by key pipeline}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @102
+    OutputParameters: ParameterCollection[0] @103
+  --- dump Upsert|40|0|1 ---
+    PrimaryEntityName: String:"new_ed1sensor"
+    InputParameters: ParameterCollection[1] @97
+      Target: Entity(new_ed1sensor) @98
+        Id: Guid:{a:sensor created by key pipeline}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @99
+          new_name: String:"ed2-steps"
+          partitionid: String:"ed2-steps-1"
+        FormattedValues: FormattedValueCollection[0] @100
+        KeyAttributes: KeyAttributeCollection[2] @101
+          new_ed1sensorid: Guid:{a:sensor created by key pipeline}
+          partitionid: String:"ed2-steps-1"
+        RelatedEntities: RelatedEntityCollection[0] @102
+    OutputParameters: ParameterCollection[3] @103
+      RecordCreated: Boolean:True
+      Target: EntityReference @104
+        LogicalName: String:"new_ed1sensor"
+        Id: Guid:{a:sensor created by key pipeline}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @105
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|1: Target: new_name,partitionid
+  webhooks: 1
+    Upsert: MessageName=Upsert, PrimaryEntityName=new_ed1sensor, InputParameters=[Target]
+  caller Target: new_ed1sensor Id={a:sensor created by key pipeline}, partitionid="ed2-steps-1", KeyAttributes=[new_ed1sensorid: Guid={a:sensor created by key pipeline}, partitionid: String="ed2-steps-1"], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:sensor created by key pipeline}, partitionid="ed2-steps-1", new_name="ed2-steps", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+pipeline ExecuteCosmosSqlQuery on new_ed2cosmos: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  dumps: 2
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[4] @106
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-steps-1"
+      QueryParameters: ParameterCollection[1] @107
+        @n: String:"ed2-s-q"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = @n"
+    OutputParameters: ParameterCollection[0] @108
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[4] @106
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"ed2-steps-1"
+      QueryParameters: ParameterCollection[1] @107
+        @n: String:"ed2-s-q"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = @n"
+    OutputParameters: ParameterCollection[1] @108
+      Result: Entity(expando) @109
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @110
+          HasMore: Boolean:False
+          Result: String:"[{"n":"ed2-s-q"}]"
+        FormattedValues: FormattedValueCollection[0] @111
+        KeyAttributes: KeyAttributeCollection[0] @112
+        RelatedEntities: RelatedEntityCollection[0] @113
+  webhooks: 1
+    ExecuteCosmosSqlQuery: MessageName=ExecuteCosmosSqlQuery, PrimaryEntityName=new_ed2cosmos, InputParameters=[EntityLogicalName, PartitionId, QueryParameters, QueryText]
+pipeline Create of pb_pipe whose step upserts a new_ed2cosmos row: OK CreateResponse|Create
+  dumps: 2
+  --- dump Upsert|20|0|2 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @114
+      Target: Entity(new_ed2cosmos) @115
+        Id: Guid:{a:row the step upserts}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @116
+          pb_name: String:"upsert"
+        FormattedValues: FormattedValueCollection[0] @117
+        KeyAttributes: KeyAttributeCollection[0] @118
+        RelatedEntities: RelatedEntityCollection[0] @119
+    OutputParameters: ParameterCollection[0] @120
+  --- dump Upsert|40|0|2 ---
+    PrimaryEntityName: String:"new_ed2cosmos"
+    InputParameters: ParameterCollection[1] @114
+      Target: Entity(new_ed2cosmos) @115
+        Id: Guid:{a:row the step upserts}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @116
+          pb_name: String:"upsert"
+        FormattedValues: FormattedValueCollection[0] @117
+        KeyAttributes: KeyAttributeCollection[0] @118
+        RelatedEntities: RelatedEntityCollection[0] @119
+    OutputParameters: ParameterCollection[3] @120
+      RecordCreated: Boolean:True
+      Target: EntityReference @121
+        LogicalName: String:"new_ed2cosmos"
+        Id: Guid:{a:row the step upserts}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @122
+        RowVersion: null
+      x-ms-session-token: String:"0:{version}"
+  column order Upsert|40|0|2: Target: pb_name
+  webhooks: 0
+  caller Target: pb_pipe Id={empty}, partitionid=absent, KeyAttributes=[], Attributes=[pb_name, pb_data]
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:row the step upserts}, partitionid=null, pb_name="upsert", new_choice=null, new_accountid=null, ttlinseconds=null, ownerid={user}
+  --- stored pb_pipe: 1 row(s) ---
+  pb_name="ed2-steps", pb_data="caught -2147220989|CreateMultiple cannot be called from plug-in code."
+pipeline CreateMultiple of new_ed2cosmos whose rows share one choice: InvalidOperationException|-|-|CreateMultiple on 'new_ed2cosmos' is not a standard-table bulk request: the organization service routes it.
+  dumps: 0
+  webhooks: 0
+  caller Targets[0]: new_ed2cosmos Id={a:created row 1 pipeline}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets[1]: new_ed2cosmos Id={a:created row 2 pipeline}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets new_choice: option:100000000, option:100000000, one instance=true
+  --- stored new_ed2cosmos: no row ---
+pipeline UpsertMultiple of new_ed2cosmos whose rows share one choice: InvalidOperationException|-|-|UpsertMultiple on 'new_ed2cosmos' is not a standard-table bulk request: the organization service routes it.
+  dumps: 0
+  webhooks: 0
+  caller Targets[0]: new_ed2cosmos Id={a:upserted row 1 pipeline}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets[1]: new_ed2cosmos Id={a:upserted row 2 pipeline}, partitionid="ed2-steps-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice]
+  caller Targets new_choice: option:100000000, option:100000000, one instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:upserted row 1 pipeline}, partitionid="ed2-steps-1", pb_name="ed2-s-arranged", new_choice=null, new_accountid=null, ttlinseconds=null, ownerid={user}

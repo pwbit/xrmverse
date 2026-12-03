@@ -210,6 +210,31 @@ public sealed partial class OrganizationService : IOrganizationService
     }
 
     /// <summary>
+    /// The SDK edge of the elastic bulk fan-out (S.2e4d2 Decision 4): the bulk request is read into the model once, in a mirror of its
+    /// own, and only read (no model row is ever written back into the caller's objects: a stale row would overwrite a change a step
+    /// made in place to a value several rows share). <see cref="ElasticBulkMessages.ExecuteAsync"/> runs the loop on the model; each
+    /// target runs as today's SDK single-record request on the caller's own objects (<see cref="BulkTargets.Read(OrganizationRequest)"/>,
+    /// with the bulk request's <c>partitionId</c> parameters) through <see cref="ExecuteAsync(OrganizationRequest, bool, CancellationToken)"/>,
+    /// so rows that share one value keep sharing it (S.2f moves the singles onto the model). The answer is
+    /// <see cref="BulkTargets.Response"/> of the singles' SDK responses, with the session token of the last write.
+    /// </summary>
+    private async Task<OrganizationResponse> ElasticBulkAsync(OrganizationRequest request, CancellationToken ct)
+    {
+        var mirror = new SdkMirror();
+        var model = mirror.In(request)!;
+        var targets = BulkTargets.Read(request);
+        var singles = await ElasticBulkMessages.ExecuteAsync(model, async (_, i) =>
+            mirror.Shell(await ExecuteAsync(ElasticRecords.CarryParameters(request, targets.Single(i)), false, ct)), ops.Store, ct);
+        var sdk = singles.Select(single => single is null ? null
+            : mirror.TryGetSdk(single, out var twin) && twin is OrganizationResponse typed ? typed
+            : throw new InvalidOperationException($"The model response of a target of '{request.RequestName}' has no SDK twin.")).ToArray();
+        var response = BulkTargets.Response(targets.Message, sdk);
+        // The session token of the last target written (a failure throws, so every other entry ran); a delete carries none.
+        var lastWrite = targets.Message == BulkTargets.DeleteMultiple ? null : sdk.LastOrDefault(single => single is not null);
+        return lastWrite is null ? response : ElasticRecords.CarrySessionToken(lastWrite, response);
+    }
+
+    /// <summary>
     /// The SDK edge of <see cref="ReadMetadataAsync"/> (S.2e3c3b2b2, Decision 5): the request crosses into the model in a mirror of its
     /// own (the read raises nothing, so the 403 of a non-member still comes first), and the model response is paired with today's typed
     /// SDK response (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once: each definition the read
@@ -278,7 +303,8 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <see cref="SolutionPromoter"/> (plan 2.6, ruling M11); CloneAsPatch and CloneAsSolution are refused (400: solution patches
     /// are not supported yet); Upsert goes to the pipeline (plan 3.4, ruling E6; on a standard table #76, ruling B10); CreateMultiple,
     /// UpdateMultiple, UpsertMultiple and DeleteMultiple run each target as the single-record message through this method on an
-    /// elastic table (<see cref="ElasticBulkMessages"/>, ruling E5); on a standard table the first three run as one pipeline
+    /// elastic table (the loop on the model, <see cref="ElasticBulkMessages"/>, ruling E5 and S.2e4d2 Decision 4; each target on the
+    /// caller's own objects); on a standard table the first three run as one pipeline
     /// execution, all or nothing (#76, <see cref="BulkTargets.Prepare"/>), and DeleteMultiple is refused; any other request throws
     /// <see cref="NotSupportedException"/>.
     /// </summary>
@@ -351,7 +377,7 @@ public sealed partial class OrganizationService : IOrganizationService
                 var bulk = BulkTargets.Prepare(request, ops.Store, out var bulkTable);
                 if (ElasticTables.IsElastic(bulkTable) || bulk.RequestName == BulkTargets.DeleteMultiple)
                     // Plan 3.4, ruling E5: each target as a single-record message through this same entry.
-                    return await ElasticBulkMessages.ExecuteAsync(request, single => ExecuteAsync(single, ct), ops.Store, ct);
+                    return await ElasticBulkAsync(request, ct);
                 // #76, ruling B1: one pipeline execution, all or nothing, with the optional parameters a single message gets.
                 // Each target is validated first, as a direct Create or Update is (no plug-in sees an invalid one); an UpsertMultiple
                 // target is validated by the branch its inner Upsert takes (ruling B10).

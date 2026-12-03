@@ -41,8 +41,7 @@ public sealed partial class CoreOperations
         QueryExecutorSdk.ToSdk(await RetrievePageAsync(s, caller, query, QueryExecutorSdk.Rows, ct));
 
     /// <summary>
-    /// The SDK twin of <see cref="ValidateRecord"/>, for the callers still on the SDK (<c>ElasticUpsert</c>, the
-    /// <c>OrganizationService</c>): it changes <paramref name="entity"/> in place as before (the ids of key
+    /// The SDK twin of <see cref="ValidateRecord"/>, for the caller still on the SDK (the <c>OrganizationService</c>): it changes <paramref name="entity"/> in place as before (the ids of key
     /// attributes filled in, the values of calculated columns removed), through a mirror of the call.
     /// </summary>
     /// <exception cref="Errors.XrmdFaultException">As <see cref="ValidateRecord"/>.</exception>

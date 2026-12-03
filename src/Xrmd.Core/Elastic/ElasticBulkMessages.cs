@@ -1,10 +1,9 @@
 using System.Text.Json;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Bulk;
 using static Xrmd.Pipeline.Bulk.BulkTargets;
 
@@ -17,8 +16,12 @@ namespace Xrmd.Core.Elastic;
 /// does not stop the others; when any failed the request fails with the first failure's code and status, and
 /// <c>ErrorDetails["Plugin.BulkApiErrorDetails"]</c> lists the failed targets (<see cref="BulkApiErrorDetail"/>). On a standard
 /// table DeleteMultiple stays refused; the other three run in the pipeline, all or nothing (#76, ruling B1), and never reach
-/// this class. Reading the targets and building the response is <see cref="BulkTargets"/>, shared with that path.
+/// this class. Reading the targets is <see cref="BulkTargets"/>, shared with that path.
 /// </summary>
+/// <remarks>
+/// On the model (S.2e4d2 Decision 4): the loop reads the model bulk request and answers the model response of each target, in order;
+/// the bulk response itself (and the session token of the last write) is built by the caller's edge, as the pipeline's bulk response is.
+/// </remarks>
 public static class ElasticBulkMessages
 {
     /// <summary>The error detail that lists the failed targets, a JSON array of <see cref="BulkApiErrorDetail"/>.</summary>
@@ -28,22 +31,21 @@ public static class ElasticBulkMessages
     public static bool IsBulkMessage(string? name) => BulkTargets.MessageOf(name) is not null;
 
     /// <summary>
-    /// Runs the bulk <paramref name="request"/>: every target through <paramref name="runSingle"/>, in order.
+    /// Runs the model bulk <paramref name="request"/>: every target through <paramref name="runSingle"/>, in order.
     /// </summary>
-    /// <param name="request">A CreateMultiple, UpdateMultiple or UpsertMultiple (<c>Targets</c>: an <see cref="EntityCollection"/>)
-    /// or a DeleteMultiple (<c>Targets</c>: an <see cref="EntityReferenceCollection"/>).</param>
-    /// <param name="runSingle">The entry of a single-record message (the organization service's).</param>
+    /// <param name="request">A CreateMultiple, UpdateMultiple or UpsertMultiple (<c>Targets</c>: a <see cref="RecordCollection"/>)
+    /// or a DeleteMultiple (<c>Targets</c>: a <see cref="RecordReferenceCollection"/>).</param>
+    /// <param name="runSingle">The entry of a single-record message (the organization service's): the model single-record request of
+    /// a target (holding the target's own instance and the bulk request's <c>partitionId</c> parameters) and the target's index.</param>
     /// <param name="store">The metadata, to tell an elastic table from a standard one.</param>
     /// <param name="ct">Cancellation, checked between targets.</param>
-    /// <returns><see cref="CreateMultipleResponse"/> (<c>Ids</c> in the targets' order), <see cref="UpdateMultipleResponse"/>,
-    /// <see cref="UpsertMultipleResponse"/> (one <see cref="UpsertResponse"/> per target) or an empty <c>DeleteMultiple</c>
-    /// response; the writes carry the session token of the last target written.</returns>
+    /// <returns>The response of each target, in the targets' order; null for a repeated UpdateMultiple id, which does not run.</returns>
     /// <exception cref="XrmdFaultException">400 for missing or empty targets, targets of another table, an unknown table, a
     /// DeleteMultiple on a standard table, an UpsertMultiple naming the same id twice (all before any write); else the first
     /// failed target's fault, with the error detail of every failed target.</exception>
     /// <exception cref="InvalidOperationException">Another bulk message on a standard table (it belongs to the pipeline).</exception>
-    public static async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request,
-        Func<OrganizationRequest, Task<OrganizationResponse>> runSingle, IMetadataStore store, CancellationToken ct)
+    public static async Task<Response?[]> ExecuteAsync(Request request, Func<Request, int, Task<Response>> runSingle, IMetadataStore store,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(runSingle);
@@ -62,10 +64,9 @@ public static class ElasticBulkMessages
         if (message == UpsertMultiple) BulkTargets.DemandDistinctIds(table, ids);
 
         var seen = new HashSet<Guid>();
-        var responses = new OrganizationResponse?[targets.Count];
+        var responses = new Response?[targets.Count];
         var failures = new List<BulkApiErrorDetail>();
         XrmdFaultException? first = null;
-        OrganizationResponse? lastWrite = null;
         for (var i = 0; i < targets.Count; i++)
         {
             ct.ThrowIfCancellationRequested();
@@ -74,8 +75,7 @@ public static class ElasticBulkMessages
             if (message == UpdateMultiple && BulkTargets.IsRepeated(id, seen)) continue;
             try
             {
-                responses[i] = await runSingle(ElasticRecords.CarryParameters(request, targets.Single(i)));
-                if (message != DeleteMultiple) lastWrite = responses[i];
+                responses[i] = await runSingle(ElasticRecords.CarryParameters(request, targets.Single(i)), i);
             }
             catch (Exception ex) when (ex is XrmdFaultException or XrmdValidationException)
             {
@@ -92,8 +92,6 @@ public static class ElasticBulkMessages
             failed.ErrorDetails[ErrorDetailsKey] = JsonSerializer.Serialize(failures);
             throw failed;
         }
-
-        var response = BulkTargets.Response(message, responses);
-        return lastWrite is null ? response : ElasticRecords.CarrySessionToken(lastWrite, response);
+        return responses;
     }
 }

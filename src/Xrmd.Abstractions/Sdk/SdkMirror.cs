@@ -33,7 +33,8 @@ namespace Xrmd.Abstractions.Sdk;
 /// yields a new model value that takes over the pairing, a model value that is unchanged writes into its original SDK instance, and
 /// a model value seen under a second slot of one crossing gets a fresh SDK value, so two attributes never share one. Arrays of the
 /// exact known types are twinned by instance and refilled in place while their length stays. Attribute, parameter and condition values
-/// convert exactly like <see cref="SdkRecords.ValueToModel"/>: values of any other type (<c>BooleanManagedProperty</c>, <c>byte[]</c>,
+/// convert exactly like <see cref="SdkRecords.ValueToModel"/> (a <c>ParameterCollection</c> held as a value, a subclass
+/// included, S.2e4d2): values of any other type (<c>BooleanManagedProperty</c>, <c>byte[]</c>,
 /// <c>string[]</c>, subtype arrays, primitives, but also a <c>PagingInfo</c> parameter, an inner request or a filter held as a
 /// value) are their own twin, the same instance both ways. The parts of a query, record or message are twinned wherever they are
 /// members, and a part or message handed to <see cref="In(object?)"/> directly is twinned.
@@ -391,6 +392,8 @@ public sealed class SdkMirror
         MoneyValue m => ValueOut(m, current, hasSlot, () => new Money(), (s, v) => s.Value = v.Value),
         RelationshipName r => ValueOut(r, current, hasSlot, () => new Relationship(), (s, m) => SdkRecords.Fill(m, s)),
         AliasedColumnValue a => AliasedOut(a, current, hasSlot),
+        // S.2e4d2 (ruling F1): a parameter bag held as a value (ExecuteCosmosSqlQuery's QueryParameters), twinned like the top-level one.
+        ParameterBag b => Twin(b, _toSdk, _toModel, () => new ParameterCollection(), SdkMessages.Fill, _sdkMap),
         // S.2e3c1 Task 3 (Decision 3): the access values.
         AccessMask m => (AccessRights)(int)m,
         PrincipalAccessValue p => ValueOut(p, current, hasSlot, () => new PrincipalAccess(), (s, v) =>
@@ -440,6 +443,9 @@ public sealed class SdkMirror
         Money m => ValueIn(m, () => new MoneyValue(m.Value)),
         Relationship r => ValueIn(r, () => r.ToModel()),
         AliasedValue a => ValueIn(a, () => new AliasedColumnValue(a.EntityLogicalName, a.AttributeLogicalName, ToModelValue(a.Value))),
+        // S.2e4d2 (ruling F1, final I1): a parameter collection held as a value, a subclass included, twinned like the top-level one;
+        // the pairing gives the caller's own instance (of its own type) back on the way out.
+        ParameterCollection b => Twin(b, _toModel, _toSdk, () => new ParameterBag(), SdkMessages.Fill, _modelMap),
         // S.2e3c1 Task 3 (Decision 3): the access values. A PrincipalAccess is mutable on the SDK side and immutable on the model side,
         // paired by instance like an option value; its principal is twinned, so an unchanged one keeps its model value.
         AccessRights r => (AccessMask)(int)r,

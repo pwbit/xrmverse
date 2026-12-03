@@ -1,3 +1,4 @@
+using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
@@ -80,6 +81,20 @@ public static partial class BulkTargets
             });
     }
 
+    /// <summary>
+    /// The one table every target of a model bulk request belongs to: the collection's <c>EntityName</c>, else the first target's
+    /// (S.2e4d2 Decision 4).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 for a target of another table or an unknown table.</exception>
+    public static TableDefinition TableOf(RecordTargetList targets, IMetadataStore store)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        ArgumentNullException.ThrowIfNull(store);
+        var name = string.IsNullOrEmpty(targets.CollectionName) ? targets.Names[0] : targets.CollectionName;
+        DemandOneTable(targets, name);
+        return (name is null ? null : store.GetTable(name)) ?? throw UnknownTable(name);
+    }
+
     /// <summary>Every target must be a record of <paramref name="table"/>.</summary>
     /// <exception cref="XrmdFaultException">400 naming the first target of another table.</exception>
     public static void DemandOneTable(RecordTargetList targets, string? table)
@@ -122,6 +137,14 @@ public static partial class BulkTargets
             : [];
     }
 
+    /// <summary>UpsertMultiple: the same id twice fails the whole request, before anything runs (ruling B3).</summary>
+    /// <exception cref="XrmdFaultException">400 naming the repeated record.</exception>
+    public static void DemandDistinctIds(TableDefinition table, IEnumerable<Guid> ids)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        DemandDistinctIds(table.LogicalName, ids);
+    }
+
     /// <summary>
     /// UpdateMultiple: true when <paramref name="id"/> was already named by an earlier target (added to <paramref name="seen"/>
     /// otherwise): the first one wins, the later one is ignored (ruling B3 and plan 3.4).
@@ -140,6 +163,23 @@ public static partial class BulkTargets
     private static void DemandAny(string message, int count)
     {
         if (count == 0) throw XrmdFaultException.InvalidArgument($"Request '{message}' needs at least one target.");
+    }
+
+    // Exact Dataverse text, as CoreOperations.TableOf: client code matches on it to detect an unknown table.
+    private static XrmdFaultException UnknownTable(string? name) =>
+        XrmdFaultException.InvalidArgument($"The entity with a name = '{name}' with namemapping = 'Logical' was not found in the MetadataCache.");
+
+    private static XrmdFaultException RepeatedId(string? table, Guid id) =>
+        XrmdFaultException.InvalidArgument(
+            $"UpsertMultiple names the '{table}' record {id} more than once: each target must be a different record.");
+
+    private static void DemandDistinctIds(string? table, IEnumerable<Guid> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        var seen = new HashSet<Guid>();
+        foreach (var id in ids)
+            if (id != Guid.Empty && !seen.Add(id))
+                throw RepeatedId(table, id);
     }
 
     private static void DemandOneTable(string message, string?[] names, string? table)

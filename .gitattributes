@@ -8,6 +8,7 @@ tests/fixtures/metadata-read-golden/** -text
 tests/fixtures/rollup-edge-golden/** -text
 tests/fixtures/duplicate-edge-golden/** -text
 tests/fixtures/elastic-edge-golden/** -text
+tests/fixtures/elastic-message-golden/** -text
 tests/fixtures/mail-edge-golden/** -text
 tests/fixtures/mail-message-golden/** -text
 tests/fixtures/row-parameters-golden/** -text

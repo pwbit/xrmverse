@@ -1,0 +1,624 @@
+=== row types ===
+  new_accountid: model Xrmd.Model.Records.RecordReference, sdk Microsoft.Xrm.Sdk.EntityReference
+  new_big: model System.Int64, sdk System.Int64
+  new_choice: model Xrmd.Model.Records.ChoiceValue, sdk Microsoft.Xrm.Sdk.OptionSetValue
+  new_dateonly: model System.DateTime, sdk System.DateTime
+  new_decimal: model System.Decimal, sdk System.Decimal
+  new_ed2cosmosid: model System.Guid, sdk System.Guid
+  new_flag: model System.Boolean, sdk System.Boolean
+  new_float: model System.Double, sdk System.Double
+  new_local: model System.DateTime, sdk System.DateTime
+  new_memo: model System.String, sdk System.String
+  new_payload: model System.String, sdk System.String
+  new_secret: model System.String, sdk System.String
+  new_text: model System.String, sdk System.String
+  new_tzi: model System.DateTime, sdk System.DateTime
+  new_whole: model System.Int32, sdk System.Int32
+  ownerid: model Xrmd.Model.Records.RecordReference, sdk Microsoft.Xrm.Sdk.EntityReference
+  partitionid: model System.String, sdk System.String
+  pb_name: model System.String, sdk System.String
+  ttlinseconds: model System.Int32, sdk System.Int32
+=== service ===
+service projection of every column: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"new_secret":{"k":"s0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"new_secret":{"k":"s1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"new_secret":{"k":"s2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"new_secret":{"k":"s3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"new_secret":{"k":"s4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+service SELECT *: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: SELECT * is not supported by xrmverse.
+service JSON paths (property, index, missing, wrong kind): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0","whole":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"property":"t0","indexed":"y0","first":0},{"n":"ed2-c-1","whole":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"property":"t1","indexed":"y1","first":1},{"n":"ed2-c-2","whole":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"property":"t2","indexed":"y2","first":2},{"n":"ed2-c-3","whole":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"property":"t3","indexed":"y3","first":3},{"n":"ed2-c-4","whole":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"property":"t4","indexed":"y4","first":4},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+service a path into a non-JSON column: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: a property path into the non-JSON column 'new_text' is not supported by xrmverse.
+service filter on a JSON path: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+service QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+service QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+service QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-2"}]
+  PagingCookie: absent
+service QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+service QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+service QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-2"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+service QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+service QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+service QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+service QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+service QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+service QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+service QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+service QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+service QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+service QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+service QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+service QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+service QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+service QueryParameters EntityReference[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference[]'.
+service QueryParameters Entity[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity[]'.
+service QueryParameters OptionSetValue[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue[]'.
+service QueryParameters Money[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money[]'.
+service QueryParameters ColumnSet: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.ColumnSet'.
+service QueryParameters QueryExpression: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.QueryExpression'.
+service QueryParameters Relationship: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Relationship'.
+service QueryParameters EntityFilters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Metadata.EntityFilters'.
+service QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+service QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+service QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+service QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+service QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+service QueryText missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+service QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+service QueryText whitespace: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+service QueryText of 32768 characters: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: []
+  PagingCookie: absent
+service QueryText of 32769 characters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be at most 32768 characters.
+service EntityLogicalName missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: EntityLogicalName is required.
+service EntityLogicalName unknown: XrmdFaultException|0x80040203|400|The entity with a name = 'new_ed2nosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+service EntityLogicalName account: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery applies to elastic tables only; 'account' is not an elastic table.
+service EntityLogicalName in upper case: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED2COSMOS' with namemapping = 'Logical' was not found in the MetadataCache.
+service PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+service PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+service PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+service PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+service PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+service PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+service PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+service PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: absent
+service PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+service PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+service the secured column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+service a filter on the secured column as the probe user: XrmdFaultException|0x8004F504|403|User {a:probe user} has no field security permission to read the secured column new_secret of new_ed2cosmos.
+service every column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+service UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+service UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+service the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+service page 1 of 3 (PageSize 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+  cookie: {cookie-1}
+service page 2 of 3 (PageSize 2, the cookie of page 1): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: present
+  cookie: {cookie-2}
+service page 3 of 3 (PageSize 2, the cookie of page 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+=== pipeline ===
+pipeline projection of every column: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"new_secret":{"k":"s0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"new_secret":{"k":"s1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"new_secret":{"k":"s2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"new_secret":{"k":"s3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"new_secret":{"k":"s4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+pipeline SELECT *: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: SELECT * is not supported by xrmverse.
+pipeline JSON paths (property, index, missing, wrong kind): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0","whole":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"property":"t0","indexed":"y0","first":0},{"n":"ed2-c-1","whole":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"property":"t1","indexed":"y1","first":1},{"n":"ed2-c-2","whole":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"property":"t2","indexed":"y2","first":2},{"n":"ed2-c-3","whole":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"property":"t3","indexed":"y3","first":3},{"n":"ed2-c-4","whole":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"property":"t4","indexed":"y4","first":4},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+pipeline a path into a non-JSON column: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: a property path into the non-JSON column 'new_text' is not supported by xrmverse.
+pipeline filter on a JSON path: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+pipeline QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+pipeline QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+pipeline QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-2"}]
+  PagingCookie: absent
+pipeline QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+pipeline QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+pipeline QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-2"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+pipeline QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+pipeline QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+pipeline QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+pipeline QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+pipeline QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+pipeline QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+pipeline QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+pipeline QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+pipeline QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+pipeline QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+pipeline QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+pipeline QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+pipeline QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+pipeline QueryParameters EntityReference[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference[]'.
+pipeline QueryParameters Entity[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity[]'.
+pipeline QueryParameters OptionSetValue[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue[]'.
+pipeline QueryParameters Money[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money[]'.
+pipeline QueryParameters ColumnSet: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.ColumnSet'.
+pipeline QueryParameters QueryExpression: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.QueryExpression'.
+pipeline QueryParameters Relationship: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Relationship'.
+pipeline QueryParameters EntityFilters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Metadata.EntityFilters'.
+pipeline QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+pipeline QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+pipeline QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+pipeline QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+pipeline QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+pipeline QueryText missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+pipeline QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+pipeline QueryText whitespace: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+pipeline QueryText of 32768 characters: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: []
+  PagingCookie: absent
+pipeline QueryText of 32769 characters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be at most 32768 characters.
+pipeline EntityLogicalName missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: EntityLogicalName is required.
+pipeline EntityLogicalName unknown: XrmdFaultException|0x80040203|400|The entity with a name = 'new_ed2nosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+pipeline EntityLogicalName account: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery applies to elastic tables only; 'account' is not an elastic table.
+pipeline EntityLogicalName in upper case: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED2COSMOS' with namemapping = 'Logical' was not found in the MetadataCache.
+pipeline PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+pipeline PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+pipeline PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+pipeline PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+pipeline PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+pipeline PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+pipeline PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+pipeline PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: absent
+pipeline PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+pipeline PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+pipeline the secured column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+pipeline a filter on the secured column as the probe user: XrmdFaultException|0x8004F504|403|User {a:probe user} has no field security permission to read the secured column new_secret of new_ed2cosmos.
+pipeline every column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+pipeline UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+pipeline UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+pipeline the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+pipeline page 1 of 3 (PageSize 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+  cookie: {cookie-1}
+pipeline page 2 of 3 (PageSize 2, the cookie of page 1): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: present
+  cookie: {cookie-2}
+pipeline page 3 of 3 (PageSize 2, the cookie of page 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+=== boundary ===
+boundary projection of every column: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"new_secret":{"k":"s0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"new_secret":{"k":"s1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"new_secret":{"k":"s2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"new_secret":{"k":"s3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"new_secret":{"k":"s4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+boundary SELECT *: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: SELECT * is not supported by xrmverse.
+boundary JSON paths (property, index, missing, wrong kind): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0","whole":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"property":"t0","indexed":"y0","first":0},{"n":"ed2-c-1","whole":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"property":"t1","indexed":"y1","first":1},{"n":"ed2-c-2","whole":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"property":"t2","indexed":"y2","first":2},{"n":"ed2-c-3","whole":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"property":"t3","indexed":"y3","first":3},{"n":"ed2-c-4","whole":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"property":"t4","indexed":"y4","first":4},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+boundary a path into a non-JSON column: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: a property path into the non-JSON column 'new_text' is not supported by xrmverse.
+boundary filter on a JSON path: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+boundary QueryParameters string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+boundary QueryParameters int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+boundary QueryParameters long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-2"}]
+  PagingCookie: absent
+boundary QueryParameters double: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+boundary QueryParameters decimal: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"}]
+  PagingCookie: absent
+boundary QueryParameters bool: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-2"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+boundary QueryParameters Guid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Guid'.
+boundary QueryParameters DateTime: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.DateTime'.
+boundary QueryParameters EntityReference: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference'.
+boundary QueryParameters OptionSetValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+boundary QueryParameters Money: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money'.
+boundary QueryParameters null: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'null'.
+boundary QueryParameters a nested ParameterCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.ParameterCollection'.
+boundary QueryParameters an array: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'System.Int32[]'.
+boundary QueryParameters Entity: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity'.
+boundary QueryParameters EntityCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityCollection'.
+boundary QueryParameters EntityReferenceCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReferenceCollection'.
+boundary QueryParameters OptionSetValueCollection: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValueCollection'.
+boundary QueryParameters AliasedValue: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.AliasedValue'.
+boundary QueryParameters EntityReference[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.EntityReference[]'.
+boundary QueryParameters Entity[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Entity[]'.
+boundary QueryParameters OptionSetValue[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.OptionSetValue[]'.
+boundary QueryParameters Money[]: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Money[]'.
+boundary QueryParameters ColumnSet: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.ColumnSet'.
+boundary QueryParameters QueryExpression: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Query.QueryExpression'.
+boundary QueryParameters Relationship: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Relationship'.
+boundary QueryParameters EntityFilters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has an unsupported type 'Microsoft.Xrm.Sdk.Metadata.EntityFilters'.
+boundary QueryParameters as a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+boundary QueryParameters as a Dictionary: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryParameters must be a ParameterCollection.
+boundary QueryParameters a key without @: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+boundary QueryParameters a parameter given twice: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' is given twice.
+boundary QueryParameters missing a parameter: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the parameter '@v' has no value.
+boundary QueryText missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+boundary QueryText an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be a string.
+boundary QueryText whitespace: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText is required.
+boundary QueryText of 32768 characters: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: []
+  PagingCookie: absent
+boundary QueryText of 32769 characters: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: QueryText must be at most 32768 characters.
+boundary EntityLogicalName missing: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: EntityLogicalName is required.
+boundary EntityLogicalName unknown: XrmdFaultException|0x80040203|400|The entity with a name = 'new_ed2nosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+boundary EntityLogicalName account: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery applies to elastic tables only; 'account' is not an elastic table.
+boundary EntityLogicalName in upper case: XrmdFaultException|0x80040203|400|The entity with a name = 'NEW_ED2COSMOS' with namemapping = 'Logical' was not found in the MetadataCache.
+boundary PageSize an int: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+boundary PageSize a long: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+boundary PageSize 0: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+boundary PageSize 5001: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000.
+boundary PageSize a string: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PageSize must be an integer.
+boundary PagingCookie not valid: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: the PagingCookie is not valid.
+boundary PagingCookie an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PagingCookie must be a string.
+boundary PartitionId a string: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: absent
+boundary PartitionId an int: XrmdFaultException|0x80040203|400|ExecuteCosmosSqlQuery: PartitionId must be a string.
+boundary PartitionId with an or filter: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-1"}]
+  PagingCookie: absent
+boundary the secured column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"},{"n":"ed2-c-5"}]
+  PagingCookie: absent
+boundary a filter on the secured column as the probe user: XrmdFaultException|0x8004F504|403|User {a:probe user} has no field security permission to read the secured column new_secret of new_ed2cosmos.
+boundary every column as the probe user: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"pb_name":"ed2-c-0","new_text":"text 0","new_memo":"memo\nline 0","new_whole":0,"new_big":9000000000,"new_decimal":12.34,"new_float":0.5,"new_flag":true,"new_local":"2001-02-03T04:05:06Z","new_dateonly":"2001-02-03T00:00:00Z","new_tzi":"2001-02-03T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 0}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"}},{"pb_name":"ed2-c-1","new_text":"text 1","new_memo":"memo\nline 1","new_whole":10,"new_big":9000000001,"new_decimal":13.34,"new_float":1.5,"new_flag":false,"new_local":"2001-02-04T04:05:06Z","new_dateonly":"2001-02-04T00:00:00Z","new_tzi":"2001-02-04T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 1}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"}},{"pb_name":"ed2-c-2","new_text":"text 2","new_memo":"memo\nline 2","new_whole":20,"new_big":9000000002,"new_decimal":14.34,"new_float":2.5,"new_flag":true,"new_local":"2001-02-05T04:05:06Z","new_dateonly":"2001-02-05T00:00:00Z","new_tzi":"2001-02-05T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 2}","partitionid":"ed2-cosmos-1","ttlinseconds":3600,"new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"}},{"pb_name":"ed2-c-3","new_text":"text 3","new_memo":"memo\nline 3","new_whole":30,"new_big":9000000003,"new_decimal":15.34,"new_float":3.5,"new_flag":false,"new_local":"2001-02-06T04:05:06Z","new_dateonly":"2001-02-06T00:00:00Z","new_tzi":"2001-02-06T04:05:06Z","new_choice":100000001,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 3}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"}},{"pb_name":"ed2-c-4","new_text":"text 4","new_memo":"memo\nline 4","new_whole":40,"new_big":9000000004,"new_decimal":16.34,"new_float":4.5,"new_flag":true,"new_local":"2001-02-07T04:05:06Z","new_dateonly":"2001-02-07T00:00:00Z","new_tzi":"2001-02-07T04:05:06Z","new_choice":100000000,"new_accountid":"{a:account}","ownerid":"{user}","new_ed2cosmosid":"{a:row 4}","partitionid":"ed2-cosmos-2","ttlinseconds":3600,"new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"}},{"pb_name":"ed2-c-5","ownerid":"{user}","new_ed2cosmosid":"{a:row 5}","partitionid":"ed2-cosmos-2"}]
+  PagingCookie: absent
+boundary UnMaskedData true: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+boundary UnMaskedData false: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+boundary the message name in lower case: OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"},{"n":"ed2-c-1"},{"n":"ed2-c-2"},{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+boundary page 1 of 3 (PageSize 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-5"},{"n":"ed2-c-0"}]
+  PagingCookie: present
+  cookie: {cookie-1}
+boundary page 2 of 3 (PageSize 2, the cookie of page 1): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String, PagingCookie: String]
+  HasMore: true
+  Result JSON: [{"n":"ed2-c-1"},{"n":"ed2-c-2"}]
+  PagingCookie: present
+  cookie: {cookie-2}
+boundary page 3 of 3 (PageSize 2, the cookie of page 2): OK OrganizationResponse|ExecuteCosmosSqlQuery
+  result keys: [Result]
+  Result: Entity(expando) Id={empty} Attributes=[HasMore: Boolean, Result: String]
+  HasMore: false
+  Result JSON: [{"n":"ed2-c-3"},{"n":"ed2-c-4"}]
+  PagingCookie: absent
+=== webapi ===
+webapi projection of every column: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_accountid":"{a:account}","new_big":9000000000,"new_choice":100000000,"new_dateonly":"{date}","new_decimal":12.34,"new_ed2cosmosid":"{a:row 0}","new_flag":true,"new_float":0.5,"new_local":"{date}","new_memo":"memo\nline 0","new_payload":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"},"new_secret":{"k":"s0"},"new_text":"text 0","new_tzi":"{date}","new_whole":0,"ownerid":"{user}","partitionid":"ed2-cosmos-1","pb_name":"ed2-c-0","ttlinseconds":3600},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_accountid":"{a:account}","new_big":9000000001,"new_choice":100000001,"new_dateonly":"{date}","new_decimal":13.34,"new_ed2cosmosid":"{a:row 1}","new_flag":false,"new_float":1.5,"new_local":"{date}","new_memo":"memo\nline 1","new_payload":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"},"new_secret":{"k":"s1"},"new_text":"text 1","new_tzi":"{date}","new_whole":10,"ownerid":"{user}","partitionid":"ed2-cosmos-1","pb_name":"ed2-c-1","ttlinseconds":3600},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_accountid":"{a:account}","new_big":9000000002,"new_choice":100000000,"new_dateonly":"{date}","new_decimal":14.34,"new_ed2cosmosid":"{a:row 2}","new_flag":true,"new_float":2.5,"new_local":"{date}","new_memo":"memo\nline 2","new_payload":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"},"new_secret":{"k":"s2"},"new_text":"text 2","new_tzi":"{date}","new_whole":20,"ownerid":"{user}","partitionid":"ed2-cosmos-1","pb_name":"ed2-c-2","ttlinseconds":3600},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_accountid":"{a:account}","new_big":9000000003,"new_choice":100000001,"new_dateonly":"{date}","new_decimal":15.34,"new_ed2cosmosid":"{a:row 3}","new_flag":false,"new_float":3.5,"new_local":"{date}","new_memo":"memo\nline 3","new_payload":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"},"new_secret":{"k":"s3"},"new_text":"text 3","new_tzi":"{date}","new_whole":30,"ownerid":"{user}","partitionid":"ed2-cosmos-2","pb_name":"ed2-c-3","ttlinseconds":3600},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_accountid":"{a:account}","new_big":9000000004,"new_choice":100000000,"new_dateonly":"{date}","new_decimal":16.34,"new_ed2cosmosid":"{a:row 4}","new_flag":true,"new_float":4.5,"new_local":"{date}","new_memo":"memo\nline 4","new_payload":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"},"new_secret":{"k":"s4"},"new_text":"text 4","new_tzi":"{date}","new_whole":40,"ownerid":"{user}","partitionid":"ed2-cosmos-2","pb_name":"ed2-c-4","ttlinseconds":3600},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","new_ed2cosmosid":"{a:row 5}","ownerid":"{user}","partitionid":"ed2-cosmos-2","pb_name":"ed2-c-5"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi SELECT *: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: SELECT * is not supported by xrmverse."}}
+  header x-ms-session-token: none
+webapi JSON paths (property, index, missing, wrong kind): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","first":0,"indexed":"y0","n":"ed2-c-0","property":"t0","whole":{"k":0,"list":[0,{"x":"y0"}],"s":"t0"}},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","first":1,"indexed":"y1","n":"ed2-c-1","property":"t1","whole":{"k":1,"list":[1,{"x":"y1"}],"s":"t1"}},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","first":2,"indexed":"y2","n":"ed2-c-2","property":"t2","whole":{"k":2,"list":[2,{"x":"y2"}],"s":"t2"}},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","first":3,"indexed":"y3","n":"ed2-c-3","property":"t3","whole":{"k":3,"list":[3,{"x":"y3"}],"s":"t3"}},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","first":4,"indexed":"y4","n":"ed2-c-4","property":"t4","whole":{"k":4,"list":[4,{"x":"y4"}],"s":"t4"}},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-5"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi a path into a non-JSON column: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: a property path into the non-JSON column 'new_text' is not supported by xrmverse."}}
+  header x-ms-session-token: none
+webapi filter on a JSON path: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters string: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters int: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters long: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-2"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters double: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-3"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters decimal: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-3"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters bool: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-0"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-2"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-4"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters Guid: 400 {"error":{"code":"0x80040203","message":"The parameter 'QueryParameters' of function 'ExecuteCosmosSqlQuery' is not valid: the value of '@v' has the unsupported type 'System.Guid'."}}
+  header x-ms-session-token: none
+webapi QueryParameters DateTime: 400 {"error":{"code":"0x80040203","message":"The parameter 'QueryParameters' of function 'ExecuteCosmosSqlQuery' is not valid: the value of '@v' has the unsupported type 'System.DateTime'."}}
+  header x-ms-session-token: none
+webapi QueryParameters a key without @: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi QueryParameters a parameter given twice: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: the parameter '@v' is given twice."}}
+  header x-ms-session-token: none
+webapi QueryParameters missing a parameter: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: the parameter '@v' has no value."}}
+  header x-ms-session-token: none
+webapi QueryText missing: 400 {"error":{"code":"0x80040203","message":"Required parameter 'QueryText' of function 'ExecuteCosmosSqlQuery' is missing."}}
+  header x-ms-session-token: none
+webapi QueryText whitespace: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: QueryText is required."}}
+  header x-ms-session-token: none
+webapi EntityLogicalName missing: 400 {"error":{"code":"0x80040203","message":"Required parameter 'EntityLogicalName' of function 'ExecuteCosmosSqlQuery' is missing."}}
+  header x-ms-session-token: none
+webapi EntityLogicalName unknown: 400 {"error":{"code":"0x80040203","message":"The entity with a name = 'new_ed2nosuch' with namemapping = 'Logical' was not found in the MetadataCache."}}
+  header x-ms-session-token: none
+webapi EntityLogicalName account: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery applies to elastic tables only; 'account' is not an elastic table."}}
+  header x-ms-session-token: none
+webapi EntityLogicalName in upper case: 400 {"error":{"code":"0x80040203","message":"The entity with a name = 'NEW_ED2COSMOS' with namemapping = 'Logical' was not found in the MetadataCache."}}
+  header x-ms-session-token: none
+webapi PageSize a long: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":true,"PagingCookie":"{cookie}","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-5"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-0"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi PageSize 0: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000."}}
+  header x-ms-session-token: none
+webapi PageSize 5001: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: PageSize must be between 1 and 5000."}}
+  header x-ms-session-token: none
+webapi PageSize a string: 400 {"error":{"code":"0x80040203","message":"The parameter 'PageSize' of function 'ExecuteCosmosSqlQuery' must be an Edm.Int64."}}
+  header x-ms-session-token: none
+webapi PagingCookie not valid: 400 {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: the PagingCookie is not valid."}}
+  header x-ms-session-token: none
+webapi PartitionId a string: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-0"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-2"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi PartitionId with an or filter: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  header x-ms-session-token: none
+webapi page 1 of 3 (PageSize 2): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":true,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-5"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-0"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  PagingCookie: present
+  cookie: {cookie-1}
+webapi page 2 of 3 (PageSize 2, the cookie of page 1): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":true,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-2"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  PagingCookie: present
+  cookie: {cookie-2}
+webapi page 3 of 3 (PageSize 2, the cookie of page 2): 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-3"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"ed2-c-4"}],"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)"}
+  PagingCookie: absent
+=== server values ===
+boundary server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'ExecuteCosmosSqlQuery'.
+pipeline server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'ExecuteCosmosSqlQuery'.

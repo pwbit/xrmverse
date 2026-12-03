@@ -1,0 +1,1000 @@
+=== service ===
+service create by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:new service}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid=null, new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:new service}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create by id without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid=null, new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service create without an id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{id1}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {id1}
+  caller Target: new_ed1sensor Id={empty}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={id1}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service replace by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service replace by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:row service}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service replace by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:row service}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service replace by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service replace by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service replace by id of a row without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid=null, new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+service with a lookup value by id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row service}
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid, partitionid], new_accountid.Id={a:lookup account}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+service with a lookup value by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid, partitionid], new_accountid.Id={empty}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+service validation fails after the id was filled (ttlinseconds 0): XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, ttlinseconds, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+service validation fails after the id was filled (JSON): XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_payload, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+service id stored in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row service} already exists on entity 'new_ed1sensor'.
+  caller Target: new_ed1sensor Id={a:row service}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:row service}, partitionid: String="ed2-upsert-2"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row service}, partitionid="ed2-upsert-1", new_name="ed2-u-0-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+service partitionid value differs from the key: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:new service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+service partitionid value differs from the parameter: XrmdFaultException|0x80040203|400|The partitionid value of the 'new_ed1sensor' record differs from the partition the request names.
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-2", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+service lower-case upsert: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new service}
+  caller Target: new_ed1sensor Id={a:new service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new service}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new service}, partitionid="ed2-upsert-1", new_name="ed2-u-0", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+service on a standard table (account): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: none
+  caller Target: account Id={a:account service}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:account service}, name="ed2-u-0"
+service Target missing: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+service Target an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: EntityReference
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+=== pipeline ===
+pipeline create by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid=null, new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:new pipeline}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create by id without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid=null, new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline create without an id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{id2}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {id2}
+  caller Target: new_ed1sensor Id={empty}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={id2}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline replace by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline replace by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:row pipeline}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline replace by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:row pipeline}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline replace by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline replace by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline replace by id of a row without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid=null, new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline with a lookup value by id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row pipeline}
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid, partitionid], new_accountid.Id={a:lookup account}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline with a lookup value by key: XrmdFaultException|0x80040217|404|account With Id = {empty} Does Not Exist
+  caller Target: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid], new_accountid.Id={empty}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+pipeline validation fails after the id was filled (ttlinseconds 0): XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, ttlinseconds, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+pipeline validation fails after the id was filled (JSON): XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_payload, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline id stored in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row pipeline} already exists on entity 'new_ed1sensor'.
+  caller Target: new_ed1sensor Id={a:row pipeline}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:row pipeline}, partitionid: String="ed2-upsert-2"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+pipeline partitionid value differs from the key: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+pipeline partitionid value differs from the parameter: XrmdFaultException|0x80040203|400|The partitionid value of the 'new_ed1sensor' record differs from the partition the request names.
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-2", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+pipeline lower-case upsert: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new pipeline}
+  caller Target: new_ed1sensor Id={a:new pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new pipeline}, partitionid="ed2-upsert-1", new_name="ed2-u-1", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+pipeline on a standard table (account): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: none
+  caller Target: account Id={a:account pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:account pipeline}, name="ed2-u-1"
+pipeline Target missing: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+pipeline Target an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: EntityReference
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+=== boundary ===
+boundary create by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid=null, new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:new boundary}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create by id without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid=null, new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary create without an id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{id3}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {id3}
+  caller Target: new_ed1sensor Id={empty}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={id3}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary replace by key (pk and partitionid): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary replace by key (pk alone): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:row boundary}], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary replace by key (pk as a Guid string): OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: String="{a:row boundary}", partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary replace by id with the partitionId parameter: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary replace by id with the partitionid value: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary replace by id of a row without a partition: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_value]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid=null, new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+  --- stored account: no row ---
+boundary with a lookup value by id: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:row boundary}
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid, partitionid], new_accountid.Id={a:lookup account}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+boundary with a lookup value by key: XrmdFaultException|0x80040203|400|Key attributes (accountnumber) are not supported for entity 'account': xrmverse supports alternate keys only for elastic tables.
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_accountid, partitionid], new_accountid.Id={empty}
+  caller Target same instance=true, new_accountid same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary validation fails after the id was filled (ttlinseconds 0): XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, ttlinseconds, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary validation fails after the id was filled (JSON): XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:row boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_payload, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+boundary id stored in another partition: XrmdFaultException|0x80040237|412|A record that has the attribute values new_ed1sensorid = {a:row boundary} already exists on entity 'new_ed1sensor'.
+  caller Target: new_ed1sensor Id={a:row boundary}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:row boundary}, partitionid: String="ed2-upsert-2"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+boundary partitionid value differs from the key: XrmdFaultException|0x80040203|400|The key attribute partitionid and the partitionid value of the new 'new_ed1sensor' record differ.
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-2", KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary partitionid value differs from the parameter: XrmdFaultException|0x80040203|400|The partitionid value of the 'new_ed1sensor' record differs from the partition the request names.
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-2", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary lower-case upsert: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:new boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:new boundary}
+  caller Target: new_ed1sensor Id={a:new boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:new boundary}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  caller Target same instance=true
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:new boundary}, partitionid="ed2-upsert-1", new_name="ed2-u-2", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored account: no row ---
+boundary on a standard table (account): NotSupportedException|-|-|Request 'Upsert' is not supported yet.
+  caller Target: account Id={a:account boundary}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Target same instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary Target missing: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+boundary Target an EntityReference: XrmdFaultException|0x80040203|400|Required parameter 'Target' of request 'Upsert' is missing or not a Entity.
+  caller Target: EntityReference
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+=== webapi ===
+webapi create by key (pk and partitionid): 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi create by key (pk alone): 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi create by key (pk as a Guid string): 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid='{a:new webapi}',partitionid='ed2-upsert-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi create by id with the partitionId parameter: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi create by id with the partitionid value: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi create by id without a partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi replace by key (pk and partitionid): 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:row webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3", new_value=5, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi replace by key (pk alone): 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:row webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid=null, new_name="ed2-u-3", new_value=5, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi replace by key (pk as a Guid string): 400 {"error":{"code":"0x80040203","message":"Invalid key 'new_ed1sensorid='{a:row webapi}',partitionid='ed2-upsert-1'' for entity set 'new_ed1sensors': the key 'new_ed1sensorid' must be a GUID (not quoted)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi replace by id with the partitionId parameter: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi replace by id with the partitionid value: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:row webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi replace by id of a row without a partition: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:row webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid=null, new_name="ed2-u-3", new_value=5, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi with a lookup value by id: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:row webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi with a lookup value by key: 400 {"error":{"code":"0x80040203","message":"Invalid 'new_accountid@odata.bind' value '/accounts(accountnumber='ed2')': expected \"/<entityset>(<id>)\"."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi validation fails after the id was filled (ttlinseconds 0): 400 {"error":{"code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi validation fails after the id was filled (JSON): 400 {"error":{"code":"0x80040203","message":"Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi id stored in another partition: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:row webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:row webapi}, partitionid="ed2-upsert-1", new_name="ed2-u-3-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+  --- stored account: no row ---
+webapi partitionid value differs from the key: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi partitionid value differs from the parameter: 404 {"error":{"code":"0x80040217","message":"new_ed1sensor With Id = {a:new webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: no row ---
+webapi on a standard table (account): 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:account webapi}, name="ed2-u-3"
+=== extra ===
+service UpsertAsync createOnly false, no row: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:extra new}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:extra new}
+  caller Target: new_ed1sensor Id={a:extra new}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:extra new}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:extra new}, partitionid="ed2-upsert-1", new_name="ed2-u-x", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+service UpsertAsync createOnly false, row exists: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed1sensor"
+    Id: Guid:{a:extra row}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:extra row}
+  caller Target: new_ed1sensor Id={a:extra row}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed1sensorid: Guid={a:extra row}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:extra row}, partitionid="ed2-upsert-1", new_name="ed2-u-x", new_value=5, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={a:owner}
+service UpsertAsync createOnly true, no row: XrmdFaultException|0x80040203|400|Create-only upsert is not supported for the elastic table 'new_ed1sensor'.
+  caller Target: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:extra new}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value]
+  --- stored new_ed1sensor: no row ---
+service UpsertAsync createOnly true, row exists: XrmdFaultException|0x80040203|400|Create-only upsert is not supported for the elastic table 'new_ed1sensor'.
+  caller Target: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:extra row}, partitionid: String="ed2-upsert-1"], Attributes=[new_name, new_value]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:extra row}, partitionid="ed2-upsert-1", new_name="ed2-u-x-arranged", new_value=1, ttlinseconds=3600, new_payload="{"kept":false}", new_notes="notes", new_accountid={a:lookup account}, ownerid={a:owner}
+pipeline server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'Upsert'.
+  caller Target: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:extra new}, partitionid: String="ed2-upsert-1"], Attributes=[new_name]
+  --- stored new_ed1sensor: no row ---
+boundary server values: InvalidOperationException|-|-|Server values are written on a Create only, not on 'Upsert'.
+  caller Target: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:extra new}, partitionid: String="ed2-upsert-1"], Attributes=[new_name]
+  --- stored new_ed1sensor: no row ---
+=== new_ed2cosmos ===
+service replace by key of a row with a file, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row service}
+  caller Target: new_ed2cosmos Id={a:cosmos row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row service}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor service}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row service}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor service}
+  stored new_doc: the arranged file
+service create by key, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row service}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row service}
+  caller Target: new_ed2cosmos Id={a:cosmos row service}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row service}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor service}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row service}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor service}
+  stored new_doc: none
+pipeline replace by key of a row with a file, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row pipeline}
+  caller Target: new_ed2cosmos Id={a:cosmos row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor pipeline}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row pipeline}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor pipeline}
+  stored new_doc: the arranged file
+pipeline create by key, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row pipeline}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row pipeline}
+  caller Target: new_ed2cosmos Id={a:cosmos row pipeline}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row pipeline}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor pipeline}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row pipeline}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor pipeline}
+  stored new_doc: none
+boundary replace by key of a row with a file, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:False
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row boundary}
+  caller Target: new_ed2cosmos Id={a:cosmos row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row boundary}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor boundary}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row boundary}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor boundary}
+  stored new_doc: the arranged file
+boundary create by key, a lookup to the sensor by key: OK UpsertResponse|Upsert
+  result RecordCreated: Boolean:True
+  result Target: EntityReference
+    LogicalName: String:"new_ed2cosmos"
+    Id: Guid:{a:cosmos row boundary}
+    Name: null
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  result x-ms-session-token: 0:{version} = version of row {a:cosmos row boundary}
+  caller Target: new_ed2cosmos Id={a:cosmos row boundary}, partitionid="ed2-upsert-1", KeyAttributes=[new_ed2cosmosid: Guid={a:cosmos row boundary}, partitionid: String="ed2-upsert-1"], Attributes=[pb_name, new_sensorid, partitionid], new_sensorid.Id={a:sensor boundary}
+  caller Target same instance=true, new_sensorid same instance=true
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:cosmos row boundary}, partitionid="ed2-upsert-1", pb_name="ed2-u-c", new_text=null, new_sensorid={a:sensor boundary}
+  stored new_doc: none

@@ -258,15 +258,18 @@ public static class CoreSdkBoundary
     /// nothing); a write by key (an elastic table, which the core marks on the Target, <see cref="CoreTargetMarks.IsElastic"/>; key
     /// attributes on the Target or on a reference value) gets ids and its <c>partitionid</c>, so the Target is written out into its twin.
     /// An Assign by key gets the assignee's id filled in the same way, and so does the <c>Target</c> by key of a CalculateRollupField
-    /// (S.2e4a, Decision 6: the core fills the id of an elastic row's primary-id key in place, before any later fault). A Target without
-    /// an SDK twin (a model caller) has nothing to keep.
+    /// (S.2e4a, Decision 6: the core fills the id of an elastic row's primary-id key in place, before any later fault). The elastic
+    /// Upsert's Target follows the Create's and the Update's rule (S.2e4d2, Decision 3: the core marks it elastic before anything can
+    /// fail and validates it in place, so its id and <c>partitionid</c> from the key, also when a later check refuses it, reach the
+    /// caller's <c>Entity</c> as the SDK handler's in-place change did). A Target without an SDK twin (a model caller) has nothing to keep.
     /// Invariant: the model bodies do change the Target in place (validation strips calculated values, a write by key fills ids and
     /// <c>partitionid</c>), and this method is what copies exactly those changes onto the caller's <c>Entity</c>; the request itself
     /// is otherwise current as it is, so the SDK request is not written out again.
     /// </summary>
     private static void KeepCallerTarget(SdkMirror mirror, Request request)
     {
-        if ((IsMessage(request, "Create") || IsMessage(request, "Update")) && request.Parameters.TryGetValue("Target", out var target)
+        if ((IsMessage(request, "Create") || IsMessage(request, "Update") || IsMessage(request, "Upsert"))
+            && request.Parameters.TryGetValue("Target", out var target)
             && target is Record record && mirror.TryGetSdk(record, out var twin) && twin is Entity entity)
         {
             if (CoreTargetMarks.IsElastic(record) || record.KeyAttributes.Count > 0
@@ -376,6 +379,10 @@ internal static class CoreResponses
             // S.2e4c2 Decision 4: the mail messages.
             "SendEmail" => new SendEmailResponse(),
             "GetTrackingTokenEmail" => new GetTrackingTokenEmailResponse(),
+            // S.2e4d2 Decision 2: the Cosmos query, answered with the plain response its SDK handler returned.
+            "ExecuteCosmosSqlQuery" => new OrganizationResponse(),
+            // S.2e4d2 Decision 3: the elastic Upsert (a standard one is answered by the pipeline's merge stage, never by the core).
+            "Upsert" => new UpsertResponse(),
             _ => throw new ArgumentOutOfRangeException(nameof(canonicalName), canonicalName, "Not a message on the model."),
         };
         response.ResponseName = canonicalName;

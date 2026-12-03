@@ -11,24 +11,15 @@ using Xrmd.Model.Records;
 namespace Xrmd.Core.Elastic;
 
 /// <summary>
-/// S.2e4d1 (Decision 2): the SDK half of <see cref="ElasticRecordKey"/>, for the SDK callers that stay (<c>ElasticUpsert</c>, the
-/// organization service's rollup target). Each member reads its SDK sources and calls the model
-/// member with no value conversion: the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>), the key attributes
-/// copied in order, a request holding only the <c>partitionId</c> parameters and a record holding only the target's <c>partitionid</c>.
-/// Key and partition values are a <see cref="Guid"/>, a <see cref="string"/> or refused by type, so every fault and text is the model
-/// member's. Transitional: removed with the SDK callers (S.2e4d2, S.2f).
+/// S.2e4d1 (Decision 2): the SDK half of <see cref="ElasticRecordKey"/>, for the SDK caller that stays (the organization service's rollup
+/// target, <c>CoreOperations.NormalizeRollupTarget</c>; S.2e4d2 Decision 3 removed the SDK <c>From</c>, whose only caller was the SDK
+/// <c>ElasticUpsert</c>). Each member reads its SDK sources and calls the model member with no value conversion: the table's own model
+/// (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>), the key attributes copied in order and a request holding only the
+/// <c>partitionId</c> parameters. Key and partition values are a <see cref="Guid"/>, a <see cref="string"/> or refused by type, so every
+/// fault and text is the model member's. Transitional: removed with the SDK callers (S.2f).
 /// </summary>
 public readonly partial record struct ElasticRecordKey
 {
-    /// <summary>The SDK half of <see cref="From(Xrmd.Model.Metadata.TableDefinition, Guid, IDictionary{string, object?}?, Request?, Record?)"/>.</summary>
-    /// <exception cref="XrmdFaultException">As the model member.</exception>
-    public static ElasticRecordKey From(EntityMetadata m, Guid id, KeyAttributeCollection? keys, OrganizationRequest? request,
-        Entity? target = null)
-    {
-        ArgumentNullException.ThrowIfNull(m);
-        return From(m.ToModel(), id, KeysOf(keys), PartitionRequestOf(request), PartitionTargetOf(target));
-    }
-
     /// <summary>The SDK half of <see cref="Of(Xrmd.Model.Metadata.TableDefinition, RecordReference, Request?)"/>.</summary>
     /// <exception cref="XrmdFaultException">As the model member.</exception>
     public static ElasticRecordKey? Of(EntityMetadata m, EntityReference target, OrganizationRequest? request)
@@ -83,35 +74,19 @@ public readonly partial record struct ElasticRecordKey
                 model.Parameters[name] = value;
         return model;
     }
-
-    /// <summary>A record holding only the <c>partitionid</c> value of <paramref name="target"/> when it has one; null for no target.</summary>
-    private static Record? PartitionTargetOf(Entity? target)
-    {
-        if (target is null) return null;
-        var model = new Record(target.LogicalName ?? "", target.Id);
-        if (target.Attributes.TryGetValue(ElasticTables.PartitionId, out var partition))
-            model[ElasticTables.PartitionId] = partition;
-        return model;
-    }
 }
 
 /// <summary>
-/// S.2e4d1 (Decision 4): the SDK half of <see cref="ElasticRecords"/>, for the SDK callers that stay (<c>ElasticUpsert</c>,
-/// <c>ElasticBulkMessages</c>, the organization service, the file messages' Update). <see cref="FindAsync(DataSession, EntityMetadata, ElasticRecordKey, bool, CancellationToken)"/>,
+/// S.2e4d1 (Decision 4): the SDK half of <see cref="ElasticRecords"/>, for the SDK callers that stay (the organization service's SDK edge:
+/// <c>CarryParameters</c> and <c>CarrySessionToken</c> on its single-record requests and on the singles of its elastic bulk fan-out, whose
+/// loop is on the model since S.2e4d2 Decision 4; the file messages' Update; <c>WithSessionTokenAsync</c> for the test
+/// <c>CoreCrudModelTests</c> only; S.2e4d2 Decision 3 removed the SDK <c>FindAsync</c>, whose only caller was the SDK <c>ElasticUpsert</c>).
 /// <see cref="StoredPartitionAsync(DataSession, EntityMetadata, Guid, CancellationToken)"/> and <see cref="WithSessionTokenAsync"/>
 /// call the model members on the table's own model (<see cref="SdkMetadataView.ToModel(EntityMetadata)"/>); the others are SDK-edge
-/// members, moved as they were. Transitional: removed with the SDK callers (S.2e4d2, S.2f).
+/// members, moved as they were. Transitional: removed with the SDK callers (S.2f).
 /// </summary>
 public static partial class ElasticRecords
 {
-    /// <summary>The SDK half of <see cref="FindAsync(DataSession, Xrmd.Model.Metadata.TableDefinition, ElasticRecordKey, bool, CancellationToken)"/>.</summary>
-    public static Task<(bool Found, string? Partition)> FindAsync(DataSession s, EntityMetadata m, ElasticRecordKey key, bool lockRow,
-        CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(m);
-        return FindAsync(s, m.ToModel(), key, lockRow, ct);
-    }
-
     /// <summary>The SDK half of <see cref="StoredPartitionAsync(DataSession, Xrmd.Model.Metadata.TableDefinition, Guid, CancellationToken)"/>.</summary>
     public static Task<(bool Found, string? Partition)> StoredPartitionAsync(DataSession s, EntityMetadata m, Guid id, CancellationToken ct)
     {

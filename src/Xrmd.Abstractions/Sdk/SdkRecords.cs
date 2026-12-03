@@ -1,9 +1,11 @@
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Model.Security;
+using Xrmd.Model.Serialization;
 
 namespace Xrmd.Abstractions.Sdk;
 
@@ -12,7 +14,7 @@ namespace Xrmd.Abstractions.Sdk;
 /// copies into new instances; the model and the SDK object never share a mutable collection.
 /// <para>
 /// Known value types, converted recursively both ways: AccessRights (to AccessMask), PrincipalAccess, RolePrivilege and their exact arrays (see <c>Xrmd.Model.Security</c>), OptionSetValue, OptionSetValueCollection, Money, EntityReference,
-/// Entity, EntityCollection, EntityReferenceCollection, AliasedValue, ColumnSet (with its AttributeExpressions), QueryExpression, QueryByAttribute and FetchExpression (see <see cref="SdkQueries"/>), Relationship and exact arrays of Entity, EntityReference, OptionSetValue,
+/// Entity, EntityCollection, EntityReferenceCollection, AliasedValue, ParameterCollection held as a value (a subclass included, to ParameterBag, S.2e4d2), ColumnSet (with its AttributeExpressions), QueryExpression, QueryByAttribute and FetchExpression (see <see cref="SdkQueries"/>), Relationship and exact arrays of Entity, EntityReference, OptionSetValue,
 /// Money or object (exact array types only; string[], arrays of other types and subtype arrays pass through). Primitives and anything else (for example BooleanManagedProperty, byte[])
 /// pass through unchanged, as the same instance: byte[], string[] and the other pass-through values are shared by reference between the
 /// SDK object and the model object, not copied.
@@ -387,6 +389,7 @@ public static class SdkRecords
         FetchExpression q => q.ToModel(),
         Relationship r => r.ToModel(),
         AliasedValue a => new AliasedColumnValue(a.EntityLogicalName, a.AttributeLogicalName, ValueToModel(a.Value)),
+        ParameterCollection b => ToBag(b),
         AccessRights r => (AccessMask)(int)r,
         PrincipalAccess p => PrincipalToModel(p),
         RolePrivilege p => PrivilegeToModel(p),
@@ -417,6 +420,7 @@ public static class SdkRecords
         FetchQuery q => q.ToSdk(),
         RelationshipName r => r.ToSdk(),
         AliasedColumnValue a => new AliasedValue(a.EntityLogicalName, a.AttributeLogicalName, ValueToSdk(a.Value)),
+        ParameterBag b => ToCollection(b),
         AccessMask m => (AccessRights)(int)m,
         PrincipalAccessValue p => PrincipalToSdk(p),
         PrivilegeGrant g => PrivilegeToSdk(g),
@@ -429,6 +433,48 @@ public static class SdkRecords
         object[] a when a.GetType() == typeof(object[]) => Array.ConvertAll(a, ValueToSdk),
         _ => value,
     };
+
+    // S.2e4d2 (ruling F1): a parameter collection held as a value (ExecuteCosmosSqlQuery's QueryParameters), its values converted
+    // recursively, in order. These converters copy, so a collection that holds itself (directly or through a record) would recurse
+    // without end: past the nesting bound of SdkRemoteContext (BagStep per collection, BagLimit in all) a collection is its own twin,
+    // as every nested collection was before S.2e4d2.
+    private const int BagStep = 4;
+    private const int BagLimit = ContextXml.MaxNesting - 8;
+
+    [ThreadStatic]
+    private static int _bagDepth;
+
+    private static object ToBag(ParameterCollection source)
+    {
+        if (_bagDepth + BagStep > BagLimit) return source;
+        _bagDepth += BagStep;
+        try
+        {
+            var bag = new ParameterBag();
+            foreach (var p in source) bag[p.Key] = ValueToModel(p.Value);
+            return bag;
+        }
+        finally
+        {
+            _bagDepth -= BagStep;
+        }
+    }
+
+    private static object ToCollection(ParameterBag source)
+    {
+        if (_bagDepth + BagStep > BagLimit) return source;
+        _bagDepth += BagStep;
+        try
+        {
+            var collection = new ParameterCollection();
+            foreach (var p in source) collection[p.Key] = ValueToSdk(p.Value);
+            return collection;
+        }
+        finally
+        {
+            _bagDepth -= BagStep;
+        }
+    }
 
     // Access and privilege values: the rules of Xrmd.Security.Sdk.SdkSecurityTypes (Abstractions cannot reference Xrmd.Security). The
     // access flags are cast by int value; the privilege depth is range-checked.

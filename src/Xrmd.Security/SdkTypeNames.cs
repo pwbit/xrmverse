@@ -1,4 +1,5 @@
 using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Model.Security;
@@ -34,6 +35,8 @@ internal static class SdkTypeNames
         [typeof(PrincipalAccessValue)] = "Microsoft.Crm.Sdk.Messages.PrincipalAccess",
         [typeof(PrivilegeGrant)] = "Microsoft.Crm.Sdk.Messages.RolePrivilege",
         [typeof(ParameterBag)] = "Microsoft.Xrm.Sdk.ParameterCollection",
+        // S.2e4d2 Task 2 (fix round 1): the entity filters, which the SDK mirror reads in by value.
+        [typeof(MetadataFilters)] = "Microsoft.Xrm.Sdk.Metadata.EntityFilters",
     };
 
     /// <summary>The name a fault text shows for a value of <paramref name="type"/>.</summary>
@@ -41,6 +44,18 @@ internal static class SdkTypeNames
     {
         ArgumentNullException.ThrowIfNull(type);
         return SdkName(type) is { } full ? full[(full.LastIndexOf('.') + 1)..] : type.Name;
+    }
+
+    /// <summary>
+    /// S.2e4d2 Task 2 (fix round 1): the full type name a fault text prints for <paramref name="value"/> (the <c>QueryParameters</c>
+    /// refusal of ExecuteCosmosSqlQuery): <c>null</c> for null, the full name of the SDK type the caller sent for a model value the
+    /// mirror read in (an array of one with <c>[]</c>), and the value's own full name for any other type.
+    /// </summary>
+    public static string FullName(object? value)
+    {
+        if (value is null) return "null";
+        var type = value.GetType();
+        return SdkName(type) ?? type.FullName ?? type.Name;
     }
 
     /// <summary>

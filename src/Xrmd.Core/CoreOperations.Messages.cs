@@ -91,7 +91,7 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// True for a core message whose body runs on the model (the eight CRUD messages, S.2e3b; the share and record team messages,
-    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
+    /// S.2e3c1 Task 3; the role privilege messages, RetrieveExchangeRate and RetrieveEntityChanges, Task 4; the queue messages, Task 5; ExecuteWorkflow, refused, Task 6; CalculateRollupField, S.2e4a; the four duplicate messages, S.2e4b; SendEmail and GetTrackingTokenEmail, S.2e4c2; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2): a core message of <see cref="CoreMessages"/> that is not bridged (<see cref="CoreSdkMessages.Bridged"/>). The
     /// SDK boundary (<see cref="CoreSdkBoundary"/>) pairs its model response with today's typed SDK response. Each such name has a model case in
     /// <see cref="ExecuteMessageAsync"/> and a typed response in <see cref="CoreResponses.Typed"/>.
     /// Invariant: the model response of each such message is named with its canonical name, because the boundary pairs it with
@@ -117,7 +117,7 @@ public sealed partial class CoreOperations
     /// A core message, named <paramref name="canonicalName"/> (the canonical case of <see cref="CoreMessages"/>, or the request's own
     /// name when it is no core message), on the model request: a message on the model runs its model body (the CRUD messages,
     /// <see cref="ExecuteCrudAsync"/>; the access messages, <see cref="ExecuteAccessAsync"/>; the role privilege, currency and change
-    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>; PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and BulkDetectDuplicates, S.2e4b, <see cref="ExecuteDuplicatesAsync"/>; SendEmail and GetTrackingTokenEmail, S.2e4c2, <see cref="ExecuteMailAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
+    /// tracking messages, <see cref="ExecuteRoleCurrencyOrChangeAsync"/>; the queue messages, <see cref="ExecuteQueueAsync"/>; ExecuteWorkflow, refused; CalculateRollupField, S.2e4a, <see cref="CalculateRollupFieldAsync"/>; PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and BulkDetectDuplicates, S.2e4b, <see cref="ExecuteDuplicatesAsync"/>; SendEmail and GetTrackingTokenEmail, S.2e4c2, <see cref="ExecuteMailAsync"/>; ExecuteCosmosSqlQuery and the elastic Upsert, S.2e4d2, <see cref="ExecuteElasticAsync"/>); any other name goes to its SDK handler through <see cref="CoreSdkMessages.ExecuteAsync"/>.
     /// </summary>
     /// <exception cref="NotSupportedException">A name that is no core message (today's text, from the SDK switch).</exception>
     private async Task<Response> ExecuteMessageAsync(Request request, string canonicalName, CoreCall call, CancellationToken ct)
@@ -133,6 +133,7 @@ public sealed partial class CoreOperations
         if (canonicalName == CalculateRollupFieldMessage) return await CalculateRollupFieldAsync(request, call, ct);
         if (DuplicateMessages.Contains(canonicalName)) return await ExecuteDuplicatesAsync(request, canonicalName, call, ct);
         if (MailMessages.Contains(canonicalName)) return await ExecuteMailAsync(request, canonicalName, call, ct);
+        if (ElasticMessages.Contains(canonicalName)) return await ExecuteElasticAsync(request, canonicalName, call, ct);
         return await ExecuteCrudAsync(request, canonicalName, call, ct);
     }
 
@@ -392,9 +393,10 @@ public sealed partial class CoreOperations
 
     /// <summary>
     /// <paramref name="response"/> with the session token of the write of <paramref name="id"/> on an elastic table
-    /// (<see cref="ElasticRecords.SessionTokenAsync"/>); unchanged for a standard table.
+    /// (<see cref="ElasticRecords.SessionTokenAsync"/>); unchanged for a standard table. Internal for the elastic Upsert
+    /// (<see cref="ElasticUpsert"/>, S.2e4d2 Decision 3).
     /// </summary>
-    private static async Task<Response> WithSessionTokenAsync(DataSession s, Model.Metadata.TableDefinition table,
+    internal static async Task<Response> WithSessionTokenAsync(DataSession s, Model.Metadata.TableDefinition table,
         Guid id, Response response, CancellationToken ct)
     {
         if (await ElasticRecords.SessionTokenAsync(s, table, id, ct) is { } token) response.Results[ElasticRecords.SessionToken] = token;

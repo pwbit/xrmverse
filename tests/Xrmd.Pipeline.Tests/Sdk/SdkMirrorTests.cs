@@ -207,6 +207,26 @@ public class SdkMirrorTests
         Assert.Equal(typeof(Entity), sdk["X"].GetType());
     }
 
+    /// <summary>S.2e4d2 (final review I1): a nested ParameterCollection subclass is twinned like a plain one, and comes back as the
+    /// caller's own instance.</summary>
+    [Fact]
+    public void A_nested_ParameterCollection_subclass_is_twinned_and_comes_back()
+    {
+        var mirror = new SdkMirror();
+        var nested = new SubCollection { ["@v"] = new OptionSetValue(2) };
+        var bag = new ParameterCollection { ["QueryParameters"] = nested };
+
+        var model = mirror.In(bag)!;
+        var inner = Assert.IsType<ParameterBag>(model["QueryParameters"]);
+        Assert.Equal(new ChoiceValue(2), inner["@v"]);
+
+        var back = mirror.Out(model)!;
+        Assert.Same(nested, back["QueryParameters"]);
+        Assert.Equal(2, ((OptionSetValue)nested["@v"]).Value);
+    }
+
+    private sealed class SubCollection : ParameterCollection;
+
     [Fact]
     public void Pass_through_keeps_the_instance()
     {

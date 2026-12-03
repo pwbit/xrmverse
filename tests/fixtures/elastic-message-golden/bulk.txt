@@ -1,0 +1,795 @@
+=== service ===
+service CreateMultiple three rows: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[3] [{a:A service}, {a:B service}, {a:C service}]
+  result x-ms-session-token: 0:{version} = version of row {a:C service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service CreateMultiple without ids: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[1] [{id1}]
+  result x-ms-session-token: 0:{version} = version of row {id1}
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={id1}, partitionid="ed2-bulk-1", new_name="ed2-b-0-noid", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpdateMultiple two rows: OK UpdateMultipleResponse|UpdateMultiple
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=21, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=22, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpsertMultiple a replace and a create: OK UpsertMultipleResponse|UpsertMultiple
+  result Results: UpsertResponse[] distinct instances=true
+    [0]: UpsertResponse|Upsert RecordCreated=false Target=new_ed1sensor:{a:A service} token=0:{version} = version of row {a:A service} keys=[RecordCreated, Target, x-ms-session-token]
+    [1]: UpsertResponse|Upsert RecordCreated=true Target=new_ed1sensor:{a:B service} token=0:{version} = version of row {a:B service} keys=[RecordCreated, Target, x-ms-session-token]
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=32, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service DeleteMultiple by key: OK OrganizationResponse|DeleteMultiple
+  result x-ms-session-token: none
+  caller Targets[0]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1"]
+  caller Targets[1]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1"]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service DeleteMultiple by id with the partitionId parameter: OK OrganizationResponse|DeleteMultiple
+  result x-ms-session-token: none
+  caller Targets[0]: new_ed1sensor Id={a:A service}, KeyAttributes=[]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, KeyAttributes=[]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service a failing target first: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:A service}","RequestIndex":0,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service a failing target in the middle: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:B service}","RequestIndex":1,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service a failing target last: XrmdFaultException|0x80040203|400|Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647].
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:C service}","RequestIndex":2,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service two failures with different statuses: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:A service} Does Not Exist
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:A service}","RequestIndex":0,"StatusCode":404},{"Id":"{a:B service}","RequestIndex":1,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=3, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service a validation failure (a name too long): XrmdFaultException|0x80040203|400|Attribute 'new_name' of entity 'new_ed1sensor' is 108 characters long; MaxLength is 100.
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:B service}","RequestIndex":1,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service a validation failure (JSON): XrmdFaultException|0x80040203|400|Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5.
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:B service}","RequestIndex":1,"StatusCode":400}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_payload]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpdateMultiple a repeated id: OK UpdateMultipleResponse|UpdateMultiple
+  result x-ms-session-token: 0:{version} = version of row {a:A service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=41, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpdateMultiple a repeated id that fails first: XrmdFaultException|0x80040217|404|new_ed1sensor With Id = {a:A service} Does Not Exist
+  error detail Plugin.BulkApiErrorDetails: [{"Id":"{a:A service}","RequestIndex":0,"StatusCode":404}]
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpsertMultiple an id twice: XrmdFaultException|0x80040203|400|UpsertMultiple names the 'new_ed1sensor' record {a:B service} more than once: each target must be a different record.
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpdateMultiple by key: OK UpdateMultipleResponse|UpdateMultiple
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:A service}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:B service}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0-arranged", new_value=51, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0-arranged", new_value=52, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpsertMultiple by key: OK UpsertMultipleResponse|UpsertMultiple
+  result Results: UpsertResponse[] distinct instances=true
+    [0]: UpsertResponse|Upsert RecordCreated=false Target=new_ed1sensor:{a:A service} token=0:{version} = version of row {a:A service} keys=[RecordCreated, Target, x-ms-session-token]
+    [1]: UpsertResponse|Upsert RecordCreated=true Target=new_ed1sensor:{a:B service} token=0:{version} = version of row {a:B service} keys=[RecordCreated, Target, x-ms-session-token]
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[new_ed1sensorid: Guid={a:A service}, partitionid: String="ed2-bulk-1"], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[new_ed1sensorid: Guid={a:B service}, partitionid: String="ed2-bulk-1"], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: OK UpsertMultipleResponse|UpsertMultiple
+  result Results: UpsertResponse[] distinct instances=true
+    [0]: UpsertResponse|Upsert RecordCreated=false Target=new_ed1sensor:{a:A service} token=0:{version} = version of row {a:A service} keys=[RecordCreated, Target, x-ms-session-token]
+    [1]: UpsertResponse|Upsert RecordCreated=true Target=new_ed1sensor:{a:B service} token=0:{version} = version of row {a:B service} keys=[RecordCreated, Target, x-ms-session-token]
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service UpdateMultiple with the partitionId parameter: OK UpdateMultipleResponse|UpdateMultiple
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0-arranged", new_value=61, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0-arranged", new_value=62, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service CreateMultiple cancelled: OperationCanceledException|-|-|The operation was canceled.
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service Targets missing: XrmdFaultException|0x80040203|400|Required parameter 'Targets' of request 'CreateMultiple' is missing.
+  caller Targets: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service Targets empty: XrmdFaultException|0x80040203|400|Request 'CreateMultiple' needs at least one target.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service Targets of another table: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a 'account' record: every target must be a record of 'new_ed1sensor'.
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: account Id={a:D service}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service Targets of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_ed2nosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+  caller Targets[0]: new_ed2nosuch Id={a:A service}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service DeleteMultiple on account: XrmdFaultException|0x80040203|400|DeleteMultiple has not yet been implemented.
+  caller Targets[0]: account Id={a:D service}, KeyAttributes=[]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:D service}, name="ed2-b-0-arranged"
+service CreateMultiple on account: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[2] [{a:D service}, {a:E service}]
+  result x-ms-session-token: none
+  caller Targets[0]: account Id={a:D service}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Targets[1]: account Id={a:E service}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 2 row(s) ---
+  accountid={a:D service}, name="ed2-b-0"
+  accountid={a:E service}, name="ed2-b-0"
+service CreateMultiple whose rows share one lookup value: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[3] [{a:A service}, {a:B service}, {a:C service}]
+  result x-ms-session-token: 0:{version} = version of row {a:C service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed1sensor Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[2]: new_ed1sensor Id={a:C service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, account:{a:shared account}, one instance=true
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:shared account}, ownerid={user}
+  new_ed1sensorid={a:B service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:shared account}, ownerid={user}
+  new_ed1sensorid={a:C service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:shared account}, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+service CreateMultiple of new_ed2cosmos whose rows share one choice and one lookup value: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[2] [{a:A service}, {a:B service}]
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed2cosmos Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000000, option:100000000, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:A service}, partitionid="ed2-bulk-1", pb_name="ed2-b-0", new_choice=100000000, new_accountid={a:shared account}, ttlinseconds=null, ownerid={user}
+  new_ed2cosmosid={a:B service}, partitionid="ed2-bulk-1", pb_name="ed2-b-0", new_choice=100000000, new_accountid={a:shared account}, ttlinseconds=null, ownerid={user}
+  --- stored account: no row ---
+service UpsertMultiple of new_ed2cosmos whose rows share one choice and one lookup value: OK UpsertMultipleResponse|UpsertMultiple
+  result Results: UpsertResponse[] distinct instances=true
+    [0]: UpsertResponse|Upsert RecordCreated=false Target=new_ed2cosmos:{a:A service} token=0:{version} = version of row {a:A service} keys=[RecordCreated, Target, x-ms-session-token]
+    [1]: UpsertResponse|Upsert RecordCreated=true Target=new_ed2cosmos:{a:B service} token=0:{version} = version of row {a:B service} keys=[RecordCreated, Target, x-ms-session-token]
+  result x-ms-session-token: 0:{version} = version of row {a:B service}
+  caller Targets[0]: new_ed2cosmos Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 2 row(s) ---
+  new_ed2cosmosid={a:A service}, partitionid="ed2-bulk-1", pb_name="ed2-b-0", new_choice=100000001, new_accountid={a:shared account}, ttlinseconds=null, ownerid={user}
+  new_ed2cosmosid={a:B service}, partitionid="ed2-bulk-1", pb_name="ed2-b-0", new_choice=100000001, new_accountid={a:shared account}, ttlinseconds=null, ownerid={user}
+  --- stored account: no row ---
+service createmultiple in lower case: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[1] [{a:A service}]
+  result x-ms-session-token: 0:{version} = version of row {a:A service}
+  caller Targets[0]: new_ed1sensor Id={a:A service}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A service}, partitionid="ed2-bulk-1", new_name="ed2-b-0", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+=== pipeline ===
+pipeline CreateMultiple three rows: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline CreateMultiple without ids: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpdateMultiple two rows: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpsertMultiple a replace and a create: InvalidOperationException|-|-|UpsertMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline DeleteMultiple by key: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1"]
+  caller Targets[1]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1"]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline DeleteMultiple by id with the partitionId parameter: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, KeyAttributes=[]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, KeyAttributes=[]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline a failing target first: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline a failing target in the middle: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline a failing target last: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline two failures with different statuses: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline a validation failure (a name too long): InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline a validation failure (JSON): InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_payload]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpdateMultiple a repeated id: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpdateMultiple a repeated id that fails first: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpsertMultiple an id twice: InvalidOperationException|-|-|UpsertMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpdateMultiple by key: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:A pipeline}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:B pipeline}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpsertMultiple by key: InvalidOperationException|-|-|UpsertMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:A pipeline}, partitionid: String="ed2-bulk-1"], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:B pipeline}, partitionid: String="ed2-bulk-1"], Attributes=[new_name]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: InvalidOperationException|-|-|UpsertMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpdateMultiple with the partitionId parameter: InvalidOperationException|-|-|UpdateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B pipeline}, partitionid="ed2-bulk-1", new_name="ed2-b-1-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline Targets missing: InvalidOperationException|-|-|CreateMultiple on '' is not a standard-table bulk request: the organization service routes it.
+  caller Targets: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline Targets empty: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline Targets of another table: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: account Id={a:D pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline Targets of an unknown table: InvalidOperationException|-|-|CreateMultiple on 'new_ed2nosuch' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed2nosuch Id={a:A pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline DeleteMultiple on account: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: account Id={a:D pipeline}, KeyAttributes=[]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:D pipeline}, name="ed2-b-1-arranged"
+pipeline CreateMultiple on account: OK CreateMultipleResponse|CreateMultiple
+  result Ids: Guid[2] [{a:D pipeline}, {a:E pipeline}]
+  result x-ms-session-token: none
+  caller Targets[0]: account Id={a:D pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Targets[1]: account Id={a:E pipeline}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 2 row(s) ---
+  accountid={a:D pipeline}, name="ed2-b-1"
+  accountid={a:E pipeline}, name="ed2-b-1"
+pipeline CreateMultiple whose rows share one lookup value: InvalidOperationException|-|-|CreateMultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed1sensor Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[2]: new_ed1sensor Id={a:C pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, account:{a:shared account}, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline CreateMultiple of new_ed2cosmos whose rows share one choice and one lookup value: InvalidOperationException|-|-|CreateMultiple on 'new_ed2cosmos' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed2cosmos Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000000, option:100000000, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+pipeline UpsertMultiple of new_ed2cosmos whose rows share one choice and one lookup value: InvalidOperationException|-|-|UpsertMultiple on 'new_ed2cosmos' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed2cosmos Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:A pipeline}, partitionid="ed2-bulk-1", pb_name="ed2-b-1-arranged", new_choice=100000000, new_accountid=null, ttlinseconds=3600, ownerid={user}
+  --- stored account: no row ---
+pipeline createmultiple in lower case: InvalidOperationException|-|-|createmultiple on 'new_ed1sensor' is not a standard-table bulk request: the organization service routes it.
+  caller Targets[0]: new_ed1sensor Id={a:A pipeline}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+=== boundary ===
+boundary CreateMultiple three rows: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary CreateMultiple without ids: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpdateMultiple two rows: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpsertMultiple a replace and a create: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary DeleteMultiple by key: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1"]
+  caller Targets[1]: new_ed1sensor Id={empty}, KeyAttributes=[new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1"]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary DeleteMultiple by id with the partitionId parameter: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, KeyAttributes=[]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, KeyAttributes=[]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary a failing target first: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary a failing target in the middle: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary a failing target last: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, partitionid, ttlinseconds]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary two failures with different statuses: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[partitionid, ttlinseconds]
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary a validation failure (a name too long): NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary a validation failure (JSON): NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name, new_payload]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpdateMultiple a repeated id: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpdateMultiple a repeated id that fails first: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpsertMultiple an id twice: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[2]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpdateMultiple by key: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:A boundary}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:B boundary}, partitionid: String="ed2-bulk-1"], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpsertMultiple by key: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:A boundary}, partitionid: String="ed2-bulk-1"], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={empty}, partitionid=absent, KeyAttributes=[new_ed1sensorid: Guid={a:B boundary}, partitionid: String="ed2-bulk-1"], Attributes=[new_name]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpsertMultiple with partitionId, SuppressDuplicateDetection and SolutionUniqueName: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpdateMultiple with the partitionId parameter: NotSupportedException|-|-|Request 'UpdateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_value]
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B boundary}, partitionid="ed2-bulk-1", new_name="ed2-b-2-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary Targets missing: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets: absent
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary Targets empty: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary Targets of another table: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  caller Targets[1]: account Id={a:D boundary}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary Targets of an unknown table: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed2nosuch Id={a:A boundary}, partitionid=absent, KeyAttributes=[], Attributes=[new_name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary DeleteMultiple on account: NotSupportedException|-|-|Request 'DeleteMultiple' is not supported yet.
+  caller Targets[0]: account Id={a:D boundary}, KeyAttributes=[]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:D boundary}, name="ed2-b-2-arranged"
+boundary CreateMultiple on account: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: account Id={a:D boundary}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  caller Targets[1]: account Id={a:E boundary}, partitionid=absent, KeyAttributes=[], Attributes=[name]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary CreateMultiple whose rows share one lookup value: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed1sensor Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[2]: new_ed1sensor Id={a:C boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, account:{a:shared account}, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary CreateMultiple of new_ed2cosmos whose rows share one choice and one lookup value: NotSupportedException|-|-|Request 'CreateMultiple' is not supported yet.
+  caller Targets[0]: new_ed2cosmos Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000000, option:100000000, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+boundary UpsertMultiple of new_ed2cosmos whose rows share one choice and one lookup value: NotSupportedException|-|-|Request 'UpsertMultiple' is not supported yet.
+  caller Targets[0]: new_ed2cosmos Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets[1]: new_ed2cosmos Id={a:B boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[pb_name, partitionid, new_choice, new_accountid], new_accountid.Id={a:shared account}
+  caller Targets new_accountid: account:{a:shared account}, account:{a:shared account}, one instance=true
+  caller Targets new_choice: option:100000001, option:100000001, one instance=true
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: 1 row(s) ---
+  new_ed2cosmosid={a:A boundary}, partitionid="ed2-bulk-1", pb_name="ed2-b-2-arranged", new_choice=100000000, new_accountid=null, ttlinseconds=3600, ownerid={user}
+  --- stored account: no row ---
+boundary createmultiple in lower case: NotSupportedException|-|-|Request 'createmultiple' is not supported yet.
+  caller Targets[0]: new_ed1sensor Id={a:A boundary}, partitionid="ed2-bulk-1", KeyAttributes=[], Attributes=[new_name, new_value, partitionid]
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+=== webapi ===
+webapi CreateMultiple three rows: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:A webapi}","{a:B webapi}","{a:C webapi}"]}
+  header x-ms-session-token: 0:{version} = version of row {a:C webapi}
+  --- stored new_ed1sensor: 3 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi CreateMultiple without ids: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{id2}"]}
+  header x-ms-session-token: 0:{version} = version of row {id2}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={id2}, partitionid="ed2-bulk-1", new_name="ed2-b-3-noid", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi UpdateMultiple two rows: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:B webapi}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=21, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=22, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi UpsertMultiple a replace and a create: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:B webapi}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=null, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=32, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi DeleteMultiple by key: 204 (no body)
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi a failing target first: 400 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:A webapi}\",\"RequestIndex\":0,\"StatusCode\":400}]","code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi a failing target in the middle: 400 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:B webapi}\",\"RequestIndex\":1,\"StatusCode\":400}]","code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=3, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi a failing target last: 400 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:C webapi}\",\"RequestIndex\":2,\"StatusCode\":400}]","code":"0x80040203","message":"Attribute 'ttlinseconds' of entity 'new_ed1sensor' value 0 is out of range [1, 2147483647]."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi two failures with different statuses: 404 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:A webapi}\",\"RequestIndex\":0,\"StatusCode\":404},{\"Id\":\"{a:B webapi}\",\"RequestIndex\":1,\"StatusCode\":400}]","code":"0x80040217","message":"new_ed1sensor With Id = {a:A webapi} Does Not Exist"}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3-arranged", new_value=1, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  new_ed1sensorid={a:C webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=3, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi a validation failure (a name too long): 400 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:B webapi}\",\"RequestIndex\":1,\"StatusCode\":400}]","code":"0x80040203","message":"Attribute 'new_name' of entity 'new_ed1sensor' is 108 characters long; MaxLength is 100."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi a validation failure (JSON): 400 {"error":{"@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\"Id\":\"{a:B webapi}\",\"RequestIndex\":1,\"StatusCode\":400}]","code":"0x80040203","message":"Column 'new_payload' of entity 'new_ed1sensor' holds JSON and the value is not well-formed JSON: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 5."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi UpdateMultiple a repeated id: 204 (no body)
+  header x-ms-session-token: 0:{version} = version of row {a:A webapi}
+  --- stored new_ed1sensor: 1 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=41, ttlinseconds=3600, new_payload=null, new_notes=null, new_accountid=null, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi UpsertMultiple an id twice: 400 {"error":{"code":"0x80040203","message":"UpsertMultiple names the 'new_ed1sensor' record {a:B webapi} more than once: each target must be a different record."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi Targets missing: 400 {"error":{"code":"0x80040203","message":"The parameter 'Targets' of operation 'CreateMultiple' is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi Targets empty: 400 {"error":{"code":"0x80040203","message":"Request 'CreateMultiple' needs at least one target."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi Targets of another table: 400 {"error":{"code":"0x80040203","message":"Target 1 of operation 'CreateMultiple' is a 'account' record: the action is bound to 'new_ed1sensor' (new_ed1sensors)."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+webapi DeleteMultiple on account: 400 {"error":{"code":"0x80040203","message":"DeleteMultiple has not yet been implemented."}}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 1 row(s) ---
+  accountid={a:D webapi}, name="ed2-b-3-arranged"
+webapi CreateMultiple on account: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:D webapi}","{a:E webapi}"]}
+  header x-ms-session-token: none
+  --- stored new_ed1sensor: no row ---
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: 2 row(s) ---
+  accountid={a:D webapi}, name="ed2-b-3"
+  accountid={a:E webapi}, name="ed2-b-3"
+webapi CreateMultiple whose rows share one lookup value: 200 {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:A webapi}","{a:B webapi}"]}
+  header x-ms-session-token: 0:{version} = version of row {a:B webapi}
+  --- stored new_ed1sensor: 2 row(s) ---
+  new_ed1sensorid={a:A webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=1, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:shared account}, ownerid={user}
+  new_ed1sensorid={a:B webapi}, partitionid="ed2-bulk-1", new_name="ed2-b-3", new_value=2, ttlinseconds=null, new_payload=null, new_notes=null, new_accountid={a:shared account}, ownerid={user}
+  --- stored new_ed2cosmos: no row ---
+  --- stored account: no row ---
+=== webapi change set ===
+webapi CreateMultiple in a change set: 400
+  Content-Type: application/http
+  Content-Transfer-Encoding: binary
+  Content-ID: 1
+  HTTP/1.1 400 Bad Request
+  Content-Type: application/json; odata.metadata=minimal
+  OData-Version: 4.0
+  {"error":{"code":"0x80040203","message":"The request 'POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple' cannot run in a change set: only record writes, $ref and actions can."}}
+  --- stored new_ed1sensor: no row ---

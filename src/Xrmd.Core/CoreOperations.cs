@@ -69,8 +69,10 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     private const string PrincipalObjectAccess = "principalobjectaccess";
     private const string IdParameter = "@_id"; // logical names start with a letter: never clashes with a column parameter
 
-    /// <summary>The core messages: the eight CRUD messages, dispatched on the model (<see cref="ExecuteCrudAsync"/>, S.2e3b), and the
-    /// messages <see cref="ExecuteCoreSdkAsync"/> implements, reached through the bridge (<see cref="CoreSdkMessages"/>, S.2e3c1).</summary>
+    /// <summary>The core messages: the eight CRUD messages, dispatched on the model (<see cref="ExecuteCrudAsync"/>, S.2e3b), the other
+    /// messages on the model (<see cref="ExecuteMessageAsync"/>; S.2e4d2: the elastic Upsert and ExecuteCosmosSqlQuery,
+    /// <see cref="ExecuteElasticAsync"/>), and the file messages <see cref="ExecuteCoreSdkAsync"/> implements, reached through the bridge
+    /// (<see cref="CoreSdkMessages"/>, S.2e3c1).</summary>
     internal static readonly HashSet<string> CoreMessages = new(StringComparer.OrdinalIgnoreCase)
     {
         "Create", "Retrieve", "Update", "Delete", "RetrieveMultiple", "Assign", "Associate", "Disassociate",
@@ -198,7 +200,8 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// Stage 30 of the bridged core messages (S.2e3c1: the CRUD, share, record team, role privilege, exchange rate, change tracking and
     /// queue messages run on the model, see <see cref="ExecuteMessageAsync"/>; S.2e4a: CalculateRollupField too, see
     /// <see cref="CalculateRollupFieldAsync"/>; S.2e4b: the four duplicate messages too, see <see cref="ExecuteDuplicatesAsync"/>; S.2e4c2:
-    /// SendEmail and GetTrackingTokenEmail too, see <see cref="ExecuteMailAsync"/>): the elastic Upsert and ExecuteCosmosSqlQuery, reading the parameters from
+    /// SendEmail and GetTrackingTokenEmail too, see <see cref="ExecuteMailAsync"/>; S.2e4d2: ExecuteCosmosSqlQuery and the elastic
+    /// Upsert too, see <see cref="ExecuteElasticAsync"/>): the file messages, reading the parameters from
     /// <c>request.Parameters</c> (the plug-ins' <c>InputParameters</c>) as they are after the pre-operation stages.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing parameter, plus the faults of the operation.</exception>
@@ -222,11 +225,6 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         // Message names are case-insensitive (as in the step registry): switch on the canonical name.
         switch (CoreMessages.TryGetValue(request.RequestName ?? "", out var canonical) ? canonical : request.RequestName)
         {
-            case ElasticUpsert.MessageName:
-                return await new ElasticUpsert(this).ExecuteAsync(session, caller, Parameter<Entity>(request, "Target"), request, ct);
-            case ElasticCosmosQuery.MessageName:
-                UnmaskedData.Refuse(request);
-                return await ElasticCosmosQuery.ExecuteAsync(this, session, caller, request, ct);
             case "InitializeFileBlocksUpload":
                 var token = await files.InitializeUploadAsync(caller, Parameter<EntityReference>(request, "Target"),
                     OptionalString(request, "FileAttributeName") ?? "", OptionalString(request, "FileName") ?? "", session, ct);

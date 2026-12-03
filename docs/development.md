@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 (done, see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1)) and S.2e4d2 (next); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -236,11 +236,10 @@ What stays on the SDK, and the step that moves it:
 
 | Still on the SDK | Moves in |
 |---|---|
-| The held window of the bridged messages | With their bodies (S.2e4, S.2f) |
+| The held window of the bridged messages | With their bodies (S.2f) |
 | The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
-| The elastic Upsert, ExecuteCosmosSqlQuery and the elastic bulk fan-out | S.2e4d2 |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
 | Files and Audit, and the bridges that reach them | S.2f |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
@@ -469,8 +468,7 @@ byte-identical to the code before S.2e3c1, and so are the fault texts and the CL
   same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
   ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
 - **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) holds the SDK switches for the messages whose
-  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages, so it is 13 now):
-  - Elastic: the elastic upsert and ExecuteCosmosSqlQuery (S.2e4d2);
+  bodies belong to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` was exactly these 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages and S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery, so it is 11 now):
   - Files: the six file messages (S.2f);
   - Audit: the audit messages (S.2f);
 
@@ -721,7 +719,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
 - **What exists.** The standard-table bulk messages the pipeline runs are `CreateMultiple`, `UpdateMultiple` and `UpsertMultiple`
   (`BulkStage.Handles`). `DeleteMultiple` never reaches the pipeline as a bulk message: on a standard table `OrganizationService`
   refuses it with Dataverse's text, and on an elastic table it runs each target as a single Delete. The elastic Upsert and the elastic
-  bulk path move in S.2e4d2.
+  bulk path moved in S.2e4d2.
 - **Model members.** `BulkTargets` and `StandardUpsert` are `partial`; `BulkStage` has no SDK half. The model half is SDK-free: no
   `Microsoft.*` using and no SDK type name, also not in a cref. Every fault text is the text of the SDK member, through private
   helpers that both halves share.
@@ -736,7 +734,7 @@ stage-40 contexts and images, the stored rows, the async operations and the faul
 
   | SDK member | Callers |
   |---|---|
-  | `BulkTargets.TargetList`, `Read(OrganizationRequest)`, `TableOf`, `DemandOneTable(TargetList, …)`, `TableNameOf`, `IdOf(EntityMetadata, …)`, `DemandDistinctIds`, `Prepare`, `Response` | the organization service's SDK edge (S.2f), `ElasticBulkMessages` (S.2e4d2), and the pipeline's primary entity and bulk response |
+  | `BulkTargets.TargetList`, `Read(OrganizationRequest)`, `TableOf`, `DemandOneTable(TargetList, …)`, `TableNameOf`, `IdOf(EntityMetadata, …)`, `DemandDistinctIds`, `Prepare`, `Response` | the organization service's SDK edge (S.2f; it still reads and prepares the elastic bulk request, whose fan-out is on the model since S.2e4d2), and the pipeline's primary entity and bulk response |
 
   The SDK members that only stage 30 called are removed: `StandardUpsert.ExecuteAsync`, `Applies` and `Copy` on SDK types,
   `BulkStage.ExecuteAsync` and `Applies` on SDK types, and `BulkTargets.TargetIds(OrganizationRequest, …)`. One rule remains for the
@@ -1022,7 +1020,7 @@ and the access-denied text are the same as before; the goldens of earlier steps 
 
 - **The split of S.2e4.** S.2e4 covered 26 SDK files of Core and 9 of the bridged messages, too much for one plan. It is four
   sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail (done: S.2e4c1, the row rules, and S.2e4c2, the messages),
-  S.2e4d Elastic (split in S.2e4d1, done, and S.2e4d2; last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
+  S.2e4d Elastic (done: S.2e4d1 and S.2e4d2; last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
   `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit).
 - **Where Solutions went.** `src/Xrmd.Core/Solutions/` (`ComponentRemover`, `DataLossGuard`, `SolutionUninstaller`) and
   `SolutionComponentMessages.cs` work on `Xrmd.Solution` and are called by Admin; the organization service's solution branches were
@@ -1291,8 +1289,9 @@ move. Pull request #403.
   unchanged. The core's Update, Delete, Retrieve, Create and the session token of a write call them on the model.
 - **The SDK half kept for the edge.** `Sdk/Elastic.Sdk.cs` holds the members that still have an SDK caller, each one reading the SDK
   values and calling the model member with no value conversion. They go with the step that removes the caller:
-  `ElasticUpsert` (`ElasticRecordKey.From`, `ElasticRecords.FindAsync`, `WithSessionTokenAsync`) and `ElasticBulkMessages`
-  (`CarryParameters`, `CarrySessionToken`) in S.2e4d2; `Sdk/OrganizationService.Sdk.cs` (`StoredPartitionAsync`, `CarryParameters`,
+  the callers `ElasticUpsert` and `ElasticBulkMessages` went in S.2e4d2 (the SDK `ElasticRecordKey.From`, `ElasticRecords.FindAsync`
+  and the `ElasticTables.UpsertClearedColumns` twin with them; `WithSessionTokenAsync` stays for `CoreCrudModelTests` until S.2f);
+  `Sdk/OrganizationService.Sdk.cs` (`StoredPartitionAsync`, `CarryParameters`,
   `CarrySessionToken`, `NeedsKey`), `CoreOperations.NormalizeRollupTarget(EntityReference)` (`ElasticRecordKey.Of` and
   `Normalize` on an `EntityReference`) and the file messages' update (`FileUpdateAsync`) in S.2f. `CoreCrudModelTests` still calls
   `WithSessionTokenAsync`. The SDK `Normalize(EntityMetadata, Entity, ...)` and the `DemandOneRowId` twin had no caller left and are removed.
@@ -1316,6 +1315,95 @@ move. Pull request #403.
   reference and its `partitionId` request, a write's session token no longer builds an SDK response, and the sweep and the per-stage
   commit read the model table. The budget is the CI integration shards within 10% of the S.2e4c2 pull request run (#401), sum and
   slowest shard.
+
+### The elastic messages and the bulk fan-out on the model (S.2e4d2)
+
+S.2e4d2 moves ExecuteCosmosSqlQuery, the elastic Upsert and the elastic bulk fan-out onto the model; with it S.2e4d and S.2e4 are
+done. External contracts do not change: the same fault codes, texts and order (the six Cosmos parameters, the unknown and the
+standard table, the translator's refusals, an invalid paging cookie; the Upsert's missing Target, create-only on elastic, the write
+rules, the "partitionid value … differs" 400, the 412 in another partition, server values; the bulk texts), the same responses (the
+plain `OrganizationResponse` of the query with its `expando` `Result`: `HasMore`, the `Result` JSON and `PagingCookie`;
+`UpsertResponse` with `RecordCreated`, `Target` and the session token; `CreateMultipleResponse` and `UpsertMultipleResponse` with the
+session token of the last write), the same stored rows, the same caller's objects after the call and the same view for steps and
+webhooks. The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/elastic-message-golden/` were
+captured on the code before the move; afterwards two internal seam lines of `parameters.txt` were edited by hand (they print
+the boundary's throwaway model request, which now carries the id and partition after a fault; see The tests), and `cosmos.txt`
+gained cases captured on the code before the move as well. Pull request #409.
+
+- **Scope.** Three SDK files of Core (`Elastic/ElasticCosmosQuery.cs`, `Elastic/ElasticUpsert.cs`, `Elastic/ElasticBulkMessages.cs`,
+  436 lines), the last two cases of `CoreOperations.ExecuteCoreSdkAsync`, and the SDK members only they called: the SDK
+  `ElasticRecordKey.From`, `ElasticRecords.FindAsync` and `ElasticTables.UpsertClearedColumns(EntityMetadata, Entity)`, which are
+  removed. Four tasks of code and one of docs, so no further split. What stays, with its step: `Sdk/Elastic.Sdk.cs` for the
+  organization service's SDK edge, the rollup target and the file messages (S.2f); the SDK `WithSessionTokenAsync`, whose only
+  caller is the test `CoreCrudModelTests` (S.2f); the SDK twins of `CosmosQueryTranslator.Translate` and `JsonPaths.IsJson` used by
+  the query tests (S.2i). The Web API endpoints that build SDK requests for the organization service (S.2f) and the pipeline's
+  primary entity of ExecuteCosmosSqlQuery (S.2i) are not in scope.
+- **The query.** `ElasticCosmosQuery` is SDK-free. `ExecuteAsync(CoreOperations, DataSession, Caller, Request, CancellationToken)`
+  runs the checks in the same order with the same texts, reads the table with `core.TableOf`, translates with the model
+  `CosmosQueryTranslator.Translate(…, TableDefinition, …)`, adds the partition (`ElasticQueryRules.WithPartition`) and reads the rows
+  as model records (`core.RetrieveRecordsAsync`). It answers a model `Response` whose `Result` is a `Record("expando")` with the same
+  keys in the same order. `WriteResult` writes a model row's values (`RecordReference` as its id, `ChoiceValue` and `MoneyValue` as
+  numbers, `ChoiceValues` as an array, the primitives as before), so the JSON is the same.
+  - `QueryParameters` is a `ParameterBag` on the model. The mirror's value set now converts a nested `ParameterCollection` (a
+    subclass included, as the handler accepted one before) to a `ParameterBag` and back, recursively and with the depth bound of the remote context, so the core sees
+    model values only. A plain dictionary is still refused with "QueryParameters must be a ParameterCollection.".
+  - The refusal of an unsupported value still names the SDK type the caller sent, never a model name: `SdkTypeNames.FullName`
+    (`src/Xrmd.Security/SdkTypeNames.cs`) gives the SDK full name of every value the mirror reads in (arrays by their element), and
+    the CLR name of anything else. An early-bound `Entity` subclass sent by an in-process caller is now named
+    `Microsoft.Xrm.Sdk.Entity`, which is the type a wire caller sends; the code, status and wording of the refusal do not change.
+  - `CoreOperations.Elastic.cs` (new, SDK-free) holds `ElasticMessages` and `ExecuteElasticAsync`: the server-values check first,
+    then `UnmaskedData.Refuse` and the query. `ExecuteMessageAsync` dispatches the elastic messages before the CRUD fallback, and
+    `CoreResponses.Typed` pairs the query with a plain `OrganizationResponse`.
+- **The Upsert and the caller's Target.** `ElasticUpsert` is SDK-free. `ExecuteAsync(DataSession, Caller, Record, Request,
+  CancellationToken)` reads the table, refuses a standard table with `NotSupportedException` ("Request 'Upsert' is not supported
+  yet.", reached only at the core's SDK boundary: the organization service and the pipeline answer a standard Upsert in the merge
+  stage), validates the Target in place (`ValidateRecord`), builds the key with the model `ElasticRecordKey.From`, locks the row with
+  the model `ElasticRecords.FindAsync`, then creates the row (the Target's columns in order, then `partitionid`) or replaces it (the
+  columns `ElasticTables.UpsertClearedColumns` names set to null first, then the Target's values except the id and `partitionid`).
+  It answers `RecordCreated` and `Target` with the session token of the write.
+  - The Upsert changes the caller's own Target as before: its id comes from the key, `partitionid` is appended, also when a later
+    check fails. On the model the core marks an elastic Target first (`MarkElastic`, as for a Create or an Update), and
+    `CoreSdkBoundary.KeepCallerTarget`, in a `finally`, applies to Upsert the rule it applies to Create and Update. The pipeline
+    reaches it through its core operation, the organization service fills the Target before the pipeline as before.
+  - `CoreResponses.Typed` pairs the Upsert with an `UpsertResponse`. `ExecuteCoreSdkAsync` has no elastic case left, and
+    `CoreSdkMessages.Bridged` holds the S.2f names only: the six file messages and the five audit messages.
+- **The bulk fan-out.** `ElasticBulkMessages` is SDK-free. `ExecuteAsync(Request, Func<Request, int, Task<Response>>,
+  IMetadataStore, CancellationToken)` reads the targets (`BulkTargets.Read`), the table (the new model `BulkTargets.TableOf`), keeps
+  the two standard-table outcomes, checks distinct ids for UpsertMultiple (the new model `BulkTargets.DemandDistinctIds`), and runs
+  each target in order: cancellation is checked between targets, a repeated UpdateMultiple id is skipped (its entry stays null), each
+  target runs with the bulk request's `partitionId` parameters only (the new model `ElasticRecords.CarryParameters`), a fault or a
+  validation failure is recorded, and the first fault is rethrown with `Plugin.BulkApiErrorDetails`. It answers the model response of
+  each target in order. The texts of `TableOf` and `DemandDistinctIds` live in private helpers of the model half of `BulkTargets`,
+  which the SDK half calls too, so each text has one source.
+  - The organization service's SDK edge (`ElasticBulkAsync`, S.2f) reads the bulk request into the model once and never writes it
+    out. Each single still runs as today's SDK single through the edge's own single-record branches (their validation, key and
+    parameter handling are S.2f), so a value shared by several rows stays one instance and a step's in-place change to it is seen by
+    the later rows, as before. The edge builds the typed bulk response from the singles' SDK responses and carries the session token
+    of the last write.
+  - No request chain is needed until the singles run as model requests through the model entry (S.2f); the probes pin the identity
+    across rows, so that step cannot change it silently.
+- **The tests.** New probes (`ElasticMessageProbeTests`) pin the Upsert, the query, the bulk fan-out, the parameters each path hands
+  the core and the steps and webhooks, each on the organization service, the pipeline, the core's SDK boundary and the Web API, and
+  check that the moved files are SDK-free and that the two messages hold no window and reach no SDK handler. Model tests replace the
+  SDK-input tests: `Cosmos_query_is_on_the_model`, `Upsert_keeps_the_callers_target`, `Bulk_fan_out_is_on_the_model`. The pinned
+  bridged lists and counts drop to 11, and the concurrent Upsert test of `ElasticRecordTests` calls the model `ExecuteAsync`. One
+  internal line pair of `parameters.txt` was edited by hand: it prints the boundary's own model request after a failed Upsert, which
+  now carries the id and `partitionid` from the key; the golden README explains it, and nothing a caller, step or webhook sees
+  changed.
+- **Behaviour per path.** The probes pin each path as it answers today, with its own guard order: the organization service (also
+  `UpsertAsync` with and without create-only), `PipelineExecutor`, the core's SDK boundary (also from a running plug-in) and the Web
+  API (`PATCH` upsert, `GET ExecuteCosmosSqlQuery(…)`, the bulk actions). Examples: an Upsert by the Web API is update-only and
+  ignores `?partitionId`; a bulk message on the pipeline at depth 1 is refused because the organization service routes it; server
+  values on Upsert or ExecuteCosmosSqlQuery are an `InvalidOperationException`; the pipeline answers a lookup by key on a standard
+  table with a 404 where the other paths give a 400 (issue #406, as in S.2e4d1). Every Dataverse-visible difference the probes met
+  was already documented, in [Elastic tables](elastic-tables.md) or the [Dataverse comparison](dataverse-comparison.md) (change sets
+  refuse elastic tables), so [Known issues](known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 20 (from 23: one per moved file); Pipeline 20 and Metadata 26 do not change;
+  `CoreSdkMessages.Bridged` has 11 names (from 13). The two messages no longer cross the bridge (no held window at the pipeline, no
+  write-out and read-back at the boundary); the Cosmos rows are read as model records, no longer converted to SDK entities; the
+  Upsert validates its Target once instead of twice through a mirror. The elastic bulk pays one more read of its targets (the read
+  of the bulk request into the model) and nothing else. The budget is the CI integration shards within 10% of the S.2e4d1 pull
+  request run (#403), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

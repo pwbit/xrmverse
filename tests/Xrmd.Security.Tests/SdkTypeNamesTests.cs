@@ -42,6 +42,7 @@ public class SdkTypeNamesTests
         { typeof(MoneyValue[]), typeof(Money[]) },
         { typeof(PrincipalAccessValue[]), typeof(PrincipalAccess[]) },
         { typeof(PrivilegeGrant[]), typeof(RolePrivilege[]) },
+        { typeof(Xrmd.Model.Metadata.MetadataFilters), typeof(Microsoft.Xrm.Sdk.Metadata.EntityFilters) },
     };
 
     [Theory]
@@ -78,6 +79,37 @@ public class SdkTypeNamesTests
     [MemberData(nameof(SdkValues))]
     public void Model_values_print_as_the_sdk_value_the_caller_sent(object sdk) =>
         Assert.Equal(sdk.ToString(), SdkTypeNames.Text(new SdkMirror().In(sdk)!));
+
+    /// <summary>S.2e4d2 Task 2 (fix round 1): every SDK value the mirror reads in as a model value, with the SDK value's own full name.</summary>
+    public static TheoryData<object> MirroredSdkValues => new()
+    {
+        new OptionSetValue(1), new Money(2.5m), new EntityReference("account", Guid.NewGuid()), new Entity("account"),
+        new EntityCollection(), new EntityReferenceCollection(), new OptionSetValueCollection(), new AliasedValue("account", "name", "x"),
+        new ParameterCollection { ["k"] = "v" }, new ColumnSet("name"), new QueryExpression("account"), new QueryByAttribute("account"),
+        new FetchExpression("<fetch/>"), new Relationship("account_primary_contact"), new PrincipalAccess { AccessMask = AccessRights.ReadAccess },
+        new RolePrivilege(1, Guid.NewGuid()), AccessRights.ReadAccess, Microsoft.Xrm.Sdk.Metadata.EntityFilters.Attributes,
+        new[] { new Entity("account") }, new[] { new EntityReference("account", Guid.NewGuid()) }, new[] { new OptionSetValue(1) },
+        new[] { new Money(1m) }, new[] { new PrincipalAccess() }, new[] { new RolePrivilege(1, Guid.NewGuid()) },
+        new object[] { 1 }, new[] { 1, 2 }, new[] { "a" }, 1, 2L, 3.5m, "text", true, Guid.Empty, new DateTime(2001, 2, 3),
+    };
+
+    /// <summary>
+    /// S.2e4d2 Task 2 (fix round 1): <see cref="SdkTypeNames.FullName"/> of the model value the mirror reads in for an SDK value (the
+    /// one inside a nested <c>ParameterCollection</c>, ruling F1) is the full name of that SDK value's type, as the text printed before
+    /// the value was read in; null prints <c>null</c>.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(MirroredSdkValues))]
+    public void Full_names_of_mirrored_values_are_the_sdk_ones(object sdk)
+    {
+        var bag = new SdkMirror().In(new ParameterCollection { ["v"] = new ParameterCollection { ["@v"] = sdk } })!;
+        var model = ((ParameterBag)bag["v"]!)["@v"];
+        Assert.Equal(sdk.GetType().FullName, SdkTypeNames.FullName(model));
+        Assert.Equal(sdk.GetType().FullName, SdkTypeNames.FullName(SdkRecords.ValueToModel(sdk)));
+    }
+
+    [Fact]
+    public void Full_name_of_null_is_null() => Assert.Equal("null", SdkTypeNames.FullName(null));
 
     // ---- Fix round 1 (ruling 4b): the cast error texts ----
 

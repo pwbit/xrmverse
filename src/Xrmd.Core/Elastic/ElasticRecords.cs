@@ -178,6 +178,20 @@ public static partial class ElasticRecords
         return await cmd.ExecuteScalarAsync(ct) is long version ? "0:" + version.ToString(CultureInfo.InvariantCulture) : null;
     }
 
+    /// <summary>
+    /// <paramref name="to"/> with the parameters of <paramref name="from"/> that name the row's partition (<c>partitionId</c>, in any
+    /// case, in order, values as they are), so a single-record request a bulk request fans out to keeps them (S.2e4d2 Decision 4).
+    /// </summary>
+    public static Request CarryParameters(Request from, Request to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        foreach (var (name, value) in from.Parameters)
+            if (string.Equals(name, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase))
+                to.Parameters[name] = value;
+        return to;
+    }
+
     /// <summary>The id of <paramref name="target"/>: <see cref="Record.Id"/>, else its primary key attribute.</summary>
     private static Guid IdOf(TableDefinition table, Record target) =>
         target.Id != Guid.Empty ? target.Id

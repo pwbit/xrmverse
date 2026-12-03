@@ -168,4 +168,38 @@ public class RecordConversionTests
         Assert.NotSame(withExpr, back);
         DeepEqual.Assert(withExpr, back);
     }
+
+    /// <summary>
+    /// S.2e4d2 (ruling F1): a <c>ParameterCollection</c> of exactly that type held as a value converts to a <c>ParameterBag</c> and back,
+    /// its values converted recursively and in order; a subclass converts too (final review I1); a collection that holds itself stops at the nesting
+    /// bound, where it is its own twin, instead of recursing without end.
+    /// </summary>
+    [Fact]
+    public void A_nested_ParameterCollection_round_trips_and_a_cycle_is_bounded()
+    {
+        var inner = new ParameterCollection { ["@v"] = new OptionSetValue(3), ["@w"] = "x" };
+        var model = Assert.IsType<Xrmd.Model.Messages.ParameterBag>(SdkRecords.ValueToModel(inner));
+        Assert.Equal(["@v", "@w"], model.Keys);
+        Assert.Equal(new ChoiceValue(3), model["@v"]);
+        var back = Assert.IsType<ParameterCollection>(SdkRecords.ValueToSdk(model));
+        Assert.Equal(3, Assert.IsType<OptionSetValue>(back["@v"]).Value);
+        Assert.Equal("x", back["@w"]);
+
+        var subclass = new SubCollection { ["@v"] = new OptionSetValue(1) };
+        var subModel = Assert.IsType<Xrmd.Model.Messages.ParameterBag>(SdkRecords.ValueToModel(subclass));
+        Assert.Equal(new ChoiceValue(1), subModel["@v"]);
+        var dictionary = new Dictionary<string, object> { ["@v"] = 1 };
+        Assert.Same(dictionary, SdkRecords.ValueToModel(dictionary));
+
+        var cycle = new ParameterCollection();
+        cycle["self"] = cycle;
+        var depth = 0;
+        for (object? level = SdkRecords.ValueToModel(cycle); level is Xrmd.Model.Messages.ParameterBag b; level = b["self"]) depth++;
+        Assert.InRange(depth, 1, Xrmd.Model.Serialization.ContextXml.MaxNesting);
+        var bag = new Xrmd.Model.Messages.ParameterBag();
+        bag["self"] = bag;
+        Assert.IsType<ParameterCollection>(SdkRecords.ValueToSdk(bag));
+    }
+
+    private sealed class SubCollection : ParameterCollection;
 }

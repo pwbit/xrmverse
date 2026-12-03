@@ -1,7 +1,6 @@
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
-using Xrmd.Core.Elastic;
 using Xrmd.Model.Messages;
 using Xrmd.Pipeline;
 using Xrmd.Security;
@@ -26,16 +25,16 @@ internal static class CoreSdkMessages
 {
     /// <summary>
     /// The messages that go to their SDK handler (canonical case; looked up ignoring case): exactly the ones whose bodies belong to
-    /// later steps (Decision 1): elastic (S.2e4), files and audit (S.2f): 13 names. Every other core message runs on the model
+    /// later steps (Decision 1): files and audit (S.2f): 11 names. Every other core message runs on the model
     /// (Tasks 3 to 6 removed their names from this list; S.2e3c3b2b2 Decision 4 removed the six metadata reads, which the core answers
     /// with <see cref="MetadataReads.Execute"/>; S.2e4a Decision 6 removed CalculateRollupField, which the core answers with
     /// <c>CoreOperations.CalculateRollupFieldAsync</c>; S.2e4b Decision 5 removed the four duplicate messages, which the core answers
     /// with <c>CoreOperations.ExecuteDuplicatesAsync</c>; S.2e4c2 Decision 4 removed SendEmail and GetTrackingTokenEmail, which the core
-    /// answers with <c>CoreOperations.ExecuteMailAsync</c>).
+    /// answers with <c>CoreOperations.ExecuteMailAsync</c>; S.2e4d2 Decision 2 removed ExecuteCosmosSqlQuery and Decision 3 the elastic
+    /// Upsert, which the core answers with <c>CoreOperations.ExecuteElasticAsync</c>).
     /// </summary>
     public static IReadOnlySet<string> Bridged { get; } = new HashSet<string>(
         [
-            ElasticUpsert.MessageName, ElasticCosmosQuery.MessageName,
             "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "DeleteFile", "InitializeFileBlocksDownload", "DownloadBlock",
             .. AuditMessages.Messages,
         ],
