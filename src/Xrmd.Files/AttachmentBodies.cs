@@ -3,7 +3,7 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Files;
 
@@ -71,7 +71,7 @@ public sealed class AttachmentBodies
         var key = FileColumnService.FileKey(s, fileId);
         s.OnRolledBack(() => _files.Enqueue(key));
         await _files.Store.WriteAsync(key, new MemoryStream(bytes, writable: false), ct);
-        await _files.InsertAttachmentAsync(s, table, attachmentId, Attribute, fileId, string.IsNullOrEmpty(fileName) ? null : fileName, type,
+        await _files.InsertAttachmentAsync(s, RowTable.Of(table), attachmentId, Attribute, fileId, string.IsNullOrEmpty(fileName) ? null : fileName, type,
             bytes.LongLength, ct);
         return new AttachmentBody(bytes.LongLength, type, fileId);
     }
@@ -89,7 +89,7 @@ public sealed class AttachmentBodies
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(attachmentIds);
         var result = new Dictionary<Guid, string>();
-        if (attachmentIds.Count == 0 || _files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return result;
+        if (attachmentIds.Count == 0 || _files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return result;
         var d = s.Dialect;
         var rows = new List<(Guid Attachment, Guid File, long Size)>();
         await using (var cmd = s.Command(
@@ -125,7 +125,7 @@ public sealed class AttachmentBodies
     {
         ArgumentNullException.ThrowIfNull(s);
         var rows = new List<(Guid Id, string FileName, string? MimeType)>();
-        if (_files.Metadata.GetEntity(MailSchema.Attachment) is not { } table) return [];
+        if (_files.Metadata.GetTable(MailSchema.Attachment) is not { } table) return [];
         var d = s.Dialect;
         await using (var cmd = s.Command(
                          $"SELECT {d.Quote(SystemAttributes.PrimaryIdName(table))}, {d.Quote(ActivitySchema.FileName)}, {d.Quote(ActivitySchema.MimeType)} " +
@@ -164,7 +164,7 @@ public sealed class AttachmentBodies
     private async Task<List<(Guid Attachment, Guid File)>> BodyFilesAsync(DataSession s, IReadOnlyCollection<Guid> attachmentIds, CancellationToken ct)
     {
         var result = new List<(Guid, Guid)>();
-        if (attachmentIds.Count == 0 || _files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return result;
+        if (attachmentIds.Count == 0 || _files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return result;
         var d = s.Dialect;
         await using var cmd = s.Command(
             $"SELECT {d.Quote(FileColumns.AttachmentLookup)}, fileattachmentid FROM {s.DataTable(FileColumns.AttachmentEntity)} " +
@@ -203,7 +203,7 @@ public sealed class AttachmentBodies
     public async Task ClearAsync(DataSession s, Guid attachmentId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
-        if (_files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return;
+        if (_files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return;
         foreach (var file in await BodyRowsAsync(s, attachmentId, ct)) await _files.ReleaseAsync(s, file, ct);
     }
 
@@ -215,7 +215,7 @@ public sealed class AttachmentBodies
     {
         ArgumentNullException.ThrowIfNull(s);
         if (fileName is null && mimeType is null) return;
-        if (_files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return;
+        if (_files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return;
         var d = s.Dialect;
         await using var cmd = s.Command(
             $"UPDATE {s.DataTable(FileColumns.AttachmentEntity)} SET filename = COALESCE(@name, filename), mimetype = COALESCE(@type, mimetype) " +
@@ -246,8 +246,8 @@ public sealed class AttachmentBodies
         return ids;
     }
 
-    private Microsoft.Xrm.Sdk.Metadata.EntityMetadata Table() =>
-        _files.Metadata.GetEntity(MailSchema.Attachment)
+    private TableDefinition Table() =>
+        _files.Metadata.GetTable(MailSchema.Attachment)
         ?? throw new InvalidOperationException($"The table '{MailSchema.Attachment}' does not exist."); // fail closed
 
     private int ObjectTypeCode() =>

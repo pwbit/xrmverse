@@ -1,53 +1,31 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
-using Xrmd.Abstractions.Storage;
-using Xrmd.Files;
-using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
-using Xrmd.Model.Metadata;
 using Xrmd.Model.Messages;
-using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 
 namespace Xrmd.Core;
 
 /// <summary>
-/// S.2e3b (plan Decision 5): the only place where the CRUD bodies on the model reach the SDK-typed helpers owned by later steps
-/// (the file members; the Security ones went with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail
-/// ones with S.2e4c1, the elastic ones with S.2e4d1, the audit ones with S.2f1, their helpers on the model), and the query,
-/// nested-response and change tracking members, which read or build SDK values that have no model twin yet. Each row bridge first
-/// runs the helper's own guard, copied from the helper (the comment names it): when the guard says the helper does nothing,
-/// nothing is converted and nothing is counted. Otherwise it counts one crossing in <see cref="Crossings"/>, writes the row out through a mirror of the call, runs the helper
-/// on the SDK twin and reads the twin back into the same <see cref="Record"/>, so the helper's changes land in place, in the order
-/// the helper made them. The metadata a helper takes is the cached SDK view of the table (<see cref="SdkMetadataView.SdkView(TableDefinition)"/>,
-/// no conversion). Transitional: each bridge goes when its helper moves to the model.
+/// S.2e3b (plan Decision 5): the members through which the core on the model reaches SDK values that have no model twin yet: the
+/// query, nested-response and change tracking members. The row bridges went as their helpers moved to the model (the Security ones
+/// with S.2e3c2a, the rollup one with S.2e4a, the duplicate ones with S.2e4b, the mail ones with S.2e4c1, the elastic ones with
+/// S.2e4d1, the audit ones with S.2f1, the file ones, the last, with S.2f3, and with them the crossing that wrote a row out to an SDK
+/// twin and read it back). Transitional: S.2f5 removes what is left.
 /// </summary>
 internal static class CoreSdkBridges
 {
-    private static long _crossings;
-
-    /// <summary>
-    /// Test seam: the number of bridge calls since the process started whose helper applied, so a row (or a reference of it) was
-    /// converted to the SDK and back. A bridge whose guard says the helper does nothing is not counted, and neither is a call that
-    /// only passes the cached SDK view of a table or a reference built from a table name and an id (<see cref="DeleteRecordFilesAsync"/>,
-    /// <see cref="PendingFileCommit"/>; S.2e3c1 Task 4: <see cref="Paging"/>, <see cref="EntityChanges"/>, which builds an answer;
-    /// Task 5: <see cref="NestedResponse"/>, which reads in an answer; the query members <see cref="ReadQuery"/> and
-    /// <see cref="JobQueryData"/> run no helper on a row either).
-    /// </summary>
-    internal static long Crossings => Interlocked.Read(ref _crossings);
-
     private static readonly AsyncLocal<StrongBox<long>?> Scope = new();
 
     /// <summary>
-    /// Test seam: counts the crossings of this asynchronous flow (the calls awaited under it) from now until disposed, so that a test
-    /// is not disturbed by the crossings of tests running in parallel, which <see cref="Crossings"/> also counts.
+    /// Test seam: counts the crossings of this asynchronous flow (the calls awaited under it) from now until disposed, the seam the
+    /// "crosses no bridge" assertions of other tests use. Since S.2f3 no member converts a row any more, so nothing counts and a count
+    /// is always 0; S.2f5 removes the seam with the class, or rules on it.
     /// </summary>
     internal static CrossingCount CountCrossings() => new();
 
-    /// <summary>The crossings of one asynchronous flow (<see cref="CountCrossings"/>).</summary>
+    /// <summary>The crossings of one asynchronous flow (<see cref="CountCrossings"/>): always 0 since S.2f3.</summary>
     internal sealed class CrossingCount : IDisposable
     {
         private readonly StrongBox<long>? _previous = Scope.Value;
@@ -59,12 +37,6 @@ internal static class CoreSdkBridges
         public long Value => Interlocked.Read(ref _box.Value);
 
         public void Dispose() => Scope.Value = _previous;
-    }
-
-    private static void Count()
-    {
-        Interlocked.Increment(ref _crossings);
-        if (Scope.Value is { } box) Interlocked.Increment(ref box.Value);
     }
 
     /// <summary>
@@ -83,7 +55,7 @@ internal static class CoreSdkBridges
     /// <see cref="AsyncContextSerializer.SerializeQuery(Microsoft.Xrm.Sdk.Query.QueryBase)"/>, exactly today's call on the caller's object,
     /// so a query the model writer cannot carry is still written by the SDK serializer fallback, byte for byte; otherwise (a model
     /// caller) the model query through <see cref="AsyncContextSerializer.SerializeQuery(Xrmd.Model.Query.QueryDefinition)"/>. It passes
-    /// the request's own twin, so it is not counted in <see cref="Crossings"/>; S.2i removes it with the SDK serializer fallback.
+    /// the request's own twin, so it is not counted in <see cref="CountCrossings"/>; S.2i removes it with the SDK serializer fallback.
     /// </summary>
     /// <exception cref="System.Runtime.Serialization.SerializationException">As the serializer.</exception>
     public static string JobQueryData(Xrmd.Model.Messages.Request request, Xrmd.Model.Query.QueryDefinition query)
@@ -95,87 +67,11 @@ internal static class CoreSdkBridges
             : AsyncContextSerializer.SerializeQuery(query);
     }
 
-    // ---- the crossing --------------------------------------------------------------------------------------------------
-
-    /// <summary>Counts a crossing, writes <paramref name="row"/> out, runs <paramref name="helper"/> on its twin and reads it back.</summary>
-    private static async Task<T> CrossAsync<T>(Record row, Func<Entity, Task<T>> helper)
-    {
-        Count();
-        var mirror = new SdkMirror();
-        var entity = (Entity)mirror.Out(row)!;
-        try
-        {
-            return await helper(entity);
-        }
-        finally
-        {
-            mirror.In(entity);
-        }
-    }
-
-    private static Task CrossAsync(Record row, Func<Entity, Task> helper) => CrossAsync(row, async entity =>
-    {
-        await helper(entity);
-        return 0;
-    });
-
-    // ---- Files (ruling F4), duplicates (plan 2.15) --------------------------------------------------------------------------
-
-    /// <summary>
-    /// <see cref="FileColumnService.ApplyImagesAsync"/>. Guard (the helper's own): the row writes an image column.
-    /// </summary>
-    public static Task ApplyImagesAsync(FileColumnService files, DataSession s, TableDefinition table,
-        IReadOnlyDictionary<string, ColumnDefinition> columns, Guid id, Record row, bool isCreate, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (!row.Attributes.Keys.Any(name => columns.GetValueOrDefault(name) is ImageColumn)) return Task.CompletedTask;
-        return CrossAsync(row, e => files.ApplyImagesAsync(s, table.SdkView(), id, e, isCreate, ct));
-    }
-
-    /// <summary>
-    /// <see cref="FileColumnService.ApplyOnUpdateAsync"/>. Guard (the helper's own): a commit, or a file column set to null.
-    /// </summary>
-    public static Task ApplyFilesOnUpdateAsync(FileColumnService files, DataSession s, TableDefinition table,
-        IReadOnlyDictionary<string, ColumnDefinition> columns, Guid id, Record row, FileCommitGrant? commit, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (commit is null && !row.Attributes.Any(kv => kv.Value is null && columns.GetValueOrDefault(kv.Key) is FileColumn))
-            return Task.CompletedTask;
-        return CrossAsync(row, e => files.ApplyOnUpdateAsync(s, table.SdkView(), id, e, commit, ct));
-    }
-
-    /// <summary>
-    /// <see cref="FileColumnService.DeleteRecordFilesAsync"/> (ruling F8: the files of a deleted record; the cached view of the table
-    /// only, nothing converted, not counted). Guard (the helper's own): a table with a file or image column, or a permanent target
-    /// (a note's body), that has an object type code.
-    /// </summary>
-    public static Task DeleteRecordFilesAsync(FileColumnService files, DataSession s, TableDefinition table, Guid id, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(table);
-        if (!((table.Attributes ?? []).Any(FileColumns.IsFileOrImage) || FileColumns.IsPermanentTarget(table.LogicalName))
-            || table.ObjectTypeCode is null) return Task.CompletedTask;
-        return files.DeleteRecordFilesAsync(s, table.SdkView(), id, ct);
-    }
-
-    // ---- after the write: match codes (plan 2.15), queues (plan 4.1a), audit (plan 13) -----------------------------------------
-
-    /// <summary>
-    /// <see cref="FileColumnService.PendingCommit"/>, keyed by the table and id of <paramref name="target"/> only (the helper reads nothing
-    /// else): the commit of a file the Update writes, if any.
-    /// </summary>
-    public static FileCommitGrant? PendingFileCommit(FileColumnService files, DataSession s, Record target)
-    {
-        ArgumentNullException.ThrowIfNull(files);
-        ArgumentNullException.ThrowIfNull(target);
-        return files.PendingCommit(s, new Entity(target.LogicalName, target.Id));
-    }
-
     /// <summary>
     /// The answer of a request the core issued through the nested delegate (S.2e3c1 Task 5: the <c>queueitem</c> Create of
     /// AddToQueue), current: when the request's chain mirror holds the SDK twin of <paramref name="response"/> (an unread shell, or a
     /// response the pipeline answered after its steps), that twin is read in first, so its results are the ones the SDK response holds,
-    /// as the SDK body read them; otherwise <paramref name="response"/> as it is. Not counted in <see cref="Crossings"/>: it converts an
+    /// as the SDK body read them; otherwise <paramref name="response"/> as it is. Not counted in <see cref="CountCrossings"/>: it converts an
     /// answer, no row of the core.
     /// </summary>
     public static Response NestedResponse(Request request, Response response)
@@ -201,7 +97,7 @@ internal static class CoreSdkBridges
     /// twin; the mirror carries it as its own twin, as the SDK body's answer was), the updates as <c>NewOrUpdatedItem</c>s of the
     /// records written out as plain copies (as the read answers are, ruling 8a), then the deletions as <c>RemovedOrDeletedItem</c>s of
     /// references built from the table name and the id. This builds the answer and runs no helper, so it is not counted in
-    /// <see cref="Crossings"/>.
+    /// <see cref="CountCrossings"/>.
     /// </summary>
     public static object EntityChanges(ChangePage page)
     {

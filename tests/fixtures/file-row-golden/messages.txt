@@ -1,0 +1,733 @@
+--- messages ---
+service CommitFileBlocksUpload of a file:
+  arranged:
+    data.new_f3files {a:row 300}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Type: Microsoft.Crm.Sdk.Messages.CommitFileBlocksUploadResponse
+  ResponseName: String:"CommitFileBlocksUpload"
+  Results: ParameterCollection[2]
+    FileId: Guid:{id1}
+    FileSizeInBytes: Int64:32
+  after the commit:
+    data.new_f3files {a:row 300}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: Guid:{id1}
+      new_doc_name: String:"report.pdf"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"report.pdf"
+        filesizeinbytes: Int64:32
+        mimetype: String:"application/pdf"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 300}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id1}: length 32 sha256 AB5F8B5CB9435354C7B58603592D5FAF081E17CEB05F7A7C67F4B666F12CA457
+service UploadBlock of a file over MaxSizeInKB (the session ended):
+  arranged:
+    data.new_f3files {a:row 301}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80044A02 400 "The file is larger than the maximum size of the column."
+  after the commit:
+    data.new_f3files {a:row 301}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service CommitFileBlocksUpload of an image (full image kept):
+  arranged:
+    data.new_f3files {a:row 302}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Type: Microsoft.Crm.Sdk.Messages.CommitFileBlocksUploadResponse
+  ResponseName: String:"CommitFileBlocksUpload"
+  Results: ParameterCollection[2]
+    FileId: Guid:{id2}
+    FileSizeInBytes: Int64:766
+  after the commit:
+    data.new_f3files {a:row 302}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id2}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id2}
+        filename: String:"photo.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 302}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id2}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+service CommitFileBlocksUpload of an image over a previous image:
+  arranged:
+    data.new_f3files {a:row 303}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id3}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 303}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Crm.Sdk.Messages.CommitFileBlocksUploadResponse
+  ResponseName: String:"CommitFileBlocksUpload"
+  Results: ParameterCollection[2]
+    FileId: Guid:{id4}
+    FileSizeInBytes: Int64:766
+  after the commit:
+    data.new_f3files {a:row 303}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id4}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id4}
+        filename: String:"photo.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 303}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id3}: none
+    blob {id4}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+service CommitFileBlocksUpload of an image (full image not kept):
+  arranged:
+    data.new_f3files {a:row 304}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Type: Microsoft.Crm.Sdk.Messages.CommitFileBlocksUploadResponse
+  ResponseName: String:"CommitFileBlocksUpload"
+  Results: ParameterCollection[2]
+    FileId: Guid:{id5}
+    FileSizeInBytes: Int64:766
+  after the commit:
+    data.new_f3files {a:row 304}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_iconid: Guid:{id5}
+      new_icon_timestamp: {volatile}
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service CommitFileBlocksUpload of bytes that are no image in an image column:
+  arranged:
+    data.new_f3files {a:row 305}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80072553 400 "The image of column new_pic of new_f3files record {a:row 305} could not be processed. The data is not an image of a type that image columns store (GIF, JPEG, BMP or PNG)."
+  after the commit:
+    data.new_f3files {a:row 305}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service DeleteFile of a file:
+  arranged:
+    data.new_f3files {a:row 306}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: Guid:{id6}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:40
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 306}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Crm.Sdk.Messages.DeleteFileResponse
+  ResponseName: String:"DeleteFile"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.new_f3files {a:row 306}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    blob {id6}: none
+service DeleteFile of a full image:
+  arranged:
+    data.new_f3files {a:row 307}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id7}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 307}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Crm.Sdk.Messages.DeleteFileResponse
+  ResponseName: String:"DeleteFile"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.new_f3files {a:row 307}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    blob {id7}: none
+service DeleteFile of the id of an image without its full image:
+  arranged:
+    data.new_f3files {a:row 308}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_iconid: Guid:{id8}
+      new_icon_timestamp: {volatile}
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80040217 404 "fileattachment With Id = {id8} Does Not Exist"
+  after the commit:
+    data.new_f3files {a:row 308}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_iconid: Guid:{id8}
+      new_icon_timestamp: {volatile}
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service DeleteFile of a note body:
+  arranged:
+    data.account {a:account 309}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 310}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 309}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 310}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040203 400 "The file {id9} is the body of a note: clear it with an Update of the note's 'documentbody' to null."
+  after the commit:
+    data.account {a:account 309}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 310}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 309}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 310}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id9}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service DeleteFile of an attachment body:
+  arranged:
+    data.email {a:email 311}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 312}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 311}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 312}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040203 400 "The file {id10} is the body of an email attachment: clear it with an Update of the attachment's 'body' to null."
+  after the commit:
+    data.email {a:email 311}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 312}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 311}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 312}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id10}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service DeleteFile of an unknown id:
+  arranged:
+    data.new_f3files {a:row 313}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: Guid:{id11}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:40
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 313}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040217 404 "fileattachment With Id = {unknown} Does Not Exist"
+  after the commit:
+    data.new_f3files {a:row 313}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: Guid:{id11}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:40
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 313}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id11}: length 40 sha256 9B2CC135A6EDD01F77367BD6EA22ED75B50D6B802B32EA35B5A09B0A8D99D335
+service InitializeFileBlocksDownload of an empty image:
+  arranged:
+    data.new_f3files {a:row 314}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80040217 404 "The image column 'new_pic' of new_f3files With Id = {a:row 314} has no image."
+  after the commit:
+    data.new_f3files {a:row 314}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service InitializeFileBlocksDownload of an image without its full image:
+  arranged:
+    data.new_f3files {a:row 315}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_iconid: Guid:{id12}
+      new_icon_timestamp: {volatile}
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80040217 404 "No FileAttachment records found for imagedescriptorId: {id12} for image attribute: new_icon of new_f3files record with id {a:row 315}."
+  after the commit:
+    data.new_f3files {a:row 315}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_icon: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_iconid: Guid:{id12}
+      new_icon_timestamp: {volatile}
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service InitializeFileBlocksDownload of a full image:
+  arranged:
+    data.new_f3files {a:row 316}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id13}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 316}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Crm.Sdk.Messages.InitializeFileBlocksDownloadResponse
+  ResponseName: String:"InitializeFileBlocksDownload"
+  Results: ParameterCollection[4]
+    FileName: String:"new_pic.png"
+    FileSizeInBytes: Int64:766
+    IsChunkingSupported: Boolean:True
+  after the commit:
+    data.new_f3files {a:row 316}: 1 row(s)
+      new_name: String:"f3 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:Png 144x144 (20,20)=#ffff0000 (124,20)=#ff0000ff (20,124)=#ffff0000 (124,124)=#ffff0000
+      new_picid: Guid:{id13}
+      new_pic_timestamp: {volatile}
+      new_icon: null
+      new_iconid: null
+      new_icon_timestamp: null
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 316}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f3files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id13}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0

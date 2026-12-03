@@ -1,56 +1,22 @@
 using System.Data.Common;
-using FluentAssertions;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
-using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
-using Xrmd.Core.Errors;
-using Xrmd.Files;
-using Xrmd.Metadata;
-using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
-using Xrmd.Model.Metadata;
-using Xrmd.Model.Records;
 using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// S.2e3b Task 4 (plan Decision 5): each write bridge of <see cref="CoreSdkBridges"/> skips its SDK helper when the helper's own guard
-/// says it does nothing (no crossing counted, the row untouched) and otherwise crosses once, the helper's change read back into the
-/// same <see cref="Record"/> (or its fault raised). The crossings are counted for this test's flow only
-/// (<see cref="CoreSdkBridges.CountCrossings"/>), so tests running in parallel do not disturb them. (Task 5 added the bridges after the write, the audit ones, which went
-/// in S.2f1.) The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
+/// S.2e3b Task 4 (plan Decision 5): each write bridge of <see cref="CoreSdkBridges"/> skipped its SDK helper when the helper's own guard
+/// said it did nothing (no crossing counted, the row untouched) and otherwise crossed once, the helper's change read back into the
+/// same <see cref="Record"/> (or its fault raised). (Task 5 added the bridges after the write, the audit ones, which went in S.2f1.)
+/// The tests of a bridge whose helper moved to the model moved with it, onto the model member: S.2e3c2b Task 4 to
 /// <see cref="Stage20ModelTests"/>, S.2e4a Task 3 to <see cref="RollupEdgeProbeTests"/>, S.2e4c1 Tasks 2 to 4 to
 /// <see cref="MailEdgeProbeTests"/>, S.2e4d1 Tasks 2 and 3 to <see cref="ElasticEdgeProbeTests"/>, S.2f1 Task 3 (the audit bridge) to
-/// <see cref="AuditWriteProbeTests.Audit_writes_cross_no_bridge"/>.
+/// <see cref="AuditWriteProbeTests.Audit_writes_cross_no_bridge"/>, S.2f3 Task 3 (the file bridges, the last ones) to
+/// <see cref="FileRowProbeTests"/>. No fact is left; the class keeps the <see cref="Session"/> other tests use.
 /// </summary>
-[Collection("xrmd")]
-public sealed class CoreSdkBridgeTests(XrmdFixture fx)
+public static class CoreSdkBridgeTests
 {
-    private const string FileTable = "new_crbfile";
-
-    private static readonly Guid Unknown = CoreScenarioKit.UnknownId;
-
-    /// <summary>The crossings <paramref name="call"/> makes in this flow; a fault it raises is returned, not thrown.</summary>
-    private static async Task<(long Crossings, Exception? Fault)> CrossingsOf(Func<Task> call)
-    {
-        using var count = CoreSdkBridges.CountCrossings();
-        try
-        {
-            await call();
-            return (count.Value, null);
-        }
-        catch (XrmdFaultException ex)
-        {
-            return (count.Value, ex);
-        }
-    }
-
     /// <summary>A session in a transaction that is never committed (also used by <see cref="SecurityModelTests"/>).</summary>
     internal sealed class Session : IAsyncDisposable
     {
@@ -73,93 +39,5 @@ public sealed class CoreSdkBridgeTests(XrmdFixture fx)
             await _transaction.DisposeAsync();
             await _connection.DisposeAsync();
         }
-    }
-
-    private static void ShouldBeSkipped((long Crossings, Exception? Fault) result)
-    {
-        result.Fault.Should().BeNull();
-        result.Crossings.Should().Be(0);
-    }
-
-    private static void ShouldHaveRun((long Crossings, Exception? Fault) result)
-    {
-        result.Fault.Should().BeNull();
-        result.Crossings.Should().Be(1);
-    }
-
-    // ---- Files, duplicates, rollups ----
-
-    [Fact]
-    public async Task Bridge_skips_ApplyImages_when_no_image_column()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await new RowKit(kit).EnsureTablesAsync();
-        var table = kit.Store.GetTable(RowKit.ImageTable)!;
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var row = new Record(RowKit.ImageTable) { ["new_name"] = "crb" };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyImagesAsync(kit.Services.GetRequiredService<FileColumnService>(), null!, table,
-            columns, Unknown, row, true, default)));
-        row.Attributes.Keys.Should().Equal("new_name");
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyImages_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        await new RowKit(kit).EnsureTablesAsync();
-        var table = kit.Store.GetTable(RowKit.ImageTable)!;
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var row = new Record(RowKit.ImageTable) { ["new_pic"] = null };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.ApplyImagesAsync(kit.Services.GetRequiredService<FileColumnService>(), null!, table,
-            columns, Unknown, row, true, default)));
-        row.Contains("new_pic" + FileColumns.ImageIdSuffix).Should().BeTrue(); // a cleared image clears its id
-        row["new_pic" + FileColumns.ImageIdSuffix].Should().BeNull();
-    }
-
-    private async Task<TableDefinition> FileTableAsync(CoreScenarioKit kit)
-    {
-        if (kit.Store.GetTable(FileTable) is null)
-        {
-            await kit.Admin.ExecuteAsync(new CreateEntityRequest
-            {
-                Entity = TestHelpers.Entity(FileTable, FileTable, "Bridge files"),
-                PrimaryAttribute = new StringAttributeMetadata
-                {
-                    LogicalName = "new_name", SchemaName = "new_name", MaxLength = 100, DisplayName = TestHelpers.Label("Name"),
-                    RequiredLevel = new AttributeRequiredLevelManagedProperty(AttributeRequiredLevel.None),
-                },
-            });
-            await kit.Admin.ExecuteAsync(new CreateAttributeRequest
-            {
-                EntityName = FileTable, Attribute = new FileAttributeMetadata { LogicalName = "new_doc", SchemaName = "new_doc", DisplayName = TestHelpers.Label("Doc") },
-            });
-        }
-        return kit.Store.GetTable(FileTable)!;
-    }
-
-    [Fact]
-    public async Task Bridge_skips_ApplyFilesOnUpdate_when_no_commit_and_no_cleared_file()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var table = await FileTableAsync(kit);
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var row = new Record(FileTable) { ["new_name"] = "crb" };
-        ShouldBeSkipped(await CrossingsOf(() => CoreSdkBridges.ApplyFilesOnUpdateAsync(kit.Services.GetRequiredService<FileColumnService>(), null!,
-            table, columns, Unknown, row, null, default)));
-        row.Attributes.Keys.Should().Equal("new_name");
-    }
-
-    [Fact]
-    public async Task Bridge_runs_ApplyFilesOnUpdate_when_it_applies()
-    {
-        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var table = await FileTableAsync(kit);
-        var columns = table.Attributes!.ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        await using var session = await Session.OpenAsync(kit.ConnectionString);
-        var fileId = Guid.NewGuid();
-        var row = new Record(FileTable) { ["new_name"] = "crb" };
-        ShouldHaveRun(await CrossingsOf(() => CoreSdkBridges.ApplyFilesOnUpdateAsync(kit.Services.GetRequiredService<FileColumnService>(), session.S,
-            table, columns, Unknown, row, new FileCommitGrant(FileTable, Unknown, "new_doc", fileId, "crb.txt"), default)));
-        row["new_doc"].Should().Be(fileId); // the commit's column gets its file id
     }
 }

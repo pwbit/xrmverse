@@ -18,7 +18,7 @@ namespace Xrmd.Core;
 /// S.2e3b: the Update body on the model (Assign and SetState come through it with their own audit action, SendEmail and its send job
 /// with the values the server adds, <see cref="UpdateRecordForMessageAsync"/>, which has no SDK twin since S.2e4c2). The SDK twin
 /// <c>UpdateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) reads the caller's entity into a record and runs the
-/// same body; a helper of another step that is still on the SDK is reached through <see cref="CoreSdkBridges"/>.
+/// same body. The helpers of other steps, the file helpers included (since S.2f3), are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {
@@ -72,7 +72,7 @@ public sealed partial class CoreOperations
     {
         ArgumentNullException.ThrowIfNull(record);
         // The Update of a CommitFileBlocksUpload carries the new file id: the only value a file column takes (ruling F4).
-        var commit = CoreSdkBridges.PendingFileCommit(files, s, record);
+        var commit = files.PendingCommit(s, record.LogicalName, record.Id);
         if (commit is not null) record = Without(record, commit.Attribute);
         record = await WithoutUnchangedFullNameAsync(s, record, ct);
         var (m, attrs) = validate is null ? ValidateRecord(record, isCreate: false) : validate(record);
@@ -156,9 +156,9 @@ public sealed partial class CoreOperations
         if (m.LogicalName == QueueSchema.QueueItem && !MigrationScope.IsActive)
             await QueueMessages.DemandItemUpdateAllowedAsync(s, id, row, ct);
         // A file column set to null deletes its file (ruling F4); the commit's column gets its file id and name.
-        await CoreSdkBridges.ApplyFilesOnUpdateAsync(files, s, m, attrs, id, row, commit, ct);
+        await files.ApplyOnUpdateAsync(s, m, id, row, commit, ct);
         // An image set to a byte[] or null (ruling F4), as on Create; null also releases the full image.
-        await CoreSdkBridges.ApplyImagesAsync(files, s, m, attrs, id, row, isCreate: false, ct);
+        await files.ApplyImagesAsync(s, m, id, row, isCreate: false, ct);
         // Plan 2.15 (ruling D2, RF1): before the UPDATE, on the stored row overlaid with the changes.
         if (detectDuplicates) await DuplicateFinder.DemandNoDuplicateAsync(s, m, row, id, row.Attributes.Keys.ToList(), ct);
         if (m.LogicalName == ActivitySchema.Annotation) await ApplyNoteBodyAsync(s, m, attrs, row, id, noteBody, isCreate: false, ct);

@@ -4,7 +4,7 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Files;
 
@@ -78,7 +78,7 @@ public sealed class AnnotationBodies
         var key = FileColumnService.FileKey(s, fileId);
         s.OnRolledBack(() => _files.Enqueue(key));
         await _files.Store.WriteAsync(key, new MemoryStream(bytes, writable: false), ct);
-        await _files.InsertAttachmentAsync(s, note, annotationId, Attribute, fileId, string.IsNullOrEmpty(fileName) ? null : fileName, type,
+        await _files.InsertAttachmentAsync(s, RowTable.Of(note), annotationId, Attribute, fileId, string.IsNullOrEmpty(fileName) ? null : fileName, type,
             bytes.LongLength, ct);
         return new AnnotationBody(bytes.LongLength, type, fileId);
     }
@@ -103,7 +103,7 @@ public sealed class AnnotationBodies
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(annotationIds);
         var result = new Dictionary<Guid, string>();
-        if (annotationIds.Count == 0 || _files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return result;
+        if (annotationIds.Count == 0 || _files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return result;
         var d = s.Dialect;
         var rows = new List<(Guid Note, Guid File, long Size)>();
         await using (var cmd = s.Command(
@@ -179,7 +179,7 @@ public sealed class AnnotationBodies
     public async Task ClearAsync(DataSession s, Guid annotationId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
-        if (_files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return;
+        if (_files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return;
         foreach (var file in await BodyRowsAsync(s, annotationId, ct)) await _files.ReleaseAsync(s, file, ct);
     }
 
@@ -191,7 +191,7 @@ public sealed class AnnotationBodies
     {
         ArgumentNullException.ThrowIfNull(s);
         if (fileName is null && mimeType is null) return;
-        if (_files.Metadata.GetEntity(FileColumns.AttachmentEntity) is null) return;
+        if (_files.Metadata.GetTable(FileColumns.AttachmentEntity) is null) return;
         var d = s.Dialect;
         await using var cmd = s.Command(
             $"UPDATE {s.DataTable(FileColumns.AttachmentEntity)} SET filename = COALESCE(@name, filename), mimetype = COALESCE(@type, mimetype) " +
@@ -224,8 +224,8 @@ public sealed class AnnotationBodies
         return ids;
     }
 
-    private Microsoft.Xrm.Sdk.Metadata.EntityMetadata Annotation() =>
-        _files.Metadata.GetEntity(ActivitySchema.Annotation)
+    private TableDefinition Annotation() =>
+        _files.Metadata.GetTable(ActivitySchema.Annotation)
         ?? throw new InvalidOperationException($"The table '{ActivitySchema.Annotation}' does not exist."); // fail closed
 
     private int ObjectTypeCode() =>

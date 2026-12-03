@@ -617,12 +617,12 @@ public sealed class FileUploadTests(XrmdFixture fx) : IAsyncLifetime
         var gate = new GatedFileStore(Blobs);
         var queue = new FileDeletionQueue();
         var service = new FileColumnService(gate, Store, fx.App.Services.GetRequiredService<IDbConnectionFactory>(), deletions: queue);
-        var entity = Store.GetEntity(table)!;
+        var entity = Store.GetTable(table)!;
 
         // The cascade of the dropped column (what DeleteAttribute runs in its transaction), then the commit's callbacks.
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
         var session = new DataSession(conn, await conn.BeginTransactionAsync());
-        await service.OnAttributeDeletingAsync(entity, entity.Attributes.Single(a => a.LogicalName == Doc), session, default);
+        await service.OnAttributeDeletingAsync(entity, entity.Attributes!.Single(a => a.LogicalName == Doc), session, default);
         await session.Transaction!.CommitAsync();
         var committed = Task.Run(session.Committed);
         (await Task.WhenAny(committed, Task.Delay(TimeSpan.FromSeconds(10)))).Should().BeSameAs(committed,

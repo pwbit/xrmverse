@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3, the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 and the organization service's SDK edge S.2f5, then the Web API and the TDS endpoint.
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -241,7 +241,7 @@ What stays on the SDK, and the step that moves it:
 | The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
 | The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
 | `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g |
-| Files and the bridges that reach them | S.2f3–S.2f4 |
+| The file messages (`FileColumnService`'s message members) | S.2f4 |
 | Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
 | The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
 
@@ -392,12 +392,12 @@ texts that name a value type keep the SDK name they show today.
   | `QueryExecutor.ExecuteRecordsAsync` | `QueryExecutorSdk.ExecuteAsync` |
 
 - **The bridges.** `src/Xrmd.Core/Sdk/CoreSdkBridges.cs` (internal) is the only place where the moved code reaches the SDK-typed
-  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates, mail row rule and elastic bridges have gone, and the Mail section is gone). The guard rule: a bridge first
+  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates, mail row rule, elastic, audit (S.2f1) and file (S.2f3) bridges have gone, and the Mail section is gone). The guard rule: a bridge first
   runs the helper's own guard (the table name, an elastic table, an image column, a rollup column, an audited table,
   `detectDuplicates`), copied from the helper and commented with its name. If the guard says the helper does nothing, nothing is
   converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
   and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
-  bridge; `CoreSdkBridges.Crossings` and `CountCrossings()` are the test seams that prove it. Each bridge goes away with the step
+  bridge; `CountCrossings()` is the test seam that proved it (since S.2f3 no bridge converts a row, so it counts nothing). Each bridge goes away with the step
   that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d1 for Elastic, S.2f1 for the audit writes, S.2f3 for Files).
 - **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
   in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
@@ -1585,6 +1585,73 @@ request #413.
   | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0), so no bridged message is left |
   | S.2f5 | The organization service's SDK edge and the `CoreSdkBridges` members left after S.2f4 |
   | Later parts | The Web API (its `AuditEndpoints` read the organization service's SDK answers until then), then the TDS endpoint |
+
+### File rows on the model (S.2f3)
+
+S.2f3 moves the file row helpers onto the model: the image and file values a Create or an Update writes, the files a Delete
+takes, and the note and email attachment bodies work on the server's own types, and the core calls them directly instead of
+through a bridge. It is the third part of S.2f. External contracts do not change: every door (the organization service and
+through it SOAP, the Web API, MCP and the CLI; the core boundary a plug-in calls, in the caller's transaction) gives the same
+rows (thumbnail, image id and timestamp, file id and `_name`), the same `fileattachment` rows (each column), the same blobs
+(written, kept or deleted after the commit, on rollback and by the deletion queue), the same note and attachment bodies (bytes,
+MIME type, file name, sizes, the read cap and its text) and the same faults (type, code, status, text and which check comes
+first). The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/file-row-golden/` were captured
+on the code before the move. Pull request #414.
+
+- **The table key and the bodies.** The helpers that the row members share with the file messages, `ColumnValueAsync` and
+  `InsertAttachmentAsync`, take a `RowTable` (`src/Xrmd.Files/FileColumnService.cs`): the table's logical name, primary id
+  name and object type code, built with `RowTable.Of(TableDefinition)` or, until S.2f4, `RowTable.Of(EntityMetadata)` for the
+  message members. The `fileattachment` columns come from the store's `TableDefinition`, with the same text when the table is
+  missing. `AnnotationBodies` and `AttachmentBodies` read the note and attachment tables with `GetTable` (same texts), and their
+  public signatures do not change; both files are SDK-free. The store's definition and its SDK view were checked to agree on
+  every member these helpers read, so the model read gives the values the SDK view gave.
+- **The row members and the direct calls.** `PendingCommit(DataSession, string logicalName, Guid id)`,
+  `ApplyOnUpdateAsync(DataSession, TableDefinition, Guid, Record, FileCommitGrant?, CancellationToken)`,
+  `ApplyImagesAsync(DataSession, TableDefinition, Guid, Record, bool isCreate, CancellationToken)` and
+  `DeleteRecordFilesAsync(DataSession, TableDefinition, Guid, CancellationToken)` keep their bodies on the model columns
+  (`FileColumn`, `ImageColumn`), with the same order of reads, releases, writes and faults, and model twins of `MaxBytes` and
+  `TooBig`. `ApplyImagesAsync` returns at once for a table with no image column, and `ApplyOnUpdateAsync` for a table with no
+  file or image column when there is no commit: in both cases nothing could apply. The SDK `OnAttributeDeletingAsync` overload
+  is removed (the model one handles a dropped column). The core's Create, Update and Delete (`CoreOperations.Create.cs`,
+  `Update.cs`, `Delete.cs`) call these members directly; the guards the bridges ran before them were the helpers' own, so
+  nothing changes.
+- **The crossing seam.** The four file bridges (`ApplyImagesAsync`, `ApplyFilesOnUpdateAsync`, `DeleteRecordFilesAsync`,
+  `PendingFileCommit`) were the last members of `CoreSdkBridges` that converted a row, so the crossing machinery goes with them
+  (`CrossAsync`, the counter and `Crossings`). `CountCrossings()` and `CrossingCount` stay as the seam of the "crosses no bridge"
+  assertions of other tests: since S.2f3 nothing counts, so a count is always 0. S.2f5 removes the seam with the class or rules on
+  it. The members left (`ReadQuery`, `JobQueryData`, `NestedResponse`, `Paging`, `EntityChanges`) stay for S.2f5 and S.2i.
+- **The tests.** `FileRowProbeTests` holds the probes captured before the move (`File_rows_are_todays`, `File_bodies_are_todays`,
+  `File_messages_are_todays`) and the model tests: the bodies (`Bodies_are_sdk_free`, `Bodies_read_the_model`), the row
+  members (`Image_helper_runs_on_the_model`, `File_helper_runs_on_the_model`), the bridges gone and the goldens unchanged
+  (`File_rows_cross_no_bridge`) and the core's call sites (`Row_call_sites_are_sdk_free`). The four bridge facts of
+  `CoreSdkBridgeTests` go with their bridges, replaced by the two row member tests with the same rows and assertions; the class
+  keeps its nested `Session`. `FileUploadTests` reads the table's definition from the store instead of its SDK view, with no
+  assertion changed.
+- **What the probes pinned.** The image checks come in this order: a non-primary image on Create, then the size, then the
+  format, on Create and on Update. A full image set with a byte[] is named after its column with the extension of its type; one
+  set by a commit keeps the commit's file name and MIME type. Released files lose their `fileattachment` row in the transaction
+  and their blob after the commit; a blob written in a transaction that rolls back is deleted. The service and the Web API leave
+  the same rows and blobs in every case both run; the Web API's texts for a string in an image column and an id in a file column
+  are its own conversion texts, with the same code and status. The image too-large fault gives both sizes in whole MB, rounded
+  down, now listed in [Known issues](known-issues.md#columns-queries-and-the-web-api). Renaming a body by file name alone keeps
+  its stored MIME type, and clearing a body keeps the note's `filename` and `mimetype`. The send reads the attachments in
+  `attachmentnumber` order.
+- **Counts and cost.** The SDK usage count of Files is 1 (from 3: `AnnotationBodies.cs` and `AttachmentBodies.cs` are SDK-free;
+  `FileColumnService.cs` keeps its message members for S.2f4); Core stays 18 (`CoreSdkBridges.cs` keeps its query, nested response
+  and change tracking members); every other project is unchanged. `CoreSdkMessages.Bridged` stays 6, the file messages. A Create
+  or Update that writes an image or a file column, or carries a file commit, no longer writes its row out to an SDK entity and
+  reads it back (one mirror `Out` and `In` of the whole row each); a Delete and the bodies read the same cached definitions as
+  before. The budget is the CI integration shards within 10% of the S.2f2 pull request run (#413), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 (done) | The file row helpers of `FileColumnService`, `AnnotationBodies` and `AttachmentBodies` on the model, on a table key; the four file bridges and the crossing machinery removed (Files 3 → 1) |
+  | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0): `FileColumnService`'s message members, so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge, the `CoreSdkBridges` members left and the `CountCrossings` seam |
+  | Later parts | The Web API, then the TDS endpoint |
 
 ## Tests on PostgreSQL
 

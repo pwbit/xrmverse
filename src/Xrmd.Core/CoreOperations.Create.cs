@@ -17,8 +17,8 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the Create body on the model. The SDK twin <c>CreateAsync(... Entity ...)</c> (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) reads
-/// the caller's entity into a record and runs the same body; a helper of another step that is still on the SDK is reached through
-/// <see cref="CoreSdkBridges"/>.
+/// the caller's entity into a record and runs the same body. The helpers of other steps, the file helpers included (since S.2f3),
+/// are called directly on the model.
 /// </summary>
 public sealed partial class CoreOperations
 {
@@ -136,7 +136,7 @@ public sealed partial class CoreOperations
         // imports the source's items as they are.
         if (m.LogicalName == QueueSchema.QueueItem && migrated is null) await QueueMessages.DemandNewItemAllowedAsync(s, store, row, ct);
         // An image set to a byte[] becomes its thumbnail, image id, timestamp and (CanStoreFullImage) full image (ruling F4).
-        await CoreSdkBridges.ApplyImagesAsync(files, s, m, attrs, id, row, isCreate: true, ct);
+        await files.ApplyImagesAsync(s, m, id, row, isCreate: true, ct);
         // Plan 2.15 (ruling D2): before the INSERT, so a refused Create writes neither the row nor its match codes (RF3).
         if (detectDuplicates) await DuplicateFinder.DemandNoDuplicateAsync(s, m, row, id, null, ct);
         if (m.LogicalName == ActivitySchema.Annotation) await ApplyNoteBodyAsync(s, m, attrs, row, id, noteBody, isCreate: true, ct);

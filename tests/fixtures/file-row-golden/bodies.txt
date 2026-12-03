@@ -1,0 +1,1511 @@
+--- bodies ---
+service Create of a note with a body:
+  arranged:
+    data.account {a:account 200}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 201}: 0 row(s)
+      fileattachment rows: 0
+  Type: Microsoft.Xrm.Sdk.Messages.CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{a:note 201}
+  after the commit:
+    data.account {a:account 200}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 201}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 200}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 201}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id1}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Create of a note with a body, a MIME type and no file name:
+  arranged:
+    data.account {a:account 202}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 203}: 0 row(s)
+      fileattachment rows: 0
+  Type: Microsoft.Xrm.Sdk.Messages.CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{a:note 203}
+  after the commit:
+    data.account {a:account 202}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 203}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 202}
+      filename: null
+      mimetype: String:"application/x-f3"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id2}
+        filename: null
+        filesizeinbytes: Int64:24
+        mimetype: String:"application/x-f3"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 203}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id2}: length 24 sha256 1B19454A0C08ACEC12ECC9660D401862580F3F14A5F81FEC8CB40751261E721C
+service Create of a note with a body and no file name or MIME type:
+  arranged:
+    data.account {a:account 204}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 205}: 0 row(s)
+      fileattachment rows: 0
+  Type: Microsoft.Xrm.Sdk.Messages.CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{a:note 205}
+  after the commit:
+    data.account {a:account 204}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 205}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 204}
+      filename: null
+      mimetype: String:"application/octet-stream"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: null
+        filesizeinbytes: Int64:24
+        mimetype: String:"application/octet-stream"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 205}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id3}: length 24 sha256 73281455A5E6186744D4DDBB1D5A10958C9D8E34F150C9F8912EAA4B8F3996AD
+service Update replacing the body of a note:
+  arranged:
+    data.account {a:account 206}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 207}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 206}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id4}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 207}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.account {a:account 206}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 207}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 206}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:30
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id5}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:30
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 207}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id4}: none
+    blob {id5}: length 30 sha256 DE4EC81518ACA3BC7537591F6CC9594E721AF58CE1F48CC474987D5483C80889
+service Update renaming a note (its file name only):
+  arranged:
+    data.account {a:account 208}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 209}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 208}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 209}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.account {a:account 208}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 209}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 208}
+      filename: String:"renamed.csv"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"renamed.csv"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 209}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id6}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Update renaming a note (its file name and MIME type):
+  arranged:
+    data.account {a:account 210}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 211}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 210}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 211}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.account {a:account 210}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 211}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 210}
+      filename: String:"renamed.csv"
+      mimetype: String:"text/csv"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"renamed.csv"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/csv"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 211}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id7}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Update clearing the body of a note:
+  arranged:
+    data.account {a:account 212}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 213}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 212}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 213}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.account {a:account 212}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 213}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 212}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:0
+      isdocument: Boolean:False
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    blob {id8}: none
+service Retrieve of the body of a note:
+  arranged:
+    data.account {a:account 214}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 215}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 214}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 215}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.RetrieveResponse
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(annotation)
+      Id: Guid:{a:note 215}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[6]
+        annotationid: Guid:{a:note 215}
+        documentbody: String:"base64 of length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E"
+        filename: String:"plan.txt"
+        filesize: Int32:24
+        isdocument: Boolean:True
+        mimetype: String:"text/plain"
+      FormattedValues: FormattedValueCollection[2]
+        filesize: String:"24"
+        isdocument: String:"Yes"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  after the commit:
+    data.account {a:account 214}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 215}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 214}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 215}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id9}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Create of a note with a body that is not base64:
+  arranged:
+    data.account {a:account 216}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 217}: 0 row(s)
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'documentbody' of entity 'annotation' is not valid base64: a note body is sent as base64 text."
+  after the commit:
+    data.account {a:account 216}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 217}: 0 row(s)
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service Create of a note with a body over maxuploadfilesize (10 bytes for the case):
+  arranged:
+    data.account {a:account 218}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 219}: 0 row(s)
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80044A02 400 "The note attachment is 11 bytes long; the organization's maximum upload file size (maxuploadfilesize) is 10 bytes."
+  after the commit:
+    data.account {a:account 218}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 219}: 0 row(s)
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service Update of a note with a body over maxuploadfilesize (10 bytes for the case):
+  arranged:
+    data.account {a:account 220}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 221}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 220}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 221}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80044A02 400 "The note attachment is 11 bytes long; the organization's maximum upload file size (maxuploadfilesize) is 10 bytes."
+  after the commit:
+    data.account {a:account 220}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 221}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 220}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 221}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id10}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Retrieve of a note whose body is over Files:MaxNoteBodyBytesPerRead (its size set in SQL):
+  arranged:
+    data.account {a:account 222}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 223}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 222}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 223}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040203 400 "This query would read 67108865 bytes of note bodies ('documentbody' of 1 notes) at once, more than this server reads in one query (67108864 bytes, Files:MaxNoteBodyBytesPerRead). Leave 'documentbody' out of the ColumnSet or $select, or read fewer notes per page (a smaller page size or count)."
+  after the commit:
+    data.account {a:account 222}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 223}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 222}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 223}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id11}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service RetrieveMultiple of the notes of an account, one body over Files:MaxNoteBodyBytesPerRead (its size set in SQL):
+  arranged:
+    data.account {a:account 224}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 225}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 224}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id12}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 225}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040203 400 "This query would read 67108865 bytes of note bodies ('documentbody' of 1 notes) at once, more than this server reads in one query (67108864 bytes, Files:MaxNoteBodyBytesPerRead). Leave 'documentbody' out of the ColumnSet or $select, or read fewer notes per page (a smaller page size or count)."
+  after the commit:
+    data.account {a:account 224}: 1 row(s)
+      name: String:"f3 account"
+      fileattachment rows: 0
+    data.annotation {a:note 225}: 1 row(s)
+      subject: String:"f3 note"
+      objectid: Guid:{a:account 224}
+      filename: String:"plan.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      isdocument: Boolean:True
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id12}
+        filename: String:"plan.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:note 225}
+        objectidtype: Int32:5
+        objecttypecode: String:"annotation"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"documentbody"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id12}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Create of an attachment with a body:
+  arranged:
+    data.email {a:email 226}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 227}: 0 row(s)
+      fileattachment rows: 0
+  Type: Microsoft.Xrm.Sdk.Messages.CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{a:attachment 227}
+  after the commit:
+    data.email {a:email 226}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 227}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 226}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 227}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id13}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Create of an attachment with a body, a MIME type and a file name:
+  arranged:
+    data.email {a:email 228}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 229}: 0 row(s)
+      fileattachment rows: 0
+  Type: Microsoft.Xrm.Sdk.Messages.CreateResponse
+  ResponseName: String:"Create"
+  Results: ParameterCollection[1]
+    id: Guid:{a:attachment 229}
+  after the commit:
+    data.email {a:email 228}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 229}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 228}
+      filename: String:"data.bin"
+      mimetype: String:"application/x-f3"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id14}
+        filename: String:"data.bin"
+        filesizeinbytes: Int64:24
+        mimetype: String:"application/x-f3"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 229}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id14}: length 24 sha256 1B19454A0C08ACEC12ECC9660D401862580F3F14A5F81FEC8CB40751261E721C
+service Update replacing the body of an attachment:
+  arranged:
+    data.email {a:email 230}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 231}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 230}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id15}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 231}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.email {a:email 230}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 231}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 230}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:30
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id16}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:30
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 231}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id15}: none
+    blob {id16}: length 30 sha256 DE4EC81518ACA3BC7537591F6CC9594E721AF58CE1F48CC474987D5483C80889
+service Update renaming an attachment (its file name only):
+  arranged:
+    data.email {a:email 232}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 233}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 232}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id17}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 233}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.email {a:email 232}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 233}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 232}
+      filename: String:"renamed.csv"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id17}
+        filename: String:"renamed.csv"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 233}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id17}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Update renaming an attachment (its file name and MIME type):
+  arranged:
+    data.email {a:email 234}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 235}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 234}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id18}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 235}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.email {a:email 234}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 235}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 234}
+      filename: String:"renamed.csv"
+      mimetype: String:"text/csv"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id18}
+        filename: String:"renamed.csv"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/csv"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 235}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id18}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Update clearing the body of an attachment:
+  arranged:
+    data.email {a:email 236}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 237}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 236}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id19}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 237}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.UpdateResponse
+  ResponseName: String:"Update"
+  Results: ParameterCollection[0]
+  after the commit:
+    data.email {a:email 236}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 237}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 236}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:0
+      attachmentnumber: Int32:1
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    blob {id19}: none
+service Retrieve of the body of an attachment:
+  arranged:
+    data.email {a:email 238}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 239}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 238}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id20}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 239}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Xrm.Sdk.Messages.RetrieveResponse
+  ResponseName: String:"Retrieve"
+  Results: ParameterCollection[1]
+    Entity: Entity(activitymimeattachment)
+      Id: Guid:{a:attachment 239}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[5]
+        activitymimeattachmentid: Guid:{a:attachment 239}
+        body: String:"base64 of length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E"
+        filename: String:"report.txt"
+        filesize: Int32:24
+        mimetype: String:"text/plain"
+      FormattedValues: FormattedValueCollection[1]
+        filesize: String:"24"
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+  after the commit:
+    data.email {a:email 238}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 239}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 238}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id20}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:24
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 239}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id20}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service Create of an attachment with a body that is not base64:
+  arranged:
+    data.email {a:email 240}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 241}: 0 row(s)
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80040203 400 "Attribute 'body' of entity 'activitymimeattachment' is not valid base64: an attachment body is sent as base64 text."
+  after the commit:
+    data.email {a:email 240}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 241}: 0 row(s)
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service Create of an attachment with a body over maxuploadfilesize (10 bytes for the case):
+  arranged:
+    data.email {a:email 242}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 243}: 0 row(s)
+      fileattachment rows: 0
+  Fault: XrmdFaultException 0x80044A02 400 "The email attachment is 11 bytes long; the organization's maximum upload file size (maxuploadfilesize) is 10 bytes."
+  after the commit:
+    data.email {a:email 242}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: null
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 243}: 0 row(s)
+      fileattachment rows: 0
+  after the deletion queue is idle:
+    no file
+service Retrieve of an attachment whose body is over Files:MaxNoteBodyBytesPerRead (its size set in SQL):
+  arranged:
+    data.email {a:email 244}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 245}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 244}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id21}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 245}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Fault: XrmdFaultException 0x80040203 400 "This query would read 67108865 bytes of attachment bodies ('body' of 1 attachments) at once, more than this server reads in one query (67108864 bytes, Files:MaxNoteBodyBytesPerRead). Leave 'body' out of the ColumnSet or $select, or read fewer attachments per page (a smaller page size or count)."
+  after the commit:
+    data.email {a:email 244}: 1 row(s)
+      subject: String:"f3 email"
+      attachmentcount: Int32:1
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 245}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 244}
+      filename: String:"report.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:24
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id21}
+        filename: String:"report.txt"
+        filesizeinbytes: Int64:67108865
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 245}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id21}: length 24 sha256 993EA42E5263F19FD69652835AE9EF949E9CCA5289EC29DCD7D3AA2763AFC78E
+service SendEmail of an email with three attachments (the third one's MIME type cleared in SQL), its send job run:
+  arranged:
+    data.email {a:email 246}: 1 row(s)
+      subject: String:"f3 send"
+      attachmentcount: Int32:3
+      statecode: Int32:0
+      statuscode: Int32:1
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 247}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"zeta.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:9
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id22}
+        filename: String:"zeta.txt"
+        filesizeinbytes: Int64:9
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 247}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+    data.activitymimeattachment {a:attachment 248}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"alpha.bin"
+      mimetype: String:"application/x-f3"
+      filesize: Int32:10
+      attachmentnumber: Int32:2
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id23}
+        filename: String:"alpha.bin"
+        filesizeinbytes: Int64:10
+        mimetype: String:"application/x-f3"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 248}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+    data.activitymimeattachment {a:attachment 249}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"gamma.csv"
+      mimetype: null
+      filesize: Int32:10
+      attachmentnumber: Int32:3
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id24}
+        filename: String:"gamma.csv"
+        filesizeinbytes: Int64:10
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 249}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  Type: Microsoft.Crm.Sdk.Messages.SendEmailResponse
+  ResponseName: String:"SendEmail"
+  Results: ParameterCollection[1]
+    Subject: String:"f3 send"
+  send job suspended: False
+  messages sent: 1
+    subject "f3 send", attachments: 3
+      "zeta.txt" text/plain length 9 sha256 08231F4386368A173E2A58B5D0F2D5ABC0A364903A558ECE461932DDE4B9A8F8
+      "alpha.bin" application/x-f3 length 10 sha256 8BE52585779D628B1925D0B8494CC568AA1BE5F51542F07862C6A0E9A9B60B80
+      "gamma.csv" text/csv length 10 sha256 2888F032A6950DF9970D5466E58A5E035C0261CDB1CDFEDD9AF9F7331DBDA664
+  after the commit:
+    data.email {a:email 246}: 1 row(s)
+      subject: String:"f3 send"
+      attachmentcount: Int32:3
+      statecode: Int32:1
+      statuscode: Int32:3
+      fileattachment rows: 0
+    data.activitymimeattachment {a:attachment 247}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"zeta.txt"
+      mimetype: String:"text/plain"
+      filesize: Int32:9
+      attachmentnumber: Int32:1
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id22}
+        filename: String:"zeta.txt"
+        filesizeinbytes: Int64:9
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 247}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+    data.activitymimeattachment {a:attachment 248}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"alpha.bin"
+      mimetype: String:"application/x-f3"
+      filesize: Int32:10
+      attachmentnumber: Int32:2
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id23}
+        filename: String:"alpha.bin"
+        filesizeinbytes: Int64:10
+        mimetype: String:"application/x-f3"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 248}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+    data.activitymimeattachment {a:attachment 249}: 1 row(s)
+      subject: String:"f3 attachment"
+      objectid: Guid:{a:email 246}
+      filename: String:"gamma.csv"
+      mimetype: null
+      filesize: Int32:10
+      attachmentnumber: Int32:3
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id24}
+        filename: String:"gamma.csv"
+        filesizeinbytes: Int64:10
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:attachment 249}
+        objectidtype: Int32:1001
+        objecttypecode: String:"activitymimeattachment"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"body"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+  after the deletion queue is idle:
+    blob {id22}: length 9 sha256 08231F4386368A173E2A58B5D0F2D5ABC0A364903A558ECE461932DDE4B9A8F8
+    blob {id23}: length 10 sha256 8BE52585779D628B1925D0B8494CC568AA1BE5F51542F07862C6A0E9A9B60B80
+    blob {id24}: length 10 sha256 2888F032A6950DF9970D5466E58A5E035C0261CDB1CDFEDD9AF9F7331DBDA664

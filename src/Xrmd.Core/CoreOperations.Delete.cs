@@ -19,8 +19,8 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2e3b: the Delete body and its cascades on the model. The SDK twin <c>DeleteAsync(... string, Guid ...)</c>
-/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) runs the same body; a helper of another step that is still on the SDK is reached through
-/// <see cref="CoreSdkBridges"/>. A cascaded child goes as a model <see cref="Request"/> named Delete, marked with
+/// (<c>Sdk/CoreOperations.Records.Sdk.cs</c>) runs the same body. The helpers of other steps, the file helpers included (since
+/// S.2f3), are called directly on the model. A cascaded child goes as a model <see cref="Request"/> named Delete, marked with
 /// <see cref="CascadeHint.Mark(Request)"/>, through the model <see cref="NestedRequest"/>.
 /// </summary>
 public sealed partial class CoreOperations
@@ -111,7 +111,7 @@ public sealed partial class CoreOperations
             if (ActivitySchema.PartyRecordTables.Contains(table) || table == Team)
                 await _parties.MarkPartyDeletedAsync(s, table, id, ct);
             await RemoveLinksAsync(s, table, id, ct);
-            await CoreSdkBridges.DeleteRecordFilesAsync(files, s, m, id, ct); // ruling F8: the blobs go after the commit
+            await files.DeleteRecordFilesAsync(s, m, id, ct); // ruling F8: the blobs go after the commit
             // Plan 3.5 UI-1d (ruling R2): a custom control's files go with its row, in this transaction.
             if (table == CustomControlSchema.Table) await CustomControlFiles.DeleteRowsAsync(s, id, ct);
             // Plan 4.1b: the write-only mail secrets go with their record, in this transaction.
