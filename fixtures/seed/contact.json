@@ -13,6 +13,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "firstname",
       "SchemaName": "FirstName",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "First Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "First Name",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 50,
       "Format": "Text"
     },
@@ -20,6 +32,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "middlename",
       "SchemaName": "MiddleName",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Middle Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Middle Name",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 50,
       "Format": "Text"
     },
@@ -27,6 +51,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "lastname",
       "SchemaName": "LastName",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Last Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Last Name",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 50,
       "Format": "Text"
     },
@@ -34,6 +70,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "fullname",
       "SchemaName": "FullName",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Full Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Full Name",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 160,
       "IsValidForCreate": false,
       "IsValidForUpdate": false,
@@ -43,6 +91,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "emailaddress1",
       "SchemaName": "EMailAddress1",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Email",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Email",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 100,
       "Format": "Email"
     },
@@ -50,6 +110,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "telephone1",
       "SchemaName": "Telephone1",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Business Phone",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Business Phone",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 50,
       "Format": "Text"
     },
@@ -57,6 +129,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "mobilephone",
       "SchemaName": "MobilePhone",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Mobile Phone",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Mobile Phone",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 50,
       "Format": "Text"
     },
@@ -64,6 +148,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "jobtitle",
       "SchemaName": "JobTitle",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Job Title",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Job Title",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 100,
       "Format": "Text"
     },
@@ -71,6 +167,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "address1_line1",
       "SchemaName": "Address1_Line1",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Address 1: Street 1",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Address 1: Street 1",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 250,
       "Format": "Text"
     },
@@ -78,6 +186,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "address1_city",
       "SchemaName": "Address1_City",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Address 1: City",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Address 1: City",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 80,
       "Format": "Text"
     },
@@ -85,6 +205,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "address1_postalcode",
       "SchemaName": "Address1_PostalCode",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Address 1: ZIP/Postal Code",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Address 1: ZIP/Postal Code",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 20,
       "Format": "Text"
     },
@@ -92,6 +224,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "address1_country",
       "SchemaName": "Address1_Country",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Address 1: Country/Region",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Address 1: Country/Region",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 80,
       "Format": "Text"
     },
@@ -99,6 +243,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",
       "LogicalName": "parentcustomerid",
       "SchemaName": "ParentCustomerId",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Company Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Company Name",
+          "LanguageCode": 1033
+        }
+      },
       "Targets": [
         "account",
         "contact"

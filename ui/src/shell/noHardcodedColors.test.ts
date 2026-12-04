@@ -7,7 +7,7 @@ const root = join(__dirname, '..');
  * Files allowed to hold colour values: the theme, the chart XML parser (colours there are customization data), and the
  * empty view's illustration (the fur and the box are artwork colours, the same in every theme).
  */
-const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts', 'apps/views/EmptyGrid.tsx']);
+const allowed = new Set(['shell/theme.ts', 'parsers/chartXml.ts']);
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

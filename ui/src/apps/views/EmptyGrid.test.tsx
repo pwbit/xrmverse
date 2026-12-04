@@ -19,9 +19,4 @@ describe('EmptyGrid', () => {
     expect(screen.getByText(t('apps.views.emptyHint'))).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
-
-  it('keeps the illustration out of the accessibility tree', () => {
-    const { container } = render(<EmptyGrid />);
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  });
 });

@@ -7,7 +7,7 @@
   "OwnershipType": "BusinessOwned",
   "PrimaryNameAttribute": "name",
   "Attributes": [
-    { "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata", "LogicalName": "name", "SchemaName": "Name", "MaxLength": 160 },
-    { "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata", "LogicalName": "parentbusinessunitid", "SchemaName": "ParentBusinessUnitId", "Targets": ["businessunit"] }
+    { "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata", "LogicalName": "name", "SchemaName": "Name", "DisplayName": { "LocalizedLabels": [{ "Label": "Name", "LanguageCode": 1033 }], "UserLocalizedLabel": { "Label": "Name", "LanguageCode": 1033 } }, "MaxLength": 160 },
+    { "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata", "LogicalName": "parentbusinessunitid", "SchemaName": "ParentBusinessUnitId", "DisplayName": { "LocalizedLabels": [{ "Label": "Parent Business", "LanguageCode": 1033 }], "UserLocalizedLabel": { "Label": "Parent Business", "LanguageCode": 1033 } }, "Targets": ["businessunit"] }
   ]
 }

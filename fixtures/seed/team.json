@@ -11,12 +11,36 @@
       "@odata.type": "Microsoft.Dynamics.CRM.StringAttributeMetadata",
       "LogicalName": "name",
       "SchemaName": "name",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Team Name",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Team Name",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 160
     },
     {
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",
       "LogicalName": "businessunitid",
       "SchemaName": "businessunitid",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Business Unit",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Business Unit",
+          "LanguageCode": 1033
+        }
+      },
       "Targets": [
         "businessunit"
       ]
@@ -25,6 +49,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.PicklistAttributeMetadata",
       "LogicalName": "teamtype",
       "SchemaName": "teamtype",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Team Type",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Team Type",
+          "LanguageCode": 1033
+        }
+      },
       "OptionSet": {
         "IsGlobal": false,
         "OptionSetType": "Picklist",
@@ -96,6 +132,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",
       "LogicalName": "administratorid",
       "SchemaName": "administratorid",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Administrator",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Administrator",
+          "LanguageCode": 1033
+        }
+      },
       "Targets": [
         "systemuser"
       ]
@@ -103,18 +151,54 @@
     {
       "@odata.type": "Microsoft.Dynamics.CRM.BooleanAttributeMetadata",
       "LogicalName": "isdefault",
-      "SchemaName": "isdefault"
+      "SchemaName": "isdefault",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Is Default",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Is Default",
+          "LanguageCode": 1033
+        }
+      }
     },
     {
       "@odata.type": "Microsoft.Dynamics.CRM.MemoAttributeMetadata",
       "LogicalName": "description",
       "SchemaName": "description",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Description",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Description",
+          "LanguageCode": 1033
+        }
+      },
       "MaxLength": 2000
     },
     {
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",
       "LogicalName": "teamtemplateid",
       "SchemaName": "TeamTemplateId",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Team Template",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Team Template",
+          "LanguageCode": 1033
+        }
+      },
       "Targets": [
         "teamtemplate"
       ]
@@ -123,12 +207,36 @@
       "@odata.type": "Microsoft.Dynamics.CRM.LookupAttributeMetadata",
       "LogicalName": "regardingobjectid",
       "SchemaName": "RegardingObjectId",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Regarding Object",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Regarding Object",
+          "LanguageCode": 1033
+        }
+      },
       "Targets": []
     },
     {
       "@odata.type": "Microsoft.Dynamics.CRM.BooleanAttributeMetadata",
       "LogicalName": "systemmanaged",
       "SchemaName": "SystemManaged",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Is System Managed",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Is System Managed",
+          "LanguageCode": 1033
+        }
+      },
       "DefaultValue": false
     },
     {

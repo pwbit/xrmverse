@@ -94,10 +94,11 @@ const useStyles = makeStyles({
   // The command bar stays where it is in the tree (as in the loading state), so it is not mounted again: no wrapper.
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, '& > :not([data-grid])': { flexShrink: 0 } },
   // The grid is a card (border and shadow, as the header): its rows scroll, the paging stays at its foot.
+  // It reaches the foot of the page whatever the number of rows, as in Dataverse: the space under the last row stays in the card.
   grid: {
     display: 'flex',
     flexDirection: 'column',
-    flex: '0 1 auto',
+    flex: '1 1 auto',
     minHeight: '200px',
     marginBlock: tokens.spacingVerticalXS,
     border: `1px solid ${tokens.colorNeutralStroke2}`,
@@ -106,10 +107,9 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground1,
     overflow: 'hidden',
   },
-  rows: { flex: '0 1 auto', minHeight: '120px', overflow: 'auto' },
-  // A view with no record keeps its grid down to the foot of the page: the empty state fills the rows' place.
-  gridEmpty: { flex: '1 1 auto' },
-  rowsEmpty: { flex: '1 1 auto', display: 'flex', flexDirection: 'column' },
+  rows: { flex: '1 1 auto', minHeight: '120px', overflow: 'auto' },
+  // A view with no record: the empty state fills the rows' place, its content centred.
+  rowsEmpty: { display: 'flex', flexDirection: 'column' },
   // The table's name, small, above the view selector: the page's heading.
   heading: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   caption: {
@@ -506,7 +506,7 @@ export function EntityListPage({ appId, etn, viewId, title }: EntityListPageProp
       {paged && current?.error && error(current.error)}
       {paged && request && 'fetchXml' in request && !current && <Spinner label={t('apps.views.loading')} />}
       {paged && page && (
-        <div className={mergeClasses(styles.grid, rows.length === 0 && styles.gridEmpty)} data-grid="">
+        <div className={styles.grid} data-grid="">
           <div className={mergeClasses(styles.rows, rows.length === 0 && styles.rowsEmpty)} data-rows="">
             <ViewGrid
               label={active.name}

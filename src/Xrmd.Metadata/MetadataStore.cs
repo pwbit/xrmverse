@@ -790,6 +790,36 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
     }
 
     /// <summary>
+    /// Seed-only path: gives the seeded column <paramref name="seeded"/> of <paramref name="entityLogicalName"/> the display name of
+    /// its seed definition when the stored column has none (an organization seeded before the seed carried it: the views then
+    /// showed the logical name as the column header). A stored label, an administrator's included, is never changed. Does
+    /// nothing when the seed has no label or the stored column has one.
+    /// </summary>
+    internal Task EnsureSeedLabelAsync(string entityLogicalName, ColumnDefinition seeded, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(seeded);
+        static bool Labelled(ColumnDefinition? c) => c?.DisplayName?.LocalizedLabels is { Count: > 0 };
+        if (!Labelled(seeded)
+            || _cache.ByLogicalName.GetValueOrDefault(entityLogicalName)?.Attributes?.FirstOrDefault(a => a.LogicalName == seeded.LogicalName)
+                is not { } published
+            || Labelled(published))
+            return Task.CompletedTask;
+        return InOwnSessionAsync(async session =>
+        {
+            var pending = await EnterAsync(session, ct);
+            var (entity, attribute) = FindAttribute(pending.Working, entityLogicalName, seeded.LogicalName!);
+            if (Labelled(attribute)) return;
+            var updated = MetadataJson.Clone(attribute);
+            updated.DisplayName = MetadataJson.Clone(seeded.DisplayName!);
+            var stamp = await BumpVersionStampAsync(session, pending, ct);
+            await StoreAttributeAsync(session, entityLogicalName, updated, stamp, ct, pending.Working.ImageOrder);
+            var copy = MetadataJson.Clone(entity);
+            copy.SetAttributes((entity.Attributes ?? []).Select(a => a.LogicalName == updated.LogicalName ? updated : a));
+            pending.Working.Put(copy, previous: entity);
+        }, ct);
+    }
+
+    /// <summary>
     /// Seed-only path (plan 3.2): gives the seeded lookup <paramref name="lookup"/> of <paramref name="entity"/> the targets
     /// <paramref name="targets"/> of its seed definition (an organization made before <c>sdkmessageprocessingstep.eventhandler</c>
     /// took <c>serviceendpoint</c>). When a single-target lookup becomes polymorphic, the <c>&lt;lookup&gt;type</c> column is

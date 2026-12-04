@@ -793,6 +793,10 @@ public sealed class SystemSeed(IMetadataStore store, IDbConnectionFactory factor
                     await customerStore.AddSeedAttributeAsync(logicalName, attribute, ct);
                 else await store.AddAttributeAsync(logicalName, attribute, ct);
             }
+        // Labels added to seeded columns since (the views showed account.name, contact.telephone1… by their logical names).
+        if (store is MetadataStore labelStore)
+            foreach (var attribute in entity.Attributes ?? [])
+                if (present.Contains(attribute.LogicalName)) await labelStore.EnsureSeedLabelAsync(logicalName, attribute, ct);
         // Options added to a seeded local choice since (asyncoperation.operationtype 7 and 8, plan 2.15).
         if (store is MetadataStore optionStore)
             foreach (var picklist in (entity.Attributes ?? []).OfType<ChoiceColumn>().Where(a => a.OptionSet is { IsGlobal: not true }))

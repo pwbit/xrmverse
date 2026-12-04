@@ -181,7 +181,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Account Number"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Account Number"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -259,7 +272,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Main Phone"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Main Phone"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -337,7 +363,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Email"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Email"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Email
@@ -415,7 +454,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Website"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Website"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Url
@@ -493,7 +545,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Address 1: Street 1"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Address 1: Street 1"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -571,7 +636,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Address 1: City"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Address 1: City"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -649,7 +727,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Address 1: ZIP/Postal Code"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Address 1: ZIP/Postal Code"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -727,7 +818,20 @@ Results: ParameterCollection[1]
         DatabaseLength: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Address 1: Country/Region"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Address 1: Country/Region"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: StringFormat:Text
@@ -804,7 +908,20 @@ Results: ParameterCollection[1]
         CreatedOn: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Parent Account"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Parent Account"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: null
@@ -876,7 +993,20 @@ Results: ParameterCollection[1]
         CreatedOn: null
         DeprecatedVersion: null
         Description: null
-        DisplayName: null
+        DisplayName: Label
+          LocalizedLabels: LocalizedLabelCollection[1]
+            [0]: LocalizedLabel
+              HasChanged: null
+              IsManaged: null
+              Label: String:"Primary Contact"
+              LanguageCode: Int32:1033
+              MetadataId: null
+          UserLocalizedLabel: LocalizedLabel
+            HasChanged: null
+            IsManaged: null
+            Label: String:"Primary Contact"
+            LanguageCode: Int32:1033
+            MetadataId: null
         EntityLogicalName: String:"account"
         ExternalName: null
         Format: null

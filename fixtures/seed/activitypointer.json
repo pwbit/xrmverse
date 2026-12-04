@@ -109,6 +109,18 @@
       "@odata.type": "Microsoft.Dynamics.CRM.EntityNameAttributeMetadata",
       "LogicalName": "regardingobjecttypecode",
       "SchemaName": "RegardingObjectTypeCode",
+      "DisplayName": {
+        "LocalizedLabels": [
+          {
+            "Label": "Regarding Object Type",
+            "LanguageCode": 1033
+          }
+        ],
+        "UserLocalizedLabel": {
+          "Label": "Regarding Object Type",
+          "LanguageCode": 1033
+        }
+      },
       "AttributeOf": "regardingobjectid"
     },
     {
