@@ -74,7 +74,7 @@ public sealed class WebApiActionModelTests
     /// True when <paramref name="code"/> declares exactly one member <c>static Request {name}(</c> whose expression body, or every
     /// <c>return</c> of its block body (at least one), starts with <c>DoorRequest(</c>.
     /// </summary>
-    private static bool BuilderAnswersDoorRequest(string code, string name)
+    internal static bool BuilderAnswersDoorRequest(string code, string name)
     {
         var declarations = Regex.Matches(code, $@"\bstatic Request {Regex.Escape(name)}\(", RegexOptions.CultureInvariant);
         if (declarations.Count != 1) return false;
@@ -97,7 +97,7 @@ public sealed class WebApiActionModelTests
     /// that member in the file (at least one) passes there <c>DoorRequest(…)</c> or a builder that answers it
     /// (<see cref="BuilderAnswersDoorRequest"/>).
     /// </summary>
-    private static bool ForwardedParameterIsDoorRequest(string code, string argument, int at)
+    internal static bool ForwardedParameterIsDoorRequest(string code, string argument, int at)
     {
         foreach (Match declaration in Regex.Matches(code, @"\bstatic\s+[\w<>?,\s]*?\b(\w+)\(", RegexOptions.CultureInvariant))
         {

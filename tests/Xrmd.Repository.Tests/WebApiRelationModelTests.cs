@@ -21,7 +21,8 @@ public sealed class WebApiRelationModelTests
         ["Create", "Retrieve", "Update", "Upsert", "Delete", "Associate", "Disassociate", "RetrieveEntityChanges",
             "CreateMultiple", "UpdateMultiple", "UpsertMultiple", "DeleteMultiple", "AddUserToRecordTeam", "RemoveUserFromRecordTeam",
             "AddPrivilegesRole", "RemovePrivilegeRole", "AddToQueue", "RemoveFromQueue", "RouteTo", "AddPrincipalToQueue", "PickFromQueue",
-            "ReleaseToQueue", "RetrieveUserQueues", "SendEmail", "ExecuteWorkflow"];
+            "ReleaseToQueue", "RetrieveUserQueues", "SendEmail", "ExecuteWorkflow", "InitializeFileBlocksUpload", "UploadBlock",
+            "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

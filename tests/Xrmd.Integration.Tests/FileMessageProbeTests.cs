@@ -105,7 +105,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     /// column <c>new_doc</c>), made once if absent (names fixed, never deleted). The facts of a class run one at a time, so no lock is
     /// needed.
     /// </summary>
-    private static async Task EnsureTablesAsync(CoreScenarioKit kit)
+    internal static async Task EnsureTablesAsync(CoreScenarioKit kit)
     {
         var admin = kit.Admin;
         if (kit.Store.GetTable(Files) is null)
@@ -217,7 +217,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     /// the service, their <c>new_f4elastic</c> rows in SQL, every <c>fileattachment</c> row of them left, the blobs of those files and
     /// the blobs, staging and orphan records keyed by the ids themselves (the sweep cases).
     /// </summary>
-    private async Task ForgetAsync(CoreScenarioKit kit, IReadOnlyCollection<Guid> ids)
+    internal async Task ForgetAsync(CoreScenarioKit kit, IReadOnlyCollection<Guid> ids)
     {
         if (ids.Count == 0) return;
         var inList = InList(ids);
@@ -243,7 +243,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     // ---- dumps --------------------------------------------------------------------------------------------------------------
 
     /// <summary>A row of a case: its table and id.</summary>
-    private sealed record Row(string Table, Guid Id);
+    internal sealed record Row(string Table, Guid Id);
 
     private static readonly Dictionary<string, string[]> Dumped = new(StringComparer.Ordinal)
     {
@@ -257,7 +257,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     /// column, by name; their ids are added to <paramref name="files"/>) and its upload and download sessions (kind, caller, column,
     /// file name, number of staged blocks).
     /// </summary>
-    private static async Task StateAsync(CoreScenarioKit kit, StringBuilder text, IEnumerable<Row> rows, List<Guid> files)
+    internal static async Task StateAsync(CoreScenarioKit kit, StringBuilder text, IEnumerable<Row> rows, List<Guid> files)
     {
         foreach (var row in rows)
         {
@@ -306,7 +306,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>The upload and download sessions of the record <paramref name="id"/>: kind, caller, column, file name and staged blocks.</summary>
-    private static async Task SessionsAsync(CoreScenarioKit kit, StringBuilder text, Guid id)
+    internal static async Task SessionsAsync(CoreScenarioKit kit, StringBuilder text, Guid id)
     {
         var rows = await TestSql.RowsAsync(kit.ConnectionString,
             "SELECT kind, caller_id, entity_logical_name, attribute_logical_name, file_name, block_ids FROM meta.filesession WHERE record_id = @id",
@@ -322,7 +322,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
     }
 
     /// <summary>Whether the file store holds the blob of each of <paramref name="files"/>, with its length and SHA-256.</summary>
-    private static async Task BlobsAsync(CoreScenarioKit kit, StringBuilder text, IEnumerable<Guid> files)
+    internal static async Task BlobsAsync(CoreScenarioKit kit, StringBuilder text, IEnumerable<Guid> files)
     {
         foreach (var file in files)
         {

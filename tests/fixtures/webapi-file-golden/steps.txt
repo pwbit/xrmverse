@@ -1,0 +1,1010 @@
+==== inputs at 20 ====
+step at 20 on InitializeFileBlocksUpload: BridgeProbePlugin input|FileName=string:f6c2 replaced.txt -> registered
+--- PATCH of a file
+> PATCH /api/data/v9.2/new_f4filess({a:row 1})/new_doc
+> x-ms-file-name: sent.txt
+> Content-Type: application/octet-stream
+> body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+< 204 NoContent
+< OData-Version: 4.0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 1}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id1}
+      new_doc_name: String:"sent.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id1}
+        filename: String:"sent.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 1}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id1}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on InitializeFileBlocksUpload: BridgeProbePlugin input|FileName=string:f6c2 replaced.txt -> registered
+--- PATCH (start)
+> PATCH /api/data/v9.2/new_f4filess({a:row 2})/new_doc
+> x-ms-transfer-mode: chunked
+> x-ms-file-name: sent.txt
+< 200 OK
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/new_f4filess({a:row 2})/new_doc?sessiontoken={token}
+< Accept-Ranges: bytes
+< x-ms-chunk-size: 4194304
+< Access-Control-Expose-Headers: x-ms-chunk-size
+--- PATCH (bytes 0-299)
+> PATCH /api/data/v9.2/new_f4filess({a:row 2})/new_doc?sessiontoken={token}
+> Content-Range: bytes 0-299/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 04773F8726C81CAFCFA1A09A82664B98B00D2021031A1715BCA1154F2DAD3472
+< 206 PartialContent
+< OData-Version: 4.0
+--- PATCH (bytes 300-599)
+> PATCH /api/data/v9.2/new_f4filess({a:row 2})/new_doc?sessiontoken={token}
+> Content-Range: bytes 300-599/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 414ACD5181CDF459460A8A769D16DB23C0E23286784E209825E8800AAF97AFFF
+< 204 NoContent
+< OData-Version: 4.0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 2}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id2}
+      new_doc_name: String:"f6c2 replaced.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id2}
+        filename: String:"f6c2 replaced.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 2}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id2}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on UploadBlock: BridgeProbePlugin input|BlockData=bytes:ZjZjMiByZXBsYWNlZCBkYXRh -> registered
+--- PATCH of a file
+> PATCH /api/data/v9.2/new_f4filess({a:row 3})/new_doc
+> x-ms-file-name: sent.txt
+> Content-Type: application/octet-stream
+> body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+< 204 NoContent
+< OData-Version: 4.0
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 3})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 18
+< x-ms-file-size: 18
+< x-ms-file-name: sent.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 18 sha256 E8583FAA8579776B1090CB678E7BBB1C02A8600AF732F275F1F7BA3343F7947B
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 3}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id3}
+      new_doc_name: String:"sent.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id3}
+        filename: String:"sent.txt"
+        filesizeinbytes: Int64:18
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 3}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id3}: length 18 sha256 E8583FAA8579776B1090CB678E7BBB1C02A8600AF732F275F1F7BA3343F7947B
+step at 20 on CommitFileBlocksUpload: BridgeProbePlugin input|MimeType=string:application/x-f6c2-replaced -> registered
+--- PATCH of a file
+> PATCH /api/data/v9.2/new_f4filess({a:row 4})/new_doc
+> x-ms-file-name: sent.txt
+> mimetype: text/plain
+> Content-Type: application/octet-stream
+> body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+< 204 NoContent
+< OData-Version: 4.0
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 4})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: sent.txt
+< mimetype: application/x-f6c2-replaced
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 4}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id4}
+      new_doc_name: String:"sent.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id4}
+        filename: String:"sent.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"application/x-f6c2-replaced"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 4}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id4}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on CommitFileBlocksUpload: BridgeProbePlugin input|MimeType=string:application/x-f6c2-replaced -> registered
+--- PATCH (start)
+> PATCH /api/data/v9.2/new_f4filess({a:row 5})/new_doc
+> x-ms-transfer-mode: chunked
+> x-ms-file-name: sent.txt
+< 200 OK
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/new_f4filess({a:row 5})/new_doc?sessiontoken={token}
+< Accept-Ranges: bytes
+< x-ms-chunk-size: 4194304
+< Access-Control-Expose-Headers: x-ms-chunk-size
+--- PATCH (bytes 0-299)
+> PATCH /api/data/v9.2/new_f4filess({a:row 5})/new_doc?sessiontoken={token}
+> Content-Range: bytes 0-299/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 04773F8726C81CAFCFA1A09A82664B98B00D2021031A1715BCA1154F2DAD3472
+< 206 PartialContent
+< OData-Version: 4.0
+--- PATCH (bytes 300-599)
+> PATCH /api/data/v9.2/new_f4filess({a:row 5})/new_doc?sessiontoken={token}
+> Content-Range: bytes 300-599/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 414ACD5181CDF459460A8A769D16DB23C0E23286784E209825E8800AAF97AFFF
+< 204 NoContent
+< OData-Version: 4.0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 5}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id5}
+      new_doc_name: String:"sent.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id5}
+        filename: String:"sent.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"application/x-f6c2-replaced"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 5}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id5}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on DownloadBlock: BridgeProbePlugin input|BlockLength=long:100 -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 6})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 6}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id6}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id6}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 6}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id6}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on DownloadBlock: BridgeProbePlugin input|BlockLength=long:100 -> registered
+--- GET $value, Range: bytes=50-249
+> GET /api/data/v9.2/new_f4filess({a:row 7})/new_doc/$value
+> Range: bytes=50-249
+< 206 PartialContent
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 200
+< Content-Range: bytes 50-249/600
+< x-ms-chunk-size: 4194304
+< x-ms-file-size: 600
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; x-ms-chunk-size; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 200 sha256 BF3EABE3973D684E9057684EE6E5990BAB2318E34DB596839850CBD0F6079074
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 7}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id7}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id7}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 7}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id7}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 20 on DownloadBlock: BridgeProbePlugin input|BlockLength=long:100 -> registered
+--- GET $value, size=full
+> GET /api/data/v9.2/new_f4filess({a:row 8})/new_pic/$value?size=full
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 766
+< x-ms-file-size: 766
+< x-ms-file-name: new_pic.png
+< mimetype: image/png
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 8}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id8}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id8}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 8}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id8}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+==== outputs at 40 ====
+step at 40 on InitializeFileBlocksUpload: BridgeProbePlugin output|FileContinuationToken=string:f6c2-replaced-token -> registered
+--- PATCH (start)
+> PATCH /api/data/v9.2/new_f4filess({a:row 9})/new_doc
+> x-ms-transfer-mode: chunked
+> x-ms-file-name: sent.txt
+< 200 OK
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/new_f4filess({a:row 9})/new_doc?sessiontoken=f6c2-replaced-token
+< Accept-Ranges: bytes
+< x-ms-chunk-size: 4194304
+< Access-Control-Expose-Headers: x-ms-chunk-size
+--- PATCH (bytes 0-299)
+> PATCH /api/data/v9.2/new_f4filess({a:row 9})/new_doc?sessiontoken=f6c2-replaced-token
+> Content-Range: bytes 0-299/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 04773F8726C81CAFCFA1A09A82664B98B00D2021031A1715BCA1154F2DAD3472
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+--- PATCH (bytes 300-599)
+> PATCH /api/data/v9.2/new_f4filess({a:row 9})/new_doc?sessiontoken=f6c2-replaced-token
+> Content-Range: bytes 300-599/600
+> Content-Type: application/octet-stream
+> body: length 300 sha256 414ACD5181CDF459460A8A769D16DB23C0E23286784E209825E8800AAF97AFFF
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 9}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "sent.txt", 0 block(s)
+step at 40 on InitializeFileBlocksUpload: BridgeProbePlugin output|FileContinuationToken=string:f6c2-replaced-token -> registered
+--- PATCH of a file
+> PATCH /api/data/v9.2/new_f4filess({a:row 10})/new_doc
+> x-ms-file-name: sent.txt
+> Content-Type: application/octet-stream
+> body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 10}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 0
+      sessions: 1
+      session: upload, caller {user}, new_f4files.new_doc, file name "sent.txt", 0 block(s)
+step at 40 on InitializeFileBlocksDownload: BridgeProbePlugin output|FileName=string:f6c2 replaced é.txt -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 11})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: f6c2%20replaced%20%C3%A9.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 11}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id9}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id9}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 11}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id9}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on InitializeFileBlocksDownload: BridgeProbePlugin output|FileName=null: -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 12})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: 
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 12}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id10}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id10}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 12}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id10}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on InitializeFileBlocksDownload: BridgeProbePlugin output|FileSizeInBytes=long:100 -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 13})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 100
+< x-ms-file-size: 100
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 100 sha256 5A2CDA2351D1CDD9DD7957E57C0B3C8522451F25B6494569B7E94388C46F0980
+--- GET $value, Range: bytes=150-
+> GET /api/data/v9.2/new_f4filess({a:row 13})/new_doc/$value
+> Range: bytes=150-
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The byte range starts at 150, past the end of the file, which is 100 bytes long."}}
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 13}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id11}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id11}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 13}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id11}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on InitializeFileBlocksDownload: BridgeProbePlugin output|FileSizeInBytes=long:800 -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 14})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 800
+< x-ms-file-size: 800
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< (the body could not be read: HttpRequestException)
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 14}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id12}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id12}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 14}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id12}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on InitializeFileBlocksDownload: BridgeProbePlugin output|FileName=string:f6c2 replaced.png -> registered
+--- GET $value, size=full
+> GET /api/data/v9.2/new_f4filess({a:row 15})/new_pic/$value?size=full
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 766
+< x-ms-file-size: 766
+< x-ms-file-name: f6c2 replaced.png
+< mimetype: image/png
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 15}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id13}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id13}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 15}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id13}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+step at 40 on DownloadBlock: BridgeProbePlugin output|Data=bytes:ZjZjMiByZXBsYWNlZCBkYXRh -> registered
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 16})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 612 sha256 C9CBE0063F35AAF7C246EF110DEADB7664D7DADC306A347FBB00D6B597DBFE6D
+--- GET $value, Range: bytes=0-17
+> GET /api/data/v9.2/new_f4filess({a:row 16})/new_doc/$value
+> Range: bytes=0-17
+< 206 PartialContent
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 18
+< Content-Range: bytes 0-17/600
+< x-ms-chunk-size: 4194304
+< x-ms-file-size: 600
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; x-ms-chunk-size; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 18 sha256 E8583FAA8579776B1090CB678E7BBB1C02A8600AF732F275F1F7BA3343F7947B
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 16}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id14}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id14}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 16}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id14}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on DownloadBlock: BridgeProbePlugin output|Data=bytes:ZjZjMiByZXBsYWNlZCBkYXRh -> registered
+--- /Image/download.aspx, Full=true
+> GET /Image/download.aspx?Entity=new_f4files&Attribute=new_pic&Id={a:image id 1}&Timestamp=638000000000000000&Full=true
+< 200 OK
+< Content-Type: application/octet-stream
+< Content-Length: 766
+< X-Content-Type-Options: nosniff
+< Cache-Control: max-age=86400, private
+< body: length 774 sha256 B77C55F024E4E76744D0FC5D475C6C643C343135B86F9C45056F488BED9B2A1B
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 17}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{a:image id 1}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{a:image id 1}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 17}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {a:image id 1}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+step at 40 on Retrieve of new_f4files: OutputEditorPlugin new_doc=f6c2 replaced value -> registered
+--- GET the property
+> GET /api/data/v9.2/new_f4filess({a:row 18})/new_doc
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- GET $value
+> GET /api/data/v9.2/new_f4filess({a:row 18})/new_doc/$value
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 600
+< x-ms-file-size: 600
+< x-ms-file-name: file.txt
+< mimetype: text/plain
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 18}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id15}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id15}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 18}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id15}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486
+step at 40 on Retrieve of new_f4files: OutputEditorPlugin new_pic=f6c2 replaced value -> registered
+--- GET the property
+> GET /api/data/v9.2/new_f4filess({a:row 19})/new_pic
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- GET $value (the thumbnail)
+> GET /api/data/v9.2/new_f4filess({a:row 19})/new_pic/$value
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- /Image/download.aspx (the thumbnail)
+> GET /Image/download.aspx?Entity=new_f4files&Attribute=new_pic&Id={a:image id 2}&Timestamp=638000000000000000
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 19}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{a:image id 2}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{a:image id 2}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 19}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {a:image id 2}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+step at 40 on Retrieve of new_f4files: OutputEditorPlugin replace:f6c2marker -> registered
+--- GET the property
+> GET /api/data/v9.2/new_f4filess({a:row 20})/new_pic
+< 204 NoContent
+< OData-Version: 4.0
+--- GET $value (the thumbnail)
+> GET /api/data/v9.2/new_f4filess({a:row 20})/new_pic/$value
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The image column \u0027new_pic\u0027 of new_f4files With Id = {a:row 20} has no image."}}
+--- GET $value, size=full
+> GET /api/data/v9.2/new_f4filess({a:row 20})/new_pic/$value?size=full
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/octet-stream
+< Content-Length: 766
+< x-ms-file-size: 766
+< x-ms-file-name: new_pic.png
+< mimetype: image/png
+< Access-Control-Expose-Headers: x-ms-file-size; x-ms-file-name; mimetype
+< X-Content-Type-Options: nosniff
+< body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 20}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id16}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id16}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 20}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id16}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+step at 40 on Retrieve of new_f4files: OutputEditorPlugin replace:f6c2marker -> registered
+--- GET the property
+> GET /api/data/v9.2/new_f4filess({a:row 21})/new_doc
+< 204 NoContent
+< OData-Version: 4.0
+  queued jobs: 0
+  stored:
+    data.new_f4files {a:row 21}: 1 row(s)
+      new_name: String:"f6c2 row"
+      new_doc: Guid:{id17}
+      new_doc_name: String:"file.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f6c2 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id17}
+        filename: String:"file.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 21}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+    blob {id17}: length 600 sha256 1783F1F6842889FF855D25B6D45D33DD7401FFA94EB93704F6A374C264CDE486

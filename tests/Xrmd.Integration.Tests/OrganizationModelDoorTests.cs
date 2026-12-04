@@ -842,7 +842,8 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
     /// The door takes Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple,
     /// UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole,
     /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
-    /// SendEmail and ExecuteWorkflow (names compared ordinal); any other name is refused with a <see cref="NotSupportedException"/> before
+    /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload and
+    /// DownloadBlock (names compared ordinal); any other name is refused with a <see cref="NotSupportedException"/> before
     /// any check, and nothing is written.
     /// </summary>
     [Fact]

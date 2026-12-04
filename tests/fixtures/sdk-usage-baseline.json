@@ -4,7 +4,7 @@
     "Xrmd.Admin": 19,
     "Xrmd.Cli": 3,
     "Xrmd.Core": 16,
-    "Xrmd.Host": 5,
+    "Xrmd.Host": 4,
     "Xrmd.Mcp": 8,
     "Xrmd.Metadata": 26,
     "Xrmd.Pipeline": 20,
@@ -13,7 +13,7 @@
     "Xrmd.Security": 4,
     "Xrmd.Solution": 20,
     "Xrmd.Tds": 4,
-    "Xrmd.WebApi": 15,
+    "Xrmd.WebApi": 13,
     "Xrmd.Workflows": 28
   }
 }

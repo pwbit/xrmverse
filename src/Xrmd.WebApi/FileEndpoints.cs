@@ -5,18 +5,16 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 
 namespace Xrmd.WebApi;
@@ -42,10 +40,12 @@ namespace Xrmd.WebApi;
 /// </list>
 /// The MIME type of an upload is the <c>mimetype</c> request header when sent; otherwise it follows the file name's extension
 /// (<c>application/octet-stream</c> for an unknown one), as Learn's examples show Dataverse answering <c>text/plain</c> for a
-/// <c>.txt</c> sent as <c>application/octet-stream</c>. Every write is the SDK path's: an upload is the messages
+/// <c>.txt</c> sent as <c>application/octet-stream</c>. Every write is the organization service's: an upload is the messages
 /// InitializeFileBlocksUpload (Write demanded), UploadBlock and CommitFileBlocksUpload, and a delete an Update of the column
-/// to null, each executed by <see cref="OrganizationService"/> through the pipeline. Every read is too (<see cref="FileDownloads"/>):
-/// a file or full image is InitializeFileBlocksDownload (Read demanded) and DownloadBlock, a thumbnail a Retrieve of the column.
+/// to null, each sent as the model request of the same name through the organization service's model door
+/// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c2, Decision 6) and so through the pipeline.
+/// Every read is too (<see cref="FileDownloads"/>): a file or full image is InitializeFileBlocksDownload (Read demanded) and
+/// DownloadBlock, a thumbnail a Retrieve of the column; the property read is a Retrieve of the column.
 /// Any other column of the record is refused explicitly (400). A file request in a <c>$batch</c> change set is refused (400,
 /// ruling F12 and #130): these endpoints have no <see cref="ChangeSetEndpoint"/> metadata.
 /// </summary>
@@ -61,6 +61,53 @@ public static partial class FileEndpoints
     private const string OctetStream = "application/octet-stream";
 
     private static readonly FileExtensionContentTypeProvider ContentTypes = new();
+
+    /// <summary>
+    /// The messages the file routes send through the organization service's model door: each one a message the door takes. A model
+    /// request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, Retrieve, Update }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c2, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
+
+    /// <summary>
+    /// InitializeFileBlocksUpload of the column <paramref name="property"/> of <paramref name="target"/>: <c>Target</c>,
+    /// <c>FileName</c> and <c>FileAttributeName</c>, the parameters of the SDK request of the same name in their order (S.2f6c2, Decision 5).
+    /// </summary>
+    internal static Request ToInitializeUpload(RecordReference target, string property, string fileName) =>
+        DoorRequest(DoorMessage.InitializeFileBlocksUpload,
+            new ParameterBag { ["Target"] = target, ["FileName"] = fileName, ["FileAttributeName"] = property });
+
+    /// <summary>UploadBlock of <paramref name="data"/>: <c>BlockId</c>, <c>BlockData</c> and <c>FileContinuationToken</c>, in their order (S.2f6c2, Decision 5).</summary>
+    internal static Request ToUploadBlock(string token, string blockId, byte[] data) =>
+        DoorRequest(DoorMessage.UploadBlock, new ParameterBag { ["BlockId"] = blockId, ["BlockData"] = data, ["FileContinuationToken"] = token });
+
+    /// <summary>
+    /// CommitFileBlocksUpload of the blocks <paramref name="blockList"/>: <c>FileName</c>, <c>MimeType</c>, <c>BlockList</c> and
+    /// <c>FileContinuationToken</c>, in their order (S.2f6c2, Decision 5).
+    /// </summary>
+    internal static Request ToCommit(string token, string[] blockList, string fileName, string mimeType) =>
+        DoorRequest(DoorMessage.CommitFileBlocksUpload, new ParameterBag
+        {
+            ["FileName"] = fileName, ["MimeType"] = mimeType, ["BlockList"] = blockList, ["FileContinuationToken"] = token,
+        });
+
+    /// <summary>
+    /// The Retrieve of the column <paramref name="property"/> of <paramref name="target"/>: <c>Target</c>, <c>ColumnSet</c>, then
+    /// <c>partitionId</c> when the row is stored in <paramref name="partition"/> (S.2f6c2, Decisions 5 and 6).
+    /// </summary>
+    internal static Request ToRetrieveColumn(RecordReference target, string property, string? partition) =>
+        DoorRequest(DoorMessage.Retrieve,
+            InPartition(new ParameterBag { ["Target"] = target, ["ColumnSet"] = new ColumnSelection { Columns = [property] } }, partition));
+
+    /// <summary>
+    /// The Update that sets the column <paramref name="property"/> of <paramref name="target"/> to null: <c>Target</c>, then
+    /// <c>partitionId</c> when the row is stored in <paramref name="partition"/> (S.2f6c2, Decisions 5 and 6).
+    /// </summary>
+    internal static Request ToClearColumn(RecordReference target, string property, string? partition) =>
+        DoorRequest(DoorMessage.Update,
+            InPartition(new ParameterBag { ["Target"] = new Record(target.LogicalName, target.Id) { [property] = null } }, partition));
 
     public static IEndpointRouteBuilder MapFileEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -95,7 +142,7 @@ public static partial class FileEndpoints
     /// the body, CommitFileBlocksUpload, each through the pipeline in a transaction of its own. A request that fails before the
     /// commit ends its session and deletes the staged blocks (best effort; the cleanup sweep covers a failure of that too).
     /// </summary>
-    private static async Task<IResult> UploadSingleAsync(HttpContext context, OrganizationService service, EntityReference target, string property)
+    private static async Task<IResult> UploadSingleAsync(HttpContext context, OrganizationService service, RecordReference target, string property)
     {
         var request = context.Request;
         var ct = context.RequestAborted;
@@ -117,14 +164,11 @@ public static partial class FileEndpoints
                 var read = await body.ReadAtLeastAsync(buffer, buffer.Length, throwOnEndOfStream: false, ct);
                 if (read == 0) break;
                 var id = Convert.ToBase64String(BitConverter.GetBytes((long)ids.Count));
-                await service.ExecuteAsync(new UploadBlockRequest { FileContinuationToken = token, BlockId = id, BlockData = buffer[..read] }, ct);
+                await service.ExecuteAsync(ToUploadBlock(token, id, buffer[..read]), ct);
                 ids.Add(id);
                 if (read < buffer.Length) break;
             }
-            await service.ExecuteAsync(new CommitFileBlocksUploadRequest
-            {
-                FileContinuationToken = token, BlockList = [.. ids], FileName = name, MimeType = mimeType,
-            }, ct);
+            await service.ExecuteAsync(ToCommit(token, [.. ids], name, mimeType), ct);
         }
         catch
         {
@@ -151,15 +195,12 @@ public static partial class FileEndpoints
         }
     }
 
-    private static async Task<string> InitializeAsync(OrganizationService service, EntityReference target, string property, string name,
+    private static async Task<string> InitializeAsync(OrganizationService service, RecordReference target, string property, string name,
         CancellationToken ct) =>
-        ((InitializeFileBlocksUploadResponse)await service.ExecuteAsync(new InitializeFileBlocksUploadRequest
-        {
-            Target = target, FileAttributeName = property, FileName = name,
-        }, ct)).FileContinuationToken;
+        (string)(await service.ExecuteAsync(ToInitializeUpload(target, property, name), ct)).Results["FileContinuationToken"]!;
 
     /// <summary>The first request of a chunked upload: InitializeFileBlocksUpload (Write demanded by the guard).</summary>
-    private static async Task<IResult> StartChunkedAsync(HttpContext context, OrganizationService service, EntityReference target, string property)
+    private static async Task<IResult> StartChunkedAsync(HttpContext context, OrganizationService service, RecordReference target, string property)
     {
         var request = context.Request;
         if (request.ContentLength > 0)
@@ -183,7 +224,7 @@ public static partial class FileEndpoints
     /// last byte is followed by CommitFileBlocksUpload of the chunks in offset order, with the session's file name. The session
     /// is first read to check that it belongs to the url's record and column.
     /// </summary>
-    private static async Task<IResult> UploadChunkAsync(HttpContext context, OrganizationService service, EntityReference target, string property,
+    private static async Task<IResult> UploadChunkAsync(HttpContext context, OrganizationService service, RecordReference target, string property,
         string token)
     {
         var request = context.Request;
@@ -206,10 +247,7 @@ public static partial class FileEndpoints
         if (session.Entity != target.LogicalName || session.RecordId != target.Id || session.Attribute != property)
             throw XrmdFaultException.InvalidArgument(FileColumnService.InvalidTokenMessage);
 
-        await service.ExecuteAsync(new UploadBlockRequest
-        {
-            FileContinuationToken = token, BlockId = FileColumnService.ChunkBlockId(from, total), BlockData = data,
-        }, ct);
+        await service.ExecuteAsync(ToUploadBlock(token, FileColumnService.ChunkBlockId(from, total), data), ct);
         if (to + 1 < total)
         {
             context.Response.Headers["OData-Version"] = "4.0";
@@ -221,11 +259,8 @@ public static partial class FileEndpoints
             ? (Id: id, Offset: offset)
             : throw XrmdFaultException.InvalidArgument(
                 "This upload session holds blocks sent with UploadBlock: commit it with CommitFileBlocksUpload."));
-        await service.ExecuteAsync(new CommitFileBlocksUploadRequest
-        {
-            FileContinuationToken = token, BlockList = [.. chunks.OrderBy(c => c.Offset).Select(c => c.Id)], FileName = session.FileName,
-            MimeType = MimeType(session.FileName, request.Headers[MimeTypeHeader].ToString()),
-        }, ct);
+        await service.ExecuteAsync(ToCommit(token, [.. chunks.OrderBy(c => c.Offset).Select(c => c.Id)], session.FileName,
+            MimeType(session.FileName, request.Headers[MimeTypeHeader].ToString())), ct);
         return NoContent(context);
     }
 
@@ -335,9 +370,9 @@ public static partial class FileEndpoints
     {
         UnmaskedData.RefuseQueryOptions(context.Request.Query.Select(q => KeyValuePair.Create(q.Key, q.Value.ToString())));
         var (m, target) = Record(store, segment, property);
-        var retrieve = new RetrieveRequest { Target = target, ColumnSet = new ColumnSet(property) };
-        var entity = (Entity)(await service.ExecuteAsync(await InPartitionAsync(service, retrieve, target, context.RequestAborted),
-            context.RequestAborted)).Results["Entity"];
+        // The row's stored partition is read before the request is sent, as it was when the request carried it (S.2f6c2, Decision 6).
+        var partition = await service.StoredPartitionAsync(target.LogicalName, target.Id, context.RequestAborted);
+        var entity = (Record)(await service.ExecuteAsync(ToRetrieveColumn(target, property, partition), context.RequestAborted)).Results["Entity"]!;
         JsonNode? value = entity.Attributes.TryGetValue(property, out var v) ? v switch
         {
             null => null,
@@ -361,22 +396,21 @@ public static partial class FileEndpoints
         string segment, string property)
     {
         var (_, target) = Record(store, segment, property);
-        var update = new UpdateRequest { Target = new Entity(target.LogicalName, target.Id) { [property] = null } };
-        await service.ExecuteAsync(await InPartitionAsync(service, update, target, context.RequestAborted), context.RequestAborted);
+        // The row's stored partition is read before the request is sent, as it was when the request carried it (S.2f6c2, Decision 6).
+        var partition = await service.StoredPartitionAsync(target.LogicalName, target.Id, context.RequestAborted);
+        await service.ExecuteAsync(ToClearColumn(target, property, partition), context.RequestAborted);
         return NoContent(context);
     }
 
     /// <summary>
-    /// <paramref name="request"/> on the record <paramref name="target"/>, named by id alone: on an elastic table it carries the
-    /// partition the row is stored in as the <c>partitionId</c> parameter, so a row stored with a partition is reached (plan 3.4,
-    /// final review I2: the id is unique, ruling E1).
+    /// <paramref name="parameters"/> of a request on a record named by id alone: on an elastic table they carry the partition the row
+    /// is stored in, <paramref name="partition"/>, as the <c>partitionId</c> parameter, so a row stored with a partition is reached
+    /// (the id is unique, so the partition is not needed to find it); none when the row has no stored partition.
     /// </summary>
-    private static async Task<OrganizationRequest> InPartitionAsync(OrganizationService service, OrganizationRequest request,
-        EntityReference target, CancellationToken ct)
+    private static ParameterBag InPartition(ParameterBag parameters, string? partition)
     {
-        if (await service.StoredPartitionAsync(target.LogicalName, target.Id, ct) is { } partition)
-            request[ElasticRecordKey.PartitionIdParameter] = partition;
-        return request;
+        if (partition is not null) parameters[ElasticRecordKey.PartitionIdParameter] = partition;
+        return parameters;
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------------
@@ -387,7 +421,7 @@ public static partial class FileEndpoints
     /// </summary>
     /// <exception cref="XrmdFaultException">404 for an unknown entity set; 400 for a segment without a key, an unknown property
     /// or a property that is not a file or image column.</exception>
-    private static (TableDefinition Entity, EntityReference Record) Record(IMetadataStore store, string segment, string property)
+    private static (TableDefinition Entity, RecordReference Record) Record(IMetadataStore store, string segment, string property)
     {
         if (property.StartsWith('$'))
             throw XrmdFaultException.InvalidArgument(
@@ -407,7 +441,7 @@ public static partial class FileEndpoints
         if (!FileColumns.IsFileOrImage(column))
             throw XrmdFaultException.InvalidArgument(
                 $"The property '{property}' of {m.LogicalName} is not a file or image column: this server serves only file and image columns as properties.");
-        return (m, new EntityReference(m.LogicalName, key));
+        return (m, new RecordReference { LogicalName = m.LogicalName!, Id = key });
     }
 
     /// <summary>

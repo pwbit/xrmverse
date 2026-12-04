@@ -2790,6 +2790,167 @@ every workflow run, every stored row and every golden of earlier steps stays as 
   `ActionDoorRequestTests` and `WebApiActionModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2b
   pull request run (#429), sum and slowest shard.
 
+### The file operations on the organization service's model door (S.2f6c2)
+
+S.2f6c2 lets the organization service's model door take the five file block messages and puts the Web API's file routes
+and the image download on that door: `FileEndpoints` (`PATCH` of a file or image column as a single request and as a
+chunked upload, `GET` of the property, `DELETE`), `FileDownloads` with `BlockDownload` (`GET $value`, the thumbnail) and
+the host's `/Image/download.aspx` (`ImageDownloadEndpoint`). It is the second part of S.2f6c. Nothing changes for a
+caller: every Web API and `/Image/download.aspx` answer (status, the headers a route sets, the body bytes, `$batch`
+included), every fault (code, status and text), every upload and download session, every blob and `fileattachment` row,
+every plug-in context, webhook body and queued job context, every stored row and every golden of earlier steps stays as it
+was. The new goldens in `tests/fixtures/webapi-file-golden/` were captured on the code before the change. Pull request
+#436.
+
+- **The scope, measured.** Before the change `Xrmd.WebApi` counted 15 files that name an SDK type and `Xrmd.Host` 5. The
+  two Web API files of this step have 746 lines, about 20 of them naming an SDK type:
+
+  | File | Lines | Requests sent |
+  |---|---|---|
+  | `FileEndpoints.cs` | 563 | InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload; Retrieve (the property read) and Update (the delete) |
+  | `FileDownloads.cs` (with `BlockDownload`) | 183 | InitializeFileBlocksDownload, DownloadBlock; the thumbnail through the SDK member `RetrieveAsync(string, Guid, ColumnSet)` |
+
+  The five file block messages all take the SDK edge's default branch (none is a bulk, rollup, time zone, access-read,
+  audit, autonumber, metadata or solution message, and none runs in a transaction of its own), so the door needs no new
+  branch, only names; their values all have model twins (`RecordReference`, `string`, `string[]`, `byte[]`, `long`).
+  Retrieve and Update are door members since S.2f6b1. DeleteFile is not sent by these files (the Web API's DeleteFile
+  action is `ActionController`'s, S.2f6c5). `ImageDownloadEndpoint` passed an `EntityReference` to `FileDownloads` and
+  named no other SDK type, so it moves with them: `Xrmd.WebApi` 15 → 13 and `Xrmd.Host` 5 → 4. Not in S.2f6c2: the SDK
+  members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other action files keep calling them,
+  `RetrieveAsync` included); `CoreResponses.TypedRequest` (below); `FileColumnService`, SDK-free since S.2f4, which the
+  routes keep calling directly where they did (the upload's description and abort, the download's MIME type and end, the
+  image download's record lookup).
+- **The door's five new names: the default branch it already has.** The SDK edge runs InitializeFileBlocksUpload,
+  UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload and DownloadBlock on its `default:` branch: the shared
+  checks (the migration lock, which all five demand; the change-set check, which refuses none of them by name), then one
+  pipeline run of the caller's request read in (the core's file messages of S.2f4), answered with the SDK twin of the
+  model response. The five names join `DefaultBranchMessages` in `src/Xrmd.Core/OrganizationService.cs` (literals, compared
+  ordinal), and the door runs them on that branch as it runs the S.2f6c1 names: the same checks and the same run as through
+  the SDK edge, the caller's request itself through the pipeline's model entry, answered with the model entry's response as
+  it is (read in when it is an unread shell, so an output a post-operation step replaced reaches the caller). The
+  pipeline's refusal of an elastic `Target` in a change set runs inside that run, on both paths alike. Any other name, any
+  of the five in another casing (`uploadBlock`) and DeleteFile keep the S.2f6b1 `NotSupportedException` with its text
+  unchanged. The door's XML documentation lists the 30 names it takes. No public member is added, and
+  `OrganizationService.cs` stays SDK-free. The thumbnail, which the SDK member `RetrieveAsync(string, Guid, ColumnSet)`
+  read, is now the door's Retrieve by id of a reference of its own: the probes showed the two give the same attributes and
+  types, the same 404 for a record that does not exist and the same 400 for an unknown column.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's typed request
+  (`InitializeFileBlocksUploadRequest`, …). The door's model request has no typed twin, so the model entry pairs it with
+  `CoreResponses.TypedRequest(name)`, a plain request of the name for all five. A step, a webhook and a queued job read only
+  the parameters, so the type is not seen. The probes confirmed it before any change: each name run through the pipeline's
+  model entry with a model request and through the SDK member gave the same contexts at stages 10, 20 and 40, the same
+  webhook body and the same queued context (CommitFileBlocksUpload with those of the Update it runs).
+  `CoreResponses.TypedRequest` also serves requests the core issues itself, so it is not changed.
+- **The parameters keep their order.** Each typed request's constructor sets every parameter of the message itself, null
+  or 0 until the route sets it, in an order the route does not choose; a step's `InputParameters` and a webhook body list
+  them in that order. Each route's model request carries the same parameters, in the same order, with values whose SDK
+  twins are the old values, as observed on the code before the change:
+
+  | Message | Parameters, in order |
+  |---|---|
+  | InitializeFileBlocksUpload | `Target`, `FileName`, `FileAttributeName` |
+  | UploadBlock | `BlockId`, `BlockData`, `FileContinuationToken` |
+  | CommitFileBlocksUpload | `FileName`, `MimeType`, `BlockList`, `FileContinuationToken` |
+  | InitializeFileBlocksDownload | `Target`, `FileAttributeName` |
+  | DownloadBlock | `Offset`, `BlockLength`, `FileContinuationToken` |
+  | Retrieve (the property read, the thumbnail) | `Target`, `ColumnSet`, then `partitionId` when the row has a stored partition (the property read only) |
+  | Update (the delete) | `Target`, then `partitionId` when the row has a stored partition |
+
+  The values: an `EntityReference` is a `RecordReference` with the same name and id; `BlockData` the block's bytes, copied
+  as before; `BlockList` a `string` array in offset order; `Offset` and `BlockLength` `long`; the delete's `Target` a
+  `Record` with the column set to null; a `ColumnSet` of one column a `ColumnSelection` of that column.
+- **The two files and the host on the door.** Every check, text and order stays; only the types and the call change, and
+  the three files name no SDK type. In each Web API file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - one internal builder per request answers the model request: `FileEndpoints.ToInitializeUpload`, `ToUploadBlock`,
+    `ToCommit`, `ToRetrieveColumn` and `ToClearColumn`; `FileDownloads.ToInitializeDownload`, `ToDownloadBlock` (which
+    `BlockDownload` also calls) and `ToRetrieveThumbnail`;
+  - the stored partition of the row is read first and passed to `ToRetrieveColumn` and `ToClearColumn`, where the
+    request was built before the lookup: the same calls in the same order;
+  - the answer is read from the model response: `FileContinuationToken` and `FileName` as a `string`, `FileSizeInBytes` as
+    a `long`, `Data` as a `byte` array, Retrieve's `Entity` as a `Record` (a file column holds a `Guid`, an image column a
+    `byte` array; any other value keeps the same `InvalidOperationException` text);
+  - a record a route names is a `RecordReference`; `FileDownloads.StartAsync` and `ThumbnailAsync` take one (same names,
+    parameter order, answers and faults), and `ImageDownloadEndpoint` builds it from the `Entity` and `Id` query values as
+    given.
+- **Why nothing changes.** The door runs the SDK edge's default branch for these names with the same shared checks in the
+  same order, and runs the caller's request itself through the same model entry; the request carries the same parameters
+  in the same order with values whose SDK twins are the old values; the request type is not read; Retrieve and Update are
+  the door's members proven equal to the SDK edge's in S.2f6b1. The routes read the same headers, query and body with the
+  same checks and texts, call `FileColumnService` directly where they did, and write the same headers and bytes. No SDK
+  member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the
+  route builds a model request instead of an SDK request the edge read in: the same work or less (one copy of each block,
+  as before).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 30 names; the names it checks the door
+    refuses are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the five names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 15 → 13, `Xrmd.Host` 5 → 4.
+  - Visibility only, no assertion changes: `FileMessageProbeTests` makes `EnsureTablesAsync`, `ForgetAsync`, `Row`,
+    `StateAsync`, `SessionsAsync` and `BlobsAsync` `internal` so the new probes reuse them, and `WebApiActionModelTests` makes
+    `BuilderAnswersDoorRequest` and `ForwardedParameterIsDoorRequest` `internal`.
+  - `BridgeProbePlugin` (test plug-ins) gains two value kinds, additive only: `long` (an invariant-culture `long`) and `bytes`
+    (a `byte[]` from base64).
+
+  New:
+  - `WebApiFileProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `File_routes_name_no_sdk_type`, which checks
+    by reflection that no member of `FileEndpoints`, `FileDownloads` and `BlockDownload` (and of their nested and
+    compiler-made types) names an SDK type; and `File_routes_send_only_door_messages`, which checks that the names the
+    routes send pass the door's name filter.
+  - `OrganizationFileDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_files` runs each case through the door
+    and through the SDK member (the thumbnail through `RetrieveAsync`) and compares the answer or the fault, the caller's
+    request after the call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows with
+    their sessions, `fileattachment` rows and blobs (the contexts, faults and steps cases, the five messages and the
+    thumbnail in an open change set, InitializeFileBlocksUpload and InitializeFileBlocksDownload of an elastic row there, and
+    the same six under the migration lock, held by an organization service of the test's own so the shared organization is
+    never locked); `File_names_pass_the_door_filter`, which also checks that each name in another casing and DeleteFile keep
+    the `NotSupportedException`.
+  - `FileDoorRequestTests` (`Xrmd.WebApi.Tests`): `Requests_are_the_model_twins_of_todays` compares each builder's request
+    (a file and an image column, blocks of 0 bytes, 1 byte and 4 MB, no, one and three block ids, a non-ASCII and an empty
+    file name, offsets and lengths up to 5,000,000,000, with and without a partition) with `SdkMessages.ToModel` of the typed
+    request built as before, key by key in order; `Thumbnail_request_names_a_reference_of_its_own`.
+  - `WebApiFileModelTests` (`Xrmd.Repository.Tests`): `File_routes_are_sdk_free` (the three files use no SDK namespace)
+    and `File_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-file-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and the queued context of an asynchronous
+    step for the five messages and for the Retrieve and Update the routes send: single-request uploads of 0 bytes, of one
+    block and of more than one block, a chunked upload of two chunks, downloads with and without a `Range`, an image with
+    `size=full` and its thumbnail, `/Image/download.aspx`, the property read and the delete on a standard and an elastic
+    table;
+  - `steps.txt`: a pre-operation step that replaces an input (`FileName`, `BlockData`, `MimeType`, `BlockLength`) and a
+    post-operation step that replaces an output (`FileContinuationToken`, `FileName`, `FileSizeInBytes`, `Data`, the
+    column a Retrieve answers): what is stored and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the five messages and the thumbnail under
+    the migration lock and in a change set;
+  - `answers.txt`: the 204 of an upload and a delete, the chunked start's `Location`, `x-ms-chunk-size` and
+    `Accept-Ranges`, `$value` with every header (`x-ms-file-size`, `x-ms-file-name`, `mimetype`, `Content-Range`) and the
+    bytes as length and hash, the thumbnail and the full image of a PNG and of a JPEG, the property of a file and of an
+    image, empty columns, and `/Image/download.aspx`.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`): in
+  a `$batch` change set the file routes are refused with 400 (`PATCH` and `DELETE`: "… cannot run in a change set: only
+  record writes, $ref and actions can."; `GET`: "A GET request is not allowed in a change set.") and outside one each
+  runs; `GET $value` in a `$batch` answers the file's bytes read as UTF-8 text, a known issue (#437, see
+  [Known issues](known-issues.md)). Through the organization service, InitializeFileBlocksDownload and DownloadBlock are
+  refused with 503 under the migration lock like the upload messages, while the thumbnail's Retrieve answers; after an
+  upload committed in an open change set, DownloadBlock answers 404. The routes accept `$select` on `$value` and on the
+  property and `size=FULL`; `/Image/download.aspx` accepts `Full=True` and refuses `Entity` in upper case; a body announced
+  over 128 MB by `Content-Length` is answered 413 from the header alone; a non-ASCII `x-ms-file-name` header is refused
+  even when the query holds a name, while a non-ASCII name in the query is accepted; `Range: bytes=0-` on an empty file
+  answers 200 with no body and `bytes=1-` 400. These answers are not yet checked against Dataverse (#438).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 15 → 13 (`FileEndpoints.cs` and `FileDownloads.cs` name no SDK
+  namespace any more) and `Xrmd.Host` 5 → 4 (`ImageDownloadEndpoint.cs`); no file enters; `Xrmd.Core` stays 16
+  (`OrganizationService.cs` stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json`
+  and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source change is about 150 lines added and 75 removed in
+  four files. At run time the routes do the same work or less (above). The tests gain `WebApiFileProbeTests` (about 43
+  seconds on SQL Server, most of it the upload of more than one block, and about 14 seconds on PostgreSQL; no organization
+  of its own), `OrganizationFileDoorTests` (about 36 seconds on SQL Server and 14 on PostgreSQL, no organization of its
+  own), `FileDoorRequestTests` and `WebApiFileModelTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c1 pull request run (#434), sum and slowest shard.
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

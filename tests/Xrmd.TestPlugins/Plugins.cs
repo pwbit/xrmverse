@@ -1301,7 +1301,8 @@ namespace Xrmd.TestPlugins
     /// <c>"input|{name}={kind}:{value}"</c> sets <c>InputParameters[name]</c> and <c>"output|{name}={kind}:{value}"</c>
     /// sets <c>OutputParameters[name]</c>, the value of kind <c>guid</c>, <c>bool</c>, <c>string</c> or <c>null</c> (for <c>null</c> the value
     /// after the colon is ignored); <c>"rows|{column}={value}"</c> sets the string column on each entity of
-    /// <c>OutputParameters["EntityCollection"]</c>.
+    /// <c>OutputParameters["EntityCollection"]</c>. S.2f6c2 probes of the file routes add the kinds <c>long</c> (a <see cref="long"/>,
+    /// invariant culture) and <c>bytes</c> (a <c>byte[]</c> from base64).
     /// </summary>
     public class BridgeProbePlugin : IPlugin
     {
@@ -1368,7 +1369,7 @@ namespace Xrmd.TestPlugins
             return argument.Substring(0, eq);
         }
 
-        /// <summary>The value of <c>{name}={kind}:{value}</c>: a <see cref="Guid"/>, a <see cref="bool"/>, a string or null.</summary>
+        /// <summary>The value of <c>{name}={kind}:{value}</c>: a <see cref="Guid"/>, a <see cref="bool"/>, a string, null, a <see cref="long"/> or a <c>byte[]</c>.</summary>
         private static object? Typed(string argument)
         {
             var text = argument.Substring(argument.IndexOf('=') + 1);
@@ -1381,6 +1382,8 @@ namespace Xrmd.TestPlugins
                 case "bool": return bool.Parse(value);
                 case "string": return value;
                 case "null": return null;
+                case "long": return long.Parse(value, CultureInfo.InvariantCulture);
+                case "bytes": return Convert.FromBase64String(value);
                 default: throw new InvalidPluginExecutionException("Unknown kind in " + argument);
             }
         }

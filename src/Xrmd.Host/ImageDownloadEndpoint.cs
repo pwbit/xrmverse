@@ -1,10 +1,9 @@
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.WebApi;
 
 namespace Xrmd.Host;
@@ -46,7 +45,8 @@ internal static class ImageDownloadEndpoint
             recordId = await files.FindImageRecordAsync(entity, attribute, imageId, new DataSession(conn, null), ct)
                        ?? throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist,
                            $"No record of {entity} holds the image with Id = {imageId} in its column '{attribute}'.", 404);
-        var record = new EntityReference(entity, recordId);
+        // The Entity query value as given (S.2f6c2, Decision 6).
+        var record = new RecordReference { LogicalName = entity, Id = recordId };
         var headers = context.Response.Headers;
 
         if (!full)
