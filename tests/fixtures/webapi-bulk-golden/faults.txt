@@ -1,0 +1,1852 @@
+==== http ====
+=== as the administrator ===
+--- a key on the bound route, a malformed body
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+--- no key, a malformed body
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 11."}}
+--- a key on the bound route, a valid body
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 310}","new_name":"f6b2b fault 310"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+  stored new_f6bplain rows: 0
+--- an unknown parameter, Targets missing
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets missing
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- an unknown parameter with Targets
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1,"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 311}","new_name":"f6b2b fault 311"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets not an array
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":{}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- a target not an object
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[1]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 must be a Microsoft.Dynamics.CRM.crmbaseentity object."}}
+--- a target without @odata.type
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"new_f6bplainid":"{a:row 312}","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 must carry \u0027@odata.type\u0027 naming its entity type."}}
+--- a target of another table
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:row 313}","name":"f6b2b fault 313"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 is a \u0027account\u0027 record: the action is bound to \u0027new_f6bplain\u0027 (new_f6bplains)."}}
+--- a target with an unknown column
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 314}","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- elastic: a target with an unknown property holding an object
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Creating or updating related records together with a record of the elastic table \u0027new_ed1sensor\u0027 is not supported (no deep insert on an elastic table)."}}
+--- elastic: a target with an unknown property holding a value
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_ed1sensor\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_ed1sensor\u0027."}}
+--- standard: a target with an unknown property holding an object
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 316}","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- DeleteMultiple: a target with an extra property and without its key
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+--- DeleteMultiple: a target without its key
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 must carry its key \u0027new_ed1sensorid\u0027."}}
+--- DeleteMultiple: a target with an extra property
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- an empty Targets, CreateMultiple on a standard table
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, CreateMultiple on an elastic table
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, DeleteMultiple on an elastic table
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027DeleteMultiple\u0027 needs at least one target."}}
+--- standard: UpsertMultiple repeating an id, the second a value too long
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple repeating an id
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320 again"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple, a value too long
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 321}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_f6bplain\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_f6bplain rows: 0
+--- elastic: UpsertMultiple repeating an id, the second a value too long
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple repeating an id
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322 again","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple, a value too long
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 323}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_ed1sensor rows: 1
+    {a:row 322} partitionid="f6b2b-p" new_name="f6b2b fault 322" new_value=null
+--- standard: UpdateMultiple repeating an id
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"first"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"second"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text="first" new_count=null
+--- elastic: UpdateMultiple repeating an id
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":1},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":2}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 301}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=1
+--- standard: CreateMultiple, the second target refused by the validation
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 330}","new_name":"f6b2b fault 330"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 331}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 332}","new_name":"f6b2b fault 332"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_f6bplain\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_f6bplain rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 333}","new_name":"f6b2b fault 333","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 334}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 335}","new_name":"f6b2b fault 335","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_ed1sensor rows: 2
+    {a:row 333} partitionid="f6b2b-p" new_name="f6b2b fault 333" new_value=null
+    {a:row 335} partitionid="f6b2b-p" new_name="f6b2b fault 335" new_value=null
+--- elastic: CreateMultiple, the second target refused by the validation, with annotations
+> (as the administrator)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> Prefer: odata.include-annotations="*"
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 336}","new_name":"f6b2b fault 336","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 337}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 338}","new_name":"f6b2b fault 338","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100.","@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\u0022RequestIndex\u0022:1,\u0022Id\u0022:\u0022{a:row 337}\u0022,\u0022StatusCode\u0022:400}]"}}
+  stored new_ed1sensor rows: 2
+    {a:row 336} partitionid="f6b2b-p" new_name="f6b2b fault 336" new_value=null
+    {a:row 338} partitionid="f6b2b-p" new_name="f6b2b fault 338" new_value=null
+--- DeleteMultiple on a standard table
+> (as the administrator)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"DeleteMultiple has not yet been implemented."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text="first" new_count=null
+=== as a member with the privileges ===
+--- a key on the bound route, a malformed body
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+--- no key, a malformed body
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 11."}}
+--- a key on the bound route, a valid body
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 310}","new_name":"f6b2b fault 310"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+  stored new_f6bplain rows: 0
+--- an unknown parameter, Targets missing
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets missing
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- an unknown parameter with Targets
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1,"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 311}","new_name":"f6b2b fault 311"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets not an array
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":{}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- a target not an object
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[1]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 must be a Microsoft.Dynamics.CRM.crmbaseentity object."}}
+--- a target without @odata.type
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"new_f6bplainid":"{a:row 312}","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 must carry \u0027@odata.type\u0027 naming its entity type."}}
+--- a target of another table
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:row 313}","name":"f6b2b fault 313"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 is a \u0027account\u0027 record: the action is bound to \u0027new_f6bplain\u0027 (new_f6bplains)."}}
+--- a target with an unknown column
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 314}","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- elastic: a target with an unknown property holding an object
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Creating or updating related records together with a record of the elastic table \u0027new_ed1sensor\u0027 is not supported (no deep insert on an elastic table)."}}
+--- elastic: a target with an unknown property holding a value
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_ed1sensor\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_ed1sensor\u0027."}}
+--- standard: a target with an unknown property holding an object
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 316}","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- DeleteMultiple: a target with an extra property and without its key
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+--- DeleteMultiple: a target without its key
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 must carry its key \u0027new_ed1sensorid\u0027."}}
+--- DeleteMultiple: a target with an extra property
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- an empty Targets, CreateMultiple on a standard table
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, CreateMultiple on an elastic table
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, DeleteMultiple on an elastic table
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027DeleteMultiple\u0027 needs at least one target."}}
+--- standard: UpsertMultiple repeating an id, the second a value too long
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple repeating an id
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320 again"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple, a value too long
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 321}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_f6bplain\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_f6bplain rows: 0
+--- elastic: UpsertMultiple repeating an id, the second a value too long
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple repeating an id
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322 again","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple, a value too long
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 323}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_ed1sensor rows: 1
+    {a:row 322} partitionid="f6b2b-p" new_name="f6b2b fault 322" new_value=null
+--- standard: UpdateMultiple repeating an id
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"first"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"second"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text="first" new_count=null
+--- elastic: UpdateMultiple repeating an id
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":1},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":2}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 301}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=1
+--- standard: CreateMultiple, the second target refused by the validation
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 330}","new_name":"f6b2b fault 330"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 331}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 332}","new_name":"f6b2b fault 332"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_f6bplain\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_f6bplain rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 333}","new_name":"f6b2b fault 333","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 334}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 335}","new_name":"f6b2b fault 335","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_ed1sensor rows: 2
+    {a:row 333} partitionid="f6b2b-p" new_name="f6b2b fault 333" new_value=null
+    {a:row 335} partitionid="f6b2b-p" new_name="f6b2b fault 335" new_value=null
+--- elastic: CreateMultiple, the second target refused by the validation, with annotations
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> Prefer: odata.include-annotations="*"
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 336}","new_name":"f6b2b fault 336","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 337}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 338}","new_name":"f6b2b fault 338","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_ed1sensor\u0027 is 101 characters long; MaxLength is 100.","@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\u0022RequestIndex\u0022:1,\u0022Id\u0022:\u0022{a:row 337}\u0022,\u0022StatusCode\u0022:400}]"}}
+  stored new_ed1sensor rows: 2
+    {a:row 336} partitionid="f6b2b-p" new_name="f6b2b fault 336" new_value=null
+    {a:row 338} partitionid="f6b2b-p" new_name="f6b2b fault 338" new_value=null
+--- DeleteMultiple on a standard table
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"DeleteMultiple has not yet been implemented."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text="first" new_count=null
+=== as a member without the privileges ===
+--- a key on the bound route, a malformed body
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+--- no key, a malformed body
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 11."}}
+--- a key on the bound route, a valid body
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 310}","new_name":"f6b2b fault 310"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"CreateMultiple is bound to the entity set: use \u0027new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 without a key."}}
+  stored new_f6bplain rows: 0
+--- an unknown parameter, Targets missing
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets missing
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- an unknown parameter with Targets
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1,"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 311}","new_name":"f6b2b fault 311"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Other\u0027 is not a parameter of operation \u0027CreateMultiple\u0027."}}
+--- Targets not an array
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":{}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is required and must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity)."}}
+--- a target not an object
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[1]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 must be a Microsoft.Dynamics.CRM.crmbaseentity object."}}
+--- a target without @odata.type
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"new_f6bplainid":"{a:row 312}","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 must carry \u0027@odata.type\u0027 naming its entity type."}}
+--- a target of another table
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:row 313}","name":"f6b2b fault 313"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 is a \u0027account\u0027 record: the action is bound to \u0027new_f6bplain\u0027 (new_f6bplains)."}}
+--- a target with an unknown column
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 314}","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- elastic: a target with an unknown property holding an object
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Creating or updating related records together with a record of the elastic table \u0027new_ed1sensor\u0027 is not supported (no deep insert on an elastic table)."}}
+--- elastic: a target with an unknown property holding a value
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_ed1sensor\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_ed1sensor\u0027."}}
+--- standard: a target with an unknown property holding an object
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 316}","new_f6b2bnosuch":{"name":"x"}}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 is not a valid \u0027new_f6bplain\u0027 record: Could not find a property named \u0027new_f6b2bnosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6bplain\u0027."}}
+--- DeleteMultiple: a target with an extra property and without its key
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+--- DeleteMultiple: a target without its key
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 must carry its key \u0027new_ed1sensorid\u0027."}}
+--- DeleteMultiple: a target with an extra property
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_name":"x"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027DeleteMultiple\u0027 has the property \u0027new_name\u0027: only new_ed1sensorid and partitionid identify the row to delete."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- an empty Targets, CreateMultiple on a standard table
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, CreateMultiple on an elastic table
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+--- an empty Targets, DeleteMultiple on an elastic table
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027DeleteMultiple\u0027 needs at least one target."}}
+--- standard: UpsertMultiple repeating an id, the second a value too long
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple repeating an id
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320 again"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_f6bplain\u0027 record {a:row 320} more than once: each target must be a different record."}}
+--- standard: UpsertMultiple, a value too long
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 321}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvCreatenew_f6bplain privilege (Id={id1}) on OTC={otc} for entity \u0027new_f6bplain\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored new_f6bplain rows: 0
+--- elastic: UpsertMultiple repeating an id, the second a value too long
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple repeating an id
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322 again","partitionid":"f6b2b-p"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"UpsertMultiple names the \u0027new_ed1sensor\u0027 record {a:row 322} more than once: each target must be a different record."}}
+--- elastic: UpsertMultiple, a value too long
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 323}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvCreatenew_ed1sensor privilege (Id={id2}) on OTC={otc} for entity \u0027new_ed1sensor\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored new_ed1sensor rows: 0
+--- standard: UpdateMultiple repeating an id
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"first"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"second"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWritenew_f6bplain privilege (Id={id3}) on OTC={otc} for entity \u0027new_f6bplain\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- elastic: UpdateMultiple repeating an id
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":1},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":2}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWritenew_ed1sensor privilege (Id={id4}) on OTC={otc} for entity \u0027new_ed1sensor\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- standard: CreateMultiple, the second target refused by the validation
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 330}","new_name":"f6b2b fault 330"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 331}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 332}","new_name":"f6b2b fault 332"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_name\u0027 of entity \u0027new_f6bplain\u0027 is 101 characters long; MaxLength is 100."}}
+  stored new_f6bplain rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 333}","new_name":"f6b2b fault 333","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 334}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 335}","new_name":"f6b2b fault 335","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvCreatenew_ed1sensor privilege (Id={id2}) on OTC={otc} for entity \u0027new_ed1sensor\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored new_ed1sensor rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation, with annotations
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> Prefer: odata.include-annotations="*"
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 336}","new_name":"f6b2b fault 336","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 337}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 338}","new_name":"f6b2b fault 338","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvCreatenew_ed1sensor privilege (Id={id2}) on OTC={otc} for entity \u0027new_ed1sensor\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.","@Microsoft.PowerApps.CDS.ErrorDetails.Plugin.BulkApiErrorDetails":"[{\u0022RequestIndex\u0022:0,\u0022Id\u0022:\u0022{a:row 336}\u0022,\u0022StatusCode\u0022:403},{\u0022RequestIndex\u0022:1,\u0022Id\u0022:\u0022{a:row 337}\u0022,\u0022StatusCode\u0022:400},{\u0022RequestIndex\u0022:2,\u0022Id\u0022:\u0022{a:row 338}\u0022,\u0022StatusCode\u0022:403}]"}}
+  stored new_ed1sensor rows: 0
+--- DeleteMultiple on a standard table
+> (as a member without the privileges)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"DeleteMultiple has not yet been implemented."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+=== as the non-member ===
+--- a key on the bound route, a malformed body
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- no key, a malformed body
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a key on the bound route, a valid body
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains({a:row 300})/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 310}","new_name":"f6b2b fault 310"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_f6bplain rows: 0
+--- an unknown parameter, Targets missing
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- Targets missing
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an unknown parameter with Targets
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Other":1,"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 311}","new_name":"f6b2b fault 311"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- Targets not an array
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":{}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a target not an object
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[1]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a target without @odata.type
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"new_f6bplainid":"{a:row 312}","new_name":"x"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a target of another table
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:row 313}","name":"f6b2b fault 313"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a target with an unknown column
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 314}","new_f6b2bnosuch":"x"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- elastic: a target with an unknown property holding an object
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":{"name":"x"}}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- elastic: a target with an unknown property holding a value
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 315}","partitionid":"f6b2b-p","new_f6b2bnosuch":"x"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- standard: a target with an unknown property holding an object
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 316}","new_f6b2bnosuch":{"name":"x"}}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- DeleteMultiple: a target with an extra property and without its key
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p","new_name":"x"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- DeleteMultiple: a target without its key
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- DeleteMultiple: a target with an extra property
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_name":"x"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- an empty Targets, CreateMultiple on a standard table
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an empty Targets, CreateMultiple on an elastic table
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an empty Targets, DeleteMultiple on an elastic table
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- standard: UpsertMultiple repeating an id, the second a value too long
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- standard: UpsertMultiple repeating an id
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320 again"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- standard: UpsertMultiple, a value too long
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 320}","new_name":"f6b2b fault 320"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 321}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_f6bplain rows: 0
+--- elastic: UpsertMultiple repeating an id, the second a value too long
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- elastic: UpsertMultiple repeating an id
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322 again","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- elastic: UpsertMultiple, a value too long
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 322}","new_name":"f6b2b fault 322","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 323}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_ed1sensor rows: 0
+--- standard: UpdateMultiple repeating an id
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"first"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_text":"second"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- elastic: UpdateMultiple repeating an id
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":1},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p","new_value":2}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- standard: CreateMultiple, the second target refused by the validation
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 330}","new_name":"f6b2b fault 330"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 331}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 332}","new_name":"f6b2b fault 332"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_f6bplain rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 333}","new_name":"f6b2b fault 333","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 334}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 335}","new_name":"f6b2b fault 335","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_ed1sensor rows: 0
+--- elastic: CreateMultiple, the second target refused by the validation, with annotations
+> (as the non-member)
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> Prefer: odata.include-annotations="*"
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 336}","new_name":"f6b2b fault 336","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 337}","new_name":"f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 338}","new_name":"f6b2b fault 338","partitionid":"f6b2b-p"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_ed1sensor rows: 0
+--- DeleteMultiple on a standard table
+> (as the non-member)
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+==== batch ====
+--- a change set: CreateMultiple on new_f6bplain, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 340}","new_name":"f6b2b batch created"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id5}
+< --batchresponse_{id5}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id5}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+  stored new_f6bplain rows: 0
+--- a change set: CreateMultiple on new_f6bplain alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 340}","new_name":"f6b2b batch created"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id6}
+< --batchresponse_{id6}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id6}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- a change set: UpdateMultiple on new_f6bplain, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_name":"f6b2b batch updated"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id7}
+< --batchresponse_{id7}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id7}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+  stored new_f6bplain rows: 0
+--- a change set: UpdateMultiple on new_f6bplain alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_name":"f6b2b batch updated"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id8}
+< --batchresponse_{id8}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id8}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- a change set: UpsertMultiple on new_f6bplain, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 340}","new_name":"f6b2b batch upserted"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_name":"f6b2b batch upserted stored"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id9}
+< --batchresponse_{id9}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id9}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+  stored new_f6bplain rows: 0
+--- a change set: UpsertMultiple on new_f6bplain alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 340}","new_name":"f6b2b batch upserted"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}","new_name":"f6b2b batch upserted stored"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id10}
+< --batchresponse_{id10}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id10}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- a change set: DeleteMultiple on new_f6bplain, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id11}
+< --batchresponse_{id11}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id11}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+  stored new_f6bplain rows: 0
+--- a change set: DeleteMultiple on new_f6bplain alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 300}"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id12}
+< --batchresponse_{id12}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.DeleteMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id12}--
+
+  stored new_f6bplain rows: 1
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+--- a change set: CreateMultiple on new_ed1sensor, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 341}","new_name":"f6b2b batch created","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id13}
+< --batchresponse_{id13}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id13}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+  stored new_f6bplain rows: 0
+--- a change set: CreateMultiple on new_ed1sensor alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 341}","new_name":"f6b2b batch created","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id14}
+< --batchresponse_{id14}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id14}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- a change set: UpdateMultiple on new_ed1sensor, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","new_name":"f6b2b batch updated","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id15}
+< --batchresponse_{id15}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id15}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+  stored new_f6bplain rows: 0
+--- a change set: UpdateMultiple on new_ed1sensor alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","new_name":"f6b2b batch updated","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id16}
+< --batchresponse_{id16}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id16}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- a change set: UpsertMultiple on new_ed1sensor, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 341}","new_name":"f6b2b batch upserted","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","new_name":"f6b2b batch upserted stored","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id17}
+< --batchresponse_{id17}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id17}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+  stored new_f6bplain rows: 0
+--- a change set: UpsertMultiple on new_ed1sensor alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 341}","new_name":"f6b2b batch upserted","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","new_name":"f6b2b batch upserted stored","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id18}
+< --batchresponse_{id18}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id18}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- a change set: DeleteMultiple on new_ed1sensor, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 349}","new_count":"x"}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id19}
+< --batchresponse_{id19}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id19}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+  stored new_f6bplain rows: 0
+--- a change set: DeleteMultiple on new_ed1sensor alone
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: multipart/mixed; boundary=changeset_f6b2b
+
+--changeset_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 301}","partitionid":"f6b2b-p"}]}
+--changeset_f6b2b--
+--batch_f6b2b--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id20}
+< --batchresponse_{id20}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The request \u0027POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple\u0027 cannot run in a change set: only record writes, $ref and actions can."}}
+--batchresponse_{id20}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+--- a batch request outside a change set: CreateMultiple on new_f6bplain
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 346}","new_name":"f6b2b batch alone"}]}
+--batch_f6b2b--
+
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id21}
+< --batchresponse_{id21}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+
+HTTP/1.1 200 OK
+OData-Version: 4.0
+Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+
+{"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 346}"]}
+--batchresponse_{id21}--
+
+  stored new_f6bplain rows: 1
+    {a:row 346} new_name="f6b2b batch alone" new_text=null new_count=null
+--- a batch request outside a change set: CreateMultiple on new_ed1sensor
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2b"
+> --batch_f6b2b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 347}","new_name":"f6b2b batch alone","partitionid":"f6b2b-p"}]}
+--batch_f6b2b--
+
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id22}
+< --batchresponse_{id22}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+
+HTTP/1.1 200 OK
+x-ms-session-token: 0:{version} = version of row {a:row 347}
+OData-Version: 4.0
+Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+
+{"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 347}"]}
+--batchresponse_{id22}--
+
+  stored new_ed1sensor rows: 1
+    {a:row 347} partitionid="f6b2b-p" new_name="f6b2b batch alone" new_value=null
+==== organization service ====
+=== neither locked nor in a change set, the refused inputs only ===
+CreateMultiple on new_f6bplain, an empty Targets: XrmdFaultException|0x80040203|400|Request 'CreateMultiple' needs at least one target.
+UpsertMultiple on new_f6bplain, repeating an id: XrmdFaultException|0x80040203|400|UpsertMultiple names the 'new_f6bplain' record {a:row 342} more than once: each target must be a different record.
+CreateMultiple on new_f6bplain, the second target of new_ed1sensor: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a 'new_ed1sensor' record: every target must be a record of 'new_f6bplain'.
+CreateMultiple on new_ed1sensor, an empty Targets: XrmdFaultException|0x80040203|400|Request 'CreateMultiple' needs at least one target.
+UpsertMultiple on new_ed1sensor, repeating an id: XrmdFaultException|0x80040203|400|UpsertMultiple names the 'new_ed1sensor' record {a:row 343} more than once: each target must be a different record.
+CreateMultiple on new_ed1sensor, the second target of new_f6bplain: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a 'new_f6bplain' record: every target must be a record of 'new_ed1sensor'.
+  stored new_f6bplain rows: 2
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+    {a:row 302} new_name="f6b2b fault plain 2" new_text=null new_count=null
+  stored new_ed1sensor rows: 2
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+    {a:row 303} partitionid="f6b2b-p" new_name="f6b2b fault sensor 2" new_value=null
+=== under the migration lock ===
+CreateMultiple on new_f6bplain: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpdateMultiple on new_f6bplain: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpsertMultiple on new_f6bplain: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+DeleteMultiple on new_f6bplain: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+CreateMultiple on new_f6bplain, an empty Targets: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpsertMultiple on new_f6bplain, repeating an id: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+CreateMultiple on new_f6bplain, the second target of new_ed1sensor: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+CreateMultiple on new_ed1sensor: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpdateMultiple on new_ed1sensor: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpsertMultiple on new_ed1sensor: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+DeleteMultiple on new_ed1sensor: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+CreateMultiple on new_ed1sensor, an empty Targets: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+UpsertMultiple on new_ed1sensor, repeating an id: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+CreateMultiple on new_ed1sensor, the second target of new_f6bplain: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+  stored new_f6bplain rows: 2
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+    {a:row 302} new_name="f6b2b fault plain 2" new_text=null new_count=null
+  stored new_ed1sensor rows: 2
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+    {a:row 303} partitionid="f6b2b-p" new_name="f6b2b fault sensor 2" new_value=null
+=== in a change set ===
+CreateMultiple on new_f6bplain: OK CreateMultipleResponse|CreateMultiple Ids=[{a:row 342} {a:row 344}]
+UpdateMultiple on new_f6bplain: OK UpdateMultipleResponse|UpdateMultiple
+UpsertMultiple on new_f6bplain: OK UpsertMultipleResponse|UpsertMultiple Results=[UpsertResponse|Upsert RecordCreated=False Target=EntityReference(new_f6bplain,{a:row 342}) UpsertResponse|Upsert RecordCreated=False Target=EntityReference(new_f6bplain,{a:row 300})]
+DeleteMultiple on new_f6bplain: XrmdFaultException|0x80040203|400|DeleteMultiple has not yet been implemented.
+CreateMultiple on new_f6bplain, an empty Targets: XrmdFaultException|0x80040203|400|Request 'CreateMultiple' needs at least one target.
+UpsertMultiple on new_f6bplain, repeating an id: XrmdFaultException|0x80040203|400|UpsertMultiple names the 'new_f6bplain' record {a:row 342} more than once: each target must be a different record.
+CreateMultiple on new_f6bplain, the second target of new_ed1sensor: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a 'new_ed1sensor' record: every target must be a record of 'new_f6bplain'.
+CreateMultiple on new_ed1sensor: XrmdFaultException|0x80040203|400|The elastic table 'new_ed1sensor' does not support transactions: it cannot be written in a change set. details=Plugin.BulkApiErrorDetails:"[{\"RequestIndex\":0,\"Id\":\"{a:row 343}\",\"StatusCode\":400},{\"RequestIndex\":1,\"Id\":\"{a:row 345}\",\"StatusCode\":400}]"
+UpdateMultiple on new_ed1sensor: XrmdFaultException|0x80040203|400|The elastic table 'new_ed1sensor' does not support transactions: it cannot be written in a change set. details=Plugin.BulkApiErrorDetails:"[{\"RequestIndex\":0,\"Id\":\"{a:row 301}\",\"StatusCode\":400},{\"RequestIndex\":1,\"Id\":\"{a:row 303}\",\"StatusCode\":400}]"
+UpsertMultiple on new_ed1sensor: XrmdFaultException|0x80040203|400|The elastic table 'new_ed1sensor' does not support transactions: it cannot be written in a change set. details=Plugin.BulkApiErrorDetails:"[{\"RequestIndex\":0,\"Id\":\"{a:row 343}\",\"StatusCode\":400},{\"RequestIndex\":1,\"Id\":\"{a:row 301}\",\"StatusCode\":400}]"
+DeleteMultiple on new_ed1sensor: XrmdFaultException|0x80040203|400|The elastic table 'new_ed1sensor' does not support transactions: it cannot be written in a change set. details=Plugin.BulkApiErrorDetails:"[{\"RequestIndex\":0,\"Id\":\"{a:row 301}\",\"StatusCode\":400},{\"RequestIndex\":1,\"Id\":\"{a:row 303}\",\"StatusCode\":400}]"
+CreateMultiple on new_ed1sensor, an empty Targets: XrmdFaultException|0x80040203|400|Request 'CreateMultiple' needs at least one target.
+UpsertMultiple on new_ed1sensor, repeating an id: XrmdFaultException|0x80040203|400|UpsertMultiple names the 'new_ed1sensor' record {a:row 343} more than once: each target must be a different record.
+CreateMultiple on new_ed1sensor, the second target of new_f6bplain: XrmdFaultException|0x80040203|400|Target 1 of request 'CreateMultiple' is a 'new_f6bplain' record: every target must be a record of 'new_ed1sensor'.
+after the change set, not committed:
+  stored new_f6bplain rows: 2
+    {a:row 300} new_name="f6b2b fault plain" new_text=null new_count=null
+    {a:row 302} new_name="f6b2b fault plain 2" new_text=null new_count=null
+  stored new_ed1sensor rows: 2
+    {a:row 301} partitionid="f6b2b-p" new_name="f6b2b fault sensor" new_value=null
+    {a:row 303} partitionid="f6b2b-p" new_name="f6b2b fault sensor 2" new_value=null

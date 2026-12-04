@@ -1,0 +1,129 @@
+==== CreateMultiple ====
+--- standard: Ids in target order
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 402}","new_name":"f6b2b answer 402"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 400}","new_name":"f6b2b answer 400"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 401}","new_name":"f6b2b answer 401"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 402}","{a:row 400}","{a:row 401}"]}
+  stored new_f6bplain rows: 3
+    {a:row 400} new_name="f6b2b answer 400" new_text=null new_count=null
+    {a:row 401} new_name="f6b2b answer 401" new_text=null new_count=null
+    {a:row 402} new_name="f6b2b answer 402" new_text=null new_count=null
+--- elastic: Ids in target order
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 405}","new_name":"f6b2b answer 405","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 403}","new_name":"f6b2b answer 403"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 404}","new_name":"f6b2b answer 404","partitionid":"f6b2b-p"}]}
+< 200 OK
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 404}
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 405}","{a:row 403}","{a:row 404}"]}
+  stored new_ed1sensor rows: 3
+    {a:row 403} partitionid=null new_name="f6b2b answer 403" new_value=null
+    {a:row 404} partitionid="f6b2b-p" new_name="f6b2b answer 404" new_value=null
+    {a:row 405} partitionid="f6b2b-p" new_name="f6b2b answer 405" new_value=null
+--- standard: a target without its key
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 406}","new_name":"f6b2b answer 406"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_name":"f6b2b answer made by the server"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 406}","{id1}"]}
+  stored new_f6bplain rows: 2
+    {a:row 406} new_name="f6b2b answer 406" new_text=null new_count=null
+    {id1} new_name="f6b2b answer made by the server" new_text=null new_count=null
+--- elastic: a target without its key
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 407}","new_name":"f6b2b answer 407","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_name":"f6b2b answer made by the server","partitionid":"f6b2b-p"}]}
+< 200 OK
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {id2}
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 407}","{id2}"]}
+  stored new_ed1sensor rows: 2
+    {a:row 407} partitionid="f6b2b-p" new_name="f6b2b answer 407" new_value=null
+    {id2} partitionid="f6b2b-p" new_name="f6b2b answer made by the server" new_value=null
+step at 20 on CreateMultiple: add:new_f6bplain:new_name=f6b2b answer added
+--- standard: a step at 20 added a target
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 408}","new_name":"f6b2b answer 408"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 409}","new_name":"f6b2b answer 409"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 408}","{a:row 409}","{id3}"]}
+  stored new_f6bplain rows: 3
+    {a:row 408} new_name="f6b2b answer 408" new_text=null new_count=null
+    {a:row 409} new_name="f6b2b answer 409" new_text=null new_count=null
+    {id3} new_name="f6b2b answer added" new_text=null new_count=null
+step at 20 on CreateMultiple: removesecond
+--- standard: a step at 20 removed the second target
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 410}","new_name":"f6b2b answer 410"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 411}","new_name":"f6b2b answer 411"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 412}","new_name":"f6b2b answer 412"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 410}","{a:row 412}"]}
+  stored new_f6bplain rows: 2
+    {a:row 410} new_name="f6b2b answer 410" new_text=null new_count=null
+    {a:row 412} new_name="f6b2b answer 412" new_text=null new_count=null
+==== UpdateMultiple ====
+--- standard
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 420}","new_text":"u1"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 421}","new_text":"u2"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored new_f6bplain rows: 2
+    {a:row 420} new_name="f6b2b answer 420" new_text="u1" new_count=null
+    {a:row 421} new_name="f6b2b answer 421" new_text="u2" new_count=null
+--- elastic
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 422}","partitionid":"f6b2b-p","new_value":1},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 423}","partitionid":"f6b2b-p","new_value":2}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 423}
+  stored new_ed1sensor rows: 2
+    {a:row 422} partitionid="f6b2b-p" new_name="f6b2b answer 422" new_value=1
+    {a:row 423} partitionid="f6b2b-p" new_name="f6b2b answer 423" new_value=2
+--- elastic: the last target repeats the first's id
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 422}","partitionid":"f6b2b-p","new_value":3},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 423}","partitionid":"f6b2b-p","new_value":4},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 422}","partitionid":"f6b2b-p","new_value":5}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 423}
+  stored new_ed1sensor rows: 2
+    {a:row 422} partitionid="f6b2b-p" new_name="f6b2b answer 422" new_value=3
+    {a:row 423} partitionid="f6b2b-p" new_name="f6b2b answer 423" new_value=4
+==== UpsertMultiple ====
+--- standard: creating, then updating
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 430}","new_name":"f6b2b answer 430"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 431}","new_name":"f6b2b answer 431 upserted"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored new_f6bplain rows: 2
+    {a:row 430} new_name="f6b2b answer 430" new_text=null new_count=null
+    {a:row 431} new_name="f6b2b answer 431 upserted" new_text=null new_count=null
+--- elastic: creating, then updating
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 432}","new_name":"f6b2b answer 432","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 433}","new_name":"f6b2b answer 433 upserted","partitionid":"f6b2b-p"}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 433}
+  stored new_ed1sensor rows: 2
+    {a:row 432} partitionid="f6b2b-p" new_name="f6b2b answer 432" new_value=null
+    {a:row 433} partitionid="f6b2b-p" new_name="f6b2b answer 433 upserted" new_value=null
+--- elastic: updating, then creating
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.UpsertMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 434}","new_name":"f6b2b answer 434 upserted","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 435}","new_name":"f6b2b answer 435","partitionid":"f6b2b-p"}]}
+< 204 NoContent
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 435}
+  stored new_ed1sensor rows: 2
+    {a:row 434} partitionid="f6b2b-p" new_name="f6b2b answer 434 upserted" new_value=null
+    {a:row 435} partitionid="f6b2b-p" new_name="f6b2b answer 435" new_value=null
+==== DeleteMultiple ====
+--- elastic
+> POST /api/data/v9.2/new_ed1sensors/Microsoft.Dynamics.CRM.DeleteMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 440}","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed1sensor","new_ed1sensorid":"{a:row 441}"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored new_ed1sensor rows: 0

@@ -655,32 +655,42 @@ public static partial class ActionController
 
     /// <summary>
     /// An entity parameter (<c>crmbaseentity</c>) with its columns: <c>{ "@odata.type": "Microsoft.Dynamics.CRM.{table}",
-    /// "{column}": value, … }</c>, the columns read as a record body (<see cref="ODataJson.FromJson"/>), the primary key, when
-    /// present, also the record's <see cref="Entity.Id"/>. Without <c>@odata.type</c>, the record is of
-    /// <paramref name="defaultTable"/> (a custom API parameter's <c>logicalentityname</c>); with neither, it is refused.
+    /// "{column}": value, … }</c>, the columns read as a record body (<see cref="ODataJson.ReadRecord"/>), the primary key, when
+    /// present, also the record's <see cref="Xrmd.Model.Records.Record.Id"/>. Without <c>@odata.type</c>, the record is of
+    /// <paramref name="defaultTable"/> (a custom API parameter's <c>logicalentityname</c>); with neither, it is refused
+    /// (S.2f6b2b, Decision 6).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the parameter: not an object, no or an unknown table, or a column the
     /// table does not have or of the wrong type.</exception>
-    internal static Entity ReadEntity(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable)
+    internal static Xrmd.Model.Records.Record ReadRecord(string operationName, string parameterName, JsonNode node, IMetadataStore store,
+        string? defaultTable)
     {
         var operation = new Operation(operationName, false, [], null, []);
         var parameter = new Parameter(parameterName, Kind.EntityCollection, false);
-        if (node is not JsonObject record) throw Invalid(operation, parameter, $"must be an entity ({Ns}.crmbaseentity) object");
-        var type = record[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : defaultTable;
+        if (node is not JsonObject body) throw Invalid(operation, parameter, $"must be an entity ({Ns}.crmbaseentity) object");
+        var type = body[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : defaultTable;
         if (type is null) throw Invalid(operation, parameter, $"must carry '{ODataType}' naming its entity type");
         var m = store.GetTable(type) ?? throw Invalid(operation, parameter, $"names the entity type '{type}', which does not exist");
-        Entity entity;
+        Xrmd.Model.Records.Record record;
         try
         {
-            entity = ODataJson.FromJson(record, m, store);
+            record = ODataJson.ReadRecord(body, m, store);
         }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.InvalidArgument)
         {
             throw Invalid(operation, parameter, $"is not a valid '{m.LogicalName}' record: {ex.Message.TrimEnd('.')}");
         }
-        if (entity.Attributes.TryGetValue(SystemAttributes.PrimaryIdName(m), out var id) && id is Guid key) entity.Id = key;
-        return entity;
+        if (record.Attributes.TryGetValue(SystemAttributes.PrimaryIdName(m), out var id) && id is Guid key) record.Id = key;
+        return record;
     }
+
+    /// <summary>
+    /// An entity parameter (<c>crmbaseentity</c>) with its columns, as an SDK <see cref="Entity"/>: the SDK twin of the record
+    /// <see cref="ReadRecord"/> reads, with the same refusals.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 naming the parameter, as <see cref="ReadRecord"/>.</exception>
+    internal static Entity ReadEntity(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable) =>
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecord(operationName, parameterName, node, store, defaultTable));
 
     /// <summary>
     /// A <c>Collection(crmbaseentity)</c> parameter with the columns of each record, each read as <see cref="ReadEntity"/>

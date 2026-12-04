@@ -3,7 +3,6 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -113,7 +112,7 @@ public class ElasticRoutingTests
 
     // ---- bulk actions -----------------------------------------------------------------------------------------------------
 
-    private static OrganizationRequest Bulk(string message, string json) =>
+    private static Xrmd.Model.Messages.Request Bulk(string message, string json) =>
         ElasticEndpoints.ToRequest(message, Store.GetTable(Sensor.LogicalName)!, JsonNode.Parse(json)!.AsObject(), Store);
 
     [Fact]
@@ -125,12 +124,13 @@ public class ElasticRoutingTests
               { "@odata.type": "#Microsoft.Dynamics.CRM.new_sensor", "new_name": "b" } ] }
             """);
 
-        var create = request.Should().BeOfType<CreateMultipleRequest>().Which;
-        create.Targets.EntityName.Should().Be("new_sensor");
-        create.Targets.Entities.Should().HaveCount(2);
-        create.Targets.Entities[0]["partitionid"].Should().Be("p1");
-        create.Targets.Entities[0]["ttlinseconds"].Should().Be(60);
-        create.Targets.Entities[1]["new_name"].Should().Be("b");
+        request.Name.Should().Be("CreateMultiple");
+        var targets = request.Parameters["Targets"].Should().BeOfType<Xrmd.Model.Records.RecordCollection>().Which;
+        targets.EntityName.Should().Be("new_sensor");
+        targets.Records.Should().HaveCount(2);
+        targets.Records[0]["partitionid"].Should().Be("p1");
+        targets.Records[0]["ttlinseconds"].Should().Be(60);
+        targets.Records[1]["new_name"].Should().Be("b");
     }
 
     [Fact]
@@ -140,9 +140,10 @@ public class ElasticRoutingTests
             { "Targets": [ { "@odata.type": "Microsoft.Dynamics.CRM.new_sensor", "new_sensorid": "{{Id}}", "partitionid": "p1", "new_value": 5 } ] }
             """);
 
-        var target = request.Should().BeOfType<UpdateMultipleRequest>().Which.Targets.Entities.Single();
+        request.Name.Should().Be("UpdateMultiple");
+        var target = request.Parameters["Targets"].Should().BeOfType<Xrmd.Model.Records.RecordCollection>().Which.Records.Single();
         target.Id.Should().Be(Id);
-        target.KeyAttributes.Should().BeEquivalentTo(new Dictionary<string, object> { ["new_sensorid"] = Id, ["partitionid"] = "p1" });
+        target.KeyAttributes.Should().BeEquivalentTo(new Dictionary<string, object?> { ["new_sensorid"] = Id, ["partitionid"] = "p1" });
         target["new_value"].Should().Be(5);
     }
 
@@ -153,7 +154,8 @@ public class ElasticRoutingTests
             { "Targets": [ { "@odata.type": "Microsoft.Dynamics.CRM.new_sensor", "new_sensorid": "{{Id}}", "partitionid": "p1" } ] }
             """);
 
-        var target = request.Should().BeOfType<UpsertMultipleRequest>().Which.Targets.Entities.Single();
+        request.Name.Should().Be("UpsertMultiple");
+        var target = request.Parameters["Targets"].Should().BeOfType<Xrmd.Model.Records.RecordCollection>().Which.Records.Single();
         target.Id.Should().Be(Id);
         target["partitionid"].Should().Be("p1");
     }
@@ -167,10 +169,10 @@ public class ElasticRoutingTests
               { "@odata.type": "Microsoft.Dynamics.CRM.new_sensor", "new_sensorid": "{{Id}}" } ] }
             """);
 
-        request.RequestName.Should().Be("DeleteMultiple");
-        var targets = (EntityReferenceCollection)request["Targets"];
+        request.Name.Should().Be("DeleteMultiple");
+        var targets = (Xrmd.Model.Records.RecordReferenceCollection)request.Parameters["Targets"]!;
         targets.Should().HaveCount(2);
-        targets[0].KeyAttributes.Should().BeEquivalentTo(new Dictionary<string, object> { ["new_sensorid"] = Id, ["partitionid"] = "p1" });
+        targets[0].KeyAttributes.Should().BeEquivalentTo(new Dictionary<string, object?> { ["new_sensorid"] = Id, ["partitionid"] = "p1" });
         targets[1].Id.Should().Be(Id);
         targets[1].KeyAttributes.Should().BeEmpty();
     }

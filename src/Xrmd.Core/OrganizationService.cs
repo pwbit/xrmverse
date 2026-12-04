@@ -163,20 +163,27 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
-    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2): a model Create, Retrieve, Update, Upsert, Delete, Associate,
-    /// Disassociate or RetrieveEntityChanges (the name compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the
-    /// same request: the same checks, the request the pipeline runs built with its parameters in the same order, run through the
-    /// pipeline's model entry (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed
-    /// request of its name. The caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate,
-    /// Disassociate and RetrieveEntityChanges run the caller's request itself, as the SDK member runs the caller's request read in.
+    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3): a model Create, Retrieve, Update, Upsert,
+    /// Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple or DeleteMultiple (the name
+    /// compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the
+    /// pipeline runs built with its parameters in the same order, run through the pipeline's model entry
+    /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
+    /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate and
+    /// RetrieveEntityChanges run the caller's request itself, as the SDK member runs the caller's request read in. The four bulk messages
+    /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
+    /// prepared request, all or nothing; on an elastic table, and DeleteMultiple on any table, each target runs as its single-record
+    /// message on the caller's own target (a failed target does not stop the others).
     /// </summary>
     /// <returns>Create: <c>id</c> and, when the run answered one, the session token; Retrieve: <c>Entity</c>; Update: the session token
     /// when answered; Upsert: the pipeline's response (<c>RecordCreated</c>, <c>Target</c>); Delete, Associate and Disassociate: no
     /// result; RetrieveEntityChanges: the pipeline's response, <c>EntityChanges</c> holding the page (a
-    /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin).</returns>
-    /// <exception cref="NotSupportedException">Any other message: S.2f6b2b adds the next ones.</exception>
+    /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin); CreateMultiple: <c>Ids</c>, a
+    /// <see cref="Guid"/> array in target order; UpsertMultiple: <c>Results</c>, one <c>Upsert</c> response per target; UpdateMultiple
+    /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple.</returns>
+    /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
-    /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults.</exception>
+    /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults; for an
+    /// elastic bulk message the first failed target's fault, with <c>Plugin.BulkApiErrorDetails</c> listing every failed target.</exception>
     public Task<Response> ExecuteAsync(Request request, CancellationToken ct = default) => ExecuteModelAsync(request, false, ct);
 
     /// <summary>
@@ -239,7 +246,8 @@ public sealed partial class OrganizationService(
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or "Associate" or "Disassociate"
-            or ChangeTracker.MessageName))
+            or ChangeTracker.MessageName or BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple
+            or BulkTargets.DeleteMultiple))
             throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
         var name = request.Name;
         DemandNotLocked(name);
@@ -297,6 +305,8 @@ public sealed partial class OrganizationService(
             case "Associate" or "Disassociate" or ChangeTracker.MessageName:
                 // S.2f6b2a, Decision 2: the SDK member's default branch, the caller's request run as it is.
                 return await RunDoorAsync(request, ct);
+            case BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple:
+                return await DoorBulkAsync(request, ct);
             default: // ElasticUpsert.MessageName
                 // Plan 3.4, ruling E6 (elastic) and #76, ruling B10 (standard: an inner Create or Update in the pipeline).
                 var upserted = CoreOperations.Parameter<Record>(request, "Target", "Entity");
@@ -323,7 +333,77 @@ public sealed partial class OrganizationService(
     /// A request of the model door run as <see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/> runs it, its answer
     /// read in when the model entry gave back an unread shell (<c>ReadAnswer</c>), so the door's answer holds the results.
     /// </summary>
-    private async Task<Response> RunDoorAsync(Request request, CancellationToken ct) => ReadAnswer(request, await RunAsync(request, null, ct));
+    private Task<Response> RunDoorAsync(Request request, CancellationToken ct) => RunDoorAsync(request, null, ct);
+
+    /// <summary>
+    /// <see cref="RunDoorAsync(Request, CancellationToken)"/> on <paramref name="chain"/> (the elastic bulk singles of the door, S.2f6b2b).
+    /// </summary>
+    private async Task<Response> RunDoorAsync(Request request, ModelRequestChain? chain, CancellationToken ct) =>
+        ReadAnswer(request, await RunAsync(request, chain, ct));
+
+    /// <summary>
+    /// The door's CreateMultiple, UpdateMultiple, UpsertMultiple and DeleteMultiple (S.2f6b2b, Decision 3), as the SDK member runs them:
+    /// the targets prepared (<see cref="BulkTargets.Prepare(Request, IMetadataStore, out TableDefinition)"/>); on an elastic table, and
+    /// for DeleteMultiple, each target as the single-record message (<see cref="DoorElasticBulkAsync"/>); on a standard table one
+    /// pipeline execution of the prepared request, all or nothing (#76, ruling B1), each target of a CreateMultiple or an UpdateMultiple
+    /// validated in place (an UpsertMultiple target is validated by the branch its inner Upsert takes, ruling B10), with the
+    /// optional parameters a single message gets.
+    /// </summary>
+    /// <returns>The pipeline's response (CreateMultiple: <c>Ids</c>, a <see cref="Guid"/> array in target order), or the answer of
+    /// <see cref="DoorElasticBulkAsync"/>.</returns>
+    private async Task<Response> DoorBulkAsync(Request request, CancellationToken ct)
+    {
+        var bulk = BulkTargets.Prepare(request, ops.Store, out var table);
+        if (ElasticTables.IsElastic(table) || bulk.Name == BulkTargets.DeleteMultiple)
+            // Plan 3.4, ruling E5: each target as a single-record message through this same entry.
+            return await DoorElasticBulkAsync(request, ct);
+        if (bulk.Name != BulkTargets.UpsertMultiple)
+            foreach (var target in ((RecordCollection)bulk.Parameters[BulkTargets.TargetsParameter]!).Records)
+                ops.ValidateRecord(target, isCreate: bulk.Name == BulkTargets.CreateMultiple);
+        CopySuppressDuplicateDetection(request, bulk);
+        return await RunDoorAsync(CarryPartition(request, bulk), ct);
+    }
+
+    /// <summary>
+    /// The door's elastic bulk fan-out (S.2f6b2b, Decision 3; the model twin of the SDK edge's <c>ElasticBulkAsync</c>):
+    /// <see cref="ElasticBulkMessages.ExecuteAsync"/> runs each target as its single-record message, each target checked
+    /// (<see cref="ValidateBulkSingle"/>) and run on one request chain (<see cref="DoorBulkTwins"/>). The singles hold the caller's own
+    /// model targets, so the checks' in-place changes are the caller's; a value several targets hold is one SDK value on that chain, so a
+    /// step's in-place change to it reaches every target that holds it, as it reaches every target of an SDK caller sharing one value.
+    /// The answer is <see cref="BulkTargets.Response(string, IReadOnlyList{Response})"/> of the singles' answers, with the session token
+    /// of the last write (none for DeleteMultiple).
+    /// </summary>
+    private async Task<Response> DoorElasticBulkAsync(Request request, CancellationToken ct)
+    {
+        var targets = BulkTargets.Read(request);
+        var message = targets.Message;
+        var twins = new DoorBulkTwins(targets.Items);
+        Response?[] singles;
+        try
+        {
+            singles = await ElasticBulkMessages.ExecuteAsync(request, async (single, i) =>
+            {
+                twins.ReadIn(i);
+                try
+                {
+                    ValidateBulkSingle(single);
+                }
+                finally
+                {
+                    twins.WriteOut(i);
+                }
+                return await RunDoorAsync(single, twins.Chain, ct);
+            }, ops.Store, ct);
+        }
+        finally
+        {
+            twins.ReadAllIn();
+        }
+        var response = BulkTargets.Response(message, singles);
+        // The session token of the last target written (a failure throws, so every other entry ran); a delete carries none.
+        var lastWrite = message == BulkTargets.DeleteMultiple ? null : singles.LastOrDefault(single => single is not null);
+        return lastWrite is null ? response : CarrySessionToken(lastWrite, response);
+    }
 
     /// <summary>
     /// Carries the optional parameter <c>SuppressDuplicateDetection</c> of a model Create, Update or Upsert over to the request the

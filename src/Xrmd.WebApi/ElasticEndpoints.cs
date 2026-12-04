@@ -2,22 +2,23 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
 /// The Web API surface of elastic tables (plan 3.4) beyond the record routes of <see cref="EntitySetController"/>: the four bulk
 /// actions bound to an entity set (they serve every table: on a standard table, #76, CreateMultiple, UpdateMultiple and
-/// UpsertMultiple run all or nothing and DeleteMultiple is refused), each executed as the SDK request of the same name through <see cref="OrganizationService"/>
-/// (ruling E5), and the helpers the record routes share (the <c>partitionId</c> query parameter, the session token header, the
+/// UpsertMultiple run all or nothing and DeleteMultiple is refused), each sent as the model request of the same name through the
+/// organization service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; ruling E5,
+/// S.2f6b2b), and the helpers the record routes share (the <c>partitionId</c> query parameter, the session token header, the
 /// deep insert refusal).
 /// <list type="bullet">
 /// <item><c>POST {entityset}/Microsoft.Dynamics.CRM.CreateMultiple</c> <c>{ "Targets": [ { "@odata.type": …, columns } ] }</c>:
@@ -43,6 +44,16 @@ public static class ElasticEndpoints
     private const string UpsertMultiple = "UpsertMultiple";
     private const string DeleteMultiple = "DeleteMultiple";
 
+    /// <summary>
+    /// The messages the bulk actions send through the organization service's model door: each one a message the door takes, so the
+    /// door's refusal of another name is never an HTTP answer. A model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple }
+
+    /// <summary>The model request <paramref name="message"/> with its <c>Targets</c> (S.2f6b2b, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, object targets) =>
+        new Request { Name = message.ToString(), Parameters = { [TargetsParameter] = targets } };
+
     /// <summary>The four bulk actions, in the order they are mapped.</summary>
     public static IReadOnlyList<string> BulkActions { get; } = [CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple];
 
@@ -62,7 +73,8 @@ public static class ElasticEndpoints
         var (m, id, _) = EntitySetController.Resolve(store, segment);
         if (id is not null)
             throw XrmdFaultException.InvalidArgument($"{action} is bound to the entity set: use '{m.EntitySetName}/{Ns}.{action}' without a key.");
-        var request = ToRequest(action, m, await ODataJson.ReadBodyAsync(context.Request), store);
+        var targets = ReadTargets(action, m, await ODataJson.ReadBodyAsync(context.Request), store);
+        var request = DoorRequest(MessageOf(action), targets);
         var response = await service.ExecuteAsync(request, context.RequestAborted);
         SetSessionToken(context, response);
         if (action != CreateMultiple)
@@ -71,7 +83,7 @@ public static class ElasticEndpoints
             return Results.NoContent();
         }
         var ids = new JsonArray();
-        foreach (var created in (Guid[])response.Results["Ids"]) ids.Add(created.ToString());
+        foreach (var created in (Guid[])response.Results["Ids"]!) ids.Add(created.ToString());
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = $"{MetadataController.ServiceRoot(context.Request)}$metadata#{Ns}.{CreateMultiple}Response",
@@ -80,17 +92,39 @@ public static class ElasticEndpoints
     }
 
     /// <summary>
-    /// The SDK request of bulk action <paramref name="action"/> bound to the table <paramref name="m"/>: its <c>Targets</c> as
-    /// records of <paramref name="m"/> (<see cref="CreateMultipleRequest"/>, <see cref="UpdateMultipleRequest"/>,
-    /// <see cref="UpsertMultipleRequest"/>) or, for DeleteMultiple, as references in an <see cref="EntityReferenceCollection"/>.
-    /// An UpdateMultiple or DeleteMultiple target with a <c>partitionid</c> names its row by key (primary key and
-    /// <c>partitionid</c>), so the row is found in that partition; an UpsertMultiple target keeps the value, which the Upsert
-    /// reads.
+    /// The model request of bulk action <paramref name="action"/> bound to the table <paramref name="m"/>, as the action sends it
+    /// through the organization service's model door: named after the action, with the <c>Targets</c> of <see cref="ReadTargets"/>.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 naming the problem, as <see cref="ReadTargets"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="action"/> is not one of the four bulk actions.</exception>
+    public static Request ToRequest(string action, TableDefinition m, JsonObject body, IMetadataStore store)
+    {
+        var targets = ReadTargets(action, m, body, store);
+        return DoorRequest(MessageOf(action), targets);
+    }
+
+    /// <summary>The door message of bulk action <paramref name="action"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="action"/> is not one of the four bulk actions.</exception>
+    private static DoorMessage MessageOf(string action) => action switch
+    {
+        CreateMultiple => DoorMessage.CreateMultiple,
+        UpdateMultiple => DoorMessage.UpdateMultiple,
+        UpsertMultiple => DoorMessage.UpsertMultiple,
+        DeleteMultiple => DoorMessage.DeleteMultiple,
+        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Not a bulk action."),
+    };
+
+    /// <summary>
+    /// The <c>Targets</c> of bulk action <paramref name="action"/> bound to the table <paramref name="m"/>: records of
+    /// <paramref name="m"/> in a <see cref="RecordCollection"/> named after it (CreateMultiple, UpdateMultiple, UpsertMultiple) or,
+    /// for DeleteMultiple, references in a <see cref="RecordReferenceCollection"/>. An UpdateMultiple or DeleteMultiple target with
+    /// a <c>partitionid</c> names its row by key (primary key and <c>partitionid</c>), so the row is found in that partition; an
+    /// UpsertMultiple target keeps the value, which the Upsert reads.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the problem: a parameter other than <c>Targets</c>, <c>Targets</c> missing
     /// or not an array, a target without <c>@odata.type</c> or of another table, a related record (deep insert), a column the
     /// table does not have, a DeleteMultiple target with a column other than its key or without primary key.</exception>
-    public static OrganizationRequest ToRequest(string action, TableDefinition m, JsonObject body, IMetadataStore store)
+    private static object ReadTargets(string action, TableDefinition m, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(action);
         ArgumentNullException.ThrowIfNull(m);
@@ -104,7 +138,7 @@ public static class ElasticEndpoints
                 $"The parameter '{TargetsParameter}' of operation '{action}' is required and must be a Collection({Ns}.crmbaseentity).");
 
         var pk = SystemAttributes.PrimaryIdName(m);
-        var rows = new List<Entity>();
+        var rows = new List<Record>();
         for (var i = 0; i < items.Count; i++)
         {
             if (items[i] is not JsonObject item)
@@ -115,7 +149,7 @@ public static class ElasticEndpoints
                     if (name != ODataType && name != pk && name != ElasticTables.PartitionId)
                         throw XrmdFaultException.InvalidArgument(
                             $"Target {i} of operation '{action}' has the property '{name}': only {pk} and {ElasticTables.PartitionId} identify the row to delete.");
-            var row = ActionController.ReadEntity(action, TargetsParameter, item, store, defaultTable: null);
+            var row = ActionController.ReadRecord(action, TargetsParameter, item, store, defaultTable: null);
             if (row.LogicalName != m.LogicalName)
                 throw XrmdFaultException.InvalidArgument(
                     $"Target {i} of operation '{action}' is a '{row.LogicalName}' record: the action is bound to '{m.LogicalName}' ({m.EntitySetName}).");
@@ -126,34 +160,23 @@ public static class ElasticEndpoints
 
         if (action == DeleteMultiple)
         {
-            var references = new EntityReferenceCollection();
+            var references = new RecordReferenceCollection();
             foreach (var row in rows)
-                references.Add(row.GetAttributeValue<string>(ElasticTables.PartitionId) is { } partition
-                    ? new EntityReference(m.LogicalName, Key(pk, row.Id, partition)) { Id = row.Id }
-                    : new EntityReference(m.LogicalName, row.Id));
-            return new OrganizationRequest(DeleteMultiple) { [TargetsParameter] = references };
+                references.Add(row.GetValue<string>(ElasticTables.PartitionId) is { } partition
+                    ? new RecordReference { LogicalName = m.LogicalName!, Id = row.Id, KeyAttributes = RecordKey(pk, row.Id, partition) }
+                    : new RecordReference { LogicalName = m.LogicalName!, Id = row.Id });
+            return references;
         }
         if (action == UpdateMultiple)
             foreach (var row in rows)
-                if (row.Id != Guid.Empty && row.GetAttributeValue<string>(ElasticTables.PartitionId) is { } partition)
-                    row.KeyAttributes = Key(pk, row.Id, partition);
-        var targets = new EntityCollection(rows) { EntityName = m.LogicalName };
-        return action switch
-        {
-            CreateMultiple => new CreateMultipleRequest { Targets = targets },
-            UpdateMultiple => new UpdateMultipleRequest { Targets = targets },
-            UpsertMultiple => new UpsertMultipleRequest { Targets = targets },
-            _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Not a bulk action."),
-        };
+                if (row.Id != Guid.Empty && row.GetValue<string>(ElasticTables.PartitionId) is { } partition)
+                    row.KeyAttributes = RecordKey(pk, row.Id, partition);
+        return new RecordCollection { EntityName = m.LogicalName, Records = [.. rows] };
     }
-
-    /// <summary>The key of an elastic row: its primary id and <c>partitionid</c>.</summary>
-    internal static KeyAttributeCollection Key(string pk, Guid id, string partition) =>
-        new() { { pk, id }, { ElasticTables.PartitionId, partition } };
 
     /// <summary>
     /// The key of an elastic row on the model (<see cref="Xrmd.Model.Records.Record.KeyAttributes"/>,
-    /// <see cref="Xrmd.Model.Records.RecordReference.KeyAttributes"/>): its primary id, then <c>partitionid</c>, as <see cref="Key"/>.
+    /// <see cref="Xrmd.Model.Records.RecordReference.KeyAttributes"/>): its primary id, then <c>partitionid</c>.
     /// </summary>
     internal static Dictionary<string, object?> RecordKey(string pk, Guid id, string partition) =>
         new(StringComparer.Ordinal) { { pk, id }, { ElasticTables.PartitionId, partition } };
@@ -180,20 +203,10 @@ public static class ElasticEndpoints
     }
 
     /// <summary>
-    /// Copies the session token of a write on an elastic table, if any, to the <c>x-ms-session-token</c> header. Transitional: this SDK
-    /// twin of the model overload below goes with the bulk path that still calls it (S.2f6b2); until then a change to one goes to both.
-    /// </summary>
-    internal static void SetSessionToken(HttpContext context, OrganizationResponse response)
-    {
-        if (response.Results.TryGetValue(ElasticRecords.SessionToken, out var token) && token is string text)
-            context.Response.Headers[ElasticRecords.SessionToken] = text;
-    }
-
-    /// <summary>
     /// Copies the session token of a write on an elastic table answered by the organization service's model door, if any, to the
     /// <c>x-ms-session-token</c> header.
     /// </summary>
-    internal static void SetSessionToken(HttpContext context, Xrmd.Model.Messages.Response response)
+    internal static void SetSessionToken(HttpContext context, Response response)
     {
         if (response.Results.TryGetValue(ElasticRecords.SessionToken, out var token) && token is string text)
             context.Response.Headers[ElasticRecords.SessionToken] = text;

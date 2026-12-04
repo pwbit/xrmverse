@@ -141,7 +141,8 @@ namespace Xrmd.Pipeline.Bulk
         /// The response of a bulk message from the responses of its single-record requests, in target order (ruling B14):
         /// <see cref="CreateMultipleResponse"/> (<c>Ids</c>), an empty <see cref="UpdateMultipleResponse"/>,
         /// <see cref="UpsertMultipleResponse"/> (one <see cref="UpsertResponse"/> per target) or an empty <c>DeleteMultiple</c>
-        /// response. A null response (a target that did not run) has no entry, except in <c>Ids</c>/<c>Results</c> where it fails.
+        /// response. A null response (a target that did not run) has no entry, except in <c>Ids</c>, where it throws a <see cref="NullReferenceException"/>, and in
+        /// <c>Results</c>, where it is an empty <see cref="UpsertResponse"/>.
         /// </summary>
         public static OrganizationResponse Response(string message, IReadOnlyList<OrganizationResponse?> singles)
         {

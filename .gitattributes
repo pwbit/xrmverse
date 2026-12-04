@@ -24,3 +24,4 @@ tests/fixtures/sdk-bridge-golden/** -text
 tests/fixtures/webapi-meta-golden/** -text
 tests/fixtures/webapi-record-golden/** -text
 tests/fixtures/webapi-relation-golden/** -text
+tests/fixtures/webapi-bulk-golden/** -text

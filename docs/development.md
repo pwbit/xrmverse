@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2484,6 +2484,141 @@ every MCP tool answer, every stored row and every golden of earlier steps stays 
   organization of its own), `OrganizationRelationDoorTests` (one organization of its own for the migration-lock cases),
   `DeltaPageTests` and `WebApiRelationModelTests`. The budget is the CI integration shards within 10% of the S.2f6b1 pull
   request run (#425), sum and slowest shard.
+
+### The bulk actions on the organization service's model door (S.2f6b2b)
+
+S.2f6b2b lets the organization service's model door take CreateMultiple, UpdateMultiple, UpsertMultiple and DeleteMultiple,
+and puts the Web API's bulk actions bound to an entity set (`ElasticEndpoints`) on that door. It is the second and last part
+of S.2f6b2, so S.2f6b2 and S.2f6b are done. Nothing changes for a caller: every Web API answer (status, the headers a route
+sets, `x-ms-session-token` included, the body bytes, `$batch` included), every fault (code, status, text, error details and
+their annotation), every plug-in context, webhook body and queued job context, every MCP tool answer, every stored row and
+every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-bulk-golden/` were captured on the
+code before the change. Pull request #429.
+
+- **The scope, and why there is no split.** Measured before the plan, `Xrmd.WebApi` counted 21 files that name an SDK type.
+  Of these, only `ElasticEndpoints.cs` (218 lines, 14 of them naming an SDK type) belongs to the record routes: the four bulk
+  actions bound to an entity set are its only routes, and no other Web API file maps a bulk message. The others are actions,
+  functions and files (S.2f6c), metadata (S.2f6d), SOAP (S.2h) and the two shims of S.2f6b (S.2i). The work, about the size
+  of S.2f6b2a with one set of probes, is one item: no split. Not in S.2f6b2b: the SDK members of `OrganizationService` and
+  the SDK edge's bulk branch (unchanged: SOAP, MCP, the CLI and the action and function files keep calling them);
+  `ActionController.cs` beyond one model reader (below; the file moves with S.2f6c); `CosmosQueryFunction.cs` (a function,
+  S.2f6c).
+- **The door's four new messages.** The door adds the four canonical names to its name filter (compared ordinal, as every
+  door name, so a name in another casing such as `createMultiple` keeps the `NotSupportedException`) and runs the SDK edge's
+  bulk branch on the model, with the same checks, the same texts and the same order. The migration lock applies as for every
+  door message; the targets are prepared (`BulkTargets.Prepare`: `Targets` read, one known table, an UpsertMultiple naming an
+  id twice refused, an UpdateMultiple's repeated ids dropped); then one of two paths runs. In an open change set, each single
+  of the fan-out on an elastic table is refused as any elastic write is, and the failures are listed in the error details:
+
+  | Path | When | What runs | Answer |
+  |---|---|---|---|
+  | Standard | CreateMultiple, UpdateMultiple and UpsertMultiple on a standard table | each target of a CreateMultiple or an UpdateMultiple validated in place, `SuppressDuplicateDetection` and `partitionId` carried, then one pipeline run of the prepared request, all or nothing | the model entry's response: CreateMultiple `Ids`, a `Guid` array in target order; none for the other two |
+  | Fan-out | the four messages on an elastic table, and DeleteMultiple on any table | each target as its single-record message (`ElasticBulkMessages.ExecuteAsync`), checked (`ValidateBulkSingle`) and run on one request chain; a failed target does not stop the others, and the first failure answers with `Plugin.BulkApiErrorDetails` listing every failed target | the model `BulkTargets.Response` of the singles' answers, with the session token of the last write (none for DeleteMultiple) |
+
+  On a standard table DeleteMultiple keeps its refusal, unchanged. The singles of the fan-out hold the caller's own model
+  targets, so the checks' in-place changes are the caller's, as the SDK edge changes the caller's entities. The request
+  chain of the fan-out has one SDK-side helper, `DoorBulkTwins` in the SDK half of `OrganizationService`
+  (`src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs`): it keeps the caller's targets sharing values as at the SDK edge, so a
+  value several targets hold is one value on the chain, and a step's change to it in place reaches every target that holds
+  it, as it reaches every target of an SDK caller. It stays until S.2i. Any other name keeps the S.2f6b1
+  `NotSupportedException` with its text unchanged. The door's XML documentation lists the twelve names it takes and the two
+  paths. No public member is added: `OrganizationService.ExecuteAsync(Request, CancellationToken)` takes the four names.
+- **Model twins in `BulkTargets`.** `src/Xrmd.Pipeline/Bulk/BulkTargets.cs` gains the model half of the preparation and of
+  the fan-out's answer; the SDK half's code (`Sdk/MergeStages.Sdk.cs`) does not change (only a sentence of its XML documentation is
+  corrected), and both halves use the same private texts,
+  so they fault alike:
+  - `Prepare(Request, IMetadataStore, out TableDefinition)`: the SDK body line for line on the model. It answers a request of
+    the canonical name with the caller's `RequestId` and a new `RecordCollection` named after the table that holds the kept
+    targets (the caller's instances), or the caller's request itself for DeleteMultiple. Every other member of that
+    collection has the value a new SDK collection has (`TotalRecordCount` 0, `MoreRecords` false, no paging cookie), so a step
+    sees the same `Targets`.
+  - `Response(string, IReadOnlyList<Response?>)`: CreateMultiple `Ids` (the singles' `id` in order); UpsertMultiple
+    `Results`, one `Upsert` response per single; UpdateMultiple and DeleteMultiple an empty response; the name is the
+    canonical one.
+- **The route on the door, and its reader.** Every check, text and order of `ElasticEndpoints` stays; only the types and the
+  call change, and the file names no SDK type:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the four door names (`DoorMessage`),
+    and sent through `ExecuteAsync(Request, CancellationToken)`; the session token is set by the model overload
+    `SetSessionToken(HttpContext, Response)` of S.2f6b1, and CreateMultiple's ids are read from `Ids`;
+  - the private `ReadTargets` reads the body as before, on the model: each target with `ActionController.ReadRecord`, an
+    UpdateMultiple target with an id and a `partitionid` named by its key (`RecordKey`, the primary key then `partitionid`),
+    DeleteMultiple's targets as a `RecordReferenceCollection`, the others as a `RecordCollection` named after the table;
+  - `ToRequest(string, TableDefinition, JsonObject, IMetadataStore)` now answers that model request; an action that is none
+    of the four keeps its `ArgumentOutOfRangeException` ("Not a bulk action."), thrown after the targets are read, as before;
+  - the SDK members `Key` and `SetSessionToken(HttpContext, OrganizationResponse)` are removed (no caller is left).
+
+  The S.2f6b2a table above says `ToRequest` would be kept as an SDK shim for its tests. That changed: its only callers are
+  four tests of `ElasticRoutingTests`, and a public SDK member kept alive by tests alone would keep `ElasticEndpoints.cs` an
+  SDK file, and the counter at 21, with no product caller. The four tests read the same values on the model request. The
+  S.2f6b2a section is left as written, as the record of that plan.
+
+  `ActionController.ReadRecord(string, string, JsonNode, IMetadataStore, string?)` is the new internal model reader of one
+  record of an action's body: the body of `ReadEntity` on the model, with the same texts, `ODataJson.ReadRecord` instead of
+  `FromJson`, and the primary key copied to `Record.Id`. `ReadEntity` is now its one-line SDK shim, so `ReadEntities` and
+  `CustomApiJson` do not change. `ActionController.cs` stays an SDK file until S.2f6c.
+- **Why nothing changes.** The door runs the SDK edge's bulk branch with the same checks in the same order, on model twins
+  whose texts are the shared ones. On the standard path the pipeline's model entry pairs the prepared request with the same
+  request type (a plain request named after the message), and the steps see the same `Targets` members; the singles of the
+  fan-out are the same model singles the S.2f5b loop builds, on a request chain of the same kind. The route reads the same
+  targets with the same reader and builds the same values (the key in the same order, the same table name). No SDK member of
+  the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the route builds
+  model targets instead of SDK targets the edge read in, and the fan-out crosses each target once on its chain: the same work
+  or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages` named `CreateMultiple` among the names the door refuses; it now
+    names `createMultiple`, which the door still refuses (names are compared ordinal), and its summary lists the twelve names.
+  - `WebApiRelationModelTests.DoorNames` gains the four bulk names, its reason says "twelve", and it is `internal` so
+    `WebApiBulkModelTests` reuses it.
+  - `ElasticRoutingTests`: `CreateMultiple_reads_typed_targets`, `UpdateMultiple_names_each_row_by_id_and_partition`,
+    `UpsertMultiple_keeps_the_partition_value` and `DeleteMultiple_reads_references_by_key` read the model request (`Name`,
+    `RecordCollection.EntityName` and `Records`, `Record.Id`, `KeyAttributes` and `Attributes`,
+    `RecordReferenceCollection`) with the same expected values; `Invalid_bulk_body_is_400` does not change.
+
+  New:
+  - `WebApiBulkProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `Bulk_routes_name_no_sdk_type`, which checks by
+    reflection that no member of `ElasticEndpoints` (and of its nested and compiler-made types) names an SDK type; and
+    `Bulk_routes_send_only_door_messages`, which checks that the names the route sends pass the door's name filter.
+  - `OrganizationBulkDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_bulk` runs each case through the door and
+    through the SDK member and compares the outcome, the error details, the session token, the caller's targets after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows (the contexts, steps,
+    faults and answers cases, and the migration-lock cases on an organization of its own); `Bulk_names_pass_the_door_filter`;
+    and `Elastic_singles_answer_as_the_bulk_answer_reads_them`, which pins the singles' answers the model `Response` reads.
+  - `BulkTargetsModelTests` (`Xrmd.Pipeline.Tests`): `Prepare_matches_the_sdk_prepare` and
+    `Response_matches_the_sdk_response`, which compare the model twins with the SDK half on every case, member by member.
+  - `ActionRecordReaderTests` (`Xrmd.WebApi.Tests`): `Read_record_is_the_model_twin_of_read_entity`, 23 bodies (12 read, 11
+    refused), against the reading before the change.
+  - `WebApiBulkModelTests` (`Xrmd.Repository.Tests`): `Bulk_routes_are_sdk_free` (`ElasticEndpoints.cs` uses no SDK
+    namespace) and `Bulk_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-bulk-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each action: CreateMultiple, UpdateMultiple and UpsertMultiple on a standard table; the four actions on an
+    elastic table, with and without `partitionid`, and an UpdateMultiple by key.
+  - `steps.txt`: a pre-operation step of a standard CreateMultiple and UpdateMultiple that empties `Targets`, adds a target,
+    repeats one, removes one or gives one another id; on an elastic table a step that changes a choice in place and a step that sets a
+    column; through the organization service, the caller's targets after the call.
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each action in a `$batch` change
+    set; the same actions through the organization service's SDK member under the migration lock and in a change set.
+  - `answers.txt`: CreateMultiple `Ids` in target order, the session token of the last write, and the answers of
+    UpdateMultiple, UpsertMultiple and DeleteMultiple.
+
+  Found while probing: a bound bulk action in a `$batch` change set is refused by the batch with 400 ("cannot run in a
+  change set"), on standard and elastic tables alike, for the four actions. [Bulk operations](bulk-operations.md#web-api-batch)
+  now says so, where it said a change set can hold actions, and the row "Elastic table writes in a change set" of
+  [Known issues and limitations](known-issues.md) is restated with that outcome. That answer and others the probes pinned
+  (an UpdateMultiple or an UpsertMultiple naming one id twice, the error details of an elastic CreateMultiple with a refused
+  target, a key on the bound route, among others) are not yet checked against Dataverse (tracked in issue #430, to be
+  verified against Dataverse).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 21 → 20 (`ElasticEndpoints.cs` names no SDK namespace any more; no
+  file enters); `Xrmd.Pipeline` stays 20 (`BulkTargets.cs` stays SDK-free); `Xrmd.Core` stays 16 (`OrganizationService.cs`
+  stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is unchanged. The source
+  change is about 300 lines added and 70 removed in five files. At run time the route does the same work or less (above). The
+  tests gain `WebApiBulkProbeTests` (about 11 seconds on SQL Server on a fresh database, most of it making its probe tables,
+  and about 5 seconds once they exist; about 10 seconds on PostgreSQL; no organization of its own),
+  `OrganizationBulkDoorTests` (about 16 to 18 seconds on SQL Server and 8 to 10 on PostgreSQL, with one organization of its
+  own for the migration-lock cases), `BulkTargetsModelTests`' two cases, `ActionRecordReaderTests` and
+  `WebApiBulkModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2a pull request run (#427), sum
+  and slowest shard.
 
 ## Tests on PostgreSQL
 

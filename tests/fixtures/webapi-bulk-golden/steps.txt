@@ -1,0 +1,1385 @@
+==== TargetsEditPlugin at 20 ====
+step at 20 on CreateMultiple: empty
+--- CreateMultiple, empty
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 200}","new_name":"f6b2b step 200 a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 201}","new_name":"f6b2b step 200 b"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027CreateMultiple\u0027 needs at least one target."}}
+  dumps: 0
+  stored new_f6bplain rows: 0
+step at 20 on CreateMultiple: add:new_f6bplain:new_name=f6b2b step added
+--- CreateMultiple, add:new_f6bplain:new_name=f6b2b step added
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 203}","new_name":"f6b2b step 203 a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 204}","new_name":"f6b2b step 203 b"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 203}","{a:row 204}","{id1}"]}
+  dumps: 3
+  --- dump Create|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id2}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(new_f6bplain) @3
+        Id: Guid:{a:row 203}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @4
+          new_f6bplainid: Guid:{a:row 203}
+          new_name: String:"f6b2b step 203 a"
+        FormattedValues: FormattedValueCollection[0] @5
+        KeyAttributes: KeyAttributeCollection[0] @6
+        RelatedEntities: RelatedEntityCollection[0] @7
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id3}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @8
+      id: Guid:{a:row 203}
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: Context @11
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[3] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 203}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 203}
+                new_name: String:"f6b2b step 203 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 204}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 204}
+                new_name: String:"f6b2b step 203 b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+            [2]: Entity(new_f6bplain) @20
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @21
+                new_name: String:"f6b2b step added"
+              FormattedValues: FormattedValueCollection[0] @22
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RelatedEntities: RelatedEntityCollection[0] @24
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id5}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @25
+      OwningExtension: EntityReference @26
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @27
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @28
+      PostEntityImagesCollection: EntityImageCollection[][0] @29
+      PreEntityImages: EntityImageCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @32
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @33
+    PostEntityImagesCollection: EntityImageCollection[][0] @34
+    PreEntityImages: EntityImageCollection[0] @35
+    PreEntityImagesCollection: EntityImageCollection[][0] @36
+    PrimaryEntityId: Guid:{a:row 203}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id7}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @37
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Create|40|0|1 ---
+  Context: @38
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id2}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @39
+      Target: Entity(new_f6bplain) @15
+        Id: Guid:{a:row 204}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @16
+          new_f6bplainid: Guid:{a:row 204}
+          new_name: String:"f6b2b step 203 b"
+        FormattedValues: FormattedValueCollection[0] @17
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RelatedEntities: RelatedEntityCollection[0] @19
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id8}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @40
+      id: Guid:{a:row 204}
+    OwningExtension: EntityReference @41
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @42
+      RowVersion: null
+    ParentContext: Context @43
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[3] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 203}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 203}
+                new_name: String:"f6b2b step 203 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 204}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 204}
+                new_name: String:"f6b2b step 203 b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+            [2]: Entity(new_f6bplain) @20
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @21
+                new_name: String:"f6b2b step added"
+              FormattedValues: FormattedValueCollection[0] @22
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RelatedEntities: RelatedEntityCollection[0] @24
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id5}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @25
+      OwningExtension: EntityReference @44
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @45
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @46
+      PostEntityImagesCollection: EntityImageCollection[][0] @47
+      PreEntityImages: EntityImageCollection[0] @48
+      PreEntityImagesCollection: EntityImageCollection[][0] @49
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @32
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @50
+    PostEntityImagesCollection: EntityImageCollection[][0] @51
+    PreEntityImages: EntityImageCollection[0] @52
+    PreEntityImagesCollection: EntityImageCollection[][0] @53
+    PrimaryEntityId: Guid:{a:row 204}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @54
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Create|40|0|1 ---
+  Context: @55
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id2}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @56
+      Target: Entity(new_f6bplain) @20
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @21
+          new_name: String:"f6b2b step added"
+        FormattedValues: FormattedValueCollection[0] @22
+        KeyAttributes: KeyAttributeCollection[0] @23
+        RelatedEntities: RelatedEntityCollection[0] @24
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id10}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @57
+      id: Guid:{id1}
+    OwningExtension: EntityReference @58
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @59
+      RowVersion: null
+    ParentContext: Context @60
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id2}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[3] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 203}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 203}
+                new_name: String:"f6b2b step 203 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 204}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 204}
+                new_name: String:"f6b2b step 203 b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+            [2]: Entity(new_f6bplain) @20
+              Id: Guid:{empty}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @21
+                new_name: String:"f6b2b step added"
+              FormattedValues: FormattedValueCollection[0] @22
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RelatedEntities: RelatedEntityCollection[0] @24
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id5}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @25
+      OwningExtension: EntityReference @61
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @62
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @63
+      PostEntityImagesCollection: EntityImageCollection[][0] @64
+      PreEntityImages: EntityImageCollection[0] @65
+      PreEntityImagesCollection: EntityImageCollection[][0] @66
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id6}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @32
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @67
+    PostEntityImagesCollection: EntityImageCollection[][0] @68
+    PreEntityImages: EntityImageCollection[0] @69
+    PreEntityImagesCollection: EntityImageCollection[][0] @70
+    PrimaryEntityId: Guid:{id1}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id11}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @71
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  stored new_f6bplain rows: 3
+    {a:row 203} new_name="f6b2b step 203 a" new_text=null new_count=null
+    {a:row 204} new_name="f6b2b step 203 b" new_text=null new_count=null
+    {id1} new_name="f6b2b step added" new_text=null new_count=null
+step at 20 on CreateMultiple: repeat:new_name=f6b2b step repeated
+--- CreateMultiple, repeat:new_name=f6b2b step repeated
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 206}","new_name":"f6b2b step 206 a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 207}","new_name":"f6b2b step 206 b"}]}
+< 412 PreconditionFailed
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040237","message":"A record that has the attribute values new_f6bplainid = {a:row 206} already exists on entity \u0027new_f6bplain\u0027."}}
+  dumps: 0
+  stored new_f6bplain rows: 0
+step at 20 on CreateMultiple: removesecond
+--- CreateMultiple, removesecond
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 209}","new_name":"f6b2b step 209 a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 210}","new_name":"f6b2b step 209 b"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 209}"]}
+  dumps: 1
+  --- dump Create|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id12}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(new_f6bplain) @3
+        Id: Guid:{a:row 209}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @4
+          new_f6bplainid: Guid:{a:row 209}
+          new_name: String:"f6b2b step 209 a"
+        FormattedValues: FormattedValueCollection[0] @5
+        KeyAttributes: KeyAttributeCollection[0] @6
+        RelatedEntities: RelatedEntityCollection[0] @7
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id13}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @8
+      id: Guid:{a:row 209}
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: Context @11
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id12}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[1] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 209}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 209}
+                new_name: String:"f6b2b step 209 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id14}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @16
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @18
+      PostEntityImagesCollection: EntityImageCollection[][0] @19
+      PreEntityImages: EntityImageCollection[0] @20
+      PreEntityImagesCollection: EntityImageCollection[][0] @21
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id15}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @22
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{a:row 209}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id16}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @27
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  stored new_f6bplain rows: 1
+    {a:row 209} new_name="f6b2b step 209 a" new_text=null new_count=null
+step at 20 on CreateMultiple: setid:1:{a:row 214}
+--- CreateMultiple, setid:1:{a:row 214}
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 212}","new_name":"f6b2b step 212 a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 213}","new_name":"f6b2b step 212 b"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 212}","{a:row 214}"]}
+  dumps: 2
+  --- dump Create|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id17}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(new_f6bplain) @3
+        Id: Guid:{a:row 212}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @4
+          new_f6bplainid: Guid:{a:row 212}
+          new_name: String:"f6b2b step 212 a"
+        FormattedValues: FormattedValueCollection[0] @5
+        KeyAttributes: KeyAttributeCollection[0] @6
+        RelatedEntities: RelatedEntityCollection[0] @7
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id18}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @8
+      id: Guid:{a:row 212}
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: Context @11
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id17}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[2] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 212}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 212}
+                new_name: String:"f6b2b step 212 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 214}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 213}
+                new_name: String:"f6b2b step 212 b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id19}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @20
+      OwningExtension: EntityReference @21
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @22
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @23
+      PostEntityImagesCollection: EntityImageCollection[][0] @24
+      PreEntityImages: EntityImageCollection[0] @25
+      PreEntityImagesCollection: EntityImageCollection[][0] @26
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id20}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @27
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @28
+    PostEntityImagesCollection: EntityImageCollection[][0] @29
+    PreEntityImages: EntityImageCollection[0] @30
+    PreEntityImagesCollection: EntityImageCollection[][0] @31
+    PrimaryEntityId: Guid:{a:row 212}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id21}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @32
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Create|40|0|1 ---
+  Context: @33
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id17}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @34
+      Target: Entity(new_f6bplain) @15
+        Id: Guid:{a:row 214}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @16
+          new_f6bplainid: Guid:{a:row 213}
+          new_name: String:"f6b2b step 212 b"
+        FormattedValues: FormattedValueCollection[0] @17
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RelatedEntities: RelatedEntityCollection[0] @19
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id22}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @35
+      id: Guid:{a:row 214}
+    OwningExtension: EntityReference @36
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id4}
+      Name: String:"Create:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @37
+      RowVersion: null
+    ParentContext: Context @38
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id17}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[2] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 212}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 212}
+                new_name: String:"f6b2b step 212 a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 214}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 213}
+                new_name: String:"f6b2b step 212 b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"CreateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id19}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @20
+      OwningExtension: EntityReference @39
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @40
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @41
+      PostEntityImagesCollection: EntityImageCollection[][0] @42
+      PreEntityImages: EntityImageCollection[0] @43
+      PreEntityImagesCollection: EntityImageCollection[][0] @44
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id20}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @27
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @45
+    PostEntityImagesCollection: EntityImageCollection[][0] @46
+    PreEntityImages: EntityImageCollection[0] @47
+    PreEntityImagesCollection: EntityImageCollection[][0] @48
+    PrimaryEntityId: Guid:{a:row 214}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id23}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @49
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  stored new_f6bplain rows: 2
+    {a:row 212} new_name="f6b2b step 212 a" new_text=null new_count=null
+    {a:row 214} new_name="f6b2b step 212 b" new_text=null new_count=null
+step at 20 on UpdateMultiple: empty
+--- UpdateMultiple, empty
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 215}","new_text":"updated a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 216}","new_text":"updated b"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request \u0027UpdateMultiple\u0027 needs at least one target."}}
+  dumps: 0
+  stored new_f6bplain rows: 2
+    {a:row 215} new_name="f6b2b step 215 a" new_text=null new_count=null
+    {a:row 216} new_name="f6b2b step 215 b" new_text=null new_count=null
+step at 20 on UpdateMultiple: add:new_f6bplain:new_name=f6b2b step added
+--- UpdateMultiple, add:new_f6bplain:new_name=f6b2b step added
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 218}","new_text":"updated a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 219}","new_text":"updated b"}]}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Update of \u0027new_f6bplain\u0027 requires the record id."}}
+  dumps: 0
+  stored new_f6bplain rows: 2
+    {a:row 218} new_name="f6b2b step 218 a" new_text=null new_count=null
+    {a:row 219} new_name="f6b2b step 218 b" new_text=null new_count=null
+step at 20 on UpdateMultiple: repeat:new_name=f6b2b step repeated
+--- UpdateMultiple, repeat:new_name=f6b2b step repeated
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 221}","new_text":"updated a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 222}","new_text":"updated b"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 2
+  --- dump Update|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id24}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(new_f6bplain) @3
+        Id: Guid:{a:row 221}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @4
+          new_f6bplainid: Guid:{a:row 221}
+          new_text: String:"updated a"
+        FormattedValues: FormattedValueCollection[0] @5
+        KeyAttributes: KeyAttributeCollection[0] @6
+        RelatedEntities: RelatedEntityCollection[0] @7
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Update"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id25}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @8
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id26}
+      Name: String:"Update:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: Context @11
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id24}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[3] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 221}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 221}
+                new_text: String:"updated a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 222}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 222}
+                new_text: String:"updated b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+            [2]: Entity(new_f6bplain) @20
+              Id: Guid:{a:row 221}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @21
+                new_name: String:"f6b2b step repeated"
+              FormattedValues: FormattedValueCollection[0] @22
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RelatedEntities: RelatedEntityCollection[0] @24
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id27}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @25
+      OwningExtension: EntityReference @26
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @27
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @28
+      PostEntityImagesCollection: EntityImageCollection[][0] @29
+      PreEntityImages: EntityImageCollection[0] @30
+      PreEntityImagesCollection: EntityImageCollection[][0] @31
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id28}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @32
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @33
+    PostEntityImagesCollection: EntityImageCollection[][0] @34
+    PreEntityImages: EntityImageCollection[0] @35
+    PreEntityImagesCollection: EntityImageCollection[][0] @36
+    PrimaryEntityId: Guid:{a:row 221}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id29}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @37
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Update|40|0|1 ---
+  Context: @38
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id24}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @39
+      Target: Entity(new_f6bplain) @15
+        Id: Guid:{a:row 222}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @16
+          new_f6bplainid: Guid:{a:row 222}
+          new_text: String:"updated b"
+        FormattedValues: FormattedValueCollection[0] @17
+        KeyAttributes: KeyAttributeCollection[0] @18
+        RelatedEntities: RelatedEntityCollection[0] @19
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Update"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id30}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @40
+    OwningExtension: EntityReference @41
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id26}
+      Name: String:"Update:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @42
+      RowVersion: null
+    ParentContext: Context @43
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id24}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[3] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 221}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 221}
+                new_text: String:"updated a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+            [1]: Entity(new_f6bplain) @15
+              Id: Guid:{a:row 222}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @16
+                new_f6bplainid: Guid:{a:row 222}
+                new_text: String:"updated b"
+              FormattedValues: FormattedValueCollection[0] @17
+              KeyAttributes: KeyAttributeCollection[0] @18
+              RelatedEntities: RelatedEntityCollection[0] @19
+            [2]: Entity(new_f6bplain) @20
+              Id: Guid:{a:row 221}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[1] @21
+                new_name: String:"f6b2b step repeated"
+              FormattedValues: FormattedValueCollection[0] @22
+              KeyAttributes: KeyAttributeCollection[0] @23
+              RelatedEntities: RelatedEntityCollection[0] @24
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id27}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @25
+      OwningExtension: EntityReference @44
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @45
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @46
+      PostEntityImagesCollection: EntityImageCollection[][0] @47
+      PreEntityImages: EntityImageCollection[0] @48
+      PreEntityImagesCollection: EntityImageCollection[][0] @49
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id28}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @32
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @50
+    PostEntityImagesCollection: EntityImageCollection[][0] @51
+    PreEntityImages: EntityImageCollection[0] @52
+    PreEntityImagesCollection: EntityImageCollection[][0] @53
+    PrimaryEntityId: Guid:{a:row 222}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id31}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @54
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  stored new_f6bplain rows: 2
+    {a:row 221} new_name="f6b2b step 221 a" new_text="updated a" new_count=null
+    {a:row 222} new_name="f6b2b step 221 b" new_text="updated b" new_count=null
+step at 20 on UpdateMultiple: removesecond
+--- UpdateMultiple, removesecond
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 224}","new_text":"updated a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 225}","new_text":"updated b"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 1
+  --- dump Update|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id32}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(new_f6bplain) @3
+        Id: Guid:{a:row 224}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @4
+          new_f6bplainid: Guid:{a:row 224}
+          new_text: String:"updated a"
+        FormattedValues: FormattedValueCollection[0] @5
+        KeyAttributes: KeyAttributeCollection[0] @6
+        RelatedEntities: RelatedEntityCollection[0] @7
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Update"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id33}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @8
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id26}
+      Name: String:"Update:new_f6bplain:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: Context @11
+      AuthenticatedUserId: Guid:{user}
+      BusinessUnitId: Guid:{businessunit}
+      CorrelationId: Guid:{id32}
+      Depth: Int32:1
+      EnvironmentId: null
+      InitiatingUserAgent: null
+      InitiatingUserApplicationId: Guid:{empty}
+      InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+      InitiatingUserId: Guid:{user}
+      InputParameters: ParameterCollection[1] @12
+        Targets: EntityCollection @13
+          EntityName: String:"new_f6bplain"
+          Entities: DataCollection[1] @14
+            [0]: Entity(new_f6bplain) @3
+              Id: Guid:{a:row 224}
+              EntityState: null
+              RowVersion: null
+              Attributes: AttributeCollection[2] @4
+                new_f6bplainid: Guid:{a:row 224}
+                new_text: String:"updated a"
+              FormattedValues: FormattedValueCollection[0] @5
+              KeyAttributes: KeyAttributeCollection[0] @6
+              RelatedEntities: RelatedEntityCollection[0] @7
+          MoreRecords: Boolean:False
+          PagingCookie: null
+          TotalRecordCount: Int32:0
+          TotalRecordCountLimitExceeded: Boolean:False
+      IsApplicationUser: Boolean:False
+      IsExecutingOffline: Boolean:False
+      IsInTransaction: Boolean:False
+      IsOfflinePlayback: Boolean:False
+      IsPortalsClientCall: Boolean:False
+      IsolationMode: Int32:2
+      MessageName: String:"UpdateMultiple"
+      Mode: Int32:0
+      OperationCreatedOn: DateTime:{date}
+      OperationId: Guid:{id34}
+      OrganizationId: Guid:{organization}
+      OrganizationName: String:"Test Org"
+      OutputParameters: ParameterCollection[0] @15
+      OwningExtension: EntityReference @16
+        LogicalName: null
+        Id: Guid:{empty}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @17
+        RowVersion: null
+      ParentContext: null
+      PortalsContactId: Guid:{empty}
+      PostEntityImages: EntityImageCollection[0] @18
+      PostEntityImagesCollection: EntityImageCollection[][0] @19
+      PreEntityImages: EntityImageCollection[0] @20
+      PreEntityImagesCollection: EntityImageCollection[][0] @21
+      PrimaryEntityId: Guid:{empty}
+      PrimaryEntityName: String:"new_f6bplain"
+      RequestId: Guid:{id35}
+      SecondaryEntityName: String:"none"
+      SharedVariables: ParameterCollection[0] @22
+      Stage: Int32:30
+      TenantId: Guid:{empty}
+      UserAzureActiveDirectoryObjectId: Guid:{empty}
+      UserId: Guid:{user}
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{a:row 224}
+    PrimaryEntityName: String:"new_f6bplain"
+    RequestId: Guid:{id36}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @27
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  stored new_f6bplain rows: 2
+    {a:row 224} new_name="f6b2b step 224 a" new_text="updated a" new_count=null
+    {a:row 225} new_name="f6b2b step 224 b" new_text=null new_count=null
+step at 20 on UpdateMultiple: setid:1:{a:row 229}
+--- UpdateMultiple, setid:1:{a:row 229}
+> POST /api/data/v9.2/new_f6bplains/Microsoft.Dynamics.CRM.UpdateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 227}","new_text":"updated a"},{"@odata.type":"Microsoft.Dynamics.CRM.new_f6bplain","new_f6bplainid":"{a:row 228}","new_text":"updated b"}]}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"new_f6bplain With Id = {a:row 229} Does Not Exist"}}
+  dumps: 0
+  stored new_f6bplain rows: 2
+    {a:row 227} new_name="f6b2b step 227 a" new_text=null new_count=null
+    {a:row 228} new_name="f6b2b step 227 b" new_text=null new_count=null
+==== new_ed2cosmos ====
+step at 40 on Create: new_choice=100000001|pb_name=f6b2b step row1
+--- CreateMultiple, both targets new_choice Alpha
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:row 240}","pb_name":"f6b2b step row1","partitionid":"f6b2b-p","new_choice":100000000,"new_accountid@odata.bind":"/accounts({a:row 280})"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:row 241}","pb_name":"f6b2b step row2","partitionid":"f6b2b-p","new_choice":100000000,"new_accountid@odata.bind":"/accounts({a:row 280})"}]}
+< 200 OK
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 241}
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 240}","{a:row 241}"]}
+  stored new_ed2cosmos rows: 2
+    {a:row 240} partitionid="f6b2b-p" pb_name="f6b2b step row1" new_text=null new_choice=100000000 new_accountid={a:row 280}
+    {a:row 241} partitionid="f6b2b-p" pb_name="f6b2b step row2" new_text=null new_choice=100000000 new_accountid={a:row 280}
+step at 20 on Create: new_text=f6b2b set at 20
+--- CreateMultiple
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:row 242}","pb_name":"f6b2b step row3","partitionid":"f6b2b-p"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:row 243}","pb_name":"f6b2b step row4","partitionid":"f6b2b-p","new_text":"given"}]}
+< 200 OK
+< OData-Version: 4.0
+< x-ms-session-token: 0:{version} = version of row {a:row 243}
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:row 242}","{a:row 243}"]}
+  stored new_ed2cosmos rows: 2
+    {a:row 242} partitionid="f6b2b-p" pb_name="f6b2b step row3" new_text="f6b2b set at 20" new_choice=null new_accountid=null
+    {a:row 243} partitionid="f6b2b-p" pb_name="f6b2b step row4" new_text="f6b2b set at 20" new_choice=null new_accountid=null
+==== organization service ====
+step at 40 on Create: new_choice=100000001|pb_name=f6b2b step row1
+--- CreateMultiple of new_ed2cosmos, two targets sharing one OptionSetValue and one EntityReference
+  OK CreateMultipleResponse|CreateMultiple Ids=[{a:row 250} {a:row 251}] x-ms-session-token=0:{version} = version of row {a:row 251}
+  caller's Targets after: 2 EntityName="new_ed2cosmos"
+    [0] new_ed2cosmos Id={a:row 250}
+      pb_name="f6b2b step row1"
+      partitionid="f6b2b-p"
+      new_choice=OptionSetValue(100000001)
+      new_accountid=EntityReference(account,{a:row 280})
+    [1] new_ed2cosmos Id={a:row 251}
+      pb_name="f6b2b step row2"
+      partitionid="f6b2b-p"
+      new_choice=OptionSetValue(100000001) (the instance of target 0)
+      new_accountid=EntityReference(account,{a:row 280}) (the instance of target 0)
+  stored new_ed2cosmos rows: 2
+    {a:row 250} partitionid="f6b2b-p" pb_name="f6b2b step row1" new_text=null new_choice=100000000 new_accountid={a:row 280}
+    {a:row 251} partitionid="f6b2b-p" pb_name="f6b2b step row2" new_text=null new_choice=100000001 new_accountid={a:row 280}
+step at 20 on Create: new_text=f6b2b set at 20
+--- CreateMultiple of new_ed2cosmos
+  OK CreateMultipleResponse|CreateMultiple Ids=[{a:row 252} {a:row 253}] x-ms-session-token=0:{version} = version of row {a:row 253}
+  caller's Targets after: 2 EntityName="new_ed2cosmos"
+    [0] new_ed2cosmos Id={a:row 252}
+      pb_name="f6b2b step row3"
+      partitionid="f6b2b-p"
+      new_text="f6b2b set at 20"
+    [1] new_ed2cosmos Id={a:row 253}
+      pb_name="f6b2b step row4"
+      partitionid="f6b2b-p"
+      new_text="f6b2b set at 20"
+  stored new_ed2cosmos rows: 2
+    {a:row 252} partitionid="f6b2b-p" pb_name="f6b2b step row3" new_text="f6b2b set at 20" new_choice=null new_accountid=null
+    {a:row 253} partitionid="f6b2b-p" pb_name="f6b2b step row4" new_text="f6b2b set at 20" new_choice=null new_accountid=null
+step at 20 on CreateMultiple: new_text=f6b2b set at 20
+--- CreateMultiple of new_f6bplain
+  OK CreateMultipleResponse|CreateMultiple Ids=[{a:row 254} {a:row 255}]
+  caller's Targets after: 2 EntityName="new_f6bplain"
+    [0] new_f6bplain Id={a:row 254}
+      new_name="f6b2b step plain 1"
+      new_text="f6b2b set at 20"
+    [1] new_f6bplain Id={a:row 255}
+      new_name="f6b2b step plain 2"
+      new_text="given"
+  stored new_f6bplain rows: 2
+    {a:row 254} new_name="f6b2b step plain 1" new_text="f6b2b set at 20" new_count=null
+    {a:row 255} new_name="f6b2b step plain 2" new_text="given" new_count=null
+--- UpdateMultiple of new_ed2cosmos, the second target refused, the targets sharing one OptionSetValue
+  XrmdFaultException|0x80040203|400|Attribute 'pb_name' of entity 'new_ed2cosmos' is 101 characters long; MaxLength is 100. details=Plugin.BulkApiErrorDetails:"[{\"RequestIndex\":1,\"Id\":\"{a:row 257}\",\"StatusCode\":400}]"
+  caller's Targets after: 3 EntityName="new_ed2cosmos"
+    [0] new_ed2cosmos Id={a:row 256}
+      partitionid="f6b2b-p"
+      new_text="u5"
+      new_choice=OptionSetValue(100000001)
+    [1] new_ed2cosmos Id={a:row 257}
+      partitionid="f6b2b-p"
+      pb_name="f6b2b-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      new_choice=OptionSetValue(100000001) (the instance of target 0)
+    [2] new_ed2cosmos Id={a:row 258}
+      partitionid="f6b2b-p"
+      new_text="u7"
+      new_choice=OptionSetValue(100000001) (the instance of target 0)
+  stored new_ed2cosmos rows: 3
+    {a:row 256} partitionid="f6b2b-p" pb_name="f6b2b step row5" new_text="u5" new_choice=100000001 new_accountid=null
+    {a:row 257} partitionid="f6b2b-p" pb_name="f6b2b step row6" new_text=null new_choice=100000000 new_accountid=null
+    {a:row 258} partitionid="f6b2b-p" pb_name="f6b2b step row7" new_text="u7" new_choice=100000001 new_accountid=null

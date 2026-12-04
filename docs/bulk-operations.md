@@ -219,14 +219,19 @@ describes it. The requests run in order, and the responses come back in the same
   response, the failed request's. A request can name a record created earlier in the same change set by its `Content-ID`:
   `$1` at the start of its URL, or as a string value in its body (`"primarycontactid@odata.bind": "$1"`). An unknown
   reference is a 400 "Content-ID Reference: '$1' does not exist in the batch context."
-- **What a change set can hold.** Record writes (POST, PATCH, DELETE on an entity set), `$ref`, and actions. A GET is
-  refused. Anything that commits in a transaction of its own is refused with a 400 instead of running outside the
-  change set: metadata, file columns, solution messages (import, upgrade, uninstall, the delete of a solution row), audit
-  and autonumber messages. Writes on the entity set of an elastic table (POST, PATCH, DELETE) are refused too (Learn:
-  elastic tables do not support multi-record transactions). That refusal looks only at the table of the request's
-  `Target`: a `$ref` POST on a 1:N relationship from a standard table to an elastic table has the standard table as its
-  `Target`, so it is not refused, and it sets the elastic row's lookup inside the change set. This is to be verified
-  against Dataverse; see [Known issues](known-issues.md).
+- **What a change set can hold.** Record writes (POST, PATCH, DELETE on an entity set), `$ref`, and actions, except the
+  bulk actions bound to an entity set (`CreateMultiple`, `UpdateMultiple`, `UpsertMultiple`, `DeleteMultiple`): the
+  batch refuses each of them in a change set with 400 `0x80040203` ("The request
+  'POST /api/data/v9.2/<set>/Microsoft.Dynamics.CRM.CreateMultiple' cannot run in a change set: only record writes, $ref
+  and actions can."), on standard and elastic tables alike, and the change set is rolled back; outside a change set a
+  batch request runs them. This is to be verified against Dataverse (#430). A GET is refused. Anything that commits in a
+  transaction of its own is refused with a 400 instead of running outside the change set: metadata, file columns,
+  solution messages (import, upgrade, uninstall, the delete of a solution row), audit and autonumber messages. Writes on
+  the entity set of an elastic table (POST, PATCH, DELETE) are refused too (Learn: elastic tables do not support
+  multi-record transactions). That refusal looks only at the table of the request's `Target`: a `$ref` POST on a 1:N
+  relationship from a standard table to an elastic table has the standard table as its `Target`, so it is not refused,
+  and it sets the elastic row's lookup inside the change set. This is to be verified against Dataverse; see
+  [Known issues](known-issues.md).
 - **Errors.** The first failed request stops the batch, and the batch's status is that request's status. With
   `Prefer: odata.continue-on-error` the batch runs the rest and answers 200.
 - **Line breaks.** The body needs CRLF line breaks between parts, as Learn requires.

@@ -10,8 +10,9 @@ namespace Xrmd.Pipeline.Bulk;
 /// <summary>
 /// The targets of the bulk messages (<see cref="SdkMessageCatalog.BulkMessages"/>), shared by the elastic path (plan 3.4, ruling
 /// E5: <c>ElasticBulkMessages</c>) and the standard-table pipeline (#76, rulings B1–B4 and B14): reading <c>Targets</c>, the one
-/// table they belong to, the record id each names and the repeated-id rules (the response built from the single-record responses
-/// is in the SDK half).
+/// table they belong to, the record id each names, the repeated-id rules, the request the standard-table pipeline runs
+/// (<see cref="Prepare(Request, IMetadataStore, out TableDefinition)"/>) and the response built from the single-record responses
+/// (<see cref="Response(string, IReadOnlyList{Response})"/>).
 /// It lives in the pipeline project so the pipeline's bulk stage and the organization service can both use it.
 /// </summary>
 /// <remarks>
@@ -150,6 +151,74 @@ public static partial class BulkTargets
     /// otherwise): the first one wins, the later one is ignored (ruling B3 and plan 3.4).
     /// </summary>
     public static bool IsRepeated(Guid id, ISet<Guid> seen) => id != Guid.Empty && !seen.Add(id);
+
+    /// <summary>
+    /// Validates a model bulk request for the standard-table pipeline (#76) and returns the request to run there: the same message
+    /// with only its <c>Targets</c> (the caller copies the optional parameters it forwards), an UpdateMultiple without its repeated
+    /// ids (ruling B3: no plug-in sees them). DeleteMultiple answers <paramref name="bulk"/> itself. The model twin of the SDK half's
+    /// <c>Prepare</c>: the same checks in the same order, the same texts.
+    /// </summary>
+    /// <remarks>
+    /// The kept targets are the caller's own instances, in a new <see cref="RecordCollection"/> whose <c>EntityName</c> is the
+    /// table's. Its other members keep the model defaults, which are the values a new SDK collection carries (its
+    /// <c>TotalRecordCount</c> included, 0 as observed), so a step sees the same collection on either half.
+    /// </remarks>
+    /// <param name="table">The one table of the targets.</param>
+    /// <exception cref="XrmdFaultException">400 for missing or empty targets, targets of another table, an unknown table, or an
+    /// UpsertMultiple naming the same id twice.</exception>
+    public static Request Prepare(Request bulk, IMetadataStore store, out TableDefinition table)
+    {
+        ArgumentNullException.ThrowIfNull(bulk);
+        ArgumentNullException.ThrowIfNull(store);
+        var targets = Read(bulk);
+        table = TableOf(targets, store);
+        var definition = table;
+        if (targets.Message == DeleteMultiple) return bulk;
+        var ids = targets.Items.Select(item => IdOf(definition, item)).ToArray();
+        if (targets.Message == UpsertMultiple) DemandDistinctIds(table, ids);
+
+        var seen = new HashSet<Guid>();
+        var kept = new RecordCollection { EntityName = table.LogicalName };
+        for (var i = 0; i < targets.Count; i++)
+            if (targets.Message != UpdateMultiple || !IsRepeated(ids[i], seen))
+                kept.Records.Add((Record)targets.Items[i]!);
+        return new Request { Name = targets.Message, RequestId = bulk.RequestId, Parameters = { [TargetsParameter] = kept } };
+    }
+
+    /// <summary>
+    /// The model response of a bulk message from the model responses of its single-record requests, in target order (ruling B14):
+    /// CreateMultiple <c>Ids</c> (a <see cref="Guid"/> array), an empty UpdateMultiple response, UpsertMultiple <c>Results</c> (one
+    /// <c>Upsert</c> response per target) or an empty DeleteMultiple response, named by the canonical message name. A null response
+    /// (a target that did not run) has no entry, except in <c>Ids</c>, where it
+    /// throws a <see cref="NullReferenceException"/> as the SDK half does, and in <c>Results</c>, where it is an empty
+    /// <c>Upsert</c> response. The model twin of the SDK half's <c>Response</c>.
+    /// </summary>
+    public static Response Response(string message, IReadOnlyList<Response?> singles)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(singles);
+        return MessageOf(message) switch
+        {
+            CreateMultiple => new Response
+            {
+                Name = CreateMultiple,
+                Results = { ["Ids"] = singles.Select(r => (Guid)r!.Results["id"]!).ToArray() },
+            },
+            UpdateMultiple => new Response { Name = UpdateMultiple },
+            UpsertMultiple => new Response { Name = UpsertMultiple, Results = { ["Results"] = singles.Select(AsUpsert).ToArray() } },
+            _ => new Response { Name = DeleteMultiple },
+        };
+    }
+
+    // A single named Upsert is kept as it is; any other response is copied into a new Upsert response, a null one is empty.
+    private static Response AsUpsert(Response? response)
+    {
+        if (response is { Name: "Upsert" }) return response;
+        var converted = new Response { Name = "Upsert" };
+        if (response is not null)
+            foreach (var result in response.Results) converted.Results.Add(result.Key, result.Value);
+        return converted;
+    }
 
     private static Request SingleRequest(string name, object? target) => new() { Name = name, Parameters = { ["Target"] = target } };
 
