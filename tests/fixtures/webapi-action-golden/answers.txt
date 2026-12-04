@@ -1,0 +1,331 @@
+==== AccessTeamId ====
+--- AddUserToRecordTeam: a new team
+> POST /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.AddUserToRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TeamTemplate":{"teamtemplateid":"{a:team template}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddUserToRecordTeamResponse","AccessTeamId":"{a:access team}"}
+  stored queue items: 0
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 1
+    teamid={a:access team} systemuserid={a:user}
+  stored workflow tasks: 0
+--- AddUserToRecordTeam: the same team again
+> POST /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.AddUserToRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TeamTemplate":{"teamtemplateid":"{a:team template}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddUserToRecordTeamResponse","AccessTeamId":"{a:access team}"}
+  stored queue items: 0
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 1
+    teamid={a:access team} systemuserid={a:user}
+  stored workflow tasks: 0
+--- RemoveUserFromRecordTeam
+> POST /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RemoveUserFromRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TeamTemplate":{"teamtemplateid":"{a:team template}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveUserFromRecordTeamResponse","AccessTeamId":"{a:access team}"}
+  stored queue items: 0
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+--- RemoveUserFromRecordTeam: a record with no team
+> POST /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RemoveUserFromRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:account 2}"},"TeamTemplate":{"teamtemplateid":"{a:team template}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveUserFromRecordTeamResponse","AccessTeamId":"{empty}"}
+  stored queue items: 0
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+==== QueueItemId ====
+--- AddToQueue: a new item
+> POST /api/data/v9.2/queues({a:private queue 1})/Microsoft.Dynamics.CRM.AddToQueue
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email 0}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddToQueueResponse","QueueItemId":"{a:queue item of email 0}"}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 1} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+--- AddToQueue: the item moved
+> POST /api/data/v9.2/queues({a:private queue 2})/Microsoft.Dynamics.CRM.AddToQueue
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email 0}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddToQueueResponse","QueueItemId":"{a:queue item of email 0}"}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 2} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+==== Subject ====
+--- SendEmail: a subject
+> POST /api/data/v9.2/emails({a:email 1})/Microsoft.Dynamics.CRM.SendEmail
+> {"IssueSend":false}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":"f6c1 answer email 1"}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 2} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored emails: 1
+    activityid={a:email 1} statecode=1 statuscode=3 subject="f6c1 answer email 1" trackingtoken=null directioncode=true senton={date}
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+--- SendEmail: no subject
+> POST /api/data/v9.2/emails({a:email 10})/Microsoft.Dynamics.CRM.SendEmail
+> {"IssueSend":false}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.SendEmailResponse","Subject":null}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 2} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored emails: 1
+    activityid={a:email 10} statecode=1 statuscode=3 subject=null trackingtoken=null directioncode=true senton={date}
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+==== Id ====
+--- ExecuteWorkflow: a background workflow
+> POST /api/data/v9.2/workflows({a:background workflow})/Microsoft.Dynamics.CRM.ExecuteWorkflow
+> {"EntityId":"{a:account}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ExecuteWorkflowResponse","Id":"{a:workflow job}"}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 2} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 0
+--- ExecuteWorkflow: a real-time workflow
+> POST /api/data/v9.2/workflows({a:real-time workflow})/Microsoft.Dynamics.CRM.ExecuteWorkflow
+> {"EntityId":"{a:account}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ExecuteWorkflowResponse","Id":"{empty}"}
+  stored queue items: 1
+    queueitemid={a:queue item of email 0} queueid={a:private queue 2} objectid={a:email 0} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 0" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 1
+    teamid={a:access team} teamtype=1 name="{a:account}+{a:team template}" regardingobjectid={a:account} teamtemplateid={a:team template}
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+==== no content ====
+--- AddPrivilegesRole
+> POST /api/data/v9.2/roles({a:role})/Microsoft.Dynamics.CRM.AddPrivilegesRole
+> {"Privileges":[{"Depth":2,"PrivilegeId":"{a:prvReadAccount}"}]}
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 3
+    queueitemid={a:queue item of email 2} queueid={a:private queue 1} objectid={a:email 2} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 2" enteredon={date}
+    queueitemid={a:queue item of email 3} queueid={a:private queue 1} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 1
+    privilegeid={a:prvReadAccount} privilegedepthmask=4
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- RemovePrivilegeRole
+> POST /api/data/v9.2/roles({a:role})/Microsoft.Dynamics.CRM.RemovePrivilegeRole
+> {"Privilege":{"@odata.type":"Microsoft.Dynamics.CRM.privilege","privilegeid":"{a:prvReadAccount}"}}
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 3
+    queueitemid={a:queue item of email 2} queueid={a:private queue 1} objectid={a:email 2} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 2" enteredon={date}
+    queueitemid={a:queue item of email 3} queueid={a:private queue 1} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- RemoveFromQueue
+> POST /api/data/v9.2/queueitems({a:queue item of email 2})/Microsoft.Dynamics.CRM.RemoveFromQueue
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 2
+    queueitemid={a:queue item of email 3} queueid={a:private queue 1} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- RouteTo
+> POST /api/data/v9.2/RouteTo
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.queue","queueid":"{a:private queue 2}"},"QueueItem":{"queueitemid":"{a:queue item of email 3}"}}
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 2
+    queueitemid={a:queue item of email 3} queueid={a:private queue 2} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 0
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- AddPrincipalToQueue
+> POST /api/data/v9.2/queues({a:private queue 2})/Microsoft.Dynamics.CRM.AddPrincipalToQueue
+> {"Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 2
+    queueitemid={a:queue item of email 3} queueid={a:private queue 2} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 1
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- PickFromQueue
+> POST /api/data/v9.2/queueitems({a:queue item of email 4})/Microsoft.Dynamics.CRM.PickFromQueue
+> {"SystemUser":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"RemoveQueueItem":false}
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 2
+    queueitemid={a:queue item of email 3} queueid={a:private queue 2} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid={a:user} statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 1
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- ReleaseToQueue
+> POST /api/data/v9.2/queueitems({a:queue item of email 4})/Microsoft.Dynamics.CRM.ReleaseToQueue
+< 204 NoContent
+< OData-Version: 4.0
+  stored queue items: 2
+    queueitemid={a:queue item of email 3} queueid={a:private queue 2} objectid={a:email 3} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 3" enteredon={date}
+    queueitemid={a:queue item of email 4} queueid={a:private queue 1} objectid={a:email 4} workerid=null statecode=0 statuscode=1 priority=null title="f6c1 answer email 4" enteredon={date}
+  stored queue memberships: 1
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+==== RetrieveUserQueues ====
+--- the private queues of the user, as the administrator
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrieveUserQueues(IncludePublic=false)
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#queues","value":[{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:private queue 1}","name":"f6c1 private queue 1 400","queueviewtype":1,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of private queue 1}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"},{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:private queue 2}","name":"f6c1 private queue 2 400","description":"f6c1 description","queueviewtype":1,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of private queue 2}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"}]}
+  stored queue items: 0
+  stored queue memberships: 3
+    queueid={a:member's private queue} systemuserid={a:member}
+    queueid={a:private queue 1} systemuserid={a:user}
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- the member's own queues with the public ones, as the member
+> (as the member)
+> GET /api/data/v9.2/systemusers({a:member})/Microsoft.Dynamics.CRM.RetrieveUserQueues(IncludePublic=true)
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#queues","value":[{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:member's private queue}","name":"f6c1 member private queue 400","description":"f6c1 description","queueviewtype":1,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of member's private queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{a:member}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:member}"},{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:member's public queue}","name":"f6c1 member public queue 400","description":"f6c1 description","queueviewtype":0,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of member's public queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{a:member}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:member}"},{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:public queue}","name":"f6c1 public queue 400","queueviewtype":0,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of public queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"}]}
+< (only the probe's queues kept)
+  stored queue items: 0
+  stored queue memberships: 3
+    queueid={a:member's private queue} systemuserid={a:member}
+    queueid={a:private queue 1} systemuserid={a:user}
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- description secured: the member's own queues, as the member
+> (as the member)
+> GET /api/data/v9.2/systemusers({a:member})/Microsoft.Dynamics.CRM.RetrieveUserQueues(IncludePublic=true)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#queues","value":[{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:member's private queue}","name":"f6c1 member private queue 400","queueviewtype":1,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of member's private queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{a:member}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:member}"},{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:member's public queue}","name":"f6c1 member public queue 400","queueviewtype":0,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of member's public queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{a:member}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:member}"},{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:public queue}","name":"f6c1 public queue 400","queueviewtype":0,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of public queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}"}]}
+< (only the probe's queues kept)
+  stored queue items: 0
+  stored queue memberships: 3
+    queueid={a:member's private queue} systemuserid={a:member}
+    queueid={a:private queue 1} systemuserid={a:user}
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0
+--- description secured: the member's own queues, as the administrator
+> GET /api/data/v9.2/systemusers({a:member})/Microsoft.Dynamics.CRM.RetrieveUserQueues(IncludePublic=false)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#queues","value":[{"@odata.etag":"W/\u0022{etag}\u0022","queueid":"{a:member's private queue}","name":"f6c1 member private queue 400","description":"f6c1 description","queueviewtype":1,"queuetypecode":1,"statecode":0,"statuscode":1,"_defaultmailbox_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"defaultmailbox","_defaultmailbox_value@Microsoft.Dynamics.CRM.lookuplogicalname":"mailbox","_defaultmailbox_value":"{a:mailbox of member's private queue}","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{a:member}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{a:member}"}]}
+  stored queue items: 0
+  stored queue memberships: 3
+    queueid={a:member's private queue} systemuserid={a:member}
+    queueid={a:private queue 1} systemuserid={a:user}
+    queueid={a:private queue 2} systemuserid={a:user}
+  stored role privileges: 0
+  stored access teams: 0
+  stored access team members: 0
+  stored workflow tasks: 1
+    subject="f6c1 workflow task 400" statecode=0

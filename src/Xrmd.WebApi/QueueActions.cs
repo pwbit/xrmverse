@@ -2,20 +2,22 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The Web API side of the queue messages (plan 4.1a, task 5), with the bindings and parameters of the Learn Web API reference, run
-/// as the SDK requests through <see cref="OrganizationService"/> so the pipeline and the security checks apply:
+/// The Web API side of the queue messages (plan 4.1a, task 5), with the bindings and parameters of the Learn Web API reference, each
+/// sent as the model request of the same name through the organization service's model door
+/// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c1, Decision 6) so the pipeline and the security
+/// checks apply:
 /// <c>POST queues({id})/Microsoft.Dynamics.CRM.AddToQueue</c> with <c>Target</c> (the record: <c>@odata.type</c> and its key),
 /// optional <c>SourceQueue</c> (<c>{"queueid":…}</c>) and <c>QueueItemProperties</c> (queue item columns), answering 200 with
 /// <c>QueueItemId</c>; <c>POST queueitems({id})/Microsoft.Dynamics.CRM.RemoveFromQueue</c>; unbound <c>POST RouteTo</c> with
@@ -30,6 +32,15 @@ namespace Xrmd.WebApi;
 public static class QueueActions
 {
     private const string Ns = ODataEdmModelBuilder.Namespace;
+
+    /// <summary>
+    /// The messages the queue operations send through the organization service's model door: each one a message the door takes. A
+    /// model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c1, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     public static IEndpointRouteBuilder MapQueueEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -62,44 +73,54 @@ public static class QueueActions
 
     private static Task<JsonObject> ReadAsync(HttpContext context) => ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
 
-    private static async Task<IResult> NoContentAsync(HttpContext context, OrganizationService service, OrganizationRequest request)
+    private static async Task<IResult> NoContentAsync(HttpContext context, OrganizationService service, Request request)
     {
         await service.ExecuteAsync(request, context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.NoContent();
     }
 
-    /// <summary>AddToQueue bound to the queue of <paramref name="segment"/> (<c>queues({id})</c>).</summary>
+    /// <summary>
+    /// AddToQueue bound to the queue of <paramref name="segment"/> (<c>queues({id})</c>): the model request <c>Target</c>,
+    /// <c>DestinationQueueId</c>, then <c>SourceQueueId</c> and <c>QueueItemProperties</c> when given, the parameters of the SDK request
+    /// of the same name in their order (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a wrong parameter; 404 for another entity set.</exception>
-    public static AddToQueueRequest ParseAddToQueue(string segment, JsonObject body, IMetadataStore store)
+    public static Request ParseAddToQueue(string segment, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
         const string action = QueueSchema.AddToQueue;
         var queue = BoundId(segment, QueueSchema.Queue, action, store);
         Allow(body, action, "Target", "SourceQueue", "QueueItemProperties");
-        var request = new AddToQueueRequest { DestinationQueueId = queue, Target = Record(body, "Target", action, store) };
-        if (body["SourceQueue"] is { } source) request.SourceQueueId = Key(source, "SourceQueue", QueueSchema.Queue, action, store);
+        var parameters = new ParameterBag { ["Target"] = Record(body, "Target", action, store), ["DestinationQueueId"] = queue };
+        if (body["SourceQueue"] is { } source) parameters["SourceQueueId"] = Key(source, "SourceQueue", QueueSchema.Queue, action, store);
         if (body["QueueItemProperties"] is { } properties)
-            request.QueueItemProperties = properties is JsonObject columns
-                ? ODataJson.FromJson(Untyped(columns), Definition(store, QueueSchema.QueueItem), store)
+            parameters["QueueItemProperties"] = properties is JsonObject columns
+                ? ODataJson.ReadRecord(Untyped(columns), Definition(store, QueueSchema.QueueItem), store)
                 : throw XrmdFaultException.InvalidArgument($"The parameter 'QueueItemProperties' of operation '{action}' must be a {Ns}.queueitem object.");
-        return request;
+        return DoorRequest(DoorMessage.AddToQueue, parameters);
     }
 
-    /// <summary>RemoveFromQueue bound to the queue item of <paramref name="segment"/> (<c>queueitems({id})</c>); it takes no parameter.</summary>
+    /// <summary>
+    /// RemoveFromQueue bound to the queue item of <paramref name="segment"/> (<c>queueitems({id})</c>); it takes no parameter. The model
+    /// request holds <c>QueueItemId</c> (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a parameter; 404 for another entity set.</exception>
-    public static RemoveFromQueueRequest ParseRemoveFromQueue(string segment, JsonObject body, IMetadataStore store)
+    public static Request ParseRemoveFromQueue(string segment, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         var item = BoundId(segment, QueueSchema.QueueItem, QueueSchema.RemoveFromQueue, store);
         Allow(body, QueueSchema.RemoveFromQueue);
-        return new RemoveFromQueueRequest { QueueItemId = item };
+        return DoorRequest(DoorMessage.RemoveFromQueue, new ParameterBag { ["QueueItemId"] = item });
     }
 
-    /// <summary>The unbound RouteTo: <c>Target</c> (a queue, user or team) and <c>QueueItem</c>.</summary>
+    /// <summary>
+    /// The unbound RouteTo: <c>Target</c> (a queue, user or team) and <c>QueueItem</c>. The model request holds <c>Target</c> and
+    /// <c>QueueItemId</c>, in that order (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing, mistyped or unknown parameter.</exception>
-    public static RouteToRequest ParseRouteTo(JsonObject body, IMetadataStore store)
+    public static Request ParseRouteTo(JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
@@ -109,12 +130,15 @@ public static class QueueActions
         var item = body["QueueItem"] is { } node
             ? Key(node, "QueueItem", QueueSchema.QueueItem, action, store)
             : throw XrmdFaultException.InvalidArgument($"The parameter 'QueueItem' of operation '{action}' is required.");
-        return new RouteToRequest { Target = target, QueueItemId = item };
+        return DoorRequest(DoorMessage.RouteTo, new ParameterBag { ["Target"] = target, ["QueueItemId"] = item });
     }
 
-    /// <summary>AddPrincipalToQueue bound to the queue of <paramref name="segment"/>: <c>Principal</c> (a user or team).</summary>
+    /// <summary>
+    /// AddPrincipalToQueue bound to the queue of <paramref name="segment"/>: <c>Principal</c> (a user or team). The model request holds
+    /// <c>QueueId</c> and <c>Principal</c>, a record with the principal's logical name and id and no column (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a wrong parameter; 404 for another entity set.</exception>
-    public static AddPrincipalToQueueRequest ParseAddPrincipalToQueue(string segment, JsonObject body, IMetadataStore store)
+    public static Request ParseAddPrincipalToQueue(string segment, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
@@ -122,12 +146,16 @@ public static class QueueActions
         var queue = BoundId(segment, QueueSchema.Queue, action, store);
         Allow(body, action, "Principal");
         var principal = Record(body, "Principal", action, store);
-        return new AddPrincipalToQueueRequest { QueueId = queue, Principal = new Entity(principal.LogicalName, principal.Id) };
+        return DoorRequest(DoorMessage.AddPrincipalToQueue,
+            new ParameterBag { ["QueueId"] = queue, ["Principal"] = new Record(principal.LogicalName, principal.Id) });
     }
 
-    /// <summary>PickFromQueue bound to the queue item of <paramref name="segment"/>: <c>SystemUser</c> (the worker) and <c>RemoveQueueItem</c>.</summary>
+    /// <summary>
+    /// PickFromQueue bound to the queue item of <paramref name="segment"/>: <c>SystemUser</c> (the worker) and <c>RemoveQueueItem</c>.
+    /// The model request holds <c>QueueItemId</c>, <c>WorkerId</c> and <c>RemoveQueueItem</c>, in that order (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a wrong parameter; 404 for another entity set.</exception>
-    public static PickFromQueueRequest ParsePickFromQueue(string segment, JsonObject body, IMetadataStore store)
+    public static Request ParsePickFromQueue(string segment, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
@@ -143,25 +171,30 @@ public static class QueueActions
         var remove = body["RemoveQueueItem"] is JsonValue r && r.TryGetValue<bool>(out var flag)
             ? flag
             : throw XrmdFaultException.InvalidArgument($"The parameter 'RemoveQueueItem' of operation '{action}' is required and must be an Edm.Boolean.");
-        return new PickFromQueueRequest { QueueItemId = item, WorkerId = worker, RemoveQueueItem = remove };
+        return DoorRequest(DoorMessage.PickFromQueue,
+            new ParameterBag { ["QueueItemId"] = item, ["WorkerId"] = worker, ["RemoveQueueItem"] = remove });
     }
 
-    /// <summary>ReleaseToQueue bound to the queue item of <paramref name="segment"/> (<c>queueitems({id})</c>); it takes no parameter.</summary>
+    /// <summary>
+    /// ReleaseToQueue bound to the queue item of <paramref name="segment"/> (<c>queueitems({id})</c>); it takes no parameter. The model
+    /// request holds <c>QueueItemId</c> (S.2f6c1, Decision 5).
+    /// </summary>
     /// <exception cref="XrmdFaultException">400 for a parameter; 404 for another entity set.</exception>
-    public static ReleaseToQueueRequest ParseReleaseToQueue(string segment, JsonObject body, IMetadataStore store)
+    public static Request ParseReleaseToQueue(string segment, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         var item = BoundId(segment, QueueSchema.QueueItem, QueueSchema.ReleaseToQueue, store);
         Allow(body, QueueSchema.ReleaseToQueue);
-        return new ReleaseToQueueRequest { QueueItemId = item };
+        return DoorRequest(DoorMessage.ReleaseToQueue, new ParameterBag { ["QueueItemId"] = item });
     }
 
     /// <summary>
     /// The function RetrieveUserQueues bound to the user of <paramref name="segment"/> (<c>systemusers({id})</c>), with its one
     /// parameter <c>IncludePublic</c> (<c>true</c> or <c>false</c>, inline or an <c>@alias</c> that <paramref name="alias"/> resolves).
+    /// The model request holds <c>UserId</c> and <c>IncludePublic</c>, in that order (S.2f6c1, Decision 5).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing, repeated, unknown or mistyped parameter; 404 for another entity set.</exception>
-    public static RetrieveUserQueuesRequest ParseRetrieveUserQueues(string segment, string parameters, Func<string, string?> alias, IMetadataStore store)
+    public static Request ParseRetrieveUserQueues(string segment, string parameters, Func<string, string?> alias, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(alias);
@@ -186,22 +219,21 @@ public static class QueueActions
                 _ => throw XrmdFaultException.InvalidArgument($"The parameter 'IncludePublic' of function '{function}' must be an Edm.Boolean (true or false)."),
             };
         }
-        return new RetrieveUserQueuesRequest
+        return DoorRequest(DoorMessage.RetrieveUserQueues, new ParameterBag
         {
-            UserId = user,
-            IncludePublic = includePublic ?? throw XrmdFaultException.InvalidArgument($"Required parameter 'IncludePublic' of function '{function}' is missing."),
-        };
+            ["UserId"] = user,
+            ["IncludePublic"] = includePublic ?? throw XrmdFaultException.InvalidArgument($"Required parameter 'IncludePublic' of function '{function}' is missing."),
+        });
     }
 
     private static async Task<IResult> RetrieveUserQueuesAsync(HttpContext context, IMetadataStore store, OrganizationService service,
         string segment, string parameters)
     {
-        var request = ParseRetrieveUserQueues(segment, parameters,
-            alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null, store);
-        var response = await service.ExecuteAsync(request, context.RequestAborted);
-        var collection = (EntityCollection)response.Results["EntityCollection"];
+        var response = await service.ExecuteAsync(ParseRetrieveUserQueues(segment, parameters,
+            alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null, store), context.RequestAborted);
+        var collection = (RecordCollection)response.Results["EntityCollection"]!;
         var queue = Definition(store, QueueSchema.Queue);
-        var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
+        var unreadable = collection.Records.Any(e => e.Attributes.Values.Any(v => v is null))
             ? await service.UnreadableColumnsAsync([queue.LogicalName!], context.RequestAborted)
             : null;
         return ODataJson.Result(context, EntityCollectionJson.ToJson(collection, queue, ODataJson.BaseUrl(context.Request), [],
@@ -234,7 +266,7 @@ public static class QueueActions
     }
 
     /// <summary>A required <c>crmbaseentity</c> parameter: its <c>@odata.type</c> names the table and its primary key the record.</summary>
-    private static EntityReference Record(JsonObject body, string name, string action, IMetadataStore store)
+    private static RecordReference Record(JsonObject body, string name, string action, IMetadataStore store)
     {
         if (body[name] is not JsonObject record)
             throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' is required and must be an entity ({Ns}.crmbaseentity) object.");
@@ -244,7 +276,7 @@ public static class QueueActions
         if (type.StartsWith(Ns + ".", StringComparison.Ordinal)) type = type[(Ns.Length + 1)..];
         var table = store.GetTable(type)
                     ?? throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' names an entity type that does not exist.");
-        return new EntityReference(table.LogicalName, Key(record, name, table.LogicalName!, action, store));
+        return new RecordReference { LogicalName = table.LogicalName!, Id = Key(record, name, table.LogicalName!, action, store) };
     }
 
     /// <summary>The primary key of an entity parameter of a known table (<c>{"queueid":…}</c>).</summary>

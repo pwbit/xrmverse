@@ -163,13 +163,16 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
-    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3): a model Create, Retrieve, Update, Upsert,
-    /// Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple or DeleteMultiple (the name
-    /// compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the
+    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3): a model Create,
+    /// Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple,
+    /// DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue,
+    /// RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues, SendEmail or ExecuteWorkflow (the name compared
+    /// ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the
     /// pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
-    /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate and
-    /// RetrieveEntityChanges run the caller's request itself, as the SDK member runs the caller's request read in. The four bulk messages
+    /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate,
+    /// RetrieveEntityChanges and the thirteen messages from AddUserToRecordTeam to ExecuteWorkflow run the caller's request itself, as the
+    /// SDK member's default branch runs the caller's request read in (<see cref="DefaultBranchMessages"/>). The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
     /// prepared request, all or nothing; on an elastic table, and DeleteMultiple on any table, each target runs as its single-record
     /// message on the caller's own target (a failed target does not stop the others).
@@ -179,7 +182,8 @@ public sealed partial class OrganizationService(
     /// result; RetrieveEntityChanges: the pipeline's response, <c>EntityChanges</c> holding the page (a
     /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin); CreateMultiple: <c>Ids</c>, a
     /// <see cref="Guid"/> array in target order; UpsertMultiple: <c>Results</c>, one <c>Upsert</c> response per target; UpdateMultiple
-    /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple.</returns>
+    /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple; the thirteen
+    /// messages from AddUserToRecordTeam to ExecuteWorkflow: the model entry's response as it is (read in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
     /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults; for an
@@ -239,15 +243,28 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
+    /// The messages the SDK edge's <c>default:</c> arm runs (one pipeline run of the caller's request read in), which the model door runs
+    /// the same way, the caller's request itself (S.2f6b2a, Decision 2; S.2f6c1, Decision 3): Associate, Disassociate,
+    /// RetrieveEntityChanges, the record team, role privilege and queue messages, SendEmail and ExecuteWorkflow. Names compared ordinal.
+    /// </summary>
+    private static readonly HashSet<string> DefaultBranchMessages = new(StringComparer.Ordinal)
+    {
+        "Associate", "Disassociate", ChangeTracker.MessageName, Xrmd.Security.AccessTeamRules.AddUserToRecordTeam,
+        Xrmd.Security.AccessTeamRules.RemoveUserFromRecordTeam, "AddPrivilegesRole", "RemovePrivilegeRole", QueueSchema.AddToQueue,
+        QueueSchema.RemoveFromQueue, QueueSchema.RouteTo, QueueSchema.AddPrincipalToQueue, QueueSchema.PickFromQueue, QueueSchema.ReleaseToQueue,
+        QueueSchema.RetrieveUserQueues, EmailMessages.SendEmail, PipelineExecutor.ExecuteWorkflowMessage,
+    };
+
+    /// <summary>
     /// The model door's switch (Decision 2): <paramref name="createOnly"/> is the create-only flag of an Upsert
     /// (<see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>; a parameter, never a mark on the caller's request).
     /// </summary>
     private async Task<Response> ExecuteModelAsync(Request request, bool createOnly, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or "Associate" or "Disassociate"
-            or ChangeTracker.MessageName or BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple
-            or BulkTargets.DeleteMultiple))
+        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or BulkTargets.CreateMultiple
+            or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple)
+            && !(request.Name is { } given && DefaultBranchMessages.Contains(given)))
             throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
         var name = request.Name;
         DemandNotLocked(name);
@@ -302,8 +319,8 @@ public sealed partial class OrganizationService(
                 else
                     await DeleteRecordAsync(deleted.LogicalName, deleted.Id, ct);
                 return new Response { Name = "Delete" };
-            case "Associate" or "Disassociate" or ChangeTracker.MessageName:
-                // S.2f6b2a, Decision 2: the SDK member's default branch, the caller's request run as it is.
+            case var n when DefaultBranchMessages.Contains(n):
+                // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3).
                 return await RunDoorAsync(request, ct);
             case BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple:
                 return await DoorBulkAsync(request, ct);

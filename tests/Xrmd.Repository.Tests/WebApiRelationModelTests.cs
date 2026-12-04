@@ -19,7 +19,9 @@ public sealed class WebApiRelationModelTests
     /// <summary>The names the organization service's model door takes.</summary>
     internal static readonly string[] DoorNames =
         ["Create", "Retrieve", "Update", "Upsert", "Delete", "Associate", "Disassociate", "RetrieveEntityChanges",
-            "CreateMultiple", "UpdateMultiple", "UpsertMultiple", "DeleteMultiple"];
+            "CreateMultiple", "UpdateMultiple", "UpsertMultiple", "DeleteMultiple", "AddUserToRecordTeam", "RemoveUserFromRecordTeam",
+            "AddPrivilegesRole", "RemovePrivilegeRole", "AddToQueue", "RemoveFromQueue", "RouteTo", "AddPrincipalToQueue", "PickFromQueue",
+            "ReleaseToQueue", "RetrieveUserQueues", "SendEmail", "ExecuteWorkflow"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()
@@ -62,7 +64,7 @@ public sealed class WebApiRelationModelTests
             (names[0].Index >= door.Index && names[0].Index < door.Index + door.Length).Should().BeTrue("the one Name = of {0} is DoorRequest's", path);
             Regex.Match(code, @"private enum DoorMessage\s*\{([^}]*)\}", RegexOptions.CultureInvariant).Groups[1].Value
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Should().NotBeEmpty().And.BeSubsetOf(DoorNames, "the door takes these twelve names");
+                .Should().NotBeEmpty().And.BeSubsetOf(DoorNames, "the door takes these names");
         }
     }
 

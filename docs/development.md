@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, and S.2f6d, then the TDS endpoint (S.2f7).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2619,6 +2619,176 @@ code before the change. Pull request #429.
   own for the migration-lock cases), `BulkTargetsModelTests`' two cases, `ActionRecordReaderTests` and
   `WebApiBulkModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2a pull request run (#427), sum
   and slowest shard.
+
+### The record team, role privilege, queue, email and workflow operations on the organization service's model door (S.2f6c1)
+
+S.2f6c1 lets the organization service's model door take thirteen more messages and puts five Web API action files on that
+door: AddUserToRecordTeam and RemoveUserFromRecordTeam (`RecordTeamActions`), AddPrivilegesRole and RemovePrivilegeRole
+(`RolePrivilegeActions`), AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue and the
+function RetrieveUserQueues (`QueueActions`), SendEmail (`EmailActions`) and ExecuteWorkflow (`ExecuteWorkflowAction`). It is
+the first part of S.2f6c. Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body
+bytes, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and queued job context,
+every workflow run, every stored row and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-action-golden/` were captured on the code before the change. Pull request #434.
+
+- **The scope, and the split of S.2f6c.** Measured before the plan, `Xrmd.WebApi` counted 20 files that name an SDK type.
+  Four are not S.2f6c's: `MetadataController.cs` (S.2f6d), `OrganizationSoapEndpoint.cs` (SOAP, S.2h/S.2i) and the two
+  shims of S.2f6b, `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs` (S.2i). The other 16 are the files, actions and
+  functions: about 6,100 lines, about 290 of them naming an SDK type, about five times S.2f6b2b. They reach the organization
+  service on four kinds of branch of its SDK edge, and each kind needs different work at the door:
+
+  | Kind of branch at the SDK edge | Messages the Web API sends | What the door needs |
+  |---|---|---|
+  | Default: one pipeline run of the caller's request | the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow; GrantAccess, ModifyAccess, RevokeAccess; the file block messages; the duplicate detection messages; ExecuteCosmosSqlQuery; RetrieveExchangeRate, GetTrackingTokenEmail, DeleteFile; custom APIs (any name the catalog knows) | the names, on the branch the door already runs for Associate; custom APIs need a rule for names the door cannot list |
+  | A branch of its own on collaborators that take model requests | CalculateRollupField, WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, RetrieveUnpublished, the access reads, the audit messages, RetrieveFormattedImportJobResults | the branch copied on the model |
+  | A branch of its own on collaborators that take SDK requests only | the time zone messages, the autonumber messages, the solution messages, the metadata writes (InsertOptionValue, PublishXml, AddSolutionComponent, …) | model twins of those collaborators first |
+  | Door messages already | Retrieve and Update of the file routes | none |
+
+  So S.2f6c is split by branch, the default branch first; each later part is measured again when it is planned:
+
+  | Part | Web API files | Door work | `Xrmd.WebApi` counter |
+  |---|---|---|---|
+  | S.2f6c1 (this section) | `RecordTeamActions`, `RolePrivilegeActions`, `QueueActions`, `EmailActions`, `ExecuteWorkflowAction` | thirteen names on the default branch | 20 → 15 |
+  | S.2f6c2 | `FileEndpoints`, `FileDownloads` | the file block messages on the default branch | 15 → 13 |
+  | S.2f6c3 | `RollupActions`, `CosmosQueryFunction`, `DuplicateDetectionActions`, `CustomApiEndpoints`, `CustomApiJson` | the CalculateRollupField branch; the duplicate messages and ExecuteCosmosSqlQuery on the default branch; a rule for custom API names | 13 → 8 |
+  | S.2f6c4 | `FunctionController`, `AuditEndpoints`, `AccessActions` | the read branches, the access reads and the audit branch; GrantAccess, ModifyAccess and RevokeAccess on the default branch; the time zone twin | 8 → 5 |
+  | S.2f6c5 | `ActionController` | the solution, autonumber and metadata-write branches on new model twins; may be split again | 5 → 4 |
+
+  These five files come first because their thirteen messages all take the SDK edge's default branch (none is a bulk,
+  rollup, time zone, access-read, audit, autonumber, metadata, solution or other named message, and none runs in a
+  transaction of its own), so the door needs no new branch, only names; their values all have model twins
+  (`RecordReference`, `Record`, `RecordCollection`, `PrivilegeGrant` and `PrivilegeScope`, `Guid`, `bool`, `string`); and
+  they share no helper with another S.2f6c file (`QueueActions` calls `AuditEndpoints.SplitTopLevel`, a string splitter
+  that names no SDK type). Not in S.2f6c1: the SDK members of `OrganizationService` and its default branch (unchanged: SOAP,
+  MCP, the CLI and the other action files keep calling them); `CoreResponses.TypedRequest` (below); the record JSON shims
+  (`Sdk/RecordJson.Sdk.cs` keeps every member; only its comment's list of callers loses `QueueActions`).
+- **The door's thirteen new names: the default branch it already has.** The SDK edge runs each of the thirteen names on its
+  `default:` branch: the shared checks (the migration lock, which RetrieveUserQueues, a read, passes; the change-set check,
+  which refuses none of them by name), then one pipeline run of the caller's request read in, answered with the SDK twin
+  of the model response. The door already ran Associate, Disassociate and RetrieveEntityChanges that way (S.2f6b2a). These
+  three names and the thirteen new ones are now one set, `DefaultBranchMessages` in `src/Xrmd.Core/OrganizationService.cs`
+  (compared ordinal), and the door runs every name of the set on that branch: the same checks and the same run as through
+  the SDK edge, the caller's request itself through the pipeline's model entry, answered with the model entry's response as
+  it is (read in when it is an unread shell, so ExecuteWorkflow's answer holds `Id`). The pipeline's refusal of an elastic
+  `Target` in a change set runs inside that run, on both paths alike. The name filter takes the nine names of their own
+  branch (Create, Retrieve, Update, Delete, Upsert and the four bulk names) or a name of the set; any other name, and any of
+  these in another casing (`addToQueue`), keeps the S.2f6b1 `NotSupportedException` with its text unchanged. The door's XML
+  documentation lists the 25 names it takes. No public member is added, and `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's typed request (`AddToQueueRequest`,
+  …). The door's model request has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`:
+  `AddToQueueRequest` for AddToQueue and a plain request of the name for the other twelve. A step, a webhook and a queued
+  job read only the parameters, and the on-demand workflow reads only the request's parameters, so the type is not seen.
+  The probes confirmed it before any change: each name run through the pipeline's model entry with a model request and
+  through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook body, the same queued context
+  and, for ExecuteWorkflow, the same job and the same workflow writes. `CoreResponses.TypedRequest` also serves requests the
+  core issues itself, so it is not changed.
+- **The parameters keep their order.** The request each route built was a typed SDK request whose constructor sets some
+  parameters itself, in an order the route does not choose; a step's `InputParameters` and a webhook body list them in that
+  order. Each route's model request carries the same parameters, in the same order, with values whose SDK twins are the old
+  values, as observed on the code before the change (the constructor's parameters first, then those the route adds):
+
+  | Message | Parameters, in order |
+  |---|---|
+  | AddUserToRecordTeam, RemoveUserFromRecordTeam | `Record`, `TeamTemplateId`, `SystemUserId` |
+  | AddPrivilegesRole | `RoleId`, `Privileges` |
+  | RemovePrivilegeRole | `RoleId`, `PrivilegeId` |
+  | SendEmail | `EmailId`, `IssueSend`, then `TrackingToken` when given |
+  | ExecuteWorkflow | `EntityId`, `WorkflowId` |
+  | AddToQueue | `Target`, `DestinationQueueId`, then `SourceQueueId` and `QueueItemProperties` when given |
+  | RemoveFromQueue, ReleaseToQueue | `QueueItemId` |
+  | RouteTo | `Target`, `QueueItemId` |
+  | AddPrincipalToQueue | `QueueId`, `Principal` |
+  | PickFromQueue | `QueueItemId`, `WorkerId`, `RemoveQueueItem` |
+  | RetrieveUserQueues | `UserId`, `IncludePublic` |
+
+  The values: an `EntityReference` is a `RecordReference` with the same name and id; AddPrincipalToQueue's `Principal` a
+  `Record` with no column; each `RolePrivilege` a `PrivilegeGrant` (the privilege id, no name, the business unit,
+  `Guid.Empty` when none is given, and the depth); a `PrivilegeDepth` a `PrivilegeScope` (the same member names and
+  numbers, 0 to 3, so the accepted `Depth` values and the texts do not change); `QueueItemProperties` the record that
+  `ODataJson.ReadRecord` reads from the body, as before without the conversion to an SDK entity.
+- **The five files on the door.** Every check, text and order stays; only the types and the call change, and the five
+  files name no SDK type. In each file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - the part of each handler after the bound id and the body are read is an internal builder that answers the model
+    request, so the handler's order (bound segment, body, parameter checks, request) is unchanged:
+    `RecordTeamActions.ToRequest(string, Guid, JsonObject, IMetadataStore)` (an action that is none of its two throws
+    `ArgumentOutOfRangeException`), `RolePrivilegeActions.ToRequest(string, Guid, JsonObject)`,
+    `EmailActions.ToSendEmail(Guid, JsonObject)` and `ExecuteWorkflowAction.ToRequest(Guid, JsonObject)`; `QueueActions`'
+    seven public `Parse*` members keep their names and parameters and answer the model request;
+  - the answer is read from the model response: `AccessTeamId`, `QueueItemId` and `Id` as a `Guid`, `Subject` as a
+    `string`, RetrieveUserQueues' `EntityCollection` as a `RecordCollection` written by the model
+    `EntityCollectionJson.ToJson` with the same arguments (shown equal to the SDK writer in S.2f6b1), the test for columns
+    the caller cannot read on its `Records`;
+  - the readers of a reference answer a `RecordReference`, the reader of `Privileges` a `PrivilegeGrant` array, the reader
+    of `Depth` a `PrivilegeScope`;
+  - `ExecuteWorkflowAction`'s constant `Name` is now `Action`, so the only `Name =` of the file is `DoorRequest`'s.
+- **Why nothing changes.** The door runs the SDK edge's default branch for these names with the same shared checks in the
+  same order, and runs the caller's request itself through the same model entry; the request carries the same parameters in
+  the same order with values whose SDK twins are the old values; the request type is not read. The routes read the same
+  body with the same checks and texts, and write the same JSON from the twin of the same answer. No SDK member of the
+  organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the route builds a
+  model request instead of an SDK request the edge read in: the same work or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 25 names; the names it checks the door
+    refuses (`Assign`, `WhoAmI`, `RetrieveMultiple`, `create`, `createMultiple`) are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the thirteen names, and the reason "the door takes these twelve names"
+    there and in `WebApiBulkModelTests.Bulk_routes_build_only_door_requests` is now "the door takes these names".
+  - `QueueActionTests` (`Xrmd.WebApi.Tests`): each test that read a typed SDK request reads the model request's parameter of
+    the same name (`(RecordReference)request["Target"]`, `(Guid)request["QueueItemId"]`, …) with the same expected value;
+    the fault tests do not change. The public `Parse*` members answer the model request rather than staying SDK shims
+    because their only callers outside the file are these tests (as `ElasticEndpoints.ToRequest` in S.2f6b2b).
+
+  New:
+  - `WebApiActionProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `Action_routes_name_no_sdk_type`, which
+    checks by reflection that no member of the five classes (and of their nested and compiler-made types) names an SDK type;
+    and `Action_routes_send_only_door_messages`, which checks that the names each route sends pass the door's name filter.
+  - `OrganizationActionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_actions` runs each case through the
+    door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows (the contexts, faults and steps cases,
+    the thirteen messages in an open change set, AddToQueue of an elastic row there, and the thirteen under the migration
+    lock, held by an organization service of the test's own so the shared organization is never locked);
+    `Action_names_pass_the_door_filter`, which also checks that each name in another casing keeps the
+    `NotSupportedException`.
+  - `ActionDoorRequestTests` (`Xrmd.WebApi.Tests`): `Requests_are_the_model_twins_of_todays` and
+    `Queue_requests_are_the_model_twins_of_todays` compare each builder's request, for accepted and refused bodies, with
+    `SdkMessages.ToModel` of the typed request built as before, key by key in order, and the fault code and text of each
+    refused body; `Record_team_builder_takes_only_its_actions`.
+  - `WebApiActionModelTests` (`Xrmd.Repository.Tests`): `Action_routes_are_sdk_free` (the five files use no SDK namespace)
+    and `Action_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-action-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and the queued context of an asynchronous
+    step for the operations: with and without each optional input (`BusinessUnitId`, `SourceQueue`, `QueueItemProperties`
+    with a choice, a lookup and a date, `TrackingToken`, `IncludePublic` inline and as a parameter alias), SendEmail with
+    `IssueSend` false and true, ExecuteWorkflow of a background workflow (the queued job) and of a real-time one;
+  - `steps.txt`: a pre-operation step that replaces an input and a post-operation step that replaces an output or sets a
+    column on each row of RetrieveUserQueues' answer: what is stored and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each operation in a `$batch`
+    change set followed by a request that fails, and alone in a change set; through the organization service's SDK member,
+    the operations under the migration lock and in a change set;
+  - `answers.txt`: `AccessTeamId`, `QueueItemId`, `Subject` (set and null), `Id` (the job, and the empty id of a real-time
+    workflow), the 204 of the no-content operations, and RetrieveUserQueues' rows (private and public queues, with a column
+    the caller cannot read).
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`):
+  ten of the operations run in a `$batch` change set and are rolled back with it (the two record team, the two role
+  privilege and the six queue writes); SendEmail and ExecuteWorkflow are refused there by the batch with 400 ("… cannot run
+  in a change set: only record writes, $ref and actions can.") and run outside a change set, and RetrieveUserQueues, a
+  function, is refused there as every GET is. RouteTo a user routes to the user's
+  default queue, and a user without one answers 400. AddPrivilegesRole accepts `Depth` as a member name in any casing
+  (`"local"`) or as a number from 0 to 3, and refuses a combined value (`"Local,Deep"`) and a number out of range.
+  RemovePrivilegeRole's `Privilege` and PickFromQueue's `SystemUser` are taken without `@odata.type`. These answers are not
+  yet checked against Dataverse (#435).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 20 → 15 (`RecordTeamActions.cs`, `RolePrivilegeActions.cs`,
+  `EmailActions.cs`, `ExecuteWorkflowAction.cs` and `QueueActions.cs` name no SDK namespace any more; no file enters);
+  `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` is unchanged. The source change is about 270 lines added and 120 removed in seven
+  files. At run time the routes do the same work or less (above). The tests gain `WebApiActionProbeTests` (about 18 seconds
+  on SQL Server, about 21 when it makes the elastic probe table, and about 12 seconds on PostgreSQL; no organization of its
+  own), `OrganizationActionDoorTests` (about 39 seconds on SQL Server and 27 on PostgreSQL, no organization of its own),
+  `ActionDoorRequestTests` and `WebApiActionModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2b
+  pull request run (#429), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

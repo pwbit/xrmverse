@@ -224,7 +224,9 @@ describes it. The requests run in order, and the responses come back in the same
   batch refuses each of them in a change set with 400 `0x80040203` ("The request
   'POST /api/data/v9.2/<set>/Microsoft.Dynamics.CRM.CreateMultiple' cannot run in a change set: only record writes, $ref
   and actions can."), on standard and elastic tables alike, and the change set is rolled back; outside a change set a
-  batch request runs them. This is to be verified against Dataverse (#430). A GET is refused. Anything that commits in a
+  batch request runs them. This is to be verified against Dataverse (#430). The bound actions `SendEmail` (on `email`) and
+  `ExecuteWorkflow` are refused in a change set the same way (400 `0x80040203`, the request named in the same text, the
+  change set rolled back), to be verified against Dataverse (#435). A GET is refused. Anything that commits in a
   transaction of its own is refused with a 400 instead of running outside the change set: metadata, file columns,
   solution messages (import, upgrade, uninstall, the delete of a solution row), audit and autonumber messages. Writes on
   the entity set of an elastic table (POST, PATCH, DELETE) are refused too (Learn: elastic tables do not support

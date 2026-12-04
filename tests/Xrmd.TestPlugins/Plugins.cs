@@ -1297,7 +1297,11 @@ namespace Xrmd.TestPlugins
     /// that instance to the process under <c>capture</c>. S.2f6b2a probes of Associate (register them on PreOperation, stage 20):
     /// <c>"related|add={table}:{guid}"</c> appends a new <see cref="EntityReference"/> to the held
     /// <c>InputParameters["RelatedEntities"]</c> in place; <c>"relationship|replace={schemaName}"</c> puts a new
-    /// <see cref="Relationship"/> of that schema name into <c>InputParameters["Relationship"]</c>.
+    /// <see cref="Relationship"/> of that schema name into <c>InputParameters["Relationship"]</c>. S.2f6c1 probes of the actions:
+    /// <c>"input|{name}={kind}:{value}"</c> sets <c>InputParameters[name]</c> and <c>"output|{name}={kind}:{value}"</c>
+    /// sets <c>OutputParameters[name]</c>, the value of kind <c>guid</c>, <c>bool</c>, <c>string</c> or <c>null</c> (for <c>null</c> the value
+    /// after the colon is ignored); <c>"rows|{column}={value}"</c> sets the string column on each entity of
+    /// <c>OutputParameters["EntityCollection"]</c>.
     /// </summary>
     public class BridgeProbePlugin : IPlugin
     {
@@ -1334,6 +1338,18 @@ namespace Xrmd.TestPlugins
                 case "id":
                     context.OutputParameters["id"] = new Guid(argument);
                     break;
+                case "input":
+                    context.InputParameters[Name(argument)] = Typed(argument);
+                    break;
+                case "output":
+                    context.OutputParameters[Name(argument)] = Typed(argument);
+                    break;
+                case "rows":
+                    var eq = argument.IndexOf('=');
+                    if (eq <= 0) throw new InvalidPluginExecutionException("The rows mode needs {column}={value}: " + argument);
+                    foreach (var row in ((EntityCollection)context.OutputParameters["EntityCollection"]).Entities)
+                        row[argument.Substring(0, eq)] = argument.Substring(eq + 1);
+                    break;
                 case "put":
                     var paging = new PagingInfo { Count = 7 };
                     context.InputParameters[argument] = paging;
@@ -1341,6 +1357,31 @@ namespace Xrmd.TestPlugins
                     break;
                 default:
                     throw new InvalidPluginExecutionException("Unknown mode " + _parts[0]);
+            }
+        }
+
+        /// <summary>The parameter name of <c>{name}={kind}:{value}</c>.</summary>
+        private static string Name(string argument)
+        {
+            var eq = argument.IndexOf('=');
+            if (eq <= 0) throw new InvalidPluginExecutionException("The mode needs {name}={kind}:{value}: " + argument);
+            return argument.Substring(0, eq);
+        }
+
+        /// <summary>The value of <c>{name}={kind}:{value}</c>: a <see cref="Guid"/>, a <see cref="bool"/>, a string or null.</summary>
+        private static object? Typed(string argument)
+        {
+            var text = argument.Substring(argument.IndexOf('=') + 1);
+            var colon = text.IndexOf(':');
+            if (colon < 0) throw new InvalidPluginExecutionException("The value needs {kind}:{value}: " + argument);
+            var value = text.Substring(colon + 1);
+            switch (text.Substring(0, colon))
+            {
+                case "guid": return new Guid(value);
+                case "bool": return bool.Parse(value);
+                case "string": return value;
+                case "null": return null;
+                default: throw new InvalidPluginExecutionException("Unknown kind in " + argument);
             }
         }
 

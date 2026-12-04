@@ -1,15 +1,17 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
+using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// The Web API side of the queue messages (plan 4.1a, task 5), without a database: the bodies translated into the SDK requests,
+/// The Web API side of the queue messages (plan 4.1a, task 5), without a database: the bodies translated into the model requests
+/// the routes send through the organization service's model door (S.2f6c1, Decision 7),
 /// the bindings of the Learn Web API reference (AddToQueue and AddPrincipalToQueue bound to <c>queue</c>, RemoveFromQueue bound to
 /// <c>queueitem</c>, RouteTo unbound; task 6: PickFromQueue and ReleaseToQueue bound to <c>queueitem</c>, the function
 /// RetrieveUserQueues bound to <c>systemuser</c>), and the operations declared in <c>$metadata</c>.
@@ -53,11 +55,13 @@ public class QueueActionTests
               "SourceQueue": { "queueid": "{{source}}" }, "QueueItemProperties": { "priority": 4 } }
             """), Store());
 
-        request.DestinationQueueId.Should().Be(QueueId);
-        (request.Target.LogicalName, request.Target.Id).Should().Be(("email", RecordId));
-        request.SourceQueueId.Should().Be(source);
-        request.QueueItemProperties.LogicalName.Should().Be("queueitem");
-        request.QueueItemProperties.GetAttributeValue<int>("priority").Should().Be(4);
+        ((Guid)request["DestinationQueueId"]!).Should().Be(QueueId);
+        var target = (RecordReference)request["Target"]!;
+        (target.LogicalName, target.Id).Should().Be(("email", RecordId));
+        ((Guid)request["SourceQueueId"]!).Should().Be(source);
+        var properties = (Record)request["QueueItemProperties"]!;
+        properties.LogicalName.Should().Be("queueitem");
+        properties.GetValue<int>("priority").Should().Be(4);
     }
 
     [Fact]
@@ -87,7 +91,7 @@ public class QueueActionTests
     [Fact]
     public void RemoveFromQueue_reads_the_bound_item()
     {
-        QueueActions.ParseRemoveFromQueue($"queueitems({ItemId})", Body("{}"), Store()).QueueItemId.Should().Be(ItemId);
+        ((Guid)QueueActions.ParseRemoveFromQueue($"queueitems({ItemId})", Body("{}"), Store())["QueueItemId"]!).Should().Be(ItemId);
         Fault(() => QueueActions.ParseRemoveFromQueue($"queues({QueueId})", Body("{}"), Store()), 404);
         Fault(() => QueueActions.ParseRemoveFromQueue($"queueitems({ItemId})", Body("""{ "Other": 1 }"""), Store()), 400)
             .Message.Should().Contain("Other");
@@ -101,8 +105,9 @@ public class QueueActionTests
               "QueueItem": { "queueitemid": "{{ItemId}}" } }
             """), Store());
 
-        (request.Target.LogicalName, request.Target.Id).Should().Be(("systemuser", RecordId));
-        request.QueueItemId.Should().Be(ItemId);
+        var target = (RecordReference)request["Target"]!;
+        (target.LogicalName, target.Id).Should().Be(("systemuser", RecordId));
+        ((Guid)request["QueueItemId"]!).Should().Be(ItemId);
         Fault(() => QueueActions.ParseRouteTo(Body($$"""{ "Target": { "@odata.type": "Microsoft.Dynamics.CRM.queue", "queueid": "{{QueueId}}" } }"""), Store()), 400)
             .Message.Should().Contain("QueueItem");
     }
@@ -114,8 +119,9 @@ public class QueueActionTests
             { "Principal": { "@odata.type": "Microsoft.Dynamics.CRM.team", "teamid": "{{RecordId}}" } }
             """), Store());
 
-        request.QueueId.Should().Be(QueueId);
-        (request.Principal.LogicalName, request.Principal.Id).Should().Be(("team", RecordId));
+        ((Guid)request["QueueId"]!).Should().Be(QueueId);
+        var principal = (Record)request["Principal"]!;
+        (principal.LogicalName, principal.Id).Should().Be(("team", RecordId));
         Fault(() => QueueActions.ParseAddPrincipalToQueue($"queues({QueueId})", Body("{}"), Store()), 400).Message.Should().Contain("Principal");
     }
 
@@ -126,13 +132,13 @@ public class QueueActionTests
             { "SystemUser": { "@odata.type": "Microsoft.Dynamics.CRM.systemuser", "systemuserid": "{{RecordId}}" }, "RemoveQueueItem": true }
             """), Store());
 
-        request.QueueItemId.Should().Be(ItemId);
-        request.WorkerId.Should().Be(RecordId);
-        request.RemoveQueueItem.Should().BeTrue();
+        ((Guid)request["QueueItemId"]!).Should().Be(ItemId);
+        ((Guid)request["WorkerId"]!).Should().Be(RecordId);
+        ((bool)request["RemoveQueueItem"]!).Should().BeTrue();
         // The type annotation may be left out: the parameter is a systemuser.
         QueueActions.ParsePickFromQueue($"queueitems({ItemId})", Body($$"""
             { "SystemUser": { "systemuserid": "{{RecordId}}" }, "RemoveQueueItem": false }
-            """), Store()).RemoveQueueItem.Should().BeFalse();
+            """), Store())["RemoveQueueItem"].Should().Be(false);
     }
 
     [Theory]
@@ -147,7 +153,7 @@ public class QueueActionTests
     [Fact]
     public void ReleaseToQueue_reads_the_bound_item()
     {
-        QueueActions.ParseReleaseToQueue($"queueitems({ItemId})", Body("{}"), Store()).QueueItemId.Should().Be(ItemId);
+        ((Guid)QueueActions.ParseReleaseToQueue($"queueitems({ItemId})", Body("{}"), Store())["QueueItemId"]!).Should().Be(ItemId);
         Fault(() => QueueActions.ParseReleaseToQueue($"queues({QueueId})", Body("{}"), Store()), 404);
         Fault(() => QueueActions.ParseReleaseToQueue($"queueitems({ItemId})", Body("""{ "Other": 1 }"""), Store()), 400)
             .Message.Should().Contain("Other");
@@ -161,8 +167,8 @@ public class QueueActionTests
     {
         var request = QueueActions.ParseRetrieveUserQueues($"systemusers({RecordId})", parameters, alias => alias == "@p" ? "true" : null, Store());
 
-        request.UserId.Should().Be(RecordId);
-        request.IncludePublic.Should().Be(expected);
+        ((Guid)request["UserId"]!).Should().Be(RecordId);
+        ((bool)request["IncludePublic"]!).Should().Be(expected);
     }
 
     [Theory]

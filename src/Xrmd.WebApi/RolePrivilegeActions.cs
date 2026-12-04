@@ -2,23 +2,24 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The Web API actions bound to <c>role</c> (Learn shapes), executed as the SDK requests of the same name through
-/// <see cref="OrganizationService"/> so the pipeline and the security checks apply:
+/// The Web API actions bound to <c>role</c> (Learn shapes), each sent as the model request of the same name through the organization
+/// service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c1, Decision 6) so the
+/// pipeline and the security checks apply:
 /// <list type="bullet">
 /// <item><c>POST roles({id})/Microsoft.Dynamics.CRM.AddPrivilegesRole</c> with
 /// <c>{"Privileges":[{"Depth":"Basic|Local|Deep|Global","PrivilegeId":"…","BusinessUnitId":"…"}]}</c>: 204. <c>Depth</c> is the
-/// <c>PrivilegeDepth</c> enum member name (or its number 0-3, the SDK's numbering).</item>
+/// <c>PrivilegeScope</c> member name (or its number 0-3).</item>
 /// <item><c>POST roles({id})/Microsoft.Dynamics.CRM.RemovePrivilegeRole</c> with
 /// <c>{"Privilege":{"@odata.type":"Microsoft.Dynamics.CRM.privilege","privilegeid":"…"}}</c>: 204.</item>
 /// </list>
@@ -29,6 +30,15 @@ public static class RolePrivilegeActions
     private const string Ns = ODataEdmModelBuilder.Namespace;
     private const string AddName = "AddPrivilegesRole";
     private const string RemoveName = "RemovePrivilegeRole";
+
+    /// <summary>
+    /// The messages the role privilege actions send through the organization service's model door: each one a message the door takes.
+    /// A model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { AddPrivilegesRole, RemovePrivilegeRole }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c1, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     public static IEndpointRouteBuilder MapRolePrivilegeEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -44,12 +54,22 @@ public static class RolePrivilegeActions
     {
         var roleId = ParseRole(store, segment);
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
-        OrganizationRequest request = action == AddName
-            ? new AddPrivilegesRoleRequest { RoleId = roleId, Privileges = ReadPrivileges(body) }
-            : new RemovePrivilegeRoleRequest { RoleId = roleId, PrivilegeId = ReadPrivilegeId(body) };
-        await service.ExecuteAsync(request, context.RequestAborted);
+        await service.ExecuteAsync(ToRequest(action, roleId, body), context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.NoContent();
+    }
+
+    /// <summary>
+    /// The model request of role privilege action <paramref name="action"/> for the role <paramref name="roleId"/>, as the action
+    /// sends it through the organization service's model door: <c>RoleId</c> then <c>Privileges</c> (AddPrivilegesRole) or
+    /// <c>PrivilegeId</c> (RemovePrivilegeRole), the parameters of the SDK request of the same name in their order (S.2f6c1, Decision 5).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 naming the problem, as <see cref="ReadPrivileges"/> and <see cref="ReadPrivilegeId"/>.</exception>
+    internal static Request ToRequest(string action, Guid roleId, JsonObject body)
+    {
+        if (action == AddName)
+            return DoorRequest(DoorMessage.AddPrivilegesRole, new ParameterBag { ["RoleId"] = roleId, ["Privileges"] = ReadPrivileges(body) });
+        return DoorRequest(DoorMessage.RemovePrivilegeRole, new ParameterBag { ["RoleId"] = roleId, ["PrivilegeId"] = ReadPrivilegeId(body) });
     }
 
     private static Guid ParseRole(IMetadataStore store, string segment)
@@ -65,7 +85,7 @@ public static class RolePrivilegeActions
             : throw XrmdFaultException.InvalidArgument($"Invalid key '{keyText}' for entity set '{setName}': a GUID is expected.");
     }
 
-    private static RolePrivilege[] ReadPrivileges(JsonObject body)
+    private static PrivilegeGrant[] ReadPrivileges(JsonObject body)
     {
         foreach (var (name, _) in body)
             if (name != "Privileges" && !name.StartsWith('@'))
@@ -73,7 +93,7 @@ public static class RolePrivilegeActions
                     $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{AddName}'.");
         if (body["Privileges"] is not JsonArray items)
             throw XrmdFaultException.InvalidArgument($"The parameter 'Privileges' of operation '{AddName}' must be a Collection({Ns}.RolePrivilege).");
-        var result = new List<RolePrivilege>();
+        var result = new List<PrivilegeGrant>();
         foreach (var item in items)
         {
             if (item is not JsonObject o)
@@ -81,20 +101,18 @@ public static class RolePrivilegeActions
             foreach (var (name, _) in o)
                 if (name is not ("Depth" or "PrivilegeId" or "BusinessUnitId" or "PrivilegeName") && !name.StartsWith('@'))
                     throw XrmdFaultException.InvalidArgument($"The property '{name}' of parameter 'Privileges' is not a property of {Ns}.RolePrivilege.");
-            var privilege = new RolePrivilege
-            {
-                PrivilegeId = ReadGuid(o["PrivilegeId"], "Privileges/PrivilegeId", required: true) ?? Guid.Empty,
-                Depth = ReadDepth(o["Depth"]),
-                BusinessUnitId = ReadGuid(o["BusinessUnitId"], "Privileges/BusinessUnitId", required: false) ?? Guid.Empty,
-            };
-            result.Add(privilege);
+            // Read in this order (privilege, depth, business unit), as before; PrivilegeName stays null (S.2f6c1, Decision 5).
+            var privilegeId = ReadGuid(o["PrivilegeId"], "Privileges/PrivilegeId", required: true) ?? Guid.Empty;
+            var depth = ReadDepth(o["Depth"]);
+            var businessUnitId = ReadGuid(o["BusinessUnitId"], "Privileges/BusinessUnitId", required: false) ?? Guid.Empty;
+            result.Add(new PrivilegeGrant(privilegeId, null, businessUnitId, depth));
         }
         return result.ToArray();
     }
 
-    private static readonly PrivilegeDepth[] Depths = [PrivilegeDepth.Basic, PrivilegeDepth.Local, PrivilegeDepth.Deep, PrivilegeDepth.Global];
+    private static readonly PrivilegeScope[] Depths = [PrivilegeScope.Basic, PrivilegeScope.Local, PrivilegeScope.Deep, PrivilegeScope.Global];
 
-    private static PrivilegeDepth ReadDepth(JsonNode? node)
+    private static PrivilegeScope ReadDepth(JsonNode? node)
     {
         const string problem = "The property 'Depth' of parameter 'Privileges' must be Basic, Local, Deep or Global (or 0 to 3).";
         if (node is not JsonValue v) throw XrmdFaultException.InvalidArgument(problem);
@@ -105,8 +123,8 @@ public static class RolePrivilegeActions
                 if (string.Equals(text, depth.ToString(), StringComparison.OrdinalIgnoreCase)) return depth;
             throw XrmdFaultException.InvalidArgument(problem);
         }
-        return v.TryGetValue<int>(out var number) && number is >= (int)PrivilegeDepth.Basic and <= (int)PrivilegeDepth.Global
-            ? (PrivilegeDepth)number
+        return v.TryGetValue<int>(out var number) && number is >= (int)PrivilegeScope.Basic and <= (int)PrivilegeScope.Global
+            ? (PrivilegeScope)number
             : throw XrmdFaultException.InvalidArgument(problem);
     }
 

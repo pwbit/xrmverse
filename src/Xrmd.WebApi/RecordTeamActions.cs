@@ -2,19 +2,20 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The Web API actions bound to <c>systemuser</c> (plan 2.16, ruling A10), executed as the SDK requests of the same name through
-/// <see cref="OrganizationService"/> so the pipeline and the security checks apply:
+/// The Web API actions bound to <c>systemuser</c> (plan 2.16, ruling A10), each sent as the model request of the same name through
+/// the organization service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c1,
+/// Decision 6) so the pipeline and the security checks apply:
 /// <c>POST systemusers({id})/Microsoft.Dynamics.CRM.AddUserToRecordTeam</c> and <c>…RemoveUserFromRecordTeam</c> with
 /// <c>{"Record":{"@odata.type":"Microsoft.Dynamics.CRM.{table}","{table}id":"…"},"TeamTemplate":{"teamtemplateid":"…"}}</c>:
 /// 200 with <c>{"@odata.context":"…$metadata#Microsoft.Dynamics.CRM.{Action}Response","AccessTeamId":"…"}</c>.
@@ -25,6 +26,15 @@ public static class RecordTeamActions
     private const string Ns = ODataEdmModelBuilder.Namespace;
     private const string AddName = "AddUserToRecordTeam";
     private const string RemoveName = "RemoveUserFromRecordTeam";
+
+    /// <summary>
+    /// The messages the record team actions send through the organization service's model door: each one a message the door takes.
+    /// A model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { AddUserToRecordTeam, RemoveUserFromRecordTeam }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c1, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     public static IEndpointRouteBuilder MapRecordTeamEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -40,18 +50,7 @@ public static class RecordTeamActions
     {
         var userId = ParseUser(store, segment);
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
-        foreach (var (name, _) in body)
-            if (name is not ("Record" or "TeamTemplate") && !name.StartsWith('@'))
-                throw XrmdFaultException.InvalidArgument(
-                    $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{action}'.");
-        if (body["Record"] is null)
-            throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' is required.");
-        var record = ReadRecord(body["Record"]!, action, store);
-        var template = ReadTemplate(body, action);
-
-        OrganizationResponse response = action == AddName
-            ? await service.ExecuteAsync(new AddUserToRecordTeamRequest { Record = record, SystemUserId = userId, TeamTemplateId = template }, context.RequestAborted)
-            : await service.ExecuteAsync(new RemoveUserFromRecordTeamRequest { Record = record, SystemUserId = userId, TeamTemplateId = template }, context.RequestAborted);
+        var response = await service.ExecuteAsync(ToRequest(action, userId, body, store), context.RequestAborted);
         if (!response.Results.TryGetValue("AccessTeamId", out var value) || value is not Guid team)
             throw new XrmdFaultException(ErrorCodes.Unexpected, $"{action} returned no AccessTeamId.", 500);
         context.Response.Headers["OData-Version"] = "4.0";
@@ -61,6 +60,41 @@ public static class RecordTeamActions
             ["AccessTeamId"] = team,
         });
     }
+
+    /// <summary>
+    /// The model request of record team action <paramref name="action"/> for the user <paramref name="userId"/>, as the action sends
+    /// it through the organization service's model door: <c>Record</c>, <c>TeamTemplateId</c> and <c>SystemUserId</c>, the parameters
+    /// of the SDK request of the same name in their order (S.2f6c1, Decision 5).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 naming the problem: an unknown parameter; <c>Record</c> missing, not an object,
+    /// untyped, of a table that does not exist or without its key; <c>TeamTemplate</c> missing, of another type or without its id.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="action"/> is not one of the two record team actions.</exception>
+    internal static Request ToRequest(string action, Guid userId, JsonObject body, IMetadataStore store)
+    {
+        foreach (var (name, _) in body)
+            if (name is not ("Record" or "TeamTemplate") && !name.StartsWith('@'))
+                throw XrmdFaultException.InvalidArgument(
+                    $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{action}'.");
+        if (body["Record"] is null)
+            throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' is required.");
+        var record = ReadRecord(body["Record"]!, action, store);
+        var template = ReadTemplate(body, action);
+        return DoorRequest(MessageOf(action), new ParameterBag
+        {
+            ["Record"] = record,
+            ["TeamTemplateId"] = template,
+            ["SystemUserId"] = userId,
+        });
+    }
+
+    /// <summary>The door message of record team action <paramref name="action"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="action"/> is not one of the two record team actions.</exception>
+    private static DoorMessage MessageOf(string action) => action switch
+    {
+        AddName => DoorMessage.AddUserToRecordTeam,
+        RemoveName => DoorMessage.RemoveUserFromRecordTeam,
+        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Not a record team action."),
+    };
 
     private static Guid ParseUser(IMetadataStore store, string segment)
     {
@@ -76,7 +110,7 @@ public static class RecordTeamActions
     }
 
     /// <summary>The <c>Record</c>: its <c>@odata.type</c> names the table and its primary key the record; other columns are ignored.</summary>
-    private static EntityReference ReadRecord(JsonNode node, string action, IMetadataStore store)
+    private static RecordReference ReadRecord(JsonNode node, string action, IMetadataStore store)
     {
         if (node is not JsonObject record)
             throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' must be an entity ({Ns}.crmbaseentity) object.");
@@ -88,7 +122,7 @@ public static class RecordTeamActions
                     ?? throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' names the entity type '{type}', which does not exist.");
         var key = SystemAttributes.PrimaryIdName(table);
         return record[key] is JsonValue v && v.TryGetValue<string>(out var text) && Guid.TryParseExact(text, "D", out var id)
-            ? new EntityReference(table.LogicalName, id)
+            ? new RecordReference { LogicalName = table.LogicalName!, Id = id }
             : throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' must carry its key '{key}' as an Edm.Guid.");
     }
 

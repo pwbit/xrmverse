@@ -840,8 +840,10 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
 
     /// <summary>
     /// The door takes Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple,
-    /// UpdateMultiple, UpsertMultiple and DeleteMultiple (names compared ordinal); any other name is refused with a
-    /// <see cref="NotSupportedException"/> before any check, and nothing is written.
+    /// UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole,
+    /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
+    /// SendEmail and ExecuteWorkflow (names compared ordinal); any other name is refused with a <see cref="NotSupportedException"/> before
+    /// any check, and nothing is written.
     /// </summary>
     [Fact]
     public async Task Door_takes_only_its_messages()
