@@ -3,16 +3,15 @@ using System.Globalization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Query.Model;
 
@@ -54,6 +53,11 @@ namespace Xrmd.WebApi;
 /// answer the <c>x-ms-session-token</c> header of the write (DELETE none); <c>MSCRM.SessionToken</c> is accepted and ignored.
 /// A POST with nested related records (deep insert) is a 400. The bulk actions are in <see cref="ElasticEndpoints"/>.</item>
 /// </list>
+/// The routes reach the core through the organization service's model door (S.2f6b1) and write and read the model records: a
+/// Create, Retrieve, Update or Delete through <see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>, always
+/// built by <see cref="DoorRequest"/> (so its name is a <see cref="DoorMessage"/>), the upsert of a PATCH through
+/// <see cref="OrganizationService.UpsertAsync(Record, bool, bool?, CancellationToken)"/>, the Delete of a standard row through
+/// <see cref="OrganizationService.DeleteRecordAsync"/> and the queries through <see cref="OrganizationService.RetrieveRecordsAsync"/>.
 /// </summary>
 public static class EntitySetController
 {
@@ -67,6 +71,18 @@ public static class EntitySetController
 
     /// <summary>The Web API header that asks for (false) or suppresses (true) the duplicate check of a write (plan 2.15, D1).</summary>
     public const string SuppressDuplicateDetectionHeader = "MSCRM.SuppressDuplicateDetection";
+
+    /// <summary>
+    /// The messages the routes send through the organization service's model door
+    /// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>) or, for the X.12b internals, through the pipeline's
+    /// model entry: each one a message the door takes, so the door's refusal of another name is never an HTTP answer. A model request
+    /// of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { Create, Retrieve, Update, Delete }
+
+    /// <summary>The model request <paramref name="message"/> with its <c>Target</c>; the caller adds the other parameters in order.</summary>
+    private static Request DoorRequest(DoorMessage message, object target) =>
+        new Request { Name = message.ToString(), Parameters = { ["Target"] = target } };
 
     public static IEndpointRouteBuilder MapEntitySetEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -137,12 +153,12 @@ public static class EntitySetController
 
         var json = EntityCollectionJson.ToJson(result, m, ODataJson.BaseUrl(request), ContextList(request),
             preferences.Annotations is not null, nextLink, Expands(store, model), store.GetOneToManyDefinitions(),
-            await UnreadableAsync(service, model, result.Entities, context.RequestAborted),
+            await UnreadableAsync(service, model, result.Records, context.RequestAborted),
             totalCountAnnotations: preferences.CountAnnotations is not null);
         if (partyExpand is not null)
         {
             var records = json["value"]!.AsArray();
-            await WritePartiesAsync(service, store, partyExpand, result.Entities, i => records[i]!.AsObject(),
+            await WritePartiesAsync(service, store, partyExpand, [.. result.Records], i => records[i]!.AsObject(),
                 preferences.Annotations is not null, context.RequestAborted);
         }
         return ODataJson.Result(context, json);
@@ -158,11 +174,11 @@ public static class EntitySetController
         HttpContext context, OrganizationService service, ODataQueryParser parser, TableDefinition m, Preferences preferences, string? partition)
     {
         var model = WithPartition(parser.ParseFetchXml(m, context.Request.Query), partition);
-        var result = await service.RetrieveMultipleAsync(model, context.RequestAborted);
+        var result = await service.RetrieveRecordsAsync(model, context.RequestAborted);
         if ((preferences.Annotations ?? preferences.CountAnnotations) is { } annotations) context.Response.Headers["Preference-Applied"] = annotations;
 
         var json = EntityCollectionJson.ToJson(result, m, ODataJson.BaseUrl(context.Request), [], preferences.Annotations is not null, null,
-            relationships: Relationships(context), unreadable: await UnreadableAsync(service, model, result.Entities, context.RequestAborted),
+            relationships: Relationships(context), unreadable: await UnreadableAsync(service, model, result.Records, context.RequestAborted),
             totalCountAnnotations: preferences.CountAnnotations is not null);
         if (result.MoreRecords && !string.IsNullOrEmpty(result.PagingCookie))
             json[PagingCookieAnnotation] = string.Create(CultureInfo.InvariantCulture,
@@ -178,12 +194,12 @@ public static class EntitySetController
         var model = WithPartition(parser.ParseSingle(m, context.Request.Query, id, partyExpand: true), partition);
         var partyExpand = parser.ReadPartyExpand(m, context.Request.Query);
         var result = await RunWithVersionAsync(service, model, m, context.RequestAborted);
-        var entity = result.Entities.Count > 0 ? result.Entities[0] : throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
-        var json = ODataJson.ToJson(entity, m, ODataJson.BaseUrl(context.Request), ContextList(context.Request),
+        var record = result.Records.Count > 0 ? result.Records[0] : throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
+        var json = ODataJson.ToJson(record, m, ODataJson.BaseUrl(context.Request), ContextList(context.Request),
             includeFormattedValues, Expands(store, model), store.GetOneToManyDefinitions(),
-            await UnreadableAsync(service, model, [entity], context.RequestAborted));
+            await UnreadableAsync(service, model, [record], context.RequestAborted));
         if (partyExpand is not null)
-            await WritePartiesAsync(service, store, partyExpand, [entity], _ => json, includeFormattedValues, context.RequestAborted);
+            await WritePartiesAsync(service, store, partyExpand, [record], _ => json, includeFormattedValues, context.RequestAborted);
         return ODataJson.Result(context, json);
     }
 
@@ -197,11 +213,11 @@ public static class EntitySetController
     /// each row written as a record of <c>activityparty</c> with the expand's <c>$select</c>.
     /// </summary>
     private static async Task WritePartiesAsync(OrganizationService service, IMetadataStore store, PartyExpand expand,
-        IReadOnlyList<Microsoft.Xrm.Sdk.Entity> records, Func<int, System.Text.Json.Nodes.JsonObject> json, bool includeFormattedValues,
+        IReadOnlyList<Record> records, Func<int, System.Text.Json.Nodes.JsonObject> json, bool includeFormattedValues,
         CancellationToken ct)
     {
         var party = store.GetTable(ActivitySchema.Party) ?? throw XrmdFaultException.InvalidArgument($"The table '{ActivitySchema.Party}' does not exist.");
-        var byActivity = new Dictionary<Guid, List<Microsoft.Xrm.Sdk.Entity>>();
+        var byActivity = new Dictionary<Guid, List<Record>>();
         var ids = records.Select(r => r.Id).Where(id => id != Guid.Empty).Distinct().ToList();
         foreach (var chunk in ids.Chunk(PartyChunk))
         {
@@ -215,10 +231,10 @@ public static class EntitySetController
                 root.Orders.Add(new OrderNode(ActivitySchema.ParticipationTypeMask, false));
                 root.Orders.Add(new OrderNode("createdon", false));
                 // The parties are ordered by their participation type's value (sender, to, cc, …), not by its label.
-                var rows = await service.RetrieveMultipleAsync(new QueryModel { Root = root, PageNumber = page, UseRawOrderBy = true }, ct);
-                foreach (var row in rows.Entities)
+                var rows = await service.RetrieveRecordsAsync(new QueryModel { Root = root, PageNumber = page, UseRawOrderBy = true }, ct);
+                foreach (var row in rows.Records)
                 {
-                    if (row.GetAttributeValue<Microsoft.Xrm.Sdk.EntityReference>(ActivitySchema.ActivityId)?.Id is not { } activity) continue;
+                    if (row.GetValue<RecordReference>(ActivitySchema.ActivityId)?.Id is not { } activity) continue;
                     if (expand.Columns is not null && !expand.Columns.Contains(ActivitySchema.ActivityId))
                     {
                         row.Attributes.Remove(ActivitySchema.ActivityId);
@@ -242,18 +258,18 @@ public static class EntitySetController
 
     /// <summary>
     /// Runs the query; for a non-aggregate query with explicit root columns, also reads <c>versionnumber</c>, which feeds
-    /// <c>@odata.etag</c> (<see cref="Microsoft.Xrm.Sdk.Entity.RowVersion"/>) without being written as a property.
+    /// <c>@odata.etag</c> (<see cref="Record.RowVersion"/>) without being written as a property.
     /// </summary>
-    private static async Task<Microsoft.Xrm.Sdk.EntityCollection> RunWithVersionAsync(
+    private static async Task<RecordCollection> RunWithVersionAsync(
         OrganizationService service, QueryModel model, TableDefinition m, CancellationToken ct)
     {
         var addVersion = !model.Aggregate && !model.Root.AllColumns && model.Root.Columns.All(c => c.Attribute != TypeMapping.VersionNumber)
                          && m.Attributes?.Any(a => a.LogicalName == TypeMapping.VersionNumber) == true;
         if (addVersion) model.Root.Columns.Add(new ColumnNode(TypeMapping.VersionNumber));
 
-        var result = await service.RetrieveMultipleAsync(model, ct);
+        var result = await service.RetrieveRecordsAsync(model, ct);
         if (addVersion)
-            foreach (var e in result.Entities)
+            foreach (var e in result.Records)
             {
                 if (e.Attributes.TryGetValue(TypeMapping.VersionNumber, out var v) && v is long version)
                     e.RowVersion = version.ToString(CultureInfo.InvariantCulture);
@@ -268,9 +284,9 @@ public static class EntitySetController
     /// JSON omits when the organization service returned them as null (ruling F3); not looked up when no value is null.
     /// </summary>
     private static async Task<IReadOnlyDictionary<string, IReadOnlySet<string>>?> UnreadableAsync(OrganizationService service, QueryModel model,
-        IEnumerable<Microsoft.Xrm.Sdk.Entity> entities, CancellationToken ct)
+        IEnumerable<Record> records, CancellationToken ct)
     {
-        if (!HasNull(entities)) return null;
+        if (!HasNull(records)) return null;
         var tables = new List<string>();
         void Walk(EntityNode node)
         {
@@ -282,8 +298,8 @@ public static class EntitySetController
     }
 
     /// <summary>True when a record holds a null value, plain or aliased (only a secured column comes back so from a query).</summary>
-    private static bool HasNull(IEnumerable<Microsoft.Xrm.Sdk.Entity> entities) =>
-        entities.Any(e => e.Attributes.Values.Any(v => v is null or Microsoft.Xrm.Sdk.AliasedValue { Value: null }));
+    private static bool HasNull(IEnumerable<Record> records) =>
+        records.Any(e => e.Attributes.Values.Any(v => v is null or AliasedColumnValue { Value: null }));
 
     /// <summary>The <c>$expand</c> links, by navigation property, with their nested ones.</summary>
     private static IReadOnlyDictionary<string, ODataExpand>? Expands(IMetadataStore store, QueryModel model) => ODataExpand.From(store, model);
@@ -325,14 +341,14 @@ public static class EntitySetController
         var suppress = SuppressDuplicateDetection(context.Request);
         var body = await ODataJson.ReadBodyAsync(context.Request);
         ElasticEndpoints.DemandNoDeepInsert(m, body);
-        var entity = ODataJson.FromJson(body, m, store);
-        var create = new CreateRequest { Target = entity };
+        var record = ODataJson.ReadRecord(body, m, store);
+        var create = DoorRequest(DoorMessage.Create, record);
         // As in Dataverse, the MSCRM.SolutionUniqueName header adds a component (web resource, view, ...) to that solution.
         var solution = context.Request.Headers["MSCRM.SolutionUniqueName"].ToString();
         if (solution.Length > 0) create["SolutionUniqueName"] = solution;
         if (suppress is { } flag) create[Core.Duplicates.DuplicateFinder.SuppressParameter] = flag;
         var created = await service.ExecuteAsync(create, context.RequestAborted);
-        var id = (Guid)created.Results["id"];
+        var id = (Guid)created.Results["id"]!;
         ElasticEndpoints.SetSessionToken(context, created);
         // Both headers carry the record URL: OData clients read OData-EntityId, ServiceClient reads Location.
         var entityUrl = $"{MetadataController.ServiceRoot(context.Request)}{m.EntitySetName}({id})";
@@ -346,7 +362,7 @@ public static class EntitySetController
         }
         context.Response.Headers["Preference-Applied"] = ReturnRepresentation;
         return await RetrieveResultAsync(context, service, m, id, StatusCodes.Status201Created,
-            partition: ElasticTables.IsElastic(m) ? entity.GetAttributeValue<string>(ElasticTables.PartitionId) : null);
+            partition: ElasticTables.IsElastic(m) ? record.GetValue<string>(ElasticTables.PartitionId) : null);
     }
 
     /// <summary>
@@ -370,26 +386,26 @@ public static class EntitySetController
             throw XrmdFaultException.InvalidArgument("If-Match and If-None-Match cannot be combined on the same request.");
 
         var suppress = SuppressDuplicateDetection(context.Request);
-        var entity = ODataJson.FromJson(await ODataJson.ReadBodyAsync(context.Request), m, store, replacePartyLists: true);
+        var record = ODataJson.ReadRecord(await ODataJson.ReadBodyAsync(context.Request), m, store, replacePartyLists: true);
         var elastic = ElasticTables.IsElastic(m);
-        if (!elastic && entity.Attributes.TryGetValue(SystemAttributes.PrimaryIdName(m), out var bodyKey) && bodyKey is Guid g && g != key)
+        if (!elastic && record.Attributes.TryGetValue(SystemAttributes.PrimaryIdName(m), out var bodyKey) && bodyKey is Guid g && g != key)
             throw XrmdFaultException.InvalidArgument("The primary key in the body does not match the URL.");
-        entity.Id = key;
+        record.Id = key;
         if (elastic && ifNoneMatch.Length > 0)
             throw XrmdFaultException.InvalidArgument("If-None-Match: * is not supported on an elastic table: PATCH only updates there.");
         // Plan 3.4: the row of an elastic table is found in the partition of the key, else (in the core) of the body's partitionid;
         // a body partitionid that differs from the row's is refused there, never moved.
         if (elastic && keyPartition is not null)
-            entity.KeyAttributes = ElasticEndpoints.Key(SystemAttributes.PrimaryIdName(m), key, keyPartition);
+            record.KeyAttributes = ElasticEndpoints.RecordKey(SystemAttributes.PrimaryIdName(m), key, keyPartition);
 
         var created = false;
         if (!elastic && ifMatch.Length == 0)
         {
-            created = (bool)(await service.UpsertAsync(entity, ifNoneMatch.Length > 0, suppress, context.RequestAborted)).Results["RecordCreated"];
+            created = (bool)(await service.UpsertAsync(record, ifNoneMatch.Length > 0, suppress, context.RequestAborted)).Results["RecordCreated"]!;
         }
         else
         {
-            var update = new UpdateRequest { Target = entity };
+            var update = DoorRequest(DoorMessage.Update, record);
             if (suppress is { } flag) update[Core.Duplicates.DuplicateFinder.SuppressParameter] = flag;
             ElasticEndpoints.SetSessionToken(context, await service.ExecuteAsync(update, context.RequestAborted));
         }
@@ -405,9 +421,9 @@ public static class EntitySetController
         var key = id ?? throw XrmdFaultException.InvalidArgument($"DELETE requires a key: '{m.EntitySetName}(<id>)'.");
         var partition = PartitionOf(m, keyPartition, ElasticEndpoints.PartitionIdOf(context.Request));
         if (ElasticTables.IsElastic(m))
-            await service.ExecuteAsync(new DeleteRequest { Target = Reference(m, key, partition) }, context.RequestAborted); // plan 3.4
+            await service.ExecuteAsync(DoorRequest(DoorMessage.Delete, Reference(m, key, partition)), context.RequestAborted); // plan 3.4
         else
-            await service.DeleteAsync(m.LogicalName!, key, context.RequestAborted);
+            await service.DeleteRecordAsync(m.LogicalName!, key, context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.NoContent();
     }
@@ -462,12 +478,13 @@ public static class EntitySetController
     {
         ArgumentNullException.ThrowIfNull(sp);
         ArgumentNullException.ThrowIfNull(values);
-        var target = new Entity(table);
+        var target = new Record(table);
         foreach (var (name, value) in values) target[name] = value;
-        target["ownerid"] = new EntityReference("systemuser", ownerId);
-        var response = (CreateResponse)await sp.GetRequiredService<Xrmd.Pipeline.PipelineExecutor>().ExecuteAsync(new CreateRequest { Target = target },
+        target["ownerid"] = new RecordReference { LogicalName = "systemuser", Id = ownerId };
+        var response = await sp.GetRequiredService<Xrmd.Pipeline.PipelineExecutor>().ExecuteModelAsync(DoorRequest(DoorMessage.Create, target),
             new Xrmd.Pipeline.InvocationContext(Caller.Internal, ownerId, 1, null, s, Guid.NewGuid()), ct);
-        return response.id;
+        // A Create answers a model response that holds "id" (pinned by the internal golden), never an unread shell, so there is nothing to read in.
+        return (Guid)response.Results["id"]!;
     }
 
     /// <summary>
@@ -477,7 +494,8 @@ public static class EntitySetController
     internal static async Task DeleteInternalRowAsync(IServiceProvider sp, string table, Guid id, Guid actingUserId, DataSession s, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(sp);
-        await sp.GetRequiredService<Xrmd.Pipeline.PipelineExecutor>().ExecuteAsync(new DeleteRequest { Target = new EntityReference(table, id) },
+        await sp.GetRequiredService<Xrmd.Pipeline.PipelineExecutor>().ExecuteModelAsync(
+            DoorRequest(DoorMessage.Delete, new RecordReference { LogicalName = table, Id = id }),
             new Xrmd.Pipeline.InvocationContext(Caller.Internal, actingUserId, 1, null, s, Guid.NewGuid()), ct);
     }
 
@@ -494,11 +512,13 @@ public static class EntitySetController
         ArgumentNullException.ThrowIfNull(owner);
         var store = sp.GetRequiredService<IMetadataStore>();
         if (store.GetTable(s, table) is not { } m) return null;
-        var columns = WebApiHiddenAttributes.VisibleColumns(m) is { } visible ? new ColumnSet(visible.ToArray()) : new ColumnSet(true);
-        Entity entity;
+        var columns = WebApiHiddenAttributes.VisibleColumns(m) is { } visible
+            ? new ColumnSelection { Columns = [.. visible] }
+            : new ColumnSelection { AllColumns = true };
+        Record record;
         try
         {
-            entity = await sp.GetRequiredService<CoreOperations>().RetrieveAsync(s, owner, m.LogicalName!, id, columns, ct);
+            record = await sp.GetRequiredService<CoreOperations>().RetrieveRecordAsync(s, owner, m.LogicalName!, id, columns, ct);
         }
         catch (XrmdFaultException fault) when (fault.HttpStatus is 403 or 404)
         {
@@ -506,13 +526,13 @@ public static class EntitySetController
             return null;
         }
         IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null;
-        if (HasNull([entity]))
+        if (HasNull([record]))
         {
             var set = await sp.GetRequiredService<Xrmd.Security.FieldSecurity>().ForAsync(owner, m.LogicalName!, ct);
             if (!ReferenceEquals(set, Xrmd.Security.FieldPermissionSet.Unrestricted) && set.UnreadableSecured.Count > 0)
                 unreadable = new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase) { [m.LogicalName!] = set.UnreadableSecured };
         }
-        var json = ODataJson.ToJson(entity, m, "", relationships: store.GetOneToManyDefinitions(), unreadable: unreadable);
+        var json = ODataJson.ToJson(record, m, "", relationships: store.GetOneToManyDefinitions(), unreadable: unreadable);
         json.Remove("@odata.context");
         json.Remove("@odata.etag");
         return json;
@@ -619,10 +639,10 @@ public static class EntitySetController
         partition is null ? q : ElasticQueryRules.WithPartition(q, partition);
 
     /// <summary>The reference to the row <paramref name="id"/>, by key when a partition is named.</summary>
-    private static EntityReference Reference(TableDefinition m, Guid id, string? partition) =>
+    private static RecordReference Reference(TableDefinition m, Guid id, string? partition) =>
         partition is null
-            ? new EntityReference(m.LogicalName, id)
-            : new EntityReference(m.LogicalName, ElasticEndpoints.Key(SystemAttributes.PrimaryIdName(m), id, partition)) { Id = id };
+            ? new RecordReference { LogicalName = m.LogicalName!, Id = id }
+            : new RecordReference { LogicalName = m.LogicalName!, Id = id, KeyAttributes = ElasticEndpoints.RecordKey(SystemAttributes.PrimaryIdName(m), id, partition) };
 
     private static IReadOnlyList<OneToManyRelationship> Relationships(HttpContext context) =>
         context.RequestServices.GetRequiredService<IMetadataStore>().GetOneToManyDefinitions();
@@ -640,20 +660,22 @@ public static class EntitySetController
                 throw XrmdFaultException.InvalidArgument(
                     $"Could not find a property named '{name}' on type '{ODataEdmModelBuilder.Namespace}.{m.LogicalName}': a party list is read with " +
                     $"$expand={m.LogicalName}_activity_parties.");
-        var columns = select.Length == 0 ? (WebApiHiddenAttributes.VisibleColumns(m) is { } visible ? new ColumnSet(visible.ToArray()) : new ColumnSet(true)) : new ColumnSet(select.Select(AttributeName).Distinct().ToArray());
-        // The version feeds @odata.etag even when not selected.
+        var columns = select.Length == 0
+            ? (WebApiHiddenAttributes.VisibleColumns(m) is { } visible ? new ColumnSelection { Columns = [.. visible] } : new ColumnSelection { AllColumns = true })
+            : new ColumnSelection { Columns = [.. select.Select(AttributeName).Distinct()] };
+        // The version feeds @odata.etag even when not selected (appended last).
         var addVersion = !columns.AllColumns && !columns.Columns.Contains(TypeMapping.VersionNumber)
                          && m.Attributes?.Any(a => a.LogicalName == TypeMapping.VersionNumber) == true;
-        if (addVersion) columns.AddColumn(TypeMapping.VersionNumber);
+        if (addVersion) columns.Columns.Add(TypeMapping.VersionNumber);
 
         // Plan 3.4: a row of an elastic table is read in its partition (none: a row stored without one).
-        var entity = ElasticTables.IsElastic(m)
-            ? (Entity)(await service.ExecuteAsync(new RetrieveRequest { Target = Reference(m, id, partition), ColumnSet = columns },
-                context.RequestAborted)).Results["Entity"]
-            : await service.RetrieveAsync(m.LogicalName!, id, columns, context.RequestAborted);
-        if (addVersion) entity.Attributes.Remove(TypeMapping.VersionNumber);
-        var unreadable = HasNull([entity]) ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted) : null;
-        return ODataJson.Result(context, ODataJson.ToJson(entity, m, ODataJson.BaseUrl(context.Request), select, includeFormattedValues,
+        var retrieve = DoorRequest(DoorMessage.Retrieve,
+            ElasticTables.IsElastic(m) ? Reference(m, id, partition) : new RecordReference { LogicalName = m.LogicalName!, Id = id });
+        retrieve["ColumnSet"] = columns;
+        var record = (Record)(await service.ExecuteAsync(retrieve, context.RequestAborted)).Results["Entity"]!;
+        if (addVersion) record.Attributes.Remove(TypeMapping.VersionNumber);
+        var unreadable = HasNull([record]) ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted) : null;
+        return ODataJson.Result(context, ODataJson.ToJson(record, m, ODataJson.BaseUrl(context.Request), select, includeFormattedValues,
             relationships: Relationships(context), unreadable: unreadable), status);
     }
 

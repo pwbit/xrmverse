@@ -1,0 +1,69 @@
+==== fetchXml ====
+--- a link-entity column, formatted values
+> GET /api/data/v9.2/new_f6bplains?fetchXml=%3Cfetch%3E%3Centity%20name%3D%27new_f6bplain%27%3E%3Cattribute%20name%3D%27new_name%27%2F%3E%3Cattribute%20name%3D%27new_count%27%2F%3E%3Cattribute%20name%3D%27new_accountid%27%2F%3E%3Cfilter%3E%3Ccondition%20attribute%3D%27new_name%27%20operator%3D%27like%27%20value%3D%27f6b%20q%25%27%2F%3E%3C%2Ffilter%3E%3Corder%20attribute%3D%27new_name%27%2F%3E%3Clink-entity%20name%3D%27account%27%20from%3D%27accountid%27%20to%3D%27new_accountid%27%20alias%3D%27acc%27%20link-type%3D%27outer%27%3E%3Cattribute%20name%3D%27name%27%2F%3E%3Cattribute%20name%3D%27telephone1%27%2F%3E%3C%2Flink-entity%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains","@Microsoft.Dynamics.CRM.totalrecordcount":-1,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"new_f6bplainid":"{a:row q1}","new_name":"f6b q1","new_count@OData.Community.Display.V1.FormattedValue":"10","new_count":10,"_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6b query account 1","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 1}","acc.name":"f6b query account 1","acc.telephone1":"555-0701"},{"new_f6bplainid":"{a:row q2}","new_name":"f6b q2","new_count@OData.Community.Display.V1.FormattedValue":"20","new_count":20,"_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6b query account 1","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 1}","acc.name":"f6b query account 1","acc.telephone1":"555-0701"},{"new_f6bplainid":"{a:row q3}","new_name":"f6b q3","new_count@OData.Community.Display.V1.FormattedValue":"30","new_count":30,"_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6b query account 1","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 1}","acc.name":"f6b query account 1","acc.telephone1":"555-0701"},{"new_f6bplainid":"{a:row q4}","new_name":"f6b q4","new_count@OData.Community.Display.V1.FormattedValue":"40","new_count":40,"_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6b query account 2","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 2}","acc.name":"f6b query account 2","acc.telephone1":"555-0702"}]}
+--- an aggregate, formatted values
+> GET /api/data/v9.2/new_f6bplains?fetchXml=%3Cfetch%20aggregate%3D%27true%27%3E%3Centity%20name%3D%27new_f6bplain%27%3E%3Cattribute%20name%3D%27new_accountid%27%20alias%3D%27account%27%20groupby%3D%27true%27%2F%3E%3Cattribute%20name%3D%27new_count%27%20alias%3D%27total%27%20aggregate%3D%27sum%27%2F%3E%3Cattribute%20name%3D%27new_count%27%20alias%3D%27average%27%20aggregate%3D%27avg%27%2F%3E%3Cattribute%20name%3D%27new_name%27%20alias%3D%27rows%27%20aggregate%3D%27count%27%2F%3E%3Cattribute%20name%3D%27new_count%27%20alias%3D%27highest%27%20aggregate%3D%27max%27%2F%3E%3Cfilter%3E%3Ccondition%20attribute%3D%27new_name%27%20operator%3D%27like%27%20value%3D%27f6b%20q%25%27%2F%3E%3C%2Ffilter%3E%3Corder%20alias%3D%27account%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains","@Microsoft.Dynamics.CRM.totalrecordcount":-1,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"account@OData.Community.Display.V1.FormattedValue":"f6b query account 1","account":"{a:account 1}","total@OData.Community.Display.V1.FormattedValue":"60","total":60,"average@OData.Community.Display.V1.FormattedValue":"20","average":20,"rows@OData.Community.Display.V1.FormattedValue":"3","rows":3,"highest@OData.Community.Display.V1.FormattedValue":"30","highest":30},{"account@OData.Community.Display.V1.FormattedValue":"f6b query account 2","account":"{a:account 2}","total@OData.Community.Display.V1.FormattedValue":"40","total":40,"average@OData.Community.Display.V1.FormattedValue":"40","average":40,"rows@OData.Community.Display.V1.FormattedValue":"1","rows":1,"highest@OData.Community.Display.V1.FormattedValue":"40","highest":40}]}
+==== $apply ====
+--- groupby new_text, sum of new_count, ordered by new_text
+> GET /api/data/v9.2/new_f6bplains?$apply=filter(startswith(new_name,'f6b q'))/groupby((new_text),aggregate(new_count with sum as total))&$orderby=new_text
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains","value":[{"new_text":"even","total":40},{"new_text":"odd","total":60}]}
+==== $expand with a secured column ====
+--- the collection
+> (as the administrator)
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name&$expand=new_accountid($select=name,telephone1)
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name,new_accountid(name,telephone1))","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1","telephone1":"555-0701"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1","telephone1":"555-0701"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q3}","new_name":"f6b q3","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1","telephone1":"555-0701"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q4}","new_name":"f6b q4","new_accountid":{"accountid":"{a:account 2}","name":"f6b query account 2","telephone1":"555-0702"}}]}
+--- the collection
+> (as a caller without a field permission on telephone1)
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name&$expand=new_accountid($select=name,telephone1)
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name,new_accountid(name,telephone1))","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q3}","new_name":"f6b q3","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q4}","new_name":"f6b q4","new_accountid":{"accountid":"{a:account 2}","name":"f6b query account 2"}}]}
+--- by id
+> (as the administrator)
+> GET /api/data/v9.2/new_f6bplains({a:row q1})?$select=new_name&$expand=new_accountid($select=name,telephone1)
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name,new_accountid(name,telephone1))/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1","telephone1":"555-0701"}}
+--- by id
+> (as a caller without a field permission on telephone1)
+> GET /api/data/v9.2/new_f6bplains({a:row q1})?$select=new_name&$expand=new_accountid($select=name,telephone1)
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name,new_accountid(name,telephone1))/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1","new_accountid":{"accountid":"{a:account 1}","name":"f6b query account 1"}}
+==== paging ====
+--- odata.maxpagesize=1
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name
+> Prefer: odata.maxpagesize=1
+< 200 OK
+< Preference-Applied: odata.maxpagesize=1
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1"}],"@odata.nextLink":"{base}/api/data/v9.2/new_f6bplains?$select=new_name\u0026$filter=startswith(new_name,\u0027f6b%20q\u0027)\u0026$orderby=new_name\u0026$skiptoken=%3Ccookie%20pagenumber%3D%222%22%20pagingcookie%3D%22%26lt%3Bcookie%20page%3D%26quot%3B1%26quot%3B%26gt%3B%26lt%3Bnew_f6bplainid%20last%3D%26quot%3B%7B{a:row q1}%7D%26quot%3B%20first%3D%26quot%3B%7B{a:row q1}%7D%26quot%3B%20%2F%26gt%3B%26lt%3B%2Fcookie%26gt%3B%22%20istracking%3D%22False%22%20%2F%3E"}
+--- the next link
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b%20q')&$orderby=new_name&$skiptoken=%3Ccookie%20pagenumber%3D%222%22%20pagingcookie%3D%22%26lt%3Bcookie%20page%3D%26quot%3B1%26quot%3B%26gt%3B%26lt%3Bnew_f6bplainid%20last%3D%26quot%3B%7B{a:row q1}%7D%26quot%3B%20first%3D%26quot%3B%7B{a:row q1}%7D%26quot%3B%20%2F%26gt%3B%26lt%3B%2Fcookie%26gt%3B%22%20istracking%3D%22False%22%20%2F%3E
+> Prefer: odata.maxpagesize=1
+< 200 OK
+< Preference-Applied: odata.maxpagesize=1
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2"}],"@odata.nextLink":"{base}/api/data/v9.2/new_f6bplains?$select=new_name\u0026$filter=startswith(new_name,\u0027f6b%20q\u0027)\u0026$orderby=new_name\u0026$skiptoken=%3Ccookie%20pagenumber%3D%223%22%20pagingcookie%3D%22%26lt%3Bcookie%20page%3D%26quot%3B2%26quot%3B%26gt%3B%26lt%3Bnew_f6bplainid%20last%3D%26quot%3B%7B{a:row q2}%7D%26quot%3B%20first%3D%26quot%3B%7B{a:row q2}%7D%26quot%3B%20%2F%26gt%3B%26lt%3B%2Fcookie%26gt%3B%22%20istracking%3D%22False%22%20%2F%3E"}
+==== count ====
+--- $count=true with the count annotations
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name&$count=true
+> Prefer: odata.include-annotations="Microsoft.Dynamics.CRM.totalrecordcount,Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded"
+< 200 OK
+< Preference-Applied: odata.include-annotations="Microsoft.Dynamics.CRM.totalrecordcount,Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name)","@odata.count":4,"@Microsoft.Dynamics.CRM.totalrecordcount":4,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q3}","new_name":"f6b q3"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q4}","new_name":"f6b q4"}]}
+--- $count=true without annotations
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name&$count=true
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name)","@odata.count":4,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q3}","new_name":"f6b q3"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q4}","new_name":"f6b q4"}]}
+--- the count annotations without $count
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&$filter=startswith(new_name,'f6b q')&$orderby=new_name
+> Prefer: odata.include-annotations="Microsoft.Dynamics.CRM.*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="Microsoft.Dynamics.CRM.*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6bplains(new_name)","@Microsoft.Dynamics.CRM.totalrecordcount":-1,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q1}","new_name":"f6b q1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q2}","new_name":"f6b q2"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q3}","new_name":"f6b q3"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6bplainid":"{a:row q4}","new_name":"f6b q4"}]}

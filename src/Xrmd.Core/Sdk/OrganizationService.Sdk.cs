@@ -114,27 +114,12 @@ public sealed partial class OrganizationService : IOrganizationService
     /// <summary>
     /// Deletes the record through the pipeline. The Delete of a managed <c>solution</c> row is its uninstall instead (plan 2.6,
     /// ruling M9: <see cref="SolutionUninstaller"/>, outside the pipeline, in a transaction of its own, refused when it would
-    /// drop data, ruling M10).
+    /// drop data, ruling M10). Since S.2f6b1 the body is the model door's <see cref="DeleteRecordAsync"/> (its signature names no SDK
+    /// type).
     /// </summary>
     /// <exception cref="XrmdFaultException">ObjectDoesNotExist (404) when the record does not exist; the refusals of the
     /// uninstall.</exception>
-    public async Task DeleteAsync(string entityName, Guid id, CancellationToken ct = default)
-    {
-        DemandNotLocked("Delete");
-        var m = ops.EntityOf(entityName);
-        if (m.LogicalName == SolutionDeleter.Table)
-        {
-            if (changeSet?.Session is not null)
-                throw XrmdFaultException.InvalidArgument("A solution cannot be deleted in a change set: its uninstall commits in a transaction of its own.");
-            var caller = await callerResolver.ResolveAsync(ct);
-            if (await uninstaller.ManagedNameAsync(id, ct) is { } managed)
-            {
-                await uninstaller.UninstallAsync(caller, managed, new UninstallOptions(DropData: false, DryRun: false, FromSdk: true), ct);
-                return;
-            }
-        }
-        await RunAsync(new DeleteRequest { Target = new EntityReference(entityName, id) }, false, ct);
-    }
+    public Task DeleteAsync(string entityName, Guid id, CancellationToken ct = default) => DeleteRecordAsync(entityName, id, ct);
 
     /// <summary>
     /// Runs a <see cref="QueryExpression"/>, <see cref="QueryByAttribute"/> or <see cref="FetchExpression"/> (see
@@ -210,7 +195,8 @@ public sealed partial class OrganizationService : IOrganizationService
 
     /// <summary>
     /// <paramref name="to"/> with the parameters of <paramref name="from"/> that name the row's partition (<c>partitionId</c>), so
-    /// the request the organization service rebuilds for the pipeline keeps them.
+    /// the request the organization service rebuilds for the pipeline keeps them. The SDK twin of the model door's
+    /// <c>CarryPartition</c>: a change to one goes to both.
     /// </summary>
     private static T CarryParameters<T>(OrganizationRequest from, T to) where T : OrganizationRequest
     {
@@ -222,7 +208,10 @@ public sealed partial class OrganizationService : IOrganizationService
         return to;
     }
 
-    /// <summary><paramref name="to"/> with the <see cref="ElasticRecords.SessionToken"/> of <paramref name="from"/>, if any.</summary>
+    /// <summary>
+    /// <paramref name="to"/> with the <see cref="ElasticRecords.SessionToken"/> of <paramref name="from"/>, if any. The SDK twin of the
+    /// model door's <c>CarrySessionToken(Response, Response)</c>: a change to one goes to both.
+    /// </summary>
     private static T CarrySessionToken<T>(OrganizationResponse from, T to) where T : OrganizationResponse
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -233,7 +222,8 @@ public sealed partial class OrganizationService : IOrganizationService
 
     /// <summary>
     /// True when the Retrieve or Delete of <paramref name="target"/> must reach the pipeline with the reference as given (its key
-    /// attributes and partition): a reference by key, or any reference to an elastic table.
+    /// attributes and partition): a reference by key, or any reference to an elastic table. The SDK twin of the model door's
+    /// <c>NeedsKey(TableDefinition, RecordReference)</c>: a change to one goes to both.
     /// </summary>
     private static bool NeedsKey(TableDefinition table, EntityReference target)
     {
@@ -281,6 +271,18 @@ public sealed partial class OrganizationService : IOrganizationService
     }
 
     /// <summary>
+    /// The model door's answer (S.2f6b1): <paramref name="response"/>, the model entry's answer to <paramref name="request"/>, read in
+    /// when it is an unread shell (a typed response nothing converted, such as the standard Upsert's, S.2e3c3a), with the mirror the
+    /// model entry registered the request with, as the pipeline reads an inner answer; any other response is returned as it is.
+    /// </summary>
+    private static Response ReadAnswer(Request request, Response response)
+    {
+        if (SdkMirror.For(request) is { } mirror && mirror.IsUnread(response) && mirror.TryGetSdk(response, out var sdk))
+            mirror.In((OrganizationResponse)sdk!);
+        return response;
+    }
+
+    /// <summary>
     /// The SDK edge of <see cref="ReadMetadataAsync"/> (S.2e3c3b2b2, Decision 5): the request crosses into the model in a mirror of its
     /// own (the read raises nothing, so the 403 of a non-member still comes first), and the model response is paired with today's typed
     /// SDK response (<see cref="CoreResponses.Typed"/>, named with the canonical name) and written out once: each definition the read
@@ -313,14 +315,7 @@ public sealed partial class OrganizationService : IOrganizationService
         return mirror.Out(response)!;
     }
 
-    private void RefuseOutsideChangeSet(OrganizationRequest request)
-    {
-        if (changeSet?.Session is null) return;
-        var name = request.RequestName;
-        if (OwnTransactionMessages.Contains(name) || AuditMessages.IsAuditMessage(name) || AutoNumberMessages.IsAutoNumberMessage(name)
-            || MetadataOperations.IsMetadataMessage(name))
-            throw XrmdFaultException.InvalidArgument($"The {name} message cannot run in a change set: it commits in a transaction of its own.");
-    }
+    private void RefuseOutsideChangeSet(OrganizationRequest request) => RefuseOutsideChangeSet(request.RequestName);
 
     /// <summary>
     /// Upserts <paramref name="target"/>: the <c>Upsert</c> message, as <see cref="ExecuteAsync(OrganizationRequest, CancellationToken)"/> runs it. With
@@ -570,7 +565,8 @@ public sealed partial class OrganizationService : IOrganizationService
 
     /// <summary>
     /// Carries the optional parameter <c>SuppressDuplicateDetection</c> of a Create or Update over to the request the pipeline runs
-    /// (plan 2.15, ruling D1); the core checks its value.
+    /// (plan 2.15, ruling D1); the core checks its value. The SDK twin of the model door's
+    /// <c>CopySuppressDuplicateDetection(Request, Request)</c>: a change to one goes to both.
     /// </summary>
     private static void CopySuppressDuplicateDetection(OrganizationRequest from, OrganizationRequest to)
     {

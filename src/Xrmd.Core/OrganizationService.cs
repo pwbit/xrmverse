@@ -6,10 +6,12 @@ using Xrmd.Core.Errors;
 using Xrmd.Core.Solutions;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Bulk;
+using Xrmd.Pipeline.Merge;
 using Xrmd.Query.Model;
 using Xrmd.Solution;
 
@@ -23,6 +25,12 @@ namespace Xrmd.Core;
 /// caller, the organization id, and the run of a model request through the pipeline's model entry
 /// (<see cref="PipelineExecutor.ExecuteModelAsync"/>). The SDK edge (<c>Sdk/OrganizationService.Sdk.cs</c>) holds every public SDK
 /// member, crosses the caller's request into the model once, and answers with the SDK twin of the model response.
+/// </para>
+/// <para>
+/// S.2f6b1 (Decisions 2 and 3): this part also holds the model door, the model twins of the SDK members a front end on the model calls
+/// for the record messages (<see cref="ExecuteAsync(Request, CancellationToken)"/> for Create, Retrieve, Update, Upsert and Delete,
+/// <see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>, <see cref="RetrieveRecordsAsync"/> and
+/// <see cref="DeleteRecordAsync"/>), with the checks the SDK edge shares with it.
 /// </para>
 /// </summary>
 public sealed partial class OrganizationService(
@@ -152,6 +160,218 @@ public sealed partial class OrganizationService(
         var request = new Request { Name = "RetrieveMultiple", Parameters = { ["Query"] = placeholder } };
         QueryModelHint.Attach(request, query, placeholder);
         return request;
+    }
+
+    /// <summary>
+    /// The model door (S.2f6b1, Decisions 2 and 3): a model Create, Retrieve, Update, Upsert or Delete (the name compared ordinal),
+    /// answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the pipeline runs
+    /// built with its parameters in the same order, run through the pipeline's model entry
+    /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name.
+    /// The caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity.
+    /// </summary>
+    /// <returns>Create: <c>id</c> and, when the run answered one, the session token; Retrieve: <c>Entity</c>; Update: the session token
+    /// when answered; Upsert: the pipeline's response (<c>RecordCreated</c>, <c>Target</c>); Delete: no result.</returns>
+    /// <exception cref="NotSupportedException">Any other message: S.2f6b2 adds the next ones.</exception>
+    /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
+    /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults.</exception>
+    public Task<Response> ExecuteAsync(Request request, CancellationToken ct = default) => ExecuteModelAsync(request, false, ct);
+
+    /// <summary>
+    /// Upserts <paramref name="target"/> through the model door (the model twin of the SDK <c>UpsertAsync(Entity, bool, bool?, …)</c>,
+    /// the Web API's PATCH, #76 ruling B11): with <paramref name="createOnly"/> an existing row of a standard table is a 412
+    /// DuplicateRecord, raised inside the Upsert's transaction; the mark is not a request parameter.
+    /// </summary>
+    /// <param name="suppressDuplicateDetection">The duplicate check of the inner Create or Update; null leaves the default.</param>
+    /// <returns>The pipeline's response, with <c>RecordCreated</c> and <c>Target</c>.</returns>
+    public async Task<Response> UpsertAsync(Record target, bool createOnly, bool? suppressDuplicateDetection, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var request = new Request { Name = ElasticUpsert.MessageName, Parameters = { ["Target"] = target } };
+        if (suppressDuplicateDetection is { } suppress) request[Duplicates.DuplicateFinder.SuppressParameter] = suppress;
+        return await ExecuteModelAsync(request, createOnly, ct);
+    }
+
+    /// <summary>
+    /// Runs a query already in the <see cref="QueryModel"/> form for the resolved caller, on the model (the twin of the SDK
+    /// <c>RetrieveMultipleAsync(QueryModel)</c>): the rows are the core's own records.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; InvalidArgument (400) for an invalid or
+    /// unsupported query; AggregateQueryRecordLimitExceeded (400).</exception>
+    public async Task<RecordCollection> RetrieveRecordsAsync(QueryModel query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return (RecordCollection)(await RunDoorAsync(QueryRequest(query), ct)).Results["EntityCollection"]!;
+    }
+
+    /// <summary>
+    /// Deletes the record through the pipeline, on the model. The Delete of a managed <c>solution</c> row is its uninstall instead
+    /// (plan 2.6, ruling M9: <see cref="SolutionUninstaller"/>, outside the pipeline, in a transaction of its own, refused when it
+    /// would drop data, ruling M10).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">ObjectDoesNotExist (404) when the record does not exist; the refusals of the
+    /// uninstall.</exception>
+    public async Task DeleteRecordAsync(string entityName, Guid id, CancellationToken ct = default)
+    {
+        DemandNotLocked("Delete");
+        var m = ops.TableOf(entityName);
+        if (m.LogicalName == SolutionDeleter.Table)
+        {
+            if (changeSet?.Session is not null)
+                throw XrmdFaultException.InvalidArgument("A solution cannot be deleted in a change set: its uninstall commits in a transaction of its own.");
+            var caller = await callerResolver.ResolveAsync(ct);
+            if (await uninstaller.ManagedNameAsync(id, ct) is { } managed)
+            {
+                await uninstaller.UninstallAsync(caller, managed, new UninstallOptions(DropData: false, DryRun: false, FromSdk: true), ct);
+                return;
+            }
+        }
+        await RunAsync(new Request { Name = "Delete", Parameters = { ["Target"] = new RecordReference { LogicalName = entityName, Id = id } } }, null, ct);
+    }
+
+    /// <summary>
+    /// The model door's switch (Decision 2): <paramref name="createOnly"/> is the create-only flag of an Upsert
+    /// (<see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>; a parameter, never a mark on the caller's request).
+    /// </summary>
+    private async Task<Response> ExecuteModelAsync(Request request, bool createOnly, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName))
+            throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
+        var name = request.Name;
+        DemandNotLocked(name);
+        RefuseOutsideChangeSet(name);
+        switch (name)
+        {
+            case "Create":
+                var created = CoreOperations.Parameter<Record>(request, "Target", "Entity");
+                ops.ValidateRecord(created, isCreate: true);
+                var create = new Request { Name = "Create", Parameters = { ["Target"] = created } };
+                if (request.Parameters.TryGetValue("SolutionUniqueName", out var solution) && solution is string { Length: > 0 })
+                    create["SolutionUniqueName"] = solution;
+                CopySuppressDuplicateDetection(request, create);
+                var createdResponse = await RunDoorAsync(CarryPartition(request, create), ct);
+                return CarrySessionToken(createdResponse, new Response { Name = "Create", Results = { ["id"] = (Guid)createdResponse.Results["id"]! } });
+            case "Retrieve":
+                UnmaskedData.Refuse(request);
+                var target = CoreOperations.Parameter<RecordReference>(request, "Target", "EntityReference");
+                Record entity;
+                if (NeedsKey(ops.TableOf(target.LogicalName), target))
+                {
+                    // Plan 3.4: a row by key or of an elastic table keeps its key attributes and partition.
+                    var keyed = new Request
+                    {
+                        Name = "Retrieve",
+                        Parameters = { ["Target"] = target, ["ColumnSet"] = CoreOperations.Parameter<ColumnSelection>(request, "ColumnSet", "ColumnSet") },
+                    };
+                    entity = (Record)(await RunDoorAsync(CarryPartition(request, keyed), ct)).Results["Entity"]!;
+                }
+                else
+                {
+                    var columns = CoreOperations.Parameter<ColumnSelection>(request, "ColumnSet", "ColumnSet");
+                    ops.TableOf(target.LogicalName);
+                    var byId = new Request
+                    {
+                        Name = "Retrieve",
+                        Parameters = { ["Target"] = new RecordReference { LogicalName = target.LogicalName, Id = target.Id }, ["ColumnSet"] = columns },
+                    };
+                    entity = (Record)(await RunDoorAsync(byId, ct)).Results["Entity"]!;
+                }
+                return new Response { Name = "Retrieve", Results = { ["Entity"] = entity } };
+            case "Update":
+                var updated = CoreOperations.Parameter<Record>(request, "Target", "Entity");
+                ops.ValidateRecord(updated, isCreate: false);
+                var update = new Request { Name = "Update", Parameters = { ["Target"] = updated } };
+                CopySuppressDuplicateDetection(request, update);
+                return CarrySessionToken(await RunDoorAsync(CarryPartition(request, update), ct), new Response { Name = "Update" });
+            case "Delete":
+                var deleted = CoreOperations.Parameter<RecordReference>(request, "Target", "EntityReference");
+                if (NeedsKey(ops.TableOf(deleted.LogicalName), deleted))
+                    await RunDoorAsync(CarryPartition(request, new Request { Name = "Delete", Parameters = { ["Target"] = deleted } }), ct); // plan 3.4
+                else
+                    await DeleteRecordAsync(deleted.LogicalName, deleted.Id, ct);
+                return new Response { Name = "Delete" };
+            default: // ElasticUpsert.MessageName
+                // Plan 3.4, ruling E6 (elastic) and #76, ruling B10 (standard: an inner Create or Update in the pipeline).
+                var upserted = CoreOperations.Parameter<Record>(request, "Target", "Entity");
+                var upsert = new Request { Name = ElasticUpsert.MessageName, Parameters = { ["Target"] = upserted } };
+                if (ElasticTables.IsElastic(ops.TableOf(upserted.LogicalName)))
+                {
+                    // The elastic Upsert replaces the row and never reads the create-only mark: refuse it rather than ignore it.
+                    if (createOnly)
+                        throw XrmdFaultException.InvalidArgument(
+                            $"Create-only upsert is not supported for the elastic table '{upserted.LogicalName}'.");
+                    ops.ValidateRecord(upserted, isCreate: true);
+                }
+                else
+                    // Standard: the inner Create or Update validates the target with its own rules and gets the optional parameters
+                    // a direct Create or Update would get (StandardUpsert.CarryParameters).
+                    CopySuppressDuplicateDetection(request, upsert);
+                var crossed = CarryPartition(request, upsert);
+                if (createOnly) StandardUpsert.MarkCreateOnly(crossed);
+                return await RunDoorAsync(crossed, ct);
+        }
+    }
+
+    /// <summary>
+    /// A request of the model door run as <see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/> runs it, its answer
+    /// read in when the model entry gave back an unread shell (<c>ReadAnswer</c>), so the door's answer holds the results.
+    /// </summary>
+    private async Task<Response> RunDoorAsync(Request request, CancellationToken ct) => ReadAnswer(request, await RunAsync(request, null, ct));
+
+    /// <summary>
+    /// Carries the optional parameter <c>SuppressDuplicateDetection</c> of a model Create, Update or Upsert over to the request the
+    /// pipeline runs (plan 2.15, ruling D1); the core checks its value.
+    /// </summary>
+    private static void CopySuppressDuplicateDetection(Request from, Request to)
+    {
+        if (from.Parameters.TryGetValue(Duplicates.DuplicateFinder.SuppressParameter, out var suppress))
+            to[Duplicates.DuplicateFinder.SuppressParameter] = suppress;
+    }
+
+    /// <summary>
+    /// <paramref name="to"/> with the parameters of <paramref name="from"/> that name the row's partition (<c>partitionId</c>, any
+    /// case), so the request the organization service rebuilds for the pipeline keeps them.
+    /// </summary>
+    private static Request CarryPartition(Request from, Request to)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(to);
+        foreach (var (name, value) in from.Parameters)
+            if (string.Equals(name, ElasticRecordKey.PartitionIdParameter, StringComparison.OrdinalIgnoreCase))
+                to[name] = value;
+        return to;
+    }
+
+    /// <summary><paramref name="to"/> with the <see cref="ElasticRecords.SessionToken"/> of <paramref name="from"/>, if any.</summary>
+    private static Response CarrySessionToken(Response from, Response to)
+    {
+        if (from.Results.TryGetValue(ElasticRecords.SessionToken, out var token)) to.Results[ElasticRecords.SessionToken] = token;
+        return to;
+    }
+
+    /// <summary>
+    /// True when the Retrieve or Delete of <paramref name="target"/> must reach the pipeline with the reference as given (its key
+    /// attributes and partition): a reference by key, or any reference to an elastic table.
+    /// </summary>
+    private static bool NeedsKey(TableDefinition table, RecordReference target)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(target);
+        return target.KeyAttributes is { Count: > 0 } || ElasticTables.IsElastic(table);
+    }
+
+    /// <summary>
+    /// A message that commits in a transaction of its own (<see cref="OwnTransactionMessages"/>, the audit, autonumber and metadata
+    /// messages) is refused while a change set is open.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 in an open change set.</exception>
+    private void RefuseOutsideChangeSet(string requestName)
+    {
+        if (changeSet?.Session is null) return;
+        var name = requestName;
+        if (OwnTransactionMessages.Contains(name) || AuditMessages.IsAuditMessage(name) || AutoNumberMessages.IsAutoNumberMessage(name)
+            || MetadataOperations.IsMetadataMessage(name))
+            throw XrmdFaultException.InvalidArgument($"The {name} message cannot run in a change set: it commits in a transaction of its own.");
     }
 
     /// <summary>

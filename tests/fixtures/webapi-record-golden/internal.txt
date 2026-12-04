@@ -1,0 +1,761 @@
+==== subscription ====
+--- subscribe (subscription)
+  dumps: 3
+  --- dump Create|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:subscriber}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @11
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"Create:xrmverse_flowsubscription:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @13
+    PostEntityImagesCollection: EntityImageCollection[][0] @14
+    PreEntityImages: EntityImageCollection[0] @15
+    PreEntityImagesCollection: EntityImageCollection[][0] @16
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @17
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Create|20|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:subscriber}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @19
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"Create:xrmverse_flowsubscription:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @20
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @21
+    PostEntityImagesCollection: EntityImageCollection[][0] @22
+    PreEntityImages: EntityImageCollection[0] @23
+    PreEntityImagesCollection: EntityImageCollection[][0] @24
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @17
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Create|40|0|1 ---
+  Context: @25
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:subscriber}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @10
+      id: Guid:{a:subscription}
+    OwningExtension: EntityReference @26
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"Create:xrmverse_flowsubscription:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @27
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @28
+    PostEntityImagesCollection: EntityImageCollection[][0] @29
+    PreEntityImages: EntityImageCollection[0] @30
+    PreEntityImagesCollection: EntityImageCollection[][0] @31
+    PrimaryEntityId: Guid:{a:subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @17
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  row: xrmverse_name="new_f6akinds: create,update", xrmverse_table="new_f6akinds", xrmverse_changes=3, xrmverse_filteringcolumns=null, xrmverse_callbackhost="127.0.0.1", ownerid={a:subscriber}, owninguser={a:subscriber}, owningbusinessunit={businessunit}, createdby={a:subscriber}, modifiedby={a:subscriber}, statecode=0, statuscode=1
+--- subscribe (user-level reader's subscription)
+  dumps: 3
+  --- dump Create|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id7}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:user-level reader}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id8}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @11
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"Create:xrmverse_flowsubscription:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @13
+    PostEntityImagesCollection: EntityImageCollection[][0] @14
+    PreEntityImages: EntityImageCollection[0] @15
+    PreEntityImagesCollection: EntityImageCollection[][0] @16
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @17
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Create|20|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id7}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:user-level reader}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id8}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @19
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"Create:xrmverse_flowsubscription:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @20
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @21
+    PostEntityImagesCollection: EntityImageCollection[][0] @22
+    PreEntityImages: EntityImageCollection[0] @23
+    PreEntityImagesCollection: EntityImageCollection[][0] @24
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @17
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Create|40|0|1 ---
+  Context: @25
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id7}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: Entity(xrmverse_flowsubscription) @3
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[6] @4
+          ownerid: EntityReference @5
+            LogicalName: String:"systemuser"
+            Id: Guid:{a:user-level reader}
+            Name: null
+            KeyAttributes: KeyAttributeCollection[0] @6
+            RowVersion: null
+          xrmverse_callbackhost: String:"127.0.0.1"
+          xrmverse_changes: Int32:3
+          xrmverse_filteringcolumns: null
+          xrmverse_name: String:"new_f6akinds: create,update"
+          xrmverse_table: String:"new_f6akinds"
+        FormattedValues: FormattedValueCollection[0] @7
+        KeyAttributes: KeyAttributeCollection[0] @8
+        RelatedEntities: RelatedEntityCollection[0] @9
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Create"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id8}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @10
+      id: Guid:{a:user-level reader's subscription}
+    OwningExtension: EntityReference @26
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"Create:xrmverse_flowsubscription:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @27
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @28
+    PostEntityImagesCollection: EntityImageCollection[][0] @29
+    PreEntityImages: EntityImageCollection[0] @30
+    PreEntityImagesCollection: EntityImageCollection[][0] @31
+    PrimaryEntityId: Guid:{a:user-level reader's subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @17
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  row: xrmverse_name="new_f6akinds: create,update", xrmverse_table="new_f6akinds", xrmverse_changes=3, xrmverse_filteringcolumns=null, xrmverse_callbackhost="127.0.0.1", ownerid={a:user-level reader}, owninguser={a:user-level reader}, owningbusinessunit={businessunit}, createdby={a:user-level reader}, modifiedby={a:user-level reader}, statecode=0, statuscode=1
+==== notification ====
+--- create of a row of every kind: subscription, 1 job(s)
+  ownerid={a:subscriber}, name="Flow notification: new_f6akinds create", regardingobjectid=null, primaryentitytype="new_f6akinds", statecode=0
+  data (the row's members by name): {"subscriptionId":"{a:subscription}","attempt":1,"body":{"change":"create","table":"new_f6akinds","id":"{a:row of every kind}","row":{"_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_new_accountid_value":"{a:account}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_transactioncurrencyid_value":"{a:base currency}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","createdon":"{date}","exchangerate":1,"modifiedon":"{date}","new_bigint":9007199254740993,"new_bool":true,"new_choice":2,"new_choices":"1,2","new_date":"2001-02-03T00:00:00Z","new_decimal":12.34,"new_double":1.25,"new_f6akindsid":"{a:row of every kind}","new_int":42,"new_memo":"f6b memo","new_money":12.5,"new_money_base":12.5,"new_name":"f6b internal","new_when":"2001-02-03T04:05:06Z","statecode":0,"statuscode":1,"versionnumber":"{version}"}}}
+--- create of a row of every kind: user-level reader's subscription, 0 job(s)
+--- update of that row: subscription, 1 job(s)
+  ownerid={a:subscriber}, name="Flow notification: new_f6akinds update", regardingobjectid=null, primaryentitytype="new_f6akinds", statecode=0
+  data (the row's members by name): {"subscriptionId":"{a:subscription}","attempt":1,"body":{"change":"update","table":"new_f6akinds","id":"{a:row of every kind}","row":{"_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_new_accountid_value":"{a:account}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_transactioncurrencyid_value":"{a:base currency}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","createdon":"{date}","exchangerate":1,"modifiedon":"{date}","new_bigint":9007199254740993,"new_bool":true,"new_choice":2,"new_date":"2001-02-03T00:00:00Z","new_decimal":12.34,"new_double":1.25,"new_f6akindsid":"{a:row of every kind}","new_int":43,"new_memo":"f6b memo","new_money":12.5,"new_money_base":12.5,"new_name":"f6b internal","new_when":"2001-02-03T04:05:06Z","statecode":0,"statuscode":1,"versionnumber":"{version}"}}}
+--- update of that row: user-level reader's subscription, 0 job(s)
+--- create of a row whose new_memo is secured: subscription, 1 job(s)
+  ownerid={a:subscriber}, name="Flow notification: new_f6akinds create", regardingobjectid=null, primaryentitytype="new_f6akinds", statecode=0
+  data (the row's members by name): {"subscriptionId":"{a:subscription}","attempt":1,"body":{"change":"create","table":"new_f6akinds","id":"{a:row with a secured value}","row":{"_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_transactioncurrencyid_value":"{a:base currency}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","createdon":"{date}","exchangerate":1,"modifiedon":"{date}","new_f6akindsid":"{a:row with a secured value}","new_int":1,"new_name":"f6b internal secret","statecode":0,"statuscode":1,"versionnumber":"{version}"}}}
+--- create of a row whose new_memo is secured: user-level reader's subscription, 0 job(s)
+==== snapshot ====
+the subscriber, a stored row (members by name): {"_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_new_accountid_value":"{a:account}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_transactioncurrencyid_value":"{a:base currency}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","createdon":"{date}","exchangerate":1,"modifiedon":"{date}","new_bigint":9007199254740993,"new_bool":true,"new_choice":2,"new_date":"2001-02-03T00:00:00Z","new_decimal":12.34,"new_double":1.25,"new_f6akindsid":"{a:row of every kind}","new_int":43,"new_memo":"f6b memo","new_money":12.5,"new_money_base":12.5,"new_name":"f6b internal","new_when":"2001-02-03T04:05:06Z","statecode":0,"statuscode":1,"versionnumber":"{version}"}
+the subscriber, a missing row: null
+the user-level reader, a row of another owner: null
+the administrator, a stored row (members by name): {"_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_new_accountid_value":"{a:account}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_transactioncurrencyid_value":"{a:base currency}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","createdon":"{date}","exchangerate":1,"modifiedon":"{date}","new_bigint":9007199254740993,"new_bool":true,"new_choice":2,"new_date":"2001-02-03T00:00:00Z","new_decimal":12.34,"new_double":1.25,"new_f6akindsid":"{a:row of every kind}","new_int":43,"new_memo":"f6b memo","new_money":12.5,"new_money_base":12.5,"new_name":"f6b internal","new_when":"2001-02-03T04:05:06Z","statecode":0,"statuscode":1,"versionnumber":"{version}"}
+==== end of the subscriptions ====
+--- end (subscription)
+  dumps: 3
+  --- dump Delete|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id12}
+      Name: String:"Delete:xrmverse_flowsubscription:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id13}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Delete|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id14}
+      Name: String:"Delete:xrmverse_flowsubscription:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id13}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Delete|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:subscriber}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @21
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id15}
+      Name: String:"Delete:xrmverse_flowsubscription:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @22
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{a:subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id13}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  row: no row
+--- end (user-level reader's subscription)
+  dumps: 3
+  --- dump Delete|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id16}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:user-level reader's subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id17}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id12}
+      Name: String:"Delete:xrmverse_flowsubscription:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:user-level reader's subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id18}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Delete|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id16}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:user-level reader's subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id17}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id14}
+      Name: String:"Delete:xrmverse_flowsubscription:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:user-level reader's subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id18}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  --- dump Delete|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{empty}
+    BusinessUnitId: Guid:{empty}
+    CorrelationId: Guid:{id16}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:user-level reader}
+    InputParameters: ParameterCollection[1] @2
+      Target: EntityReference @3
+        LogicalName: String:"xrmverse_flowsubscription"
+        Id: Guid:{a:user-level reader's subscription}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Delete"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id17}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @21
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id15}
+      Name: String:"Delete:xrmverse_flowsubscription:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @22
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @23
+    PostEntityImagesCollection: EntityImageCollection[][0] @24
+    PreEntityImages: EntityImageCollection[0] @25
+    PreEntityImagesCollection: EntityImageCollection[][0] @26
+    PrimaryEntityId: Guid:{a:user-level reader's subscription}
+    PrimaryEntityName: String:"xrmverse_flowsubscription"
+    RequestId: Guid:{id18}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{empty}
+  row: no row
+==== solution ====
+--- DELETE of an unmanaged solution
+> DELETE /api/data/v9.2/solutions({a:solution})
+< 204 NoContent
+stored solution rows: 0

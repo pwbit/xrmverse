@@ -152,6 +152,13 @@ public static class ElasticEndpoints
         new() { { pk, id }, { ElasticTables.PartitionId, partition } };
 
     /// <summary>
+    /// The key of an elastic row on the model (<see cref="Xrmd.Model.Records.Record.KeyAttributes"/>,
+    /// <see cref="Xrmd.Model.Records.RecordReference.KeyAttributes"/>): its primary id, then <c>partitionid</c>, as <see cref="Key"/>.
+    /// </summary>
+    internal static Dictionary<string, object?> RecordKey(string pk, Guid id, string partition) =>
+        new(StringComparer.Ordinal) { { pk, id }, { ElasticTables.PartitionId, partition } };
+
+    /// <summary>
     /// The <c>partitionId</c> query parameter (any case), null when absent. The value is taken as given, or without its single
     /// quotes when quoted (<c>'p'</c>, a quote inside doubled), as both forms appear in Dataverse examples.
     /// </summary>
@@ -172,8 +179,21 @@ public static class ElasticEndpoints
         return found;
     }
 
-    /// <summary>Copies the session token of a write on an elastic table, if any, to the <c>x-ms-session-token</c> header.</summary>
+    /// <summary>
+    /// Copies the session token of a write on an elastic table, if any, to the <c>x-ms-session-token</c> header. Transitional: this SDK
+    /// twin of the model overload below goes with the bulk path that still calls it (S.2f6b2); until then a change to one goes to both.
+    /// </summary>
     internal static void SetSessionToken(HttpContext context, OrganizationResponse response)
+    {
+        if (response.Results.TryGetValue(ElasticRecords.SessionToken, out var token) && token is string text)
+            context.Response.Headers[ElasticRecords.SessionToken] = text;
+    }
+
+    /// <summary>
+    /// Copies the session token of a write on an elastic table answered by the organization service's model door, if any, to the
+    /// <c>x-ms-session-token</c> header.
+    /// </summary>
+    internal static void SetSessionToken(HttpContext context, Xrmd.Model.Messages.Response response)
     {
         if (response.Results.TryGetValue(ElasticRecords.SessionToken, out var token) && token is string text)
             context.Response.Headers[ElasticRecords.SessionToken] = text;

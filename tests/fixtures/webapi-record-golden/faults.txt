@@ -1,0 +1,227 @@
+==== http ====
+--- malformed body, unknown entity set
+> POST /api/data/v9.2/nosuchsets
+> {"new_name":
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- malformed body, known entity set
+> POST /api/data/v9.2/new_f6bplains
+> {"new_name":
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 12."}}
+--- invalid value with If-Match and If-None-Match
+> PATCH /api/data/v9.2/new_f6bplains({a:stored row})
+> If-Match: *
+> If-None-Match: *
+> {"new_count":"x"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"If-Match and If-None-Match cannot be combined on the same request."}}
+--- valid value with If-Match and If-None-Match
+> PATCH /api/data/v9.2/new_f6bplains({a:stored row})
+> If-Match: *
+> If-None-Match: *
+> {"new_count":2}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"If-Match and If-None-Match cannot be combined on the same request."}}
+--- create-only PATCH on the elastic table, valid value
+> PATCH /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:row 307},partitionid='f6b-p')
+> If-None-Match: *
+> {"pb_name":"f6b fault"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"If-None-Match: * is not supported on an elastic table: PATCH only updates there."}}
+--- create-only PATCH on the elastic table, invalid value
+> PATCH /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:row 307},partitionid='f6b-p')
+> If-None-Match: *
+> {"new_whole":"x"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u0022x\u0022\u0027 to the type of property \u0027new_whole\u0027 (Integer)."}}
+--- partitionId on a standard table, GET of a stored row
+> GET /api/data/v9.2/new_f6bplains({a:stored row})?partitionId=p&$select=new_name
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The partitionId parameter applies to elastic tables only; \u0027new_f6bplain\u0027 is not an elastic table."}}
+--- partitionId on a standard table, GET of a missing row
+> GET /api/data/v9.2/new_f6bplains({a:missing row})?partitionId=p&$select=new_name
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The partitionId parameter applies to elastic tables only; \u0027new_f6bplain\u0027 is not an elastic table."}}
+--- partitionId on a standard table, DELETE of a missing row
+> DELETE /api/data/v9.2/new_f6bplains({a:missing row})?partitionId=p
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The partitionId parameter applies to elastic tables only; \u0027new_f6bplain\u0027 is not an elastic table."}}
+--- duplicate, MSCRM.SuppressDuplicateDetection: false
+> POST /api/data/v9.2/new_f6bplains
+> MSCRM.SuppressDuplicateDetection: false
+> {"new_f6bplainid":"{a:row 304}","new_name":"f6b fault duplicate"}
+< 412 PreconditionFailed
+< {"error":{"code":"0x80040333","message":"A duplicate record was found: a published duplicate detection rule matches an existing record. Change the values or suppress duplicate detection."}}
+--- duplicate, MSCRM.SuppressDuplicateDetection: true
+> POST /api/data/v9.2/new_f6bplains
+> MSCRM.SuppressDuplicateDetection: true
+> {"new_f6bplainid":"{a:row 305}","new_name":"f6b fault duplicate"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6bplains({a:row 305})
+< Location: {base}/api/data/v9.2/new_f6bplains({a:row 305})
+--- duplicate, no header
+> POST /api/data/v9.2/new_f6bplains
+> {"new_f6bplainid":"{a:row 306}","new_name":"f6b fault duplicate"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6bplains({a:row 306})
+< Location: {base}/api/data/v9.2/new_f6bplains({a:row 306})
+--- duplicate, PATCH as upsert, MSCRM.SuppressDuplicateDetection: false
+> PATCH /api/data/v9.2/new_f6bplains({a:row 304})
+> MSCRM.SuppressDuplicateDetection: false
+> {"new_name":"f6b fault duplicate"}
+< 412 PreconditionFailed
+< {"error":{"code":"0x80040333","message":"A duplicate record was found: a published duplicate detection rule matches an existing record. Change the values or suppress duplicate detection."}}
+stored new_f6bplain: XrmdFaultException|0x80040217|404|new_f6bplain With Id = {a:row 304} Does Not Exist
+stored new_f6bplain: Dictionary[2]
+  new_f6bplainid: Guid:{a:row 305}
+  new_name: String:"f6b fault duplicate"
+stored new_f6bplain: Dictionary[2]
+  new_f6bplainid: Guid:{a:row 306}
+  new_name: String:"f6b fault duplicate"
+--- missing row, GET
+> GET /api/data/v9.2/new_f6bplains({a:missing row})?$select=new_name
+< 404 NotFound
+< {"error":{"code":"0x80040217","message":"new_f6bplain With Id = {a:missing row} Does Not Exist"}}
+--- missing row, PATCH with If-Match: *
+> PATCH /api/data/v9.2/new_f6bplains({a:missing row})
+> If-Match: *
+> {"new_name":"f6b fault"}
+< 404 NotFound
+< {"error":{"code":"0x80040217","message":"new_f6bplain With Id = {a:missing row} Does Not Exist"}}
+--- missing row, DELETE
+> DELETE /api/data/v9.2/new_f6bplains({a:missing row})
+< 404 NotFound
+< {"error":{"code":"0x80040217","message":"new_f6bplain With Id = {a:missing row} Does Not Exist"}}
+--- UnMaskedData on a GET of a stored row
+> GET /api/data/v9.2/new_f6bplains({a:stored row})?$select=new_name&UnMaskedData=true
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."}}
+--- UnMaskedData on a GET of a missing row
+> GET /api/data/v9.2/new_f6bplains({a:missing row})?$select=new_name&UnMaskedData=true
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."}}
+--- UnMaskedData on a GET of the collection
+> GET /api/data/v9.2/new_f6bplains?$select=new_name&UnMaskedData=true
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out."}}
+--- UnMaskedData on a GET of an unknown entity set
+> GET /api/data/v9.2/nosuchsets({a:missing row})?UnMaskedData=true
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- a body key that differs from the URL
+> PATCH /api/data/v9.2/new_f6bplains({a:stored row})
+> {"new_f6bplainid":"{a:other id}","new_name":"f6b fault other"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The primary key in the body does not match the URL."}}
+--- a body key that is the URL's
+> PATCH /api/data/v9.2/new_f6bplains({a:stored row})
+> {"new_f6bplainid":"{a:stored row}","new_name":"f6b fault same"}
+< 204 NoContent
+stored new_f6bplain: Dictionary[3]
+  new_count: Int32:1
+  new_f6bplainid: Guid:{a:stored row}
+  new_name: String:"f6b fault same"
+==== batch ====
+--- a change set: a valid POST, then a POST to the elastic table
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b"
+> --batch_f6b
+Content-Type: multipart/mixed; boundary=changeset_f6b
+
+--changeset_f6b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/new_f6bplains HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_f6bplainid":"{a:row 308}","new_name":"f6b fault batch"}
+--changeset_f6b
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/new_ed2cosmoss HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"new_ed2cosmosid":"{a:row 309}","pb_name":"f6b fault batch","partitionid":"f6b-p"}
+--changeset_f6b--
+--batch_f6b--
+
+< 400 BadRequest
+< --batchresponse_{id1}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"The elastic table \u0027new_ed2cosmos\u0027 does not support transactions: it cannot be written in a change set."}}
+--batchresponse_{id1}--
+
+--- the first row afterwards
+> GET /api/data/v9.2/new_f6bplains({a:row 308})?$select=new_name
+< 404 NotFound
+< {"error":{"code":"0x80040217","message":"new_f6bplain With Id = {a:row 308} Does Not Exist"}}
+stored new_ed2cosmos rows of the batch: 0
+==== organization service ====
+=== member ===
+Create of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Create with an invalid value: XrmdFaultException|0x80040203|400|Attribute 'new_count' of entity 'new_f6bplain' expects a value of type Int32, got String.
+Create: OK CreateResponse|Create id={a:service row 392}
+Create with SuppressDuplicateDetection and SolutionUniqueName: OK CreateResponse|Create id={a:service row 397}
+Create with partitionId on a standard table: OK CreateResponse|Create id={a:service row 389}
+Retrieve of a missing row: XrmdFaultException|0x80040217|404|new_f6bplain With Id = {a:missing row} Does Not Exist
+Retrieve with UnMaskedData: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+Retrieve with partitionId on a standard table: OK RetrieveResponse|Retrieve Entity=Entity(new_f6bplain {a:stored row}: new_f6bplainid,new_name)
+Retrieve of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Update of a missing row: XrmdFaultException|0x80040217|404|new_f6bplain With Id = {a:missing row} Does Not Exist
+Update with an invalid value: XrmdFaultException|0x80040203|400|Attribute 'new_count' of entity 'new_f6bplain' expects a value of type Int32, got String.
+Update of a stored row: OK UpdateResponse|Update
+create-only Upsert on the elastic table: XrmdFaultException|0x80040203|400|Create-only upsert is not supported for the elastic table 'new_ed2cosmos'.
+create-only Upsert of a stored row: XrmdFaultException|0x80040237|412|A record of 'new_f6bplain' with the id {a:stored row} already exists.
+Upsert creating: OK UpsertResponse|Upsert RecordCreated=true Target=EntityReference
+Delete of a missing row: XrmdFaultException|0x80040217|404|new_f6bplain With Id = {a:missing row} Does Not Exist
+Delete of a stored row: OK DeleteResponse|Delete
+Delete of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Delete of a missing elastic row by key: XrmdFaultException|0x80040217|404|new_ed2cosmos With Id = {a:service row 395} Does Not Exist
+query of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' was not found in the MetadataCache.
+query: OK EntityCollection(1 Entity(new_f6bplain {a:stored row}: new_f6bplainid,new_name))
+stored new_f6bplain rows of the service cases: 4
+stored new_f6bplain: XrmdFaultException|0x80040217|404|new_f6bplain With Id = {a:service row 396} Does Not Exist
+stored new_f6bplain: Dictionary[2]
+  new_count: Int32:5
+  new_f6bplainid: Guid:{a:stored row}
+=== non-member ===
+Create of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Create with an invalid value: XrmdFaultException|0x80040203|400|Attribute 'new_count' of entity 'new_f6bplain' expects a value of type Int32, got String.
+Create: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Create with SuppressDuplicateDetection and SolutionUniqueName: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Create with partitionId on a standard table: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Retrieve of a missing row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Retrieve with UnMaskedData: XrmdFaultException|0x80040203|400|UnMaskedData is not supported: xrmverse never masks column values, so there is no masked data to reveal. Leave the parameter out.
+Retrieve with partitionId on a standard table: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Retrieve of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Update of a missing row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Update with an invalid value: XrmdFaultException|0x80040203|400|Attribute 'new_count' of entity 'new_f6bplain' expects a value of type Int32, got String.
+Update of a stored row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+create-only Upsert on the elastic table: XrmdFaultException|0x80040203|400|Create-only upsert is not supported for the elastic table 'new_ed2cosmos'.
+create-only Upsert of a stored row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Upsert creating: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Delete of a missing row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Delete of a stored row: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+Delete of an unknown table: XrmdFaultException|0x80040203|400|The entity with a name = 'new_f6bnosuch' with namemapping = 'Logical' was not found in the MetadataCache.
+Delete of a missing elastic row by key: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+query of an unknown table: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+query: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+stored new_f6bplain rows of the service cases: 0
+stored new_f6bplain: Dictionary[2]
+  new_f6bplainid: Guid:{a:service row 396}
+  new_name: String:"f6b svc to delete"
+stored new_f6bplain: Dictionary[2]
+  new_count: Int32:5
+  new_f6bplainid: Guid:{a:stored row}

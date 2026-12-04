@@ -101,7 +101,7 @@ and ignored: reads in xrmverse always see the latest committed data.
 - **Create** needs no partition; with one, the rules above apply. Related records cannot be created together with the
   row (no deep insert; a 400).
 - **Update** changes the named columns of an existing row. **PATCH on the Web API is update-only**: a PATCH against a row
-  that does not exist is a 404 and never creates it, as for standard tables. Clients that rely on PATCH as an upsert get
+  that does not exist is a 404 and never creates it, unlike a standard table, where PATCH is an upsert. Clients that rely on PATCH as an upsert get
   the 404.
 - **Upsert** (single, elastic tables only) creates the row when the id and partition are not found, and otherwise
   replaces it: every writable column that is not in the payload is set to null. It runs as its own `Upsert` message, so

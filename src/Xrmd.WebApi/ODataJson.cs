@@ -3,19 +3,20 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// Converts records between the Dataverse Web API JSON shape (OData minimal metadata) and SDK <see cref="Entity"/> values,
-/// typed by the entity's attribute metadata.
+/// Converts records between the Dataverse Web API JSON shape (OData minimal metadata) and the model's <see cref="Record"/> values,
+/// typed by the entity's attribute metadata. The SDK half (the members the callers not moved to the model yet call) is in
+/// <c>Sdk/RecordJson.Sdk.cs</c>.
 /// </summary>
-public static class ODataJson
+public static partial class ODataJson
 {
     public const string LookupLogicalNameAnnotation = "@Microsoft.Dynamics.CRM.lookuplogicalname";
     public const string AssociatedNavigationPropertyAnnotation = "@Microsoft.Dynamics.CRM.associatednavigationproperty";
@@ -26,7 +27,7 @@ public static class ODataJson
 
     /// <summary>
     /// The record as Web API JSON: <c>@odata.context</c> (<c>{baseUrl}/api/data/v9.2/$metadata#{entityset}[(select)]/$entity</c>),
-    /// <c>@odata.etag</c> <c>W/"{versionnumber}"</c> when the version is known (<see cref="Entity.RowVersion"/> or
+    /// <c>@odata.etag</c> <c>W/"{versionnumber}"</c> when the version is known (<see cref="Record.RowVersion"/> or
     /// <c>versionnumber</c>), then one property per attribute: lookups as <c>_{name}_value</c> preceded by their
     /// <c>lookuplogicalname</c> and <c>associatednavigationproperty</c> annotations, Money/Decimal as decimals without
     /// trailing zeros, option sets as integers, multi-select option sets as <c>"1,2"</c>, DateTime as ISO 8601 UTC
@@ -38,13 +39,13 @@ public static class ODataJson
     /// property with a formatted value (lookups on <c>_{name}_value</c>), as requested by
     /// <c>Prefer: odata.include-annotations</c>.</param>
     /// <param name="expands">The <c>$expand</c> links by alias (the lookup name) with their target entity: the
-    /// <see cref="AliasedValue"/>s keyed <c>{alias}.{attr}</c> become the nested record <c>{alias}</c> (null when the join
-    /// found no row, i.e. the target's primary key is absent). Other <see cref="AliasedValue"/>s (FetchXML link columns,
+    /// <see cref="AliasedColumnValue"/>s keyed <c>{alias}.{attr}</c> become the nested record <c>{alias}</c> (null when the join
+    /// found no row, i.e. the target's primary key is absent). Other <see cref="AliasedColumnValue"/>s (FetchXML link columns,
     /// aggregates) are written as is under their key with their plain value (a lookup as its GUID).</param>
     /// <param name="unreadable">Field security (plan 14, ruling F3): the secured columns the caller cannot read, by table
     /// (<see cref="Xrmd.Core.OrganizationService.UnreadableColumnsAsync"/>). A null value of one of them (the organization
     /// service's "secured" null, plain or aliased) is omitted, as Dataverse does; any other null is written as null.</param>
-    public static JsonObject ToJson(Entity e, TableDefinition m, string baseUrl, IReadOnlyList<string>? select = null,
+    public static JsonObject ToJson(Record e, TableDefinition m, string baseUrl, IReadOnlyList<string>? select = null,
         bool includeFormattedValues = false, IReadOnlyDictionary<string, ODataExpand>? expands = null,
         IReadOnlyList<OneToManyRelationship>? relationships = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null)
     {
@@ -55,8 +56,8 @@ public static class ODataJson
             includeFormattedValues, expands, relationships, unreadable);
     }
 
-    /// <summary>The record as <see cref="ToJson"/> writes it, without <c>@odata.context</c> (a member of a collection).</summary>
-    internal static JsonObject ToRecordJson(Entity e, TableDefinition m, bool includeFormattedValues,
+    /// <summary>The record as <c>ToJson</c> writes it, without <c>@odata.context</c> (a member of a collection).</summary>
+    internal static JsonObject ToRecordJson(Record e, TableDefinition m, bool includeFormattedValues,
         IReadOnlyDictionary<string, ODataExpand>? expands = null, IReadOnlyList<OneToManyRelationship>? relationships = null,
         IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null) =>
         Write(e, m, null, includeFormattedValues, expands, relationships, unreadable);
@@ -65,7 +66,7 @@ public static class ODataJson
     private static bool IsSecuredNull(object? value, IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable, string entity, string attribute) =>
         value is null && unreadable is not null && unreadable.TryGetValue(entity, out var columns) && columns.Contains(attribute);
 
-    private static JsonObject Write(Entity e, TableDefinition m, string? context, bool includeFormattedValues,
+    private static JsonObject Write(Record e, TableDefinition m, string? context, bool includeFormattedValues,
         IReadOnlyDictionary<string, ODataExpand>? expands = null, IReadOnlyList<OneToManyRelationship>? relationships = null,
         IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null)
     {
@@ -79,30 +80,30 @@ public static class ODataJson
         var expandAliases = expands is null ? null : new HashSet<string>(ODataExpand.Aliases(expands), StringComparer.Ordinal);
         foreach (var (name, value) in e.Attributes)
         {
-            if (value is AliasedValue aliased)
+            if (value is AliasedColumnValue aliased)
             {
                 // A hidden column read through all-attributes of the root or a link-entity: never written.
                 if (WebApiHiddenAttributes.IsHidden(aliased.EntityLogicalName, aliased.AttributeLogicalName)) continue;
-                if (IsSecuredNull(aliased.Value, unreadable, aliased.EntityLogicalName, aliased.AttributeLogicalName)) continue;
+                if (IsSecuredNull(aliased.Value, unreadable, aliased.EntityLogicalName!, aliased.AttributeLogicalName!)) continue;
                 var dot = name.IndexOf('.', StringComparison.Ordinal);
                 if (expandAliases is not null && dot > 0 && expandAliases.Contains(name[..dot])) continue; // nested record below
                 if (includeFormattedValues && aliased.Value is not null && e.FormattedValues.TryGetValue(name, out var aliasedFormatted))
                     json[name + FormattedValueAnnotation] = aliasedFormatted;
-                json[name] = aliased.Value is EntityReference r ? r.Id.ToString() : ToJsonValue(aliased.Value);
+                json[name] = aliased.Value is RecordReference r ? r.Id.ToString() : ValueJson(aliased.Value);
                 continue;
             }
             if (WebApiHiddenAttributes.IsHidden(m.LogicalName, name)) continue; // not part of the Web API entity type
             if (IsSecuredNull(value, unreadable, m.LogicalName!, name)) continue;
             attrs.TryGetValue(name, out var a);
             // A party list (plan 2.11 A8) is not a property: its rows are read with $expand={activity}_activity_parties.
-            if (ActivitySchema.IsPartyList(a) || value is EntityCollection) continue;
-            var isLookup = a is LookupColumn || value is EntityReference;
+            if (ActivitySchema.IsPartyList(a) || value is RecordCollection) continue;
+            var isLookup = a is LookupColumn || value is RecordReference;
             var property = isLookup ? ODataEdmModelBuilder.LookupValueProperty(name) : name;
             if (includeFormattedValues && value is not null && e.FormattedValues.TryGetValue(name, out var formatted))
                 json[property + FormattedValueAnnotation] = formatted;
             if (isLookup)
             {
-                var reference = value as EntityReference;
+                var reference = value as RecordReference;
                 if (reference is not null)
                 {
                     var navigation = a is LookupColumn lookup ? NavigationOf(m, lookup, relationships, reference.LogicalName) : name;
@@ -112,7 +113,7 @@ public static class ODataJson
                 json[property] = reference?.Id.ToString();
                 continue;
             }
-            json[name] = ToJsonValue(value);
+            json[name] = ValueJson(value);
         }
         foreach (var (navigation, expand) in expands ?? new Dictionary<string, ODataExpand>())
             json[navigation] = Nested(e, expand, includeFormattedValues, unreadable);
@@ -123,15 +124,15 @@ public static class ODataJson
     /// The record of an expanded link from the <c>{alias}.{attr}</c> values of <paramref name="e"/>, with its own nested expands
     /// (issue #190); null without the target's primary key.
     /// </summary>
-    private static JsonObject? Nested(Entity e, ODataExpand expand, bool includeFormattedValues,
+    private static JsonObject? Nested(Record e, ODataExpand expand, bool includeFormattedValues,
         IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable)
     {
         var target = expand.Target;
         var prefix = expand.Alias + ".";
-        var nested = new Entity(target.LogicalName);
+        var nested = new Record(target.LogicalName!);
         foreach (var (key, value) in e.Attributes)
         {
-            if (!key.StartsWith(prefix, StringComparison.Ordinal) || value is not AliasedValue aliased) continue;
+            if (!key.StartsWith(prefix, StringComparison.Ordinal) || value is not AliasedColumnValue aliased) continue;
             var attribute = key[prefix.Length..];
             nested[attribute] = aliased.Value;
             if (e.FormattedValues.TryGetValue(key, out var formatted)) nested.FormattedValues[attribute] = formatted;
@@ -145,10 +146,12 @@ public static class ODataJson
     }
 
     /// <summary>
-    /// Reads a request body into an <see cref="Entity"/> of <paramref name="m"/>: <c>{lookup}@odata.bind</c> with
-    /// <c>/set(guid)</c>, <c>set(guid)</c> or a full URL becomes an <see cref="EntityReference"/>; values are converted to
-    /// the attribute's SDK type (Money, OptionSetValue, OptionSetValueCollection from <c>"1,2"</c>, DateTime UTC from ISO
-    /// strings, Guid from strings, numbers to int/long/decimal/double); null stays null. Other annotations
+    /// Reads a request body into a <see cref="Record"/> of <paramref name="m"/>: <c>{lookup}@odata.bind</c> with
+    /// <c>/set(guid)</c>, <c>set(guid)</c> or a full URL becomes a <see cref="RecordReference"/> (an elastic row by its key with
+    /// its <see cref="RecordReference.KeyAttributes"/>); values are converted to the attribute's model type (<see cref="MoneyValue"/>,
+    /// <see cref="ChoiceValue"/>, <see cref="ChoiceValues"/> from <c>"1,2"</c>, DateTime UTC from ISO
+    /// strings, Guid from strings, numbers to int/long/decimal/double); null stays null; the party rows of an activity become a
+    /// <see cref="RecordCollection"/> of <c>activityparty</c> records per party list column. Other annotations
     /// (keys containing <c>@</c>) are skipped. Values are not validated against metadata constraints (length, options):
     /// the organization service does that.
     /// </summary>
@@ -159,14 +162,14 @@ public static class ODataJson
     /// </param>
     /// <exception cref="XrmdFaultException">InvalidArgument naming the property: unknown property, read-only
     /// <c>_{name}_value</c>, lookup without <c>@odata.bind</c>, malformed bind, or a value of the wrong JSON type.</exception>
-    public static Entity FromJson(JsonObject body, TableDefinition m, IMetadataStore store, bool replacePartyLists = false)
+    public static Record ReadRecord(JsonObject body, TableDefinition m, IMetadataStore store, bool replacePartyLists = false)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(store);
         var relationships = store.GetOneToManyDefinitions();
         var attrs = (m.Attributes ?? []).ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
-        var entity = new Entity(m.LogicalName);
+        var entity = new Record(m.LogicalName!);
         var boundCustomers = new Dictionary<string, string>(StringComparer.Ordinal); // per-target lookup -> the navigation property bound
         var partyNavigation = PartyNavigation(m, relationships);
         string? objectTypeCode = null;
@@ -177,7 +180,7 @@ public static class ODataJson
             {
                 var navigation = key[..^BindSuffix.Length];
                 var (a, reference) = ReadLookupBind(m, attrs, navigation, node, relationships, store, boundCustomers);
-                entity[a.LogicalName] = reference;
+                entity[a.LogicalName!] = reference;
                 continue;
             }
             if (key.Contains('@')) continue; // instance or property annotation
@@ -188,7 +191,7 @@ public static class ODataJson
                 var lists = ReadParties(m, key, node, store);
                 if (replacePartyLists)
                     foreach (var (column, _, _) in ActivitySchema.PartyLists(m))
-                        lists.TryAdd(column, new EntityCollection { EntityName = ActivitySchema.Party });
+                        lists.TryAdd(column, new RecordCollection { EntityName = ActivitySchema.Party });
                 foreach (var (column, parties) in lists) entity[column] = parties;
                 continue;
             }
@@ -222,7 +225,7 @@ public static class ODataJson
         }
         if (objectTypeCode is not null)
         {
-            var bound = entity.GetAttributeValue<EntityReference>(ActivitySchema.ObjectId);
+            var bound = entity.GetValue<RecordReference>(ActivitySchema.ObjectId);
             if (bound is null)
                 throw XrmdFaultException.InvalidArgument(
                     $"'{ActivitySchema.ObjectTypeCode}' is set together with the record of '{ActivitySchema.ObjectId}' (its @odata.bind).");
@@ -239,7 +242,7 @@ public static class ODataJson
     /// of the activity model such as <c>regardingobjectid</c>, <c>objectid</c> or <c>partyid</c>) is refused under its bare name and
     /// when bound through two of them.
     /// </summary>
-    private static (LookupColumn Lookup, EntityReference? Reference) ReadLookupBind(TableDefinition m,
+    private static (LookupColumn Lookup, RecordReference? Reference) ReadLookupBind(TableDefinition m,
         IReadOnlyDictionary<string, ColumnDefinition> attrs, string navigation, JsonNode? node, IReadOnlyList<OneToManyRelationship> relationships,
         IMetadataStore store, Dictionary<string, string> boundPerTarget)
     {
@@ -283,13 +286,13 @@ public static class ODataJson
     /// columns of <paramref name="m"/> by their <c>participationtypemask</c>, in the body's order. Each item takes
     /// <c>participationtypemask</c> (required), <c>partyid_{table}@odata.bind</c> and <c>addressused</c>; the Core validates the
     /// rest (existence, an address alone only on email, at most one sender). Only the types present are returned; on PATCH,
-    /// <see cref="FromJson"/> adds every other party list of the table as an empty collection, so the array replaces the activity's
+    /// <see cref="ReadRecord"/> adds every other party list of the table as an empty collection, so the array replaces the activity's
     /// whole party set and an empty array clears it (plan 4.1b, task 9, ruling P12; checklist 3a: Dataverse treats the collection as
     /// the complete set, from memory).
     /// </summary>
     /// <exception cref="XrmdFaultException">InvalidArgument (400): not an array of objects, a missing or unknown participation type,
     /// a type the server maintains (Regarding, Owner), or another property.</exception>
-    private static Dictionary<string, EntityCollection> ReadParties(TableDefinition m, string navigation, JsonNode? node, IMetadataStore store)
+    private static Dictionary<string, RecordCollection> ReadParties(TableDefinition m, string navigation, JsonNode? node, IMetadataStore store)
     {
         if (node is not JsonArray items)
             throw XrmdFaultException.InvalidArgument($"'{navigation}' must be an array of {ActivitySchema.Party} records.");
@@ -298,12 +301,12 @@ public static class ODataJson
         var partyAttributes = (party.Attributes ?? []).ToDictionary(a => a.LogicalName!, StringComparer.Ordinal);
         var relationships = store.GetOneToManyDefinitions();
         var columns = ActivitySchema.PartyLists(m).ToDictionary(p => (int)p.Type, p => p.Attribute);
-        var lists = new Dictionary<string, EntityCollection>(StringComparer.Ordinal);
+        var lists = new Dictionary<string, RecordCollection>(StringComparer.Ordinal);
         foreach (var item in items)
         {
             if (item is not JsonObject fields)
                 throw XrmdFaultException.InvalidArgument($"Each item of '{navigation}' must be an {ActivitySchema.Party} record (a JSON object).");
-            var entity = new Entity(ActivitySchema.Party);
+            var entity = new Record(ActivitySchema.Party);
             int? type = null;
             var bound = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var (key, value) in fields)
@@ -345,8 +348,8 @@ public static class ODataJson
                 throw XrmdFaultException.InvalidArgument(
                     $"Participation type {t} is not a party list of '{m.LogicalName}'" +
                     (columns.Count == 0 ? "." : $": use one of {string.Join(", ", columns.Keys.Order())}."));
-            if (!lists.TryGetValue(column, out var list)) lists[column] = list = new EntityCollection { EntityName = ActivitySchema.Party };
-            list.Entities.Add(entity);
+            if (!lists.TryGetValue(column, out var list)) lists[column] = list = new RecordCollection { EntityName = ActivitySchema.Party };
+            list.Records.Add(entity);
         }
         return lists;
     }
@@ -436,7 +439,7 @@ public static class ODataJson
         string.Join(" or ", ODataEdmModelBuilder.NavigationNames(m, lookup, relationships).Select(n => $"'{n.Name}{BindSuffix}'"));
 
     /// <param name="expected">The table the navigation property takes (a Customer column's); null when it takes any target.</param>
-    private static EntityReference ReadBind(string navigation, JsonNode node, IMetadataStore store, string? expected = null)
+    private static RecordReference ReadBind(string navigation, JsonNode node, IMetadataStore store, string? expected = null)
     {
         if (node is not JsonValue v || !v.TryGetValue<string>(out var url))
             throw XrmdFaultException.InvalidArgument($"'{navigation}{BindSuffix}' must be a string such as \"/<entityset>(<id>)\".");
@@ -458,13 +461,14 @@ public static class ODataJson
         if (expected is not null && target.LogicalName != expected)
             throw XrmdFaultException.InvalidArgument(
                 $"Invalid '{navigation}{BindSuffix}' value '{url}': the navigation property takes a '{expected}' record, not a '{target.LogicalName}' one.");
-        if (isGuid) return new EntityReference(target.LogicalName, id);
+        if (isGuid) return new RecordReference { LogicalName = target.LogicalName!, Id = id };
 
         // The lookup and its partition column ({lookup}pid) are set by the organization service from the key attributes.
         var (elasticId, partition) = EntitySetController.ParseElasticKey(target, setName, key);
-        var keys = new KeyAttributeCollection { { SystemAttributes.PrimaryIdName(target), elasticId } };
-        if (partition is not null) keys.Add(ElasticTables.PartitionId, partition);
-        return new EntityReference(target.LogicalName, keys) { Id = elasticId };
+        var reference = new RecordReference { LogicalName = target.LogicalName!, Id = elasticId };
+        reference.KeyAttributes.Add(SystemAttributes.PrimaryIdName(target), elasticId);
+        if (partition is not null) reference.KeyAttributes.Add(ElasticTables.PartitionId, partition);
+        return reference;
     }
 
     private static bool IsLookupValueProperty(string key, IReadOnlyDictionary<string, ColumnDefinition> attrs, out string lookup)
@@ -485,14 +489,14 @@ public static class ODataJson
             IntegerColumn => el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out var i) ? i : null,
             BigIntColumn => el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var l) ? l : null,
             DecimalColumn => el.ValueKind == JsonValueKind.Number && el.TryGetDecimal(out var d) ? d : null,
-            MoneyColumn => el.ValueKind == JsonValueKind.Number && el.TryGetDecimal(out var money) ? new Money(money) : null,
+            MoneyColumn => el.ValueKind == JsonValueKind.Number && el.TryGetDecimal(out var money) ? new MoneyValue(money) : null,
             DoubleColumn => el.ValueKind == JsonValueKind.Number && el.TryGetDouble(out var f) && double.IsFinite(f) ? f : null,
             BooleanColumn => el.ValueKind is JsonValueKind.True or JsonValueKind.False ? el.GetBoolean() : null,
             DateTimeColumn => el.ValueKind == JsonValueKind.String ? ParseDateTime(el.GetString()!) : null,
             UniqueIdentifierColumn => el.ValueKind == JsonValueKind.String && Guid.TryParseExact(el.GetString(), "D", out var g) ? g : null,
             // Edm.Binary: the image as a base64 string (Learn, image column data).
             ImageColumn => el.ValueKind == JsonValueKind.String && el.TryGetBytesFromBase64(out var image) ? image : null,
-            ChoiceColumnBase => el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out var option) ? new OptionSetValue(option) : null,
+            ChoiceColumnBase => el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out var option) ? new ChoiceValue(option) : null,
             _ => throw XrmdFaultException.InvalidArgument(
                 $"Property '{a.LogicalName}' of type '{ODataEdmModelBuilder.Namespace}.{m.LogicalName}' ({a.AttributeType}) cannot be written."),
         };
@@ -509,25 +513,28 @@ public static class ODataJson
             ? parsed.UtcDateTime
             : null;
 
-    private static OptionSetValueCollection? ParseOptions(string csv)
+    private static ChoiceValues? ParseOptions(string csv)
     {
-        var options = new OptionSetValueCollection();
+        var options = new ChoiceValues();
         foreach (var part in csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)) return null;
-            options.Add(new OptionSetValue(value));
+            options.Add(new ChoiceValue(value));
         }
         return options;
     }
 
-    /// <summary>A column value as Web API JSON (the primitive forms <see cref="ToJson"/> writes).</summary>
-    internal static JsonNode? ToJsonValue(object? value) => value switch
+    /// <summary>
+    /// A model column value as Web API JSON (the primitive forms <see cref="Write"/> writes): the value switch of the SDK
+    /// <c>ToJsonValue</c> on the model twins, arm for arm and in its order; the last arm writes <c>value.ToString()</c>.
+    /// </summary>
+    internal static JsonNode? ValueJson(object? value) => value switch
     {
         null => null,
-        Money money => JsonValue.Create(Normalize(money.Value)),
+        MoneyValue money => JsonValue.Create(Normalize(money.Value)),
         decimal d => JsonValue.Create(Normalize(d)),
-        OptionSetValueCollection options => string.Join(",", options.Select(o => o.Value.ToString(CultureInfo.InvariantCulture))),
-        OptionSetValue option => option.Value,
+        ChoiceValues options => string.Join(",", options.Select(o => o.Value.ToString(CultureInfo.InvariantCulture))),
+        ChoiceValue option => option.Value,
         DateTime dt => (dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : dt).ToString(DateTimeFormat, CultureInfo.InvariantCulture),
         Guid g => g.ToString(),
         byte[] bytes => Convert.ToBase64String(bytes), // Edm.Binary (an image column's thumbnail)

@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -867,15 +867,14 @@ goldens are byte-identical.
 
   | Part | Holds |
   |---|---|
-  | `src/Xrmd.Core/OrganizationService.cs` (names no SDK type) | the migration lock rules (`LockFreeMessages`, `DemandNotLocked`, `OwnTransactionMessages`), `UnreadableColumnsAsync`, the caller and organization id, the change-set rule for elastic tables, `QueryRequest(QueryModel)` and the run of a model request: `RunAsync(Request, ct)` resolves the caller, takes the change-set session and calls `PipelineExecutor.ExecuteModelAsync` |
+  | `src/Xrmd.Core/OrganizationService.cs` (names no SDK type) | the migration lock rules (`LockFreeMessages`, `DemandNotLocked`, `OwnTransactionMessages`), `UnreadableColumnsAsync`, the caller and organization id, the change-set rule for elastic tables, `QueryRequest(QueryModel)` and the run of a model request: `RunAsync(Request, ct)` resolves the caller and runs the request: it takes the change-set session and calls `PipelineExecutor.ExecuteModelAsync` |
   | `src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs` (`: IOrganizationService`) | every public SDK member with its signature; the SDK preparation in its old order (parameter reads and their texts, `ValidateWrite`, `EntityOf`, the rollup, unmasked-data and duplicate-detection rules, the elastic parameters, `BulkTargets.Prepare`, the elastic bulk fan-out); the branches whose collaborators are still SDK (solutions, audit, auto-numbers, metadata writes and reads, time zones, access, WhoAmI, InitializeFrom and others); the shaping of the response on the typed SDK response; and the private `RunAsync(OrganizationRequest, bool createOnly, ct)` |
 
   The SDK request each branch builds is the one it built before (the caller's own request in the default branch), so the pipeline's
-  SDK request and every view's `InputParameters` are the same objects as before. The request now crosses before the caller is
-  resolved, and that moves no fault: the mirror's read of a request raises none (a `RolePrivilege` depth is cast by value, not range
-  checked, and a null element stays null; the core refuses them later with today's 400), so a caller that is not a member still gets
-  its 403 first (`Non_member_caller_is_refused_whatever_the_request_carries`). A request the pipeline then refuses (an unknown message)
-  has been read in once, with no visible effect.
+  SDK request and every view's `InputParameters` are the same objects as before. The mirror's read of a request raises no fault (a
+  `RolePrivilege` depth is cast by value, not range checked, and a null element stays null; the core refuses them with today's
+  400), so the request crosses with no new fault. A request the pipeline refuses (an unknown message) has been read in once, with
+  no visible effect.
 - **The model entry.** `PipelineExecutor.ExecuteModelAsync(Request, InvocationContext, ct) : Task<Response>`
   (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`, its signature names no SDK type) takes a request that is already a model request. A
   parent context is refused (`InvalidOperationException`: a call from a running plug-in or workflow uses the SDK entry until S.2i).
@@ -2196,6 +2195,170 @@ the change. Pull request #423.
   asking for SDK views, so it does less work. The tests gain `WebApiMetadataProbeTests` (about 20 seconds on SQL Server, 12 of them
   for the own-database `$metadata` case), `ODataModelLayerTests` and `WebApiMetadataViewTests`. The budget is the CI integration
   shards within 10% of the S.2f5c pull request run (#420), sum and slowest shard.
+
+### The organization service's model door and the record JSON on the model (S.2f6b1)
+
+S.2f6b1 gives the organization service a public door that takes and answers the model's own requests for the record
+messages, moves the Web API's record JSON (`ODataJson`, `EntityCollectionJson`) to the model records, and puts the
+entity-set routes (`EntitySetController`) on that door. It is the first part of S.2f6b. Nothing changes for a caller: every
+Web API answer (status, the headers a route sets, the body bytes, `$batch` included), every fault (code, status, text and
+which check comes first), every plug-in context, webhook body and queued job context, every MCP tool answer, every stored
+row and every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-record-golden/` were
+captured on the code before the change. Pull request #425.
+
+- **The split of S.2f6b.** Measured before the plan, the six files of S.2f6b hold 1,939 lines, about 120 of them naming an
+  SDK record or message type: `EntitySetController.cs` 743 (31), `ODataJson.cs` 544 (42), `DeltaQuery.cs` 262 (13),
+  `ElasticEndpoints.cs` 198 (17), `RefController.cs` 143 (13) and `EntityCollectionJson.cs` 49 (2). They reach the
+  organization service through its SDK members on nine message paths (Create, Retrieve, Update, Upsert, Delete, the Web API
+  query, Associate and Disassociate, RetrieveEntityChanges, the four bulk messages), and each path needs a model door that
+  repeats the SDK edge's checks. The JSON writer and reader have 13 call sites outside the six files (MCP 3, the action and
+  function files 10), and the flow connector calls 3 internals of `EntitySetController`. That is well over the ~500 lines
+  and ~5 tasks at which earlier items were split, so S.2f6b is split by message path, the most used and simplest first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6b1 (done) | The model door for Create, Retrieve, Update, Upsert, Delete and the query; `ODataJson` and `EntityCollectionJson` on the model records, with SDK shims for the callers not moved; `EntitySetController` on the door and the model JSON (Web API 24 → 22) |
+  | S.2f6b2 | The door for Associate, Disassociate, RetrieveEntityChanges and the four bulk messages (the elastic fan-out on the model); `RefController`, `DeltaQuery` and `ElasticEndpoints` on the door |
+
+  The single-record messages and the query share one shape (one request, one pipeline run, the SDK edge's checks, then the
+  run), carry every row the Web API writes and need the record JSON. The S.2f6b2 paths each carry rules of their own (the
+  relationship forms, the change pages, the bulk chain) and none of them needs more of the JSON than S.2f6b1 moves. Not in
+  S.2f6b1: the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the action and function files keep
+  calling them); `RefController`, `DeltaQuery` and `ElasticEndpoints`, except two model overloads added to `ElasticEndpoints`
+  (below); `MetadataController.cs` (S.2f6d).
+- **The door.** It lives in the SDK-free `src/Xrmd.Core/OrganizationService.cs`. For each message it answers with the same
+  faults as the SDK edge's branch for that message, with the same texts, and runs the request as every SDK member does (the
+  change-set session, the pipeline's model entry). Without a mirror registered for the request, the model entry
+  pairs it with today's typed SDK request of its name, so a step sees the same typed request (`CreateRequest`,
+  `RetrieveRequest`, …) with the same parameters as through the SDK edge; the door builds each request with its parameters in
+  the order the SDK edge sets them, so `InputParameters` keep their order:
+
+  | Message | What the door reads (as the SDK edge) | Request built | Answer |
+  |---|---|---|---|
+  | Create | `Target` (a `Record`) and its values, as for a create; `SolutionUniqueName`; `SuppressDuplicateDetection`; `partitionId` | `Target`; `SolutionUniqueName` when a non-empty string; `SuppressDuplicateDetection` when present; `partitionId` when present | `id` and, when the run answered one, the session token |
+  | Retrieve | `Target` (a `RecordReference`, by key or by id); `ColumnSet` (a `ColumnSelection`); `UnMaskedData` (refused when true); `partitionId` (key path) | `Target`, `ColumnSet`, then `partitionId` when present (key path) | `Entity`, the model record |
+  | Update | `Target` and its values, as for an update; `SuppressDuplicateDetection`; `partitionId` | `Target`, `SuppressDuplicateDetection`, `partitionId` | the session token when answered |
+  | Upsert | `Target`; on an elastic table the create-only refusal and the values as for a create; `SuppressDuplicateDetection` (standard tables); `partitionId` | `Target`, `SuppressDuplicateDetection` (standard tables), `partitionId`; marked create-only when asked | `RecordCreated` and `Target` |
+  | Delete | `Target`, by key or by id; by id, the uninstall of a managed solution when the row is one (as before) | `Target`, `partitionId` (key path) | none |
+  | Query | a null query | as before | the `RecordCollection` |
+
+  The migration lock and the change-set rules apply to each message as at the SDK edge.
+
+  Any other message name is refused with `NotSupportedException` ("The model door of the organization service does not take
+  '<name>' yet: use the SDK member.") before any check; S.2f6b2 adds its messages. Only in-process callers reach the door, and
+  the entity-set routes send only the door's names (below), so no public route reaches that refusal. The checks the door
+  shares with the SDK edge became SDK-free private members of `OrganizationService.cs` that the SDK edge calls too, with their
+  bodies unchanged (the change-set refusal by request name, the key test, the copy of `partitionId`). The door's public members:
+  - `ExecuteAsync(Request, CancellationToken)`: the switch of the table above; names are compared ordinal, as the SDK switch
+    compares them.
+  - `UpsertAsync(Record target, bool createOnly, bool? suppressDuplicateDetection, CancellationToken)`: an `Upsert` with
+    `Target` and, when not null, `SuppressDuplicateDetection`, create-only when asked (the Web API's PATCH).
+  - `RetrieveRecordsAsync(QueryModel, CancellationToken)`: the model twin of the SDK `RetrieveMultipleAsync(QueryModel)`,
+    which stays; it answers the `RecordCollection`.
+  - `DeleteRecordAsync(string entityName, Guid id, CancellationToken)`: the Delete by id, the body the SDK
+    `DeleteAsync(string, Guid)` had, on a model request; the SDK member now calls it, and its callers do not change.
+
+  Answers read after a post-operation step are current: the model entry answers the model response the pipeline pairs with
+  its typed SDK response, refilled from the steps' `OutputParameters` when a step read it, and the rows of a read are the
+  core's own records. One exception, until S.2i: the pipeline builds the answer of a standard `Upsert` as a typed SDK response
+  and leaves the model response unread, so the door reads that answer in through a private helper in the SDK half of
+  `OrganizationService` (`Sdk/OrganizationService.Sdk.cs`), with the mirror the model entry registered for the request, the
+  same way the pipeline's own standard Upsert does. `OrganizationService.cs` names no SDK type; the door depends on that helper,
+  as its run already depends on the pipeline's SDK half.
+- **The record JSON on the model, and its shims.** `ODataJson` and `EntityCollectionJson` are now `public static partial`
+  classes. `src/Xrmd.WebApi/ODataJson.cs` and `EntityCollectionJson.cs` name no SDK type; `src/Xrmd.WebApi/Sdk/RecordJson.Sdk.cs`
+  holds the SDK half of both. The writer and the reader keep their arms and their order; each SDK value test became the test of
+  its model twin:
+
+  | SDK value | Model value |
+  |---|---|
+  | `Entity`, `EntityReference`, `EntityCollection` | `Record`, `RecordReference`, `RecordCollection` |
+  | `AliasedValue` (`EntityLogicalName`, `AttributeLogicalName`, `Value`) | `AliasedColumnValue` (the same names) |
+  | `Money`, `OptionSetValue`, `OptionSetValueCollection` | `MoneyValue`, `ChoiceValue`, `ChoiceValues` |
+  | `KeyAttributeCollection` | `Dictionary<string, object?>` (`RecordReference.KeyAttributes`, `Record.KeyAttributes`) |
+  | `Entity.RowVersion`, `FormattedValues`, `GetAttributeValue<T>` | `Record.RowVersion`, `FormattedValues`, `GetValue<T>` |
+
+  The model members are `ToJson(Record, …)` and the internal `ToRecordJson(Record, …)` (the same parameters as before),
+  `ReadRecord(JsonObject, TableDefinition, IMetadataStore, bool replacePartyLists)`, which answers a `Record` (party lists as a
+  `RecordCollection` of `activityparty`, an elastic bind as a `RecordReference` with its id and key attributes), the internal
+  value switch `ValueJson`, and `EntityCollectionJson.ToJson(RecordCollection, …)`. The SDK shims keep their signatures, so no
+  caller and no test changes: `ToJson(Entity, …)`, `ToRecordJson(Entity, …)` and `EntityCollectionJson.ToJson(EntityCollection,
+  …)` convert with `SdkRecords.ToModel` and call their model twin, `FromJson(…)` answers `ReadRecord(…).ToSdk()`, and
+  `ToJsonValue(object?)` keeps its body on SDK values. Who still calls them, and until when: `DeltaQuery` (S.2f6b2), the
+  action and function files, including `ActionController`, `QueueActions`, `DuplicateDetectionActions`, `AuditEndpoints` and the
+  three callers of `ToJsonValue` (`CustomApiJson`, `FunctionController`, `RollupActions`) (S.2f6c), and MCP's query and record tools (S.2h). Each shim goes with its last caller.
+- **The entity-set routes on the door.** Every route of `EntitySetController` keeps its checks, texts and order; only the
+  types and the calls change, and the file names no SDK type:
+  - POST reads the body with `ReadRecord` and sends a `Create` (with `SolutionUniqueName` and `SuppressDuplicateDetection` as
+    before) through `ExecuteAsync`; the session token is set by a new model overload `ElasticEndpoints.SetSessionToken(HttpContext,
+    Response)`.
+  - PATCH reads with `replacePartyLists: true`; an elastic key is set as `Record.KeyAttributes` by the new
+    `ElasticEndpoints.RecordKey` (the primary key, then `partitionid`); the standard upsert goes through `UpsertAsync`, the
+    elastic and `If-Match` update as an `Update` through `ExecuteAsync`.
+  - DELETE sends an elastic `Delete` by key through `ExecuteAsync`, and a standard one through `DeleteRecordAsync`.
+  - GET runs queries and FetchXML through `RetrieveRecordsAsync` and reads one row with a `Retrieve` (a `ColumnSelection`,
+    with `versionnumber` appended last as `ColumnSet.AddColumn` appended it). A standard GET by id now goes through the door's
+    Retrieve branch where it called the SDK `RetrieveAsync(string, Guid, ColumnSet)`; the branch's extra checks do nothing for
+    this request (it carries no `UnMaskedData`, a Retrieve passes the migration lock and is no own-transaction message).
+  - The requests the file builds are made in one place, from a private enumeration of the door's names (`Create`,
+    `Retrieve`, `Update`, `Delete`), so a route can never send a name the door refuses.
+  - The flow connector's internals (`CreateInternalRowAsync`, `DeleteInternalRowAsync`, `SnapshotAsync`) run a model `Create`
+    or `Delete` through the pipeline's model entry with the same invocation context, and read a row with the core's
+    `RetrieveRecordAsync` and the model writer. Their signatures name no SDK type and do not change, so the connector does not
+    change.
+- **Why nothing changes.** The door answers with the same faults as the SDK edge, with the same texts, and the model entry hands
+  the steps the same typed request with the same parameters, so faults, plug-in contexts, webhook bodies and queued contexts
+  stay; the core runs the same code on the same model request. The writer and the reader see the same column and pick the
+  same arm on the twin of the same value, so every JSON body, 400 text and stored row stays; attribute order is the record's
+  (the SDK copy of a read is made in the record's order, so the JSON written from the record has the order written from the
+  copy before). No SDK member of the organization service changes its behaviour, so SOAP, MCP, the CLI and every SDK caller
+  are untouched. At run time a Web API write builds a model request instead of an SDK request the edge read in, and a read
+  writes the core's records instead of the SDK copies the boundary still makes for the steps: the same work; the JSON writer
+  itself costs the same.
+- **The tests.** No golden is regenerated and no existing test changes. New:
+  - `WebApiRecordProbeTests` (integration): the six golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays`, `Values_are_todays`, `Queries_are_todays` and `Internal_rows_are_todays`, captured before any change;
+    `Entity_set_routes_name_no_sdk_type`, which checks by reflection that no member of `EntitySetController` and of its nested
+    and compiler-made types (closures, state machines) names an SDK type; and `Entity_set_routes_send_only_door_messages`,
+    which checks that the names the routes send are exactly the four door names and that each passes the door's name filter.
+  - `OrganizationModelDoorTests` (integration): `Door_answers_like_the_sdk_edge` runs each case through the door and through
+    the SDK member and compares the outcome, the dumps of steps at 10, 20 and 40, the webhook bodies and the stored rows (the
+    contexts, faults and steps cases, and the migration-lock cases on an organization of its own); `Door_takes_only_its_messages`
+    and `Door_names_no_sdk_type`.
+  - `RecordJsonTests` (`Xrmd.WebApi.Tests`): `Writer_writes_each_model_value` and `Reader_reads_the_model_twins`, against the
+    JSON of `values.txt` and of today's SDK writer.
+  - `WebApiRecordModelTests` (`Xrmd.Repository.Tests`): `Record_json_is_sdk_free` (`ODataJson.cs`, `EntityCollectionJson.cs`
+    and `EntitySetController.cs` use no SDK namespace) and `Entity_set_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-record-golden/` holds six files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each message the routes send: POST with `MSCRM.SolutionUniqueName` and `MSCRM.SuppressDuplicateDetection`,
+    PATCH as upsert (creating, updating, `If-Match: *`, `If-None-Match: *`), GET by id, of the collection and with FetchXML,
+    DELETE; on the elastic table POST, PATCH, GET and DELETE by key and partition.
+  - `steps.txt`: a pre-operation step that sets a column on Create and Update, and a post-operation step that adds a column
+    to the answer of Retrieve and RetrieveMultiple (with `$select`, `$expand` and FetchXML) or replaces it.
+  - `faults.txt`: pairs of inputs that differ by one, each answered by the check that comes first; a change set with an
+    elastic write; the same inputs through the organization service's SDK members.
+  - `values.txt`: every arm of the JSON writer's value switch, the record writer, the collection writer and the reader.
+  - `queries.txt`: FetchXML with a link and with aggregates, `$apply`, `$expand` with a secured column, paging and counts.
+  - `internal.txt`: the flow connector's subscription rows, notifications and snapshots, and the DELETE of an unmanaged
+    `solution` row.
+
+  Found while probing, and now listed in [Known issues and limitations](known-issues.md): an elastic write in a `$batch`
+  change set answers 400 and nothing of the change set is kept; `partitionId` on a standard table is a 400 on a Web API GET or
+  DELETE of a row, while the organization service's `Retrieve` and `Create` accept it and ignore it. Three refusals that the
+  topic pages already described are listed there too: `UnMaskedData` (see [Field-level security](field-security.md#known-limits)),
+  `If-None-Match: *` on an elastic table (see [Elastic tables](elastic-tables.md#writes)) and a step on `Upsert` that names a
+  standard table (see [Plug-ins](plugins.md#steps-on-createmultiple-and-updatemultiple)). Three answers are not yet checked
+  against Dataverse (tracked in issue #426): `If-Match` together with `If-None-Match` answers 400, FetchXML records carry no
+  `@odata.etag`, and a PATCH as upsert that creates answers without `OData-EntityId` or `Location`.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 24 → 22 (`ODataJson.cs`, `EntityCollectionJson.cs` and
+  `EntitySetController.cs` name no SDK namespace any more; `Sdk/RecordJson.Sdk.cs` is new); `Xrmd.Core` stays 16
+  (`OrganizationService.cs` stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is
+  unchanged: the Web API still references the SDK. At run time the routes do the same work (above). The tests gain
+  `WebApiRecordProbeTests` (about 9 seconds on SQL Server, 7.5 on PostgreSQL, no organization of its own),
+  `OrganizationModelDoorTests` (about 15 to 18 seconds on SQL Server, with one organization of its own for the migration-lock
+  cases), `RecordJsonTests` and `WebApiRecordModelTests`. The budget is the CI integration shards within 10% of the S.2f6a
+  pull request run (#423), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

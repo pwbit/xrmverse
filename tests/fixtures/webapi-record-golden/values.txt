@@ -1,0 +1,209 @@
+==== ToJsonValue ====
+null: null
+Money 12.5000: 12.5
+Money 0.0100: 0.01
+decimal 12.3400: 12.34
+decimal -0.000: 0
+OptionSetValueCollection 1,2: "1,2"
+OptionSetValueCollection empty: ""
+OptionSetValue 2: 2
+DateTime Utc: "2001-02-03T04:05:06Z"
+DateTime Unspecified: "2001-02-03T04:05:06Z"
+DateTime Local (the UTC instant 2001-02-03T04:05:06Z): "2001-02-03T04:05:06Z"
+Guid: "{a:row}"
+byte[]: "AAEC\u002Bg=="
+string: "f6b \u0022text\u0022"
+bool: true
+int: 42
+long: 9007199254740993
+double 1.25: 1.25
+double 1E+300: 1E+300
+float 1.5 (the last arm): "1.5"
+short 7 (the last arm): "7"
+DateTimeOffset (the last arm): "02/03/2001 04:05:06 \u002B02:00"
+EntityReference (the last arm): "Microsoft.Xrm.Sdk.EntityReference"
+AliasedValue (the last arm): "Microsoft.Xrm.Sdk.AliasedValue"
+BooleanManagedProperty (the last arm): "Microsoft.Xrm.Sdk.BooleanManagedProperty"
+EntityCollection (the last arm): "Microsoft.Xrm.Sdk.EntityCollection"
+==== ToJson ====
+every kind of new_f6akinds: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6akindss/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b values","new_memo":"f6b memo","new_int":42,"new_bigint":9007199254740993,"new_decimal":12.34,"new_double":1.25,"new_money":12.5,"new_bool":true,"new_date":"2001-02-03T00:00:00Z","new_when":"2001-02-03T04:05:06Z","new_choice":2,"new_choices":"1,2","new_image":"iVBORw==","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:account}","_new_parentid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_ParentId","_new_parentid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6akinds","_new_parentid_value":"{a:row}","versionnumber":"{version}","new_f6akindsid":"{a:row}"}
+every kind of new_f6akinds, $select and formatted values: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6akindss(new_name,new_choice)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b values","new_memo":"f6b memo","new_int":42,"new_bigint":9007199254740993,"new_decimal":12.34,"new_double":1.25,"new_money@OData.Community.Display.V1.FormattedValue":"$12.50","new_money":12.5,"new_bool":true,"new_date":"2001-02-03T00:00:00Z","new_when":"2001-02-03T04:05:06Z","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":2,"new_choices":"1,2","new_image":"iVBORw==","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:account}","_new_parentid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_ParentId","_new_parentid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6akinds","_new_parentid_value":"{a:row}","versionnumber":"{version}","new_f6akindsid":"{a:row}"}
+a local DateTime and a RowVersion: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6akindss/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b","new_when":"2001-02-03T04:05:06Z"}
+values no other arm takes, in new_f6bplain columns and an unknown column: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains/$entity","new_name":"f6b","new_count":"1.5","new_text":"Microsoft.Xrm.Sdk.BooleanManagedProperty","new_nosuch":"3"}
+aliased values, no unreadable columns: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains/$entity","new_name":"f6b","acc.accountid":"{a:account}","acc.primarycontactid":"{a:account}","acc.name@OData.Community.Display.V1.FormattedValue":"f6b account","acc.name":"f6b account","acc.telephone1":null,"acc.revenue@OData.Community.Display.V1.FormattedValue":"$1.50","acc.revenue":1.5,"total":3,"new_text":null}
+aliased values, telephone1 and new_text unreadable: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains/$entity","new_name":"f6b","acc.accountid":"{a:account}","acc.primarycontactid":"{a:account}","acc.name@OData.Community.Display.V1.FormattedValue":"f6b account","acc.name":"f6b account","acc.revenue@OData.Community.Display.V1.FormattedValue":"$1.50","acc.revenue":1.5,"total":3}
+an EntityCollection attribute: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains/$entity","new_name":"f6b"}
+references with key attributes: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_ed2cosmoss/$entity","pb_name":"f6b","_new_sensorid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sensorid","_new_sensorid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_ed1sensor","_new_sensorid_value":"{a:sensor}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{empty}"}
+==== ToRecordJson ====
+every kind of new_f6akinds, formatted values: {"@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b values","new_memo":"f6b memo","new_int":42,"new_bigint":9007199254740993,"new_decimal":12.34,"new_double":1.25,"new_money@OData.Community.Display.V1.FormattedValue":"$12.50","new_money":12.5,"new_bool":true,"new_date":"2001-02-03T00:00:00Z","new_when":"2001-02-03T04:05:06Z","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":2,"new_choices":"1,2","new_image":"iVBORw==","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:account}","_new_parentid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_ParentId","_new_parentid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6akinds","_new_parentid_value":"{a:row}","versionnumber":"{version}","new_f6akindsid":"{a:row}"}
+aliased values, unreadable columns: {"new_name":"f6b","acc.accountid":"{a:account}","acc.primarycontactid":"{a:account}","acc.name":"f6b account","acc.revenue":1.5,"total":3}
+==== EntityCollectionJson ====
+two records, count and annotations: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6akindss(new_name)","@odata.count":2,"@Microsoft.Dynamics.CRM.totalrecordcount":2,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b values","new_memo":"f6b memo","new_int":42,"new_bigint":9007199254740993,"new_decimal":12.34,"new_double":1.25,"new_money@OData.Community.Display.V1.FormattedValue":"$12.50","new_money":12.5,"new_bool":true,"new_date":"2001-02-03T00:00:00Z","new_when":"2001-02-03T04:05:06Z","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":2,"new_choices":"1,2","new_image":"iVBORw==","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_contact","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_new_customerid_value":"{a:account}","_new_parentid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_ParentId","_new_parentid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6akinds","_new_parentid_value":"{a:row}","versionnumber":"{version}","new_f6akindsid":"{a:row}"},{"@odata.etag":"W/\u0022{etag}\u0022","new_name":"f6b","new_when":"2001-02-03T04:05:06Z"}],"@odata.nextLink":"https://f6b.example/org/api/data/v9.2/new_f6akindss?$skiptoken=x"}
+no count, unreadable columns: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains","value":[{"new_name":"f6b","acc.accountid":"{a:account}","acc.primarycontactid":"{a:account}","acc.name":"f6b account","acc.revenue":1.5,"total":3}]}
+empty: {"@odata.context":"https://f6b.example/org/api/data/v9.2/$metadata#new_f6bplains","@odata.count":0,"value":[]}
+==== FromJson ====
+--- new_f6akinds, every kind
+> {"new_f6akindsid":"{a:row}","new_name":"f6b","new_memo":"m","new_int":42,"new_bigint":9007199254740993,"new_decimal":12.3400,"new_double":1.25,"new_money":12.5000,"new_bool":true,"new_date":"2001-02-03","new_when":"2001-02-03T04:05:06+02:00","new_choice":2,"new_choices":"1, 2","new_image":"iVBORw==","new_accountid@odata.bind":"/accounts({a:account})","new_customerid_contact@odata.bind":"contacts({a:account})","new_ParentId@odata.bind":"https://f6b.example/org/api/data/v9.2/new_f6akindss({a:row})","@odata.type":"#Microsoft.Dynamics.CRM.new_f6akinds","new_name@OData.Community.Display.V1.FormattedValue":"x"}
+Entity: Entity(new_f6akinds)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[17]
+    new_f6akindsid: Guid:{a:row}
+    new_name: String:"f6b"
+    new_memo: String:"m"
+    new_int: Int32:42
+    new_bigint: Int64:9007199254740993
+    new_decimal: Decimal:12.3400
+    new_double: Double:1.25
+    new_money: Money
+      Value: Decimal:12.5000
+    new_bool: Boolean:True
+    new_date: DateTime:2001-02-03T00:00:00.0000000Z
+    new_when: DateTime:2001-02-03T02:05:06.0000000Z
+    new_choice: OptionSetValue
+      Value: Int32:2
+    new_choices: OptionSetValueCollection[2]
+      [0]: OptionSetValue
+        Value: Int32:1
+      [1]: OptionSetValue
+        Value: Int32:2
+    new_image: Byte[]:89504E47
+    new_accountid: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    new_customerid: EntityReference
+      LogicalName: String:"contact"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    new_parentid: EntityReference
+      LogicalName: String:"new_f6akinds"
+      Id: Guid:{a:row}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_f6akinds, nulls
+> {"new_name":null,"new_money":null,"new_choices":null,"new_accountid@odata.bind":null}
+Entity: Entity(new_f6akinds)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    new_name: null
+    new_money: null
+    new_choices: null
+    new_accountid: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_f6akinds, dates without a zone and with fractions
+> {"new_when":"2001-02-03T04:05","new_date":"2001-02-03T04:05:06.1234567Z"}
+Entity: Entity(new_f6akinds)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[2]
+    new_when: DateTime:2001-02-03T04:05:00.0000000Z
+    new_date: DateTime:2001-02-03T04:05:06.1234567Z
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_f6bplain
+> {"new_f6bplainid":"{a:row}","new_name":"f6b","new_text":"t","new_count":-1,"new_accountid@odata.bind":"/accounts({a:account})"}
+Entity: Entity(new_f6bplain)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[5]
+    new_f6bplainid: Guid:{a:row}
+    new_name: String:"f6b"
+    new_text: String:"t"
+    new_count: Int32:-1
+    new_accountid: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_f6bplain, as a PATCH
+> {"new_count":0}
+Entity: Entity(new_f6bplain)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    new_count: Int32:0
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_ed2cosmos, an elastic bind by key and partition
+> {"new_ed2cosmosid":"{a:row}","pb_name":"f6b","partitionid":"f6b-p","new_sensorid@odata.bind":"/new_ed1sensors(new_ed1sensorid={a:sensor},partitionid='f6b-p')"}
+Entity: Entity(new_ed2cosmos)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[4]
+    new_ed2cosmosid: Guid:{a:row}
+    pb_name: String:"f6b"
+    partitionid: String:"f6b-p"
+    new_sensorid: EntityReference
+      LogicalName: String:"new_ed1sensor"
+      Id: Guid:{a:sensor}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[2]
+        new_ed1sensorid: Guid:{a:sensor}
+        partitionid: String:"f6b-p"
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_ed2cosmos, an elastic bind by key alone
+> {"new_sensorid@odata.bind":"/new_ed1sensors(new_ed1sensorid={a:sensor})"}
+Entity: Entity(new_ed2cosmos)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    new_sensorid: EntityReference
+      LogicalName: String:"new_ed1sensor"
+      Id: Guid:{a:sensor}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[1]
+        new_ed1sensorid: Guid:{a:sensor}
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_ed2cosmos, an elastic bind by id
+> {"new_sensorid@odata.bind":"/new_ed1sensors({a:sensor})"}
+Entity: Entity(new_ed2cosmos)
+  Id: Guid:{empty}
+  EntityState: null
+  RowVersion: null
+  Attributes: AttributeCollection[1]
+    new_sensorid: EntityReference
+      LogicalName: String:"new_ed1sensor"
+      Id: Guid:{a:sensor}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  FormattedValues: FormattedValueCollection[0]
+  KeyAttributes: KeyAttributeCollection[0]
+  RelatedEntities: RelatedEntityCollection[0]
+--- new_f6bplain, a wrong type
+> {"new_count":"1"}
+< XrmdFaultException|0x80040203|400|Cannot convert the literal '"1"' to the type of property 'new_count' (Integer).
+--- new_f6akinds, a money of the wrong type
+> {"new_money":"1"}
+< XrmdFaultException|0x80040203|400|Cannot convert the literal '"1"' to the type of property 'new_money' (Money).
