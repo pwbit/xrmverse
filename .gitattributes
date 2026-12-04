@@ -27,3 +27,4 @@ tests/fixtures/webapi-relation-golden/** -text
 tests/fixtures/webapi-bulk-golden/** -text
 tests/fixtures/webapi-action-golden/** -text
 tests/fixtures/webapi-file-golden/** -text
+tests/fixtures/webapi-compute-golden/** -text

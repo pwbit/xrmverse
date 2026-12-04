@@ -163,18 +163,21 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
-    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3):
-    /// a model Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple,
-    /// UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole, RemovePrivilegeRole, AddToQueue,
-    /// RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues, SendEmail, ExecuteWorkflow,
-    /// InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload or DownloadBlock (the name compared
-    /// ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the
-    /// pipeline runs built with its parameters in the same order, run through the pipeline's model entry
+    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
+    /// S.2f6c3a, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges,
+    /// CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole,
+    /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
+    /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
+    /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates or
+    /// BulkDetectDuplicates (the name compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
+    /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
     /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate,
-    /// RetrieveEntityChanges, the thirteen messages from AddUserToRecordTeam to ExecuteWorkflow and the five file block messages from
-    /// InitializeFileBlocksUpload to DownloadBlock run the caller's request itself, as the SDK member's default branch runs the caller's
-    /// request read in (<see cref="DefaultBranchMessages"/>). The four bulk messages
+    /// RetrieveEntityChanges, the thirteen messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages from
+    /// InitializeFileBlocksUpload to DownloadBlock, ExecuteCosmosSqlQuery and the four duplicate detection messages run the caller's
+    /// request itself, as the SDK member's default branch runs the caller's request read in (<see cref="DefaultBranchMessages"/>).
+    /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
+    /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
     /// prepared request, all or nothing; on an elastic table, and DeleteMultiple on any table, each target runs as its single-record
     /// message on the caller's own target (a failed target does not stop the others).
@@ -185,8 +188,9 @@ public sealed partial class OrganizationService(
     /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin); CreateMultiple: <c>Ids</c>, a
     /// <see cref="Guid"/> array in target order; UpsertMultiple: <c>Results</c>, one <c>Upsert</c> response per target; UpdateMultiple
     /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple; the thirteen
-    /// messages from AddUserToRecordTeam to ExecuteWorkflow and the five file block messages: the model entry's response as it is (read in
-    /// when it is an unread shell, so an output a post-operation step replaced reaches the caller).</returns>
+    /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery and
+    /// the four duplicate detection messages: the model entry's response as it is (read in when it is an unread shell, so an output a
+    /// post-operation step replaced reaches the caller).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
     /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults; for an
@@ -247,10 +251,12 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The messages the SDK edge's <c>default:</c> arm runs (one pipeline run of the caller's request read in), which the model door runs
-    /// the same way, the caller's request itself (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2, Decision 3): Associate,
-    /// Disassociate, RetrieveEntityChanges, the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow and the five
-    /// file block messages (InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload, DownloadBlock;
-    /// DeleteFile is not one of them). Names compared ordinal.
+    /// the same way, the caller's request itself (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2, Decision 3; S.2f6c3a, Decision 3):
+    /// Associate, Disassociate, RetrieveEntityChanges, the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow, the
+    /// five file block messages (InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
+    /// DownloadBlock; DeleteFile is not one of them), ExecuteCosmosSqlQuery and the four duplicate detection messages
+    /// (PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates) (S.2f6c3a, Decision 3). Names compared
+    /// ordinal.
     /// </summary>
     private static readonly HashSet<string> DefaultBranchMessages = new(StringComparer.Ordinal)
     {
@@ -258,7 +264,9 @@ public sealed partial class OrganizationService(
         Xrmd.Security.AccessTeamRules.RemoveUserFromRecordTeam, "AddPrivilegesRole", "RemovePrivilegeRole", QueueSchema.AddToQueue,
         QueueSchema.RemoveFromQueue, QueueSchema.RouteTo, QueueSchema.AddPrincipalToQueue, QueueSchema.PickFromQueue, QueueSchema.ReleaseToQueue,
         QueueSchema.RetrieveUserQueues, EmailMessages.SendEmail, PipelineExecutor.ExecuteWorkflowMessage, "InitializeFileBlocksUpload",
-        "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock",
+        "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", ElasticCosmosQuery.MessageName,
+        Duplicates.DuplicateRulePublisher.PublishMessage, Duplicates.DuplicateRulePublisher.UnpublishMessage,
+        Duplicates.DuplicateFinder.RetrieveMessage, Duplicates.BulkDetectDuplicatesJob.Message,
     };
 
     /// <summary>
@@ -269,7 +277,8 @@ public sealed partial class OrganizationService(
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or BulkTargets.CreateMultiple
-            or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple)
+            or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple
+            or CoreOperations.CalculateRollupFieldMessage)
             && !(request.Name is { } given && DefaultBranchMessages.Contains(given)))
             throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
         var name = request.Name;
@@ -325,9 +334,16 @@ public sealed partial class OrganizationService(
                 else
                     await DeleteRecordAsync(deleted.LogicalName, deleted.Id, ct);
                 return new Response { Name = "Delete" };
+            case CoreOperations.CalculateRollupFieldMessage:
+                // A Target given by key is resolved (or refused) before the run, in place: the caller's model reference is the one
+                // normalised, as the SDK member writes the normalised reference into the caller's. A Target of another type is left to the
+                // core's fault (plan 2.12b; S.2f6c3a, Decision 3).
+                if (request.Parameters.TryGetValue("Target", out var rollupTarget) && rollupTarget is RecordReference rollupRow)
+                    ops.NormalizeRollupTarget(rollupRow);
+                return await RunDoorAsync(request, ct);
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
-                // Decision 3).
+                // Decision 3; S.2f6c3a, Decision 3).
                 return await RunDoorAsync(request, ct);
             case BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple:
                 return await DoorBulkAsync(request, ct);

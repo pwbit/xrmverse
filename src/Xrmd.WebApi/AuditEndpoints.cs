@@ -241,11 +241,17 @@ public static class AuditEndpoints
             : throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{function}' must be an Edm.String ('text').");
     }
 
-    internal static PagingInfo ReadPagingInfo(string function, JsonNode node)
+    /// <summary>
+    /// The <c>PagingInfo</c> parameter of a function (<c>{Ns}.PagingInfo</c>: <c>PageNumber</c>, <c>Count</c>,
+    /// <c>ReturnTotalRecordCount</c>, <c>PagingCookie</c>, each set in the body's order) as the model's paging (S.2f6c3a, Decision 6).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 for a value that is not an object, a property of the wrong type or an unknown
+    /// property, naming it.</exception>
+    internal static Xrmd.Model.Query.QueryPaging ReadQueryPaging(string function, JsonNode node)
     {
         if (node is not JsonObject properties)
             throw XrmdFaultException.InvalidArgument($"The parameter 'PagingInfo' of function '{function}' must be a {Ns}.PagingInfo object.");
-        var paging = new PagingInfo();
+        var paging = new Xrmd.Model.Query.QueryPaging();
         foreach (var (name, value) in properties)
         {
             XrmdFaultException Invalid(string type) =>
@@ -272,6 +278,13 @@ public static class AuditEndpoints
         }
         return paging;
     }
+
+    /// <summary>
+    /// The SDK twin of <see cref="ReadQueryPaging"/>: the paging it reads as an SDK <see cref="PagingInfo"/>, with the same refusals
+    /// (S.2f6c3a, Decision 6).
+    /// </summary>
+    internal static PagingInfo ReadPagingInfo(string function, JsonNode node) =>
+        Xrmd.Abstractions.Sdk.SdkQueries.ToSdk(ReadQueryPaging(function, node));
 
     /// <summary>A parameter value as JSON; single-quoted strings (Learn's examples) are read as JSON strings.</summary>
     internal static JsonNode Parse(string function, string name, string text)

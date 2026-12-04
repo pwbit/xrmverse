@@ -9,7 +9,8 @@ namespace Xrmd.WebApi;
 
 // S.2f6b1: the SDK half of the record JSON. The writer and the reader work on the model records (ODataJson.cs,
 // EntityCollectionJson.cs); these shims keep the SDK signatures for the callers not moved to the model yet (the action
-// and function files, including ActionController, DuplicateDetectionActions and AuditEndpoints, S.2f6c; MCP, S.2h): each converts with SdkRecords and calls its model twin. They go with their last caller.
+// and function files, including ActionController and AuditEndpoints, S.2f6c; MCP, S.2h): each converts with SdkRecords
+// and calls its model twin. They go with their last caller.
 
 public static partial class ODataJson
 {
@@ -31,8 +32,7 @@ public static partial class ODataJson
 
     /// <summary>
     /// An SDK column value as Web API JSON, for the callers that hold SDK values (<c>CustomApiJson</c>, <c>FunctionController</c>,
-    /// <c>RollupActions</c>, S.2f6c): the value switch of the writer on the SDK types, as before S.2f6b1 (the model writer's is
-    /// <see cref="ValueJson"/>).
+    /// S.2f6c): the value switch of the writer on the SDK types, as before S.2f6b1 (the model writer's is <see cref="ValueJson"/>).
     /// </summary>
     internal static JsonNode? ToJsonValue(object? value) => value switch
     {

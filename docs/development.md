@@ -2951,6 +2951,196 @@ was. The new goldens in `tests/fixtures/webapi-file-golden/` were captured on th
   own), `FileDoorRequestTests` and `WebApiFileModelTests`. The budget is the CI integration shards within 10% of the
   S.2f6c1 pull request run (#434), sum and slowest shard.
 
+### The rollup, elastic query and duplicate detection operations on the organization service's model door (S.2f6c3a)
+
+S.2f6c3a lets the organization service's model door take the six messages of the Web API's rollup, elastic query and
+duplicate detection routes and puts those routes on that door: `RollupActions` (`GET CalculateRollupField(…)`),
+`CosmosQueryFunction` (`GET ExecuteCosmosSqlQuery(…)`) and `DuplicateDetectionActions`
+(`POST duplicaterules({id})/Microsoft.Dynamics.CRM.PublishDuplicateRule`, `POST UnpublishDuplicateRule`,
+`GET RetrieveDuplicates(…)`, `POST BulkDetectDuplicates`). It is the first half of the third part of S.2f6c. Nothing
+changes for a caller: every Web API answer (status, the headers a route sets, the body, `$batch` included), every fault
+(code, status and text), every plug-in context, webhook body and queued job context, every stored row, rule and match
+code, and every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-compute-golden/` were
+captured on the code before the change. Pull request #439.
+
+- **The scope, measured; the split.** Before the change `Xrmd.WebApi` counted 13 files that name an SDK type. The third
+  part of S.2f6c had five Web API files of 1,165 lines, about 68 of them naming an SDK type:
+
+  | File | Lines | Requests sent |
+  |---|---|---|
+  | `RollupActions.cs` | 131 | CalculateRollupField (a typed request) |
+  | `CosmosQueryFunction.cs` | 204 | ExecuteCosmosSqlQuery |
+  | `DuplicateDetectionActions.cs` | 342 | PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates |
+  | `CustomApiEndpoints.cs` | 168 | any custom API or activated action |
+  | `CustomApiJson.cs` | 320 | (reads and writes the custom API values) |
+
+  The two custom API files need door work of a kind no earlier part had: a name the door cannot list in advance (any
+  custom API or activated action the catalog knows), and custom API values whose texts differ between the SDK and the
+  model types. So the part is split: S.2f6c3a moves the first three files (677 lines, `Xrmd.WebApi` 13 → 10) and S.2f6c3b
+  carries the two custom API files, measured again when it is planned (S.2f6c3a, Decision 1). Not in S.2f6c3a: the SDK
+  members of `OrganizationService` and their CalculateRollupField branch (unchanged: SOAP, MCP, the CLI and the other
+  files keep calling them); `CoreResponses.TypedRequest` (below); `ActionController.ReadEntity` and the SDK record JSON
+  shims.
+- **The door's rollup branch and five new names.** Of the six messages only CalculateRollupField has a branch of its own at
+  the SDK edge: after the shared checks (the migration lock, which CalculateRollupField, ExecuteCosmosSqlQuery,
+  PublishDuplicateRule, UnpublishDuplicateRule and BulkDetectDuplicates demand and RetrieveDuplicates does not; the
+  change-set check, which refuses none of them by name), the caller's `Target` is normalised in place (a key resolved or
+  refused; on an elastic table a primary-id key fills an empty id), then the request runs through the pipeline's model
+  entry. The other five take the `default:` branch, one pipeline run of the caller's request read in. In
+  `src/Xrmd.Core/OrganizationService.cs`, ExecuteCosmosSqlQuery and the four duplicate detection messages join
+  `DefaultBranchMessages` (the core's public constants, compared ordinal), and the door gains a CalculateRollupField case
+  before that arm: when `Target` is a `RecordReference`, `NormalizeRollupTarget` runs on the caller's model reference, then
+  the request runs as the other names do; a `Target` of another type is left to the core's fault, as at the SDK edge. The
+  door runs each name with the same checks and the same run as through the SDK edge, the caller's request itself through
+  the pipeline's model entry, answered with the model entry's response as it is (read in when it is an unread shell, so an
+  output a post-operation step replaced reaches the caller) (S.2f6c3a, Decisions 2 and 3). The pipeline's refusal of an
+  elastic `Target` in a change set runs inside that run, on both paths alike. Any other name and any of the six in another
+  casing (`calculateRollupField`, `retrieveDuplicates`) keep the `NotSupportedException` with its text unchanged. The
+  door's XML documentation lists the 36 names it takes. No public member is added, and `OrganizationService.cs` stays
+  SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's request: a
+  `CalculateRollupFieldRequest` for the rollup, a plain request of the name for the other five. The door's model request
+  has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, a plain request of the name for
+  all six. A step, a webhook and a queued job read only the parameters, so the type is not seen. The probes confirmed it
+  before any change: CalculateRollupField and ExecuteCosmosSqlQuery run through the pipeline's model entry with a model
+  request and through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook body and the same
+  queued context; PublishDuplicateRule and BulkDetectDuplicates queued the same job, and RetrieveDuplicates and
+  UnpublishDuplicateRule gave the same outcome. `CoreResponses.TypedRequest` also serves requests the core issues itself,
+  so it is not changed (S.2f6c3a, Decision 4).
+- **The parameters keep their order.** The rollup's typed request sets `Target` and `FieldName` itself, in an order the
+  route does not choose; the five plain requests are filled in the order the route reads them. A step's `InputParameters`
+  and a webhook body list them in that order. Each route's model request carries the same parameters, in the same order,
+  with values whose SDK twins are the old values, as observed on the code before the change (S.2f6c3a, Decision 5):
+
+  | Message | Parameters, in order |
+  |---|---|
+  | CalculateRollupField | `Target`, `FieldName` (the typed request's order, whatever order the URL gives them) |
+  | ExecuteCosmosSqlQuery | the URL's order among `QueryText`, `EntityLogicalName`, `PagingCookie`, `PartitionId`, `PageSize`, `QueryParameters`; a `null` value left out |
+  | PublishDuplicateRule | `DuplicateRuleId` |
+  | UnpublishDuplicateRule | `DuplicateRuleId`, when the body gives it |
+  | RetrieveDuplicates | the URL's order among `BusinessEntity`, `MatchingEntityName`, `PagingInfo`; a `null` `PagingInfo` left out |
+  | BulkDetectDuplicates | the body's order among `Query`, `JobName`, `SendEmailNotification`, `TemplateId`, `ToRecipients`, `CCRecipients`, `RecurrencePattern`, `RecurrenceStartTime`; a `null` value left out |
+
+  The values: the rollup's `Target` a `RecordReference` with the same name and id; `PageSize` a `long`; `QueryParameters` a
+  `ParameterBag` (ordinal) filled in `Keys` order with `string`, `int`, `long`, `double`, `decimal` or `bool` values, so two
+  keys that differ only in case are both kept and a key given twice fails as before (#440); `DuplicateRuleId` and
+  `TemplateId` a `Guid`; `BusinessEntity` a `Record` (its key also as a column when given); `PagingInfo` a `QueryPaging`;
+  `Query` a `RecordQuery` of the table (`QueryExpression`) or a `FetchQuery` of the text (`FetchExpression`), which the
+  probes showed equal, property by property, to the old queries read in; `ToRecipients` and `CCRecipients` a `Guid` array
+  (an `activityparty` object is read and left out, as before); `RecurrenceStartTime` a `DateTime` in UTC.
+- **The three files on the door.** Every check, text and order stays; only the types and the call change, and the three
+  files name no SDK type (S.2f6c3a, Decision 6). In each file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - one builder per request answers the model request: `RollupActions.ParseRequest` and `CosmosQueryFunction.ToRequest`
+    (public, the same names, parameters, checks and texts, now answering a `Request`);
+    `DuplicateDetectionActions.ToPublishRequest`, `ToUnpublishRequest`, `ToRetrieveRequest` and `ToBulkRequest` (internal);
+  - `BusinessEntity` is read by `ActionController.ReadRecord`, the model twin of the reader the route used, and
+    `PagingInfo` by the new `AuditEndpoints.ReadQueryPaging`: the old reader's body on a `QueryPaging`, with the same
+    checks, texts and property order. `AuditEndpoints.ReadPagingInfo`, which the audit routes call until their own step,
+    is now its shim (`ReadQueryPaging(…).ToSdk()`): the tests show the two equal for every accepted input and alike for
+    every refused one;
+  - the answer is read from the model response: the rollup's `Entity` as a `Record`; ExecuteCosmosSqlQuery's `Result` as a
+    `Record` (`HasMore` a `bool`, false when missing; `PagingCookie` and `Result` a `string`); RetrieveDuplicates'
+    `DuplicateCollection` as a `RecordCollection`, written by the model `EntityCollectionJson.ToJson` with the same
+    arguments; `JobId` as a `Guid`. Any other value keeps the same fault. RetrieveDuplicates reads `MatchingEntityName`
+    back from the caller's request after the run, as before;
+  - the rollup row is written column by column through `RowValueJson`, which answers the model writer's
+    `ODataJson.ValueJson` except for the value types whose text differs between the two writers. A column value that is
+    not a primitive, a choice, a choice collection or a Currency value, placed in the answered row by a post-operation
+    step, was written as its SDK type's name; the model writer would write the model type's. For the nine types the probes
+    pinned (a lookup, a lookup collection, an aliased value, a record, a record collection, and arrays of records,
+    lookups, choices and Currency values), `RowValueJson` writes the old text (`"Microsoft.Xrm.Sdk.EntityReference"`, …).
+    Other value types a step could place there (a column set, a query, a relationship name, an access or privilege value,
+    an audit entry) now show the server's own type name. Neither text is meaningful JSON; Dataverse's answer is still to
+    be checked (#441, see [Known issues](known-issues.md)).
+- **Why nothing changes.** The door runs the SDK edge's branches for these names with the same shared checks in the same
+  order through the same model entry, and the rollup's target is normalised by the same member before the run; the
+  requests carry the same parameters in the same order with values whose SDK twins are the old values; the request type
+  is not read. The routes read the same URL, query and body with the same checks and texts, and write the same JSON: the
+  model writers are the ones the SDK shims called, and `RowValueJson` keeps the rollup's pinned texts (S.2f6c3a,
+  Decision 8). No SDK member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are
+  untouched. At run time the route builds a model request instead of an SDK request the edge read in, and each answer is
+  converted once less: the same work or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c3a, Decision 7):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 36 names; the names it checks the door
+    refuses are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the six names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 13 → 11 (the rollup and the elastic query) → 10 (duplicate
+    detection).
+  - `RollupWebApiTests`: the two reads of the request become `((RecordReference)request["Target"]!).LogicalName`, `.Id`
+    and `(string)request["FieldName"]!`.
+  - `CosmosQueryFunctionTests`: `OrganizationRequest` → `Request`, `RequestName` → `Name`, `ParameterCollection` →
+    `ParameterBag`.
+  - Visibility only, no assertion changes: `WebApiFileProbeTests.OutcomeAsync` is `internal` so the new probes reuse it.
+  - `BridgeProbePlugin` (test plug-ins) gains two value kinds, additive only: `record:{table},{guid},{column kind},…` (a row
+    with one column per value kind) and `expando:{HasMore};{PagingCookie or -};{Result}` (an elastic query result).
+
+  New:
+  - `WebApiComputeProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change, on tables of their own (`new_f6c3secure`,
+    with five rollup columns and duplicate detection, and `new_f6c3order`) so that no column is added to `account` on the
+    shared organization; `Compute_routes_name_no_sdk_type`, which checks by reflection that no member of the three
+    classes (and of their nested and compiler-made types) names an SDK type; and `Compute_routes_send_only_door_messages`,
+    which checks that the names the routes send pass the door's name filter.
+  - `OrganizationComputeDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_compute` runs each case through the
+    door and through the SDK member (the rollup as its typed request) and compares the answer or the fault, the caller's
+    request after the call (the rollup's `Target` normalised in place, by key on an elastic row), the dumps of steps at 10,
+    20 and 40, the webhook bodies, the queued jobs, the stored rollup rows and each rule with its match codes, and checks
+    that an output a post-operation step replaced is in the door's answer; the six messages in an open change set (with
+    the rollup of an elastic row there) and under the migration lock, held by an organization service of the test's own so
+    the shared organization is never locked. `Compute_names_pass_the_door_filter` also checks that each name in another
+    casing keeps the `NotSupportedException`.
+  - `ComputeDoorRequestTests` (`Xrmd.WebApi.Tests`): `Rollup_request_is_the_model_twin_of_todays`,
+    `Cosmos_request_is_the_model_twin_of_todays` and `Duplicate_requests_are_the_model_twins_of_todays` compare each
+    builder's request (aliased and inline values, either order, single and double quotes, a full URL, every
+    `QueryParameters` type, keys that differ in case, every `PagingInfo` property, both query kinds, recipients as ids and
+    as `activityparty` objects, a start time with an offset) with `SdkMessages.ToModel` of the request built as before,
+    key by key in order; `Cosmos_repeated_key_fails_as_today`; `Paging_reader_twins_agree` and
+    `Paging_reader_twins_refuse_alike`, which compare `ReadQueryPaging(…).ToSdk()` and `ReadPagingInfo` with a
+    written-out copy of the old reader.
+  - `WebApiComputeModelTests` (`Xrmd.Repository.Tests`): `Compute_routes_are_sdk_free` (the three files use no SDK
+    namespace) and `Compute_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-compute-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: for each case, the dumps, webhook bodies and queued jobs it gives: a count, a decimal sum, a Currency
+    sum and a hierarchical sum, and the rollup of an elastic row; the elastic query with every parameter, with the two
+    required ones inline, and a first and a second page; the publish, RetrieveDuplicates with and without `PagingInfo` and
+    its key, BulkDetectDuplicates with a `QueryExpression` and with a `FetchExpression`, and the unpublish;
+  - `steps.txt`: a pre-operation step that replaces an input (`FieldName`, `QueryText`, among others) and a post-operation
+    step that replaces an output (the rollup's `Entity` with each kind of column value, the elastic query's `Result`,
+    among others): what is stored, what is queued and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the six messages under the migration lock
+    and in a change set;
+  - `answers.txt`: the rollup's `$metadata#{set}/$entity` row with its `_date`, `_state` and `_base`, the elastic query's
+    `expando` of each column type with its pages and an empty result, the publish's job, RetrieveDuplicates' pages with
+    `@Microsoft.Dynamics.CRM.morerecords`, the bulk detection's `JobId` and the unpublish's 204.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`): in
+  a `$batch` change set the three `GET` routes are refused with 400 ("A GET request is not allowed in a change set.") and
+  the three `POST` routes with 400 ("… cannot run in a change set: only record writes, $ref and actions can."), and
+  outside one each runs. Through the organization service, CalculateRollupField of an elastic row in an open change set is
+  refused with 400 ("The elastic table 'new_crgelastic' does not support transactions: it cannot be written in a change
+  set."). A table holds at most five published duplicate rules, and PublishDuplicateRule of a published rule puts it back
+  in publishing until its job runs. Two answers are wrong, a known issue (#440, see [Known issues](known-issues.md)):
+  `QueryParameters` naming a key twice answers 500 with the generic text, and RetrieveDuplicates answers
+  `"@odata.count":0` while it lists matches. These answers are not yet checked against Dataverse (#441): two
+  `QueryParameters` keys that differ only in case are both kept and a key without `@` is accepted; `SELECT VALUE` is
+  refused; ExecuteCosmosSqlQuery is refused with 503 under the migration lock although it reads; the rollup's fallback
+  texts (above); a republish, and an unpublish of a rule that is not published, are accepted; a `PagingInfo` with `Count`
+  0 or `PageNumber` 0 is accepted. An elastic query `Result` that is not an `expando` answers 500 with the generic text,
+  and a row of it that is not a JSON object is written as an empty `expando`.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 13 → 10 (`RollupActions.cs`, `CosmosQueryFunction.cs` and
+  `DuplicateDetectionActions.cs` name no SDK namespace any more); no file enters (`AuditEndpoints.cs` and
+  `ActionController.cs` counted already); `Xrmd.Host` stays 4, `Xrmd.Core` 16 (`OrganizationService.cs` stays SDK-free)
+  and every other project as before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json`
+  are unchanged. The source change is about 200 lines added and 90 removed in six files. At run time the routes do the
+  same work or less (above). The tests gain `WebApiComputeProbeTests` (about 14 seconds of test time on SQL Server, most of
+  it `Faults_are_todays`, and about 10 seconds on PostgreSQL; no organization of its own), `OrganizationComputeDoorTests`
+  (about 22 seconds on SQL Server and 17 on PostgreSQL, no organization of its own), `ComputeDoorRequestTests` and
+  `WebApiComputeModelTests`. The budget is the CI integration shards within 10% of the S.2f6c2 pull request run (#436),
+  sum and slowest shard (S.2f6c3a, Decision 10).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

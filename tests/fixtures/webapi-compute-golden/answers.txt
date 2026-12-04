@@ -1,0 +1,271 @@
+==== rollup ====
+--- CalculateRollupField of new_ordercount
+> (as the administrator)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, administrator}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, administrator}","new_ordercount":3,"new_ordercount_date":"{date}","new_ordercount_state":1}
+--- CalculateRollupField of new_ordertotal
+> (as the administrator)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, administrator}%29%27%7D&@f=%27new_ordertotal%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, administrator}","new_ordertotal":125.5,"new_ordertotal_date":"{date}","new_ordertotal_state":1}
+--- CalculateRollupField of new_ordermoney
+> (as the administrator)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, administrator}%29%27%7D&@f=%27new_ordermoney%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, administrator}","new_ordermoney":42.5,"new_ordermoney_base":42.5,"new_ordermoney_date":"{date}","new_ordermoney_state":1}
+--- CalculateRollupField of new_treebudget
+> (as the administrator)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, administrator}%29%27%7D&@f=%27new_treebudget%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, administrator}","new_treebudget":70,"new_treebudget_base":70,"new_treebudget_date":"{date}","new_treebudget_state":1}
+--- CalculateRollupField of new_securetotal
+> (as the administrator)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, administrator}%29%27%7D&@f=%27new_securetotal%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, administrator}","new_securetotal":125.5,"new_securetotal_date":"{date}","new_securetotal_state":1}
+  stored:
+    {a:rollup row, administrator}: new_name="f6c3 rollup row, administrator" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=42.5 new_ordermoney_base=42.5 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget=70 new_treebudget_base=70 new_treebudget_state=1 new_treebudget_date={date} new_securetotal=125.5 new_securetotal_state=1 new_securetotal_date={date}
+--- CalculateRollupField of new_ordercount
+> (as a member with the privileges)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, member}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, member}","new_ordercount":3,"new_ordercount_date":"{date}","new_ordercount_state":1}
+--- CalculateRollupField of new_ordertotal
+> (as a member with the privileges)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, member}%29%27%7D&@f=%27new_ordertotal%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, member}","new_ordertotal":125.5,"new_ordertotal_date":"{date}","new_ordertotal_state":1}
+--- CalculateRollupField of new_ordermoney
+> (as a member with the privileges)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, member}%29%27%7D&@f=%27new_ordermoney%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, member}","new_ordermoney":42.5,"new_ordermoney_base":42.5,"new_ordermoney_date":"{date}","new_ordermoney_state":1}
+--- CalculateRollupField of new_treebudget
+> (as a member with the privileges)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, member}%29%27%7D&@f=%27new_treebudget%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, member}","new_treebudget":70,"new_treebudget_base":70,"new_treebudget_date":"{date}","new_treebudget_state":1}
+--- CalculateRollupField of new_securetotal
+> (as a member with the privileges)
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row, member}%29%27%7D&@f=%27new_securetotal%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row, member}","new_securetotal":null,"new_securetotal_date":null,"new_securetotal_state":null}
+  stored:
+    {a:rollup row, member}: new_name="f6c3 rollup row, member" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=42.5 new_ordermoney_base=42.5 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget=70 new_treebudget_base=70 new_treebudget_state=1 new_treebudget_date={date} new_securetotal=125.5 new_securetotal_state=1 new_securetotal_date={date}
+==== elastic query ====
+--- ExecuteCosmosSqlQuery, each column type
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%2C%20c.props.new_big%20AS%20b%2C%20c.props.new_decimal%20AS%20d%2C%20c.props.new_float%20AS%20f%2C%20c.props.new_flag%20AS%20g%2C%20c.props.new_text%20AS%20t%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1","w":10,"b":9000000001,"d":13.50,"f":1.5,"g":false,"t":"text 1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2","w":20,"b":9000000002,"d":14.50,"f":2.5,"g":true,"t":"text 2"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3","w":30,"b":9000000003,"d":15.50,"f":3.5,"g":false,"t":"text 3"}]}
+--- ExecuteCosmosSqlQuery, the first page (PageSize 2)
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3,PageSize=@p4)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27&@p4=2
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","PagingCookie":"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzEwMTd9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMTAxNn0iIC8-PC9jb29raWU-","HasMore":true,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2"}]}
+--- ExecuteCosmosSqlQuery, the last page
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3,PageSize=@p4,PagingCookie=@p5)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27&@p4=2&@p5=%27PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzEwMTd9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMTAxNn0iIC8-PC9jb29raWU-%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3"}]}
+--- ExecuteCosmosSqlQuery, an empty result
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20WHERE%20c.props.pb_name%20%3D%20%27%27f6c3-none%27%27%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[]}
+--- ExecuteCosmosSqlQuery, a VALUE projection
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20VALUE%20c.props.new_whole%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: SELECT VALUE is not supported by xrmverse."}}
+--- ExecuteCosmosSqlQuery, COUNT
+> (as the administrator)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20VALUE%20COUNT%281%29%20FROM%20c%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: SELECT VALUE is not supported by xrmverse."}}
+--- ExecuteCosmosSqlQuery, each column type
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%2C%20c.props.new_big%20AS%20b%2C%20c.props.new_decimal%20AS%20d%2C%20c.props.new_float%20AS%20f%2C%20c.props.new_flag%20AS%20g%2C%20c.props.new_text%20AS%20t%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1","w":10,"b":9000000001,"d":13.50,"f":1.5,"g":false,"t":"text 1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2","w":20,"b":9000000002,"d":14.50,"f":2.5,"g":true,"t":"text 2"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3","w":30,"b":9000000003,"d":15.50,"f":3.5,"g":false,"t":"text 3"}]}
+--- ExecuteCosmosSqlQuery, the first page (PageSize 2)
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3,PageSize=@p4)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27&@p4=2
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","PagingCookie":"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzEwMTd9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMTAxNn0iIC8-PC9jb29raWU-","HasMore":true,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2"}]}
+--- ExecuteCosmosSqlQuery, the last page
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3,PageSize=@p4,PagingCookie=@p5)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27&@p4=2&@p5=%27PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzEwMTd9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMTAxNn0iIC8-PC9jb29raWU-%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3"}]}
+--- ExecuteCosmosSqlQuery, an empty result
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20WHERE%20c.props.pb_name%20%3D%20%27%27f6c3-none%27%27%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[]}
+--- ExecuteCosmosSqlQuery, a VALUE projection
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20VALUE%20c.props.new_whole%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: SELECT VALUE is not supported by xrmverse."}}
+--- ExecuteCosmosSqlQuery, COUNT
+> (as a member with the privileges)
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20VALUE%20COUNT%281%29%20FROM%20c%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-1000%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery: SELECT VALUE is not supported by xrmverse."}}
+==== duplicate detection ====
+--- PublishDuplicateRule
+> (as the administrator)
+> POST /api/data/v9.2/duplicaterules({a:rule, administrator})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#asyncoperations/$entity","asyncoperationid":"{a:publish job, administrator}","operationtype":7}
+  rule {a:rule, administrator}: statecode=0, statuscode=1
+    match codes: 0
+  after the publish job ran:
+  rule {a:rule, administrator}: statecode=1, statuscode=2
+    match codes: 4
+      {a:duplicate row 1}: {code 1}
+      {a:duplicate row 2}: {code 1}
+      {a:duplicate row 3}: {code 1}
+      {a:duplicate row 4}: {code 1}
+--- RetrieveDuplicates, a next page
+> (as the administrator)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A2%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 3}","new_name":"f6c3 duplicate row 3","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}],"@Microsoft.Dynamics.CRM.morerecords":true}
+--- RetrieveDuplicates, the last page
+> (as the administrator)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A2%2C%27Count%27%3A2%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 4}","new_name":"f6c3 duplicate row 4","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+--- RetrieveDuplicates, a BusinessEntity without its key
+> (as the administrator)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_code%27%3A%27f6c3%20answers%20code%27%7D&@m=%27new_f6c3secure%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 1}","new_name":"f6c3 duplicate row 1","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 3}","new_name":"f6c3 duplicate row 3","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 4}","new_name":"f6c3 duplicate row 4","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+--- BulkDetectDuplicates
+> (as the administrator)
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"new_f6c3secure"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":[],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job 1}"}
+--- UnpublishDuplicateRule
+> (as the administrator)
+> POST /api/data/v9.2/UnpublishDuplicateRule
+> Content-Type: application/json
+> {"DuplicateRuleId":"{a:rule, administrator}"}
+< 204 NoContent
+< OData-Version: 4.0
+  rule {a:rule, administrator}: statecode=0, statuscode=0
+    match codes: no table
+--- PublishDuplicateRule
+> (as a member with the privileges)
+> POST /api/data/v9.2/duplicaterules({a:rule, member})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#asyncoperations/$entity","asyncoperationid":"{a:publish job, member}","operationtype":7}
+  rule {a:rule, member}: statecode=0, statuscode=1
+    match codes: 0
+  after the publish job ran:
+  rule {a:rule, member}: statecode=1, statuscode=2
+    match codes: 4
+      {a:duplicate row 1}: {code 1}
+      {a:duplicate row 2}: {code 1}
+      {a:duplicate row 3}: {code 1}
+      {a:duplicate row 4}: {code 1}
+--- RetrieveDuplicates, a next page
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A2%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 3}","new_name":"f6c3 duplicate row 3","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0}],"@Microsoft.Dynamics.CRM.morerecords":true}
+--- RetrieveDuplicates, the last page
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A2%2C%27Count%27%3A2%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 4}","new_name":"f6c3 duplicate row 4","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0}]}
+--- RetrieveDuplicates, a BusinessEntity without its key
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_code%27%3A%27f6c3%20answers%20code%27%7D&@m=%27new_f6c3secure%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 1}","new_name":"f6c3 duplicate row 1","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 3}","new_name":"f6c3 duplicate row 3","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 4}","new_name":"f6c3 duplicate row 4","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 answers code","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0}]}
+--- BulkDetectDuplicates
+> (as a member with the privileges)
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"new_f6c3secure"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":[],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job 2}"}
+--- UnpublishDuplicateRule
+> (as a member with the privileges)
+> POST /api/data/v9.2/UnpublishDuplicateRule
+> Content-Type: application/json
+> {"DuplicateRuleId":"{a:rule, member}"}
+< 204 NoContent
+< OData-Version: 4.0
+  rule {a:rule, member}: statecode=0, statuscode=0
+    match codes: no table

@@ -1,0 +1,3557 @@
+==== registrations ====
+ContextDumpPlugin at 10 on CalculateRollupField: registered
+ContextDumpPlugin at 20 on CalculateRollupField: registered
+ContextDumpPlugin at 40 on CalculateRollupField: registered
+webhook at 40 on CalculateRollupField: registered
+asynchronous ContextDumpPlugin at 40 on CalculateRollupField: registered
+ContextDumpPlugin at 10 on ExecuteCosmosSqlQuery: registered
+ContextDumpPlugin at 20 on ExecuteCosmosSqlQuery: registered
+ContextDumpPlugin at 40 on ExecuteCosmosSqlQuery: registered
+webhook at 40 on ExecuteCosmosSqlQuery: registered
+asynchronous ContextDumpPlugin at 40 on ExecuteCosmosSqlQuery: registered
+ContextDumpPlugin at 10 on PublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 20 on PublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 40 on PublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+webhook at 40 on PublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+asynchronous ContextDumpPlugin at 40 on PublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 10 on UnpublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 20 on UnpublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 40 on UnpublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+webhook at 40 on UnpublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+asynchronous ContextDumpPlugin at 40 on UnpublishDuplicateRule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 10 on RetrieveDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+ContextDumpPlugin at 20 on RetrieveDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+ContextDumpPlugin at 40 on RetrieveDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+webhook at 40 on RetrieveDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+asynchronous ContextDumpPlugin at 40 on RetrieveDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+ContextDumpPlugin at 10 on BulkDetectDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+ContextDumpPlugin at 20 on BulkDetectDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+ContextDumpPlugin at 40 on BulkDetectDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+webhook at 40 on BulkDetectDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+asynchronous ContextDumpPlugin at 40 on BulkDetectDuplicates: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+ContextDumpPlugin at 40 on CalculateRollupField of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:sdkmessagefilter CalculateRollupField of new_f6c3secure} Does Not Exist
+webhook at 40 on CalculateRollupField of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:sdkmessagefilter CalculateRollupField of new_f6c3secure} Does Not Exist
+ContextDumpPlugin at 40 on ExecuteCosmosSqlQuery of new_ed2cosmos: XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:sdkmessagefilter ExecuteCosmosSqlQuery of new_ed2cosmos} Does Not Exist
+webhook at 40 on ExecuteCosmosSqlQuery of new_ed2cosmos: XrmdFaultException|0x80040217|404|sdkmessagefilter With Id = {a:sdkmessagefilter ExecuteCosmosSqlQuery of new_ed2cosmos} Does Not Exist
+ContextDumpPlugin at 40 on PublishDuplicateRule of duplicaterule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+webhook at 40 on PublishDuplicateRule of duplicaterule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 40 on UnpublishDuplicateRule of duplicaterule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+webhook at 40 on UnpublishDuplicateRule of duplicaterule: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage UnpublishDuplicateRule} Does Not Exist
+ContextDumpPlugin at 40 on RetrieveDuplicates of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+webhook at 40 on RetrieveDuplicates of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+ContextDumpPlugin at 40 on BulkDetectDuplicates of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+webhook at 40 on BulkDetectDuplicates of new_f6c3secure: XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+ContextDumpPlugin at 40 on Update of new_f6c3secure: registered
+==== rollup ====
+=== a count (new_ordercount)
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row}","new_ordercount":3,"new_ordercount_date":"{date}","new_ordercount_state":1}
+  dumps: 3
+  --- dump CalculateRollupField|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordercount"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"CalculateRollupField::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordercount"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"CalculateRollupField::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordercount"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @5
+      Entity: Entity(new_f6c3secure) @21
+        Id: Guid:{a:rollup row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @22
+          new_ordercount: Int32:3
+          new_ordercount_date: DateTime:{date}
+          new_ordercount_state: Int32:1
+        FormattedValues: FormattedValueCollection[0] @23
+        KeyAttributes: KeyAttributeCollection[0] @24
+        RelatedEntities: RelatedEntityCollection[0] @25
+    OwningExtension: EntityReference @26
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"CalculateRollupField::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @27
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @28
+    PostEntityImagesCollection: EntityImageCollection[][0] @29
+    PreEntityImages: EntityImageCollection[0] @30
+    PreEntityImagesCollection: EntityImageCollection[][0] @31
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id1}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "FieldName",
+          "value": "new_ordercount"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "CalculateRollupField",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id2}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Entity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "new_ordercount",
+                "value": 3
+              },
+              {
+                "key": "new_ordercount_date",
+                "value": "{date}"
+              },
+              {
+                "key": "new_ordercount_state",
+                "value": 1
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id7}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook CalculateRollupField",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{a:rollup row}",
+      "PrimaryEntityName": "new_f6c3secure",
+      "RequestId": "{id4}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="CalculateRollupField", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id1}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>FieldName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ordercount</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>CalculateRollupField</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id8}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Entity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordercount</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:int">3</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordercount_date</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:dateTime">{date}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordercount_state</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:int">1</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id9}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>CalculateRollupField::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{a:rollup row}</PrimaryEntityId>
+        <PrimaryEntityName>new_f6c3secure</PrimaryEntityName>
+        <RequestId>{id4}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+  stored:
+    {a:rollup row}: new_name="f6c3 rollup row" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+=== a sum of a decimal (new_ordertotal)
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row}%29%27%7D&@f=%27new_ordertotal%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row}","new_ordertotal":125.5,"new_ordertotal_date":"{date}","new_ordertotal_state":1}
+  dumps: 3
+  --- dump CalculateRollupField|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordertotal"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"CalculateRollupField::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id12}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordertotal"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"CalculateRollupField::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id12}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id10}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordertotal"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id11}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @5
+      Entity: Entity(new_f6c3secure) @21
+        Id: Guid:{a:rollup row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @22
+          new_ordertotal: Decimal:125.50
+          new_ordertotal_date: DateTime:{date}
+          new_ordertotal_state: Int32:1
+        FormattedValues: FormattedValueCollection[0] @23
+        KeyAttributes: KeyAttributeCollection[0] @24
+        RelatedEntities: RelatedEntityCollection[0] @25
+    OwningExtension: EntityReference @26
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"CalculateRollupField::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @27
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @28
+    PostEntityImagesCollection: EntityImageCollection[][0] @29
+    PreEntityImages: EntityImageCollection[0] @30
+    PreEntityImagesCollection: EntityImageCollection[][0] @31
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id12}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id10}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "FieldName",
+          "value": "new_ordertotal"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "CalculateRollupField",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id11}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Entity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "new_ordertotal",
+                "value": 125.50
+              },
+              {
+                "key": "new_ordertotal_date",
+                "value": "{date}"
+              },
+              {
+                "key": "new_ordertotal_state",
+                "value": 1
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id7}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook CalculateRollupField",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{a:rollup row}",
+      "PrimaryEntityName": "new_f6c3secure",
+      "RequestId": "{id12}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="CalculateRollupField", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id10}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>FieldName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ordertotal</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>CalculateRollupField</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id13}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Entity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordertotal</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:decimal">125.50</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordertotal_date</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:dateTime">{date}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordertotal_state</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:int">1</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id9}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>CalculateRollupField::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{a:rollup row}</PrimaryEntityId>
+        <PrimaryEntityName>new_f6c3secure</PrimaryEntityName>
+        <RequestId>{id12}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+  stored:
+    {a:rollup row}: new_name="f6c3 rollup row" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+=== a Currency sum (new_ordermoney)
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row}%29%27%7D&@f=%27new_ordermoney%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row}","new_ordermoney":42.5,"new_ordermoney_base":42.5,"new_ordermoney_date":"{date}","new_ordermoney_state":1}
+  dumps: 3
+  --- dump CalculateRollupField|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id14}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordermoney"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id15}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"CalculateRollupField::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id16}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id14}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordermoney"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id15}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"CalculateRollupField::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id16}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id14}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_ordermoney"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id15}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @5
+      Entity: Entity(new_f6c3secure) @21
+        Id: Guid:{a:rollup row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[4] @22
+          new_ordermoney: Money @23
+            Value: Decimal:42.5000
+          new_ordermoney_base: Money @24
+            Value: Decimal:42.5000
+          new_ordermoney_date: DateTime:{date}
+          new_ordermoney_state: Int32:1
+        FormattedValues: FormattedValueCollection[0] @25
+        KeyAttributes: KeyAttributeCollection[0] @26
+        RelatedEntities: RelatedEntityCollection[0] @27
+    OwningExtension: EntityReference @28
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"CalculateRollupField::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @29
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @30
+    PostEntityImagesCollection: EntityImageCollection[][0] @31
+    PreEntityImages: EntityImageCollection[0] @32
+    PreEntityImagesCollection: EntityImageCollection[][0] @33
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id16}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id14}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "FieldName",
+          "value": "new_ordermoney"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "CalculateRollupField",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id15}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Entity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "new_ordermoney",
+                "value": {
+                  "__type": "Money:http://schemas.microsoft.com/xrm/2011/Contracts",
+                  "Value": 42.5000
+                }
+              },
+              {
+                "key": "new_ordermoney_base",
+                "value": {
+                  "__type": "Money:http://schemas.microsoft.com/xrm/2011/Contracts",
+                  "Value": 42.5000
+                }
+              },
+              {
+                "key": "new_ordermoney_date",
+                "value": "{date}"
+              },
+              {
+                "key": "new_ordermoney_state",
+                "value": 1
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id7}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook CalculateRollupField",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{a:rollup row}",
+      "PrimaryEntityName": "new_f6c3secure",
+      "RequestId": "{id16}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="CalculateRollupField", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id14}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>FieldName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ordermoney</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>CalculateRollupField</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id17}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Entity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordermoney</d2p1:key>
+                  <d2p1:value i:type="Money">
+                    <Value>42.5000</Value>
+                  </d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordermoney_base</d2p1:key>
+                  <d2p1:value i:type="Money">
+                    <Value>42.5000</Value>
+                  </d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordermoney_date</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:dateTime">{date}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_ordermoney_state</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:int">1</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id9}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>CalculateRollupField::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{a:rollup row}</PrimaryEntityId>
+        <PrimaryEntityName>new_f6c3secure</PrimaryEntityName>
+        <RequestId>{id16}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+  stored:
+    {a:rollup row}: new_name="f6c3 rollup row" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=42.5 new_ordermoney_base=42.5 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+=== a hierarchical Currency sum (new_treebudget)
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row}%29%27%7D&@f=%27new_treebudget%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row}","new_treebudget":70,"new_treebudget_base":70,"new_treebudget_date":"{date}","new_treebudget_state":1}
+  dumps: 3
+  --- dump CalculateRollupField|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id18}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_treebudget"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id19}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"CalculateRollupField::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id20}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|20|0|1 ---
+  Context: @13
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id18}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_treebudget"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id19}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @14
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id5}
+      Name: String:"CalculateRollupField::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @15
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @16
+    PostEntityImagesCollection: EntityImageCollection[][0] @17
+    PreEntityImages: EntityImageCollection[0] @18
+    PreEntityImagesCollection: EntityImageCollection[][0] @19
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id20}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump CalculateRollupField|40|0|1 ---
+  Context: @20
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id18}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_treebudget"
+      Target: EntityReference @3
+        LogicalName: String:"new_f6c3secure"
+        Id: Guid:{a:rollup row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id19}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @5
+      Entity: Entity(new_f6c3secure) @21
+        Id: Guid:{a:rollup row}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[4] @22
+          new_treebudget: Money @23
+            Value: Decimal:70.0000
+          new_treebudget_base: Money @24
+            Value: Decimal:70.0000
+          new_treebudget_date: DateTime:{date}
+          new_treebudget_state: Int32:1
+        FormattedValues: FormattedValueCollection[0] @25
+        KeyAttributes: KeyAttributeCollection[0] @26
+        RelatedEntities: RelatedEntityCollection[0] @27
+    OwningExtension: EntityReference @28
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id6}
+      Name: String:"CalculateRollupField::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @29
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @30
+    PostEntityImagesCollection: EntityImageCollection[][0] @31
+    PreEntityImages: EntityImageCollection[0] @32
+    PreEntityImagesCollection: EntityImageCollection[][0] @33
+    PrimaryEntityId: Guid:{a:rollup row}
+    PrimaryEntityName: String:"new_f6c3secure"
+    RequestId: Guid:{id20}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @12
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id18}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "FieldName",
+          "value": "new_treebudget"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "CalculateRollupField",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id19}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Entity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "new_treebudget",
+                "value": {
+                  "__type": "Money:http://schemas.microsoft.com/xrm/2011/Contracts",
+                  "Value": 70.0000
+                }
+              },
+              {
+                "key": "new_treebudget_base",
+                "value": {
+                  "__type": "Money:http://schemas.microsoft.com/xrm/2011/Contracts",
+                  "Value": 70.0000
+                }
+              },
+              {
+                "key": "new_treebudget_date",
+                "value": "{date}"
+              },
+              {
+                "key": "new_treebudget_state",
+                "value": 1
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{a:rollup row}",
+            "KeyAttributes": [],
+            "LogicalName": "new_f6c3secure",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id7}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook CalculateRollupField",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{a:rollup row}",
+      "PrimaryEntityName": "new_f6c3secure",
+      "RequestId": "{id20}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="CalculateRollupField", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id18}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>FieldName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_treebudget</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>CalculateRollupField</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id21}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Entity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_treebudget</d2p1:key>
+                  <d2p1:value i:type="Money">
+                    <Value>70.0000</Value>
+                  </d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_treebudget_base</d2p1:key>
+                  <d2p1:value i:type="Money">
+                    <Value>70.0000</Value>
+                  </d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_treebudget_date</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:dateTime">{date}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>new_treebudget_state</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:int">1</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{a:rollup row}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>new_f6c3secure</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id9}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>CalculateRollupField::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{a:rollup row}</PrimaryEntityId>
+        <PrimaryEntityName>new_f6c3secure</PrimaryEntityName>
+        <RequestId>{id20}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+  stored:
+    {a:rollup row}: new_name="f6c3 rollup row" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=42.5 new_ordermoney_base=42.5 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget=70 new_treebudget_base=70 new_treebudget_state=1 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+=== a row of new_crgelastic
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_crgelastics%28{a:elastic row}%29%27%7D&@f=%27new_name%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80060554","message":"The column \u0027new_crgelastic.new_name\u0027 is not a rollup column, so it cannot be recalculated."}}
+  dumps: 1
+  --- dump CalculateRollupField|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id22}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      FieldName: String:"new_name"
+      Target: EntityReference @3
+        LogicalName: String:"new_crgelastic"
+        Id: Guid:{a:elastic row}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @4
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"CalculateRollupField"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id23}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @5
+    OwningExtension: EntityReference @6
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"CalculateRollupField::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @7
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @8
+    PostEntityImagesCollection: EntityImageCollection[][0] @9
+    PreEntityImages: EntityImageCollection[0] @10
+    PreEntityImagesCollection: EntityImageCollection[][0] @11
+    PrimaryEntityId: Guid:{a:elastic row}
+    PrimaryEntityName: String:"new_crgelastic"
+    RequestId: Guid:{id24}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @12
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 0
+  queued jobs: 0
+==== elastic query ====
+=== every parameter (QueryParameters of each accepted type, PageSize, PartitionId), PagingCookie null
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@q,EntityLogicalName=@e,QueryParameters=@p,PageSize=@n,PartitionId=@r,PagingCookie=null)?@q=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20WHERE%20c.props.new_text%20%3D%20%40s%20AND%20c.props.new_whole%20%3D%20%40i%20AND%20c.props.new_big%20%3D%20%40l%20AND%20c.props.new_float%20%3D%20%40d%20AND%20c.props.new_decimal%20%3D%20%40m%20AND%20c.props.new_flag%20%3D%20%40b%27&@e=%27new_ed2cosmos%27&@p=%7B%22Keys%22%3A%5B%22%40s%22%2C%22%40i%22%2C%22%40l%22%2C%22%40d%22%2C%22%40m%22%2C%22%40b%22%5D%2C%22Values%22%3A%5B%7B%22Type%22%3A%22System.String%22%2C%22Value%22%3A%22text%201%22%7D%2C%7B%22Type%22%3A%22System.Int32%22%2C%22Value%22%3A%2210%22%7D%2C%7B%22Type%22%3A%22System.Int64%22%2C%22Value%22%3A%229000000001%22%7D%2C%7B%22Type%22%3A%22System.Double%22%2C%22Value%22%3A%221.5%22%7D%2C%7B%22Type%22%3A%22System.Decimal%22%2C%22Value%22%3A%2213.5%22%7D%2C%7B%22Type%22%3A%22System.Boolean%22%2C%22Value%22%3A%22false%22%7D%5D%7D&@n=5&@r=f6c3-cosmos-100
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1"}]}
+  dumps: 3
+  --- dump ExecuteCosmosSqlQuery|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id25}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:5
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryParameters: ParameterCollection[6] @3
+        @b: Boolean:False
+        @d: Double:1.5
+        @i: Int32:10
+        @l: Int64:9000000001
+        @m: Decimal:13.5
+        @s: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @s AND c.props.new_whole = @i AND c.props.new_big = @l AND c.props.new_float = @d AND c.props.new_decimal = @m AND c.props.new_flag = @b"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id26}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @4
+    OwningExtension: EntityReference @5
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id27}
+      Name: String:"ExecuteCosmosSqlQuery::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @6
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @7
+    PostEntityImagesCollection: EntityImageCollection[][0] @8
+    PreEntityImages: EntityImageCollection[0] @9
+    PreEntityImagesCollection: EntityImageCollection[][0] @10
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id28}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @11
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+  Context: @12
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id25}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:5
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryParameters: ParameterCollection[6] @3
+        @b: Boolean:False
+        @d: Double:1.5
+        @i: Int32:10
+        @l: Int64:9000000001
+        @m: Decimal:13.5
+        @s: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @s AND c.props.new_whole = @i AND c.props.new_big = @l AND c.props.new_float = @d AND c.props.new_decimal = @m AND c.props.new_flag = @b"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id26}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @4
+    OwningExtension: EntityReference @13
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id29}
+      Name: String:"ExecuteCosmosSqlQuery::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @14
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @15
+    PostEntityImagesCollection: EntityImageCollection[][0] @16
+    PreEntityImages: EntityImageCollection[0] @17
+    PreEntityImagesCollection: EntityImageCollection[][0] @18
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id28}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @11
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+  Context: @19
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id25}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:5
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryParameters: ParameterCollection[6] @3
+        @b: Boolean:False
+        @d: Double:1.5
+        @i: Int32:10
+        @l: Int64:9000000001
+        @m: Decimal:13.5
+        @s: String:"text 1"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @s AND c.props.new_whole = @i AND c.props.new_big = @l AND c.props.new_float = @d AND c.props.new_decimal = @m AND c.props.new_flag = @b"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id26}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @4
+      Result: Entity(expando) @20
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @21
+          HasMore: Boolean:False
+          Result: String:"[{"n":"f6c3-c-1"}]"
+        FormattedValues: FormattedValueCollection[0] @22
+        KeyAttributes: KeyAttributeCollection[0] @23
+        RelatedEntities: RelatedEntityCollection[0] @24
+    OwningExtension: EntityReference @25
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id30}
+      Name: String:"ExecuteCosmosSqlQuery::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @26
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @27
+    PostEntityImagesCollection: EntityImageCollection[][0] @28
+    PreEntityImages: EntityImageCollection[0] @29
+    PreEntityImagesCollection: EntityImageCollection[][0] @30
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id28}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @11
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id25}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "QueryText",
+          "value": "SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @s AND c.props.new_whole = @i AND c.props.new_big = @l AND c.props.new_float = @d AND c.props.new_decimal = @m AND c.props.new_flag = @b"
+        },
+        {
+          "key": "EntityLogicalName",
+          "value": "new_ed2cosmos"
+        },
+        {
+          "key": "QueryParameters",
+          "value": [
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@s",
+              "value": "text 1"
+            },
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@i",
+              "value": 10
+            },
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@l",
+              "value": 9000000001
+            },
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@d",
+              "value": 1.5
+            },
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@m",
+              "value": 13.5
+            },
+            {
+              "__type": "KeyValuePairOfstringanyType:#System.Collections.Generic",
+              "key": "@b",
+              "value": false
+            }
+          ]
+        },
+        {
+          "key": "PageSize",
+          "value": 5
+        },
+        {
+          "key": "PartitionId",
+          "value": "f6c3-cosmos-100"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "ExecuteCosmosSqlQuery",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id26}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Result",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "HasMore",
+                "value": false
+              },
+              {
+                "key": "Result",
+                "value": "[{\"n\":\"f6c3-c-1\"}]"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{empty}",
+            "KeyAttributes": [],
+            "LogicalName": "expando",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id31}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook ExecuteCosmosSqlQuery",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_ed2cosmos",
+      "RequestId": "{id28}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="ExecuteCosmosSqlQuery", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id25}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryText</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">SELECT c.props.pb_name AS n FROM c WHERE c.props.new_text = @s AND c.props.new_whole = @i AND c.props.new_big = @l AND c.props.new_float = @d AND c.props.new_decimal = @m AND c.props.new_flag = @b</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityLogicalName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ed2cosmos</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryParameters</d2p1:key>
+            <d2p1:value i:type="ParameterCollection">
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@s</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:string">text 1</d2p1:value>
+              </KeyValuePairOfstringanyType>
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@i</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:int">10</d2p1:value>
+              </KeyValuePairOfstringanyType>
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@l</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:long">9000000001</d2p1:value>
+              </KeyValuePairOfstringanyType>
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@d</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:double">1.5</d2p1:value>
+              </KeyValuePairOfstringanyType>
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@m</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:decimal">13.5</d2p1:value>
+              </KeyValuePairOfstringanyType>
+              <KeyValuePairOfstringanyType>
+                <d2p1:key>@b</d2p1:key>
+                <d2p1:value xmlns:d6p1="http://www.w3.org/2001/XMLSchema" i:type="d6p1:boolean">false</d2p1:value>
+              </KeyValuePairOfstringanyType>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PageSize</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:long">5</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PartitionId</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">f6c3-cosmos-100</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>ExecuteCosmosSqlQuery</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id32}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Result</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>HasMore</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:boolean">false</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>Result</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">[{"n":"f6c3-c-1"}]</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{empty}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>expando</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id33}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>ExecuteCosmosSqlQuery::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_ed2cosmos</PrimaryEntityName>
+        <RequestId>{id28}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+=== an alias quoted and an alias unquoted
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@q,EntityLogicalName=@e,PartitionId=@r)?@q=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@e=new_ed2cosmos&@r=f6c3-cosmos-100
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1","w":10},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2","w":20},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3","w":30}]}
+  dumps: 3
+  --- dump ExecuteCosmosSqlQuery|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id34}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id35}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @4
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id27}
+      Name: String:"ExecuteCosmosSqlQuery::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @6
+    PostEntityImagesCollection: EntityImageCollection[][0] @7
+    PreEntityImages: EntityImageCollection[0] @8
+    PreEntityImagesCollection: EntityImageCollection[][0] @9
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id36}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @10
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+  Context: @11
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id34}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id35}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @12
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id29}
+      Name: String:"ExecuteCosmosSqlQuery::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @13
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @14
+    PostEntityImagesCollection: EntityImageCollection[][0] @15
+    PreEntityImages: EntityImageCollection[0] @16
+    PreEntityImagesCollection: EntityImageCollection[][0] @17
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id36}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id34}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id35}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @3
+      Result: Entity(expando) @19
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @20
+          HasMore: Boolean:False
+          Result: String:"[{"n":"f6c3-c-1","w":10},{"n":"f6c3-c-2","w":20},{"n":"f6c3-c-3","w":30}]"
+        FormattedValues: FormattedValueCollection[0] @21
+        KeyAttributes: KeyAttributeCollection[0] @22
+        RelatedEntities: RelatedEntityCollection[0] @23
+    OwningExtension: EntityReference @24
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id30}
+      Name: String:"ExecuteCosmosSqlQuery::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @25
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @26
+    PostEntityImagesCollection: EntityImageCollection[][0] @27
+    PreEntityImages: EntityImageCollection[0] @28
+    PreEntityImagesCollection: EntityImageCollection[][0] @29
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id36}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id34}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "QueryText",
+          "value": "SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+        },
+        {
+          "key": "EntityLogicalName",
+          "value": "new_ed2cosmos"
+        },
+        {
+          "key": "PartitionId",
+          "value": "f6c3-cosmos-100"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "ExecuteCosmosSqlQuery",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id35}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Result",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "HasMore",
+                "value": false
+              },
+              {
+                "key": "Result",
+                "value": "[{\"n\":\"f6c3-c-1\",\"w\":10},{\"n\":\"f6c3-c-2\",\"w\":20},{\"n\":\"f6c3-c-3\",\"w\":30}]"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{empty}",
+            "KeyAttributes": [],
+            "LogicalName": "expando",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id31}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook ExecuteCosmosSqlQuery",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_ed2cosmos",
+      "RequestId": "{id36}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="ExecuteCosmosSqlQuery", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id34}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryText</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityLogicalName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ed2cosmos</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PartitionId</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">f6c3-cosmos-100</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>ExecuteCosmosSqlQuery</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id37}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Result</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>HasMore</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:boolean">false</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>Result</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">[{"n":"f6c3-c-1","w":10},{"n":"f6c3-c-2","w":20},{"n":"f6c3-c-3","w":30}]</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{empty}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>expando</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id33}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>ExecuteCosmosSqlQuery::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_ed2cosmos</PrimaryEntityName>
+        <RequestId>{id36}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+=== only the two required parameters, inline
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=%27SELECT%20c.props.pb_name%20AS%20n%20FROM%20c%20WHERE%20c.props.pb_name%20%3D%20%27%27f6c3-c-2%27%27%27,EntityLogicalName='new_ed2cosmos')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2"}]}
+  dumps: 3
+  --- dump ExecuteCosmosSqlQuery|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id38}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-2'"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id39}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @4
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id27}
+      Name: String:"ExecuteCosmosSqlQuery::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @6
+    PostEntityImagesCollection: EntityImageCollection[][0] @7
+    PreEntityImages: EntityImageCollection[0] @8
+    PreEntityImagesCollection: EntityImageCollection[][0] @9
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id40}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @10
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+  Context: @11
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id38}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-2'"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id39}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @12
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id29}
+      Name: String:"ExecuteCosmosSqlQuery::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @13
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @14
+    PostEntityImagesCollection: EntityImageCollection[][0] @15
+    PreEntityImages: EntityImageCollection[0] @16
+    PreEntityImagesCollection: EntityImageCollection[][0] @17
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id40}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id38}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      QueryText: String:"SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-2'"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id39}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @3
+      Result: Entity(expando) @19
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @20
+          HasMore: Boolean:False
+          Result: String:"[{"n":"f6c3-c-2"}]"
+        FormattedValues: FormattedValueCollection[0] @21
+        KeyAttributes: KeyAttributeCollection[0] @22
+        RelatedEntities: RelatedEntityCollection[0] @23
+    OwningExtension: EntityReference @24
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id30}
+      Name: String:"ExecuteCosmosSqlQuery::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @25
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @26
+    PostEntityImagesCollection: EntityImageCollection[][0] @27
+    PreEntityImages: EntityImageCollection[0] @28
+    PreEntityImagesCollection: EntityImageCollection[][0] @29
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id40}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id38}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "QueryText",
+          "value": "SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-2'"
+        },
+        {
+          "key": "EntityLogicalName",
+          "value": "new_ed2cosmos"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "ExecuteCosmosSqlQuery",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id39}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Result",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "HasMore",
+                "value": false
+              },
+              {
+                "key": "Result",
+                "value": "[{\"n\":\"f6c3-c-2\"}]"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{empty}",
+            "KeyAttributes": [],
+            "LogicalName": "expando",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id31}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook ExecuteCosmosSqlQuery",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_ed2cosmos",
+      "RequestId": "{id40}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="ExecuteCosmosSqlQuery", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id38}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryText</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-2'</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityLogicalName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ed2cosmos</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>ExecuteCosmosSqlQuery</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id41}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Result</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>HasMore</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:boolean">false</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>Result</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">[{"n":"f6c3-c-2"}]</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{empty}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>expando</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id33}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>ExecuteCosmosSqlQuery::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_ed2cosmos</PrimaryEntityName>
+        <RequestId>{id40}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+=== the first page (PageSize 2)
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PageSize=@p3,PartitionId=@p4)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=2&@p4=%27f6c3-cosmos-100%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","PagingCookie":"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-","HasMore":true,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1","w":10},{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-2","w":20}]}
+  dumps: 3
+  --- dump ExecuteCosmosSqlQuery|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id42}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[4] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id43}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @4
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id27}
+      Name: String:"ExecuteCosmosSqlQuery::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @6
+    PostEntityImagesCollection: EntityImageCollection[][0] @7
+    PreEntityImages: EntityImageCollection[0] @8
+    PreEntityImagesCollection: EntityImageCollection[][0] @9
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id44}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @10
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+  Context: @11
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id42}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[4] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id43}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @12
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id29}
+      Name: String:"ExecuteCosmosSqlQuery::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @13
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @14
+    PostEntityImagesCollection: EntityImageCollection[][0] @15
+    PreEntityImages: EntityImageCollection[0] @16
+    PreEntityImagesCollection: EntityImageCollection[][0] @17
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id44}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id42}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[4] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id43}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @3
+      Result: Entity(expando) @19
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @20
+          HasMore: Boolean:True
+          PagingCookie: String:"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+          Result: String:"[{"n":"f6c3-c-1","w":10},{"n":"f6c3-c-2","w":20}]"
+        FormattedValues: FormattedValueCollection[0] @21
+        KeyAttributes: KeyAttributeCollection[0] @22
+        RelatedEntities: RelatedEntityCollection[0] @23
+    OwningExtension: EntityReference @24
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id30}
+      Name: String:"ExecuteCosmosSqlQuery::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @25
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @26
+    PostEntityImagesCollection: EntityImageCollection[][0] @27
+    PreEntityImages: EntityImageCollection[0] @28
+    PreEntityImagesCollection: EntityImageCollection[][0] @29
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id44}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id42}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "QueryText",
+          "value": "SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+        },
+        {
+          "key": "EntityLogicalName",
+          "value": "new_ed2cosmos"
+        },
+        {
+          "key": "PageSize",
+          "value": 2
+        },
+        {
+          "key": "PartitionId",
+          "value": "f6c3-cosmos-100"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "ExecuteCosmosSqlQuery",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id43}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Result",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "HasMore",
+                "value": true
+              },
+              {
+                "key": "Result",
+                "value": "[{\"n\":\"f6c3-c-1\",\"w\":10},{\"n\":\"f6c3-c-2\",\"w\":20}]"
+              },
+              {
+                "key": "PagingCookie",
+                "value": "PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{empty}",
+            "KeyAttributes": [],
+            "LogicalName": "expando",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id31}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook ExecuteCosmosSqlQuery",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_ed2cosmos",
+      "RequestId": "{id44}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="ExecuteCosmosSqlQuery", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id42}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryText</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityLogicalName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ed2cosmos</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PageSize</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:long">2</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PartitionId</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">f6c3-cosmos-100</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>ExecuteCosmosSqlQuery</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id45}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Result</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>HasMore</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:boolean">true</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>Result</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">[{"n":"f6c3-c-1","w":10},{"n":"f6c3-c-2","w":20}]</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>PagingCookie</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{empty}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>expando</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id33}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>ExecuteCosmosSqlQuery::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_ed2cosmos</PrimaryEntityName>
+        <RequestId>{id44}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+=== the second page (its cookie)
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PageSize=@p3,PartitionId=@p4,PagingCookie=@p5)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=2&@p4=%27f6c3-cosmos-100%27&@p5=%27PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3","w":30}]}
+  dumps: 3
+  --- dump ExecuteCosmosSqlQuery|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id46}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PagingCookie: String:"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id47}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @4
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id27}
+      Name: String:"ExecuteCosmosSqlQuery::10:1"
+      KeyAttributes: KeyAttributeCollection[0] @5
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @6
+    PostEntityImagesCollection: EntityImageCollection[][0] @7
+    PreEntityImages: EntityImageCollection[0] @8
+    PreEntityImagesCollection: EntityImageCollection[][0] @9
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id48}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @10
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|20|0|1 ---
+  Context: @11
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id46}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PagingCookie: String:"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id47}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @3
+    OwningExtension: EntityReference @12
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id29}
+      Name: String:"ExecuteCosmosSqlQuery::20:1"
+      KeyAttributes: KeyAttributeCollection[0] @13
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @14
+    PostEntityImagesCollection: EntityImageCollection[][0] @15
+    PreEntityImages: EntityImageCollection[0] @16
+    PreEntityImagesCollection: EntityImageCollection[][0] @17
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id48}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump ExecuteCosmosSqlQuery|40|0|1 ---
+  Context: @18
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id46}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[5] @2
+      EntityLogicalName: String:"new_ed2cosmos"
+      PageSize: Int64:2
+      PagingCookie: String:"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+      PartitionId: String:"f6c3-cosmos-100"
+      QueryText: String:"SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"ExecuteCosmosSqlQuery"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id47}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @3
+      Result: Entity(expando) @19
+        Id: Guid:{empty}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @20
+          HasMore: Boolean:False
+          Result: String:"[{"n":"f6c3-c-3","w":30}]"
+        FormattedValues: FormattedValueCollection[0] @21
+        KeyAttributes: KeyAttributeCollection[0] @22
+        RelatedEntities: RelatedEntityCollection[0] @23
+    OwningExtension: EntityReference @24
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id30}
+      Name: String:"ExecuteCosmosSqlQuery::40:1"
+      KeyAttributes: KeyAttributeCollection[0] @25
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @26
+    PostEntityImagesCollection: EntityImageCollection[][0] @27
+    PreEntityImages: EntityImageCollection[0] @28
+    PreEntityImagesCollection: EntityImageCollection[][0] @29
+    PrimaryEntityId: Guid:{empty}
+    PrimaryEntityName: String:"new_ed2cosmos"
+    RequestId: Guid:{id48}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @10
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id46}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "QueryText",
+          "value": "SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole"
+        },
+        {
+          "key": "EntityLogicalName",
+          "value": "new_ed2cosmos"
+        },
+        {
+          "key": "PageSize",
+          "value": 2
+        },
+        {
+          "key": "PartitionId",
+          "value": "f6c3-cosmos-100"
+        },
+        {
+          "key": "PagingCookie",
+          "value": "PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-"
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "ExecuteCosmosSqlQuery",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id47}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "Result",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "HasMore",
+                "value": false
+              },
+              {
+                "key": "Result",
+                "value": "[{\"n\":\"f6c3-c-3\",\"w\":30}]"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{empty}",
+            "KeyAttributes": [],
+            "LogicalName": "expando",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id31}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6c1 hook ExecuteCosmosSqlQuery",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{empty}",
+      "PrimaryEntityName": "new_ed2cosmos",
+      "RequestId": "{id48}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="ExecuteCosmosSqlQuery", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id46}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>QueryText</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">SELECT c.props.pb_name AS n, c.props.new_whole AS w FROM c ORDER BY c.props.new_whole</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>EntityLogicalName</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">new_ed2cosmos</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PageSize</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:long">2</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PartitionId</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">f6c3-cosmos-100</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>PagingCookie</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAxMDh9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDEwN30iIC8-PC9jb29raWU-</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>ExecuteCosmosSqlQuery</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id49}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Result</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>HasMore</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:boolean">false</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>Result</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">[{"n":"f6c3-c-3","w":30}]</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{empty}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>expando</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id33}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>ExecuteCosmosSqlQuery::40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{empty}</PrimaryEntityId>
+        <PrimaryEntityName>new_ed2cosmos</PrimaryEntityName>
+        <RequestId>{id48}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+==== duplicate detection ====
+=== PublishDuplicateRule
+--- PublishDuplicateRule
+> POST /api/data/v9.2/duplicaterules({a:rule})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#asyncoperations/$entity","asyncoperationid":"{a:publish job}","operationtype":7}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 1
+    messagename="PublishDuplicateRule", operationtype=7, statecode=0
+      
+  rule {a:rule}: statecode=0, statuscode=1
+    match codes: 0
+  after the publish job ran:
+  rule {a:rule}: statecode=1, statuscode=2
+    match codes: 2
+      {a:duplicate row 1}: {code 1}
+      {a:duplicate row 2}: {code 1}
+=== RetrieveDuplicates with PagingInfo, a BusinessEntity with its key
+--- RetrieveDuplicates
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A50%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id50}","exchangerate":1,"new_code":"f6c3 contexts code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+=== RetrieveDuplicates without PagingInfo, a BusinessEntity without its key
+--- RetrieveDuplicates
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_code%27%3A%27f6c3%20contexts%20code%27%7D&@m=%27new_f6c3secure%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 1}","new_name":"f6c3 duplicate row 1","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id50}","exchangerate":1,"new_code":"f6c3 contexts code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id50}","exchangerate":1,"new_code":"f6c3 contexts code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+=== BulkDetectDuplicates with a QueryExpression, recipients as ids
+--- BulkDetectDuplicates
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"new_f6c3secure"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":["{user}"],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job 1}"}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 1
+    messagename="BulkDetectDuplicates", operationtype=8, statecode=0
+      <QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <ColumnSet>
+          <AllColumns>false</AllColumns>
+          <AttributeExpressions />
+          <Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+        </ColumnSet>
+        <Criteria>
+          <AnyAllFilterLinkEntity i:nil="true" />
+          <Conditions />
+          <FilterOperator>And</FilterOperator>
+          <Filters />
+        </Criteria>
+        <Distinct>false</Distinct>
+        <EntityName>new_f6c3secure</EntityName>
+        <LinkEntities />
+        <Orders />
+        <PageInfo>
+          <Count>0</Count>
+          <PageNumber>0</PageNumber>
+          <PagingCookie i:nil="true" />
+          <ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv>
+          <ReturnTotalRecordCount>false</ReturnTotalRecordCount>
+        </PageInfo>
+        <NoLock>false</NoLock>
+      </QueryBase>
+=== BulkDetectDuplicates with a FetchExpression, recipients as activityparty objects
+--- BulkDetectDuplicates
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.FetchExpression","Query":"\u003Cfetch\u003E\u003Centity name=\u0027new_f6c3secure\u0027 /\u003E\u003C/fetch\u003E"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":[{"@odata.type":"Microsoft.Dynamics.CRM.activityparty","partyid_systemuser@odata.bind":"systemusers({user})"}],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job 2}"}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 1
+    messagename="BulkDetectDuplicates", operationtype=8, statecode=0
+      <QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="FetchExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <Query>&lt;fetch&gt;&lt;entity name='new_f6c3secure' /&gt;&lt;/fetch&gt;</Query>
+      </QueryBase>
+=== UnpublishDuplicateRule
+--- UnpublishDuplicateRule
+> POST /api/data/v9.2/UnpublishDuplicateRule
+> Content-Type: application/json
+> {"DuplicateRuleId":"{a:rule}"}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+  rule {a:rule}: statecode=0, statuscode=0
+    match codes: no table

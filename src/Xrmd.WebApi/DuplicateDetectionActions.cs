@@ -3,23 +3,24 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The duplicate detection operations of the Web API (plan 2.15, rulings D10, D11, D14, D15), each executed as the SDK request of the
-/// same name through <see cref="OrganizationService"/>, so every check, privilege and refusal is the SDK path's:
+/// The duplicate detection operations of the Web API (plan 2.15, rulings D10, D11, D14, D15), each sent as the model request of the
+/// same name through the organization service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>;
+/// S.2f6c3a, Decision 6), so every check, privilege and refusal is the organization service's:
 /// <list type="bullet">
 /// <item><c>POST duplicaterules({id})/Microsoft.Dynamics.CRM.PublishDuplicateRule</c> (no body): 200 with the queued
 /// <c>asyncoperation</c> (<c>$metadata#asyncoperations/$entity</c>) as known without a read: <c>asyncoperationid</c> (the job id)
-/// and <c>operationtype</c> 7. It is not read back, so a caller without Read on <c>asyncoperation</c> still gets the job id of the
-/// publish that committed.</item>
+/// and <c>operationtype</c> 7.</item>
 /// <item><c>POST UnpublishDuplicateRule</c> <c>{ "DuplicateRuleId": "…" }</c>: 204.</item>
 /// <item><c>GET RetrieveDuplicates(BusinessEntity=…,MatchingEntityName=…,PagingInfo=…)</c>, each value inline or an <c>@alias</c>
 /// of the query string (single-quoted JSON as in Learn's example accepted): 200 with the matches as a collection of the matching
@@ -57,6 +58,15 @@ public static class DuplicateDetectionActions
     private static readonly string[] BulkParameters =
         ["Query", "JobName", "SendEmailNotification", "TemplateId", "ToRecipients", "CCRecipients", "RecurrencePattern", "RecurrenceStartTime"];
 
+    /// <summary>
+    /// The messages the operations send through the organization service's model door: messages the door takes. A model request of
+    /// this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c3a, Decision 6).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
+
     public static IEndpointRouteBuilder MapDuplicateDetectionEndpoints(this IEndpointRouteBuilder parent)
     {
         var routes = parent.MapGroup("").RequireOrganizationMember();
@@ -74,7 +84,7 @@ public static class DuplicateDetectionActions
         var rule = ParseRule(store, segment);
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
         RefuseUnknown(body, Publish, []);
-        var response = await service.ExecuteAsync(new OrganizationRequest(Publish) { [RuleId] = rule }, context.RequestAborted);
+        var response = await service.ExecuteAsync(ToPublishRequest(rule), context.RequestAborted);
         if (!response.Results.TryGetValue("JobId", out var value) || value is not Guid job)
             throw new XrmdFaultException(ErrorCodes.Unexpected, $"{Publish} returned no JobId.", 500);
         var setName = store.GetTable(AsyncOperation)?.EntitySetName ?? "asyncoperations";
@@ -90,12 +100,20 @@ public static class DuplicateDetectionActions
     {
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
         RefuseUnknown(body, Unpublish, [RuleId]);
-        var request = new OrganizationRequest(Unpublish);
-        if (body[RuleId] is { } node) request[RuleId] = ReadGuid(Unpublish, RuleId, node);
-        await service.ExecuteAsync(request, context.RequestAborted);
+        await service.ExecuteAsync(ToUnpublishRequest(body[RuleId] is { } node ? ReadGuid(Unpublish, RuleId, node) : null), context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.NoContent();
     }
+
+    /// <summary>The model request of <c>PublishDuplicateRule</c>: <c>DuplicateRuleId</c> (S.2f6c3a, Decision 5).</summary>
+    internal static Request ToPublishRequest(Guid rule) => DoorRequest(DoorMessage.PublishDuplicateRule, new ParameterBag { [RuleId] = rule });
+
+    /// <summary>
+    /// The model request of <c>UnpublishDuplicateRule</c>: <c>DuplicateRuleId</c> when the body gives it, else no parameter
+    /// (S.2f6c3a, Decision 5).
+    /// </summary>
+    internal static Request ToUnpublishRequest(Guid? rule) =>
+        DoorRequest(DoorMessage.UnpublishDuplicateRule, rule is { } id ? new ParameterBag { [RuleId] = id } : new ParameterBag());
 
     /// <summary>The rule of <c>duplicaterules({id})</c>; another entity set is a 404, as for the other bound actions.</summary>
     private static Guid ParseRule(IMetadataStore store, string segment)
@@ -116,12 +134,21 @@ public static class DuplicateDetectionActions
 
     private static async Task<IResult> RetrieveAsync(HttpContext context, IMetadataStore store, OrganizationService service, string parameters)
     {
-        var request = ToRetrieveRequest(parameters, alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null, store);
+        Func<string, string?> aliases = alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null;
+        return await AnswerRetrieveAsync(context, store, service, ToRetrieveRequest(parameters, aliases, store));
+    }
+
+    /// <summary>
+    /// Sends <paramref name="request"/> and writes its matches; the matching table is the request's <c>MatchingEntityName</c> as the
+    /// caller's request holds it after the run (S.2f6c3a, Decision 6).
+    /// </summary>
+    private static async Task<IResult> AnswerRetrieveAsync(HttpContext context, IMetadataStore store, OrganizationService service, Request request)
+    {
         var response = await service.ExecuteAsync(request, context.RequestAborted);
-        var collection = (EntityCollection)response.Results["DuplicateCollection"];
-        var m = store.GetTable((string)request["MatchingEntityName"])
+        var collection = (RecordCollection)response.Results["DuplicateCollection"]!;
+        var m = store.GetTable((string)request["MatchingEntityName"]!)
                 ?? throw new XrmdFaultException(ErrorCodes.Unexpected, $"The matching table of {Retrieve} does not exist.", 500);
-        var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
+        var unreadable = collection.Records.Any(e => e.Attributes.Values.Any(v => v is null))
             ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted)
             : null;
         var json = EntityCollectionJson.ToJson(collection, m, ODataJson.BaseUrl(context.Request), [], includeFormattedValues: false, nextLink: null,
@@ -131,14 +158,16 @@ public static class DuplicateDetectionActions
     }
 
     /// <summary>
-    /// The SDK request of <c>RetrieveDuplicates</c> for its parameter list (<c>Name=value</c> pairs, each value inline or an
+    /// The model request of <c>RetrieveDuplicates</c> for its parameter list (<c>Name=value</c> pairs, each value inline or an
     /// <c>@alias</c> that <paramref name="alias"/> resolves). <c>PagingInfo</c> is nullable (absent or <c>null</c>: unset).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown, repeated or missing parameter, an alias without a value, or a value
     /// of the wrong shape.</exception>
-    internal static OrganizationRequest ToRetrieveRequest(string parameters, Func<string, string?> alias, IMetadataStore store)
+    /// <remarks>The parameters in the URL's order: <c>BusinessEntity</c> a <see cref="Record"/>, <c>MatchingEntityName</c> a
+    /// <see cref="string"/>, <c>PagingInfo</c> a <see cref="QueryPaging"/> (S.2f6c3a, Decision 5).</remarks>
+    internal static Request ToRetrieveRequest(string parameters, Func<string, string?> alias, IMetadataStore store)
     {
-        var request = new OrganizationRequest(Retrieve);
+        var bag = new ParameterBag();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var pair in AuditEndpoints.SplitTopLevel(parameters))
         {
@@ -156,17 +185,17 @@ public static class DuplicateDetectionActions
                 if (name == "PagingInfo") continue;
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{Retrieve}' must not be null.");
             }
-            request[name] = name switch
+            bag[name] = name switch
             {
-                "BusinessEntity" => ActionController.ReadEntity(Retrieve, name, AuditEndpoints.Parse(Retrieve, name, text), store, defaultTable: null),
+                "BusinessEntity" => ActionController.ReadRecord(Retrieve, name, AuditEndpoints.Parse(Retrieve, name, text), store, defaultTable: null),
                 "MatchingEntityName" => AuditEndpoints.ReadString(Retrieve, name, text),
-                _ => AuditEndpoints.ReadPagingInfo(Retrieve, AuditEndpoints.Parse(Retrieve, name, text)),
+                _ => AuditEndpoints.ReadQueryPaging(Retrieve, AuditEndpoints.Parse(Retrieve, name, text)),
             };
         }
         foreach (var required in RetrieveParameters.Where(p => p != "PagingInfo"))
-            if (!request.Parameters.ContainsKey(required))
+            if (!bag.ContainsKey(required))
                 throw XrmdFaultException.InvalidArgument($"Required parameter '{required}' of function '{Retrieve}' is missing.");
-        return request;
+        return DoorRequest(DoorMessage.RetrieveDuplicates, bag);
     }
 
     // ---- BulkDetectDuplicates ---------------------------------------------------------------------------------------------
@@ -185,19 +214,20 @@ public static class DuplicateDetectionActions
     }
 
     /// <summary>
-    /// The SDK request of <c>BulkDetectDuplicates</c> for its JSON body, with the SDK's types (<c>ToRecipients</c> and
-    /// <c>CCRecipients</c>: <c>Guid[]</c>, sent as arrays of <c>Edm.Guid</c>; <c>RecurrenceStartTime</c>: UTC). A <c>null</c> leaves the
-    /// parameter unset; the core then refuses a missing <c>Query</c>, email notification and recurrence.
+    /// The model request of <c>BulkDetectDuplicates</c> for its JSON body, in the body's order (<c>Query</c>: a
+    /// <see cref="RecordQuery"/> or a <see cref="FetchQuery"/>; <c>ToRecipients</c> and <c>CCRecipients</c>: <c>Guid[]</c>, sent as
+    /// arrays of <c>Edm.Guid</c>; <c>RecurrenceStartTime</c>: UTC; S.2f6c3a, Decision 5). A <c>null</c> leaves the parameter unset; the
+    /// core then refuses a missing <c>Query</c>, email notification and recurrence.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown parameter or a value of the wrong type, naming it.</exception>
-    internal static OrganizationRequest ToBulkRequest(JsonObject body)
+    internal static Request ToBulkRequest(JsonObject body)
     {
         RefuseUnknown(body, Bulk, BulkParameters);
-        var request = new OrganizationRequest(Bulk);
+        var bag = new ParameterBag();
         foreach (var (name, node) in body)
         {
             if (name.StartsWith('@') || node is null) continue;
-            request[name] = name switch
+            bag[name] = name switch
             {
                 "Query" => ReadQuery(node),
                 "JobName" or "RecurrencePattern" => node is JsonValue v && v.TryGetValue<string>(out var text)
@@ -209,7 +239,7 @@ public static class DuplicateDetectionActions
                 _ => AuditEndpoints.ReadDateTimeOffset(Bulk, name, node), // RecurrenceStartTime
             };
         }
-        return request;
+        return DoorRequest(DoorMessage.BulkDetectDuplicates, bag);
     }
 
     /// <summary>
@@ -233,9 +263,11 @@ public static class DuplicateDetectionActions
     /// <summary>
     /// The <c>Query</c> of BulkDetectDuplicates: <c>{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"…"}</c>
     /// (Learn's example; the job reads every row of the table) or <c>{"@odata.type":"#Microsoft.Dynamics.CRM.FetchExpression","Query":"&lt;fetch…"}</c>
-    /// (which can filter). The other <c>QueryExpression</c> properties are not read by xrmverse: they are refused, not ignored.
+    /// (which can filter). The other <c>QueryExpression</c> properties are not read by xrmverse: they are refused, not ignored. The
+    /// model's query: a <see cref="RecordQuery"/> of the table, the model twin of the SDK's <c>QueryExpression</c> of it, or a
+    /// <see cref="FetchQuery"/> of the text (S.2f6c3a, Decision 5).
     /// </summary>
-    private static QueryBase ReadQuery(JsonNode node)
+    private static QueryDefinition ReadQuery(JsonNode node)
     {
         const string name = "Query";
         if (node is not JsonObject query) throw Invalid(Bulk, name, $"must be a {Ns}.QueryBase object");
@@ -243,8 +275,8 @@ public static class DuplicateDetectionActions
         if (type is not null && type.StartsWith(Ns + ".", StringComparison.Ordinal)) type = type[(Ns.Length + 1)..];
         var (property, result) = type switch
         {
-            "QueryExpression" => ("EntityName", (Func<string, QueryBase>)(text => new QueryExpression(text))),
-            "FetchExpression" => ("Query", text => new FetchExpression(text)),
+            "QueryExpression" => ("EntityName", (Func<string, QueryDefinition>)(text => new RecordQuery { EntityName = text })),
+            "FetchExpression" => ("Query", text => new FetchQuery { Text = text }),
             _ => throw Invalid(Bulk, name, $"must carry '{ODataType}' naming {Ns}.QueryExpression or {Ns}.FetchExpression"),
         };
         foreach (var (key, _) in query)

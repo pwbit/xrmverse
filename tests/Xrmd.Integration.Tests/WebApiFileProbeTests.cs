@@ -536,7 +536,7 @@ public sealed class WebApiFileProbeTests(XrmdFixture fx, Xunit.Abstractions.ITes
     }
 
     /// <summary>The outcome of an SDK call on one line: the response's type and results, or the fault.</summary>
-    private static async Task<string> OutcomeAsync(Func<Task<object>> call)
+    internal static async Task<string> OutcomeAsync(Func<Task<object>> call)
     {
         try
         {

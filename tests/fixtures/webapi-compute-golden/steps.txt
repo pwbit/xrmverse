@@ -1,0 +1,274 @@
+==== inputs at 20 ====
+step at 20 on CalculateRollupField: BridgeProbePlugin input|FieldName=string:new_ordertotal -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 1}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row 1}","new_ordertotal":125.5,"new_ordertotal_date":"{date}","new_ordertotal_state":1}
+  queued jobs: 0
+  stored:
+    {a:rollup row 1}: new_name="f6c3 rollup row 1" new_budget=20 new_ordercount=0 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=125.5 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 20 on CalculateRollupField: BridgeProbePlugin input|FieldName=string:new_name -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 2}%29%27%7D&@f=%27new_ordercount%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80060554","message":"The column \u0027new_f6c3secure.new_name\u0027 is not a rollup column, so it cannot be recalculated."}}
+  queued jobs: 0
+  stored:
+    {a:rollup row 2}: new_name="f6c3 rollup row 2" new_budget=20 new_ordercount=0 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 20 on ExecuteCosmosSqlQuery: BridgeProbePlugin input|QueryText=string:SELECT c.props.pb_name AS n FROM c WHERE c.props.pb_name = 'f6c3-c-3' -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","HasMore":false,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-3"}]}
+  queued jobs: 0
+step at 20 on ExecuteCosmosSqlQuery: BridgeProbePlugin input|PageSize=long:1 -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3,PageSize=@p4)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27&@p4=2
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","PagingCookie":"PGNvb2tpZSBwYWdlPSIxIj48bmV3X2VkMmNvc21vc2lkIGxhc3Q9IntEMEQwRDBEMC0wMDAwLTQwMDAtODAwMC0wMDAwRjZDMzAzMDB9IiBmaXJzdD0ie0QwRDBEMEQwLTAwMDAtNDAwMC04MDAwLTAwMDBGNkMzMDMwMH0iIC8-PC9jb29raWU-","HasMore":true,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3-c-1","w":10}]}
+  queued jobs: 0
+step at 20 on ExecuteCosmosSqlQuery: BridgeProbePlugin input|EntityLogicalName=string:new_f6c3secure -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"ExecuteCosmosSqlQuery applies to elastic tables only; \u0027new_f6c3secure\u0027 is not an elastic table."}}
+  queued jobs: 0
+step at 20 on RetrieveDuplicates: BridgeProbePlugin put|PagingInfo -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+--- RetrieveDuplicates
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A50%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 steps code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+  queued jobs: 0
+step at 20 on RetrieveDuplicates: BridgeProbePlugin input|MatchingEntityName=string:account -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+--- RetrieveDuplicates
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A50%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 steps code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+  queued jobs: 0
+step at 20 on BulkDetectDuplicates: BridgeProbePlugin input|JobName=string:f6c3 replaced -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+--- BulkDetectDuplicates
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"new_f6c3secure"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":[],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job, input step}"}
+  queued jobs: 1
+    messagename="BulkDetectDuplicates", operationtype=8, statecode=0
+      <QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <ColumnSet>
+          <AllColumns>false</AllColumns>
+          <AttributeExpressions />
+          <Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+        </ColumnSet>
+        <Criteria>
+          <AnyAllFilterLinkEntity i:nil="true" />
+          <Conditions />
+          <FilterOperator>And</FilterOperator>
+          <Filters />
+        </Criteria>
+        <Distinct>false</Distinct>
+        <EntityName>new_f6c3secure</EntityName>
+        <LinkEntities />
+        <Orders />
+        <PageInfo>
+          <Count>0</Count>
+          <PageNumber>0</PageNumber>
+          <PagingCookie i:nil="true" />
+          <ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv>
+          <ReturnTotalRecordCount>false</ReturnTotalRecordCount>
+        </PageInfo>
+        <NoLock>false</NoLock>
+      </QueryBase>
+step at 20 on PublishDuplicateRule: BridgeProbePlugin input|DuplicateRuleId=guid:{a:published rule} -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+--- PublishDuplicateRule
+> POST /api/data/v9.2/duplicaterules({a:unpublished rule})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#asyncoperations/$entity","asyncoperationid":"{a:publish job, input step}","operationtype":7}
+  queued jobs: 1
+    messagename="PublishDuplicateRule", operationtype=7, statecode=0
+      
+==== outputs at 40 ====
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:new_f6c3secure,{a:rollup row 3},lookup,choices,aliased -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 3}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row 3}","new_lookup":"Microsoft.Xrm.Sdk.EntityReference","new_choices":"1,2","new_aliased":"Microsoft.Xrm.Sdk.AliasedValue"}
+  queued jobs: 0
+  stored:
+    {a:rollup row 3}: new_name="f6c3 rollup row 3" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:new_f6c3secure,{a:rollup row 4},references,records,entity,entities -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 4}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row 4}","new_references":"Microsoft.Xrm.Sdk.EntityReferenceCollection","new_records":"Microsoft.Xrm.Sdk.EntityCollection","new_entity":"Microsoft.Xrm.Sdk.Entity","new_entities":"Microsoft.Xrm.Sdk.Entity[]"}
+  queued jobs: 0
+  stored:
+    {a:rollup row 4}: new_name="f6c3 rollup row 4" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:new_f6c3secure,{a:rollup row 5},referencearray,optionarray,moneyarray,objectarray -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 5}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row 5}","new_referencearray":"Microsoft.Xrm.Sdk.EntityReference[]","new_optionarray":"Microsoft.Xrm.Sdk.OptionSetValue[]","new_moneyarray":"Microsoft.Xrm.Sdk.Money[]","new_objectarray":"System.Object[]"}
+  queued jobs: 0
+  stored:
+    {a:rollup row 5}: new_name="f6c3 rollup row 5" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:new_f6c3secure,{a:rollup row 6},money,option,text,number -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 6}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures/$entity","new_f6c3secureid":"{a:rollup row 6}","new_money":12.5,"new_option":3,"new_text":"f6c3 text","new_number":7}
+  queued jobs: 0
+  stored:
+    {a:rollup row 6}: new_name="f6c3 rollup row 6" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:account,{a:rollup row 7},text -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 7}%29%27%7D&@f=%27new_ordercount%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:rollup row 7}","new_text":"f6c3 text"}
+  queued jobs: 0
+  stored:
+    {a:rollup row 7}: new_name="f6c3 rollup row 7" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=record:new_f6c3nosuch,{a:rollup row 8},text -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 8}%29%27%7D&@f=%27new_ordercount%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"The table \u0027new_f6c3nosuch\u0027 of CalculateRollupField does not exist."}}
+  queued jobs: 0
+  stored:
+    {a:rollup row 8}: new_name="f6c3 rollup row 8" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=string:not a record -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 9}%29%27%7D&@f=%27new_ordercount%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"CalculateRollupField returned no Entity."}}
+  queued jobs: 0
+  stored:
+    {a:rollup row 9}: new_name="f6c3 rollup row 9" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on CalculateRollupField: BridgeProbePlugin output|Entity=null: -> registered
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%27%40odata.id%27%3A%27new_f6c3secures%28{a:rollup row 10}%29%27%7D&@f=%27new_ordercount%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"CalculateRollupField returned no Entity."}}
+  queued jobs: 0
+  stored:
+    {a:rollup row 10}: new_name="f6c3 rollup row 10" new_budget=20 new_ordercount=3 new_ordercount_state=1 new_ordercount_date={date} new_ordertotal=0 new_ordertotal_state=1 new_ordertotal_date={date} new_ordermoney=0 new_ordermoney_state=1 new_ordermoney_date={date} new_treebudget_state=0 new_treebudget_date={date} new_securetotal=0 new_securetotal_state=1 new_securetotal_date={date}
+step at 40 on ExecuteCosmosSqlQuery: BridgeProbePlugin output|Result=expando:true;f6c3-cookie;[{"n":"f6c3 replaced","@odata.type":"#f6c3"},5,"f6c3",null,[1]] -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#expando/$entity","@odata.type":"#Microsoft.Dynamics.CRM.expando","PagingCookie":"f6c3-cookie","HasMore":true,"Result@odata.type":"#Collection(Microsoft.Dynamics.CRM.expando)","Result":[{"@odata.type":"#Microsoft.Dynamics.CRM.expando","n":"f6c3 replaced"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando"},{"@odata.type":"#Microsoft.Dynamics.CRM.expando"}]}
+  queued jobs: 0
+step at 40 on ExecuteCosmosSqlQuery: BridgeProbePlugin output|Result=expando:false;-;not json -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+  queued jobs: 0
+step at 40 on ExecuteCosmosSqlQuery: BridgeProbePlugin output|Result=string:not a record -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+  queued jobs: 0
+step at 40 on ExecuteCosmosSqlQuery: BridgeProbePlugin output|Result=null: -> registered
+--- ExecuteCosmosSqlQuery
+> GET /api/data/v9.2/ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,PartitionId=@p3)?@p1=%27SELECT%20c.props.pb_name%20AS%20n%2C%20c.props.new_whole%20AS%20w%20FROM%20c%20ORDER%20BY%20c.props.new_whole%27&@p2=%27new_ed2cosmos%27&@p3=%27f6c3-cosmos-300%27
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+  queued jobs: 0
+step at 40 on RetrieveDuplicates: BridgeProbePlugin output|DuplicateCollection=string:not a collection -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage RetrieveDuplicates} Does Not Exist
+--- RetrieveDuplicates
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%27%40odata.type%27%3A%27Microsoft.Dynamics.CRM.new_f6c3secure%27%2C%27new_f6c3secureid%27%3A%27{a:duplicate row 1}%27%7D&@m=%27new_f6c3secure%27&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A50%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c3secures","@odata.count":0,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6c3secureid":"{a:duplicate row 2}","new_name":"f6c3 duplicate row 2","createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{user}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owninguser_value":"{user}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{businessunit}","statecode":0,"statuscode":1,"versionnumber":"{version}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{id1}","exchangerate":1,"new_code":"f6c3 steps code","new_secret":"f6c3 secret","new_ordercount":0,"new_ordercount_date":"{date}","new_ordercount_state":1,"new_ordertotal":0,"new_ordertotal_date":"{date}","new_ordertotal_state":1,"new_ordermoney":0,"new_ordermoney_date":"{date}","new_ordermoney_state":1,"new_treebudget_date":"{date}","new_treebudget_state":0,"new_securetotal":0,"new_securetotal_date":"{date}","new_securetotal_state":1}]}
+  queued jobs: 0
+step at 40 on BulkDetectDuplicates: BridgeProbePlugin output|JobId=guid:{a:job id of an output step} -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage BulkDetectDuplicates} Does Not Exist
+--- BulkDetectDuplicates
+> POST /api/data/v9.2/BulkDetectDuplicates
+> Content-Type: application/json
+> {"Query":{"@odata.type":"#Microsoft.Dynamics.CRM.QueryExpression","EntityName":"new_f6c3secure"},"JobName":"f6c3 bulk","SendEmailNotification":false,"TemplateId":"{a:TemplateId of BulkDetectDuplicates}","ToRecipients":[],"CCRecipients":[],"RecurrencePattern":"","RecurrenceStartTime":"2015-07-15T05:30:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.BulkDetectDuplicatesResponse","JobId":"{a:bulk job, output step}"}
+  queued jobs: 1
+    messagename="BulkDetectDuplicates", operationtype=8, statecode=0
+      <QueryBase xmlns:i="http://www.w3.org/2001/XMLSchema-instance" i:type="QueryExpression" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <ColumnSet>
+          <AllColumns>false</AllColumns>
+          <AttributeExpressions />
+          <Columns xmlns:d3p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+        </ColumnSet>
+        <Criteria>
+          <AnyAllFilterLinkEntity i:nil="true" />
+          <Conditions />
+          <FilterOperator>And</FilterOperator>
+          <Filters />
+        </Criteria>
+        <Distinct>false</Distinct>
+        <EntityName>new_f6c3secure</EntityName>
+        <LinkEntities />
+        <Orders />
+        <PageInfo>
+          <Count>0</Count>
+          <PageNumber>0</PageNumber>
+          <PagingCookie i:nil="true" />
+          <ReturnRecordCountLessThanMarv>false</ReturnRecordCountLessThanMarv>
+          <ReturnTotalRecordCount>false</ReturnTotalRecordCount>
+        </PageInfo>
+        <NoLock>false</NoLock>
+      </QueryBase>
+step at 40 on PublishDuplicateRule: BridgeProbePlugin output|JobId=guid:{a:job id of an output step} -> XrmdFaultException|0x80040217|404|sdkmessage With Id = {a:sdkmessage PublishDuplicateRule} Does Not Exist
+--- PublishDuplicateRule
+> POST /api/data/v9.2/duplicaterules({a:published rule})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#asyncoperations/$entity","asyncoperationid":"{a:publish job, output step}","operationtype":7}
+  queued jobs: 1
+    messagename="PublishDuplicateRule", operationtype=7, statecode=0
+      

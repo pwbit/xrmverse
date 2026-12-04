@@ -1302,7 +1302,10 @@ namespace Xrmd.TestPlugins
     /// sets <c>OutputParameters[name]</c>, the value of kind <c>guid</c>, <c>bool</c>, <c>string</c> or <c>null</c> (for <c>null</c> the value
     /// after the colon is ignored); <c>"rows|{column}={value}"</c> sets the string column on each entity of
     /// <c>OutputParameters["EntityCollection"]</c>. S.2f6c2 probes of the file routes add the kinds <c>long</c> (a <see cref="long"/>,
-    /// invariant culture) and <c>bytes</c> (a <c>byte[]</c> from base64).
+    /// invariant culture) and <c>bytes</c> (a <c>byte[]</c> from base64). S.2f6c3a probes of the rollup and elastic query routes add the
+    /// kinds <c>record</c> (<c>record:{table},{guid},{column kind},…</c>: an <see cref="Entity"/> of that table and id with one column per
+    /// kind named, see <see cref="RecordColumn"/>) and <c>expando</c> (<c>expando:{HasMore};{PagingCookie or -};{Result}</c>: an
+    /// <c>expando</c> <see cref="Entity"/> as ExecuteCosmosSqlQuery answers it, <c>PagingCookie</c> left out for <c>-</c>).
     /// </summary>
     public class BridgeProbePlugin : IPlugin
     {
@@ -1384,8 +1387,65 @@ namespace Xrmd.TestPlugins
                 case "null": return null;
                 case "long": return long.Parse(value, CultureInfo.InvariantCulture);
                 case "bytes": return Convert.FromBase64String(value);
+                case "record": return Record(value);
+                case "expando": return Expando(value);
                 default: throw new InvalidPluginExecutionException("Unknown kind in " + argument);
             }
+        }
+
+        /// <summary>The value of the kind <c>record</c>: <c>{table},{guid},{column kind},…</c>.</summary>
+        private static Entity Record(string value)
+        {
+            var parts = value.Split(',');
+            if (parts.Length < 2) throw new InvalidPluginExecutionException("The record kind needs {table},{guid}: " + value);
+            var id = new Guid(parts[1]);
+            var record = new Entity(parts[0], id);
+            for (var i = 2; i < parts.Length; i++) record["new_" + parts[i]] = RecordColumn(parts[i], id);
+            return record;
+        }
+
+        /// <summary>
+        /// The column of kind <paramref name="kind"/> (named <c>new_{kind}</c>) of a <c>record</c> value whose id is <paramref name="id"/>:
+        /// <c>lookup</c> an <see cref="EntityReference"/> to <c>account</c>; <c>choices</c> an <see cref="OptionSetValueCollection"/> (1, 2);
+        /// <c>aliased</c> an <see cref="AliasedValue"/> (<c>account.name</c>); <c>references</c> an <see cref="EntityReferenceCollection"/>;
+        /// <c>records</c> an <see cref="EntityCollection"/> of one <c>account</c>; <c>entity</c> an <see cref="Entity"/>; <c>entities</c>,
+        /// <c>referencearray</c>, <c>optionarray</c>, <c>moneyarray</c> and <c>objectarray</c> the typed arrays; <c>money</c> a
+        /// <see cref="Money"/>; <c>option</c> an <see cref="OptionSetValue"/>; <c>text</c> a string; <c>number</c> an <see cref="int"/>.
+        /// </summary>
+        private static object RecordColumn(string kind, Guid id)
+        {
+            switch (kind)
+            {
+                case "lookup": return new EntityReference("account", id);
+                case "choices": return new OptionSetValueCollection { new OptionSetValue(1), new OptionSetValue(2) };
+                case "aliased": return new AliasedValue("account", "name", "f6c3 aliased");
+                case "references": return new EntityReferenceCollection { new EntityReference("account", id) };
+                case "records": return new EntityCollection(new List<Entity> { new Entity("account", id) { ["name"] = "f6c3 inner" } }) { EntityName = "account" };
+                case "entity": return new Entity("account", id) { ["name"] = "f6c3 inner" };
+                case "entities": return new[] { new Entity("account", id) { ["name"] = "f6c3 inner" } };
+                case "referencearray": return new[] { new EntityReference("account", id) };
+                case "optionarray": return new[] { new OptionSetValue(1), new OptionSetValue(2) };
+                case "moneyarray": return new[] { new Money(1.5m) };
+                case "objectarray": return new object[] { 1, "f6c3" };
+                case "money": return new Money(12.5m);
+                case "option": return new OptionSetValue(3);
+                case "text": return "f6c3 text";
+                case "number": return 7;
+                default: throw new InvalidPluginExecutionException("Unknown column kind " + kind);
+            }
+        }
+
+        /// <summary>The value of the kind <c>expando</c>: <c>{HasMore};{PagingCookie or -};{Result}</c>.</summary>
+        private static Entity Expando(string value)
+        {
+            var first = value.IndexOf(';');
+            var second = first < 0 ? -1 : value.IndexOf(';', first + 1);
+            if (second < 0) throw new InvalidPluginExecutionException("The expando kind needs {HasMore};{PagingCookie};{Result}: " + value);
+            var expando = new Entity("expando") { ["HasMore"] = bool.Parse(value.Substring(0, first)) };
+            var cookie = value.Substring(first + 1, second - first - 1);
+            if (cookie != "-") expando["PagingCookie"] = cookie;
+            expando["Result"] = value.Substring(second + 1);
+            return expando;
         }
 
         /// <summary>The configuration part at <paramref name="index"/>; a missing part is a malformed configuration.</summary>

@@ -22,7 +22,8 @@ public sealed class WebApiRelationModelTests
             "CreateMultiple", "UpdateMultiple", "UpsertMultiple", "DeleteMultiple", "AddUserToRecordTeam", "RemoveUserFromRecordTeam",
             "AddPrivilegesRole", "RemovePrivilegeRole", "AddToQueue", "RemoveFromQueue", "RouteTo", "AddPrincipalToQueue", "PickFromQueue",
             "ReleaseToQueue", "RetrieveUserQueues", "SendEmail", "ExecuteWorkflow", "InitializeFileBlocksUpload", "UploadBlock",
-            "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock"];
+            "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", "CalculateRollupField", "ExecuteCosmosSqlQuery",
+            "PublishDuplicateRule", "UnpublishDuplicateRule", "RetrieveDuplicates", "BulkDetectDuplicates"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

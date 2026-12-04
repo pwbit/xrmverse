@@ -4,16 +4,18 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
 /// The Web API function <c>GET ExecuteCosmosSqlQuery(QueryText=@p1,EntityLogicalName=@p2,…)</c> of elastic tables (plan #78),
-/// executed as the SDK message of the same name through <see cref="OrganizationService"/> (organization members only). Each
+/// sent as the model request of the same name through the organization service's model door
+/// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c3a, Decision 6; organization members only). Each
 /// parameter is inline or an <c>@alias</c> resolved from the query string. <c>QueryParameters</c> is the Learn
 /// <c>ParameterCollection</c> JSON <c>{"Keys":["@a"],"Values":[{"Type":"System.String","Value":"x"}]}</c>.
 /// The response is the <c>expando</c> of the message: <c>HasMore</c>, <c>PagingCookie</c> only when present, and
@@ -27,6 +29,15 @@ public static class CosmosQueryFunction
 
     private static readonly string[] Allowed = ["QueryText", "EntityLogicalName", "QueryParameters", "PageSize", "PagingCookie", "PartitionId"];
 
+    /// <summary>
+    /// The message the function sends through the organization service's model door: a message the door takes. A model request of this
+    /// file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { ExecuteCosmosSqlQuery }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c3a, Decision 6).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
+
     public static IEndpointRouteBuilder MapCosmosQueryFunction(this IEndpointRouteBuilder parent)
     {
         var routes = parent.MapGroup("").RequireOrganizationMember();
@@ -36,15 +47,14 @@ public static class CosmosQueryFunction
 
     private static async Task<IResult> ExecuteAsync(HttpContext context, OrganizationService service, string parameters)
     {
-        var request = ToRequest(parameters, alias =>
+        var response = await service.ExecuteAsync(ToRequest(parameters, alias =>
             context.Request.Query[alias] is { Count: > 1 }
                 ? throw XrmdFaultException.InvalidArgument($"Parameter alias '{alias}' of function '{Function}' is given more than once.")
-                : context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null);
-        var response = await service.ExecuteAsync(request, context.RequestAborted);
-        var expando = (Entity)response.Results["Result"];
+                : context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null), context.RequestAborted);
+        var expando = (Record)response.Results["Result"]!;
 
         var items = new JsonArray();
-        if (expando.GetAttributeValue<string>("Result") is { } text)
+        if (expando.GetValue<string>("Result") is { } text)
         {
             var rows = JsonNode.Parse(text) as JsonArray
                 ?? throw new InvalidOperationException("The message returned a Result that is not a JSON array.");
@@ -63,32 +73,34 @@ public static class CosmosQueryFunction
             ["@odata.context"] = $"{MetadataController.ServiceRoot(context.Request)}$metadata#expando/$entity",
             [ODataType] = Expando,
         };
-        if (expando.GetAttributeValue<string>("PagingCookie") is { } cookie) json["PagingCookie"] = cookie;
-        json["HasMore"] = expando.GetAttributeValue<bool>("HasMore");
+        if (expando.GetValue<string>("PagingCookie") is { } cookie) json["PagingCookie"] = cookie;
+        json["HasMore"] = expando.GetValue<bool>("HasMore");
         json["Result@odata.type"] = "#Collection(Microsoft.Dynamics.CRM.expando)";
         json["Result"] = items;
         return ODataJson.Result(context, json);
     }
 
     /// <summary>
-    /// The SDK request of the function for its parameter list (<c>Name=value</c> pairs, each value inline or an <c>@alias</c>
+    /// The model request of the function for its parameter list (<c>Name=value</c> pairs, each value inline or an <c>@alias</c>
     /// that <paramref name="alias"/> resolves from the query string). Only the URL level is checked here; the message validates
     /// the values (length, page size bounds, duplicate keys).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown, repeated or unreadable parameter, an alias without a value, or a
     /// <c>QueryParameters</c> value of a type outside the supported ones (naming the key and the type).</exception>
-    public static OrganizationRequest ToRequest(string parameters, Func<string, string?> alias)
+    /// <remarks>The parameters in the URL's order, a <c>null</c> left out; <c>QueryParameters</c> a <see cref="ParameterBag"/> filled in
+    /// the order of its <c>Keys</c> (S.2f6c3a, Decision 5).</remarks>
+    public static Request ToRequest(string parameters, Func<string, string?> alias)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(alias);
-        var request = new OrganizationRequest(Function);
+        var bag = new ParameterBag();
         foreach (var pair in AuditEndpoints.SplitTopLevel(parameters))
         {
             var eq = pair.IndexOf('=');
             var name = eq > 0 ? pair[..eq].Trim() : pair.Trim();
             if (eq <= 0 || !Allowed.Contains(name, StringComparer.Ordinal))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' is not a valid parameter for the function '{Function}'.");
-            if (request.Parameters.ContainsKey(name))
+            if (bag.ContainsKey(name))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{Function}' is given more than once.");
             var text = pair[(eq + 1)..].Trim();
             var aliased = text.StartsWith('@');
@@ -98,22 +110,22 @@ public static class CosmosQueryFunction
             switch (name)
             {
                 case "QueryParameters":
-                    request[name] = ReadQueryParameters(text);
+                    bag[name] = ReadQueryParameters(text);
                     break;
                 case "PageSize":
-                    request[name] = long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var size)
+                    bag[name] = long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var size)
                         ? size
                         : throw XrmdFaultException.InvalidArgument($"The parameter 'PageSize' of function '{Function}' must be an Edm.Int64.");
                     break;
                 default:
-                    request[name] = ReadString(name, text, aliased);
+                    bag[name] = ReadString(name, text, aliased);
                     break;
             }
         }
         foreach (var required in (string[])["QueryText", "EntityLogicalName"])
-            if (!request.Parameters.ContainsKey(required))
+            if (!bag.ContainsKey(required))
                 throw XrmdFaultException.InvalidArgument($"Required parameter '{required}' of function '{Function}' is missing.");
-        return request;
+        return DoorRequest(DoorMessage.ExecuteCosmosSqlQuery, bag);
     }
 
     private static string ReadString(string name, string text, bool aliased)
@@ -138,7 +150,7 @@ public static class CosmosQueryFunction
     private static XrmdFaultException BadCollection(string detail) =>
         XrmdFaultException.InvalidArgument($"The parameter 'QueryParameters' of function '{Function}' is not valid: {detail}.");
 
-    private static ParameterCollection ReadQueryParameters(string text)
+    private static ParameterBag ReadQueryParameters(string text)
     {
         JsonNode? node;
         try
@@ -153,13 +165,14 @@ public static class CosmosQueryFunction
             throw BadCollection("it must be an object with the arrays 'Keys' and 'Values'");
         if (keys.Count != values.Count) throw BadCollection("'Keys' and 'Values' must have the same length");
 
-        var collection = new ParameterCollection();
+        // A key given twice throws from Add, as the SDK collection's Add did (S.2f6c3a, Decision 5).
+        var collection = new ParameterBag();
         for (var i = 0; i < keys.Count; i++)
         {
             var key = keys[i] is JsonValue k && k.TryGetValue<string>(out var s) ? s : throw BadCollection($"key {i} is not a string");
             if (values[i] is not JsonObject entry || entry["Type"] is not JsonValue t || !t.TryGetValue<string>(out var type))
                 throw BadCollection($"the value of '{key}' must be an object with a 'Type'");
-            collection.Add(new KeyValuePair<string, object>(key, ReadValue(key, type, entry["Value"])));
+            collection.Add(key, ReadValue(key, type, entry["Value"]));
         }
         return collection;
     }

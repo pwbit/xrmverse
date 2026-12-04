@@ -1,12 +1,13 @@
 using FluentAssertions;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
 
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// The <c>ExecuteCosmosSqlQuery</c> function of the Web API (plan #78, task 5): the URL parameters translated into the SDK
-/// request. Semantic checks (length cap, page size bounds, duplicate keys) belong to the message and are not repeated here.
+/// The <c>ExecuteCosmosSqlQuery</c> function of the Web API (plan #78, task 5): the URL parameters translated into the model request the function
+/// sends through the organization service's model door. Semantic checks (length cap, page size bounds, duplicate keys) belong to the
+/// message and are not repeated here.
 /// </summary>
 public class CosmosQueryFunctionTests
 {
@@ -16,7 +17,7 @@ public class CosmosQueryFunctionTests
         {"Keys":["@sensortype","@power"],"Values":[{"Type":"System.String","Value":"Humidity"},{"Type":"System.Int32","Value":"5"}]}
         """;
 
-    private static OrganizationRequest Request(string parameters, params (string Alias, string Value)[] aliases) =>
+    private static Request Request(string parameters, params (string Alias, string Value)[] aliases) =>
         CosmosQueryFunction.ToRequest(parameters, a => aliases.FirstOrDefault(x => x.Alias == a).Value);
 
     private static XrmdFaultException Refused(Action act) =>
@@ -29,12 +30,12 @@ public class CosmosQueryFunctionTests
             ("@p1", "'SELECT c.props.new_name FROM c WHERE c.props.new_a = @sensortype'"),
             ("@p2", "'new_sensor'"), ("@p3", Parameters), ("@p4", "50"), ("@p5", "'p1'"));
 
-        request.RequestName.Should().Be("ExecuteCosmosSqlQuery");
+        request.Name.Should().Be("ExecuteCosmosSqlQuery");
         request["QueryText"].Should().Be("SELECT c.props.new_name FROM c WHERE c.props.new_a = @sensortype");
         request["EntityLogicalName"].Should().Be("new_sensor");
         request["PageSize"].Should().Be(50L);
         request["PartitionId"].Should().Be("p1");
-        var collection = request["QueryParameters"].Should().BeOfType<ParameterCollection>().Subject;
+        var collection = request["QueryParameters"].Should().BeOfType<ParameterBag>().Subject;
         collection["@sensortype"].Should().Be("Humidity");
         collection["@power"].Should().Be(5);
     }
@@ -76,14 +77,14 @@ public class CosmosQueryFunctionTests
         var json = $$"""{"Keys":["@v"],"Values":[{"Type":"{{type}}","Value":"{{value}}"}]}""";
         var request = Request("QueryText='q',EntityLogicalName='t',QueryParameters=@p", ("@p", json));
 
-        ((ParameterCollection)request["QueryParameters"])["@v"].Should().Be(expected);
+        ((ParameterBag)request["QueryParameters"]!)["@v"].Should().Be(expected);
     }
 
     [Fact]
     public void Decimal_and_json_number_values_are_mapped()
     {
         var json = """{"Keys":["@d","@n"],"Values":[{"Type":"System.Decimal","Value":"2.50"},{"Type":"System.Int32","Value":7}]}""";
-        var collection = (ParameterCollection)Request("QueryText='q',EntityLogicalName='t',QueryParameters=@p", ("@p", json))["QueryParameters"];
+        var collection = (ParameterBag)Request("QueryText='q',EntityLogicalName='t',QueryParameters=@p", ("@p", json))["QueryParameters"]!;
 
         collection["@d"].Should().Be(2.5m);
         collection["@n"].Should().Be(7);

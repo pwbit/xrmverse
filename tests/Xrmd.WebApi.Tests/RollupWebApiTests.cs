@@ -5,6 +5,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Records;
 using Xrmd.Solution;
 
 namespace Xrmd.WebApi.Tests;
@@ -35,7 +36,8 @@ public class RollupWebApiTests
     {
         var request = RollupActions.ParseRequest("Target=@t,FieldName=@f", Aliases(("@t", target), ("@f", "'xrmv_ordertotal'")), Store());
 
-        (request.Target.LogicalName, request.Target.Id, request.FieldName).Should().Be(("account", Id, "xrmv_ordertotal"));
+        (((RecordReference)request["Target"]!).LogicalName, ((RecordReference)request["Target"]!).Id, (string)request["FieldName"]!)
+            .Should().Be(("account", Id, "xrmv_ordertotal"));
     }
 
     [Fact]
@@ -43,7 +45,8 @@ public class RollupWebApiTests
     {
         var request = RollupActions.ParseRequest($"Target={{'@odata.id':'accounts({Id})'}},FieldName='xrmv_ordercount'", Aliases(), Store());
 
-        (request.Target.LogicalName, request.Target.Id, request.FieldName).Should().Be(("account", Id, "xrmv_ordercount"));
+        (((RecordReference)request["Target"]!).LogicalName, ((RecordReference)request["Target"]!).Id, (string)request["FieldName"]!)
+            .Should().Be(("account", Id, "xrmv_ordercount"));
     }
 
     [Theory]
