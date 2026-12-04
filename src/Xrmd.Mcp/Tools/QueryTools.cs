@@ -105,7 +105,7 @@ public static class QueryTools
             throw XrmdFaultException.InvalidArgument("Use the 'fetchXml' argument for FetchXML, not the fetchXml query option.");
         if (query.Keys.Any(k => string.Equals(k, "$skiptoken", StringComparison.OrdinalIgnoreCase)))
             throw XrmdFaultException.InvalidArgument("Use the 'pagingCookie' argument to read the next page, not $skiptoken.");
-        var model = parser.Parse(m, query, pageSize ?? McpLimits.DefaultPageSize, string.IsNullOrEmpty(pagingCookie) ? null : pagingCookie);
+        var model = parser.Parse(m.ToModel(), query, pageSize ?? McpLimits.DefaultPageSize, string.IsNullOrEmpty(pagingCookie) ? null : pagingCookie);
         return (store.GetEntity(m.LogicalName) ?? m, model);
     }
 }

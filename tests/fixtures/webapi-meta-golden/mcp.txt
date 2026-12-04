@@ -1,0 +1,45 @@
+--- query odata with $select and $expand
+> query {"odata":"new_f6akindss?$select=new_name,new_choice,new_money,_new_accountid_value\u0026$filter=startswith(new_name,\u0027f6a m\u0027)\u0026$orderby=new_name\u0026$expand=new_accountid($select=name)"}
+< isError: false
+< {"records":[{"new_f6akindsid":"{a:row m1}","new_name":"f6a m1","new_choice":2,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","new_accountid":{"accountid":"{a:account}","name":"f6a mcp account"}},{"new_f6akindsid":"{a:row m2}","new_name":"f6a m2","new_money":3,"new_accountid":null}],"moreRecords":false}
+--- query odata selecting a party list column
+> query {"odata":"emails?$select=to\u0026$top=1"}
+< isError: true
+< An error occurred invoking 'query': 0x80040203: Could not find a property named 'to' on type 'Microsoft.Dynamics.CRM.email'.
+--- query odata selecting changedata
+> query {"odata":"audits?$select=changedata\u0026$top=1"}
+< isError: true
+< An error occurred invoking 'query': 0x80040203: Could not find a property named 'changedata' on type 'Microsoft.Dynamics.CRM.audit'.
+--- query fetchXml naming changedata (the audit rows of a new_f2audited row)
+> query {"fetchXml":"\u003Cfetch\u003E\u003Centity name=\u0027audit\u0027\u003E\u003Cattribute name=\u0027auditid\u0027/\u003E\u003Cattribute name=\u0027changedata\u0027/\u003E\u003Cfilter\u003E\u003Ccondition attribute=\u0027objectid\u0027 operator=\u0027eq\u0027 value=\u0027{a:audited row}\u0027/\u003E\u003C/filter\u003E\u003Corder attribute=\u0027operation\u0027/\u003E\u003C/entity\u003E\u003C/fetch\u003E"}
+< isError: false
+< {"records":[{"auditid":"{a:audit create}"},{"auditid":"{a:audit update}"}],"moreRecords":false}
+--- create_record with a bind
+> create_record {"table":"new_f6akinds","data":{"new_f6akindsid":"{a:created row}","new_name":"f6a mcp created","new_choice":1,"new_accountid@odata.bind":"/accounts({a:account})","new_customerid_account@odata.bind":"/accounts({a:account})"}}
+< isError: false
+< {"id":"{a:created row}"}
+stored: Dictionary[5]
+  new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: String:"f6a mcp account"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  new_choice: OptionSetValue
+    Value: Int32:1
+  new_customerid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: String:"f6a mcp account"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  new_f6akindsid: Guid:{a:created row}
+  new_name: String:"f6a mcp created"
+--- create_record with a wrong-type value
+> create_record {"table":"new_f6akinds","data":{"new_f6akindsid":"{a:wrong-type row}","new_int":"x"}}
+< isError: true
+< An error occurred invoking 'create_record': 0x80040203: Cannot convert the literal '"x"' to the type of property 'new_int' (Integer).
+--- create_record on an unknown table
+> create_record {"table":"new_nosuch","data":{"new_name":"x"}}
+< isError: true
+< An error occurred invoking 'create_record': 0x80040203: The entity with a name = 'new_nosuch' with namemapping = 'Logical' was not found in the MetadataCache.

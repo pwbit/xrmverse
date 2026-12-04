@@ -1,0 +1,132 @@
+==== ref ====
+--- POST $ref one-to-many
+> POST /api/data/v9.2/accounts({a:account})/new_account_new_f6akinds/$ref
+> {"@odata.id":"new_f6akindss({a:row ref})"}
+< 204 NoContent
+--- the row after
+> GET /api/data/v9.2/new_f6akindss({a:row ref})?$select=_new_accountid_value
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(_new_accountid_value)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row ref}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}"}
+--- DELETE $ref one-to-many
+> DELETE /api/data/v9.2/accounts({a:account})/new_account_new_f6akinds({a:row ref})/$ref
+< 204 NoContent
+--- the row after
+> GET /api/data/v9.2/new_f6akindss({a:row ref})?$select=_new_accountid_value
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(_new_accountid_value)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row ref}"}
+--- POST $ref many-to-many
+> POST /api/data/v9.2/new_f2auditeds({a:audited row})/new_f2audited_account/$ref
+> {"@odata.id":"accounts({a:account})"}
+< 204 NoContent
+--- DELETE $ref many-to-many
+> DELETE /api/data/v9.2/new_f2auditeds({a:audited row})/new_f2audited_account({a:account})/$ref
+< 204 NoContent
+--- POST $ref on a navigation that is no relationship
+> POST /api/data/v9.2/new_f6akindss({a:row ref})/new_accountid/$ref
+> {"@odata.id":"accounts({a:account})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027new_accountid\u0027 is not a navigation property of \u0027new_f6akinds\u0027: association by reference supports relationships only."}}
+--- DELETE $ref on a navigation that is no relationship
+> DELETE /api/data/v9.2/new_f6akindss({a:row ref})/new_ParentId/$ref
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"DELETE on \u0027new_ParentId/$ref\u0027 requires the record: use \u0027new_ParentId(\u003Cid\u003E)/$ref\u0027 or \u0027$id=\u003Crecord url\u003E\u0027."}}
+==== files ====
+--- PATCH new_image
+> PATCH /api/data/v9.2/new_f6akindss({a:row files})/new_image
+> x-ms-file-name: f6a.png
+> {107 bytes}
+< 204 NoContent
+--- GET new_image/$value
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_image/$value
+< 200 OK
+< x-ms-file-name: new_image.png
+< x-ms-file-size: 107
+< mimetype: image/png
+< {application/octet-stream, 107 bytes, sha256 EEC02D23D928353AC2ED3E5AD241C51641803A1900509D12231641F7FA3F6FEC}
+--- PATCH new_file
+> PATCH /api/data/v9.2/new_f6akindss({a:row files})/new_file
+> x-ms-file-name: f6a.txt
+> {16 bytes}
+< 204 NoContent
+--- GET new_file/$value
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_file/$value
+< 200 OK
+< x-ms-file-name: f6a.txt
+< x-ms-file-size: 16
+< mimetype: text/plain
+< {application/octet-stream, 16 bytes, sha256 6628E21380712FB6F16A3D2223FFC774E55D984C212C74BB33A09D83A2AC5DE2}
+--- GET new_file
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_file
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss({a:row files})/new_file","value":"{id1}"}
+--- GET a navigation property on the file route
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_accountid
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The navigation property \u0027new_accountid\u0027 is not supported as a path segment by this server: read related records with $expand."}}
+--- GET a navigation property /$value
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_ParentId/$value
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The navigation property \u0027new_ParentId\u0027 is not supported as a path segment by this server: read related records with $expand."}}
+--- PATCH a navigation property on the file route
+> PATCH /api/data/v9.2/new_f6akindss({a:row files})/new_accountid
+> x-ms-file-name: f6a.bin
+> {3 bytes}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The navigation property \u0027new_accountid\u0027 is not supported as a path segment by this server: read related records with $expand."}}
+--- GET a column that is no file
+> GET /api/data/v9.2/new_f6akindss({a:row files})/new_name
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The property \u0027new_name\u0027 of new_f6akinds is not a file or image column: this server serves only file and image columns as properties."}}
+--- DELETE new_file
+> DELETE /api/data/v9.2/new_f6akindss({a:row files})/new_file
+< 204 NoContent
+==== delta ====
+--- track-changes (the probe's rows only)
+> GET /api/data/v9.2/new_crgtrackeds?$select=new_name
+> Prefer: odata.track-changes
+< 200 OK
+< Preference-Applied: odata.track-changes
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_crgtrackeds(new_name)","@odata.deltaLink":"{base}/api/data/v9.2/new_crgtrackeds?$select=new_name\u0026$deltatoken={token}","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_crgtrackedid":"{a:tracked a}","new_name":"f6a tracked a"},{"@odata.etag":"W/\u0022{etag}\u0022","new_crgtrackedid":"{a:tracked b}","new_name":"f6a tracked b"}]}
+--- $count with the token
+> GET /api/data/v9.2/new_crgtrackeds/$count?$deltatoken={token}
+< 200 OK
+< 3
+--- the delta link
+> GET /api/data/v9.2/new_crgtrackeds?$select=new_name&$deltatoken={token}
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_crgtrackeds(new_name)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_crgtrackedid":"{a:tracked a}","new_name":"f6a tracked a2"},{"@odata.etag":"W/\u0022{etag}\u0022","new_crgtrackedid":"{a:tracked c}","new_name":"f6a tracked c"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_crgtrackeds/$deletedEntity","id":"{a:tracked b}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_crgtrackeds?$select=new_name\u0026$deltatoken={token}"}
+==== cosmos ====
+--- GET by key and partition
+> GET /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:cosmos row},partitionid='p')?$select=pb_name,partitionid
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_ed2cosmoss(pb_name,partitionid)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a cosmos","partitionid":"p"}
+--- GET by key without partition
+> GET /api/data/v9.2/new_ed2cosmoss({a:cosmos row})?$select=pb_name,partitionid
+< 404 NotFound
+< {"error":{"code":"0x80040217","message":"new_ed2cosmos With Id = {a:cosmos row} Does Not Exist"}}
+--- GET by key with partitionId
+> GET /api/data/v9.2/new_ed2cosmoss({a:cosmos row})?partitionId=p&$select=pb_name,partitionid
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_ed2cosmoss(pb_name,partitionid)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a cosmos","partitionid":"p"}
+==== unknown entity set ====
+--- GET
+> GET /api/data/v9.2/nosuchsets
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- GET by key
+> GET /api/data/v9.2/nosuchsets({a:unknown row})
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- PATCH
+> PATCH /api/data/v9.2/nosuchsets({a:unknown row})
+> {"name":"x"}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- DELETE
+> DELETE /api/data/v9.2/nosuchsets({a:unknown row})
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- $count
+> GET /api/data/v9.2/nosuchsets/$count
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}

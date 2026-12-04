@@ -25,8 +25,8 @@ and restore, and the migration from Dataverse (package upload, import runs, veri
 `migrate_*` MCP tools). The one thing a PostgreSQL organization refuses is a `like` pattern with a character range: see
 [What PostgreSQL organizations refuse](#what-postgresql-organizations-refuse).
 Text equality follows SQL Server's `_CI_AS` rules (case, trailing spaces, width and kana type ignored, `ß` equal to `ss`,
-accents kept); `like` patterns and the order of punctuation are where text still differs: see
-[Text: case, accents and sorting](#text-case-accents-and-sorting).
+accents kept); `like` patterns and the order of punctuation are where text still differs, and empty values sort the other way round in an order: see
+[Text: case, accents and sorting](#text-case-accents-and-sorting) and [Known limits](#known-limits).
 
 ### Compared with Dataverse
 
@@ -42,6 +42,7 @@ useful comparison.
 | Text in filters, keys and sorting | Case ignored, accents kept, as in SQL Server organizations (`_CI_AS`) | Same |
 | Sorting of punctuation and symbols | Follows the Unicode root collation | **Differs**: the order of punctuation and symbols may differ from a SQL Server organization; letters, digits, case and accents sort the same |
 | Trailing spaces, width, kana and `ß` in text equality | Ignored, as on SQL Server: `'Acme '` = `'Acme'`, `'ＡＣＭＥ'` = `'ACME'`, `'あいう'` = `'アイウ'`, `'straße'` = `'STRASSE'`, in filters, joins, `distinct`, grouping and keys | Same |
+| Empty values in an order | Last ascending, first descending | **Differs** from a SQL Server organization, where they come first ascending and last descending |
 | Width, kana and `ß` in `like` | Count: `like 'straße%'` does not find `STRASSE` | **Differs** from a SQL Server organization (see [Known limits](#known-limits)) |
 | `like` with a character range (`[a-c]`) | Refused with 501 | **Narrower**: sets such as `[abc]` work |
 | Migration from Dataverse | The same import, on the same package: records keep their GUIDs | Same as a SQL Server organization |
@@ -50,7 +51,7 @@ useful comparison.
 | Backups | `xrmd org backup` and `org restore` with `pg_dump` and `pg_restore` in the server image | **Differs**: Dataverse backs up for you; the file is a `pg_dump` archive, not a SQL Server `.bak` (see [Backup and restore](#backup-and-restore)) |
 
 Outside these rules, what a PostgreSQL organization cannot do as SQL Server does fails with an explicit error. The
-exceptions are `like` with full-width, kana or `ß` and the order of punctuation: they give a different result without an
+exceptions are `like` with full-width, kana or `ß`, the order of punctuation and the place of empty values in an order: they give a different result without an
 error. The full list is in [Known limits](#known-limits).
 
 ### Before you start
@@ -228,6 +229,7 @@ Differences from a SQL Server organization:
   the collation that equality uses; this may change when xrmverse needs PostgreSQL 18 or later.
 - **Punctuation and symbols** may sort in another order than on SQL Server. Letters, digits, case and accents sort the
   same. This stays: no PostgreSQL collation reproduces SQL Server's order of punctuation.
+- **Empty values in an order**: every `ORDER BY` the server writes (`$orderby`, FetchXML and QueryExpression `order`, aggregate orders, the SQL endpoint) carries no `NULLS FIRST` or `NULLS LAST`, so PostgreSQL's default applies: empty values come last in ascending order and first in descending order, the other way round from SQL Server. This holds for every column type.
 - **`like` with a character range** (`[a-c]`, `[^0-9]`) is refused with 501 and
   `'Like patterns with character ranges' is not available on PostgreSQL organizations yet.` On SQL Server a range follows
   the collation's order (`[a-c]` matches `á` and `B`); a PostgreSQL range follows code points, and no PostgreSQL operator
@@ -320,6 +322,7 @@ SQL Server (see [Organizations and backups](cli.md#organizations-and-backups)), 
 | `like` with ranges | Refused; sets work. See [Text: case, accents and sorting](#text-case-accents-and-sorting) |
 | `like` with width, kana and `ß` | `like`, `begins-with` and `ends-with` do not ignore width or kana type and do not treat `ß` as `ss`, unlike SQL Server; equality does |
 | Sorting of punctuation | May differ from SQL Server |
+| Empty values in an order | Last ascending, first descending; on SQL Server first ascending, last descending |
 | `distinct` on text | Reads every matching row through a window function, so it costs more than on SQL Server on large results |
 | Names | Table and column names longer than 63 bytes (UTF-8) are refused with `The <table or column> name '<name>' is longer than the 63 bytes PostgreSQL allows for a table or column name.`; organization names longer than 63 bytes with `The database name '<name>' is longer than the 63 bytes PostgreSQL allows.` |
 | Formula columns | `Char` differs at the edges, and a formula near the SQL length limit may be refused. See [Formula and calculated columns](#formula-and-calculated-columns) |

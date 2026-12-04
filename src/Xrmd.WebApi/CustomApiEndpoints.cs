@@ -7,7 +7,6 @@ using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Workflows;
 
@@ -75,7 +74,7 @@ public static class CustomApiEndpoints
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(segment);
         ODataJson.TrySplitKeySegment(segment, out var name, out _);
-        return store.GetEntityBySetName(name) is null;
+        return store.GetTableBySetName(name) is null;
     }
 
     /// <summary>

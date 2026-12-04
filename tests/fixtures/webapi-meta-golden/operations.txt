@@ -1,0 +1,153 @@
+==== entity reference parameter ====
+--- InitializeFileBlocksDownload, Target email by activityid
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email}"},"FileAttributeName":"new_file"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_file\u0027 not found on entity \u0027email\u0027."}}
+--- InitializeFileBlocksDownload, Target an unknown table
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_nosuch","new_nosuchid":"{a:unknown row}"},"FileAttributeName":"new_file"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Target\u0027 of operation \u0027InitializeFileBlocksDownload\u0027 names the entity type \u0027new_nosuch\u0027, which does not exist."}}
+--- InitializeFileBlocksDownload, Target an extra property
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email}","subject":"x"},"FileAttributeName":"new_file"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Target/subject\u0027 of operation \u0027InitializeFileBlocksDownload\u0027 is not supported: only \u0027activityid\u0027 identifies the email record."}}
+--- InitializeFileBlocksDownload, Target email by emailid
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","emailid":"{a:email}"},"FileAttributeName":"new_file"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Target/emailid\u0027 of operation \u0027InitializeFileBlocksDownload\u0027 is not supported: only \u0027activityid\u0027 identifies the email record."}}
+==== entity parameter of CreateMultiple on the elastic table ====
+--- typed Targets
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:cosmos bulk}","pb_name":"f6a op bulk","partitionid":"p"}]}
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:cosmos bulk}"]}
+--- a Target of another table
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_f6akinds","new_f6akindsid":"{id1}","new_name":"f6a op wrong"}]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Target 0 of operation \u0027CreateMultiple\u0027 is a \u0027new_f6akinds\u0027 record: the action is bound to \u0027new_ed2cosmos\u0027 (new_ed2cosmoss)."}}
+--- a Target of an unknown table
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_nosuch","new_ed2cosmosid":"{a:unknown target}","new_name":"f6a op unknown"}]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 names the entity type \u0027new_nosuch\u0027, which does not exist."}}
+--- a Target without @odata.type
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"new_ed2cosmosid":"{id2}","pb_name":"f6a op untyped","partitionid":"p"}]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Targets\u0027 of operation \u0027CreateMultiple\u0027 must carry \u0027@odata.type\u0027 naming its entity type."}}
+==== custom API output Entity ====
+--- a record of a known table
+> POST /api/data/v9.2/xt_F6aOne
+> {"Ent":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6akinds","new_f6akindsid":"{a:api record}","new_name":"f6a api","new_choice":2,"new_accountid@odata.bind":"/accounts({a:account})","new_customerid_account@odata.bind":"/accounts({a:account})"} }
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6akinds","new_f6akindsid":"{a:api record}","new_name":"f6a api","new_choice":2,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","_new_customerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_customerid_account","_new_customerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_customerid_value":"{a:account}"}
+--- a record of an unknown table
+> POST /api/data/v9.2/xt_F6aOne
+> {"Ent":{"@odata.type":"Microsoft.Dynamics.CRM.new_nosuch","new_nosuchid":"{a:unknown row}"} }
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Ent\u0027 of operation \u0027xt_F6aOne\u0027 names the entity type \u0027new_nosuch\u0027, which does not exist."}}
+==== InitializeFrom ====
+--- from an account to new_f6akinds
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@tid,TargetEntityName=@tn,TargetFieldType=@tt)?@tid=%7B%22%40odata.id%22%3A%22accounts%28{a:account}%29%22%7D&@tn='new_f6akinds'&@tt=Microsoft.Dynamics.CRM.TargetFieldType'All'
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6akinds","new_accountid@odata.bind":"accounts({a:account})","new_customerid_account@odata.bind":"accounts({a:account})"}
+--- from new_f6akinds to new_f6akinds
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@tid,TargetEntityName=@tn,TargetFieldType=@tt)?@tid=%7B%22%40odata.id%22%3A%22new_f6akindss%28{a:row init}%29%22%7D&@tn='new_f6akinds'&@tt=Microsoft.Dynamics.CRM.TargetFieldType'All'
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6akinds","new_ParentId@odata.bind":"new_f6akindss({a:row init})"}
+--- to an unknown table
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@tid,TargetEntityName=@tn,TargetFieldType=@tt)?@tid=%7B%22%40odata.id%22%3A%22accounts%28{a:account}%29%22%7D&@tn='new_nosuch'&@tt=Microsoft.Dynamics.CRM.TargetFieldType'All'
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The entity with a name = \u0027new_nosuch\u0027 with namemapping = \u0027Logical\u0027 was not found in the MetadataCache."}}
+==== operations with an unknown table ====
+--- AddToQueue
+> POST /api/data/v9.2/queues({a:queue})/Microsoft.Dynamics.CRM.AddToQueue
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_nosuch","new_nosuchid":"{a:unknown row}"} }
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Target\u0027 of operation \u0027AddToQueue\u0027 names an entity type that does not exist."}}
+--- AddToQueue, an email
+> POST /api/data/v9.2/queues({a:queue})/Microsoft.Dynamics.CRM.AddToQueue
+> Prefer: return=representation
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email}"} }
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddToQueueResponse","QueueItemId":"{id3}"}
+--- AddUserToRecordTeam
+> POST /api/data/v9.2/systemusers({user})/Microsoft.Dynamics.CRM.AddUserToRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.new_nosuch","new_nosuchid":"{a:unknown row}"},"TeamTemplate":{"teamtemplateid":"{id4}"} }
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Record\u0027 of operation \u0027AddUserToRecordTeam\u0027 names the entity type \u0027new_nosuch\u0027, which does not exist."}}
+--- CalculateRollupField
+> GET /api/data/v9.2/CalculateRollupField(Target=@t,FieldName=@f)?@t=%7B%22%40odata.id%22%3A%22new_nosuchs%28{a:unknown row}%29%22%7D&@f='new_total'
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- RetrieveDuplicates, MatchingEntityName an unknown table
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%22%40odata.type%22%3A%22Microsoft.Dynamics.CRM.new_f6akinds%22%2C%22new_name%22%3A%22f6a%20dup%22%7D&@m='new_nosuch'&@p=%7B%22PageNumber%22%3A1%2C%22Count%22%3A5%7D
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The entity with a name = \u0027new_nosuch\u0027 was not found in the MetadataCache."}}
+--- RetrieveDuplicates, MatchingEntityName new_f6akinds
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%22%40odata.type%22%3A%22Microsoft.Dynamics.CRM.new_f6akinds%22%2C%22new_name%22%3A%22f6a%20dup%22%7D&@m='new_f6akinds'&@p=%7B%22PageNumber%22%3A1%2C%22Count%22%3A5%7D
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss","@odata.count":0,"value":[]}
+--- RetrieveDuplicates, BusinessEntity of an unknown table
+> GET /api/data/v9.2/RetrieveDuplicates(BusinessEntity=@b,MatchingEntityName=@m,PagingInfo=@p)?@b=%7B%22%40odata.type%22%3A%22Microsoft.Dynamics.CRM.new_nosuch%22%2C%22new_name%22%3A%22f6a%20dup%22%7D&@m='new_f6akinds'&@p=%7B%22PageNumber%22%3A1%2C%22Count%22%3A5%7D
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The parameter \u0027BusinessEntity\u0027 of operation \u0027RetrieveDuplicates\u0027 names the entity type \u0027new_nosuch\u0027, which does not exist."}}
+==== RetrieveRecordChangeHistory ====
+--- of a new_f2audited row
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%22%40odata.id%22%3A%22new_f2auditeds%28{a:audited row}%29%22%7D
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_text":"t0"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","new_text":"t1"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f2audited","exchangerate":1,"new_name":"f6a audited","new_text":"t0","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+--- of an unknown table
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%22%40odata.id%22%3A%22new_nosuchs%28{a:unknown row}%29%22%7D
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The \u0027@odata.id\u0027 \u0027new_nosuchs({a:unknown row})\u0027 of parameter \u0027Target\u0027 of operation \u0027RetrieveRecordChangeHistory\u0027 names the entity set \u0027new_nosuchs\u0027, which does not exist."}}
+==== bound actions on an unknown entity set ====
+--- AccessActions: RetrievePrincipalAccess
+> GET /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%22%40odata.id%22%3A%22accounts%28{a:account}%29%22%7D
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- DuplicateDetectionActions: PublishDuplicateRule
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.PublishDuplicateRule
+> {}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- EmailActions: SendEmail
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.SendEmail
+> {"IssueSend":false}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- QueueActions: AddToQueue
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.AddToQueue
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.email","activityid":"{a:email}"} }
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- RecordTeamActions: AddUserToRecordTeam
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.AddUserToRecordTeam
+> {"Record":{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TeamTemplate":{"teamtemplateid":"{id4}"} }
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- RolePrivilegeActions: AddPrivilegesRole
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.AddPrivilegesRole
+> {"Privileges":[]}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- ElasticEndpoints: CreateMultiple
+> POST /api/data/v9.2/new_nosuchs/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[]}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- ExecuteWorkflow
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.ExecuteWorkflow
+> {"EntityId":"{a:unknown row}"}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}
+--- a custom API
+> POST /api/data/v9.2/new_nosuchs({a:unknown row})/Microsoft.Dynamics.CRM.xt_F6aOne
+> {}
+< 404 NotFound
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027new_nosuchs\u0027."}}

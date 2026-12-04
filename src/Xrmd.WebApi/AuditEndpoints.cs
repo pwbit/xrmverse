@@ -13,7 +13,6 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -65,7 +64,7 @@ public static class AuditEndpoints
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound function {RetrieveAuditDetails} requires an audit record: 'audits(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != AuditTable.Name)
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound,
@@ -228,7 +227,7 @@ public static class AuditEndpoints
         var segment = url[(url.LastIndexOf('/') + 1)..];
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var key) || !Guid.TryParseExact(key, "D", out var id))
             throw XrmdFaultException.InvalidArgument($"The '@odata.id' '{url}' of parameter '{parameter}' of operation '{operation}' is not '<entityset>(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw XrmdFaultException.InvalidArgument(
                          $"The '@odata.id' '{url}' of parameter '{parameter}' of operation '{operation}' names the entity set '{setName}', which does not exist.");
         return new EntityReference(entity.LogicalName, id);
@@ -404,8 +403,8 @@ public static class AuditEndpoints
     {
         if (entity is null) return new JsonObject();
         var json = new JsonObject { [ODataType] = $"#{Ns}.{entity.LogicalName}" };
-        if (store.GetEntity(entity.LogicalName) is not { } m) return json;
-        var record = ODataJson.ToRecordJson(entity, m, includeFormattedValues, relationships: store.GetOneToManyRelationships());
+        if (store.GetTable(entity.LogicalName) is not { } m) return json;
+        var record = ODataJson.ToRecordJson(entity, m, includeFormattedValues, relationships: store.GetOneToManyDefinitions());
         foreach (var (name, value) in record.ToList())
         {
             record.Remove(name);
@@ -416,7 +415,7 @@ public static class AuditEndpoints
 
     internal static JsonObject Reference(EntityReference reference, IMetadataStore store)
     {
-        var key = store.GetEntity(reference.LogicalName) is { } m ? SystemAttributes.PrimaryIdName(m) : reference.LogicalName + "id";
+        var key = store.GetTable(reference.LogicalName) is { } m ? SystemAttributes.PrimaryIdName(m) : reference.LogicalName + "id";
         return new JsonObject { [ODataType] = $"#{Ns}.{reference.LogicalName}", [key] = reference.Id.ToString() };
     }
 

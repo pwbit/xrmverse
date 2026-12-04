@@ -9,7 +9,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.WebApi;
 
@@ -202,10 +202,10 @@ public static class QueueActions
         var collection = (EntityCollection)response.Results["EntityCollection"];
         var queue = Definition(store, QueueSchema.Queue);
         var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
-            ? await service.UnreadableColumnsAsync([queue.LogicalName], context.RequestAborted)
+            ? await service.UnreadableColumnsAsync([queue.LogicalName!], context.RequestAborted)
             : null;
         return ODataJson.Result(context, EntityCollectionJson.ToJson(collection, queue, ODataJson.BaseUrl(context.Request), [],
-            includeFormattedValues: false, nextLink: null, relationships: store.GetOneToManyRelationships(), unreadable: unreadable));
+            includeFormattedValues: false, nextLink: null, relationships: store.GetOneToManyDefinitions(), unreadable: unreadable));
     }
 
     private static void Allow(JsonObject body, string action, params string[] names)
@@ -215,15 +215,15 @@ public static class QueueActions
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' in the request payload is not a valid parameter for the operation '{action}'.");
     }
 
-    private static Microsoft.Xrm.Sdk.Metadata.EntityMetadata Definition(IMetadataStore store, string table) =>
-        store.GetEntity(table) ?? throw new InvalidOperationException($"The table '{table}' is not seeded.");
+    private static TableDefinition Definition(IMetadataStore store, string table) =>
+        store.GetTable(table) ?? throw new InvalidOperationException($"The table '{table}' is not seeded.");
 
     /// <summary>The id of <c>{set}({id})</c>, whose entity set must be <paramref name="table"/>'s (404 otherwise).</summary>
     private static Guid BoundId(string segment, string table, string action, IMetadataStore store)
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound action {action} requires a {table}: '{Definition(store, table).EntitySetName}(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != table)
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound,
@@ -242,9 +242,9 @@ public static class QueueActions
         if (type is null)
             throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' must carry '@odata.type' naming its entity type.");
         if (type.StartsWith(Ns + ".", StringComparison.Ordinal)) type = type[(Ns.Length + 1)..];
-        var table = store.GetEntity(type)
+        var table = store.GetTable(type)
                     ?? throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' names an entity type that does not exist.");
-        return new EntityReference(table.LogicalName, Key(record, name, table.LogicalName, action, store));
+        return new EntityReference(table.LogicalName, Key(record, name, table.LogicalName!, action, store));
     }
 
     /// <summary>The primary key of an entity parameter of a known table (<c>{"queueid":…}</c>).</summary>

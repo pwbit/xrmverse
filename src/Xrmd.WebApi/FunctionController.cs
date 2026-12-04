@@ -8,13 +8,12 @@ using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.OData.Edm;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.WebApi;
 
@@ -92,7 +91,7 @@ public static partial class FunctionController
     {
         var request = new RetrieveAppComponentsRequest { AppModuleId = ParseAppModuleId(context.Request, parameters) };
         var response = (RetrieveAppComponentsResponse)await service.ExecuteAsync(request, context.RequestAborted);
-        var component = store.GetEntity(AppModuleSchema.Component)
+        var component = store.GetTable(AppModuleSchema.Component)
                         ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"The table '{AppModuleSchema.Component}' does not exist.", 404);
         var value = new JsonArray();
         foreach (var row in response.AppComponents.Entities)
@@ -134,9 +133,9 @@ public static partial class FunctionController
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound function {CoreOperations.RetrieveUnpublished} requires a row: '{{set}}(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
-        CoreOperations.RequireUnpublishedTable(entity.LogicalName);
+        CoreOperations.RequireUnpublishedTable(entity.LogicalName!);
         var id = Guid.TryParseExact(keyText, "D", out var parsed)
             ? parsed
             : throw XrmdFaultException.InvalidArgument($"Invalid key '{keyText}' for entity set '{setName}': a GUID is expected.");
@@ -161,22 +160,22 @@ public static partial class FunctionController
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(entity);
-        var m = store.GetEntity(entity.LogicalName)
-                ?? throw XrmdFaultException.InvalidArgument($"The table '{entity.LogicalName}' does not exist.");
+        var table = store.GetTable(entity.LogicalName)
+                    ?? throw XrmdFaultException.InvalidArgument($"The table '{entity.LogicalName}' does not exist.");
         var json = new JsonObject
         {
-            ["@odata.context"] = $"{serviceRoot}$metadata#{m.EntitySetName}/$entity",
-            ["@odata.type"] = $"#{ODataEdmModelBuilder.Namespace}.{m.LogicalName}",
+            ["@odata.context"] = $"{serviceRoot}$metadata#{table.EntitySetName}/$entity",
+            ["@odata.type"] = $"#{ODataEdmModelBuilder.Namespace}.{table.LogicalName}",
         };
-        var relationships = store.GetOneToManyRelationships();
+        var relationships = store.GetOneToManyDefinitions();
         foreach (var (name, value) in entity.Attributes)
         {
             if (value is null) continue;
             if (value is EntityReference reference)
             {
-                var lookup = m.Attributes?.OfType<LookupAttributeMetadata>().FirstOrDefault(a => a.LogicalName == name);
-                var navigation = lookup is null ? null : ODataJson.NavigationOf(m, lookup, relationships, reference.LogicalName);
-                var set = store.GetEntity(reference.LogicalName)?.EntitySetName;
+                var lookup = table.Attributes?.OfType<LookupColumn>().FirstOrDefault(a => a.LogicalName == name);
+                var navigation = lookup is null ? null : ODataJson.NavigationOf(table, lookup, relationships, reference.LogicalName);
+                var set = store.GetTable(reference.LogicalName)?.EntitySetName;
                 // A lookup that has no navigation property for its table cannot be bound: it is left out, as a client could not send it.
                 if (navigation is null || set is null) continue;
                 json[$"{navigation}@odata.bind"] = $"{set}({reference.Id:D})";
@@ -228,7 +227,7 @@ public static partial class FunctionController
         var segment = path[(path.LastIndexOf('/') + 1)..];
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText) || !Guid.TryParse(keyText, out var key))
             throw XrmdFaultException.InvalidArgument($"Invalid EntityMoniker '{moniker}': expected {{'@odata.id':'<set>(<id>)'}}.");
-        var source = store.GetEntityBySetName(setName)
+        var source = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
 
         var targetText = Required("TargetEntityName");
@@ -392,7 +391,7 @@ public static partial class FunctionController
         const string bound = ODataEdmModelBuilder.Namespace + "." + RetrieveUserPrivileges;
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound function {RetrieveUserPrivileges} requires a user: 'systemusers(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != "systemuser")
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound,

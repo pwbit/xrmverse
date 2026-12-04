@@ -1,6 +1,6 @@
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Query.Model;
 
 namespace Xrmd.WebApi;
@@ -23,7 +23,7 @@ public static class WebApiHiddenAttributes
     /// <summary>True when <paramref name="attribute"/> of <paramref name="entity"/> is hidden (a party list is found in <paramref name="store"/>).</summary>
     public static bool IsHidden(string? entity, string? attribute, IMetadataStore? store) =>
         IsHidden(entity, attribute)
-        || (entity is not null && store?.GetEntity(entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute) is { } a
+        || (entity is not null && store?.GetTable(entity)?.Attributes?.FirstOrDefault(a => a.LogicalName == attribute) is { } a
             && ActivitySchema.IsPartyList(a));
 
     /// <summary>
@@ -86,11 +86,11 @@ public static class WebApiHiddenAttributes
     /// <c>changedata</c>, an <c>nvarchar(max)</c>, is not loaded to be dropped, and the party lists are not read); null when the table
     /// has none hidden.
     /// </summary>
-    internal static IReadOnlyList<string>? VisibleColumns(Microsoft.Xrm.Sdk.Metadata.EntityMetadata entity) =>
+    internal static IReadOnlyList<string>? VisibleColumns(TableDefinition entity) =>
         (entity.Attributes ?? []).Any(a => Hidden(entity, a))
-            ? (entity.Attributes ?? []).Where(a => ODataEdmModelBuilder.IsExposed(a) && !Hidden(entity, a)).Select(a => a.LogicalName).ToList()
+            ? (entity.Attributes ?? []).Where(a => ODataEdmModelBuilder.IsExposed(a) && !Hidden(entity, a)).Select(a => a.LogicalName!).ToList()
             : null;
 
-    private static bool Hidden(Microsoft.Xrm.Sdk.Metadata.EntityMetadata entity, Microsoft.Xrm.Sdk.Metadata.AttributeMetadata a) =>
+    private static bool Hidden(TableDefinition entity, ColumnDefinition a) =>
         ActivitySchema.IsPartyList(a) || IsHidden(entity.LogicalName, a.LogicalName);
 }

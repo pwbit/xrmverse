@@ -9,7 +9,6 @@ using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
@@ -17,7 +16,7 @@ using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Files;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.WebApi;
@@ -388,7 +387,7 @@ public static partial class FileEndpoints
     /// </summary>
     /// <exception cref="XrmdFaultException">404 for an unknown entity set; 400 for a segment without a key, an unknown property
     /// or a property that is not a file or image column.</exception>
-    private static (EntityMetadata Entity, EntityReference Record) Record(IMetadataStore store, string segment, string property)
+    private static (TableDefinition Entity, EntityReference Record) Record(IMetadataStore store, string segment, string property)
     {
         if (property.StartsWith('$'))
             throw XrmdFaultException.InvalidArgument(
@@ -415,14 +414,14 @@ public static partial class FileEndpoints
     /// A navigation property of <paramref name="m"/>: a lookup column (single-valued), or a one-to-many or many-to-many
     /// relationship of the entity by its schema name or navigation property name (collection-valued).
     /// </summary>
-    internal static bool IsNavigationProperty(IMetadataStore store, EntityMetadata m, string property)
+    internal static bool IsNavigationProperty(IMetadataStore store, TableDefinition m, string property)
     {
-        if ((m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == property) is LookupAttributeMetadata) return true;
-        if (store.GetOneToManyRelationships().Any(r =>
+        if ((m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == property) is LookupColumn) return true;
+        if (store.GetOneToManyDefinitions().Any(r =>
                 (r.ReferencedEntity == m.LogicalName && (r.SchemaName == property || r.ReferencedEntityNavigationPropertyName == property))
                 || (r.ReferencingEntity == m.LogicalName && r.ReferencingEntityNavigationPropertyName == property)))
             return true;
-        return store.GetManyToManyRelationships().Any(r =>
+        return store.GetManyToManyDefinitions().Any(r =>
             (r.Entity1LogicalName == m.LogicalName || r.Entity2LogicalName == m.LogicalName) && r.SchemaName == property);
     }
 
@@ -431,8 +430,8 @@ public static partial class FileEndpoints
         XrmdFaultException.InvalidArgument(
             $"The navigation property '{property}' is not supported as a path segment by this server: read related records with $expand.");
 
-    private static bool IsImage(EntityMetadata m, string property) =>
-        (m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == property) is ImageAttributeMetadata;
+    private static bool IsImage(TableDefinition m, string property) =>
+        (m.Attributes ?? []).FirstOrDefault(a => a.LogicalName == property) is ImageColumn;
 
     private static IResult NoContent(HttpContext context)
     {

@@ -21,3 +21,4 @@ tests/fixtures/file-message-golden/** -text
 tests/fixtures/sdk-seam-golden/** -text
 tests/fixtures/org-elastic-golden/** -text
 tests/fixtures/sdk-bridge-golden/** -text
+tests/fixtures/webapi-meta-golden/** -text

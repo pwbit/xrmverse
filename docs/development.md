@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then the Web API and the TDS endpoint.
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2058,6 +2058,144 @@ core's public boundary (`CoreSdkBoundary.ExecuteCoreAsync`). The goldens of earl
   cascaded Delete's empty answer included), against a pipeline run per call. The tests gain `SdkBridgeProbeTests` (about 30
   seconds) and `SdkMirrorTopLevelTests`. The budget is the CI integration shards within 10% of the S.2f5b pull request run (#419),
   sum and slowest shard.
+
+### The Web API's metadata reads on the model (S.2f6a)
+
+S.2f6a moves every read of a table, column or relationship definition in `src/Xrmd.WebApi`, except those of
+`MetadataController.cs`, from the SDK view of the metadata store to the model the store holds. It is the first part of S.2f6. Nothing
+changes for a caller: every Web API answer (status, the headers a route sets, the body bytes, `$batch` included), the `$metadata`
+document, every fault (code, status, text and which check comes first), every MCP tool answer, every stored row and every
+golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-meta-golden/` were captured on the code before
+the change. Pull request #423.
+
+- **The split of S.2f6.** Measured before the plan, `src/Xrmd.WebApi` has 46 `.cs` files (11,203 lines), 28 of them SDK files.
+  One, `OrganizationSoapEndpoint.cs`, is the SOAP endpoint, which stays SDK-based and moves out of the Web API in S.2i. The other
+  27 hold about 685 lines that name an SDK type or read the SDK view, in three kinds of use that change for different reasons and
+  carry different risks:
+
+  | Use | Where | Lines | Risk |
+  |---|---|---|---|
+  | Metadata reads (the SDK view of the store) | 24 files: the OData layer, the entity-set routes, the action and function files | ~190 | `$metadata`, and the JSON wherever a type switch picks the EDM type or the value reader |
+  | Records and messages (`Entity`, `OrganizationRequest`, the typed requests and responses, through the SDK members of `OrganizationService`) | about 25 files | ~420 | the organization service has no public model door yet; the record JSON |
+  | Metadata definitions as JSON (`EntityDefinitions`, the metadata writes) | `MetadataController.cs` | ~80 | the metadata JSON of the Web API, which the SDK serializer writes today |
+
+  That is well over the ~500 lines and ~5 tasks at which earlier items were split, so S.2f6 is split by kind of use, the lowest
+  risk first; each later part is measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6a (done) | The metadata reads of every Web API file but `MetadataController.cs`; the OData layer names no SDK type (Web API 28 → 24) |
+  | S.2f6b | A public model door of the organization service, the record JSON on `Record`, and the entity-set routes (`EntitySetController`, `RefController`, `DeltaQuery`, `ElasticEndpoints`, `EntityCollectionJson`, `ODataJson`) |
+  | S.2f6c | The file routes and the actions and functions (`FileEndpoints`, `FileDownloads`, `ActionController`, `FunctionController`, the custom API files, the `*Actions` files, `AuditEndpoints`, `CosmosQueryFunction`, `ExecuteWorkflowAction`); may be split again |
+  | S.2f6d | `EntityDefinitions` and the metadata writes (`MetadataController.cs`) |
+  | S.2f7 | The TDS endpoint |
+
+  Not in S.2f6a: records and messages anywhere; `MetadataController.cs`; MCP's own metadata reads (S.2h; only its calls into the
+  OData layer change, below); the SDK view itself (`Xrmd.Metadata/Sdk/SdkMetadataView.cs`), which other modules use until S.2i.
+- **The rule: the same definitions, read without the view.** Until now each read went from the store to its SDK view
+  (`SdkMetadataView`, a JSON round trip cached per model instance). The view's properties carry the model's values one to one (the
+  converter pairs the classes by the stored `@odata.type`, S.2b1), so a read on the model gives the same answer when each SDK view
+  read is replaced by the store's model read and each SDK class test by the test of its model class:
+
+  | SDK view read | Model read |
+  |---|---|
+  | `GetEntity(name)`, `GetEntity(session, name)`, `GetEntityBySetName(set)` | `GetTable(name)`, `GetTable(session, name)`, `GetTableBySetName(set)` |
+  | `GetAllEntities()` | `GetAllTables()` (the same instances in the same order; the view mapped that list) |
+  | `GetOneToManyRelationships()`, `GetManyToManyRelationships()`, `GetRelationship(name)` | `GetOneToManyDefinitions()`, `GetManyToManyDefinitions()`, `GetRelationshipDefinition(name)` |
+
+  | SDK class | Model class |
+  |---|---|
+  | `StringAttributeMetadata`, `MemoAttributeMetadata` | `TextColumn`, `MemoColumn` |
+  | `IntegerAttributeMetadata`, `BigIntAttributeMetadata`, `DecimalAttributeMetadata`, `DoubleAttributeMetadata`, `MoneyAttributeMetadata` | `IntegerColumn`, `BigIntColumn`, `DecimalColumn`, `DoubleColumn`, `MoneyColumn` |
+  | `BooleanAttributeMetadata`, `DateTimeAttributeMetadata`, `UniqueIdentifierAttributeMetadata` | `BooleanColumn`, `DateTimeColumn`, `UniqueIdentifierColumn` |
+  | `ImageAttributeMetadata`, `FileAttributeMetadata`, `LookupAttributeMetadata` | `ImageColumn`, `FileColumn`, `LookupColumn` |
+  | `EnumAttributeMetadata` (the subtree) | `ChoiceColumnBase` (the subtree) |
+  | `PicklistAttributeMetadata`, `StateAttributeMetadata`, `StatusAttributeMetadata`, `MultiSelectPicklistAttributeMetadata`, `EntityNameAttributeMetadata` | `ChoiceColumn`, `StateColumn`, `StatusColumn`, `MultiChoiceColumn`, `EntityNameColumn` |
+  | any other (`ManagedPropertyAttributeMetadata`, the base for Virtual or CalendarRules) | `ManagedPropertyColumn`, the base `ColumnDefinition` |
+  | `EntityMetadata`, `OneToManyRelationshipMetadata`, `ManyToManyRelationshipMetadata` | `TableDefinition`, `OneToManyRelationship`, `ManyToManyRelationship` |
+
+  A switch keeps its arm order, so the subtree test (`ChoiceColumnBase`) still comes after the arms of its subclasses
+  (`MultiChoiceColumn`, `EntityNameColumn`). Arrays become lists (`Targets is { Count: > 1 }`). A helper the Web API called on SDK
+  definitions is replaced by its model overload in the same class (`ActivitySchema`, `CustomerColumns`, `FileColumns`,
+  `TypeMapping`, `SystemAttributes`, `ElasticTables`, `EntityMetadataExtensions`). A fault text that prints a column's type prints
+  `ColumnDefinition.AttributeType`, whose names equal the SDK `AttributeTypeCode` names (a null prints empty, as before).
+- **The signatures.** The parameter, return and property types change from the SDK classes to their model classes; the member
+  names, the parameter order and every other type stay. This covers `ODataEdmModelBuilder` (`Build` reads `GetAllTables` and
+  `GetOneToManyDefinitions`; `NavigationName`, `NavigationNames` and `FindNavigation` take a `TableDefinition`, a `LookupColumn`
+  and the one-to-many definitions; `IsExposed` and `EdmType` take a `ColumnDefinition`), `ODataExpand` (its `Target` is a
+  `TableDefinition`), `WebApiHiddenAttributes` (`VisibleColumns(TableDefinition)`), `ODataQueryParser` (`Parse`, `ParseSingle`,
+  `ReadPartyExpand` and `ParseFetchXml` take a `TableDefinition`), `ODataJson` and `EntityCollectionJson` (`ToJson`,
+  `ToRecordJson`, `FromJson` and `NavigationOf` take a `TableDefinition` and the one-to-many definitions), `EntitySetController`
+  (`Resolve` answers a `TableDefinition`), `DeltaQuery`, `ElasticEndpoints`, `RefController` (it switches on
+  `GetRelationshipDefinition`: a `ManyToManyRelationship` or a `OneToManyRelationship`) and `FileEndpoints`
+  (`IsNavigationProperty`, `IsImage`). The values the JSON writer and reader handle stay SDK record values (`Entity`, `Money`,
+  `OptionSetValue`, …) until S.2f6b. The 13 action and function files (`AccessActions`, `ActionController`, `AuditEndpoints`,
+  `CustomApiEndpoints`, `CustomApiJson`, `DuplicateDetectionActions`, `EmailActions`, `ExecuteWorkflowAction`,
+  `FunctionController`, `QueueActions`, `RecordTeamActions`, `RolePrivilegeActions`, `RollupActions`) read the model too:
+  `QueueActions.Definition` answers a `TableDefinition`, `CustomApiJson.PrimaryKey` takes one, and `FunctionController` reads
+  the lookups of a table as `LookupColumn`. MCP keeps its own SDK view until S.2h; where it calls a changed member
+  (`McpCall.RecordsAsync`, the query tool and the two `FromJson` calls of the record tools) it passes `view.ToModel()`, which for a
+  view of the store's cache is the store's own instance, and `GetOneToManyDefinitions()`.
+- **Why nothing changes.** The EDM model is built from the same definitions, in the same order, with the same type arms, so
+  `$metadata` is byte-identical; the snapshot is still cached by `store.VersionStamp`, with the custom APIs and the activated
+  actions in the same key. The JSON writer and reader see the same column for the same name and pick the same arm, so record JSON,
+  binds, party lists and every 400 text stay, and the query parser builds the same `QueryModel`. No member of the organization
+  service changes, so no SDK caller, plug-in context, stored row or webhook body is involved. At run time the Web API no longer
+  asks for SDK views; on the first `$metadata` after a metadata change it no longer builds the view of every table, so it does
+  less work, not more.
+- **The tests.** No golden is regenerated and no assertion changes but four, in two tests of `ElasticRoutingTests`. The unit tests that passed an SDK fixture to a changed
+  member (`ODataJsonTests`, `ODataQueryParserTests`, `CustomerNavigationTests`, `ElasticRoutingTests`) and the integration test
+  `ElasticWebApiTests.Bind_by_elastic_key_sets_the_lookup_and_its_partition` pass the store's model table
+  (`store.GetTable(fixture.LogicalName)!`) and `GetOneToManyDefinitions()`; their SDK fixtures and the `FakeStore` stay as they
+  are. Those four assertions checked that `EntitySetController.Resolve` answers the fixture; they now compare
+  with the store's model table, the instance `Resolve` reads, so they keep their meaning. New:
+  - `WebApiMetadataProbeTests` (integration): the seven golden probes `Csdl_is_todays` (on an organization of its own),
+    `Records_are_todays`, `Writes_are_todays`, `Queries_are_todays`, `Routes_are_todays`, `Operations_are_todays` and
+    `Mcp_answers_are_todays`; `Metadata_helpers_answer_alike`, which checks on every column of the live store that the model class
+    and the SDK view's class are a pair of the table above, that their `AttributeType` names are equal and that each helper answers
+    alike on both; and `Odata_layer_names_no_sdk_metadata_type`, which checks by reflection that the 11 types of the OData layer and
+    the entity-set routes name no SDK metadata type in any member.
+  - `ODataModelLayerTests` (`Xrmd.WebApi.Tests`): `Model_layer_reads_each_column_kind` and
+    `Navigations_follow_the_model_relationships`.
+  - `WebApiMetadataViewTests` (`Xrmd.Repository.Tests`): `Web_api_reads_metadata_on_the_model` (no tracked `.cs` file of
+    `src/Xrmd.WebApi` other than `MetadataController.cs` and `OrganizationSoapEndpoint.cs` names an SDK metadata class or calls an SDK
+    view read, and the four OData layer files use no SDK namespace at all) and `Only_the_metadata_endpoints_use_the_view` (no other such file names `Xrmd.Metadata.Sdk`).
+- **What the probes pinned.** `tests/fixtures/webapi-meta-golden/` holds seven files (its README lists every case):
+  - `csdl.txt`: every `EntityType` and `EntitySet` of `$metadata` on a fresh organization with the probe table `new_f6akinds`,
+    which has one column per kind, a Customer column and a self lookup with the schema name `new_ParentId`: the EDM type per kind,
+    the navigation names that depend on relationships (one per Customer target, the schema name of the self lookup, the activity
+    lookups `regardingobjectid_account_email` and `partyid_contact`, the per-target navigations of
+    `sdkmessageprocessingstep.eventhandler`, `queueitem.objectid`); then the same elements after a text column and a lookup are
+    added (only the `new_f6akinds` elements change), and a POST and a GET that use them.
+  - `records.txt`: a row of every kind by an all-columns GET (with and without the annotations) and by `$select` of each column;
+    `$expand` one and two levels deep; paging; an `email` with its parties and a `queueitem`.
+  - `writes.txt`: per kind a POST with a valid value and one with a value of the wrong JSON type (the 400 names the column's
+    type); the binds of lookups, Customer navigations, the self lookup and the activity parties, and their 400s; the elastic POST,
+    PATCH, GET and DELETE by key and partition, and `CreateMultiple`.
+  - `queries.txt`: `$select`, `$filter`, `$orderby`, `$apply`, `$expand` and FetchXML on the probe table; the hidden column
+    `audit.changedata` and the party list columns of `email` refused in `$select` and in every part of a FetchXML query, and absent
+    from an all-columns GET.
+  - `routes.txt`: `$ref` on one-to-many and many-to-many relationships, the file and image routes, a delta query, the elastic GET
+    by key and partition, and an unknown entity set.
+  - `operations.txt`: the operations that resolve a table by name: an entity-reference parameter, the entity parameter of
+    `CreateMultiple` on an elastic table, a custom API's output `Entity`, InitializeFrom, AddToQueue, AddUserToRecordTeam,
+    CalculateRollupField, RetrieveDuplicates and RetrieveRecordChangeHistory with a known and an unknown table, and a bound action
+    per actions file on an unknown entity set.
+  - `mcp.txt`: MCP's `query` and `create_record` on the same tables.
+
+  Found while probing: a single-valued navigation property used as a path segment (`GET accounts(<id>)/primarycontactid`) answers
+  400, where Dataverse reads the related record (pinned in `routes.txt`), and an ascending `$orderby` puts empty values first on
+  SQL Server and last on PostgreSQL (the probe's ordered rows all hold a value, so the files are the same on both engines); both
+  are now listed in [Known issues and limitations](known-issues.md). A PATCH of a party list column of an `email` answers a 400
+  whose text leaves the bind name empty (tracked in issue #424). `$expand` of a Customer navigation (400, see
+  [Supported queries](queries.md)) and date-only columns as `Edm.DateTimeOffset` were already documented.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 28 → 24 (`ODataEdmModelBuilder.cs`, `ODataExpand.cs`, `ODataQueryParser.cs`
+  and `WebApiHiddenAttributes.cs` name no SDK namespace any more); the action and function files keep record and message types, so
+  their count does not change; `Xrmd.Mcp` stays 8 and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is
+  unchanged: the Web API still references the SDK. At run time the Web API reads the model the store already holds instead of
+  asking for SDK views, so it does less work. The tests gain `WebApiMetadataProbeTests` (about 20 seconds on SQL Server, 12 of them
+  for the own-database `$metadata` case), `ODataModelLayerTests` and `WebApiMetadataViewTests`. The budget is the CI integration
+  shards within 10% of the S.2f5c pull request run (#420), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

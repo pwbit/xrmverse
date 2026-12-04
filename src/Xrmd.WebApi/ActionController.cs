@@ -9,7 +9,6 @@ using Xrmd.Core;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Solution;
 
 namespace Xrmd.WebApi;
@@ -636,7 +635,7 @@ public static partial class ActionController
         if (node is not JsonObject entity) throw Invalid(operation, parameter, $"must be an entity ({Ns}.crmbaseentity) object");
         var type = entity[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : null;
         if (type is null) throw Invalid(operation, parameter, $"must carry '{ODataType}' naming its entity type");
-        var m = store.GetEntity(type) ?? throw Invalid(operation, parameter, $"names the entity type '{type}', which does not exist");
+        var m = store.GetTable(type) ?? throw Invalid(operation, parameter, $"names the entity type '{type}', which does not exist");
         var key = SystemAttributes.PrimaryIdName(m);
         foreach (var (name, _) in entity)
             if (name != ODataType && name != key)
@@ -669,7 +668,7 @@ public static partial class ActionController
         if (node is not JsonObject record) throw Invalid(operation, parameter, $"must be an entity ({Ns}.crmbaseentity) object");
         var type = record[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : defaultTable;
         if (type is null) throw Invalid(operation, parameter, $"must carry '{ODataType}' naming its entity type");
-        var m = store.GetEntity(type) ?? throw Invalid(operation, parameter, $"names the entity type '{type}', which does not exist");
+        var m = store.GetTable(type) ?? throw Invalid(operation, parameter, $"names the entity type '{type}', which does not exist");
         Entity entity;
         try
         {

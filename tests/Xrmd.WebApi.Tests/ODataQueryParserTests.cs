@@ -38,7 +38,7 @@ public class ODataQueryParserTests
     private static QueryModel Parse(string query, int? maxPageSize = null, string? skipToken = null)
     {
         var parser = new ODataQueryParser(new ODataEdmModelBuilder(Store, TestCustomApis.None()), Store);
-        return parser.Parse(Project, Query(query), maxPageSize, skipToken);
+        return parser.Parse(Store.GetTable(Project.LogicalName)!, Query(query), maxPageSize, skipToken);
     }
 
     /// <summary>A query string such as <c>$filter=a eq 1&amp;$top=2</c> (values unencoded) as a query collection.</summary>
@@ -364,7 +364,7 @@ public class ODataQueryParserTests
     public void ParseSingle_reads_select_and_expand_and_filters_on_the_key()
     {
         var parser = new ODataQueryParser(new ODataEdmModelBuilder(Store, TestCustomApis.None()), Store);
-        var model = parser.ParseSingle(Project, Query("$select=pb_name&$expand=pb_customerid($select=fullname)"), CustomerId);
+        var model = parser.ParseSingle(Store.GetTable(Project.LogicalName)!, Query("$select=pb_name&$expand=pb_customerid($select=fullname)"), CustomerId);
 
         model.Top.Should().Be(1);
         model.Root.Filter.Conditions.Should().ContainSingle()
@@ -381,7 +381,7 @@ public class ODataQueryParserTests
         ODataQueryParser.IsFetchXml(Query("fetchXml=<fetch/>")).Should().BeTrue();
         ODataQueryParser.IsFetchXml(Query("$select=pb_name")).Should().BeFalse();
 
-        var model = parser.ParseFetchXml(Project, Query("fetchXml=<fetch count='5'><entity name='pb_project'><attribute name='pb_name'/></entity></fetch>"));
+        var model = parser.ParseFetchXml(Store.GetTable(Project.LogicalName)!, Query("fetchXml=<fetch count='5'><entity name='pb_project'><attribute name='pb_name'/></entity></fetch>"));
 
         model.Root.EntityName.Should().Be("pb_project");
         model.PageSize.Should().Be(5);
@@ -395,7 +395,7 @@ public class ODataQueryParserTests
     public void ParseFetchXml_rejects_another_entity_other_options_and_invalid_fetch(string query)
     {
         var parser = new ODataQueryParser(new ODataEdmModelBuilder(Store, TestCustomApis.None()), Store);
-        var act = () => parser.ParseFetchXml(Project, Query(query));
+        var act = () => parser.ParseFetchXml(Store.GetTable(Project.LogicalName)!, Query(query));
         act.Should().Throw<XrmdValidationException>();
     }
 
@@ -430,7 +430,7 @@ public class ODataQueryParserTests
         var beta = Entity("pb_beta", "pb_betas", OwnershipTypes.UserOwned, new StringAttributeMetadata { LogicalName = "pb_name", MaxLength = 50 });
         var store = new FakeStore(holder, alpha, beta);
         store.OneToMany.AddRange([Named("pb_handler", "pb_alpha", "pb_handler_alpha"), Named("pb_handler", "pb_beta", "pb_handler_beta")]);
-        return new ODataQueryParser(new ODataEdmModelBuilder(store, TestCustomApis.None()), store).Parse(holder, Query(query), null, null);
+        return new ODataQueryParser(new ODataEdmModelBuilder(store, TestCustomApis.None()), store).Parse(store.GetTable(holder.LogicalName)!, Query(query), null, null);
     }
 
     [Fact]
@@ -498,7 +498,7 @@ public class ODataQueryParserTests
         var store = new FakeStore(project, SystemUser);
         var parser = new ODataQueryParser(new ODataEdmModelBuilder(store, TestCustomApis.None()), store);
 
-        var model = parser.Parse(project, Query("$expand=pb_customerid_createdby($select=fullname),pb_customerid($expand=createdby($select=fullname))"), null, null);
+        var model = parser.Parse(store.GetTable(project.LogicalName)!, Query("$expand=pb_customerid_createdby($select=fullname),pb_customerid($expand=createdby($select=fullname))"), null, null);
 
         model.Root.Links.Select(l => l.Alias).Should().Equal("pb_customerid_createdby", "pb_customerid");
         var nested = model.Root.Links[1].Links.Should().ContainSingle().Subject;

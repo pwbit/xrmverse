@@ -40,7 +40,7 @@ public class ODataJsonTests
 
     private static JsonObject Body(string json) => JsonNode.Parse(json)!.AsObject();
 
-    private static Entity FromJson(string json) => ODataJson.FromJson(Body(json), Project, Store);
+    private static Entity FromJson(string json) => ODataJson.FromJson(Body(json), Store.GetTable(Project.LogicalName)!, Store);
 
     private const string ProjectBody = """
         {
@@ -85,7 +85,7 @@ public class ODataJsonTests
         e["pb_projectid"] = ProjectId;
         e["versionnumber"] = 4242L;
 
-        var json = ODataJson.ToJson(e, Project, BaseUrl);
+        var json = ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl);
 
         json["@odata.context"]!.GetValue<string>().Should().Be("https://org.example/api/data/v9.2/$metadata#pb_projects/$entity");
         json["@odata.etag"]!.GetValue<string>().Should().Be("W/\"4242\"");
@@ -112,10 +112,10 @@ public class ODataJsonTests
     {
         var e = new Entity("pb_project", ProjectId) { ["pb_projectid"] = ProjectId, ["versionnumber"] = 7L };
 
-        var names = ODataJson.ToJson(e, Project, BaseUrl + "/").Select(p => p.Key).ToList();
+        var names = ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl + "/").Select(p => p.Key).ToList();
 
         names.Take(2).Should().Equal("@odata.context", "@odata.etag");
-        ODataJson.ToJson(e, Project, BaseUrl)["@odata.context"]!.GetValue<string>()
+        ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl)["@odata.context"]!.GetValue<string>()
             .Should().Be("https://org.example/api/data/v9.2/$metadata#pb_projects/$entity");
     }
 
@@ -132,10 +132,10 @@ public class ODataJsonTests
         e.FormattedValues["pb_priority"] = "Medium";
         e.FormattedValues["pb_customerid"] = "Admin";
 
-        var plain = ODataJson.ToJson(e, Project, BaseUrl);
+        var plain = ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl);
         plain.Select(p => p.Key).Should().NotContain(k => k.Contains("FormattedValue"));
 
-        var json = ODataJson.ToJson(e, Project, BaseUrl, includeFormattedValues: true);
+        var json = ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl, includeFormattedValues: true);
         json["pb_priority@OData.Community.Display.V1.FormattedValue"]!.GetValue<string>().Should().Be("Medium");
         json["_pb_customerid_value@OData.Community.Display.V1.FormattedValue"]!.GetValue<string>().Should().Be("Admin");
         json["_pb_customerid_value"]!.GetValue<string>().Should().Be(AdminId.ToString());
@@ -150,7 +150,7 @@ public class ODataJsonTests
         var e = new Entity("pb_project", ProjectId) { ["pb_projectid"] = ProjectId, ["pb_name"] = "Apollo", ["versionnumber"] = 7L };
         var collection = new EntityCollection([e]) { TotalRecordCount = 12 };
 
-        var json = EntityCollectionJson.ToJson(collection, Project, BaseUrl + "/", ["pb_name"], false, "https://org.example/next");
+        var json = EntityCollectionJson.ToJson(collection, Store.GetTable(Project.LogicalName)!, BaseUrl + "/", ["pb_name"], false, "https://org.example/next");
 
         json.Select(p => p.Key).Should().Equal("@odata.context", "@odata.count", "value", "@odata.nextLink");
         json["@odata.context"]!.GetValue<string>().Should().Be("https://org.example/api/data/v9.2/$metadata#pb_projects(pb_name)");
@@ -165,7 +165,7 @@ public class ODataJsonTests
     [Fact]
     public void EntityCollectionJson_omits_count_and_next_link_when_absent()
     {
-        var json = EntityCollectionJson.ToJson(new EntityCollection { TotalRecordCount = -1 }, Project, BaseUrl, [], false, null);
+        var json = EntityCollectionJson.ToJson(new EntityCollection { TotalRecordCount = -1 }, Store.GetTable(Project.LogicalName)!, BaseUrl, [], false, null);
 
         json.Select(p => p.Key).Should().Equal("@odata.context", "value");
         json["@odata.context"]!.GetValue<string>().Should().Be("https://org.example/api/data/v9.2/$metadata#pb_projects");
@@ -177,7 +177,7 @@ public class ODataJsonTests
     {
         var e = new Entity("pb_project", ProjectId) { ["pb_budget"] = new Money(1234.5000m), ["pb_budget_base"] = new Money(1234.5000m) };
 
-        var json = ODataJson.ToJson(e, Project, BaseUrl);
+        var json = ODataJson.ToJson(e, Store.GetTable(Project.LogicalName)!, BaseUrl);
 
         json["pb_budget"]!.ToJsonString().Should().Be("1234.5");
         json["pb_budget_base"]!.ToJsonString().Should().Be("1234.5");

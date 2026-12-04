@@ -3,12 +3,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.WebApi;
@@ -95,7 +94,7 @@ public static class RefController
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The navigation property requires a record: '{setName}(<id>)'.");
-        var m = store.GetEntityBySetName(setName)
+        var m = store.GetTableBySetName(setName)
                 ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         return Guid.TryParseExact(keyText, "D", out var id)
             ? new EntityReference(m.LogicalName, id)
@@ -113,7 +112,7 @@ public static class RefController
         last = Uri.UnescapeDataString(last);
         if (!ODataJson.TrySplitKeySegment(last, out var setName, out var keyText) || !Guid.TryParseExact(keyText, "D", out var id))
             throw XrmdFaultException.InvalidArgument($"Invalid record reference '{url}': expected \"<service root>/<entityset>(<id>)\".");
-        var m = store.GetEntityBySetName(setName)
+        var m = store.GetTableBySetName(setName)
                 ?? throw XrmdFaultException.InvalidArgument($"Invalid record reference '{url}': entity set '{setName}' does not exist.");
         return new EntityReference(m.LogicalName, id);
     }
@@ -126,12 +125,12 @@ public static class RefController
         if (SecurityAdministration.FindRelationship(navigation) is { } security)
             other = Other(security.Entity1, security.Entity2);
         else
-            switch (store.GetRelationship(navigation))
+            switch (store.GetRelationshipDefinition(navigation))
             {
-                case ManyToManyRelationshipMetadata mm:
-                    other = Other(mm.Entity1LogicalName, mm.Entity2LogicalName);
+                case ManyToManyRelationship mm:
+                    other = Other(mm.Entity1LogicalName!, mm.Entity2LogicalName!);
                     break;
-                case OneToManyRelationshipMetadata om:
+                case OneToManyRelationship om:
                     // Collection-valued from the referenced ("one") side only; the single-valued side is not supported.
                     other = targetEntity == om.ReferencedEntity ? om.ReferencingEntity : null;
                     break;

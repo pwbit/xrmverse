@@ -9,7 +9,6 @@ using Xrmd.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -57,7 +56,7 @@ public static class RolePrivilegeActions
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound action requires a role: 'roles(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != "role")
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{segment}/{Ns}.…': the action is bound to role.", 404);

@@ -9,7 +9,6 @@ using Xrmd.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -67,7 +66,7 @@ public static class RecordTeamActions
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument("The bound action requires a user: 'systemusers(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != "systemuser")
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{segment}/{Ns}.…': the action is bound to systemuser.", 404);
@@ -85,7 +84,7 @@ public static class RecordTeamActions
         if (type is null)
             throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' must carry '@odata.type' naming its entity type.");
         if (type.StartsWith(Ns + ".", StringComparison.Ordinal)) type = type[(Ns.Length + 1)..];
-        var table = store.GetEntity(type)
+        var table = store.GetTable(type)
                     ?? throw XrmdFaultException.InvalidArgument($"The parameter 'Record' of operation '{action}' names the entity type '{type}', which does not exist.");
         var key = SystemAttributes.PrimaryIdName(table);
         return record[key] is JsonValue v && v.TryGetValue<string>(out var text) && Guid.TryParseExact(text, "D", out var id)

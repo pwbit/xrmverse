@@ -1,9 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Workflows;
 
@@ -18,7 +17,7 @@ namespace Xrmd.WebApi;
 /// <c>RelationshipDefinitions</c>) and the solution actions and function of <see cref="ActionController"/> are declared too.
 /// The custom APIs of <see cref="CustomApiRegistry.Current"/> are declared by <see cref="CustomApiOperations"/>, then the activated
 /// XAML actions of <see cref="IActivatedActions.Current"/> the same way (issue #343).
-/// The entity sets of the tracked tables (<see cref="EntityMetadata.ChangeTrackingEnabled"/>, plan 2.13) carry the
+/// The entity sets of the tracked tables (<see cref="TableDefinition.ChangeTrackingEnabled"/>, plan 2.13) carry the
 /// <c>Org.OData.Capabilities.V1.ChangeTracking</c> annotation with <c>Supported</c> true.
 /// The model is cached and rebuilt when <see cref="IMetadataStore.VersionStamp"/>, the generation of the custom APIs or the list of
 /// the activated actions changes.
@@ -47,7 +46,7 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
             && ReferenceEquals(snapshot.Actions, xamlActions))
             return snapshot.Model;
 
-        var model = Create(store.GetAllEntities(), store.GetOneToManyRelationships(), apis, xamlActions,
+        var model = Create(store.GetAllTables(), store.GetOneToManyDefinitions(), apis, xamlActions,
             message => logger?.LogWarning("{Message}", message));
         _snapshot = new Snapshot(stamp, generation, xamlActions, model);
         return model;
@@ -58,12 +57,12 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
 
     /// <summary>
     /// Name of the single-valued navigation property of a lookup: the <c>ReferencingEntityNavigationPropertyName</c> of its
-    /// relationship (<paramref name="relationships"/>: <see cref="IMetadataStore.GetOneToManyRelationships"/>), which defaults
+    /// relationship (<paramref name="relationships"/>: <see cref="IMetadataStore.GetOneToManyDefinitions"/>), which defaults
     /// to the lookup's <c>SchemaName</c> for a custom lookup (<c>new_ParentId</c>) as in Dataverse; a system lookup keeps the
     /// logical name. Used by <c>$metadata</c>, <c>$expand</c>, <c>@odata.bind</c> and the <c>associatednavigationproperty</c> annotation.
     /// </summary>
-    public static string NavigationName(EntityMetadata entity, LookupAttributeMetadata lookup,
-        IEnumerable<OneToManyRelationshipMetadata>? relationships) =>
+    public static string NavigationName(TableDefinition entity, LookupColumn lookup,
+        IEnumerable<OneToManyRelationship>? relationships) =>
         EntityMetadataExtensions.ReferencingNavigationName(entity, lookup, relationships);
 
     /// <summary>
@@ -75,13 +74,13 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
     /// (<c>sdkmessageprocessingstep.eventhandler</c>: <c>eventhandler_plugintype</c>, <c>eventhandler_serviceendpoint</c>, plan 3.2)
     /// has one per target too.
     /// </summary>
-    public static IReadOnlyList<(string Name, string? Target)> NavigationNames(EntityMetadata entity, LookupAttributeMetadata lookup,
-        IEnumerable<OneToManyRelationshipMetadata>? relationships)
+    public static IReadOnlyList<(string Name, string? Target)> NavigationNames(TableDefinition entity, LookupColumn lookup,
+        IEnumerable<OneToManyRelationship>? relationships)
     {
         if (ActivitySchema.IsPartyList(lookup)) return [];
         if (CustomerColumns.IsCustomer(lookup) || ActivitySchema.IsManagedLookup(entity.LogicalName, lookup.LogicalName))
             return EntityMetadataExtensions.CustomerNavigations(entity, lookup, relationships).Select(n => (n.Name, (string?)n.Target)).ToList();
-        if (lookup.Targets is { Length: > 1 } && relationships is not null)
+        if (lookup.Targets is { Count: > 1 } && relationships is not null)
         {
             var perTarget = EntityMetadataExtensions.CustomerNavigations(entity, lookup, relationships).ToList();
             var own = relationships.Where(r => r.ReferencingEntity == entity.LogicalName && r.ReferencingAttribute == lookup.LogicalName)
@@ -96,17 +95,17 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
     /// The lookup of <paramref name="entity"/> that has the single-valued navigation property <paramref name="navigation"/>, with
     /// the target the navigation property stands for (a Customer column's; null for any other lookup); null when there is none.
     /// </summary>
-    public static (LookupAttributeMetadata Lookup, string? Target)? FindNavigation(EntityMetadata entity, string navigation,
-        IEnumerable<OneToManyRelationshipMetadata>? relationships)
+    public static (LookupColumn Lookup, string? Target)? FindNavigation(TableDefinition entity, string navigation,
+        IEnumerable<OneToManyRelationship>? relationships)
     {
         var all = relationships?.ToList();
-        foreach (var lookup in (entity.Attributes ?? []).OfType<LookupAttributeMetadata>())
+        foreach (var lookup in (entity.Attributes ?? []).OfType<LookupColumn>())
             foreach (var (name, target) in NavigationNames(entity, lookup, all))
                 if (name == navigation) return (lookup, target);
         return null;
     }
 
-    private static EdmModel Create(IReadOnlyList<EntityMetadata> entities, IReadOnlyList<OneToManyRelationshipMetadata> relationships,
+    private static EdmModel Create(IReadOnlyList<TableDefinition> entities, IReadOnlyList<OneToManyRelationship> relationships,
         IReadOnlyList<CustomApiDefinition> customApiDefinitions, IReadOnlyList<ActionDefinition> xamlActions, Action<string> warn)
     {
         var model = new EdmModel();
@@ -119,22 +118,22 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
             var type = new EdmEntityType(Namespace, entity.LogicalName);
             AddStructuralProperties(type, entity);
             model.AddElement(type);
-            types[entity.LogicalName] = type;
+            types[entity.LogicalName!] = type;
         }
 
         var sets = new Dictionary<string, EdmEntitySet>(StringComparer.Ordinal);
         foreach (var entity in entities)
         {
             if (entity.EntitySetName is not { } setName) continue;
-            var set = sets[entity.LogicalName] = container.AddEntitySet(setName, types[entity.LogicalName]);
+            var set = sets[entity.LogicalName!] = container.AddEntitySet(setName, types[entity.LogicalName!]);
             // Plan 2.13, ruling C12: a tracked table's entity set accepts odata.track-changes.
             if (entity.ChangeTrackingEnabled == true) model.SetChangeTrackingAnnotation(set, true, [], []);
         }
 
         foreach (var entity in entities)
         {
-            var type = types[entity.LogicalName];
-            foreach (var lookup in (entity.Attributes ?? []).OfType<LookupAttributeMetadata>())
+            var type = types[entity.LogicalName!];
+            foreach (var lookup in (entity.Attributes ?? []).OfType<LookupColumn>())
             {
                 if (!IsExposed(lookup) || ActivitySchema.IsPartyList(lookup)) continue;
                 // A lookup has one navigation property, to its first target that exists; a Customer column has one per target.
@@ -149,10 +148,10 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
                         Name = name,
                         Target = targetType,
                         TargetMultiplicity = EdmMultiplicity.ZeroOrOne,
-                        DependentProperties = [(IEdmStructuralProperty)type.FindProperty(LookupValueProperty(lookup.LogicalName))],
+                        DependentProperties = [(IEdmStructuralProperty)type.FindProperty(LookupValueProperty(lookup.LogicalName!))],
                         PrincipalProperties = targetType.Key(),
                     });
-                    if (sets.TryGetValue(entity.LogicalName, out var set) && sets.TryGetValue(target!, out var targetSet))
+                    if (sets.TryGetValue(entity.LogicalName!, out var set) && sets.TryGetValue(target!, out var targetSet))
                         set.AddNavigationTarget(nav, targetSet);
                 }
             }
@@ -217,7 +216,7 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
         container.AddEntitySet("RelationshipDefinitions", Derived("RelationshipMetadataBase", true, "SchemaName"));
     }
 
-    private static void AddStructuralProperties(EdmEntityType type, EntityMetadata entity)
+    private static void AddStructuralProperties(EdmEntityType type, TableDefinition entity)
     {
         var primaryId = SystemAttributes.PrimaryIdName(entity);
         var attributes = entity.Attributes ?? [];
@@ -230,9 +229,9 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
             if (a.LogicalName == primaryId || !IsExposed(a) || WebApiHiddenAttributes.IsHidden(entity.LogicalName, a.LogicalName)) continue;
             // A party list has no column: its rows are reached through {activity}_activity_parties (plan 2.11 A8, pre-flight C9).
             if (ActivitySchema.IsPartyList(a)) continue;
-            if (a is LookupAttributeMetadata)
+            if (a is LookupColumn)
             {
-                type.AddStructuralProperty(LookupValueProperty(a.LogicalName), EdmPrimitiveTypeKind.Guid, isNullable: true);
+                type.AddStructuralProperty(LookupValueProperty(a.LogicalName!), EdmPrimitiveTypeKind.Guid, isNullable: true);
                 continue;
             }
             if (EdmType(a) is { } edmType) type.AddStructuralProperty(a.LogicalName, edmType);
@@ -245,7 +244,7 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
     /// <c>&lt;file&gt;_name</c>) and the computed url of an image column (<c>&lt;image&gt;_url</c>, e.g. <c>entityimage_url</c>), and
     /// <see cref="IsExposedTypeCompanion"/>.
     /// </summary>
-    internal static bool IsExposed(AttributeMetadata a) =>
+    internal static bool IsExposed(ColumnDefinition a) =>
         a.LogicalName is not null
         && (a.AttributeOf is null || FileColumns.IsStoredCompanion(a) || FileColumns.IsUrlCompanion(a) || IsExposedTypeCompanion(a));
 
@@ -254,31 +253,31 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
     /// as in Dataverse (the table's logical name; it reads the type column of <c>objectid</c>, and a written value must name
     /// <c>objectid</c>'s table, plan 2.11 A7). The other EntityName companions (<c>regardingobjecttypecode</c>, …) stay out.
     /// </summary>
-    internal static bool IsExposedTypeCompanion(AttributeMetadata a) =>
-        a is EntityNameAttributeMetadata { LogicalName: QueueObjectTypeCode, AttributeOf: "objectid" };
+    internal static bool IsExposedTypeCompanion(ColumnDefinition a) =>
+        a is EntityNameColumn { LogicalName: QueueObjectTypeCode, AttributeOf: "objectid" };
 
     /// <summary>The EntityName companion of <c>queueitem.objectid</c> (<see cref="IsExposedTypeCompanion"/>).</summary>
     internal const string QueueObjectTypeCode = "objectidtypecode";
 
     /// <summary>EDM type of a non-lookup attribute; null for types without a Web API property mapping.</summary>
-    private static IEdmPrimitiveTypeReference? EdmType(AttributeMetadata a)
+    private static IEdmPrimitiveTypeReference? EdmType(ColumnDefinition a)
     {
         var core = EdmCoreModel.Instance;
         return a switch
         {
-            StringAttributeMetadata or MemoAttributeMetadata or MultiSelectPicklistAttributeMetadata => core.GetString(true),
-            IntegerAttributeMetadata => core.GetInt32(true),
-            BigIntAttributeMetadata => core.GetInt64(true),
+            TextColumn or MemoColumn or MultiChoiceColumn => core.GetString(true),
+            IntegerColumn => core.GetInt32(true),
+            BigIntColumn => core.GetInt64(true),
             // Scale null = "Variable", as Dataverse declares decimal and money properties.
-            DecimalAttributeMetadata or MoneyAttributeMetadata => core.GetDecimal(precision: null, scale: null, isNullable: true),
-            DoubleAttributeMetadata => core.GetDouble(true),
-            BooleanAttributeMetadata => core.GetBoolean(true),
-            DateTimeAttributeMetadata => core.GetDateTimeOffset(true),
-            UniqueIdentifierAttributeMetadata or FileAttributeMetadata => core.GetGuid(true), // a file column reads as its file id
-            ImageAttributeMetadata => core.GetBinary(true),
-            PicklistAttributeMetadata or StateAttributeMetadata or StatusAttributeMetadata => core.GetInt32(true),
+            DecimalColumn or MoneyColumn => core.GetDecimal(precision: null, scale: null, isNullable: true),
+            DoubleColumn => core.GetDouble(true),
+            BooleanColumn => core.GetBoolean(true),
+            DateTimeColumn => core.GetDateTimeOffset(true),
+            UniqueIdentifierColumn or FileColumn => core.GetGuid(true), // a file column reads as its file id
+            ImageColumn => core.GetBinary(true),
+            ChoiceColumn or StateColumn or StatusColumn => core.GetInt32(true),
             // Plan 2.11 A7: an EntityName column (activitytypecode) holds a table's logical name.
-            EntityNameAttributeMetadata => core.GetString(true),
+            EntityNameColumn => core.GetString(true),
             _ => null,
         };
     }

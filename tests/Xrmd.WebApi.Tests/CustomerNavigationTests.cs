@@ -55,7 +55,7 @@ public class CustomerNavigationTests
 
     private static JsonObject Body(string json) => JsonNode.Parse(json)!.AsObject();
 
-    private static Entity FromJson(string json) => ODataJson.FromJson(Body(json), Contact, Store);
+    private static Entity FromJson(string json) => ODataJson.FromJson(Body(json), Store.GetTable(Contact.LogicalName)!, Store);
 
     private static string Rejected(string json) => ((Action)(() => FromJson(json))).Should().Throw<XrmdFaultException>().Which.Message;
 
@@ -93,7 +93,7 @@ public class CustomerNavigationTests
         var contact = (IEdmEntityType)model.FindDeclaredType("Microsoft.Dynamics.CRM.contact");
         contact.NavigationProperties().Where(n => n.Name.StartsWith("Customer_")).Select(n => (n.Name, n.ToEntityType().Name))
             .Should().BeEquivalentTo([("Customer_Account", "account"), ("Customer_Contact", "contact")]);
-        ODataJson.FromJson(Body($$"""{ "Customer_Contact@odata.bind": "/contacts({{ContactId}})" }"""), Contact, store)["parentcustomerid"]
+        ODataJson.FromJson(Body($$"""{ "Customer_Contact@odata.bind": "/contacts({{ContactId}})" }"""), store.GetTable(Contact.LogicalName)!, store)["parentcustomerid"]
             .Should().BeEquivalentTo(new EntityReference("contact", ContactId));
     }
 
@@ -128,9 +128,9 @@ public class CustomerNavigationTests
     [Fact]
     public void Other_lookups_keep_their_single_nav_and_message()
     {
-        var onOwner = ODataJson.FromJson(Body($$"""{ "pb_owner2@odata.bind": "/contacts({{ContactId}})" }"""), Deal, Store);
+        var onOwner = ODataJson.FromJson(Body($$"""{ "pb_owner2@odata.bind": "/contacts({{ContactId}})" }"""), Store.GetTable(Deal.LogicalName)!, Store);
         onOwner["pb_owner2"].Should().BeEquivalentTo(new EntityReference("contact", ContactId));
-        var bare = ((Action)(() => ODataJson.FromJson(Body($$"""{ "pb_owner2": "{{ContactId}}" }"""), Deal, Store))).Should().Throw<XrmdFaultException>().Which.Message;
+        var bare = ((Action)(() => ODataJson.FromJson(Body($$"""{ "pb_owner2": "{{ContactId}}" }"""), Store.GetTable(Deal.LogicalName)!, Store))).Should().Throw<XrmdFaultException>().Which.Message;
         bare.Should().Be("'pb_owner2' is a navigation property: set it with 'pb_owner2@odata.bind': \"/<entityset>(<id>)\".");
     }
 
@@ -140,7 +140,7 @@ public class CustomerNavigationTests
         foreach (var (target, id, nav) in new[] { ("account", AccountId, "parentcustomerid_account"), ("contact", ContactId, "parentcustomerid_contact") })
         {
             var record = new Entity("contact", Guid.NewGuid()) { ["parentcustomerid"] = new EntityReference(target, id) };
-            var json = ODataJson.ToJson(record, Contact, BaseUrl);
+            var json = ODataJson.ToJson(record, Store.GetTable(Contact.LogicalName)!, BaseUrl);
             json["_parentcustomerid_value"]!.GetValue<string>().Should().Be(id.ToString());
             json["_parentcustomerid_value@Microsoft.Dynamics.CRM.lookuplogicalname"]!.GetValue<string>().Should().Be(target);
             json["_parentcustomerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty"]!.GetValue<string>().Should().Be(nav);

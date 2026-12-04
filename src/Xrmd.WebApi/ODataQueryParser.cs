@@ -7,10 +7,9 @@ using Microsoft.OData;
 using Microsoft.OData.Edm;
 using Microsoft.OData.UriParser;
 using Microsoft.OData.UriParser.Aggregation;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Query.FetchXml;
 using Xrmd.Query.Model;
@@ -74,17 +73,17 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     /// (<see cref="ReadPartyExpand"/>): the item is left out of the model; false: it is refused as any collection-valued
     /// <c>$expand</c>.</param>
     /// <exception cref="XrmdValidationException">An invalid, unknown or unsupported option, property, expression or token.</exception>
-    public QueryModel Parse(EntityMetadata m, IQueryCollection query, int? maxPageSize, string? skipToken, bool partyExpand = false)
+    public QueryModel Parse(TableDefinition m, IQueryCollection query, int? maxPageSize, string? skipToken, bool partyExpand = false)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(query);
-        m = store.GetEntity(m.LogicalName) ?? m;
+        m = store.GetTable(m.LogicalName!) ?? m;
         var options = ReadOptions(query);
         if (maxPageSize is { } size && size is < 1 or > SqlQueryCompiler.MaxPageSize)
             throw new XrmdValidationException(
                 $"The odata.maxpagesize preference must be between 1 and {SqlQueryCompiler.MaxPageSize}, got {size}.");
 
-        var root = new EntityNode { EntityName = m.LogicalName };
+        var root = new EntityNode { EntityName = m.LogicalName! };
         // Learn ("Order rows by using OData"): $orderby sorts a choice by its integer value, unlike FetchXML and
         // QueryExpression, and a lookup by the related primary name.
         var model = new QueryModel { Root = root, PageSize = maxPageSize, UseRawOrderBy = true };
@@ -123,11 +122,11 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     /// </summary>
     /// <param name="partyExpand">As for <see cref="Parse"/>.</param>
     /// <exception cref="XrmdValidationException">An invalid or unsupported <c>$select</c> or <c>$expand</c>.</exception>
-    public QueryModel ParseSingle(EntityMetadata m, IQueryCollection query, Guid id, bool partyExpand = false)
+    public QueryModel ParseSingle(TableDefinition m, IQueryCollection query, Guid id, bool partyExpand = false)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(query);
-        m = store.GetEntity(m.LogicalName) ?? m;
+        m = store.GetTable(m.LogicalName!) ?? m;
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (key, values) in query)
         {
@@ -138,7 +137,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
             options[name] = values[0] ?? "";
         }
 
-        var root = new EntityNode { EntityName = m.LogicalName };
+        var root = new EntityNode { EntityName = m.LogicalName! };
         var parser = CreateParser(m, options);
         try
         {
@@ -158,15 +157,15 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     /// (null: all of them); null when the request does not expand it. Only <c>$select</c> is supported inside it.
     /// </summary>
     /// <exception cref="XrmdValidationException">An invalid <c>$expand</c>, or an option other than <c>$select</c> inside the item.</exception>
-    public PartyExpand? ReadPartyExpand(EntityMetadata m, IQueryCollection query)
+    public PartyExpand? ReadPartyExpand(TableDefinition m, IQueryCollection query)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(query);
-        m = store.GetEntity(m.LogicalName) ?? m;
+        m = store.GetTable(m.LogicalName!) ?? m;
         if (PartyNavigation(m) is not { } navigation) return null;
         var text = query.FirstOrDefault(q => string.Equals(q.Key, Expand, StringComparison.OrdinalIgnoreCase)).Value.ToString();
         if (string.IsNullOrEmpty(text)) return null;
-        var party = store.GetEntity(ActivitySchema.Party)
+        var party = store.GetTable(ActivitySchema.Party)
                     ?? throw new XrmdValidationException($"The table '{ActivitySchema.Party}' does not exist.");
         try
         {
@@ -176,7 +175,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
                     || segment.NavigationProperty.Name != navigation)
                     continue;
                 DemandOnlySelect(expand, navigation);
-                var node = new EntityNode { EntityName = party.LogicalName };
+                var node = new EntityNode { EntityName = party.LogicalName! };
                 ReadSelect(expand.SelectAndExpand, party, node, Lookups(party), partyExpand: false);
                 if (node.Links.Count > 0)
                     throw new XrmdValidationException($"$expand inside '{navigation}' is not supported.");
@@ -191,8 +190,8 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     }
 
     /// <summary>The collection-valued navigation property of the party rows of <paramref name="m"/>; null for a table that has none.</summary>
-    private string? PartyNavigation(EntityMetadata m) =>
-        store.GetOneToManyRelationships().FirstOrDefault(r => r.ReferencingEntity == ActivitySchema.Party
+    private string? PartyNavigation(TableDefinition m) =>
+        store.GetOneToManyDefinitions().FirstOrDefault(r => r.ReferencingEntity == ActivitySchema.Party
                                                                && r.ReferencingAttribute == ActivitySchema.ActivityId
                                                                && r.ReferencedEntity == m.LogicalName)?.ReferencedEntityNavigationPropertyName;
 
@@ -205,7 +204,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     /// entity of the set and no OData system query option (<c>$…</c>) may accompany it.
     /// </summary>
     /// <exception cref="XrmdValidationException">Invalid FetchXML, another entity, or another query option.</exception>
-    public QueryModel ParseFetchXml(EntityMetadata m, IQueryCollection query)
+    public QueryModel ParseFetchXml(TableDefinition m, IQueryCollection query)
     {
         ArgumentNullException.ThrowIfNull(m);
         ArgumentNullException.ThrowIfNull(query);
@@ -231,8 +230,8 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
         return model;
     }
 
-    private static HashSet<string> Lookups(EntityMetadata m) =>
-        (m.Attributes ?? []).OfType<LookupAttributeMetadata>().Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
+    private static HashSet<string> Lookups(TableDefinition m) =>
+        (m.Attributes ?? []).OfType<LookupColumn>().Select(a => a.LogicalName!).ToHashSet(StringComparer.Ordinal);
 
     private static int? ReadTop(ODataUriParser parser) => parser.ParseTop() switch
     {
@@ -244,7 +243,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     // ---- $apply -------------------------------------------------------------------------------------------------
 
     /// <summary>Fills <paramref name="model"/> from <c>$apply</c> (with <c>$orderby</c> on its aliases and <c>$top</c>).</summary>
-    private void ParseApply(EntityMetadata m, Dictionary<string, string> options, QueryModel model, HashSet<string> lookups)
+    private void ParseApply(TableDefinition m, Dictionary<string, string> options, QueryModel model, HashSet<string> lookups)
     {
         foreach (var other in new[] { Select, Expand, Filter, Count })
             if (options.ContainsKey(other))
@@ -310,7 +309,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
             }
     }
 
-    private static void ReadAggregates(AggregateTransformationNode node, EntityMetadata m, EntityNode root, HashSet<string> lookups, string text)
+    private static void ReadAggregates(AggregateTransformationNode node, TableDefinition m, EntityNode root, HashSet<string> lookups, string text)
     {
         foreach (var expression in node.AggregateExpressions)
         {
@@ -405,10 +404,10 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
         return options;
     }
 
-    private ODataUriParser CreateParser(EntityMetadata m, Dictionary<string, string> options)
+    private ODataUriParser CreateParser(TableDefinition m, Dictionary<string, string> options)
     {
         var query = string.Join('&', options.Select(o => $"{o.Key}={Uri.EscapeDataString(o.Value)}"));
-        var relative = Uri.EscapeDataString(m.EntitySetName ?? m.LogicalName) + (query.Length > 0 ? "?" + query : "");
+        var relative = Uri.EscapeDataString(m.EntitySetName ?? m.LogicalName!) + (query.Length > 0 ? "?" + query : "");
         try
         {
             return new ODataUriParser(edm.Build(), ServiceRoot, new Uri(ServiceRoot, relative));
@@ -420,7 +419,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     }
 
     /// <summary>Reads <c>$select</c> into the root's columns and each <c>$expand</c> item into a link.</summary>
-    private void ReadSelect(SelectExpandClause? clause, EntityMetadata m, EntityNode root, HashSet<string> lookups, bool partyExpand = false,
+    private void ReadSelect(SelectExpandClause? clause, TableDefinition m, EntityNode root, HashSet<string> lookups, bool partyExpand = false,
         ExpandState? expands = null, string? parentAlias = null)
     {
         expands ??= new ExpandState();
@@ -467,7 +466,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     /// <c>$expand={lookup}[($select=…)]</c> → LeftOuter link to the lookup's single target, aliased by the navigation property name,
     /// with the target's primary key and the nested <c>$select</c> (all readable columns without it).
     /// </summary>
-    private LinkNode ReadExpand(ExpandedNavigationSelectItem expand, EntityMetadata m, ExpandState expands, string? parentAlias)
+    private LinkNode ReadExpand(ExpandedNavigationSelectItem expand, TableDefinition m, ExpandState expands, string? parentAlias)
     {
         if (expand.PathToNavigationProperty.Count != 1 || expand.PathToNavigationProperty.FirstSegment is not NavigationPropertySegment segment)
             throw new XrmdValidationException("This $expand item is not supported.");
@@ -475,7 +474,7 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
         var name = navigation.Name;
         if (navigation.TargetMultiplicity() == EdmMultiplicity.Many)
             throw new XrmdValidationException($"$expand of the collection-valued navigation property '{name}' is not supported yet.");
-        var (lookup, perTarget) = ODataEdmModelBuilder.FindNavigation(m, name, store.GetOneToManyRelationships())
+        var (lookup, perTarget) = ODataEdmModelBuilder.FindNavigation(m, name, store.GetOneToManyDefinitions())
                      ?? throw new XrmdValidationException($"'{name}' is not a single-valued navigation property of '{m.LogicalName}'.");
         // Plan 2.11 A14: a per-target navigation property of a lookup of the activity model joins its table and checks the lookup's
         // type column, never the id alone. Other polymorphic lookups (Customer, Owner, …) stay refused.
@@ -487,19 +486,19 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
         // Plan 3.2: a lookup whose relationships name a navigation property of their own per target
         // (sdkmessageprocessingstep.eventhandler_serviceendpoint) expands that target, joined by id. A Customer column does not yet.
         var ownTarget = activityTarget is null && perTarget is not null && !CustomerColumns.IsCustomer(lookup) ? perTarget : null;
-        if (activityTarget is null && ownTarget is null && (TypeMapping.IsPolymorphicLookup(lookup) || lookup.Targets is not { Length: 1 }))
+        if (activityTarget is null && ownTarget is null && (TypeMapping.IsPolymorphicLookup(lookup) || lookup.Targets is not { Count: 1 }))
             throw new XrmdValidationException($"$expand of the polymorphic lookup '{name}' is not supported yet.");
         DemandSupportedExpandOptions(expand, name);
         if (++expands.Count > MaxExpands)
             throw new XrmdValidationException($"A query can expand at most {MaxExpands} navigation properties, all levels counted.");
 
         var targetName = activityTarget ?? ownTarget ?? lookup.Targets![0];
-        var target = store.GetEntity(targetName)
+        var target = store.GetTable(targetName)
                      ?? throw new XrmdValidationException($"The target '{targetName}' of '{name}' does not exist.");
         var pk = SystemAttributes.PrimaryIdName(target);
         var link = new LinkNode
         {
-            EntityName = target.LogicalName, From = pk, To = lookup.LogicalName, JoinType = JoinKind.LeftOuter,
+            EntityName = target.LogicalName!, From = pk, To = lookup.LogicalName!, JoinType = JoinKind.LeftOuter,
             Alias = expands.Take(parentAlias is null ? name : $"{parentAlias}_{name}"), NavigationProperty = name,
         };
         if (activityTarget is not null)
@@ -559,9 +558,9 @@ public sealed class ODataQueryParser(ODataEdmModelBuilder edm, IMetadataStore st
     }
 
     /// <summary>The lookup of <paramref name="m"/> whose single-valued navigation property is <paramref name="navigation"/> (<see cref="ODataEdmModelBuilder.NavigationName"/>).</summary>
-    private LookupAttributeMetadata? LookupOfNavigation(EntityMetadata m, string navigation)
+    private LookupColumn? LookupOfNavigation(TableDefinition m, string navigation)
     {
-        return ODataEdmModelBuilder.FindNavigation(m, navigation, store.GetOneToManyRelationships())?.Lookup;
+        return ODataEdmModelBuilder.FindNavigation(m, navigation, store.GetOneToManyDefinitions())?.Lookup;
     }
 
     /// <summary>The attribute of a property: <c>_{lookup}_value</c> → the lookup, otherwise the property name.</summary>

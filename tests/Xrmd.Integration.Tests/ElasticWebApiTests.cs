@@ -14,6 +14,7 @@ using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.WebApi;
 using static Xrmd.Integration.Tests.TestHelpers;
 
@@ -527,9 +528,9 @@ public sealed class ElasticWebApiTests(XrmdFixture fx) : IAsyncLifetime
         var id = await PostRowAsync(set, "bind-p");
         var account = await _svc.CreateAsync(new Entity("account") { ["name"] = "bound" });
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        var accountMeta = store.GetEntity("account")!;
+        var accountMeta = store.GetTable("account")!;
         var navigation = ODataEdmModelBuilder.NavigationNames(accountMeta,
-            (LookupAttributeMetadata)accountMeta.Attributes.Single(a => a.LogicalName == lookup), store.GetOneToManyRelationships())[0].Name;
+            (LookupColumn)accountMeta.Attributes!.Single(a => a.LogicalName == lookup), store.GetOneToManyDefinitions())[0].Name;
 
         await ExpectAsync(await SendAsync(HttpMethod.Patch, $"accounts({account})",
             $$"""{ "{{navigation}}@odata.bind": "/{{set}}{{Key(table, id, "bind-p")}}" }"""), HttpStatusCode.NoContent);

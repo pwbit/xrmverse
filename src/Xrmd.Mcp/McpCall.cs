@@ -121,9 +121,10 @@ internal static class McpCall
         var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null or AliasedValue { Value: null }))
             ? await service.UnreadableColumnsAsync(tables.Prepend(m.LogicalName).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), ct)
             : null;
-        var relationships = store.GetOneToManyRelationships();
+        var relationships = store.GetOneToManyDefinitions();
+        var table = m.ToModel();
         var records = new JsonArray();
-        foreach (var e in collection.Entities) records.Add(ODataJson.ToRecordJson(e, m, false, expands, relationships, unreadable));
+        foreach (var e in collection.Entities) records.Add(ODataJson.ToRecordJson(e, table, false, expands, relationships, unreadable));
         return records;
     }
 }

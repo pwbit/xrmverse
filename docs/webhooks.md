@@ -233,7 +233,7 @@ They are ASP.NET configuration keys: as environment variables, write them as `Se
 | Async primary-name image | The automatic `AsynchronousStepPrimaryName` image of an asynchronous step is not added. #87 |
 | Not verified against Dataverse | The retry of async jobs beyond the one extra attempt |
 | `TriggerServiceEndpointCheck` | Not served |
-| Navigation properties | `serviceendpoint_sdkmessageprocessingstep` is not in `$metadata`; `$expand` and the navigation path return 400. The single-valued `eventhandler_serviceendpoint` of a step works. #88 |
+| Navigation properties | `serviceendpoint_sdkmessageprocessingstep` is not in `$metadata`; `$expand` and the navigation path return 400. The single-valued `eventhandler_serviceendpoint` of a step works in `$expand` and `@odata.bind`; as a path segment it answers 400 (see [Known issues](known-issues.md)). #88 |
 | Web admin | The Plug-ins page lists plug-in steps only; use `xrmd webhook` and `xrmd plugin list` |
 
 ## See also

@@ -9,7 +9,6 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -78,7 +77,7 @@ public static class DuplicateDetectionActions
         var response = await service.ExecuteAsync(new OrganizationRequest(Publish) { [RuleId] = rule }, context.RequestAborted);
         if (!response.Results.TryGetValue("JobId", out var value) || value is not Guid job)
             throw new XrmdFaultException(ErrorCodes.Unexpected, $"{Publish} returned no JobId.", 500);
-        var setName = store.GetEntity(AsyncOperation)?.EntitySetName ?? "asyncoperations";
+        var setName = store.GetTable(AsyncOperation)?.EntitySetName ?? "asyncoperations";
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = $"{MetadataController.ServiceRoot(context.Request)}$metadata#{setName}/$entity",
@@ -103,7 +102,7 @@ public static class DuplicateDetectionActions
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The bound action requires a duplicate detection rule: 'duplicaterules(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName != Rule)
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound,
@@ -120,13 +119,13 @@ public static class DuplicateDetectionActions
         var request = ToRetrieveRequest(parameters, alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null, store);
         var response = await service.ExecuteAsync(request, context.RequestAborted);
         var collection = (EntityCollection)response.Results["DuplicateCollection"];
-        var m = store.GetEntity((string)request["MatchingEntityName"])
+        var m = store.GetTable((string)request["MatchingEntityName"])
                 ?? throw new XrmdFaultException(ErrorCodes.Unexpected, $"The matching table of {Retrieve} does not exist.", 500);
         var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
-            ? await service.UnreadableColumnsAsync([m.LogicalName], context.RequestAborted)
+            ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted)
             : null;
         var json = EntityCollectionJson.ToJson(collection, m, ODataJson.BaseUrl(context.Request), [], includeFormattedValues: false, nextLink: null,
-            relationships: store.GetOneToManyRelationships(), unreadable: unreadable);
+            relationships: store.GetOneToManyDefinitions(), unreadable: unreadable);
         if (collection.MoreRecords) json[MoreRecordsAnnotation] = true;
         return ODataJson.Result(context, json);
     }

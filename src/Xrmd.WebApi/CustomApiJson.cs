@@ -6,7 +6,7 @@ using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Pipeline.CustomApis;
 
 namespace Xrmd.WebApi;
@@ -124,7 +124,7 @@ public static class CustomApiJson
         if (properties is [{ Type: CustomApiType.Entity } single])
         {
             if (ValueOf(single) is not Entity entity) return new ODataResult(null);
-            var m = store.GetEntity(entity.LogicalName);
+            var m = store.GetTable(entity.LogicalName);
             var json = new JsonObject
             {
                 ["@odata.context"] = m?.EntitySetName is { } set ? $"{metadata}{set}/$entity" : $"{metadata}{Ns}.crmbaseentity/$entity",
@@ -277,7 +277,7 @@ public static class CustomApiJson
     /// </summary>
     private static JsonObject Record(Entity entity, IMetadataStore store, bool typed)
     {
-        var m = string.IsNullOrEmpty(entity.LogicalName) ? null : store.GetEntity(entity.LogicalName);
+        var m = string.IsNullOrEmpty(entity.LogicalName) ? null : store.GetTable(entity.LogicalName);
         var json = new JsonObject();
         if (typed && !string.IsNullOrEmpty(entity.LogicalName)) json[ODataType] = $"#{Ns}.{entity.LogicalName}";
         var columns = m is not null ? ODataJson.ToRecordJson(entity, m, includeFormattedValues: false) : Plain(entity, store);
@@ -299,11 +299,11 @@ public static class CustomApiJson
     {
         var json = new JsonObject();
         if (typed) json[ODataType] = $"#{Ns}.{reference.LogicalName}";
-        if (PrimaryKey(reference.LogicalName, store.GetEntity(reference.LogicalName ?? "")) is { } key) json[key] = reference.Id.ToString();
+        if (PrimaryKey(reference.LogicalName, store.GetTable(reference.LogicalName ?? "")) is { } key) json[key] = reference.Id.ToString();
         return json;
     }
 
-    private static string? PrimaryKey(string? table, Microsoft.Xrm.Sdk.Metadata.EntityMetadata? m) =>
+    private static string? PrimaryKey(string? table, TableDefinition? m) =>
         m is not null ? SystemAttributes.PrimaryIdName(m) : string.IsNullOrEmpty(table) ? null : table + "id";
 
     /// <summary>A Web API JSON response (<see cref="ODataJson.Result"/>), or 204 with <c>OData-Version</c> when there is no body.</summary>

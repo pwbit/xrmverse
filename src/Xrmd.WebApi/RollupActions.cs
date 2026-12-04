@@ -10,7 +10,6 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -43,7 +42,7 @@ public static partial class RollupActions
         var entity = response.Results.TryGetValue("Entity", out var value) && value is Entity e
             ? e
             : throw new XrmdFaultException(ErrorCodes.Unexpected, $"{Function} returned no Entity.", 500);
-        var m = store.GetEntity(entity.LogicalName)
+        var m = store.GetTable(entity.LogicalName)
                 ?? throw new XrmdFaultException(ErrorCodes.Unexpected, $"The table '{entity.LogicalName}' of {Function} does not exist.", 500);
         var json = new JsonObject
         {
@@ -98,7 +97,7 @@ public static partial class RollupActions
         if (setName is null || !Guid.TryParse(keyText, out var key))
             throw XrmdFaultException.InvalidArgument(
                 $"The parameter 'Target' of function '{Function}' must be a record reference of the form {{'@odata.id':'<entity set>(<guid>)'}}.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         return new EntityReference(entity.LogicalName, key);
     }

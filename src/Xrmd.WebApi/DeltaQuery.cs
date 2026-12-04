@@ -7,13 +7,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.WebApi;
 
@@ -63,7 +62,7 @@ internal static class DeltaQuery
     /// <exception cref="XrmdFaultException">400 for an untracked table, a refused option, a page size out of range, an invalid
     /// token or skip token; the faults of RetrieveEntityChanges (expired token, 403 without Global read).</exception>
     public static async Task<IResult> QueryAsync(HttpContext context, OrganizationService service, IMetadataStore store,
-        ODataQueryParser parser, EntityMetadata m, bool prefersTracking, string? annotations, int? maxPageSize)
+        ODataQueryParser parser, TableDefinition m, bool prefersTracking, string? annotations, int? maxPageSize)
     {
         var request = context.Request;
         var token = Check(request.Query, store, m);
@@ -81,11 +80,11 @@ internal static class DeltaQuery
             TotalRecordCount = -1,
         };
         var unreadable = updated.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
-            ? await service.UnreadableColumnsAsync([m.LogicalName], context.RequestAborted)
+            ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted)
             : null;
         var baseUrl = ODataJson.BaseUrl(request);
         var json = EntityCollectionJson.ToJson(updated, m, baseUrl, select, annotations is not null, null,
-            relationships: store.GetOneToManyRelationships(), unreadable: unreadable);
+            relationships: store.GetOneToManyDefinitions(), unreadable: unreadable);
         if (token is not null) json["@odata.context"] = json["@odata.context"]!.GetValue<string>() + "/$delta";
         if (IsCountRequested(request.Query))
         {
@@ -114,7 +113,7 @@ internal static class DeltaQuery
 
     /// <summary><c>GET {entityset}/$count?$deltatoken=…</c>: the number of changes since the token, as <c>text/plain</c>.</summary>
     /// <exception cref="XrmdFaultException">400 without a <c>$deltatoken</c>, and as <see cref="QueryAsync"/>.</exception>
-    public static async Task<IResult> CountResultAsync(HttpContext context, OrganizationService service, IMetadataStore store, EntityMetadata m)
+    public static async Task<IResult> CountResultAsync(HttpContext context, OrganizationService service, IMetadataStore store, TableDefinition m)
     {
         var query = context.Request.Query;
         if (!HasKey(query, DeltaToken))
@@ -139,9 +138,9 @@ internal static class DeltaQuery
     /// The checks every tracked read makes: the table is tracked, no refused or unknown system option, at most one
     /// <c>$deltatoken</c> and not an empty one. Returns the token (null: the first sync).
     /// </summary>
-    private static string? Check(IQueryCollection query, IMetadataStore store, EntityMetadata m)
+    private static string? Check(IQueryCollection query, IMetadataStore store, TableDefinition m)
     {
-        if (!store.ChangeTrackingTables.Contains(m.LogicalName))
+        if (!store.ChangeTrackingTables.Contains(m.LogicalName!))
             throw XrmdFaultException.InvalidArgument(
                 $"The entity set '{m.EntitySetName}' cannot be read with odata.track-changes or $deltatoken: change tracking is off on table '{m.LogicalName}'.");
         foreach (var key in query.Keys)
@@ -161,7 +160,7 @@ internal static class DeltaQuery
     }
 
     /// <summary>Every change since <paramref name="token"/>, all pages of 5000, through the pipeline.</summary>
-    private static async Task<int> CountAsync(OrganizationService service, EntityMetadata m, string? token, CancellationToken ct)
+    private static async Task<int> CountAsync(OrganizationService service, TableDefinition m, string? token, CancellationToken ct)
     {
         var columns = new ColumnSet(SystemAttributes.PrimaryIdName(m));
         var total = 0;
@@ -176,7 +175,7 @@ internal static class DeltaQuery
     }
 
     /// <summary>RetrieveEntityChanges through the organization pipeline (plug-in steps, the Global read guard, the error mapping).</summary>
-    private static async Task<BusinessEntityChanges> ExecuteAsync(OrganizationService service, EntityMetadata m, ColumnSet columns,
+    private static async Task<BusinessEntityChanges> ExecuteAsync(OrganizationService service, TableDefinition m, ColumnSet columns,
         string? token, int pageSize, int pageNumber, string? cookie, CancellationToken ct)
     {
         var request = new RetrieveEntityChangesRequest
@@ -193,7 +192,7 @@ internal static class DeltaQuery
     }
 
     /// <summary>The <c>$select</c> columns (validated as on a query), or every visible column without <c>$select</c>.</summary>
-    private static ColumnSet Columns(ODataQueryParser parser, EntityMetadata m, HttpRequest request)
+    private static ColumnSet Columns(ODataQueryParser parser, TableDefinition m, HttpRequest request)
     {
         var select = new Dictionary<string, StringValues>(StringComparer.Ordinal);
         if (Value(request.Query, Select) is { } text) select[Select] = text;

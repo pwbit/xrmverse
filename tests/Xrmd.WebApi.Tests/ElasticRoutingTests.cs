@@ -44,9 +44,9 @@ public class ElasticRoutingTests
     [Fact]
     public void Guid_key_has_no_partition()
     {
-        EntitySetController.Resolve(Store, $"new_sensors({Id})").Should().Be((Sensor, (Guid?)Id, (string?)null));
-        EntitySetController.Resolve(Store, $"pb_projects({Id})").Should().Be((Project, (Guid?)Id, (string?)null));
-        EntitySetController.Resolve(Store, "new_sensors").Should().Be((Sensor, (Guid?)null, (string?)null));
+        EntitySetController.Resolve(Store, $"new_sensors({Id})").Should().Be((Store.GetTable(Sensor.LogicalName)!, (Guid?)Id, (string?)null));
+        EntitySetController.Resolve(Store, $"pb_projects({Id})").Should().Be((Store.GetTable(Project.LogicalName)!, (Guid?)Id, (string?)null));
+        EntitySetController.Resolve(Store, "new_sensors").Should().Be((Store.GetTable(Sensor.LogicalName)!, (Guid?)null, (string?)null));
     }
 
     [Theory]
@@ -61,7 +61,7 @@ public class ElasticRoutingTests
     {
         var (m, id, p) = EntitySetController.Resolve(Store, $"new_sensors({string.Format(key, Id)})");
 
-        m.Should().BeSameAs(Sensor);
+        m.Should().BeSameAs(Store.GetTable(Sensor.LogicalName)!);
         id.Should().Be(Id);
         p.Should().Be(partition);
     }
@@ -88,7 +88,7 @@ public class ElasticRoutingTests
     public void Bind_by_elastic_key_sets_the_key_attributes()
     {
         var e = ODataJson.FromJson(
-            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/new_sensors(new_sensorid={{Id}},partitionid='p1')" }""")!.AsObject(), Project, Store);
+            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/new_sensors(new_sensorid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store);
 
         var reference = e.GetAttributeValue<EntityReference>("pb_sensorid");
         reference.LogicalName.Should().Be("new_sensor");
@@ -99,7 +99,7 @@ public class ElasticRoutingTests
     [Fact]
     public void Bind_by_guid_keeps_a_plain_reference()
     {
-        var e = ODataJson.FromJson(JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "new_sensors({{Id}})" }""")!.AsObject(), Project, Store);
+        var e = ODataJson.FromJson(JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "new_sensors({{Id}})" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store);
 
         var reference = e.GetAttributeValue<EntityReference>("pb_sensorid");
         reference.Id.Should().Be(Id);
@@ -109,12 +109,12 @@ public class ElasticRoutingTests
     [Fact]
     public void Bind_with_a_compound_key_to_a_standard_table_is_400() =>
         Refused(() => ODataJson.FromJson(
-            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/pb_projects(pb_projectid={{Id}},partitionid='p1')" }""")!.AsObject(), Project, Store));
+            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/pb_projects(pb_projectid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store));
 
     // ---- bulk actions -----------------------------------------------------------------------------------------------------
 
     private static OrganizationRequest Bulk(string message, string json) =>
-        ElasticEndpoints.ToRequest(message, Sensor, JsonNode.Parse(json)!.AsObject(), Store);
+        ElasticEndpoints.ToRequest(message, Store.GetTable(Sensor.LogicalName)!, JsonNode.Parse(json)!.AsObject(), Store);
 
     [Fact]
     public void CreateMultiple_reads_typed_targets()

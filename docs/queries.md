@@ -147,7 +147,8 @@ Each point below is a stated difference from Dataverse or an xrmverse-only limit
   value. See [Currencies](currencies.md#formattedvalue-of-money).
 - `$skip` is not supported (as in Dataverse).
 - `top` takes precedence over paging.
-- Ordering by lookup sorts by id, not by name.
+- In an aggregate query (FetchXML `aggregate="true"`, `$apply`), an order on a groupby lookup, by attribute or alias, sorts by
+  the lookup's id, not by the related record's name. Other queries sort a lookup by the related record's primary name.
 - Global option set labels are present only if embedded in the attribute.
 - `$expand` of a single-valued navigation property accepts `$select` and a nested `$expand` of single-valued navigation
   properties, at any depth, as Dataverse does

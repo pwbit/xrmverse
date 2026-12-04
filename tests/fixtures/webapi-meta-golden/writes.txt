@@ -1,0 +1,410 @@
+==== kinds ====
+--- new_name: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_name}","new_name":"f6a text"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_name})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_name})
+stored new_name: String:"f6a text"
+--- new_name: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_name}","new_name":12}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u002712\u0027 to the type of property \u0027new_name\u0027 (String)."}}
+--- new_memo: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_memo}","new_memo":"f6a memo"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_memo})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_memo})
+stored new_memo: String:"f6a memo"
+--- new_memo: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_memo}","new_memo":true}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027true\u0027 to the type of property \u0027new_memo\u0027 (Memo)."}}
+--- new_int: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_int}","new_int":42}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_int})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_int})
+stored new_int: Int32:42
+--- new_int: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_int}","new_int":"42"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u002242\u0022\u0027 to the type of property \u0027new_int\u0027 (Integer)."}}
+--- new_bigint: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_bigint}","new_bigint":9007199254740993}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_bigint})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_bigint})
+stored new_bigint: Int64:9007199254740993
+--- new_bigint: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_bigint}","new_bigint":1.5}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u00271.5\u0027 to the type of property \u0027new_bigint\u0027 (BigInt)."}}
+--- new_decimal: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_decimal}","new_decimal":12.34}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_decimal})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_decimal})
+stored new_decimal: Decimal:12.34
+--- new_decimal: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_decimal}","new_decimal":"12.34"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u002212.34\u0022\u0027 to the type of property \u0027new_decimal\u0027 (Decimal)."}}
+--- new_double: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_double}","new_double":1.25}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_double})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_double})
+stored new_double: Double:1.25
+--- new_double: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_double}","new_double":"1.25"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u00221.25\u0022\u0027 to the type of property \u0027new_double\u0027 (Double)."}}
+--- new_money: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_money}","new_money":12.5}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_money})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_money})
+stored new_money: Money
+  Value: Decimal:12.5000
+--- new_money: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_money}","new_money":"12.5"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u002212.5\u0022\u0027 to the type of property \u0027new_money\u0027 (Money)."}}
+--- new_bool: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_bool}","new_bool":true}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_bool})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_bool})
+stored new_bool: Boolean:True
+--- new_bool: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_bool}","new_bool":1}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u00271\u0027 to the type of property \u0027new_bool\u0027 (Boolean)."}}
+--- new_date: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_date}","new_date":"2001-02-03"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_date})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_date})
+stored new_date: DateTime:2001-02-03T00:00:00.0000000Z
+--- new_date: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_date}","new_date":20010203}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u002720010203\u0027 to the type of property \u0027new_date\u0027 (DateTime)."}}
+--- new_when: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_when}","new_when":"2001-02-03T04:05:06Z"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_when})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_when})
+stored new_when: DateTime:2001-02-03T04:05:06.0000000Z
+--- new_when: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_when}","new_when":"yesterday"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u0022yesterday\u0022\u0027 to the type of property \u0027new_when\u0027 (DateTime)."}}
+--- new_choice: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_choice}","new_choice":2}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_choice})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_choice})
+stored new_choice: OptionSetValue
+  Value: Int32:2
+--- new_choice: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_choice}","new_choice":"2"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u00222\u0022\u0027 to the type of property \u0027new_choice\u0027 (Picklist)."}}
+--- new_choices: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_choices}","new_choices":"1,2"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_choices})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_choices})
+stored new_choices: OptionSetValueCollection[2]
+  [0]: OptionSetValue
+    Value: Int32:1
+  [1]: OptionSetValue
+    Value: Int32:2
+--- new_choices: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_choices}","new_choices":[1,2]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027[1,2]\u0027 to the type of property \u0027new_choices\u0027 (Virtual)."}}
+--- new_image: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_image}","new_image":"{image}"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_image})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_image})
+stored new_image: Byte[]:[107] sha256:EEC02D23D928353AC2ED3E5AD241C51641803A1900509D12231641F7FA3F6FEC
+--- new_image: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_image}","new_image":5}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u00275\u0027 to the type of property \u0027new_image\u0027 (Virtual)."}}
+--- new_file: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_file}","new_file":"f6a"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Property \u0027new_file\u0027 of type \u0027Microsoft.Dynamics.CRM.new_f6akinds\u0027 (Virtual) cannot be written."}}
+--- new_file: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_file}","new_file":5}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Property \u0027new_file\u0027 of type \u0027Microsoft.Dynamics.CRM.new_f6akinds\u0027 (Virtual) cannot be written."}}
+--- statecode: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind statecode}","statecode":0}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind statecode})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind statecode})
+stored statecode: OptionSetValue
+  Value: Int32:0
+--- statecode: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind statecode}","statecode":"0"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u00220\u0022\u0027 to the type of property \u0027statecode\u0027 (State)."}}
+--- statuscode: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind statuscode}","statuscode":1}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind statuscode})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind statuscode})
+stored statuscode: OptionSetValue
+  Value: Int32:1
+--- statuscode: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind statuscode}","statuscode":"1"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u00221\u0022\u0027 to the type of property \u0027statuscode\u0027 (Status)."}}
+--- new_f6akindsid: valid
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:kind new_f6akindsid}"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:kind new_f6akindsid})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:kind new_f6akindsid})
+stored new_f6akindsid: Guid:{a:kind new_f6akindsid}
+--- new_f6akindsid: wrong type
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"not-a-guid","new_name":"f6a stray id"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u0022not-a-guid\u0022\u0027 to the type of property \u0027new_f6akindsid\u0027 (Uniqueidentifier)."}}
+--- activitytypecode (EntityName) of email: valid
+> POST /api/data/v9.2/emails
+> {"activityid":"{a:email type}","subject":"f6a type","activitytypecode":"email"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/emails({a:email type})
+< Location: {base}/api/data/v9.2/emails({a:email type})
+--- activitytypecode (EntityName) of email: wrong type
+> POST /api/data/v9.2/emails
+> {"activityid":"{a:email type wrong}","subject":"f6a type","activitytypecode":4202}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Cannot convert the literal \u00274202\u0027 to the type of property \u0027activitytypecode\u0027 (EntityName)."}}
+--- new_money_base (a column the reader writes, the service keeps)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:money base}","new_money_base":1}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:money base})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:money base})
+==== binds ====
+--- new_accountid@odata.bind /accounts(id)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 230}","new_accountid@odata.bind":"/accounts({a:account})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 230})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 230})
+stored new_accountid: EntityReference
+  LogicalName: String:"account"
+  Id: Guid:{a:account}
+  Name: String:"f6a account"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_accountid@odata.bind accounts(id)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 231}","new_accountid@odata.bind":"accounts({a:account})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 231})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 231})
+stored new_accountid: EntityReference
+  LogicalName: String:"account"
+  Id: Guid:{a:account}
+  Name: String:"f6a account"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_accountid@odata.bind full URL
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 232}","new_accountid@odata.bind":"{base}/api/data/v9.2/accounts({a:account})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 232})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 232})
+stored new_accountid: EntityReference
+  LogicalName: String:"account"
+  Id: Guid:{a:account}
+  Name: String:"f6a account"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_customerid_account@odata.bind
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 233}","new_customerid_account@odata.bind":"/accounts({a:account})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 233})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 233})
+stored new_customerid: EntityReference
+  LogicalName: String:"account"
+  Id: Guid:{a:account}
+  Name: String:"f6a account"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_customerid_contact@odata.bind
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 234}","new_customerid_contact@odata.bind":"/contacts({a:contact})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 234})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 234})
+stored new_customerid: EntityReference
+  LogicalName: String:"contact"
+  Id: Guid:{a:contact}
+  Name: String:"f6a contact"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_customerid@odata.bind (the column's name)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 235}","new_customerid@odata.bind":"/accounts({a:account})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027new_customerid@odata.bind\u0027 is ambiguous: the Customer column \u0027new_customerid\u0027 has one navigation property per target; bind it with \u0027new_customerid_account@odata.bind\u0027 or \u0027new_customerid_contact@odata.bind\u0027."}}
+--- new_customerid_account@odata.bind to a contact (wrong target set)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 236}","new_customerid_account@odata.bind":"/contacts({a:contact})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Invalid \u0027new_customerid_account@odata.bind\u0027 value \u0027/contacts({a:contact})\u0027: the navigation property takes a \u0027account\u0027 record, not a \u0027contact\u0027 one."}}
+--- both Customer navigations
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 237}","new_customerid_account@odata.bind":"/accounts({a:account})","new_customerid_contact@odata.bind":"/contacts({a:contact})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The Customer column \u0027new_customerid\u0027 is bound through both \u0027new_customerid_account@odata.bind\u0027 and \u0027new_customerid_contact@odata.bind\u0027: bind one record, through the navigation property of its table."}}
+--- new_accountid@odata.bind to a contact
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 238}","new_accountid@odata.bind":"/contacts({a:contact})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Attribute \u0027new_accountid\u0027 of entity \u0027new_f6akinds\u0027 cannot reference entity \u0027contact\u0027 (allowed: account)."}}
+--- new_ParentId@odata.bind
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 239}","new_ParentId@odata.bind":"/new_f6akindss({a:parent row})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_f6akindss({a:bind 239})
+< Location: {base}/api/data/v9.2/new_f6akindss({a:bind 239})
+stored new_parentid: EntityReference
+  LogicalName: String:"new_f6akinds"
+  Id: Guid:{a:parent row}
+  Name: String:"f6a parent"
+  KeyAttributes: KeyAttributeCollection[0]
+  RowVersion: null
+--- new_parentid@odata.bind (the logical name)
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 240}","new_parentid@odata.bind":"/new_f6akindss({a:parent row})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027new_parentid\u0027 is not a single-valued navigation property of type \u0027Microsoft.Dynamics.CRM.new_f6akinds\u0027."}}
+--- _new_accountid_value in the body
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 241}","_new_accountid_value":"{a:account}"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Property \u0027_new_accountid_value\u0027 is read-only: set the lookup with \u0027new_accountid@odata.bind\u0027: \u0022/\u003Centityset\u003E(\u003Cid\u003E)\u0022."}}
+--- new_accountid without a bind
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 242}","new_accountid":"{a:account}"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027new_accountid\u0027 is a navigation property: set it with \u0027new_accountid@odata.bind\u0027: \u0022/\u003Centityset\u003E(\u003Cid\u003E)\u0022."}}
+--- an unknown property
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 243}","new_nosuch":1}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Could not find a property named \u0027new_nosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6akinds\u0027."}}
+--- a bind to an unknown entity set
+> POST /api/data/v9.2/new_f6akindss
+> {"new_f6akindsid":"{a:bind 244}","new_accountid@odata.bind":"/nosuchsets({a:account})"}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Invalid \u0027new_accountid@odata.bind\u0027 value \u0027/nosuchsets({a:account})\u0027: entity set \u0027nosuchsets\u0027 does not exist."}}
+--- email POST with parties
+> POST /api/data/v9.2/emails
+> {"activityid":"{a:email}","subject":"f6a email","regardingobjectid_account_email@odata.bind":"/accounts({a:account})","email_activity_parties":[{"participationtypemask":2,"partyid_contact@odata.bind":"/contacts({a:contact})"},{"participationtypemask":3,"addressused":"f6a@example.com"}]}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/emails({a:email})
+< Location: {base}/api/data/v9.2/emails({a:email})
+--- email after POST
+> GET /api/data/v9.2/emails({a:email})?$select=subject,_regardingobjectid_value&$expand=email_activity_parties($select=participationtypemask,addressused,_partyid_value)
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#emails(subject,_regardingobjectid_value,email_activity_parties(participationtypemask,addressused,_partyid_value))/$entity","@odata.etag":"W/\u0022{etag}\u0022","activityid":"{a:email}","subject":"f6a email","_regardingobjectid_value@OData.Community.Display.V1.FormattedValue":"f6a account","_regardingobjectid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"regardingobjectid_account_email","_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_regardingobjectid_value":"{a:account}","email_activity_parties":[{"activitypartyid":"{id1}","participationtypemask@OData.Community.Display.V1.FormattedValue":"To Recipient","participationtypemask":2,"_partyid_value@OData.Community.Display.V1.FormattedValue":"f6a contact","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_contact","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"contact","_partyid_value":"{a:contact}"},{"activitypartyid":"{id2}","participationtypemask@OData.Community.Display.V1.FormattedValue":"CC Recipient","participationtypemask":3,"addressused":"f6a@example.com"},{"activitypartyid":"{id3}","participationtypemask@OData.Community.Display.V1.FormattedValue":"Regarding","participationtypemask":8,"_partyid_value@OData.Community.Display.V1.FormattedValue":"f6a account","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_account","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_partyid_value":"{a:account}"},{"activitypartyid":"{id4}","participationtypemask@OData.Community.Display.V1.FormattedValue":"Owner","participationtypemask":9,"_partyid_value@OData.Community.Display.V1.FormattedValue":"Test Admin","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_systemuser","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_partyid_value":"{user}"}]}
+--- email PATCH with parties
+> PATCH /api/data/v9.2/emails({a:email})
+> {"email_activity_parties":[{"participationtypemask":2,"partyid_account@odata.bind":"/accounts({a:account})"}]}
+< 204 NoContent
+--- email after PATCH
+> GET /api/data/v9.2/emails({a:email})?$select=subject&$expand=email_activity_parties($select=participationtypemask,addressused,_partyid_value)
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#emails(subject,email_activity_parties(participationtypemask,addressused,_partyid_value))/$entity","@odata.etag":"W/\u0022{etag}\u0022","activityid":"{a:email}","subject":"f6a email","email_activity_parties":[{"activitypartyid":"{id5}","participationtypemask@OData.Community.Display.V1.FormattedValue":"To Recipient","participationtypemask":2,"_partyid_value@OData.Community.Display.V1.FormattedValue":"f6a account","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_account","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_partyid_value":"{a:account}"},{"activitypartyid":"{id3}","participationtypemask@OData.Community.Display.V1.FormattedValue":"Regarding","participationtypemask":8,"_partyid_value@OData.Community.Display.V1.FormattedValue":"f6a account","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_account","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_partyid_value":"{a:account}"},{"activitypartyid":"{id4}","participationtypemask@OData.Community.Display.V1.FormattedValue":"Owner","participationtypemask":9,"_partyid_value@OData.Community.Display.V1.FormattedValue":"Test Admin","_partyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"partyid_systemuser","_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_partyid_value":"{user}"}]}
+--- email PATCH with a party list column
+> PATCH /api/data/v9.2/emails({a:email})
+> {"to":[]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027to\u0027 is a navigation property: set it with : \u0022/\u003Centityset\u003E(\u003Cid\u003E)\u0022."}}
+==== elastic ====
+--- POST with a nested collection (deep insert)
+> POST /api/data/v9.2/new_ed2cosmoss
+> {"new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a deep","partitionid":"p","new_ed2cosmos_children":[{"pb_name":"f6a child"}]}
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Creating or updating related records together with a record of the elastic table \u0027new_ed2cosmos\u0027 is not supported (no deep insert on an elastic table)."}}
+--- POST with a nested record under the lookup's name
+> POST /api/data/v9.2/new_ed2cosmoss
+> {"new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a deep","partitionid":"p","new_accountid":{"accountid":"{a:nested account}","name":"f6a nested"} }
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"\u0027new_accountid\u0027 is a navigation property: set it with \u0027new_accountid@odata.bind\u0027: \u0022/\u003Centityset\u003E(\u003Cid\u003E)\u0022."}}
+--- POST
+> POST /api/data/v9.2/new_ed2cosmoss
+> {"new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a cosmos","partitionid":"p","new_accountid@odata.bind":"/accounts({a:account})"}
+< 204 NoContent
+< OData-EntityId: {base}/api/data/v9.2/new_ed2cosmoss({a:cosmos row})
+< Location: {base}/api/data/v9.2/new_ed2cosmoss({a:cosmos row})
+--- PATCH by key and partition
+> PATCH /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:cosmos row},partitionid='p')
+> {"pb_name":"f6a cosmos patched","new_whole":7}
+< 204 NoContent
+--- GET by key and partition
+> GET /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:cosmos row},partitionid='p')?$select=pb_name,new_whole,_new_accountid_value
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_ed2cosmoss(pb_name,new_whole,_new_accountid_value)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_ed2cosmosid":"{a:cosmos row}","pb_name":"f6a cosmos patched","new_whole":7,"_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}"}
+--- DELETE by key and partition
+> DELETE /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:cosmos row},partitionid='p')
+< 204 NoContent
+--- CreateMultiple with typed Targets
+> POST /api/data/v9.2/new_ed2cosmoss/Microsoft.Dynamics.CRM.CreateMultiple
+> {"Targets":[{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:cosmos bulk 1}","pb_name":"f6a bulk 1","partitionid":"p","new_accountid@odata.bind":"/accounts({a:account})"},{"@odata.type":"Microsoft.Dynamics.CRM.new_ed2cosmos","new_ed2cosmosid":"{a:cosmos bulk 2}","pb_name":"f6a bulk 2","partitionid":"p","new_choice":100000001}]}
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateMultipleResponse","Ids":["{a:cosmos bulk 1}","{a:cosmos bulk 2}"]}
+--- GET a CreateMultiple row
+> GET /api/data/v9.2/new_ed2cosmoss(new_ed2cosmosid={a:cosmos bulk 1},partitionid='p')?$select=pb_name,_new_accountid_value
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_ed2cosmoss(pb_name,_new_accountid_value)/$entity","@odata.etag":"W/\u0022{etag}\u0022","new_ed2cosmosid":"{a:cosmos bulk 1}","pb_name":"f6a bulk 1","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}"}

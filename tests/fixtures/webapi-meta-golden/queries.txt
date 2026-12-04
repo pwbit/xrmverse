@@ -1,0 +1,88 @@
+==== odata ====
+--- $select of a lookup by _x_value
+> GET /api/data/v9.2/new_f6akindss?$select=_new_accountid_value&$filter=startswith(new_name,'f6a q')&$orderby=new_name
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(_new_accountid_value)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q2}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 2}"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}"}]}
+--- $select of a lookup by name
+> GET /api/data/v9.2/new_f6akindss?$select=new_accountid&$filter=startswith(new_name,'f6a q')&$orderby=new_name
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"$select of the navigation property \u0027new_accountid\u0027 is not supported: select \u0027_new_accountid_value\u0027 instead."}}
+--- $filter on a lookup value
+> GET /api/data/v9.2/new_f6akindss?$select=new_name&$filter=_new_accountid_value eq {a:account}&$orderby=new_name
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","new_name":"f6a q1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","new_name":"f6a q3"}]}
+--- $filter on a choice
+> GET /api/data/v9.2/new_f6akindss?$select=new_name,new_choice&$filter=startswith(new_name,'f6a q') and new_choice eq 1&$orderby=new_name
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(new_name,new_choice)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","new_name":"f6a q1","new_choice":1},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","new_name":"f6a q3","new_choice":1}]}
+--- $orderby of money
+> GET /api/data/v9.2/new_f6akindss?$select=new_name,new_money&$filter=startswith(new_name,'f6a q')&$orderby=new_money desc
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(new_name,new_money)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q2}","new_name":"f6a q2","new_money":20},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","new_name":"f6a q1","new_money":10},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","new_name":"f6a q3","new_money":5}]}
+--- $orderby of a lookup
+> GET /api/data/v9.2/new_f6akindss?$select=new_name&$filter=startswith(new_name,'f6a q')&$orderby=_new_accountid_value,new_name
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","new_name":"f6a q1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","new_name":"f6a q3"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q2}","new_name":"f6a q2"}]}
+--- $apply groupby a choice, sum of new_money
+> GET /api/data/v9.2/new_f6akindss?$apply=filter(startswith(new_name,'f6a q'))/groupby((new_choice),aggregate(new_money with sum as total))
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss","value":[{"new_choice":1,"total":15},{"new_choice":2,"total":20}]}
+--- $expand with a nested $select
+> GET /api/data/v9.2/new_f6akindss?$select=new_name&$filter=startswith(new_name,'f6a q')&$orderby=new_name&$expand=new_accountid($select=name)
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss(new_name,new_accountid(name))","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q1}","new_name":"f6a q1","new_accountid":{"accountid":"{a:account}","name":"f6a query account"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q2}","new_name":"f6a q2","new_accountid":{"accountid":"{a:account 2}","name":"f6a query account 2"}},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6akindsid":"{a:row q3}","new_name":"f6a q3","new_accountid":{"accountid":"{a:account}","name":"f6a query account"}}]}
+--- $expand with an unsupported option
+> GET /api/data/v9.2/new_f6akindss?$select=new_name&$filter=startswith(new_name,'f6a q')&$expand=new_accountid($top=1)
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Only $select and a nested $expand are supported inside the $expand of the single-valued navigation property \u0027new_accountid\u0027."}}
+--- $expand of a name that is no navigation property
+> GET /api/data/v9.2/new_f6akindss?$select=new_name&$filter=startswith(new_name,'f6a q')&$expand=new_name
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Property \u0027new_name\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6akinds\u0027 is not a navigation property or complex property. Only navigation properties can be expanded."}}
+--- $expand of a collection-valued navigation
+> GET /api/data/v9.2/accounts({a:account})?$select=name&$expand=new_account_new_f6akinds($select=new_name)
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Could not find a property named \u0027new_account_new_f6akinds\u0027 on type \u0027Microsoft.Dynamics.CRM.account\u0027."}}
+--- fetchXml with a link
+> GET /api/data/v9.2/new_f6akindss?fetchXml=%3Cfetch%3E%3Centity%20name%3D%27new_f6akinds%27%3E%3Cattribute%20name%3D%27new_name%27%2F%3E%3Cattribute%20name%3D%27new_accountid%27%2F%3E%3Cfilter%3E%3Ccondition%20attribute%3D%27new_name%27%20operator%3D%27like%27%20value%3D%27f6a%20q%25%27%2F%3E%3C%2Ffilter%3E%3Corder%20attribute%3D%27new_name%27%2F%3E%3Clink-entity%20name%3D%27account%27%20from%3D%27accountid%27%20to%3D%27new_accountid%27%20alias%3D%27acc%27%20link-type%3D%27outer%27%3E%3Cattribute%20name%3D%27name%27%2F%3E%3C%2Flink-entity%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6akindss","@Microsoft.Dynamics.CRM.totalrecordcount":-1,"@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded":false,"value":[{"new_f6akindsid":"{a:row q1}","new_name":"f6a q1","_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6a query account","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","acc.name":"f6a query account"},{"new_f6akindsid":"{a:row q2}","new_name":"f6a q2","_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6a query account 2","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account 2}","acc.name":"f6a query account 2"},{"new_f6akindsid":"{a:row q3}","new_name":"f6a q3","_new_accountid_value@OData.Community.Display.V1.FormattedValue":"f6a query account","_new_accountid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_accountid","_new_accountid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"account","_new_accountid_value":"{a:account}","acc.name":"f6a query account"}]}
+==== hidden ====
+--- $select=changedata on audits
+> GET /api/data/v9.2/audits?$select=changedata&$top=1
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Could not find a property named \u0027changedata\u0027 on type \u0027Microsoft.Dynamics.CRM.audit\u0027."}}
+--- fetchXml: changedata as a column
+> GET /api/data/v9.2/audits?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27audit%27%3E%3Cattribute%20name%3D%27changedata%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The column \u0027changedata\u0027 of table \u0027audit\u0027 is not part of the Web API: it cannot be selected, filtered on, ordered by or joined on in a query. Read it with the audit messages."}}
+--- fetchXml: changedata in a condition
+> GET /api/data/v9.2/audits?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27audit%27%3E%3Cattribute%20name%3D%27auditid%27%2F%3E%3Cfilter%3E%3Ccondition%20attribute%3D%27changedata%27%20operator%3D%27not-null%27%2F%3E%3C%2Ffilter%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The column \u0027changedata\u0027 of table \u0027audit\u0027 is not part of the Web API: it cannot be selected, filtered on, ordered by or joined on in a query. Read it with the audit messages."}}
+--- fetchXml: changedata in an order
+> GET /api/data/v9.2/audits?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27audit%27%3E%3Cattribute%20name%3D%27auditid%27%2F%3E%3Corder%20attribute%3D%27changedata%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The column \u0027changedata\u0027 of table \u0027audit\u0027 is not part of the Web API: it cannot be selected, filtered on, ordered by or joined on in a query. Read it with the audit messages."}}
+--- fetchXml: changedata as a link's from
+> GET /api/data/v9.2/new_f6akindss?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27new_f6akinds%27%3E%3Cattribute%20name%3D%27new_name%27%2F%3E%3Clink-entity%20name%3D%27audit%27%20from%3D%27changedata%27%20to%3D%27new_name%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The column \u0027changedata\u0027 of table \u0027audit\u0027 is not part of the Web API: it cannot be selected, filtered on, ordered by or joined on in a query. Read it with the audit messages."}}
+--- fetchXml: changedata as a link's to
+> GET /api/data/v9.2/audits?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27audit%27%3E%3Cattribute%20name%3D%27auditid%27%2F%3E%3Clink-entity%20name%3D%27new_f6akinds%27%20from%3D%27new_name%27%20to%3D%27changedata%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The column \u0027changedata\u0027 of table \u0027audit\u0027 is not part of the Web API: it cannot be selected, filtered on, ordered by or joined on in a query. Read it with the audit messages."}}
+--- $select of a party list column
+> GET /api/data/v9.2/emails?$select=to&$top=1
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"Could not find a property named \u0027to\u0027 on type \u0027Microsoft.Dynamics.CRM.email\u0027."}}
+--- fetchXml: a party list column
+> GET /api/data/v9.2/emails?fetchXml=%3Cfetch%20top%3D%271%27%3E%3Centity%20name%3D%27email%27%3E%3Cattribute%20name%3D%27to%27%2F%3E%3C%2Fentity%3E%3C%2Ffetch%3E
+< 400 BadRequest
+< {"error":{"code":"0x80040203","message":"The party list column \u0027to\u0027 of table \u0027email\u0027 is not part of the Web API: read the parties with $expand=email_activity_parties, or query \u0027activityparty\u0027."}}
+--- GET an audit row, all columns (members by name)
+> GET /api/data/v9.2/audits({a:audit update})
+< 200 OK
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#audits/$entity","_objectid_value":"{a:audited row}","_objectid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"objectid","_objectid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f2audited","_userid_value":"{user}","_userid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"userid","_userid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","action":2,"auditid":"{a:audit update}","createdon":"{date}","objecttypecode":"new_f2audited","operation":2,"timetoliveinseconds":2592000,"transactionid":"{id1}"}

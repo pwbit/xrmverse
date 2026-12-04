@@ -10,7 +10,6 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.WebApi;
 
@@ -117,7 +116,7 @@ public static class AccessActions
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument(
                 $"The bound function {RetrievePrincipalAccess} requires a user or a team: 'systemusers(<id>)' or 'teams(<id>)'.");
-        var entity = store.GetEntityBySetName(setName)
+        var entity = store.GetTableBySetName(setName)
                      ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         if (entity.LogicalName is not ("systemuser" or "team"))
             throw new XrmdFaultException(ErrorCodes.ResourceNotFound,

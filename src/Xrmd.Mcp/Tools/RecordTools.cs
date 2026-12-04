@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
 using Xrmd.Core;
+using Xrmd.Metadata.Sdk;
 using Xrmd.WebApi;
 
 namespace Xrmd.Mcp.Tools;
@@ -28,7 +29,7 @@ public static class RecordTools
         McpCall.ToolAsync(services, async (request, _) =>
         {
             var store = request.GetRequiredService<IMetadataStore>();
-            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table), store);
+            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table).ToModel(), store);
             var id = await request.GetRequiredService<OrganizationService>().CreateAsync(entity, cancellationToken);
             return new JsonObject { ["id"] = id.ToString() };
         }, cancellationToken);
@@ -43,7 +44,7 @@ public static class RecordTools
         {
             var store = request.GetRequiredService<IMetadataStore>();
             var key = McpCall.Id(id);
-            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table), store);
+            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table).ToModel(), store);
             entity.Id = key;
             await request.GetRequiredService<OrganizationService>().UpdateAsync(entity, cancellationToken);
             return new JsonObject { ["id"] = key.ToString() };

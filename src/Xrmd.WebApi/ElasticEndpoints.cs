@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Elastic;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.WebApi;
 
@@ -90,7 +90,7 @@ public static class ElasticEndpoints
     /// <exception cref="XrmdFaultException">400 naming the problem: a parameter other than <c>Targets</c>, <c>Targets</c> missing
     /// or not an array, a target without <c>@odata.type</c> or of another table, a related record (deep insert), a column the
     /// table does not have, a DeleteMultiple target with a column other than its key or without primary key.</exception>
-    public static OrganizationRequest ToRequest(string action, EntityMetadata m, JsonObject body, IMetadataStore store)
+    public static OrganizationRequest ToRequest(string action, TableDefinition m, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(action);
         ArgumentNullException.ThrowIfNull(m);
@@ -185,11 +185,11 @@ public static class ElasticEndpoints
     /// (ruling E9). A standard table passes: its deep insert is answered as before.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 (<see cref="ElasticWriteRules.DemandNoRelatedEntities"/>).</exception>
-    internal static void DemandNoDeepInsert(EntityMetadata m, JsonObject body)
+    internal static void DemandNoDeepInsert(TableDefinition m, JsonObject body)
     {
         if (!ElasticTables.IsElastic(m)) return;
         var columns = (m.Attributes ?? []).Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
-        var related = new Xrmd.Model.Records.Record(m.LogicalName);
+        var related = new Xrmd.Model.Records.Record(m.LogicalName!);
         foreach (var (name, node) in body)
             if (!name.Contains('@') && node is JsonObject or JsonArray && !columns.Contains(name))
                 related.RelatedRecords[new Xrmd.Model.Records.RelationshipName(name, null)] = new Xrmd.Model.Records.RecordCollection();

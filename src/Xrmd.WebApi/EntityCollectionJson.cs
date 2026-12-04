@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.WebApi;
 
@@ -22,9 +22,9 @@ public static class EntityCollectionJson
     /// <param name="totalCountAnnotations">Writes <c>@Microsoft.Dynamics.CRM.totalrecordcount</c> (−1 when no count was
     /// requested) and <c>@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded</c>, as the <c>Prefer</c> header asked (Learn:
     /// "Count rows by using OData").</param>
-    public static JsonObject ToJson(EntityCollection c, EntityMetadata m, string baseUrl, IReadOnlyList<string> select,
+    public static JsonObject ToJson(EntityCollection c, TableDefinition m, string baseUrl, IReadOnlyList<string> select,
         bool includeFormattedValues, string? nextLink, IReadOnlyDictionary<string, ODataExpand>? expands = null,
-        IReadOnlyList<OneToManyRelationshipMetadata>? relationships = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null,
+        IReadOnlyList<OneToManyRelationship>? relationships = null, IReadOnlyDictionary<string, IReadOnlySet<string>>? unreadable = null,
         bool totalCountAnnotations = false)
     {
         ArgumentNullException.ThrowIfNull(c);
