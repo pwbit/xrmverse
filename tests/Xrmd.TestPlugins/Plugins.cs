@@ -1294,7 +1294,10 @@ namespace Xrmd.TestPlugins
     /// <see cref="BusinessEntityChanges"/> <c>{ DataToken = "replaced" }</c> with no item there; <c>"changes|nullitem"</c> appends a
     /// <see cref="NewOrUpdatedItem"/> with a null entity; <c>"id|{guid}"</c> sets <c>OutputParameters["id"]</c>; <c>"put|{key}"</c> sets
     /// <c>InputParameters[key]</c> to a new <see cref="PagingInfo"/> <c>{ Count = 7 }</c>, and <c>"put|{key}|{capture}"</c> also hands
-    /// that instance to the process under <c>capture</c>.
+    /// that instance to the process under <c>capture</c>. S.2f6b2a probes of Associate (register them on PreOperation, stage 20):
+    /// <c>"related|add={table}:{guid}"</c> appends a new <see cref="EntityReference"/> to the held
+    /// <c>InputParameters["RelatedEntities"]</c> in place; <c>"relationship|replace={schemaName}"</c> puts a new
+    /// <see cref="Relationship"/> of that schema name into <c>InputParameters["Relationship"]</c>.
     /// </summary>
     public class BridgeProbePlugin : IPlugin
     {
@@ -1320,6 +1323,14 @@ namespace Xrmd.TestPlugins
                 case "changes":
                     Changes(context, argument);
                     break;
+                case "related":
+                    Related(context, argument);
+                    break;
+                case "relationship":
+                    if (!argument.StartsWith("replace=", StringComparison.Ordinal))
+                        throw new InvalidPluginExecutionException("Unknown relationship mode " + argument);
+                    context.InputParameters["Relationship"] = new Relationship(argument.Substring(8));
+                    break;
                 case "id":
                     context.OutputParameters["id"] = new Guid(argument);
                     break;
@@ -1336,6 +1347,17 @@ namespace Xrmd.TestPlugins
         /// <summary>The configuration part at <paramref name="index"/>; a missing part is a malformed configuration.</summary>
         private string Part(int index) =>
             index < _parts.Length ? _parts[index] : throw new InvalidPluginExecutionException("The configuration " + string.Join("|", _parts) + " has no part " + index.ToString(CultureInfo.InvariantCulture));
+
+        private static void Related(IPluginExecutionContext context, string argument)
+        {
+            if (!argument.StartsWith("add=", StringComparison.Ordinal))
+                throw new InvalidPluginExecutionException("Unknown related mode " + argument);
+            var reference = argument.Substring(4);
+            var i = reference.IndexOf(':');
+            if (i < 0) throw new InvalidPluginExecutionException("The related mode add= needs {table}:{guid}: " + argument);
+            ((EntityReferenceCollection)context.InputParameters["RelatedEntities"]).Add(
+                new EntityReference(reference.Substring(0, i), new Guid(reference.Substring(i + 1))));
+        }
 
         private void Changes(IPluginExecutionContext context, string argument)
         {

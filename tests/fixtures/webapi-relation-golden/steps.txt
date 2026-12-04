@@ -1,0 +1,345 @@
+==== pre-operation on Associate ====
+step at 20: related|add=new_tag:{a:tag 2}
+--- related|add on new_project_new_tag
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag 1})"}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 1
+  --- dump Associate|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id1}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      RelatedEntities: EntityReferenceCollection[2] @3
+        [0]: EntityReference @4
+          LogicalName: String:"new_tag"
+          Id: Guid:{a:tag 1}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RowVersion: null
+        [1]: EntityReference @6
+          LogicalName: String:"new_tag"
+          Id: Guid:{a:tag 2}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @7
+          RowVersion: null
+      Relationship: Relationship
+        SchemaName: String:"new_project_new_tag"
+        PrimaryEntityRole: null
+      Target: EntityReference @8
+        LogicalName: String:"pb_project"
+        Id: Guid:{a:project}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @9
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Associate"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id2}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @11
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"Associate::40:2"
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @13
+    PostEntityImagesCollection: EntityImageCollection[][0] @14
+    PreEntityImages: EntityImageCollection[0] @15
+    PreEntityImagesCollection: EntityImageCollection[][0] @16
+    PrimaryEntityId: Guid:{a:project}
+    PrimaryEntityName: String:"pb_project"
+    RequestId: Guid:{id4}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @17
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+stored new_project_new_tag links of {a:project} and {a:tag 1}: 1
+stored new_project_new_tag links of {a:project} and {a:tag 2}: 1
+step at 20: related|add=pb_pipe:{a:pipe 2}
+--- related|add on pb_pipe_pb_parentid_pb_pipeparent
+> POST /api/data/v9.2/pb_pipeparents({a:parent})/pb_pipe_pb_parentid_pb_pipeparent/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_pipes({a:pipe 1})"}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 1
+  --- dump Associate|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id5}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      RelatedEntities: EntityReferenceCollection[2] @3
+        [0]: EntityReference @4
+          LogicalName: String:"pb_pipe"
+          Id: Guid:{a:pipe 1}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RowVersion: null
+        [1]: EntityReference @6
+          LogicalName: String:"pb_pipe"
+          Id: Guid:{a:pipe 2}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @7
+          RowVersion: null
+      Relationship: Relationship
+        SchemaName: String:"pb_pipe_pb_parentid_pb_pipeparent"
+        PrimaryEntityRole: null
+      Target: EntityReference @8
+        LogicalName: String:"pb_pipeparent"
+        Id: Guid:{a:parent}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @9
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Associate"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id6}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @10
+    OwningExtension: EntityReference @11
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"Associate::40:2"
+      KeyAttributes: KeyAttributeCollection[0] @12
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @13
+    PostEntityImagesCollection: EntityImageCollection[][0] @14
+    PreEntityImages: EntityImageCollection[0] @15
+    PreEntityImagesCollection: EntityImageCollection[][0] @16
+    PrimaryEntityId: Guid:{a:parent}
+    PrimaryEntityName: String:"pb_pipeparent"
+    RequestId: Guid:{id7}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @17
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+stored pb_pipe {a:pipe 1}: Dictionary[2]
+  pb_parentid: EntityReference
+    LogicalName: String:"pb_pipeparent"
+    Id: Guid:{a:parent}
+    Name: String:"f6b2 step parent"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  pb_pipeid: Guid:{a:pipe 1}
+stored pb_pipe {a:pipe 2}: Dictionary[2]
+  pb_parentid: EntityReference
+    LogicalName: String:"pb_pipeparent"
+    Id: Guid:{a:parent}
+    Name: String:"f6b2 step parent"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  pb_pipeid: Guid:{a:pipe 2}
+step at 20: relationship|replace=new_project_new_tag
+--- relationship|replace with the same schema name on new_project_new_tag
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag 1})"}
+< 204 NoContent
+< OData-Version: 4.0
+  dumps: 1
+  --- dump Associate|40|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id8}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[3] @2
+      RelatedEntities: EntityReferenceCollection[1] @3
+        [0]: EntityReference @4
+          LogicalName: String:"new_tag"
+          Id: Guid:{a:tag 1}
+          Name: null
+          KeyAttributes: KeyAttributeCollection[0] @5
+          RowVersion: null
+      Relationship: Relationship
+        SchemaName: String:"new_project_new_tag"
+        PrimaryEntityRole: null
+      Target: EntityReference @6
+        LogicalName: String:"pb_project"
+        Id: Guid:{a:project}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @7
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Associate"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id9}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @8
+    OwningExtension: EntityReference @9
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id3}
+      Name: String:"Associate::40:2"
+      KeyAttributes: KeyAttributeCollection[0] @10
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @11
+    PostEntityImagesCollection: EntityImageCollection[][0] @12
+    PreEntityImages: EntityImageCollection[0] @13
+    PreEntityImagesCollection: EntityImageCollection[][0] @14
+    PrimaryEntityId: Guid:{a:project}
+    PrimaryEntityName: String:"pb_project"
+    RequestId: Guid:{id10}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @15
+      dump: Int32:40
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+stored new_project_new_tag links of {a:project} and {a:tag 1}: 1
+stored new_project_new_tag links of {a:project} and {a:tag 2}: 0
+step at 20: relationship|replace=new_f6b2nosuch
+--- relationship|replace with an unknown schema name on new_project_new_tag
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag 1})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Relationship \u0027new_f6b2nosuch\u0027 is not supported"}}
+  dumps: 0
+stored new_project_new_tag links of {a:project} and {a:tag 1}: 0
+stored new_project_new_tag links of {a:project} and {a:tag 2}: 0
+==== post-operation on RetrieveEntityChanges ====
+--- changes|set=new_name=f6b2 set at 40: a delta GET with $select
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_text)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 210}","new_name":"f6b2 set at 40","new_text":"t1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 212}","new_name":"f6b2 set at 40","new_text":"t0"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 211}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_text\u0026$deltatoken={token}"}
+--- changes|set=new_name=f6b2 set at 40: a delta GET without $select (members by name)
+> GET /api/data/v9.2/new_f6b2tracks?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","createdon":"{date}","modifiedon":"{date}","new_f6b2trackid":"{a:row 213}","new_name":"f6b2 set at 40","new_secret":"s0","new_text":"t1","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.etag":"W/\u0022{etag}\u0022","_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","createdon":"{date}","modifiedon":"{date}","new_f6b2trackid":"{a:row 215}","new_name":"f6b2 set at 40","new_text":"t0","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 214}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$deltatoken={token}"}
+--- changes|set=new_name=f6b2 set at 40: /$count
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: text/plain
+< 3
+--- changes|dropfirst: a delta GET with $select
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_text)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 221}","new_name":"f6b2 step c","new_text":"t0"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 220}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_text\u0026$deltatoken={token}"}
+--- changes|dropfirst: a delta GET without $select (members by name)
+> GET /api/data/v9.2/new_f6b2tracks?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","createdon":"{date}","modifiedon":"{date}","new_f6b2trackid":"{a:row 224}","new_name":"f6b2 step c","new_text":"t0","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 223}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$deltatoken={token}"}
+--- changes|dropfirst: /$count
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: text/plain
+< 2
+--- changes|token=f6b2-token: a delta GET with $select
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_text)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 228}","new_name":"f6b2 step a","new_text":"t1"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 230}","new_name":"f6b2 step c","new_text":"t0"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 229}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_text\u0026$deltatoken=f6b2-token"}
+--- changes|token=f6b2-token: a delta GET without $select (members by name)
+> GET /api/data/v9.2/new_f6b2tracks?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","createdon":"{date}","modifiedon":"{date}","new_f6b2trackid":"{a:row 231}","new_name":"f6b2 step a","new_secret":"s0","new_text":"t1","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.etag":"W/\u0022{etag}\u0022","_createdby_value":"{user}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{user}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_owningbusinessunit_value":"{businessunit}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owninguser_value":"{user}","_owninguser_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owninguser","_owninguser_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","createdon":"{date}","modifiedon":"{date}","new_f6b2trackid":"{a:row 233}","new_name":"f6b2 step c","new_text":"t0","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 232}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$deltatoken=f6b2-token"}
+--- changes|token=f6b2-token: /$count
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: text/plain
+< 3
+--- changes|replace: a delta GET with $select
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text&$deltatoken={start token}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- changes|replace: a delta GET without $select (members by name)
+> GET /api/data/v9.2/new_f6b2tracks?$deltatoken={start token}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- changes|replace: /$count
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken={start token}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- changes|nullitem: a delta GET with $select
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text&$deltatoken={start token}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- changes|nullitem: a delta GET without $select (members by name)
+> GET /api/data/v9.2/new_f6b2tracks?$deltatoken={start token}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040216","message":"An unexpected error occurred."}}
+--- changes|nullitem: /$count
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: text/plain
+< 4

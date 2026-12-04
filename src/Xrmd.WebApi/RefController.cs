@@ -1,21 +1,21 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
 /// Association by reference on collection-valued navigation properties (the navigation property is the relationship
-/// <c>SchemaName</c>), translated to <see cref="AssociateRequest"/>/<see cref="DisassociateRequest"/> and executed through
-/// <see cref="OrganizationService"/> so that every security check and plugin step applies.
+/// <c>SchemaName</c>), translated to a model Associate or Disassociate request and executed through the organization service's model
+/// door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>) as the SDK message is.
 /// <list type="bullet">
 /// <item><c>POST {entityset}({id})/{relationship}/$ref</c> with <c>{"@odata.id":"&lt;url&gt;"}</c>: 204.</item>
 /// <item><c>DELETE {entityset}({id})/{relationship}({relatedid})/$ref</c> or <c>…/{relationship}/$ref?$id=&lt;url&gt;</c>: 204.</item>
@@ -26,6 +26,28 @@ namespace Xrmd.WebApi;
 public static class RefController
 {
     private const string ODataId = "@odata.id";
+
+    /// <summary>
+    /// The messages the routes send through the organization service's model door: each one a message the door takes, so the door's
+    /// refusal of another name is never an HTTP answer. A model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { Associate, Disassociate }
+
+    /// <summary>
+    /// The model request <paramref name="message"/> on <paramref name="target"/>, relationship <paramref name="navigation"/> and the
+    /// one record <paramref name="related"/>, its parameters in the order the SDK request's initializer set them.
+    /// </summary>
+    private static Request DoorRequest(DoorMessage message, RecordReference target, string navigation, RecordReference related) =>
+        new Request
+        {
+            Name = message.ToString(),
+            Parameters =
+            {
+                ["Target"] = target,
+                ["Relationship"] = new RelationshipName(navigation, null),
+                ["RelatedEntities"] = new RecordReferenceCollection { related },
+            },
+        };
 
     public static IEndpointRouteBuilder MapRefEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -52,13 +74,13 @@ public static class RefController
         HttpContext context, IMetadataStore store, OrganizationService service, string segment, string navigation)
     {
         var target = ParseTarget(store, segment);
-        EntityReference related;
+        RecordReference related;
         if (ODataJson.TrySplitKeySegment(navigation, out var name, out var key))
         {
             if (!Guid.TryParseExact(key, "D", out var id))
                 throw XrmdFaultException.InvalidArgument($"Invalid key '{key}' for navigation property '{name}': a GUID is expected.");
             navigation = name;
-            related = new EntityReference(RelatedEntity(store, navigation, target.LogicalName), id);
+            related = new RecordReference { LogicalName = RelatedEntity(store, navigation, target.LogicalName), Id = id };
         }
         else
         {
@@ -72,38 +94,34 @@ public static class RefController
     }
 
     private static async Task<IResult> ExecuteAsync(HttpContext context, OrganizationService service, IMetadataStore store,
-        EntityReference target, string navigation, EntityReference related, bool associate)
+        RecordReference target, string navigation, RecordReference related, bool associate)
     {
         // Fail explicitly on a navigation property that is not a relationship, or a record of the wrong entity.
         var expected = RelatedEntity(store, navigation, target.LogicalName);
         if (related.LogicalName != expected)
             throw XrmdFaultException.InvalidArgument(
                 $"Navigation property '{navigation}' of '{target.LogicalName}' refers to '{expected}' records, not '{related.LogicalName}'.");
-        var relationship = new Relationship(navigation);
-        var references = new EntityReferenceCollection { related };
-        OrganizationRequest request = associate
-            ? new AssociateRequest { Target = target, Relationship = relationship, RelatedEntities = references }
-            : new DisassociateRequest { Target = target, Relationship = relationship, RelatedEntities = references };
-        await service.ExecuteAsync(request, context.RequestAborted);
+        await service.ExecuteAsync(DoorRequest(associate ? DoorMessage.Associate : DoorMessage.Disassociate, target, navigation, related),
+            context.RequestAborted);
         context.Response.Headers["OData-Version"] = "4.0";
         return Results.NoContent();
     }
 
     /// <summary>The record of <c>{entityset}({guid})</c>.</summary>
-    private static EntityReference ParseTarget(IMetadataStore store, string segment)
+    private static RecordReference ParseTarget(IMetadataStore store, string segment)
     {
         if (!ODataJson.TrySplitKeySegment(segment, out var setName, out var keyText))
             throw XrmdFaultException.InvalidArgument($"The navigation property requires a record: '{setName}(<id>)'.");
         var m = store.GetTableBySetName(setName)
                 ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         return Guid.TryParseExact(keyText, "D", out var id)
-            ? new EntityReference(m.LogicalName, id)
+            ? new RecordReference { LogicalName = m.LogicalName!, Id = id }
             : throw XrmdFaultException.InvalidArgument(
                 $"Invalid key '{keyText}' for entity set '{setName}': only the primary key (a GUID) is supported.");
     }
 
     /// <summary>The record of an <c>@odata.id</c>/<c>$id</c> URL: the last path segment <c>{entityset}({guid})</c> of an absolute or relative URL.</summary>
-    public static EntityReference ParseReference(IMetadataStore store, string url)
+    public static RecordReference ParseReference(IMetadataStore store, string url)
     {
         var path = url;
         if (Uri.TryCreate(url, UriKind.Absolute, out var absolute)) path = absolute.AbsolutePath;
@@ -114,7 +132,7 @@ public static class RefController
             throw XrmdFaultException.InvalidArgument($"Invalid record reference '{url}': expected \"<service root>/<entityset>(<id>)\".");
         var m = store.GetTableBySetName(setName)
                 ?? throw XrmdFaultException.InvalidArgument($"Invalid record reference '{url}': entity set '{setName}' does not exist.");
-        return new EntityReference(m.LogicalName, id);
+        return new RecordReference { LogicalName = m.LogicalName!, Id = id };
     }
 
     /// <summary>The entity on the other side of relationship <paramref name="navigation"/> seen from <paramref name="targetEntity"/>.</summary>

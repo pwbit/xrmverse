@@ -222,16 +222,17 @@ describes it. The requests run in order, and the responses come back in the same
 - **What a change set can hold.** Record writes (POST, PATCH, DELETE on an entity set), `$ref`, and actions. A GET is
   refused. Anything that commits in a transaction of its own is refused with a 400 instead of running outside the
   change set: metadata, file columns, solution messages (import, upgrade, uninstall, the delete of a solution row), audit
-  and autonumber messages, and writes on elastic tables (Learn: elastic tables do not support multi-record
-  transactions).
+  and autonumber messages. Writes on the entity set of an elastic table (POST, PATCH, DELETE) are refused too (Learn:
+  elastic tables do not support multi-record transactions). That refusal looks only at the table of the request's
+  `Target`: a `$ref` POST on a 1:N relationship from a standard table to an elastic table has the standard table as its
+  `Target`, so it is not refused, and it sets the elastic row's lookup inside the change set. This is to be verified
+  against Dataverse; see [Known issues](known-issues.md).
 - **Errors.** The first failed request stops the batch, and the batch's status is that request's status. With
   `Prefer: odata.continue-on-error` the batch runs the rest and answers 200.
 - **Line breaks.** The body needs CRLF line breaks between parts, as Learn requires.
 
 ## Edge cases worth knowing
 
-- `Upsert` takes the id lock before the inner privilege check. A caller without the privilege therefore gets a 403 whose text
-  depends on the row: it names the Write privilege when the id exists and the Create privilege when it does not.
 - Bulk pre-images are read for the targets as they were validated, before the PreOperation stage. A PreOperation step that
   adds, removes or reorders items in `Targets` breaks the alignment between `Targets` and the image collections.
 - A `DeleteMultiple` step on a standard table gets the same "is not an event on the standard table" refusal as a step on

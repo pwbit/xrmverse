@@ -23,7 +23,7 @@ namespace Xrmd.Integration.Tests;
 /// </summary>
 public static class TestServices
 {
-    private sealed record StubUser(Guid ObjectId, string Name = "stub", Guid? CallerId = null, Guid? CallerObjectId = null) : ICurrentUser;
+    internal sealed record StubUser(Guid ObjectId, string Name = "stub", Guid? CallerId = null, Guid? CallerObjectId = null) : ICurrentUser;
 
     /// <summary>The <see cref="Caller"/> the Core resolves for the user with Entra object id <paramref name="objectId"/>.</summary>
     public static Task<Caller> CallerAsync(IServiceProvider sp, Guid objectId) =>
@@ -136,7 +136,7 @@ public static class TestServices
             sp.GetRequiredService<IDbConnectionFactory>());
     }
 
-    private static (CoreOperations Ops, PipelineExecutor Executor) NewCore(IServiceProvider sp, PluginRunner? runner = null,
+    internal static (CoreOperations Ops, PipelineExecutor Executor) NewCore(IServiceProvider sp, PluginRunner? runner = null,
         Xrmd.Files.FileColumnService? files = null, ILogger<PipelineExecutor>? logger = null,
         ILogger<Xrmd.Pipeline.CustomApis.CustomApiAuthoring>? authoringLogger = null)
     {

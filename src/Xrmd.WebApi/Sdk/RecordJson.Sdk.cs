@@ -8,8 +8,8 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.WebApi;
 
 // S.2f6b1: the SDK half of the record JSON. The writer and the reader work on the model records (ODataJson.cs,
-// EntityCollectionJson.cs); these shims keep the SDK signatures for the callers not moved to the model yet (DeltaQuery,
-// S.2f6b2; the action and function files, including ActionController, QueueActions, DuplicateDetectionActions and AuditEndpoints, S.2f6c; MCP, S.2h): each converts with SdkRecords and calls its model twin. They go with their last caller.
+// EntityCollectionJson.cs); these shims keep the SDK signatures for the callers not moved to the model yet (the action
+// and function files, including ActionController, QueueActions, DuplicateDetectionActions and AuditEndpoints, S.2f6c; MCP, S.2h): each converts with SdkRecords and calls its model twin. They go with their last caller.
 
 public static partial class ODataJson
 {

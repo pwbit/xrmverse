@@ -1,0 +1,109 @@
+==== a secured column ====
+--- $select=new_name,new_secret
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_secret)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 401}","new_name":"f6b2 page secret","new_secret":"s1"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret\u0026$deltatoken={token}"}
+--- $select=new_name,new_secret
+> (as a reader with Global read and no field permission)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_secret)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 401}","new_name":"f6b2 page secret"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret\u0026$deltatoken={token}"}
+--- $select=new_name,new_secret, Prefer: odata.include-annotations="*"
+> (as a reader with Global read and no field permission)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret&$deltatoken={start token}
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.include-annotations="*"
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_secret)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 401}","new_name":"f6b2 page secret"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_secret\u0026$deltatoken={token}"}
+==== $select naming a hidden column ====
+--- the party list column to of email
+> GET /api/data/v9.2/emails?$select=subject,to
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The entity set \u0027emails\u0027 cannot be read with odata.track-changes or $deltatoken: change tracking is off on table \u0027email\u0027."}}
+--- a column new_f6b2track does not have
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_f6b2nosuch
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Could not find a property named \u0027new_f6b2nosuch\u0027 on type \u0027Microsoft.Dynamics.CRM.new_f6b2track\u0027."}}
+==== a row created and deleted between two tokens ====
+--- the delta
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)/$delta","value":[{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 402}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$deltatoken={token}"}
+==== rows whose new_name is null ====
+--- the delta
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text,new_secret&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_text,new_secret)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 403}","new_text":"f6b2 page no name"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 404}","new_text":"f6b2 page no name either","new_secret":"s2"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_text,new_secret\u0026$deltatoken={token}"}
+--- the delta
+> (as a reader with Global read and no field permission)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,new_text,new_secret&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,new_text,new_secret)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 403}","new_text":"f6b2 page no name"},{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 404}","new_text":"f6b2 page no name either"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,new_text,new_secret\u0026$deltatoken={token}"}
+==== formatted values ====
+--- Prefer: odata.include-annotations="*"
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,statecode,createdon&$deltatoken={start token}
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.include-annotations="*"
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,statecode,createdon)/$delta","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 405}","new_name":"f6b2 page formatted","statecode@OData.Community.Display.V1.FormattedValue":"Active","statecode":0,"createdon@OData.Community.Display.V1.FormattedValue":"{date}","createdon":"{date}"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,statecode,createdon\u0026$deltatoken={token}"}
+--- Prefer: odata.include-annotations="*", a first sync
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name,statecode
+> Prefer: odata.track-changes,odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.track-changes,odata.include-annotations="*"
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name,statecode)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 405}","new_name":"f6b2 page formatted","statecode@OData.Community.Display.V1.FormattedValue":"Active","statecode":0}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name,statecode\u0026$deltatoken={token}"}
+==== $count=true ====
+--- $count=true on a delta
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$count=true&$deltatoken={start token}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)/$delta","@odata.count":2,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 407}","new_name":"f6b2 page count 2"},{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 406}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$count=true\u0026$deltatoken={token}"}
+--- $count=true on a delta, Prefer: odata.maxpagesize=1
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$count=true&$deltatoken={start token}
+> Prefer: odata.maxpagesize=1
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.maxpagesize=1
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)/$delta","@odata.count":2,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 407}","new_name":"f6b2 page count 2"}],"@odata.nextLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$count=true\u0026$deltatoken={start token}\u0026$skiptoken=%3Ccookie%20pagenumber%3D%222%22%20pagingcookie%3D%22{cookie:d}%22%20istracking%3D%22True%22%20%2F%3E"}
+--- the next link
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$count=true&$deltatoken={start token}&$skiptoken=%3Ccookie%20pagenumber%3D%222%22%20pagingcookie%3D%22{cookie:d}%22%20istracking%3D%22True%22%20%2F%3E
+> Prefer: odata.maxpagesize=1
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.maxpagesize=1
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)/$delta","@odata.count":2,"value":[{"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks/$deletedEntity","id":"{a:row 406}","reason":"deleted"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$count=true\u0026$deltatoken={token}"}
+--- $count=true on a first sync
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$count=true
+> Prefer: odata.track-changes
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.track-changes
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)","@odata.count":1,"value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:row 407}","new_name":"f6b2 page count 2"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$count=true\u0026$deltatoken={token}"}

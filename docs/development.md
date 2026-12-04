@@ -171,7 +171,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b, then S.2f6c and S.2f6d, then the TDS endpoint (S.2f7).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2359,6 +2359,131 @@ captured on the code before the change. Pull request #425.
   `OrganizationModelDoorTests` (about 15 to 18 seconds on SQL Server, with one organization of its own for the migration-lock
   cases), `RecordJsonTests` and `WebApiRecordModelTests`. The budget is the CI integration shards within 10% of the S.2f6a
   pull request run (#423), sum and slowest shard.
+
+### Relations and change pages on the organization service's model door (S.2f6b2a)
+
+S.2f6b2a lets the organization service's model door take Associate, Disassociate and RetrieveEntityChanges, and puts the
+Web API's `$ref` routes (`RefController`) and its delta queries (`DeltaQuery`) on that door. It is the first part of S.2f6b2.
+Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body bytes, `$batch` included),
+every fault (code, status, text and which check comes first), every plug-in context, webhook body and queued job context,
+every MCP tool answer, every stored row and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-relation-golden/` were captured on the code before the change. Pull request #427.
+
+- **The split of S.2f6b2.** Measured before the plan, the three Web API files of S.2f6b2 hold 623 lines, 37 of them naming
+  an SDK record or message type: `ElasticEndpoints.cs` 218 (14), `DeltaQuery.cs` 262 (10) and `RefController.cs` 143 (13).
+  They reach the organization service on paths of different weight. Associate, Disassociate and RetrieveEntityChanges take
+  the SDK edge's default branch, one pipeline run of the caller's own request, and the model already has every value they
+  carry (`RecordReference`, `RecordReferenceCollection`, `RelationshipName`, `ColumnSelection`, `QueryPaging`,
+  `RecordChanges`). The four bulk messages take two paths: the standard path (the targets prepared, each target validated,
+  then one run) and the elastic fan-out (a loop of single requests on a request chain, whose answer is built from the singles'
+  responses). Neither the preparation of the targets nor that answer has a model twin yet, and `ElasticEndpoints.ToRequest` is
+  a public reader that answers typed SDK requests. So S.2f6b2 is split by path, the single-run messages first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6b2a (done) | The door takes Associate, Disassociate and RetrieveEntityChanges; `RefController` and `DeltaQuery` on the door (Web API 22 → 21) |
+  | S.2f6b2b | The door takes the four bulk messages (the standard path and the elastic fan-out on the model, with model twins of the target preparation and of the fan-out's answer); `ElasticEndpoints` on the door, `ToRequest` kept as an SDK shim for its tests |
+
+  The three messages of S.2f6b2a have the S.2f6b1 shape (the SDK edge's checks, then one run of one request) and need no new
+  model member. The bulk path carries rules of its own (two branches, a request chain, per-target faults, two missing model
+  twins, a public SDK-typed reader), so it gets a plan, probes and a gate of its own. Not in S.2f6b2a: `ElasticEndpoints` and
+  the bulk messages of the door (S.2f6b2b); the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the
+  action and function files keep calling them); `MetadataController.cs` (S.2f6d).
+- **The door's three new messages.** On the code before the change, the SDK edge sends all three names to its default
+  branch: the migration lock and the change-set rules, and one run of the caller's request. The door copies that branch. It
+  adds the three names to its name filter (compared ordinal, as the S.2f6b1 names) and to its switch:
+
+  | Message | Checks | Request run | Answer |
+  |---|---|---|---|
+  | Associate, Disassociate | the migration lock and the change-set rules, as for every door message | the caller's model request itself, with its parameters in the caller's order | the model entry's response as it is (no result) |
+  | RetrieveEntityChanges | the same | the same | the model entry's response as it is: `EntityChanges` holds the page, a `RecordChanges` whose rows are the core's own records, refilled from the steps' `OutputParameters` when a step read it; a page a step left with no model twin stays the SDK object it is (below) |
+
+  The door runs these requests as it runs every other message (the change-set session, the pipeline's model entry), so a
+  step sees the same typed request with the same parameters as through the SDK edge, and the faults are the same, with the
+  same texts, in the same order. Any other name keeps the S.2f6b1 `NotSupportedException` with its text unchanged; S.2f6b2b
+  adds the bulk names. The door's XML documentation lists the eight names it takes. No public member is added:
+  `OrganizationService.ExecuteAsync(Request, CancellationToken)` takes the three names, and nothing else in `src/Xrmd.Core`
+  changes.
+- **The `$ref` routes on the door.** Every check, text and order of `RefController` stays; only the types and the call
+  change, and the file names no SDK type:
+  - the target, the `@odata.id` reference and the related reference of a DELETE by key are `RecordReference`s;
+    `RefController.ParseReference(IMetadataStore, string)` answers a `RecordReference` (its callers read `LogicalName` and
+    `Id`, which the model type has, so `RefRoutingTests` does not change);
+  - the requests are made in one place, from a private enumeration of the door's names (`Associate`, `Disassociate`), with
+    `Target`, `Relationship` (a `RelationshipName`) and `RelatedEntities` (a `RecordReferenceCollection`) in the order the SDK
+    request set them, and sent through `ExecuteAsync(Request, CancellationToken)`; the answer is not read, as before.
+- **The delta queries on the door, and the page reader.** Every check, text, header and link of `DeltaQuery` stays:
+  - the request is made in one place, from a private enumeration with the one name `RetrieveEntityChanges`, with
+    `EntityName`, `DataVersion` (present, null on a first sync), `PageInfo` (a `QueryPaging` with the page size, the page
+    number and the paging cookie) and `Columns`, in the order a step sees them today;
+  - the columns are a `ColumnSelection` (the `$select` columns, the visible columns, or all columns), and `/$count` reads the
+    primary id column only, as before;
+  - the updated rows are written by the model `EntityCollectionJson.ToJson(RecordCollection, …)` of S.2f6b1, and the
+    deletions are read from the removed items' ids.
+
+  `DeltaQuery` is now an `internal static partial` class. `DeltaQuery.cs` names no SDK type; its SDK half,
+  `src/Xrmd.WebApi/Sdk/DeltaQuery.Sdk.cs`, holds one member, `PageOf(object?)`, which reads the change page the door
+  answers: a `RecordChanges` as it is; an SDK change page, which a post-operation step can leave with no model twin (an item
+  with a null record, a value the model page does not carry, a type of the step's own), copied into a new `RecordChanges` item
+  by item with its token, paging cookie and `MoreRecords`; a page whose list of changes is null fails, as before, with the
+  same 500. The rest of the route runs on the model page as it ran on the SDK page, so such a page answers what it answered
+  before in every case the probes pin. A shim rather than a refusal, because those pages are reachable today through a
+  step, and refusing them would turn some of today's answers into errors. The shim goes with S.2i, when a step can no
+  longer leave an SDK page.
+- **Why nothing changes.** The door runs the SDK edge's branch for these names, with the same checks in the same order, and
+  runs the caller's request itself, so the steps see the same typed request with the same parameters, and faults, plug-in
+  contexts, webhook bodies and queued contexts stay. The routes build the same request with the same parameters in the same
+  order, and write the same JSON from the twin of the same page (the model writer was shown equal to the SDK writer in
+  S.2f6b1). No SDK member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At
+  run time a route builds a model request instead of an SDK request the edge read in, and the delta writes the core's
+  records instead of the copies the boundary still makes for the steps: the same work.
+- **The tests.** No golden is regenerated. One existing line changes: `OrganizationModelDoorTests.Door_takes_only_its_messages`
+  named `Associate` among the names the door refuses; it now names `Assign`, which the door still refuses, and its summary
+  lists the eight names the door takes. The test plug-in `BridgeProbePlugin` gains two modes, `related|add` and
+  `relationship|replace`, for steps at stage 20 of Associate; no existing mode changes. New:
+  - `WebApiRelationProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Pages_are_todays`, captured before any change; `Ref_and_delta_routes_name_no_sdk_type`, which
+    checks by reflection that no member of `RefController` and `DeltaQuery` (and of their nested and compiler-made types)
+    names an SDK type, `PageOf` excepted; and `Ref_and_delta_routes_send_only_door_messages`, which checks that the names the
+    routes send pass the door's name filter and that the door answers each with the 400 of a missing parameter, never the
+    refusal of a name it does not take.
+  - `OrganizationRelationDoorTests` (integration): runs each case through the door and through the SDK member and compares
+    the outcome, the request after the call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the
+    stored links and lookups (the contexts, faults and steps cases, and the migration-lock cases on an organization of its own).
+  - `DeltaPageTests` (`Xrmd.WebApi.Tests`): `PageOf` on a model page, on an SDK page, on an item of no known kind, on a page
+    with no list of changes and on a value that is no change page.
+  - `WebApiRelationModelTests` (`Xrmd.Repository.Tests`): `RefController.cs` and `DeltaQuery.cs` use no SDK namespace and
+    build only door requests, and the shim file declares only `PageOf`.
+- **What the probes pinned.** `tests/fixtures/webapi-relation-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each message the routes send: the `$ref` POST and DELETE (by key and with `$id=`) on an N:N, a 1:N, and the
+    `systemuserroles_association` and `teammembership_association` relationships; a first sync, a delta with an update and a
+    deletion, both pages of a delta read one row at a time, and `/$count` of a delta. It shows the parameters of each message
+    in the order a step sees them: `Target`, `Relationship`, `RelatedEntities`; `EntityName`, `DataVersion`, `PageInfo`,
+    `Columns`.
+  - `steps.txt`: a pre-operation step that appends a related record or replaces the relationship of an Associate, and a
+    post-operation step that changes, drops, replaces or extends the change page of RetrieveEntityChanges, each read by a
+    delta with and without `$select` and by `/$count`.
+  - `faults.txt`: pairs of inputs that differ by one, each answered by the check that comes first; a `$batch` change set
+    with a `$ref` POST; the same messages through the organization service's SDK members under the migration lock and in a
+    change set.
+  - `pages.txt`: a secured column, a `$select` naming the party list column `to` of `email` or a column the table does not
+    have, a row created and deleted between two tokens, rows whose primary column is null, formatted values, and
+    `$count=true` on a delta and a first sync.
+
+  Found while probing: the row "Elastic table writes in a change set" of [Known issues and limitations](known-issues.md)
+  now says which requests the refusal looks at: a `$ref` POST on a 1:N relationship from a standard table to an elastic table
+  is not refused in a change set. Three answers are not yet checked against Dataverse (tracked in issue #428, to be
+  verified against Dataverse): a `$ref` DELETE of a pair that is not linked answers 204, the messages registered steps see
+  for a `$ref` on a 1:N relationship, and that `$ref` POST in a change set.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 22 → 21 (`RefController.cs` and `DeltaQuery.cs` name no SDK
+  namespace any more; `Sdk/DeltaQuery.Sdk.cs` is new); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and
+  every other project as before. `tests/fixtures/sdk-free-assemblies.json` is unchanged. At run time the routes do the same
+  work (above). The tests gain `WebApiRelationProbeTests` (about 10 to 15 seconds on SQL Server on a fresh database, most of
+  it making its tracked table, and about 3 seconds once the table exists; about 8 to 10 seconds on PostgreSQL; no
+  organization of its own), `OrganizationRelationDoorTests` (one organization of its own for the migration-lock cases),
+  `DeltaPageTests` and `WebApiRelationModelTests`. The budget is the CI integration shards within 10% of the S.2f6b1 pull
+  request run (#425), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

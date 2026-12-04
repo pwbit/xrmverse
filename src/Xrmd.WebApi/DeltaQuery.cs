@@ -5,21 +5,22 @@ using System.Xml;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The Web API delta queries of change tracking (plan 2.13, ruling C12), run as a <c>RetrieveEntityChanges</c> request through the
-/// organization pipeline (<see cref="OrganizationService.ExecuteAsync"/>): the Global read guard, the plug-in steps and the error
-/// mapping are those of the SDK message.
+/// The Web API delta queries of change tracking (plan 2.13, ruling C12), run as a model <c>RetrieveEntityChanges</c> request through
+/// the organization service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>): the Global read
+/// guard, the plug-in steps and the error mapping are those of the SDK message. The page is read by <see cref="PageOf"/>
+/// (<c>Sdk/DeltaQuery.Sdk.cs</c>).
 /// <list type="bullet">
 /// <item><c>GET {entityset}</c> with <c>Prefer: odata.track-changes</c>: every row, <c>Preference-Applied: odata.track-changes</c>
 /// and, on the last page, an <c>@odata.deltaLink</c>: the request URL with <c>$deltatoken={DataToken}</c> (URL-encoded).</item>
@@ -34,7 +35,7 @@ namespace Xrmd.WebApi;
 /// <c>$apply</c>, <c>fetchXml</c>) give 400, as does tracking on a table without <c>ChangeTrackingEnabled</c>.</item>
 /// </list>
 /// </summary>
-internal static class DeltaQuery
+internal static partial class DeltaQuery
 {
     /// <summary>The preference that starts change tracking.</summary>
     public const string TrackChanges = "odata.track-changes";
@@ -49,6 +50,31 @@ internal static class DeltaQuery
 
     /// <summary>The system query options a tracked query takes.</summary>
     private static readonly string[] Allowed = [Select, Count, SkipToken, DeltaToken];
+
+    /// <summary>
+    /// The messages the routes send through the organization service's model door: each one a message the door takes, so the door's
+    /// refusal of another name is never an HTTP answer. A model request of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { RetrieveEntityChanges }
+
+    /// <summary>
+    /// The model request <paramref name="message"/> on table <paramref name="m"/>: its parameters in the order the steps saw them when
+    /// the route sent the SDK request (<c>EntityName</c>, <c>DataVersion</c>, <c>PageInfo</c>, <c>Columns</c>), each key present whatever
+    /// its value (a null <c>DataVersion</c> on a first sync).
+    /// </summary>
+    private static Request DoorRequest(DoorMessage message, TableDefinition m, ColumnSelection columns, string? token, int pageSize,
+        int pageNumber, string? cookie) =>
+        new Request
+        {
+            Name = message.ToString(),
+            Parameters =
+            {
+                ["EntityName"] = m.LogicalName,
+                ["DataVersion"] = token,
+                ["PageInfo"] = new QueryPaging { Count = pageSize, PageNumber = pageNumber, PagingCookie = cookie },
+                ["Columns"] = columns,
+            },
+        };
 
     /// <summary>
     /// True when the GET of a collection is a change tracking read: <c>Prefer: odata.track-changes</c>, a <c>$deltatoken</c>, or the
@@ -75,11 +101,12 @@ internal static class DeltaQuery
         var select = SelectList(request);
         var changes = await ExecuteAsync(service, m, Columns(parser, m, request), token, size, page, cookie, context.RequestAborted);
 
-        var updated = new EntityCollection(changes.Changes.OfType<NewOrUpdatedItem>().Select(i => i.NewOrUpdatedEntity).ToList())
+        var updated = new RecordCollection
         {
+            Records = [.. changes.Changes.OfType<ChangedRecord>().Select(c => c.NewOrUpdatedEntity!)],
             TotalRecordCount = -1,
         };
-        var unreadable = updated.Entities.Any(e => e.Attributes.Values.Any(v => v is null))
+        var unreadable = updated.Records.Any(e => e.Attributes.Values.Any(v => v is null))
             ? await service.UnreadableColumnsAsync([m.LogicalName!], context.RequestAborted)
             : null;
         var baseUrl = ODataJson.BaseUrl(request);
@@ -95,13 +122,13 @@ internal static class DeltaQuery
             json["value"] = value;
         }
         var entries = json["value"]!.AsArray();
-        foreach (var deleted in changes.Changes.OfType<RemovedOrDeletedItem>())
-            entries.Add(ODataJson.DeletedEntryJson(baseUrl, m.EntitySetName!, deleted.RemovedItem.Id));
+        foreach (var deleted in changes.Changes.OfType<RemovedRecord>())
+            entries.Add(ODataJson.DeletedEntryJson(baseUrl, m.EntitySetName!, deleted.RemovedItem!.Id));
 
         if (changes.MoreRecords)
             json["@odata.nextLink"] = Link(request, [SkipToken], (SkipToken, FormatSkipToken(page + 1, changes.PagingCookie)));
         else
-            json["@odata.deltaLink"] = Link(request, [SkipToken, DeltaToken], (DeltaToken, changes.DataToken));
+            json["@odata.deltaLink"] = Link(request, [SkipToken, DeltaToken], (DeltaToken, changes.DataToken!));
 
         var applied = new List<string>();
         if (prefersTracking) applied.Add(TrackChanges);
@@ -162,7 +189,7 @@ internal static class DeltaQuery
     /// <summary>Every change since <paramref name="token"/>, all pages of 5000, through the pipeline.</summary>
     private static async Task<int> CountAsync(OrganizationService service, TableDefinition m, string? token, CancellationToken ct)
     {
-        var columns = new ColumnSet(SystemAttributes.PrimaryIdName(m));
+        var columns = new ColumnSelection { Columns = [SystemAttributes.PrimaryIdName(m)] };
         var total = 0;
         string? cookie = null;
         for (var page = 1; ; page++)
@@ -174,31 +201,28 @@ internal static class DeltaQuery
         }
     }
 
-    /// <summary>RetrieveEntityChanges through the organization pipeline (plug-in steps, the Global read guard, the error mapping).</summary>
-    private static async Task<BusinessEntityChanges> ExecuteAsync(OrganizationService service, TableDefinition m, ColumnSet columns,
+    /// <summary>
+    /// RetrieveEntityChanges through the organization service's model door (plug-in steps, the Global read guard, the error mapping):
+    /// the page of its <c>EntityChanges</c>, read by <see cref="PageOf"/>.
+    /// </summary>
+    private static async Task<RecordChanges> ExecuteAsync(OrganizationService service, TableDefinition m, ColumnSelection columns,
         string? token, int pageSize, int pageNumber, string? cookie, CancellationToken ct)
     {
-        var request = new RetrieveEntityChangesRequest
-        {
-            EntityName = m.LogicalName,
-            Columns = columns,
-            DataVersion = token,
-            PageInfo = new PagingInfo { Count = pageSize, PageNumber = pageNumber, PagingCookie = cookie },
-        };
-        var response = await service.ExecuteAsync(request, ct);
-        return response.Results.TryGetValue("EntityChanges", out var value) && value is BusinessEntityChanges changes
-            ? changes
-            : throw new InvalidOperationException("RetrieveEntityChanges returned no EntityChanges.");
+        var response = await service.ExecuteAsync(
+            DoorRequest(DoorMessage.RetrieveEntityChanges, m, columns, token, pageSize, pageNumber, cookie), ct);
+        return PageOf(response.Results.TryGetValue("EntityChanges", out var value) ? value : null);
     }
 
     /// <summary>The <c>$select</c> columns (validated as on a query), or every visible column without <c>$select</c>.</summary>
-    private static ColumnSet Columns(ODataQueryParser parser, TableDefinition m, HttpRequest request)
+    private static ColumnSelection Columns(ODataQueryParser parser, TableDefinition m, HttpRequest request)
     {
         var select = new Dictionary<string, StringValues>(StringComparer.Ordinal);
         if (Value(request.Query, Select) is { } text) select[Select] = text;
         var root = parser.Parse(m, new QueryCollection(select), null, null).Root;
-        if (!root.AllColumns && root.Columns.Count > 0) return new ColumnSet(root.Columns.Select(c => c.Attribute).Distinct().ToArray());
-        return WebApiHiddenAttributes.VisibleColumns(m) is { } visible ? new ColumnSet(visible.ToArray()) : new ColumnSet(true);
+        if (!root.AllColumns && root.Columns.Count > 0) return new ColumnSelection { Columns = [.. root.Columns.Select(c => c.Attribute).Distinct()] };
+        return WebApiHiddenAttributes.VisibleColumns(m) is { } visible
+            ? new ColumnSelection { Columns = [.. visible] }
+            : new ColumnSelection { AllColumns = true };
     }
 
     /// <summary>The <c>$select</c> items as written by the client (echoed in <c>@odata.context</c>).</summary>

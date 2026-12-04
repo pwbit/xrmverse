@@ -839,8 +839,8 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
     // ==== Door_takes_only_its_messages =============================================================================================
 
     /// <summary>
-    /// The door takes Create, Retrieve, Update, Upsert and Delete (names compared ordinal); any other name is refused with a
-    /// <see cref="NotSupportedException"/> before any check, and nothing is written.
+    /// The door takes Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate and RetrieveEntityChanges (names compared
+    /// ordinal); any other name is refused with a <see cref="NotSupportedException"/> before any check, and nothing is written.
     /// </summary>
     [Fact]
     public async Task Door_takes_only_its_messages()
@@ -860,7 +860,7 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
             kit.Services.GetRequiredService<StepRegistry>().Invalidate();
             var service = TestServices.NewOrganizationService(kit.Services, fx.AdminObjectId);
             var dumpsBefore = await DumpIdsAsync(kit);
-            foreach (var name in new[] { "Associate", "WhoAmI", "RetrieveMultiple", "create", "CreateMultiple" })
+            foreach (var name in new[] { "Assign", "WhoAmI", "RetrieveMultiple", "create", "CreateMultiple" })
             {
                 var request = new ModelRequest { Name = name, Parameters = { ["Target"] = new ModelRecord(Plain, id) { ["new_name"] = "f6b door refused" } } };
                 var call = () => service.ExecuteAsync(request);

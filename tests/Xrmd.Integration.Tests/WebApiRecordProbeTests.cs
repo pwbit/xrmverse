@@ -173,7 +173,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     /// Runs every step, each in a <c>try</c>/<c>finally</c> of its own (a failing step does not stop the next one); the first failure
     /// is thrown at the end.
     /// </summary>
-    private static async Task StepsAsync(params Func<Task>[] steps)
+    internal static async Task StepsAsync(params Func<Task>[] steps)
     {
         Exception? first = null;
         foreach (var step in steps)
@@ -201,7 +201,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         () => kit.ExecAsync($"DELETE FROM data.account WHERE accountid IN ({InList(ids)})"));
 
     /// <summary>Deletes the steps and plug-in types of <paramref name="steps"/> and <paramref name="types"/> by id, then invalidates the step registry.</summary>
-    private static Task ForgetRegistrationsAsync(CoreScenarioKit kit, IEnumerable<Guid> steps, IEnumerable<Guid> types) => StepsAsync(
+    internal static Task ForgetRegistrationsAsync(CoreScenarioKit kit, IEnumerable<Guid> steps, IEnumerable<Guid> types) => StepsAsync(
     [
         .. steps.ToList().Select<Guid, Func<Task>>(step => () =>
             TestSql.ExecAsync(kit.ConnectionString, "DELETE FROM data.sdkmessageprocessingstep WHERE sdkmessageprocessingstepid = @id", ("@id", step))),
@@ -215,7 +215,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     ]);
 
     /// <summary>Deletes the service endpoint <paramref name="endpoint"/>, its steps and its secret, by id.</summary>
-    private static Task ForgetEndpointAsync(CoreScenarioKit kit, Guid endpoint) => StepsAsync(
+    internal static Task ForgetEndpointAsync(CoreScenarioKit kit, Guid endpoint) => StepsAsync(
         () => TestSql.ExecAsync(kit.ConnectionString, "DELETE FROM data.sdkmessageprocessingstep WHERE eventhandler = @id", ("@id", endpoint)),
         async () =>
         {
@@ -231,11 +231,11 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         });
 
     /// <summary>The ids of the <c>pb_pipe2log</c> rows (the context dump's log).</summary>
-    private static async Task<HashSet<Guid>> DumpIdsAsync(CoreScenarioKit kit) =>
+    internal static async Task<HashSet<Guid>> DumpIdsAsync(CoreScenarioKit kit) =>
         [.. (await TestSql.RowsAsync(kit.ConnectionString, $"SELECT {TestEntities.PipeLog2}id FROM data.{TestEntities.PipeLog2}")).Select(r => (Guid)r[0]!)];
 
     /// <summary>Deletes, by id, the <c>pb_pipe2log</c> rows not in <paramref name="before"/> (the rows a case's steps wrote).</summary>
-    private static async Task ForgetDumpsAsync(CoreScenarioKit kit, HashSet<Guid> before)
+    internal static async Task ForgetDumpsAsync(CoreScenarioKit kit, HashSet<Guid> before)
     {
         foreach (var id in await DumpIdsAsync(kit))
             if (!before.Contains(id))
@@ -248,7 +248,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     /// The dumps the case's steps wrote (the <c>pb_pipe2log</c> rows not in <paramref name="before"/>), in their sequence order, each
     /// whole (without its <c>Seq:</c> line), the plug-in's identity tokens numbered <c>@1</c>, <c>@2</c>... in first-seen order.
     /// </summary>
-    private static async Task<string> DumpsAsync(CoreScenarioKit kit, HashSet<Guid> before)
+    internal static async Task<string> DumpsAsync(CoreScenarioKit kit, HashSet<Guid> before)
     {
         var dumps = new List<(int Seq, string Name, string Data)>();
         foreach (var row in await TestSql.RowsAsync(kit.ConnectionString, $"SELECT {TestEntities.PipeLog2}id, pb_name, pb_data FROM data.{TestEntities.PipeLog2}"))
@@ -270,14 +270,14 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     }
 
     /// <summary>The ids of the <c>asyncoperation</c> rows.</summary>
-    private static async Task<HashSet<Guid>> JobIdsAsync(CoreScenarioKit kit) =>
+    internal static async Task<HashSet<Guid>> JobIdsAsync(CoreScenarioKit kit) =>
         [.. (await TestSql.RowsAsync(kit.ConnectionString, "SELECT asyncoperationid FROM data.asyncoperation")).Select(r => (Guid)r[0]!)];
 
     /// <summary>
     /// Deletes, one id at a time, the <c>asyncoperation</c> rows not in the whole-table snapshot <paramref name="before"/>: the jobs the
     /// case queued (the <c>xrmd</c> collection runs one test at a time and the fixture's async worker is off).
     /// </summary>
-    private static async Task ForgetJobsAsync(CoreScenarioKit kit, HashSet<Guid> before)
+    internal static async Task ForgetJobsAsync(CoreScenarioKit kit, HashSet<Guid> before)
     {
         foreach (var id in await JobIdsAsync(kit))
             if (!before.Contains(id))
@@ -289,7 +289,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     private static readonly Regex XmlRowVersion = new(@"(<(\w+:)?RowVersion>)[^<]+");
 
     /// <summary>The jobs the case queued (the <c>asyncoperation</c> rows not in <paramref name="before"/>): name, message, state and the stored context.</summary>
-    private static async Task<string> JobsAsync(CoreScenarioKit kit, HashSet<Guid> before)
+    internal static async Task<string> JobsAsync(CoreScenarioKit kit, HashSet<Guid> before)
     {
         var jobs = (await TestSql.RowsAsync(kit.ConnectionString, "SELECT asyncoperationid, messagename, operationtype, statecode, data FROM data.asyncoperation"))
             .Where(r => !before.Contains((Guid)r[0]!)).ToList();
@@ -322,7 +322,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     /// A webhook body, indented with its members in the order received; dates and row versions by role (ids by the kit). With
     /// <paramref name="sortKeyValues"/>, every array of <c>{"key", "value"}</c> pairs is written sorted by key.
     /// </summary>
-    private static string Payload(string body, bool sortKeyValues)
+    internal static string Payload(string body, bool sortKeyValues)
     {
         var node = JsonNode.Parse(body)!;
         if (sortKeyValues) SortKeyValues(node);
@@ -350,18 +350,18 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         }
     }
 
-    private static string Indent(string text, int spaces)
+    internal static string Indent(string text, int spaces)
     {
         var pad = new string(' ', spaces);
         return string.Concat(text.TrimEnd('\n').Split('\n').Select(l => pad + l + "\n"));
     }
 
-    private static Exception Unwrap(Exception ex) => ex is AggregateException { InnerException: { } inner } ? inner : ex;
+    internal static Exception Unwrap(Exception ex) => ex is AggregateException { InnerException: { } inner } ? inner : ex;
 
     private static string OneLine(string text) => text.Replace("\r", "\\r", StringComparison.Ordinal).Replace("\n", "\\n", StringComparison.Ordinal);
 
     /// <summary><c>{type}|0x{code:X8}|{status}|{message}</c> of a fault.</summary>
-    private static string FaultText(Exception fault) => fault switch
+    internal static string FaultText(Exception fault) => fault switch
     {
         XrmdFaultException x => string.Create(CultureInfo.InvariantCulture, $"{x.GetType().Name}|0x{x.ErrorCode:X8}|{x.HttpStatus}|{OneLine(x.Message)}"),
         _ => fault.GetType().Name + "|-|-|" + OneLine(fault.Message),
@@ -444,7 +444,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     }
 
     /// <summary>A JSON object with its members written by name (ordinal); any other text as it is.</summary>
-    private static string SortMembers(string text)
+    internal static string SortMembers(string text)
     {
         if (JsonNode.Parse(text) is not JsonObject json) return text;
         var sorted = new JsonObject();
@@ -453,7 +453,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     }
 
     /// <summary>A JSON collection answer with the members of each record written by name; any other text as it is.</summary>
-    private static string SortRecordMembers(string text)
+    internal static string SortRecordMembers(string text)
     {
         if (JsonNode.Parse(text) is not JsonObject json || json["value"] is not JsonArray records) return SortMembers(text);
         var sorted = new JsonArray();
@@ -1213,7 +1213,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         kit.Store.GetTable(table)!.Attributes!.Single(a => a.LogicalName == column).IsSecured;
 
     /// <summary>Removes, by id, the users <paramref name="users"/> made with <see cref="CoreScenarioKit.UserAsync"/>, their role assignments and their roles.</summary>
-    private static async Task ForgetUsersAsync(CoreScenarioKit kit, IReadOnlyCollection<Guid> users)
+    internal static async Task ForgetUsersAsync(CoreScenarioKit kit, IReadOnlyCollection<Guid> users)
     {
         if (users.Count == 0) return;
         var roles = (await TestSql.RowsAsync(kit.ConnectionString, $"SELECT roleid FROM data.systemuserroles WHERE systemuserid IN ({InList(users)})"))

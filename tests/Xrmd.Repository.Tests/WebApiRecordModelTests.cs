@@ -21,11 +21,11 @@ public sealed class WebApiRecordModelTests
     private static readonly string[] Shims = ["FromJson", "ToJson", "ToJsonValue", "ToRecordJson"];
 
     // A member declaration: an access modifier, then the rest of the signature up to the member's name and its parameter list.
-    private static readonly Regex MemberDeclaration = new(
+    internal static readonly Regex MemberDeclaration = new(
         @"\b(?:public|internal|private|protected)\b[^;{}=()]*?\b(\w+)\s*(?:<[^>]*>)?\s*\(", RegexOptions.CultureInvariant);
 
     // A declaration with no access modifier (implicitly private), at the start of a line: a type, then the member's name and its parameter list.
-    private static readonly Regex ImplicitDeclaration = new(
+    internal static readonly Regex ImplicitDeclaration = new(
         @"^[ \t]*(?:(?:static|partial|async|extern|unsafe|new)\s+)*(?:[A-Z]\w*|void|bool|int|long|string|object)(?:<[^>]*>)?[?\[\]]*[ \t]+(\w+)[ \t]*(?:<[^>]*>)?[ \t]*\(",
         RegexOptions.CultureInvariant | RegexOptions.Multiline);
 
@@ -45,8 +45,8 @@ public sealed class WebApiRecordModelTests
 
     // A model request made with `new Request` (or its qualified name); a name given to anything with `Name =` (an initializer or an
     // assignment such as `request.Name =`; `LogicalName =` and `EntityName =` are not matched).
-    private static readonly Regex NewRequest = new(@"\bnew\s+(?:global::)?(?:Xrmd\.Model\.Messages\.)?Request\b", RegexOptions.CultureInvariant);
-    private static readonly Regex NameInitializer = new(@"(?<!\w)Name\s*=(?!=)", RegexOptions.CultureInvariant);
+    internal static readonly Regex NewRequest = new(@"\bnew\s+(?:global::)?(?:Xrmd\.Model\.Messages\.)?Request\b", RegexOptions.CultureInvariant);
+    internal static readonly Regex NameInitializer = new(@"(?<!\w)Name\s*=(?!=)", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// The entity-set routes build their model requests in one place only: a single <c>new Request</c> and a single <c>Name =</c> in

@@ -163,15 +163,18 @@ public sealed partial class OrganizationService(
     }
 
     /// <summary>
-    /// The model door (S.2f6b1, Decisions 2 and 3): a model Create, Retrieve, Update, Upsert or Delete (the name compared ordinal),
-    /// answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request: the same checks, the request the pipeline runs
-    /// built with its parameters in the same order, run through the pipeline's model entry
-    /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name.
-    /// The caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity.
+    /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2): a model Create, Retrieve, Update, Upsert, Delete, Associate,
+    /// Disassociate or RetrieveEntityChanges (the name compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the
+    /// same request: the same checks, the request the pipeline runs built with its parameters in the same order, run through the
+    /// pipeline's model entry (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed
+    /// request of its name. The caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate,
+    /// Disassociate and RetrieveEntityChanges run the caller's request itself, as the SDK member runs the caller's request read in.
     /// </summary>
     /// <returns>Create: <c>id</c> and, when the run answered one, the session token; Retrieve: <c>Entity</c>; Update: the session token
-    /// when answered; Upsert: the pipeline's response (<c>RecordCreated</c>, <c>Target</c>); Delete: no result.</returns>
-    /// <exception cref="NotSupportedException">Any other message: S.2f6b2 adds the next ones.</exception>
+    /// when answered; Upsert: the pipeline's response (<c>RecordCreated</c>, <c>Target</c>); Delete, Associate and Disassociate: no
+    /// result; RetrieveEntityChanges: the pipeline's response, <c>EntityChanges</c> holding the page (a
+    /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin).</returns>
+    /// <exception cref="NotSupportedException">Any other message: S.2f6b2b adds the next ones.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
     /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults.</exception>
     public Task<Response> ExecuteAsync(Request request, CancellationToken ct = default) => ExecuteModelAsync(request, false, ct);
@@ -235,7 +238,8 @@ public sealed partial class OrganizationService(
     private async Task<Response> ExecuteModelAsync(Request request, bool createOnly, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName))
+        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or "Associate" or "Disassociate"
+            or ChangeTracker.MessageName))
             throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
         var name = request.Name;
         DemandNotLocked(name);
@@ -290,6 +294,9 @@ public sealed partial class OrganizationService(
                 else
                     await DeleteRecordAsync(deleted.LogicalName, deleted.Id, ct);
                 return new Response { Name = "Delete" };
+            case "Associate" or "Disassociate" or ChangeTracker.MessageName:
+                // S.2f6b2a, Decision 2: the SDK member's default branch, the caller's request run as it is.
+                return await RunDoorAsync(request, ct);
             default: // ElasticUpsert.MessageName
                 // Plan 3.4, ruling E6 (elastic) and #76, ruling B10 (standard: an inner Create or Update in the pipeline).
                 var upserted = CoreOperations.Parameter<Record>(request, "Target", "Entity");

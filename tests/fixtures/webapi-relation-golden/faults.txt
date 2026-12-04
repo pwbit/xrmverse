@@ -1,0 +1,924 @@
+==== http ====
+=== as the administrator ===
+--- a malformed body, an unknown entity set
+> (as the administrator)
+> POST /api/data/v9.2/nosuchsets({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- a malformed body, a known entity set
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 13."}}
+--- an unknown navigation, a reference of the wrong table
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- an unknown navigation, a reference of the right table
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- a known navigation, a reference of the wrong table
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Navigation property \u0027new_project_new_tag\u0027 of \u0027pb_project\u0027 refers to \u0027new_tag\u0027 records, not \u0027pb_project\u0027."}}
+--- a related record that does not exist
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:missing row})"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"new_tag With Id = {a:missing row} Does Not Exist"}}
+--- a related record that exists
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 204 NoContent
+< OData-Version: 4.0
+stored new_project_new_tag links of {a:project} and {a:tag}: 1
+--- associating a pair already linked
+> (as the administrator)
+> POST /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:linked tag})"}
+< 412 PreconditionFailed
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040237","message":"Cannot insert duplicate key."}}
+--- disassociating a pair not linked
+> (as the administrator)
+> DELETE /api/data/v9.2/pb_projects({a:project})/new_project_new_tag({a:tag})/$ref
+< 204 NoContent
+< OData-Version: 4.0
+--- disassociating a linked pair
+> (as the administrator)
+> DELETE /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag({a:linked tag})/$ref
+< 204 NoContent
+< OData-Version: 4.0
+stored new_project_new_tag links of {a:linked project} and {a:linked tag}: 0
+--- an untracked table with a refused option
+> (as the administrator)
+> GET /api/data/v9.2/pb_projects?$select=pb_name&$filter=pb_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The entity set \u0027pb_projects\u0027 cannot be read with odata.track-changes or $deltatoken: change tracking is off on table \u0027pb_project\u0027."}}
+--- a tracked table with a refused option
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$filter=new_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $filter cannot be used in a change tracking read (odata.track-changes or $deltatoken): only $select and $count can."}}
+--- a first sync
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name
+> Prefer: odata.track-changes
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.track-changes
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:tracked row}","new_name":"f6b2 fault tracked"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$deltatoken={token}"}
+--- an empty $deltatoken
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $deltatoken is empty: send the token of an @odata.deltaLink, or odata.track-changes to sync from scratch."}}
+--- a doubled $deltatoken
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage&$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $deltatoken is specified more than once."}}
+--- a page size out of range, an invalid skip token
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=0
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The odata.maxpagesize preference must be between 1 and 5000 on a change tracking read, got 0."}}
+--- a page size in range, an invalid skip token
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=1
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $skiptoken is not the one of a change tracking read: follow its @odata.nextLink as written."}}
+--- an expired token
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The change tracking token has expired for table \u0027new_f6b2track\u0027: changes after it are no longer all known. Sync again without a DataVersion to get every row and a new token."}}
+--- a token that does not parse
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The DataVersion \u0027garbage\u0027 is not a change tracking token; send the DataToken of an earlier response, or none to sync from scratch."}}
+--- /$count of an expired token
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The change tracking token has expired for table \u0027new_f6b2track\u0027: changes after it are no longer all known. Sync again without a DataVersion to get every row and a new token."}}
+--- /$count of a token that does not parse
+> (as the administrator)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The DataVersion \u0027garbage\u0027 is not a change tracking token; send the DataToken of an earlier response, or none to sync from scratch."}}
+=== as a member with the privileges ===
+--- a malformed body, an unknown entity set
+> (as a member with the privileges)
+> POST /api/data/v9.2/nosuchsets({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- a malformed body, a known entity set
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 13."}}
+--- an unknown navigation, a reference of the wrong table
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- an unknown navigation, a reference of the right table
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- a known navigation, a reference of the wrong table
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Navigation property \u0027new_project_new_tag\u0027 of \u0027pb_project\u0027 refers to \u0027new_tag\u0027 records, not \u0027pb_project\u0027."}}
+--- a related record that does not exist
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:missing row})"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"new_tag With Id = {a:missing row} Does Not Exist"}}
+--- a related record that exists
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 204 NoContent
+< OData-Version: 4.0
+stored new_project_new_tag links of {a:project} and {a:tag}: 1
+--- associating a pair already linked
+> (as a member with the privileges)
+> POST /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:linked tag})"}
+< 412 PreconditionFailed
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040237","message":"Cannot insert duplicate key."}}
+--- disassociating a pair not linked
+> (as a member with the privileges)
+> DELETE /api/data/v9.2/pb_projects({a:project})/new_project_new_tag({a:tag})/$ref
+< 204 NoContent
+< OData-Version: 4.0
+--- disassociating a linked pair
+> (as a member with the privileges)
+> DELETE /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag({a:linked tag})/$ref
+< 204 NoContent
+< OData-Version: 4.0
+stored new_project_new_tag links of {a:linked project} and {a:linked tag}: 0
+--- an untracked table with a refused option
+> (as a member with the privileges)
+> GET /api/data/v9.2/pb_projects?$select=pb_name&$filter=pb_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The entity set \u0027pb_projects\u0027 cannot be read with odata.track-changes or $deltatoken: change tracking is off on table \u0027pb_project\u0027."}}
+--- a tracked table with a refused option
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$filter=new_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $filter cannot be used in a change tracking read (odata.track-changes or $deltatoken): only $select and $count can."}}
+--- a first sync
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name
+> Prefer: odata.track-changes
+< 200 OK
+< OData-Version: 4.0
+< Preference-Applied: odata.track-changes
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6b2tracks(new_name)","value":[{"@odata.etag":"W/\u0022{etag}\u0022","new_f6b2trackid":"{a:tracked row}","new_name":"f6b2 fault tracked"}],"@odata.deltaLink":"{base}/api/data/v9.2/new_f6b2tracks?$select=new_name\u0026$deltatoken={token}"}
+--- an empty $deltatoken
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $deltatoken is empty: send the token of an @odata.deltaLink, or odata.track-changes to sync from scratch."}}
+--- a doubled $deltatoken
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage&$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $deltatoken is specified more than once."}}
+--- a page size out of range, an invalid skip token
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=0
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The odata.maxpagesize preference must be between 1 and 5000 on a change tracking read, got 0."}}
+--- a page size in range, an invalid skip token
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=1
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $skiptoken is not the one of a change tracking read: follow its @odata.nextLink as written."}}
+--- an expired token
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The change tracking token has expired for table \u0027new_f6b2track\u0027: changes after it are no longer all known. Sync again without a DataVersion to get every row and a new token."}}
+--- a token that does not parse
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The DataVersion \u0027garbage\u0027 is not a change tracking token; send the DataToken of an earlier response, or none to sync from scratch."}}
+--- /$count of an expired token
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The change tracking token has expired for table \u0027new_f6b2track\u0027: changes after it are no longer all known. Sync again without a DataVersion to get every row and a new token."}}
+--- /$count of a token that does not parse
+> (as a member with the privileges)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The DataVersion \u0027garbage\u0027 is not a change tracking token; send the DataToken of an earlier response, or none to sync from scratch."}}
+=== as a member without the privileges ===
+--- a malformed body, an unknown entity set
+> (as a member without the privileges)
+> POST /api/data/v9.2/nosuchsets({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027nosuchsets\u0027."}}
+--- a malformed body, a known entity set
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid request body: Expected depth to be zero at the end of the JSON payload. There is an open JSON object or array that should be closed. LineNumber: 0 | BytePositionInLine: 13."}}
+--- an unknown navigation, a reference of the wrong table
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- an unknown navigation, a reference of the right table
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"\u0027new_f6b2nosuch\u0027 is not a navigation property of \u0027pb_project\u0027: association by reference supports relationships only."}}
+--- a known navigation, a reference of the wrong table
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Navigation property \u0027new_project_new_tag\u0027 of \u0027pb_project\u0027 refers to \u0027new_tag\u0027 records, not \u0027pb_project\u0027."}}
+--- a related record that does not exist
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:missing row})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvAppendpb_Project privilege (Id={id1}) on OTC={otc} for entity \u0027pb_project\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- a related record that exists
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvAppendpb_Project privilege (Id={id1}) on OTC={otc} for entity \u0027pb_project\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+--- associating a pair already linked
+> (as a member without the privileges)
+> POST /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:linked tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvAppendpb_Project privilege (Id={id1}) on OTC={otc} for entity \u0027pb_project\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- disassociating a pair not linked
+> (as a member without the privileges)
+> DELETE /api/data/v9.2/pb_projects({a:project})/new_project_new_tag({a:tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvAppendpb_Project privilege (Id={id1}) on OTC={otc} for entity \u0027pb_project\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- disassociating a linked pair
+> (as a member without the privileges)
+> DELETE /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag({a:linked tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvAppendpb_Project privilege (Id={id1}) on OTC={otc} for entity \u0027pb_project\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+stored new_project_new_tag links of {a:linked project} and {a:linked tag}: 1
+--- an untracked table with a refused option
+> (as a member without the privileges)
+> GET /api/data/v9.2/pb_projects?$select=pb_name&$filter=pb_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The entity set \u0027pb_projects\u0027 cannot be read with odata.track-changes or $deltatoken: change tracking is off on table \u0027pb_project\u0027."}}
+--- a tracked table with a refused option
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$filter=new_name eq 'x'
+> Prefer: odata.track-changes
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $filter cannot be used in a change tracking read (odata.track-changes or $deltatoken): only $select and $count can."}}
+--- a first sync
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6b2track privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6b2track\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- an empty $deltatoken
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $deltatoken is empty: send the token of an @odata.deltaLink, or odata.track-changes to sync from scratch."}}
+--- a doubled $deltatoken
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage&$deltatoken=garbage
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The query option $deltatoken is specified more than once."}}
+--- a page size out of range, an invalid skip token
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=0
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The odata.maxpagesize preference must be between 1 and 5000 on a change tracking read, got 0."}}
+--- a page size in range, an invalid skip token
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=1
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The $skiptoken is not the one of a change tracking read: follow its @odata.nextLink as written."}}
+--- an expired token
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6b2track privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6b2track\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- a token that does not parse
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6b2track privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6b2track\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- /$count of an expired token
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6b2track privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6b2track\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- /$count of a token that does not parse
+> (as a member without the privileges)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6b2track privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6b2track\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+=== as a member with no role ===
+--- a malformed body, an unknown entity set
+> (as a member with no role)
+> POST /api/data/v9.2/nosuchsets({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a malformed body, a known entity set
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- an unknown navigation, a reference of the wrong table
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- an unknown navigation, a reference of the right table
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a known navigation, a reference of the wrong table
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a related record that does not exist
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:missing row})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a related record that exists
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+--- associating a pair already linked
+> (as a member with no role)
+> POST /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:linked tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- disassociating a pair not linked
+> (as a member with no role)
+> DELETE /api/data/v9.2/pb_projects({a:project})/new_project_new_tag({a:tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- disassociating a linked pair
+> (as a member with no role)
+> DELETE /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag({a:linked tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+stored new_project_new_tag links of {a:linked project} and {a:linked tag}: 1
+--- an untracked table with a refused option
+> (as a member with no role)
+> GET /api/data/v9.2/pb_projects?$select=pb_name&$filter=pb_name eq 'x'
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a tracked table with a refused option
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$filter=new_name eq 'x'
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a first sync
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- an empty $deltatoken
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a doubled $deltatoken
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage&$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a page size out of range, an invalid skip token
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=0
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a page size in range, an invalid skip token
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=1
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- an expired token
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- a token that does not parse
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- /$count of an expired token
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+--- /$count of a token that does not parse
+> (as a member with no role)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member with no role} has no security role, neither directly nor through a team."}}
+=== as the non-member ===
+--- a malformed body, an unknown entity set
+> (as the non-member)
+> POST /api/data/v9.2/nosuchsets({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a malformed body, a known entity set
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an unknown navigation, a reference of the wrong table
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an unknown navigation, a reference of the right table
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_f6b2nosuch/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a known navigation, a reference of the wrong table
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/pb_projects({a:other project})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a related record that does not exist
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:missing row})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a related record that exists
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+--- associating a pair already linked
+> (as the non-member)
+> POST /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_tags({a:linked tag})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- disassociating a pair not linked
+> (as the non-member)
+> DELETE /api/data/v9.2/pb_projects({a:project})/new_project_new_tag({a:tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- disassociating a linked pair
+> (as the non-member)
+> DELETE /api/data/v9.2/pb_projects({a:linked project})/new_project_new_tag({a:linked tag})/$ref
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+stored new_project_new_tag links of {a:linked project} and {a:linked tag}: 1
+--- an untracked table with a refused option
+> (as the non-member)
+> GET /api/data/v9.2/pb_projects?$select=pb_name&$filter=pb_name eq 'x'
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a tracked table with a refused option
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$filter=new_name eq 'x'
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a first sync
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name
+> Prefer: odata.track-changes
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an empty $deltatoken
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a doubled $deltatoken
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage&$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a page size out of range, an invalid skip token
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=0
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a page size in range, an invalid skip token
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$skiptoken=garbage
+> Prefer: odata.track-changes,odata.maxpagesize=1
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- an expired token
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- a token that does not parse
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks?$select=new_name&$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- /$count of an expired token
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=1%212026-01-01%2000%3A00%3A00
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- /$count of a token that does not parse
+> (as the non-member)
+> GET /api/data/v9.2/new_f6b2tracks/$count?$deltatoken=garbage
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+==== batch ====
+--- a change set: a $ref POST, then a POST with an invalid value
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2"
+> --batch_f6b2
+Content-Type: multipart/mixed; boundary=changeset_f6b2
+
+--changeset_f6b2
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/pb_projects({a:project})/new_project_new_tag/$ref HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"@odata.id":"{base}/api/data/v9.2/new_tags({a:tag})"}
+--changeset_f6b2
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+POST /api/data/v9.2/pb_projects HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"pb_projectid":"{a:batch row}","pb_count":"x"}
+--changeset_f6b2--
+--batch_f6b2--
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id3}
+< --batchresponse_{id3}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 2
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; odata.metadata=minimal
+OData-Version: 4.0
+
+{"error":{"code":"0x80040203","message":"Cannot convert the literal \u0027\u0022x\u0022\u0027 to the type of property \u0027pb_count\u0027 (Integer)."}}
+--batchresponse_{id3}--
+
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+--- a change set: a $ref POST on new_account_new_ed1sensor
+> POST /api/data/v9.2/$batch
+> Content-Type: multipart/mixed; boundary="batch_f6b2"
+> --batch_f6b2
+Content-Type: multipart/mixed; boundary=changeset_f6b2
+
+--changeset_f6b2
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+POST /api/data/v9.2/accounts({a:account})/new_account_new_ed1sensor/$ref HTTP/1.1
+Content-Type: application/json; type=entry
+
+{"@odata.id":"{base}/api/data/v9.2/new_ed1sensors({a:sensor})"}
+--changeset_f6b2--
+--batch_f6b2--
+
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: multipart/mixed; boundary=batchresponse_{id4}
+< --batchresponse_{id4}
+Content-Type: multipart/mixed; boundary=changesetresponse_{id5}
+
+--changesetresponse_{id5}
+Content-Type: application/http
+Content-Transfer-Encoding: binary
+Content-ID: 1
+
+HTTP/1.1 204 No Content
+OData-Version: 4.0
+
+--changesetresponse_{id5}--
+--batchresponse_{id4}--
+
+stored new_ed1sensor: Dictionary[2]
+  new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: String:"f6b2 fault account"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  new_ed1sensorid: Guid:{a:sensor}
+lookup cleared
+stored new_ed1sensor: Dictionary[1]
+  new_ed1sensorid: Guid:{a:sensor}
+--- the same $ref POST on new_account_new_ed1sensor alone
+> POST /api/data/v9.2/accounts({a:account})/new_account_new_ed1sensor/$ref
+> {"@odata.id":"{base}/api/data/v9.2/new_ed1sensors({a:sensor})"}
+< 204 NoContent
+< OData-Version: 4.0
+stored new_ed1sensor: Dictionary[2]
+  new_accountid: EntityReference
+    LogicalName: String:"account"
+    Id: Guid:{a:account}
+    Name: String:"f6b2 fault account"
+    KeyAttributes: KeyAttributeCollection[0]
+    RowVersion: null
+  new_ed1sensorid: Guid:{a:sensor}
+==== organization service ====
+=== under the migration lock ===
+Associate: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+Disassociate: XrmdFaultException|0x80040216|503|The organization is being migrated (run {a:migration run}): writes are refused until the run is finalized. Reads are allowed.
+RetrieveEntityChanges: OK RetrieveEntityChangesResponse|RetrieveEntityChanges EntityChanges=BusinessEntityChanges(DataToken={token} MoreRecords=false NewOrUpdated({a:tracked row}))
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+=== in a change set ===
+Associate: OK AssociateResponse|Associate
+RetrieveEntityChanges: OK RetrieveEntityChangesResponse|RetrieveEntityChanges EntityChanges=BusinessEntityChanges(DataToken={token} MoreRecords=false NewOrUpdated({a:tracked row}))
+Associate on new_account_new_ed1sensor: OK AssociateResponse|Associate
+Disassociate: OK DisassociateResponse|Disassociate
+after the change set, not committed:
+stored new_project_new_tag links of {a:project} and {a:tag}: 0
+stored new_ed1sensor: Dictionary[1]
+  new_ed1sensorid: Guid:{a:sensor}
