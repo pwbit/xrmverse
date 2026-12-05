@@ -6,7 +6,8 @@ namespace Xrmd.Repository.Tests;
 /// <summary>
 /// S.2f6b1 Task 3: the Web API's record JSON is written and read on the model records. <c>ODataJson.cs</c> and
 /// <c>EntityCollectionJson.cs</c> use no SDK namespace; the SDK half of both lives in <c>Sdk/RecordJson.Sdk.cs</c>, which declares
-/// only the shims kept for the callers not moved yet (<c>ToJson</c>, <c>ToRecordJson</c>, <c>FromJson</c> and <c>ToJsonValue</c>).
+/// only the shims kept for the callers not moved yet (<c>ToJson</c>, <c>ToRecordJson</c> and <c>FromJson</c>; <c>ToJsonValue</c> went
+/// with its last caller in S.2f6c4b, Decision 7).
 /// Task 4: <c>EntitySetController.cs</c> uses no SDK namespace either, and every model request it builds is made in one place,
 /// <c>DoorRequest</c>, whose name comes from the <c>DoorMessage</c> enum (the messages the organization service's model door takes).
 /// </summary>
@@ -18,7 +19,7 @@ public sealed class WebApiRecordModelTests
 
     private static readonly string[] ModelFiles = ["src/Xrmd.WebApi/ODataJson.cs", "src/Xrmd.WebApi/EntityCollectionJson.cs", EntitySetFile];
 
-    private static readonly string[] Shims = ["FromJson", "ToJson", "ToJsonValue", "ToRecordJson"];
+    private static readonly string[] Shims = ["FromJson", "ToJson", "ToRecordJson"];
 
     // A member declaration: an access modifier, then the rest of the signature up to the member's name and its parameter list.
     internal static readonly Regex MemberDeclaration = new(

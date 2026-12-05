@@ -4,16 +4,16 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi;
 
@@ -26,13 +26,24 @@ namespace Xrmd.WebApi;
 /// (or the value inline) → <c>{ Detail: OrganizationDetail }</c>, endpoints relative to the request's base URL.</item>
 /// <item><c>GET LocalTimeFromUtcTime(TimeZoneCode=…,UtcTime=…)</c> (values inline or as aliases) → <c>{ LocalTime }</c> (#131).</item>
 /// </list>
-/// Response properties are PascalCase, as Dataverse writes them.
+/// Response properties are PascalCase, as Dataverse writes them. Each request is a model request sent through the organization
+/// service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c4b, Decision 6), so the
+/// checks and the faults are the SDK path's.
 /// </summary>
 public static partial class FunctionController
 {
     public const string OrganizationVersion = "9.2.0.0";
     private const string Geo = "on-prem";
     private static readonly string[] AccessTypes = ["Default", "Internet", "Intranet"];
+
+    /// <summary>
+    /// The messages the function routes send through the organization service's model door: messages the door takes. A model request
+    /// of this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { WhoAmI, Retrieve, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c4b, Decision 6).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     public static IEndpointRouteBuilder MapFunctionEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -59,9 +70,9 @@ public static partial class FunctionController
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = Context(context.Request, "WhoAmIResponse"),
-            ["BusinessUnitId"] = response.BusinessUnitId,
-            ["UserId"] = response.UserId,
-            ["OrganizationId"] = response.OrganizationId,
+            ["BusinessUnitId"] = (Guid)response.Results["BusinessUnitId"]!,
+            ["UserId"] = (Guid)response.Results["UserId"]!,
+            ["OrganizationId"] = (Guid)response.Results["OrganizationId"]!,
         });
     }
 
@@ -69,32 +80,35 @@ public static partial class FunctionController
 
     /// <summary>
     /// <c>GET systemusers({id})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()</c> → <c>{ RolePrivileges: [ { Depth, PrivilegeId,
-    /// BusinessUnitId, PrivilegeName } ] }</c>, executed as the SDK request so the read check on the user and the 404 are the
-    /// Retrieve's.
+    /// BusinessUnitId, PrivilegeName } ] }</c>, sent through the organization service's model door, so the checks and the faults are the
+    /// SDK path's.
     /// </summary>
     private static async Task<IResult> RetrieveUserPrivilegesAsync(HttpContext context, OrganizationService service, IMetadataStore store,
         string segment)
     {
-        var request = new RetrieveUserPrivilegesRequest { UserId = ParseUser(store, segment) };
-        var response = (RetrieveUserPrivilegesResponse)await service.ExecuteAsync(request, context.RequestAborted);
-        return ODataJson.Result(context, ToJson(Context(context.Request, "RetrieveUserPrivilegesResponse"), response.RolePrivileges));
+        var response = await service.ExecuteAsync(ToRetrieveUserPrivileges(store, segment), context.RequestAborted);
+        return ODataJson.Result(context, ToJson(Context(context.Request, "RetrieveUserPrivilegesResponse"),
+            (PrivilegeGrant[])response.Results["RolePrivileges"]!));
     }
+
+    /// <summary>The RetrieveUserPrivileges request of the bound segment: <c>UserId</c> (S.2f6c4b, Decision 6).</summary>
+    private static Request ToRetrieveUserPrivileges(IMetadataStore store, string segment) =>
+        DoorRequest(DoorMessage.RetrieveUserPrivileges, new ParameterBag { ["UserId"] = ParseUser(store, segment) });
 
     /// <summary>
     /// <c>GET RetrieveAppComponents(AppModuleId=@p)</c> (the GUID may also be written inline): the rows of the app's
-    /// <c>appmodulecomponent</c>, executed as the SDK request so the read check on the app and the 404 are the Retrieve's.
+    /// <c>appmodulecomponent</c>, sent through the organization service's model door, so the checks and the faults are the SDK path's.
     /// Learn types the return as <c>Collection(crmbaseentity)</c>: the rows are written as a collection of <c>appmodulecomponent</c>
     /// records with their <c>@odata.type</c>.
     /// </summary>
     private static async Task<IResult> RetrieveAppComponentsAsync(HttpContext context, OrganizationService service, IMetadataStore store,
         string parameters)
     {
-        var request = new RetrieveAppComponentsRequest { AppModuleId = ParseAppModuleId(context.Request, parameters) };
-        var response = (RetrieveAppComponentsResponse)await service.ExecuteAsync(request, context.RequestAborted);
+        var response = await service.ExecuteAsync(ToRetrieveAppComponents(context.Request, parameters), context.RequestAborted);
         var component = store.GetTable(AppModuleSchema.Component)
                         ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"The table '{AppModuleSchema.Component}' does not exist.", 404);
         var value = new JsonArray();
-        foreach (var row in response.AppComponents.Entities)
+        foreach (var row in ((RecordCollection)response.Results["AppComponents"]!).Records)
         {
             var typed = new JsonObject { ["@odata.type"] = "#" + ODataEdmModelBuilder.Namespace + "." + AppModuleSchema.Component };
             foreach (var (name, node) in ODataJson.ToRecordJson(row, component, false).ToArray()) typed[name] = node?.DeepClone();
@@ -106,6 +120,10 @@ public static partial class FunctionController
             ["value"] = value,
         });
     }
+
+    /// <summary>The RetrieveAppComponents request of the parameter list: <c>AppModuleId</c> (S.2f6c4b, Decision 6).</summary>
+    private static Request ToRetrieveAppComponents(HttpRequest request, string parameters) =>
+        DoorRequest(DoorMessage.RetrieveAppComponents, new ParameterBag { ["AppModuleId"] = ParseAppModuleId(request, parameters) });
 
     /// <summary>The <c>AppModuleId</c> of <c>RetrieveAppComponents(AppModuleId=…)</c>: a GUID or a parameter alias (<c>@p</c>) with its query value.</summary>
     /// <exception cref="XrmdFaultException">400 for a missing, unknown or invalid parameter.</exception>
@@ -144,19 +162,23 @@ public static partial class FunctionController
 
     /// <summary>
     /// <c>GET InitializeFrom(EntityMoniker=@p1,TargetEntityName=@p2,TargetFieldType=@p3)?@p1={'@odata.id':'accounts(…)'}&amp;…</c>
-    /// (#143), executed as the SDK request: the target record as JSON with its <c>@odata.context</c> and <c>@odata.type</c>, only the
-    /// values that are set, each lookup as <c>{navigation}@odata.bind: "{set}({id})"</c> (no leading slash), as an observed
-    /// environment answers.
+    /// (#143), sent through the organization service's model door: the target record as JSON with its <c>@odata.context</c> and
+    /// <c>@odata.type</c>, only the values that are set, each lookup as <c>{navigation}@odata.bind: "{set}({id})"</c> (no leading slash),
+    /// as an observed environment answers.
     /// </summary>
     private static async Task<IResult> InitializeFromAsync(HttpContext context, OrganizationService service, IMetadataStore store, string parameters)
     {
-        var request = ParseInitializeFrom(context.Request, store, parameters);
-        var response = (InitializeFromResponse)await service.ExecuteAsync(request, context.RequestAborted);
-        return ODataJson.Result(context, InitializedJson(MetadataController.ServiceRoot(context.Request), store, response.Entity));
+        var response = await service.ExecuteAsync(ParseInitializeFrom(context.Request, store, parameters), context.RequestAborted);
+        return ODataJson.Result(context, InitializedJson(MetadataController.ServiceRoot(context.Request), store, (Record)response.Results["Entity"]!));
     }
 
-    /// <summary>The JSON of an InitializeFrom result <paramref name="entity"/> (see <see cref="InitializeFromAsync"/>).</summary>
-    public static JsonObject InitializedJson(string serviceRoot, IMetadataStore store, Entity entity)
+    /// <summary>
+    /// The JSON of an InitializeFrom result <paramref name="entity"/> (see <see cref="InitializeFromAsync"/>; S.2f6c4b, Decision 7). A
+    /// <see cref="RecordReference"/> takes the lookup arm (its navigation property and its table's entity set, left out when either is
+    /// missing); every other value is written by <see cref="RollupActions.RowValueJson"/>, its third caller.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 when <paramref name="entity"/> names a table that does not exist.</exception>
+    public static JsonObject InitializedJson(string serviceRoot, IMetadataStore store, Record entity)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(entity);
@@ -171,7 +193,7 @@ public static partial class FunctionController
         foreach (var (name, value) in entity.Attributes)
         {
             if (value is null) continue;
-            if (value is EntityReference reference)
+            if (value is RecordReference reference)
             {
                 var lookup = table.Attributes?.OfType<LookupColumn>().FirstOrDefault(a => a.LogicalName == name);
                 var navigation = lookup is null ? null : ODataJson.NavigationOf(table, lookup, relationships, reference.LogicalName);
@@ -181,7 +203,7 @@ public static partial class FunctionController
                 json[$"{navigation}@odata.bind"] = $"{set}({reference.Id:D})";
                 continue;
             }
-            json[name] = ODataJson.ToJsonValue(value);
+            json[name] = RollupActions.RowValueJson(value);
         }
         return json;
     }
@@ -189,7 +211,7 @@ public static partial class FunctionController
     private static readonly string[] TargetFieldTypes = ["All", "ValidForCreate", "ValidForUpdate", "ValidForRead"];
 
     /// <summary>
-    /// The SDK request of <c>InitializeFrom(…)</c>: each parameter inline or as a <c>@alias</c> of the query string.
+    /// The model request of <c>InitializeFrom(…)</c>: each parameter inline or as a <c>@alias</c> of the query string.
     /// <c>EntityMoniker</c> is <c>{'@odata.id':'&lt;set&gt;(&lt;id&gt;)'}</c> (single or double quotes; the id may be a full URL);
     /// <c>TargetEntityName</c> a quoted logical name; <c>TargetFieldType</c> the enum literal
     /// <c>Microsoft.Dynamics.CRM.TargetFieldType'&lt;member&gt;'</c> or <c>'&lt;member&gt;'</c> (a number is refused with 0x80060888,
@@ -197,7 +219,10 @@ public static partial class FunctionController
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing, unknown or invalid parameter (0x80060888 for a numeric
     /// <c>TargetFieldType</c>); 404 for an unknown entity set.</exception>
-    public static InitializeFromRequest ParseInitializeFrom(HttpRequest request, IMetadataStore store, string parameters)
+    /// <remarks>The parameters of the SDK's typed request, in its order: <c>EntityMoniker</c>, <c>TargetEntityName</c>,
+    /// <c>TargetFieldType</c> (the core's <see cref="InitializeFrom.TargetFieldType"/>, the same member), then
+    /// <c>SkipParentalRelationshipMapping</c> only when given; read in today's order (S.2f6c4b, Decision 6).</remarks>
+    public static Request ParseInitializeFrom(HttpRequest request, IMetadataStore store, string parameters)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(store);
@@ -243,18 +268,20 @@ public static partial class FunctionController
                 $"Invalid TargetFieldType {typeText}: expected {ODataEdmModelBuilder.Namespace}.TargetFieldType'<All|ValidForCreate|ValidForUpdate|ValidForRead>'.",
                 400);
 
-        var initialize = new InitializeFromRequest
+        var initialize = new ParameterBag
         {
-            EntityMoniker = new EntityReference(source.LogicalName, key), TargetEntityName = target, TargetFieldType = (TargetFieldType)member,
+            ["EntityMoniker"] = new RecordReference { LogicalName = source.LogicalName!, Id = key },
+            ["TargetEntityName"] = target,
+            ["TargetFieldType"] = (InitializeFrom.TargetFieldType)member,
         };
         if (values.TryGetValue("SkipParentalRelationshipMapping", out var skip))
-            initialize.SkipParentalRelationshipMapping = skip.ToLowerInvariant() switch
+            initialize["SkipParentalRelationshipMapping"] = skip.ToLowerInvariant() switch
             {
                 "true" => true,
                 "false" => false,
                 _ => throw XrmdFaultException.InvalidArgument($"Invalid SkipParentalRelationshipMapping '{skip}': true or false is expected."),
             };
-        return initialize;
+        return DoorRequest(DoorMessage.InitializeFrom, initialize);
     }
 
     [GeneratedRegex(@"([A-Za-z]+)\s*=\s*(\{[^}]*\}|'(?:[^']|'')*'|[^,]+)", RegexOptions.CultureInvariant)]
@@ -269,21 +296,25 @@ public static partial class FunctionController
     [GeneratedRegex(@"\A(?:Microsoft\.Dynamics\.CRM\.TargetFieldType)?'([A-Za-z]+)'\z", RegexOptions.CultureInvariant)]
     private static partial Regex TargetFieldTypeLiteral();
 
+    /// <summary>
     /// <c>GET LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2026-03-29T01:30:00Z)</c> → <c>{ "LocalTime": "2026-03-29T03:30:00Z" }</c>:
-    /// run as the SDK message, the local time written with a <c>Z</c> as Dataverse writes it (#131, ruling Z5).
+    /// sent through the organization service's model door, the local time written with a <c>Z</c> as Dataverse writes it (#131, ruling Z5).
     /// </summary>
     private static async Task<IResult> LocalTimeFromUtcTimeAsync(HttpContext context, OrganizationService service, string parameters)
     {
-        var (code, utc) = ParseLocalTimeParameters(context.Request, parameters);
-        var response = await service.ExecuteAsync(new OrganizationRequest(TimeZoneMessages.LocalTimeFromUtcTime)
-        {
-            ["TimeZoneCode"] = code, ["UtcTime"] = utc,
-        }, context.RequestAborted);
+        var response = await service.ExecuteAsync(ToLocalTimeFromUtcTime(context.Request, parameters), context.RequestAborted);
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = Context(context.Request, "LocalTimeFromUtcTimeResponse"),
-            ["LocalTime"] = LocalTimeText((DateTime)response.Results["LocalTime"]),
+            ["LocalTime"] = LocalTimeText((DateTime)response.Results["LocalTime"]!),
         });
+    }
+
+    /// <summary>The LocalTimeFromUtcTime request of the parameter list: <c>TimeZoneCode</c>, then <c>UtcTime</c> (S.2f6c4b, Decision 6).</summary>
+    private static Request ToLocalTimeFromUtcTime(HttpRequest request, string parameters)
+    {
+        var (code, utc) = ParseLocalTimeParameters(request, parameters);
+        return DoorRequest(DoorMessage.LocalTimeFromUtcTime, new ParameterBag { ["TimeZoneCode"] = code, ["UtcTime"] = utc });
     }
 
     /// <summary>
@@ -401,8 +432,12 @@ public static partial class FunctionController
             : throw XrmdFaultException.InvalidArgument($"Invalid key '{keyText}' for entity set '{setName}': a GUID is expected.");
     }
 
-    /// <summary>The RetrieveUserPrivilegesResponse JSON of <paramref name="privileges"/>.</summary>
-    public static JsonObject ToJson(string context, IEnumerable<RolePrivilege> privileges) => new()
+    /// <summary>
+    /// The RetrieveUserPrivilegesResponse JSON of <paramref name="privileges"/> (S.2f6c4b, Decision 7): <c>Depth</c> is the
+    /// <see cref="PrivilegeScope"/> name (the number for a value without one), the ids their <c>D</c> text and <c>PrivilegeName</c> the
+    /// grant's name as it is (null, empty or set).
+    /// </summary>
+    public static JsonObject ToJson(string context, IEnumerable<PrivilegeGrant> privileges) => new()
     {
         ["@odata.context"] = context,
         ["RolePrivileges"] = new JsonArray([.. privileges.Select(p => (JsonNode?)new JsonObject
@@ -419,9 +454,10 @@ public static partial class FunctionController
     {
         ValidateAccessType(context.Request, parameters);
 
-        var organizationId = (await ExecuteWhoAmIAsync(service, context.RequestAborted)).OrganizationId;
-        var organization = await service.RetrieveAsync("organization", organizationId, new ColumnSet("name"), context.RequestAborted);
-        var name = organization.GetAttributeValue<string>("name") ?? "";
+        var organizationId = (Guid)(await ExecuteWhoAmIAsync(service, context.RequestAborted)).Results["OrganizationId"]!;
+        // The organization row through the door's Retrieve (S.2f6c4b, Decision 5).
+        var organization = (Record)(await service.ExecuteAsync(ToOrganizationRetrieve(organizationId), context.RequestAborted)).Results["Entity"]!;
+        var name = organization.Attributes.TryGetValue("name", out var value) ? (string?)value ?? "" : "";
         var urlName = new string(name.ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray());
         var tenantId = Guid.TryParse(configuration["Auth:TenantId"], out var tenant) ? tenant : Guid.Empty;
         var baseUrl = ODataJson.BaseUrl(context.Request);
@@ -457,8 +493,21 @@ public static partial class FunctionController
         });
     }
 
-    private static async Task<WhoAmIResponse> ExecuteWhoAmIAsync(OrganizationService service, CancellationToken ct) =>
-        (WhoAmIResponse)await service.ExecuteAsync(new WhoAmIRequest(), ct);
+    /// <summary>The WhoAmI answer of the caller: <c>UserId</c>, <c>BusinessUnitId</c> and <c>OrganizationId</c> (S.2f6c4b, Decision 7).</summary>
+    private static Task<Response> ExecuteWhoAmIAsync(OrganizationService service, CancellationToken ct) => service.ExecuteAsync(ToWhoAmI(), ct);
+
+    /// <summary>The WhoAmI request: no parameter (S.2f6c4b, Decision 6).</summary>
+    private static Request ToWhoAmI() => DoorRequest(DoorMessage.WhoAmI, new ParameterBag());
+
+    /// <summary>
+    /// The Retrieve of the organization row's <c>name</c>: <c>Target</c>, then <c>ColumnSet</c>, as the SDK's typed request orders them
+    /// (S.2f6c4b, Decisions 5 and 6).
+    /// </summary>
+    private static Request ToOrganizationRetrieve(Guid organizationId) => DoorRequest(DoorMessage.Retrieve, new ParameterBag
+    {
+        ["Target"] = new RecordReference { LogicalName = "organization", Id = organizationId },
+        ["ColumnSet"] = new ColumnSelection { Columns = ["name"] },
+    });
 
     /// <summary>
     /// The only parameter is <c>AccessType</c>, inline or as a <c>@alias</c> from the query string, with value

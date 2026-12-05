@@ -25,7 +25,9 @@ public sealed class WebApiRelationModelTests
             "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", "CalculateRollupField", "ExecuteCosmosSqlQuery",
             "PublishDuplicateRule", "UnpublishDuplicateRule", "RetrieveDuplicates", "BulkDetectDuplicates", "RetrieveAuditDetails",
             "RetrieveRecordChangeHistory", "RetrieveAttributeChangeHistory", "DeleteRecordChangeHistory", "DeleteAuditData",
-            "RetrievePrincipalAccess", "RetrieveSharedPrincipalsAndAccess", "GrantAccess", "ModifyAccess", "RevokeAccess"];
+            "RetrievePrincipalAccess", "RetrieveSharedPrincipalsAndAccess", "GrantAccess", "ModifyAccess", "RevokeAccess",
+            // The five function names (S.2f6c4b, Decision 6).
+            "WhoAmI", "RetrieveUserPrivileges", "RetrieveAppComponents", "InitializeFrom", "LocalTimeFromUtcTime"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

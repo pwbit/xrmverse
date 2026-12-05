@@ -525,8 +525,9 @@ public static partial class ODataJson
     }
 
     /// <summary>
-    /// A model column value as Web API JSON (the primitive forms <see cref="Write"/> writes): the value switch of the SDK
-    /// <c>ToJsonValue</c> on the model twins, arm for arm and in its order; the last arm writes <c>value.ToString()</c>.
+    /// A model column value as Web API JSON (the primitive forms <see cref="Write"/> writes): the value switch of the former SDK
+    /// <c>ToJsonValue</c> (removed in S.2f6c4b, Decision 7) on the model twins, arm for arm and in its order; the last arm writes
+    /// <c>value.ToString()</c>.
     /// </summary>
     internal static JsonNode? ValueJson(object? value) => value switch
     {

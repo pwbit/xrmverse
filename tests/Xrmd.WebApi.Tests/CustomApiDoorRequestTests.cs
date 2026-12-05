@@ -1,6 +1,4 @@
 using System.Globalization;
-using System.Reflection;
-using System.Runtime.ExceptionServices;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using FluentAssertions.Execution;
@@ -259,24 +257,11 @@ public class CustomApiDoorRequestTests
 
     // ---- the response writer's texts (Decision 7) ------------------------------------------------------------------------------
 
-    // S.2i keeps a frozen copy of the body of ODataJson.ToJsonValue in this test before that shim goes.
-    private static readonly MethodInfo ToJsonValueMethod =
-        typeof(ODataJson).GetMethod("ToJsonValue", BindingFlags.NonPublic | BindingFlags.Static, null, [typeof(object)], null)
-        ?? throw new InvalidOperationException("ODataJson.ToJsonValue not found");
-
-    /// <summary>Today's text of a value of a record of an unknown table: the SDK value writer on the value's SDK twin.</summary>
-    private static string? TodaysText(object value)
-    {
-        try
-        {
-            return ((JsonNode?)ToJsonValueMethod.Invoke(null, [SdkRecords.ValueToSdk(value)]))?.ToJsonString();
-        }
-        catch (TargetInvocationException e) when (e.InnerException is not null)
-        {
-            ExceptionDispatchInfo.Capture(e.InnerException).Throw();
-            throw;
-        }
-    }
+    /// <summary>
+    /// Today's text of a value of a record of an unknown table: the SDK value writer on the value's SDK twin (the written-out copy of
+    /// <c>ODataJson.ToJsonValue</c> in <see cref="FunctionTwinTests.ToJsonValue"/>, since that shim went in S.2f6c4b, Decision 7).
+    /// </summary>
+    private static string? TodaysText(object value) => FunctionTwinTests.ToJsonValue(SdkRecords.ValueToSdk(value))?.ToJsonString();
 
     /// <summary>The response of <c>xt_f6c3b_entity</c> (a single Entity property) holding a record of an unknown table with <paramref name="value"/>.</summary>
     private static async Task<string?> WrittenText(object value)

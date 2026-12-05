@@ -4025,7 +4025,7 @@ model door: NotSupportedException|-|-|The model door of the organization service
 < {"error":{"code":"0x80060888","message":"Resource not found for the segment \u0027xt_f6c3b_nosuch\u0027."}}
 --- WhoAmI
 SDK member: OK WhoAmIResponse BusinessUnitId={businessunit} OrganizationId={organization} UserId={user}
-model door: NotSupportedException|-|-|The model door of the organization service does not take 'WhoAmI' yet: use the SDK member.
+model door: OK Response
 --- Web API
 > POST /api/data/v9.2/WhoAmI
 > Content-Type: application/json
@@ -4045,7 +4045,7 @@ model door: NotSupportedException|-|-|The model door of the organization service
 --- a custom API named LocalTimeFromUtcTime: XrmdFaultException|0x80040203|400|Custom API 'LocalTimeFromUtcTime' cannot be created: The custom API name 'LocalTimeFromUtcTime' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are {prefixes}. Create a publisher with 'xrmd publisher create' first.
 --- LocalTimeFromUtcTime
 SDK member: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request 'LocalTimeFromUtcTime' is missing or invalid.
-model door: NotSupportedException|-|-|The model door of the organization service does not take 'LocalTimeFromUtcTime' yet: use the SDK member.
+model door: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request 'LocalTimeFromUtcTime' is missing or invalid.
 --- a custom API named UtcTimeFromLocalTime: XrmdFaultException|0x80040203|400|Custom API 'UtcTimeFromLocalTime' cannot be created: The custom API name 'UtcTimeFromLocalTime' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are {prefixes}. Create a publisher with 'xrmd publisher create' first.
 --- UtcTimeFromLocalTime
 SDK member: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request 'UtcTimeFromLocalTime' is missing or invalid.

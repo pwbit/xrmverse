@@ -1,0 +1,403 @@
+==== WhoAmI ====
+--- WhoAmI, the administrator
+> (as the administrator)
+> GET /api/data/v9.2/WhoAmI
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.WhoAmIResponse","BusinessUnitId":"{businessunit}","UserId":"{user}","OrganizationId":"{organization}"}
+--- WhoAmI, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/WhoAmI
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.WhoAmIResponse","BusinessUnitId":"{businessunit}","UserId":"{a:member}","OrganizationId":"{organization}"}
+--- WhoAmI, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/WhoAmI
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.WhoAmIResponse","BusinessUnitId":"{businessunit}","UserId":"{a:member without the privileges}","OrganizationId":"{organization}"}
+==== RetrieveCurrentOrganization ====
+--- RetrieveCurrentOrganization, the administrator
+> (as the administrator)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+--- RetrieveCurrentOrganization, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+--- RetrieveCurrentOrganization, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadOrganization privilege (Id={id1}) on OTC=1019 for entity \u0027organization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+==== RetrieveUserPrivileges ====
+--- RetrieveUserPrivileges, a role at each depth
+> GET /api/data/v9.2/systemusers({a:user with a role at each depth})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Deep","PrivilegeId":"{a:prvCreateAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvCreateAccount"},{"Depth":"Global","PrivilegeId":"{a:prvDeleteAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvDeleteAccount"},{"Depth":"Basic","PrivilegeId":"{a:prvReadAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadAccount"},{"Depth":"Local","PrivilegeId":"{a:prvWriteAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvWriteAccount"}]}
+--- RetrieveUserPrivileges, no role
+> GET /api/data/v9.2/systemusers({a:user without a role})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[]}
+--- RetrieveUserPrivileges, a team role only
+> GET /api/data/v9.2/systemusers({a:user with a team role only})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Basic","PrivilegeId":"{a:prvReadContact}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadContact"}]}
+--- RetrieveUserPrivileges, an own role and a team role
+> GET /api/data/v9.2/systemusers({a:user with an own role and a team role})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Local","PrivilegeId":"{a:prvReadContact}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadContact"},{"Depth":"Basic","PrivilegeId":"{a:prvWriteContact}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvWriteContact"}]}
+--- RetrieveUserPrivileges, two own roles
+> GET /api/data/v9.2/systemusers({a:user with two own roles})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Deep","PrivilegeId":"{a:prvReadAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadAccount"},{"Depth":"Basic","PrivilegeId":"{a:prvWriteAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvWriteAccount"}]}
+--- RetrieveUserPrivileges, a member with the privileges
+> GET /api/data/v9.2/systemusers({a:member})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Global","PrivilegeId":"{id1}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadOrganization"}]}
+--- RetrieveUserPrivileges, a role at each depth, without ()
+> GET /api/data/v9.2/systemusers({a:user with a role at each depth})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Deep","PrivilegeId":"{a:prvCreateAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvCreateAccount"},{"Depth":"Global","PrivilegeId":"{a:prvDeleteAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvDeleteAccount"},{"Depth":"Basic","PrivilegeId":"{a:prvReadAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadAccount"},{"Depth":"Local","PrivilegeId":"{a:prvWriteAccount}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvWriteAccount"}]}
+--- RetrieveUserPrivileges, no role, without ()
+> GET /api/data/v9.2/systemusers({a:user without a role})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[]}
+==== RetrieveAppComponents ====
+--- RetrieveAppComponents, an app without a component
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId={a:app without a component})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+--- RetrieveAppComponents, an app with components
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId={a:app with components})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 1}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":1,"objectid":"{a:metadata id of the source table}","rootcomponentbehavior":0,"ismetadata":true,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 26}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":26,"objectid":"{a:view}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 29}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":29,"objectid":"{a:process}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 59}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":59,"objectid":"{a:chart}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 60}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":60,"objectid":"{a:form}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 62}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":62,"objectid":"{a:site map}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"}]}
+--- RetrieveAppComponents, AppModuleId quoted
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId='{a:app with components}')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 1}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":1,"objectid":"{a:metadata id of the source table}","rootcomponentbehavior":0,"ismetadata":true,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 26}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":26,"objectid":"{a:view}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 29}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":29,"objectid":"{a:process}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 59}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":59,"objectid":"{a:chart}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 60}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":60,"objectid":"{a:form}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 62}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":62,"objectid":"{a:site map}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"}]}
+--- RetrieveAppComponents, AppModuleId as an alias
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId=@p)?@p={a:app with components}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 1}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":1,"objectid":"{a:metadata id of the source table}","rootcomponentbehavior":0,"ismetadata":true,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 26}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":26,"objectid":"{a:view}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 29}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":29,"objectid":"{a:process}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 59}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":59,"objectid":"{a:chart}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 60}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":60,"objectid":"{a:form}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"},{"@odata.type":"#Microsoft.Dynamics.CRM.appmodulecomponent","@odata.etag":"W/\u0022{etag}\u0022","appmodulecomponentid":"{a:app with components component of type 62}","_appmoduleidunique_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"appmoduleidunique","_appmoduleidunique_value@Microsoft.Dynamics.CRM.lookuplogicalname":"appmodule","_appmoduleidunique_value":"{a:app with components}","componenttype":62,"objectid":"{a:site map}","rootcomponentbehavior":0,"ismetadata":false,"exempt":false,"createdon":"{date}","_createdby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"createdby","_createdby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_createdby_value":"{empty}","modifiedon":"{date}","_modifiedby_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"modifiedby","_modifiedby_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_modifiedby_value":"{empty}","_owningbusinessunit_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"owningbusinessunit","_owningbusinessunit_value@Microsoft.Dynamics.CRM.lookuplogicalname":"businessunit","_owningbusinessunit_value":"{empty}","statecode":0,"statuscode":1,"versionnumber":"{version}"}]}
+--- RetrieveAppComponents, AppModuleId as an alias, quoted
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId=@p)?@p='{a:app without a component}'
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+==== InitializeFrom ====
+--- InitializeFrom, the full row, All
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the full row, ValidForCreate
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForCreate%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the full row, ValidForUpdate
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForUpdate%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the full row, ValidForRead
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForRead%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the full row, SkipParentalRelationshipMapping true
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f,SkipParentalRelationshipMapping=true)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForCreate%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the full row, SkipParentalRelationshipMapping false
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f,SkipParentalRelationshipMapping=false)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForCreate%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the partial row
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:partial source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:partial source row})","new_name":"f6c4b partial source row","new_text":"f6c4b partial","new_whole":0,"new_flag":false}
+--- InitializeFrom, the empty row
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:empty source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:empty source row})","new_name":"f6c4b empty source row"}
+--- InitializeFrom, the empty row, SkipParentalRelationshipMapping true
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f,SkipParentalRelationshipMapping=true)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:empty source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_name":"f6c4b empty source row"}
+--- InitializeFrom, EntityMoniker with a full URL
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27http%3A%2F%2Flocalhost%2Fapi%2Fdata%2Fv9.2%2Fnew_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, EntityMoniker double-quoted
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%22%40odata.id%22%3A%22new_f6c4bsources%28{a:full source row}%29%22%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, TargetFieldType a quoted name
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:full source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=%27ValidForRead%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:full source row})","new_name":"f6c4b full source row","new_text":"f6c4b text","new_whole":-42,"new_decimal":1234.5678,"new_float":3.125,"new_money":99.5,"new_choice":100000001,"new_choices":"100000002,100000000","new_flag":true,"new_when":"2020-02-29T13:45:30Z","new_accountid@odata.bind":"accounts({a:account})","new_otherid@odata.bind":"contacts({a:contact})"}
+--- InitializeFrom, the parameters inline
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker={'@odata.id':'new_f6c4bsources({a:empty source row})'},TargetEntityName='new_f6c4btarget',TargetFieldType=Microsoft.Dynamics.CRM.TargetFieldType'All')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:empty source row})","new_name":"f6c4b empty source row"}
+--- InitializeFrom, the parameters in another order
+> GET /api/data/v9.2/InitializeFrom(TargetFieldType=@f,SkipParentalRelationshipMapping=false,TargetEntityName=@t,EntityMoniker=@m)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:empty source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:empty source row})","new_name":"f6c4b empty source row"}
+--- InitializeFrom, TargetEntityName in another casing
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:empty source row}%29%27%7D&@t=%27NEW_F6C4BTARGET%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27All%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:empty source row})","new_name":"f6c4b empty source row"}
+==== LocalTimeFromUtcTime ====
+--- LocalTimeFromUtcTime, Dateline Standard Time (0)
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=0,UtcTime=2023-06-15T12:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-06-15T00:00:00Z"}
+--- LocalTimeFromUtcTime, Samoa Standard Time (1)
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=1,UtcTime=2023-06-15T12:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-06-16T01:00:00Z"}
+--- LocalTimeFromUtcTime, Tonga Standard Time (300)
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=300,UtcTime=2023-06-15T12:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-06-16T01:00:00Z"}
+--- LocalTimeFromUtcTime, Berlin, before the spring change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T00:59:59Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T01:59:59Z"}
+--- LocalTimeFromUtcTime, Berlin, at the spring change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T01:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T03:00:00Z"}
+--- LocalTimeFromUtcTime, Berlin, before the autumn change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-10-29T00:59:59Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-10-29T02:59:59Z"}
+--- LocalTimeFromUtcTime, Berlin, at the autumn change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-10-29T01:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-10-29T02:00:00Z"}
+--- LocalTimeFromUtcTime, New York, at the spring change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=35,UtcTime=2023-03-12T07:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-12T03:00:00Z"}
+--- LocalTimeFromUtcTime, New York, at the autumn change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=35,UtcTime=2023-11-05T06:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-11-05T01:00:00Z"}
+--- LocalTimeFromUtcTime, Sydney, before the autumn change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=255,UtcTime=2023-04-01T15:59:59Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-04-02T02:59:59Z"}
+--- LocalTimeFromUtcTime, Sydney, at the autumn change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=255,UtcTime=2023-04-01T16:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-04-02T02:00:00Z"}
+--- LocalTimeFromUtcTime, Sydney, at the spring change
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=255,UtcTime=2023-09-30T16:00:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-10-01T03:00:00Z"}
+--- LocalTimeFromUtcTime, UtcTime with an offset
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T03:30:00+02:00)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T03:30:00Z"}
+--- LocalTimeFromUtcTime, UtcTime with a negative offset
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=35,UtcTime=2023-11-05T01:30:00-04:00)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-11-05T01:30:00Z"}
+--- LocalTimeFromUtcTime, UtcTime with fractions
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T00:59:59.999Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T01:59:59Z"}
+--- LocalTimeFromUtcTime, UtcTime without a zone
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T01:30:00)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T03:30:00Z"}
+--- LocalTimeFromUtcTime, the parameters as aliases
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=@c,UtcTime=@u)?@c=255&@u=2023-04-01T15%3A30%3A00Z
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-04-02T02:30:00Z"}
+--- LocalTimeFromUtcTime, the parameters in another order
+> GET /api/data/v9.2/LocalTimeFromUtcTime(UtcTime=2023-04-01T16:30:00Z,TimeZoneCode=255)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-04-02T02:30:00Z"}
+--- LocalTimeFromUtcTime, the values quoted
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode='4',UtcTime='2023-06-15T12:00:00Z')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-06-15T05:00:00Z"}
+==== organization service ====
+LocalTimeFromUtcTime, Dateline Standard Time (0), UtcTime 2023-06-15T12:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-15T00:00:00 (Unspecified)
+UtcTimeFromLocalTime, Dateline Standard Time (0), LocalTime 2023-06-15T12:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-16T00:00:00 (Utc)
+LocalTimeFromUtcTime, Dateline Standard Time (0), UtcTime 2023-06-15T12:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-15T00:00:00 (Unspecified)
+UtcTimeFromLocalTime, Dateline Standard Time (0), LocalTime 2023-06-15T12:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-16T00:00:00 (Utc)
+LocalTimeFromUtcTime, Dateline Standard Time (0), UtcTime 2023-06-15T12:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-15T00:00:00 (Unspecified)
+UtcTimeFromLocalTime, Dateline Standard Time (0), LocalTime 2023-06-15T12:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-16T00:00:00 (Utc)
+LocalTimeFromUtcTime, Samoa Standard Time (1), UtcTime 2023-06-15T12:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Samoa Standard Time (1), LocalTime 2023-06-15T12:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Samoa Standard Time (1), UtcTime 2023-06-15T12:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Samoa Standard Time (1), LocalTime 2023-06-15T12:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Samoa Standard Time (1), UtcTime 2023-06-15T12:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Samoa Standard Time (1), LocalTime 2023-06-15T12:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Tonga Standard Time (300), UtcTime 2023-06-15T12:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Tonga Standard Time (300), LocalTime 2023-06-15T12:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Tonga Standard Time (300), UtcTime 2023-06-15T12:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Tonga Standard Time (300), LocalTime 2023-06-15T12:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Tonga Standard Time (300), UtcTime 2023-06-15T12:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-06-16T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, Tonga Standard Time (300), LocalTime 2023-06-15T12:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-06-14T23:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, before the spring change, UtcTime 2023-03-26T00:59:59Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T01:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the spring change, LocalTime 2023-03-26T00:59:59 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-25T23:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, before the spring change, UtcTime 2023-03-26T00:59:59Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T01:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the spring change, LocalTime 2023-03-26T00:59:59 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-25T23:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, before the spring change, UtcTime 2023-03-26T00:59:59Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T01:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the spring change, LocalTime 2023-03-26T00:59:59 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-25T23:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, at the spring change, UtcTime 2023-03-26T01:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the spring change, LocalTime 2023-03-26T01:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-26T00:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, at the spring change, UtcTime 2023-03-26T01:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the spring change, LocalTime 2023-03-26T01:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-26T00:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, at the spring change, UtcTime 2023-03-26T01:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-26T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the spring change, LocalTime 2023-03-26T01:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-26T00:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, before the autumn change, UtcTime 2023-10-29T00:59:59Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the autumn change, LocalTime 2023-10-29T00:59:59 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T22:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, before the autumn change, UtcTime 2023-10-29T00:59:59Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the autumn change, LocalTime 2023-10-29T00:59:59 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T22:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, before the autumn change, UtcTime 2023-10-29T00:59:59Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Berlin, before the autumn change, LocalTime 2023-10-29T00:59:59 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T22:59:59 (Utc)
+LocalTimeFromUtcTime, Berlin, at the autumn change, UtcTime 2023-10-29T01:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the autumn change, LocalTime 2023-10-29T01:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T23:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, at the autumn change, UtcTime 2023-10-29T01:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the autumn change, LocalTime 2023-10-29T01:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T23:00:00 (Utc)
+LocalTimeFromUtcTime, Berlin, at the autumn change, UtcTime 2023-10-29T01:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-29T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Berlin, at the autumn change, LocalTime 2023-10-29T01:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-10-28T23:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the spring change, UtcTime 2023-03-12T07:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-12T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the spring change, LocalTime 2023-03-12T07:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-12T11:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the spring change, UtcTime 2023-03-12T07:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-12T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the spring change, LocalTime 2023-03-12T07:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-12T11:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the spring change, UtcTime 2023-03-12T07:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-03-12T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the spring change, LocalTime 2023-03-12T07:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-03-12T11:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the autumn change, UtcTime 2023-11-05T06:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-11-05T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the autumn change, LocalTime 2023-11-05T06:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-11-05T11:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the autumn change, UtcTime 2023-11-05T06:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-11-05T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the autumn change, LocalTime 2023-11-05T06:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-11-05T11:00:00 (Utc)
+LocalTimeFromUtcTime, New York, at the autumn change, UtcTime 2023-11-05T06:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-11-05T01:00:00 (Unspecified)
+UtcTimeFromLocalTime, New York, at the autumn change, LocalTime 2023-11-05T06:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-11-05T11:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, before the autumn change, UtcTime 2023-04-01T15:59:59Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Sydney, before the autumn change, LocalTime 2023-04-01T15:59:59 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T04:59:59 (Utc)
+LocalTimeFromUtcTime, Sydney, before the autumn change, UtcTime 2023-04-01T15:59:59Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Sydney, before the autumn change, LocalTime 2023-04-01T15:59:59 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T04:59:59 (Utc)
+LocalTimeFromUtcTime, Sydney, before the autumn change, UtcTime 2023-04-01T15:59:59Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:59:59 (Unspecified)
+UtcTimeFromLocalTime, Sydney, before the autumn change, LocalTime 2023-04-01T15:59:59 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T04:59:59 (Utc)
+LocalTimeFromUtcTime, Sydney, at the autumn change, UtcTime 2023-04-01T16:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the autumn change, LocalTime 2023-04-01T16:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T05:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, at the autumn change, UtcTime 2023-04-01T16:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the autumn change, LocalTime 2023-04-01T16:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T05:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, at the autumn change, UtcTime 2023-04-01T16:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-04-02T02:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the autumn change, LocalTime 2023-04-01T16:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-04-01T05:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, at the spring change, UtcTime 2023-09-30T16:00:00Z as Utc: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-01T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the spring change, LocalTime 2023-09-30T16:00:00 as Utc: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-09-30T06:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, at the spring change, UtcTime 2023-09-30T16:00:00Z as Unspecified: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-01T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the spring change, LocalTime 2023-09-30T16:00:00 as Unspecified: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-09-30T06:00:00 (Utc)
+LocalTimeFromUtcTime, Sydney, at the spring change, UtcTime 2023-09-30T16:00:00Z as Local: OK LocalTimeFromUtcTimeResponse LocalTimeFromUtcTime LocalTime=2023-10-01T03:00:00 (Unspecified)
+UtcTimeFromLocalTime, Sydney, at the spring change, LocalTime 2023-09-30T16:00:00 as Local: OK UtcTimeFromLocalTimeResponse UtcTimeFromLocalTime UtcTime=2023-09-30T06:00:00 (Utc)

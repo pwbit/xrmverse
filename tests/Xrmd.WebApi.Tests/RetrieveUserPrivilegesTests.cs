@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi.Tests;
 
@@ -53,7 +53,7 @@ public class RetrieveUserPrivilegesTests
         var privilege = Guid.NewGuid();
         var json = FunctionController.ToJson("https://host/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse",
         [
-            new RolePrivilege { Depth = PrivilegeDepth.Global, PrivilegeId = privilege, BusinessUnitId = business, PrivilegeName = "prvReadAccount" },
+            new PrivilegeGrant(privilege, "prvReadAccount", business, PrivilegeScope.Global),
         ]);
 
         json["@odata.context"]!.GetValue<string>().Should().EndWith("$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse");

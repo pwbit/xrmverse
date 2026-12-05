@@ -926,8 +926,27 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         [typeof(Entity), typeof(TableDefinition), typeof(bool), typeof(IReadOnlyDictionary<string, ODataExpand>), typeof(IReadOnlyList<OneToManyRelationship>),
             typeof(IReadOnlyDictionary<string, IReadOnlySet<string>>)], null)!;
 
-    private static readonly MethodInfo ToJsonValueMethod =
-        typeof(ODataJson).GetMethod("ToJsonValue", BindingFlags.NonPublic | BindingFlags.Static, null, [typeof(object)], null)!;
+    /// <summary>
+    /// The SDK value writer <c>ODataJson.ToJsonValue</c> as it was when it went with its last caller (S.2f6c4b, Decision 7), written out
+    /// so section <c>ToJsonValue</c> of <c>values.txt</c> keeps its text.
+    /// </summary>
+    private static JsonNode? ToJsonValue(object? value) => value switch
+    {
+        null => null,
+        Money money => JsonValue.Create(money.Value / 1.0000000000000000000000000000m),
+        decimal d => JsonValue.Create(d / 1.0000000000000000000000000000m),
+        OptionSetValueCollection options => string.Join(",", options.Select(o => o.Value.ToString(CultureInfo.InvariantCulture))),
+        OptionSetValue option => option.Value,
+        DateTime dt => (dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : dt).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+        Guid g => g.ToString(),
+        byte[] bytes => Convert.ToBase64String(bytes),
+        string s => s,
+        bool b => b,
+        int i => i,
+        long l => l,
+        double f => f,
+        _ => value.ToString(),
+    };
 
     /// <summary>
     /// Review Focus 4 (<c>values.txt</c>), on today's public and internal members of the record JSON, no row read or written: section
@@ -992,7 +1011,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         try
         {
             foreach (var (label, value) in values)
-                text.Append(label).Append(": ").Append(Json((JsonNode?)ToJsonValueMethod.Invoke(null, [value]))).Append('\n');
+                text.Append(label).Append(": ").Append(Json(ToJsonValue(value))).Append('\n');
         }
         finally
         {

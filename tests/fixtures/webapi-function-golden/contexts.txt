@@ -1,0 +1,2792 @@
+==== registrations ====
+ContextDumpPlugin at 10 on Retrieve of organization: registered
+ContextDumpPlugin at 20 on Retrieve of organization: registered
+ContextDumpPlugin at 40 on Retrieve of organization: registered
+webhook at 40 on Retrieve of organization: registered
+asynchronous ContextDumpPlugin at 40 on Retrieve of organization: registered
+ContextDumpPlugin at 40 on WhoAmI: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id1} Does Not Exist
+ContextDumpPlugin at 40 on RetrieveUserPrivileges: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id2} Does Not Exist
+ContextDumpPlugin at 40 on RetrieveAppComponents: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id3} Does Not Exist
+ContextDumpPlugin at 40 on InitializeFrom: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id4} Does Not Exist
+ContextDumpPlugin at 40 on LocalTimeFromUtcTime: XrmdFaultException|0x80040217|404|sdkmessage With Id = {id5} Does Not Exist
+==== RetrieveCurrentOrganization ====
+--- RetrieveCurrentOrganization, AccessType inline, the qualified literal
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=Microsoft.Dynamics.CRM.EndpointAccessType'Default')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id6}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id7}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id6}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id7}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id6}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id7}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id9}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id6}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id7}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id9}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id6}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id13}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id9}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, AccessType as an alias
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Internet%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id15}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id16}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id17}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id15}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id16}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id17}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id15}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id16}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id17}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id15}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id16}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id17}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id15}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id18}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id17}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, AccessType a quoted name
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType='Intranet')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id19}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id20}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id21}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id19}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id20}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id21}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id19}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id20}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id21}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id19}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id20}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id21}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id19}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id22}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id21}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, AccessType a bare name
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=Default)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id23}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id24}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id25}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id23}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id24}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id25}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id23}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id24}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id25}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id23}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id24}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id25}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id23}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id26}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id25}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, AccessType a number
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=1)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id27}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id28}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id29}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id27}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id28}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id29}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id27}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id28}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id29}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id27}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id28}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id29}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id27}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id30}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id29}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, AccessType a number as an alias
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=2
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id31}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id32}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id33}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id31}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id32}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id33}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{user}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id31}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{user}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id32}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id33}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{user}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id31}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{user}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id32}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id33}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{user}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id31}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{user}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id34}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id33}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{user}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveCurrentOrganizationResponse","Detail":{"OrganizationId":"{organization}","FriendlyName":"Test Org","OrganizationVersion":"9.2.0.0","EnvironmentId":"{organization}","DatacenterId":"{empty}","Geo":"on-prem","TenantId":"{empty}","UrlName":"testorg","UniqueName":"testorg","Endpoints":{"Count":3,"IsReadOnly":false,"Keys":["WebApplication","OrganizationService","OrganizationDataService"],"Values":["{base}/","{base}/XRMServices/2011/Organization.svc","{base}/XRMServices/2011/OrganizationData.svc"]},"State":"Enabled","OrganizationType":"Customer"}}
+  dumps: 3
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{a:member}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id35}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:member}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id36}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id37}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{a:member}
+  --- dump Retrieve|20|0|1 ---
+  Context: @14
+    AuthenticatedUserId: Guid:{a:member}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id35}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:member}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id36}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @15
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id10}
+      Name: String:"Retrieve:organization:20:1"
+      KeyAttributes: KeyAttributeCollection[0] @16
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @17
+    PostEntityImagesCollection: EntityImageCollection[][0] @18
+    PreEntityImages: EntityImageCollection[0] @19
+    PreEntityImagesCollection: EntityImageCollection[][0] @20
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id37}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:20
+      dumped: String:"10"
+    Stage: Int32:20
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{a:member}
+  --- dump Retrieve|40|0|1 ---
+  Context: @21
+    AuthenticatedUserId: Guid:{a:member}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id35}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:member}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:True
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id36}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[1] @6
+      BusinessEntity: Entity(organization) @22
+        Id: Guid:{organization}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @23
+          name: String:"Test Org"
+          organizationid: Guid:{organization}
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+    OwningExtension: EntityReference @27
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id11}
+      Name: String:"Retrieve:organization:40:1"
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @29
+    PostEntityImagesCollection: EntityImageCollection[][0] @30
+    PreEntityImages: EntityImageCollection[0] @31
+    PreEntityImagesCollection: EntityImageCollection[][0] @32
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id37}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[2] @13
+      dump: Int32:40
+      dumped: String:"10;20"
+    Stage: Int32:40
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{a:member}
+  webhook bodies: 1
+    {
+      "BusinessUnitId": "{businessunit}",
+      "CorrelationId": "{id35}",
+      "Depth": 1,
+      "InitiatingUserAgent": null,
+      "InitiatingUserAzureActiveDirectoryObjectId": "{empty}",
+      "InitiatingUserId": "{a:member}",
+      "InputParameters": [
+        {
+          "key": "Target",
+          "value": {
+            "__type": "EntityReference:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "Name": null,
+            "RowVersion": null
+          }
+        },
+        {
+          "key": "ColumnSet",
+          "value": {
+            "__type": "ColumnSet:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "AllColumns": false,
+            "AttributeExpressions": [],
+            "Columns": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "IsExecutingOffline": false,
+      "IsInTransaction": true,
+      "IsOfflinePlayback": false,
+      "IsolationMode": 2,
+      "MessageName": "Retrieve",
+      "Mode": 0,
+      "OperationCreatedOn": "{date}",
+      "OperationId": "{id36}",
+      "OrganizationId": "{organization}",
+      "OrganizationName": "Test Org",
+      "OutputParameters": [
+        {
+          "key": "BusinessEntity",
+          "value": {
+            "__type": "Entity:http://schemas.microsoft.com/xrm/2011/Contracts",
+            "Attributes": [
+              {
+                "key": "organizationid",
+                "value": "{organization}"
+              },
+              {
+                "key": "name",
+                "value": "Test Org"
+              }
+            ],
+            "EntityState": null,
+            "FormattedValues": [],
+            "Id": "{organization}",
+            "KeyAttributes": [],
+            "LogicalName": "organization",
+            "RelatedEntities": [],
+            "RowVersion": null
+          }
+        }
+      ],
+      "OwningExtension": {
+        "Id": "{id12}",
+        "KeyAttributes": [],
+        "LogicalName": "sdkmessageprocessingstep",
+        "Name": "f6b2b hook Retrieve organization",
+        "RowVersion": null
+      },
+      "ParentContext": null,
+      "PostEntityImages": [],
+      "PreEntityImages": [],
+      "PrimaryEntityId": "{organization}",
+      "PrimaryEntityName": "organization",
+      "RequestId": "{id37}",
+      "SecondaryEntityName": "none",
+      "SharedVariables": [
+        {
+          "key": "dump",
+          "value": 40
+        },
+        {
+          "key": "dumped",
+          "value": "10;20;40"
+        }
+      ],
+      "Stage": 40,
+      "UserAzureActiveDirectoryObjectId": "{empty}",
+      "UserId": "{a:member}"
+    }
+  queued jobs: 1
+    messagename="Retrieve", operationtype=1, statecode=0
+      <RemoteExecutionContext xmlns:i="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/xrm/2011/Contracts">
+        <BusinessUnitId>{businessunit}</BusinessUnitId>
+        <CorrelationId>{id35}</CorrelationId>
+        <Depth>1</Depth>
+        <InitiatingUserAgent i:nil="true" />
+        <InitiatingUserAzureActiveDirectoryObjectId>{empty}</InitiatingUserAzureActiveDirectoryObjectId>
+        <InitiatingUserId>{a:member}</InitiatingUserId>
+        <InputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>Target</d2p1:key>
+            <d2p1:value i:type="EntityReference">
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <Name i:nil="true" />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>ColumnSet</d2p1:key>
+            <d2p1:value i:type="ColumnSet">
+              <AllColumns>false</AllColumns>
+              <AttributeExpressions />
+              <Columns xmlns:d5p1="http://schemas.microsoft.com/2003/10/Serialization/Arrays">
+                <d5p1:string>name</d5p1:string>
+              </Columns>
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </InputParameters>
+        <IsExecutingOffline>false</IsExecutingOffline>
+        <IsInTransaction>false</IsInTransaction>
+        <IsOfflinePlayback>false</IsOfflinePlayback>
+        <IsolationMode>2</IsolationMode>
+        <MessageName>Retrieve</MessageName>
+        <Mode>1</Mode>
+        <OperationCreatedOn>{date}</OperationCreatedOn>
+        <OperationId>{id38}</OperationId>
+        <OrganizationId>{organization}</OrganizationId>
+        <OrganizationName>Test Org</OrganizationName>
+        <OutputParameters xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>BusinessEntity</d2p1:key>
+            <d2p1:value i:type="Entity">
+              <Attributes>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>organizationid</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://schemas.microsoft.com/2003/10/Serialization/" i:type="d7p1:guid">{organization}</d2p1:value>
+                </KeyValuePairOfstringanyType>
+                <KeyValuePairOfstringanyType>
+                  <d2p1:key>name</d2p1:key>
+                  <d2p1:value xmlns:d7p1="http://www.w3.org/2001/XMLSchema" i:type="d7p1:string">Test Org</d2p1:value>
+                </KeyValuePairOfstringanyType>
+              </Attributes>
+              <EntityState i:nil="true" />
+              <FormattedValues />
+              <Id>{organization}</Id>
+              <KeyAttributes xmlns:d5p1="http://schemas.microsoft.com/xrm/7.1/Contracts" />
+              <LogicalName>organization</LogicalName>
+              <RelatedEntities />
+              <RowVersion i:nil="true" />
+            </d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </OutputParameters>
+        <OwningExtension>
+          <Id>{id14}</Id>
+          <KeyAttributes xmlns:d3p1="http://schemas.microsoft.com/xrm/7.1/Contracts" xmlns:d3p2="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+          <LogicalName>sdkmessageprocessingstep</LogicalName>
+          <Name>Retrieve:organization:40:5</Name>
+          <RowVersion i:nil="true" />
+        </OwningExtension>
+        <ParentContext i:nil="true" />
+        <PostEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PreEntityImages xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic" />
+        <PrimaryEntityId>{organization}</PrimaryEntityId>
+        <PrimaryEntityName>organization</PrimaryEntityName>
+        <RequestId>{id37}</RequestId>
+        <SecondaryEntityName>none</SecondaryEntityName>
+        <SharedVariables xmlns:d2p1="http://schemas.datacontract.org/2004/07/System.Collections.Generic">
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dump</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:int">40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+          <KeyValuePairOfstringanyType>
+            <d2p1:key>dumped</d2p1:key>
+            <d2p1:value xmlns:d4p1="http://www.w3.org/2001/XMLSchema" i:type="d4p1:string">10;20;40</d2p1:value>
+          </KeyValuePairOfstringanyType>
+        </SharedVariables>
+        <Stage>40</Stage>
+        <UserAzureActiveDirectoryObjectId>{empty}</UserAzureActiveDirectoryObjectId>
+        <UserId>{a:member}</UserId>
+      </RemoteExecutionContext>
+--- RetrieveCurrentOrganization, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadOrganization privilege (Id={id39}) on OTC=1019 for entity \u0027organization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  dumps: 1
+  --- dump Retrieve|10|0|1 ---
+  Context: @1
+    AuthenticatedUserId: Guid:{a:member without the privileges}
+    BusinessUnitId: Guid:{businessunit}
+    CorrelationId: Guid:{id40}
+    Depth: Int32:1
+    EnvironmentId: null
+    InitiatingUserAgent: null
+    InitiatingUserApplicationId: Guid:{empty}
+    InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+    InitiatingUserId: Guid:{a:member without the privileges}
+    InputParameters: ParameterCollection[2] @2
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[1] @3
+          [0]: String:"name"
+      Target: EntityReference @4
+        LogicalName: String:"organization"
+        Id: Guid:{organization}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @5
+        RowVersion: null
+    IsApplicationUser: Boolean:False
+    IsExecutingOffline: Boolean:False
+    IsInTransaction: Boolean:False
+    IsOfflinePlayback: Boolean:False
+    IsPortalsClientCall: Boolean:False
+    IsolationMode: Int32:2
+    MessageName: String:"Retrieve"
+    Mode: Int32:0
+    OperationCreatedOn: DateTime:{date}
+    OperationId: Guid:{id41}
+    OrganizationId: Guid:{organization}
+    OrganizationName: String:"Test Org"
+    OutputParameters: ParameterCollection[0] @6
+    OwningExtension: EntityReference @7
+      LogicalName: String:"sdkmessageprocessingstep"
+      Id: Guid:{id8}
+      Name: String:"Retrieve:organization:10:1"
+      KeyAttributes: KeyAttributeCollection[0] @8
+      RowVersion: null
+    ParentContext: null
+    PortalsContactId: Guid:{empty}
+    PostEntityImages: EntityImageCollection[0] @9
+    PostEntityImagesCollection: EntityImageCollection[][0] @10
+    PreEntityImages: EntityImageCollection[0] @11
+    PreEntityImagesCollection: EntityImageCollection[][0] @12
+    PrimaryEntityId: Guid:{organization}
+    PrimaryEntityName: String:"organization"
+    RequestId: Guid:{id42}
+    SecondaryEntityName: String:"none"
+    SharedVariables: ParameterCollection[1] @13
+      dump: Int32:10
+    Stage: Int32:10
+    TenantId: Guid:{empty}
+    UserAzureActiveDirectoryObjectId: Guid:{empty}
+    UserId: Guid:{a:member without the privileges}
+  webhook bodies: 0
+  queued jobs: 0
+--- RetrieveCurrentOrganization, a member without a role
+> (as a member without a role)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80042f09","message":"User {a:member without a role} has no security role, neither directly nor through a team."}}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+--- RetrieveCurrentOrganization, the non-member
+> (as the non-member)
+> GET /api/data/v9.2/RetrieveCurrentOrganization(AccessType=@p)?@p=Microsoft.Dynamics.CRM.EndpointAccessType%27Default%27
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+==== the other routes ====
+--- WhoAmI
+> GET /api/data/v9.2/WhoAmI
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.WhoAmIResponse","BusinessUnitId":"{businessunit}","UserId":"{user}","OrganizationId":"{organization}"}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+--- RetrieveUserPrivileges
+> GET /api/data/v9.2/systemusers({a:member})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveUserPrivilegesResponse","RolePrivileges":[{"Depth":"Global","PrivilegeId":"{id43}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvCreatepb_Pipe2Log"},{"Depth":"Global","PrivilegeId":"{id39}","BusinessUnitId":"{businessunit}","PrivilegeName":"prvReadOrganization"}]}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+--- RetrieveAppComponents
+> GET /api/data/v9.2/RetrieveAppComponents(AppModuleId={a:app})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+--- InitializeFrom
+> GET /api/data/v9.2/InitializeFrom(EntityMoniker=@m,TargetEntityName=@t,TargetFieldType=@f)?@m=%7B%27%40odata.id%27%3A%27new_f6c4bsources%28{a:source row}%29%27%7D&@t=%27new_f6c4btarget%27&@f=Microsoft.Dynamics.CRM.TargetFieldType%27ValidForCreate%27
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#new_f6c4btargets/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4btarget","new_sourceid@odata.bind":"new_f6c4bsources({a:source row})","new_name":"f6c4b source row"}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0
+--- LocalTimeFromUtcTime
+> GET /api/data/v9.2/LocalTimeFromUtcTime(TimeZoneCode=110,UtcTime=2023-03-26T00:30:00Z)
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.LocalTimeFromUtcTimeResponse","LocalTime":"2023-03-26T01:30:00Z"}
+  dumps: 0
+  webhook bodies: 0
+  queued jobs: 0

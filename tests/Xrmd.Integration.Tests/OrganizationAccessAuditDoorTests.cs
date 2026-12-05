@@ -618,8 +618,9 @@ public sealed class OrganizationAccessAuditDoorTests(XrmdFixture fx, Xunit.Abstr
     /// <summary>
     /// Each of the ten names, as a request with no parameter, answers through the door what <c>ExecuteAsync(OrganizationRequest)</c> answers
     /// (the same fault type, code, status and text), never the door's <see cref="NotSupportedException"/>. Each name with its first letter's
-    /// case flipped and <c>WhoAmI</c> are refused by the door with that exception, its text unchanged (names compared ordinal); a custom API
-    /// of the arrangement of <see cref="OrganizationCustomApiDoorTests"/> still passes (S.2f6c4a, Decision 3).
+    /// case flipped and <c>whoAmI</c> are refused by the door with that exception, its text unchanged (names compared ordinal); a custom API
+    /// of the arrangement of <see cref="OrganizationCustomApiDoorTests"/> still passes (S.2f6c4a, Decision 3). The door takes <c>WhoAmI</c>
+    /// since S.2f6c4b, so its other casing is the name refused here (S.2f6c4b, Decision 8).
     /// </summary>
     [Fact]
     public async Task Access_and_audit_names_pass_the_door_filter()
@@ -640,7 +641,7 @@ public sealed class OrganizationAccessAuditDoorTests(XrmdFixture fx, Xunit.Abstr
                 door.Should().Be(sdk, name);
             }
             var flipped = Names.Select(n => (char.IsUpper(n[0]) ? char.ToLowerInvariant(n[0]) : char.ToUpperInvariant(n[0])) + n[1..]);
-            foreach (var name in flipped.Append("WhoAmI"))
+            foreach (var name in flipped.Append("whoAmI"))
                 await OrganizationCustomApiDoorTests.AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
 
             await apis.ApisAsync(ApiProbe.Global);

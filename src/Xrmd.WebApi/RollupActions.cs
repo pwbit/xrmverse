@@ -68,7 +68,8 @@ public static partial class RollupActions
     /// A column of the answered row as Web API JSON: the model writer's <see cref="ODataJson.ValueJson"/>, except for the model values
     /// whose own text differs from the text the row writer gave their SDK twins (a value a post-operation step put in the row), which
     /// keep that text (S.2f6c3a, Decision 6). Its second caller is the custom API response writer (<c>CustomApiJson</c>), for the
-    /// values its own arms do not take (S.2f6c3b, Decision 7).
+    /// values its own arms do not take (S.2f6c3b, Decision 7); its third the InitializeFrom writer
+    /// (<c>FunctionController.InitializedJson(string, IMetadataStore, Record)</c>), for every value but a lookup (S.2f6c4b, Decision 7).
     /// </summary>
     internal static JsonNode? RowValueJson(object? value) => value switch
     {

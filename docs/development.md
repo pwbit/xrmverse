@@ -3526,6 +3526,214 @@ goldens in `tests/fixtures/webapi-access-golden/` were captured on the code befo
   (#442), sum and slowest shard; that run's fourth shard ran much longer than the other three, so the shard timings in
   `eng/test-timings/` are refreshed (S.2f6c4a, Decision 11).
 
+### The Web API functions on the organization service's model door (S.2f6c4b)
+
+S.2f6c4b lets the organization service's model door take five more names (`WhoAmI`, `RetrieveUserPrivileges`,
+`RetrieveAppComponents`, `InitializeFrom` and `LocalTimeFromUtcTime`) and puts the Web API's function routes on that door:
+`FunctionController` (`GET WhoAmI`, `GET RetrieveCurrentOrganization(…)`, `GET
+systemusers({id})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges` with and without `()`, `GET RetrieveAppComponents(…)`, `GET
+InitializeFrom(…)` and `GET LocalTimeFromUtcTime(…)`). It is the second half of the fourth part of S.2f6c, so S.2f6c4 and
+the third part of S.2f6c are done. Nothing changes for a caller: every Web API answer (status, the headers a route sets,
+the body, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and queued job
+context, every stored row, every MCP answer, and every golden of earlier steps stays as it was, apart from the two lines of
+the custom API golden named under "The tests". The new goldens in `tests/fixtures/webapi-function-golden/` were captured on
+the code before the change. Pull request #448.
+
+- **The scope, measured; no split.** Before the change `Xrmd.WebApi` counted 6 files that name an SDK type
+  (`ActionController.cs`, `FunctionController.cs`, `MetadataController.cs`, `OrganizationSoapEndpoint.cs`,
+  `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs`). The file of S.2f6c4b is `FunctionController.cs` (497 lines, about 23
+  of them naming an SDK type):
+
+  | Route | Sent before the change | Answer read as before |
+  |---|---|---|
+  | `GET WhoAmI` | `WhoAmIRequest` | `WhoAmIResponse` |
+  | `GET RetrieveCurrentOrganization(…)` | `WhoAmIRequest`, then a read of the `organization` row | `WhoAmIResponse`, `Entity` |
+  | `GET systemusers({id})/…RetrieveUserPrivileges` | `RetrieveUserPrivilegesRequest` | `RolePrivilege[]` |
+  | `GET RetrieveAppComponents(…)` | `RetrieveAppComponentsRequest` | `EntityCollection` |
+  | `GET InitializeFrom(…)` | `InitializeFromRequest` | `Entity` |
+  | `GET LocalTimeFromUtcTime(…)` | `OrganizationRequest("LocalTimeFromUtcTime")` | `DateTime` |
+
+  `RetrieveUnpublished` is on the door since S.2f6b1 and does not change. Not in S.2f6c4b: the SDK members of
+  `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other files keep calling them); `CoreResponses.TypedRequest`
+  (below); `ODataJson.ToRecordJson(Entity, …)`, which MCP still calls; the `$metadata` declarations, which name no SDK type;
+  `UtcTimeFromLocalTime` on the door (below). The plan is five tasks and about the size of S.2f6c4a's (a smaller source
+  change, fewer goldens), so it is not split (S.2f6c4b, Decision 1).
+- **The time zone twin.** Of the five names, four had a model member in the core already (`CoreOperations.WhoAmIOf` and the
+  model members of `RetrieveUserPrivileges`, `RetrieveAppComponents` and `InitializeFrom`; the SDK edge calls their SDK
+  twins). Only `TimeZoneMessages.Execute` answered SDK types only. `TimeZoneMessages` is now `static partial`: `Execute(Request)
+  → Response` (public, model) holds the old body on the model request, with the old fault texts, and answers a response
+  named after the message with `LocalTime` (a `DateTime` of unspecified kind) or `UtcTime` (a UTC `DateTime`).
+  `Execute(OrganizationRequest) → OrganizationResponse` moves to the new `src/Xrmd.Core/Sdk/TimeZoneMessages.Sdk.cs` as a
+  shim: the request read into the model, the model `Execute`, then the old typed response (`LocalTimeFromUtcTimeResponse` or
+  `UtcTimeFromLocalTimeResponse`, with its `ResponseName` and its one result). `TimeZoneMessages.cs` is SDK-free and the shim
+  file enters, so `Xrmd.Core` stays at 16 (S.2f6c4b, Decision 2).
+- **The door's five names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the five names, compared ordinal, so it
+  now takes 51 fixed names and then the custom API catalog (S.2f6c4b, Decision 3). Each runs as the SDK member runs it,
+  with the same checks and the same run as through the SDK edge:
+  - `WhoAmI` answers `CoreOperations.WhoAmIOf` for the caller and the organization;
+  - `RetrieveUserPrivileges`, `RetrieveAppComponents` and `InitializeFrom` take the core's model member on the caller's model
+    request, in a connection of its own;
+  - `LocalTimeFromUtcTime` takes `TimeZoneMessages.Execute` on the caller's model request;
+  - each answers the model response as it is.
+
+  The SDK edge compares these names ordinal, so another casing keeps the door's `NotSupportedException` with its text
+  unchanged. `UtcTimeFromLocalTime` is not taken: no route sends it (it has no Web API operation, #131), so it keeps the
+  `NotSupportedException` and its pin in `OrganizationCustomApiDoorTests`; a later item adds it with its own test. No public
+  member is added, `OrganizationService.cs` stays SDK-free, and the catalog rule (S.2f6c3b) is not consulted for a fixed name,
+  so it is unchanged.
+- **The organization read and what a step is handed.** `RetrieveCurrentOrganization` read the `organization` row through the
+  SDK member `RetrieveAsync`. It now sends the door's `Retrieve` message with `Target` (a `RecordReference` of
+  `organization` and the id) and `ColumnSet` (a `ColumnSelection` of `name`), in the order the SDK request carried them, and
+  reads the row as a `Record` (`""` when the name is absent or null, as before). The model request of `Retrieve` is paired by
+  the pipeline's model entry with `CoreResponses.TypedRequest("Retrieve")`, a `RetrieveRequest`, which is the type
+  `RetrieveAsync` builds, so a step is handed the same request type on both paths. The probes confirmed it before any change:
+  the door's `Retrieve` and `RetrieveAsync` gave the same answers, contexts at 10, 20 and 40, webhook bodies, queued jobs and
+  faults, for each case, and both run under the migration lock and in a change set. `CoreResponses.TypedRequest` also serves
+  requests the core issues itself, so it is not changed (S.2f6c4b, Decisions 4 and 5).
+- **The request is built in one place.** `FunctionController` has the standing form of the route files: a private `enum
+  DoorMessage` naming its six messages (the five names and `Retrieve`) and one `private static Request DoorRequest(DoorMessage
+  message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };`. Each route
+  builds its request through a private builder (`ToWhoAmI`, `ToOrganizationRetrieve`, `ToRetrieveUserPrivileges`,
+  `ToRetrieveAppComponents`, `ToLocalTimeFromUtcTime`); `ParseInitializeFrom` keeps its name, its checks and its texts and
+  answers a `Request`. The builders are reached through the same parsers, so the order of the checks and the texts do not
+  change. `WebApiRelationModelTests.DoorNames` gains the five names (S.2f6c4b, Decision 6).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old values, as
+  observed on the code before the change:
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | WhoAmI | none | none |
+  | Retrieve (the organization row) | `Target`, `ColumnSet` | `RecordReference`, `ColumnSelection` (`EntityReference`, `ColumnSet`) |
+  | RetrieveUserPrivileges | `UserId` | `Guid` (the same) |
+  | RetrieveAppComponents | `AppModuleId` | `Guid` (the same) |
+  | InitializeFrom | `EntityMoniker`, `TargetEntityName`, `TargetFieldType`, then `SkipParentalRelationshipMapping` only when given, whatever the URL's order | `RecordReference` (`EntityReference`), `string`, `InitializeFrom.TargetFieldType` (the SDK `TargetFieldType`), `bool` |
+  | LocalTimeFromUtcTime | `TimeZoneCode`, then `UtcTime` | `int`, a UTC `DateTime` (the same; an offset in the URL is applied) |
+
+  `TargetFieldType` is the one value whose model type is not what `SdkMessages.ToModel` gives (that keeps the SDK
+  enumeration): the model request carries the core's `InitializeFrom.TargetFieldType`, with the same member names and values,
+  which `InitializeFrom.Parameters` reads exactly as the SDK one. The probes ran 84 combinations (7 cases, 4 members, the
+  skip flag absent, true and false) through `Parameters`, through the model run with each enumeration and through the SDK edge:
+  the answers and faults are the same, and `Parameters` refuses an int, a string, `null` and an undefined number alike for
+  both. The values are read in the old order, so the first fault is the old one (an unknown parameter, then `EntityMoniker`,
+  `TargetEntityName`, `TargetFieldType`, `SkipParentalRelationshipMapping`).
+- **The readers and writers.** Each writer is a model twin with the old body (S.2f6c4b, Decision 7):
+  - `FunctionController.ToJson(string, IEnumerable<PrivilegeGrant>)` is the old writer's body on the model grants: `Depth` is
+    `PrivilegeScope.ToString()` (the probes show every depth text, 0 to 4 and 9, equals the SDK depth's), the ids are
+    `Guid.ToString()`, and `PrivilegeName` is written as it is (`null`, `""` or the name); no literal table was needed.
+    The reader of the privileges never gives a grant without a name, so the S.2f6c4a difference between `""` and `null` cannot
+    arise on this route;
+  - `FunctionController.InitializedJson(string, IMetadataStore, Record)` is the old body on a `Record`: a `RecordReference`
+    takes the lookup arm (navigation property and set as before, skipped when either is missing), every other value is written
+    by `RollupActions.RowValueJson`, which gives the old texts (the probes compared string, empty string, int, long, decimal
+    with trailing zeros, double, bool, Guid, a date of each kind, choice, choices, money, bytes and a reference). It is the
+    third caller of `RowValueJson`, and its doc says so;
+  - `RetrieveAppComponents` writes each row with the model `ODataJson.ToRecordJson(Record, …)` (the SDK shim's target since
+    S.2f6b1), and reads `WhoAmI`, `RetrieveCurrentOrganization` and `LocalTimeFromUtcTime` as `Guid` and `DateTime` from the
+    model response;
+  - the SDK writers `ToJson(string, IEnumerable<RolePrivilege>)` and `InitializedJson(string, IMetadataStore, Entity)` are
+    removed with their last callers, and `ODataJson.ToJsonValue(object?)` in `Sdk/RecordJson.Sdk.cs` went with its last caller
+    (the SDK `InitializedJson`); the header comment of that file names the callers left (`ActionController` until S.2f6c5,
+    MCP until S.2h);
+  - `FunctionController.cs` names no SDK type and no `Xrmd.Abstractions.Sdk` member. Its XML docs that said "executed as the
+    SDK request" say "sent through the organization service's model door"; the checks and faults are still the SDK path's.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run, through
+  the same model members; the organization row is read through the door's `Retrieve` arm, whose run is the SDK member's;
+  the requests carry the same parameters in the same order with values whose SDK twins are the old values, `TargetFieldType`
+  read alike. The routes read the same URL and query with the same checks and texts, and write the same JSON: the writers
+  are the old bodies on the model types, with the old texts. SOAP, the CLI, MCP and every SDK caller of the time zone
+  messages reach the same body through the shim. No SDK member of the organization service changes (S.2f6c4b, Decision 9).
+  At run time each Web API answer is converted once less; a time zone message through the SDK edge converts once more
+  (SDK to model and back).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c4b,
+  Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the five names; in the list of names the door
+    refuses, `"WhoAmI"` becomes `"whoAmI"`, since the door now takes `WhoAmI` and the other casing stays refused; the test
+    still pins a name outside the door's names refused with a NotSupportedException, and nothing is written. This is a deliberate change.
+  - The two other door filter tests that also pinned `"WhoAmI"` as refused,
+    `OrganizationAccessAuditDoorTests.Access_and_audit_names_pass_the_door_filter` and
+    `OrganizationCustomApiDoorTests.Catalog_names_pass_the_door_filter`, get the same `"whoAmI"` edit and the same reason.
+  - `OrganizationCustomApiDoorTests.Sdk_edge_names_are_not_catalog_names`: the publisher-prefix fault and the two catalog
+    checks stay for the four names; the door-refusal leg stays for `CloneAsPatch`, `CloneAsSolution` and
+    `UtcTimeFromLocalTime`; for `LocalTimeFromUtcTime` it now checks that the door's answer (time zone code 110, 2026-03-29
+    01:30 UTC) equals the model reading of the SDK member's answer to the same request. This is a deliberate change.
+  - `tests/fixtures/webapi-customapi-golden/faults.txt`, section `names`: the door now takes `WhoAmI` and
+    `LocalTimeFromUtcTime`, so two lines, which pinned the door's `NotSupportedException` for them since S.2f6c3b, were edited
+    by hand in a commit of their own: `WhoAmI` is now `model door: OK Response`, and `LocalTimeFromUtcTime` with a `Text`
+    parameter is now `model door: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request
+    'LocalTimeFromUtcTime' is missing or invalid.` (the SDK member's text). The file was not regenerated and nothing else in
+    it changed. This is a deliberate change.
+  - `WebApiRelationModelTests.DoorNames`: the five names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 6 → 5.
+  - `InitializeFromFunctionTests`: the typed properties of the old request become the model request's parameters
+    (`EntityMoniker` a `RecordReference` with the same logical name and id, `TargetEntityName`, `TargetFieldType` the core's
+    enumeration with the same member, `SkipParentalRelationshipMapping` present only when given); the `InitializedJson` case
+    builds a `Record` with a `RecordReference`, a choice and money. `RetrieveUserPrivilegesTests`: `new RolePrivilege {…}`
+    becomes `new PrivilegeGrant(…)`. Every asserted JSON value is unchanged.
+  - `ODataJson.ToJsonValue` is not called any more, so three tests that reached it by reflection call a written-out copy of its
+    old body instead: `WebApiRecordModelTests` (its list of shims loses the name), `WebApiRecordProbeTests` (the `ToJsonValue`
+    section of `values.txt`, byte-identical on both providers) and `CustomApiDoorRequestTests`. `FunctionTwinTests` drops the
+    legs that called the removed SDK writers and keeps the comparison with the written-out copies.
+  - Visibility only (`private` → `internal`): helpers of `WebApiFunctionProbeTests` that `OrganizationFunctionDoorTests`
+    reuses.
+
+  New:
+  - `WebApiFunctionProbeTests` (integration): the three golden probes `Contexts_are_todays`, `Answers_are_todays` and
+    `Faults_are_todays`, captured before any change, with tables of their own (`new_f6c4bsource`, `new_f6c4btarget`);
+    `Function_routes_name_no_sdk_type`, which checks by reflection that no member of `FunctionController` (and of its nested
+    and compiler-made types) names an SDK type; and `Function_routes_send_only_door_messages`, which checks that each name of
+    `DoorMessage` gets past the door's filter (a fault is allowed, but it must be a fault of the service, because `WhoAmI`
+    answers without one).
+  - `OrganizationFunctionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_functions` runs 109 cases through the
+    door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies and the queued jobs; each of the six calls in an open change set and under the
+    migration lock, held by an organization service of the test's own. `Function_names_pass_the_door_filter` checks that each
+    of the five names gets the same outcome on both paths, that each name with the case of its first letter flipped, and
+    `UtcTimeFromLocalTime`, keep the `NotSupportedException`, and that a custom API still passes the catalog rule.
+  - `TimeZoneTwinTests` (`Xrmd.Core.Tests`): `Time_zone_twins_agree` (192 inputs, with a written-out copy of the old body,
+    typed requests included) and `Time_zone_twins_refuse_alike`.
+  - `FunctionTwinTests` (`Xrmd.WebApi.Tests`, 38 cases): the privilege writers agree for each depth, a null name, an empty
+    name and a mixed list; the initialized writers agree for each column kind, each lookup shape and a record of every kind
+    mixed; both give the same fault for an unknown table.
+  - `FunctionDoorRequestTests` (`Xrmd.WebApi.Tests`): `Function_requests_are_the_model_twins_of_todays` (503 cases, 480 of
+    them `InitializeFrom`) compares each built request with `SdkMessages.ToModel` of the request built as before, key by key in
+    order, `TargetFieldType` by its type name and its number; `First_fault_is_todays` (8 pairs of faults).
+  - `WebApiFunctionModelTests` (`Xrmd.Repository.Tests`): `Function_routes_are_sdk_free` and
+    `Function_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`).
+- **What the probes pinned.** `tests/fixtures/webapi-function-golden/` holds three files (its README lists every case):
+  - `contexts.txt`: what the organization row read and the other routes hand over, for each route as the code before the
+    change gave it;
+  - `answers.txt`: each route's body for each case: the organization name, the privileges of a user with each depth, the
+    components of an app, `InitializeFrom` for each column kind, each `TargetFieldType` member and the skip flag,
+    `LocalTimeFromUtcTime` around the changes of daylight saving time, and the six calls through the organization
+    service's SDK member;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets per caller; every URL parameter of the five
+    routes given twice; each route in a `$batch` change set and outside one; through the organization service's SDK
+    member, the six calls under the migration lock and in a change set.
+
+  Found while probing, all as before the change: in a `$batch` change set each of the routes is refused with 400 ("A GET
+  request is not allowed in a change set."), outside one each runs. Through the organization service's SDK member, all six
+  calls run under the migration lock and in an open change set. The Web API answers `GET WhoAmI()` and `POST WhoAmI` with
+  404; it has no `UtcTimeFromLocalTime` route; every route in lower case runs, while the SDK member throws a
+  `NotSupportedException` for the time zone names in another casing; `AccessType`, `AppModuleId`, `TimeZoneCode` and `UtcTime`
+  given twice answer 400 while `TargetEntityName` and the other `InitializeFrom` parameters take the last value; `AppModuleId`
+  in braces runs and the empty GUID answers 400 with a misleading text; an empty parameter list answers 404 for four of the
+  routes. Some answers are wrong, a known issue (#449, see [Known issues](known-issues.md)): `InitializeFrom` copies a
+  reference into a lookup of another table, its repeated parameters run while the other functions' answer 400, and the time
+  zone names in another casing throw a raw `NotSupportedException` through the organization service. Some answers are not yet
+  checked against Dataverse (#450): `WhoAmI()` with parentheses, the missing Web API `UtcTimeFromLocalTime`, the `Z` and the
+  dropped fractions of `LocalTime`, `AppModuleId` in braces, and the `TargetFieldType` forms.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 6 → 5 (`FunctionController.cs` names no SDK namespace any more); one
+  file leaves `Xrmd.Core` and one enters, so it stays at 16; every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source change is
+  about 190 lines added and 100 removed in seven files. At run time the routes do the same work or less (above). The tests
+  gain `WebApiFunctionProbeTests` (about 13 seconds of test time on SQL Server, and about 9 on PostgreSQL; no organization of
+  its own), `OrganizationFunctionDoorTests` (about 11 seconds for its main test on SQL Server), `TimeZoneTwinTests`,
+  `FunctionTwinTests`, `FunctionDoorRequestTests` and `WebApiFunctionModelTests`. The budget is the CI integration shards
+  within 10% of the S.2f6c4a pull request run (#445), sum and slowest shard; the shard timings in `eng/test-timings/` were
+  refreshed in S.2f6c4a and are refreshed here only if the slowest shard misses its budget while the sum holds (S.2f6c4b,
+  Decision 11).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

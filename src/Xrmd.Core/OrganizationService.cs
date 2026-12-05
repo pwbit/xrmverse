@@ -166,14 +166,15 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
-    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate,
-    /// RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam,
+    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate,
+    /// Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam,
     /// AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
     /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates,
     /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
-    /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess or RevokeAccess (the name
-    /// compared ordinal; S.2f6c4a, Decision 3), or any custom API or activated action the catalog knows (the name compared
+    /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess, WhoAmI,
+    /// RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom or LocalTimeFromUtcTime (51 fixed names, the name compared ordinal;
+    /// S.2f6c4a, Decision 3; S.2f6c4b, Decision 3), or any custom API or activated action the catalog knows (the name compared
     /// ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
@@ -184,7 +185,10 @@ public sealed partial class OrganizationService(
     /// messages run the caller's request itself, as the SDK member's default branch runs the caller's request read in
     /// (<see cref="DefaultBranchMessages"/>). The five audit messages and the two access reads run as the SDK member's audit and access
     /// arms run them, on the caller's request itself: the audit messages through <see cref="AuditMessages"/> without a session, the access
-    /// reads through <see cref="AccessMessages"/> in a connection of their own.
+    /// reads through <see cref="AccessMessages"/> in a connection of their own. WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents,
+    /// InitializeFrom and LocalTimeFromUtcTime run as the SDK member's arms of the same names run them, on the caller's request itself:
+    /// WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents and InitializeFrom through the core's model members in a connection of their
+    /// own, LocalTimeFromUtcTime through <see cref="TimeZoneMessages.Execute(Request)"/>, with the same checks and the same run as the SDK edge.
     /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
     /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
@@ -200,7 +204,8 @@ public sealed partial class OrganizationService(
     /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery, the
     /// four duplicate detection messages and the three share messages: the model entry's response as it is (read in when it is an unread
     /// shell, so an output a post-operation step replaced reaches the caller); an audit message or an access read: the model response as it
-    /// is; a custom API or an activated action: the model entry's response as it is (read
+    /// is; WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom and LocalTimeFromUtcTime: the model response as it is; a
+    /// custom API or an activated action: the model entry's response as it is (read
     /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
@@ -307,7 +312,10 @@ public sealed partial class OrganizationService(
             || (request.Name is { } given && DefaultBranchMessages.Contains(given))
             // The five audit messages and the two access reads, compared ordinal (S.2f6c4a, Decision 3).
             || (request.Name is { } audited && AuditMessages.Messages.Contains(audited, StringComparer.Ordinal))
-            || request.Name is AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess;
+            || request.Name is AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess
+            // The five function messages, compared ordinal as the SDK edge's arms compare them (S.2f6c4b, Decision 3).
+            || request.Name is "WhoAmI" or "RetrieveUserPrivileges" or CoreOperations.RetrieveAppComponents or InitializeFrom.MessageName
+                or TimeZoneMessages.LocalTimeFromUtcTime;
         // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
         var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
         if (!fixedName && !catalog)
@@ -384,6 +392,34 @@ public sealed partial class OrganizationService(
                 await using var accessConn = await factory.OpenAsync(ct);
                 return await access.ExecuteAsync(request, accessCaller, new DataSession(accessConn, null), ct);
             }
+            case "WhoAmI":
+            {
+                // The SDK member's WhoAmI arm without the mirror: the same checks and the same run as the SDK edge, the model response
+                // returned as it is (S.2f6c4b, Decision 3).
+                await using var whoAmIConn = await factory.OpenAsync(ct);
+                var whoAmICaller = await CallerAsync(whoAmIConn, ct);
+                return CoreOperations.WhoAmIOf(whoAmICaller, await OrganizationIdAsync(whoAmIConn, ct));
+            }
+            case "RetrieveUserPrivileges":
+                // The SDK member's arm without the mirror, in a connection of its own: the same checks and the same run as the SDK edge,
+                // the model response returned as it is (S.2f6c4b, Decision 3).
+                await using (var privilegesConn = await factory.OpenAsync(ct))
+                    return await ops.RetrieveUserPrivilegesAsync(request, await callerResolver.ResolveAsync(ct),
+                        new DataSession(privilegesConn, null), ct);
+            case CoreOperations.RetrieveAppComponents:
+                // As RetrieveUserPrivileges (S.2f6c4b, Decision 3).
+                await using (var componentsConn = await factory.OpenAsync(ct))
+                    return await ops.RetrieveAppComponentsAsync(request, await callerResolver.ResolveAsync(ct),
+                        new DataSession(componentsConn, null), ct);
+            case InitializeFrom.MessageName:
+                // As RetrieveUserPrivileges (S.2f6c4b, Decision 3).
+                await using (var initializeConn = await factory.OpenAsync(ct))
+                    return await ops.InitializeFromAsync(request, await callerResolver.ResolveAsync(ct), new DataSession(initializeConn, null), ct);
+            case TimeZoneMessages.LocalTimeFromUtcTime:
+                // The SDK member's time zone arm without the mirror: the same checks and the same run as the SDK edge, the model body's
+                // response returned as it is (S.2f6c4b, Decisions 2 and 3).
+                await callerResolver.ResolveAsync(ct);
+                return TimeZoneMessages.Execute(request);
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
                 // Decision 3; S.2f6c3a, Decision 3).

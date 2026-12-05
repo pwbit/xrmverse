@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
@@ -8,9 +7,9 @@ using Xrmd.Model.Metadata;
 namespace Xrmd.WebApi;
 
 // S.2f6b1: the SDK half of the record JSON. The writer and the reader work on the model records (ODataJson.cs,
-// EntityCollectionJson.cs); these shims keep the SDK signatures for the callers not moved to the model yet (the action
-// and function files, including ActionController, S.2f6c; MCP, S.2h): each converts with SdkRecords
-// and calls its model twin. They go with their last caller.
+// EntityCollectionJson.cs); these shims keep the SDK signatures for the callers not moved to the model yet (ActionController
+// until S.2f6c5; MCP until S.2h): each converts with SdkRecords and calls its model twin. They go with their last caller
+// (FunctionController stopped calling them in S.2f6c4b, Decision 7, and the SDK value writer ToJsonValue went with it).
 
 public static partial class ODataJson
 {
@@ -29,28 +28,6 @@ public static partial class ODataJson
     /// <summary>The SDK twin of <see cref="ReadRecord"/>: the record it reads, as an SDK <see cref="Entity"/>.</summary>
     public static Entity FromJson(JsonObject body, TableDefinition m, IMetadataStore store, bool replacePartyLists = false) =>
         ReadRecord(body, m, store, replacePartyLists).ToSdk();
-
-    /// <summary>
-    /// An SDK column value as Web API JSON, for the callers that hold SDK values (<c>FunctionController</c>, S.2f6c): the value
-    /// switch of the writer on the SDK types, as before S.2f6b1 (the model writer's is <see cref="ValueJson"/>).
-    /// </summary>
-    internal static JsonNode? ToJsonValue(object? value) => value switch
-    {
-        null => null,
-        Money money => JsonValue.Create(Normalize(money.Value)),
-        decimal d => JsonValue.Create(Normalize(d)),
-        OptionSetValueCollection options => string.Join(",", options.Select(o => o.Value.ToString(CultureInfo.InvariantCulture))),
-        OptionSetValue option => option.Value,
-        DateTime dt => (dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : dt).ToString(DateTimeFormat, CultureInfo.InvariantCulture),
-        Guid g => g.ToString(),
-        byte[] bytes => Convert.ToBase64String(bytes), // Edm.Binary (an image column's thumbnail)
-        string s => s,
-        bool b => b,
-        int i => i,
-        long l => l,
-        double f => f,
-        _ => value.ToString(),
-    };
 }
 
 public static partial class EntityCollectionJson

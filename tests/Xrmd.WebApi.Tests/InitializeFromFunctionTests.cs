@@ -1,11 +1,12 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
+using Record = Xrmd.Model.Records.Record;
+using TargetFieldType = Xrmd.Core.InitializeFrom.TargetFieldType;
 
 namespace Xrmd.WebApi.Tests;
 
@@ -51,8 +52,9 @@ public class InitializeFromFunctionTests
     {
         var request = FunctionController.ParseInitializeFrom(Request(("@p1", moniker), ("@p2", "'contact'"), ("@p3", type)), Store(), Aliases);
 
-        (request.EntityMoniker.LogicalName, request.EntityMoniker.Id, request.TargetEntityName, request.TargetFieldType)
-            .Should().Be(("account", Account, "contact", expected));
+        var source = (RecordReference)request.Parameters["EntityMoniker"]!;
+        (source.LogicalName, source.Id, request.Parameters["TargetEntityName"], request.Parameters["TargetFieldType"])
+            .Should().Be(("account", Account, (object)"contact", (object)expected));
         request.Parameters.ContainsKey("SkipParentalRelationshipMapping").Should().BeFalse();
     }
 
@@ -62,7 +64,8 @@ public class InitializeFromFunctionTests
         var request = FunctionController.ParseInitializeFrom(Request(("@p1", $"{{'@odata.id':'accounts({Account})'}}")), Store(),
             "EntityMoniker=@p1,TargetEntityName='contact',TargetFieldType=Microsoft.Dynamics.CRM.TargetFieldType'All',SkipParentalRelationshipMapping=true");
 
-        (request.TargetEntityName, request.TargetFieldType, request.SkipParentalRelationshipMapping).Should().Be(("contact", TargetFieldType.All, true));
+        (request.Parameters["TargetEntityName"], request.Parameters["TargetFieldType"], request.Parameters["SkipParentalRelationshipMapping"])
+            .Should().Be(((object)"contact", (object)TargetFieldType.All, (object)true));
     }
 
     [Fact]
@@ -88,11 +91,14 @@ public class InitializeFromFunctionTests
     [Fact]
     public void Writes_binds_and_values_without_nulls()
     {
-        var entity = new Entity("contact")
+        var entity = new Record("contact")
         {
-            ["parentcustomerid"] = new EntityReference("account", Account) { Name = "Contoso" },
-            ["telephone1"] = "555 0100",
-            ["numberofchildren"] = null,
+            Attributes =
+            {
+                ["parentcustomerid"] = new RecordReference { LogicalName = "account", Id = Account, Name = "Contoso" },
+                ["telephone1"] = "555 0100",
+                ["numberofchildren"] = null,
+            },
         };
 
         var json = FunctionController.InitializedJson("https://org.example.com/api/data/v9.2/", Store(), entity);

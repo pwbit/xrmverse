@@ -649,9 +649,10 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
     /// <summary>
     /// Each API and activated action of the arrangement, as a request with no parameter, answers through the door what
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers (the same fault type, code, status and text), never the door's
-    /// <see cref="NotSupportedException"/>. Each name with its first letter's case flipped, <c>WhoAmI</c>, <c>xt_f6c3b_none</c> (no catalog
+    /// <see cref="NotSupportedException"/>. Each name with its first letter's case flipped, <c>whoAmI</c>, <c>xt_f6c3b_none</c> (no catalog
     /// entry here), an API deleted after one call and every name sent to an organization service built without the catalog are refused by
-    /// the door with that exception, its text unchanged (names compared ordinal).
+    /// the door with that exception, its text unchanged (names compared ordinal). The door takes <c>WhoAmI</c> since S.2f6c4b, so its
+    /// other casing is the name refused here (S.2f6c4b, Decision 8).
     /// </summary>
     [Fact]
     public async Task Catalog_names_pass_the_door_filter()
@@ -677,7 +678,7 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
                 door.Should().Be(sdk, name);
             }
             var flipped = names.Select(n => (char.IsUpper(n[0]) ? char.ToLowerInvariant(n[0]) : char.ToUpperInvariant(n[0])) + n[1..]);
-            foreach (var name in flipped.Append("WhoAmI").Append(Probe.None.UniqueName))
+            foreach (var name in flipped.Append("whoAmI").Append(Probe.None.UniqueName))
                 await AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
             var bare = TestServices.NewOrganizationService(kit.Services, fx.AdminObjectId);
             foreach (var name in names) await RefusedAsync(bare, name);
@@ -703,8 +704,10 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
 
     /// <summary>
     /// CloneAsPatch, CloneAsSolution, LocalTimeFromUtcTime and UtcTimeFromLocalTime are not catalog names (S.2f6c3b, Decision 3): a custom
-    /// API of each name is refused (the publisher prefix fault), the catalog knows none of them, and the door refuses each with its
-    /// <see cref="NotSupportedException"/>, its text unchanged.
+    /// API of each name is refused (the publisher prefix fault) and the catalog knows none of them. The door refuses CloneAsPatch,
+    /// CloneAsSolution and UtcTimeFromLocalTime with its <see cref="NotSupportedException"/>, its text unchanged; LocalTimeFromUtcTime is
+    /// one of the door's fixed names since S.2f6c4b, so its answer to <c>TimeZoneCode</c> 110 and <c>UtcTime</c> 2026-03-29T01:30:00Z is
+    /// the SDK member's answer to the same request read into the model (S.2f6c4b, Decision 8).
     /// </summary>
     [Fact]
     public async Task Sdk_edge_names_are_not_catalog_names()
@@ -727,7 +730,19 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
                 (await kit.Services.GetRequiredService<CustomApiRegistry>().FindAsync(name, CancellationToken.None)).Should().BeNull(name);
                 (await kit.Services.GetRequiredService<IActivatedActions>().GetAsync(CancellationToken.None))
                     .Should().NotContain(a => string.Equals(a.Message, name, StringComparison.OrdinalIgnoreCase), name);
-                await AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
+                if (name != "LocalTimeFromUtcTime")
+                {
+                    await AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
+                    continue;
+                }
+                var utc = new DateTime(2026, 3, 29, 1, 30, 0, DateTimeKind.Utc);
+                var sdk = await AsCallerAsync(kit, fx.AdminObjectId, async (service, _) =>
+                    (await service.ExecuteAsync(new OrganizationRequest(name) { ["TimeZoneCode"] = 110, ["UtcTime"] = utc })).ToModel());
+                var door = await AsCallerAsync(kit, fx.AdminObjectId, (service, _) =>
+                    service.ExecuteAsync(new ModelRequest { Name = name, Parameters = { ["TimeZoneCode"] = 110, ["UtcTime"] = utc } }));
+                CoreDump.ValueText("answer", door).Should().Be(CoreDump.ValueText("answer", sdk), name);
+                ((DateTime)door.Results["LocalTime"]!).Should().Be((DateTime)sdk.Results["LocalTime"]!, name);
+                ((DateTime)door.Results["LocalTime"]!).Kind.Should().Be(((DateTime)sdk.Results["LocalTime"]!).Kind, name);
             }
         }
         finally

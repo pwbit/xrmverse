@@ -846,8 +846,9 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
     /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates,
     /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
     /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess and RevokeAccess (S.2f6c4a,
-    /// Decision 3), and the names of the custom API catalog (names compared ordinal); any other name is refused with a
-    /// <see cref="NotSupportedException"/> before any check, and nothing is written.
+    /// Decision 3), WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom and LocalTimeFromUtcTime (S.2f6c4b, Decision 3),
+    /// and the names of the custom API catalog (names compared ordinal); any other name, <c>whoAmI</c> among them, is refused with a
+    /// <see cref="NotSupportedException"/>, and nothing is written (S.2f6c4b, Decision 8).
     /// </summary>
     [Fact]
     public async Task Door_takes_only_its_messages()
@@ -867,7 +868,7 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
             kit.Services.GetRequiredService<StepRegistry>().Invalidate();
             var service = TestServices.NewOrganizationService(kit.Services, fx.AdminObjectId);
             var dumpsBefore = await DumpIdsAsync(kit);
-            foreach (var name in new[] { "Assign", "WhoAmI", "RetrieveMultiple", "create", "createMultiple" })
+            foreach (var name in new[] { "Assign", "whoAmI", "RetrieveMultiple", "create", "createMultiple" })
             {
                 var request = new ModelRequest { Name = name, Parameters = { ["Target"] = new ModelRecord(Plain, id) { ["new_name"] = "f6b door refused" } } };
                 var call = () => service.ExecuteAsync(request);

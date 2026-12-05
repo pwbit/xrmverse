@@ -136,7 +136,8 @@ public sealed class WebApiCustomApiProbeTests(XrmdFixture fx, Xunit.Abstractions
 
     /// <summary>
     /// A fixed id: <c>d0d0d0d0-0000-4000-8000-0000f6c3{n:D4}</c> (contexts 5000 to 5299, steps 5300 to 5499, faults 5500 to 5999, answers
-    /// 6000 to 6199, the routes' door names 6200 to 6249; the door tests 7000 to 8999).
+    /// 6000 to 6199, the routes' door names 6200 to 6249; the door tests 7000 to 8999; the door filter tests of S.2f6c4a 9000 to 9049
+    /// and of S.2f6c4b 9050 to 9099).
     /// </summary>
     internal static Guid Fixed(int n) => new(string.Create(CultureInfo.InvariantCulture, $"d0d0d0d0-0000-4000-8000-0000f6c3{n:D4}"));
 
