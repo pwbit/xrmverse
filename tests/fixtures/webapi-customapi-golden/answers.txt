@@ -1,0 +1,314 @@
+==== the administrator ====
+--- no response property
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_none
+> Content-Type: application/json
+> {"Text":"f6c3b"}
+< 204 NoContent
+< OData-Version: 4.0
+--- a single Entity property, typed
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}
+--- a single Entity property, typed, a record without its key
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b","lastname":"ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#contacts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b","lastname":"ent"}
+--- a single Entity property of account
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entityuntyped
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","name":"f6c3b ent"}
+--- a single Entity property of account, the record without @odata.type
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entityuntyped
+> Content-Type: application/json
+> {"Ent":{"accountid":"{a:account}","name":"f6c3b"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","name":"f6c3b"}
+--- a single Entity property, unset
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- a single EntityCollection property
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}]}
+--- a single EntityCollection property, empty
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+--- a single EntityCollection property, unset
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+--- a value of each type
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+--- each property unset
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Text":"f6c3b"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":false,"CashOut":null,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":0,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- Decimal and Money as IEEE754 strings
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Text":"f6c3b","Dec":"1.50","Cash":"3.50"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request to custom API \u0027xt_f6c3b_all\u0027 is invalid: the parameter \u0027Dec\u0027 takes a value of type Decimal (Edm.Decimal), which the JSON string \u00221.50\u0022 is not."}}
+--- Decimal and Money as IEEE754 strings with IEEE754Compatible=true
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json; IEEE754Compatible=true
+> {"Text":"f6c3b","Dec":"1.50","Cash":"3.50"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":false,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":1.5,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- the function, a value of each type
+> (as the administrator)
+> GET /api/data/v9.2/xt_f6c3b_allget(Bool=true,Date=2015-07-15T05:30:00Z,Dec=1.50,Flt=2.5,Int=42,Cash=3.50,Pick=2,Text='f6c3b all',Id={a:a Guid value},Texts=@ts,Ref=@r,Ent=@e,Ents=@es)?@ts=%5B%22a%22%2C%22b%22%5D&@r=%7B%27%40odata.id%27%3A%27accounts%28{a:account}%29%27%7D&@e=%7B%22%40odata.type%22%3A%22%23Microsoft.Dynamics.CRM.account%22%2C%22accountid%22%3A%22{a:account}%22%2C%22name%22%3A%22f6c3b%20ent%22%7D&@es=%5B%7B%22%40odata.type%22%3A%22%23Microsoft.Dynamics.CRM.account%22%2C%22accountid%22%3A%22{a:account}%22%2C%22name%22%3A%22f6c3b%20ents%22%7D%5D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allgetResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+--- the function, each property unset
+> (as the administrator)
+> GET /api/data/v9.2/xt_f6c3b_allget(Text='f6c3b')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allgetResponse","BoolOut":false,"CashOut":null,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":0,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- references with and without @odata.type
+> (as the administrator)
+> POST /api/data/v9.2/xt_f6c3b_refs
+> Content-Type: application/json
+> {"Ref":{"@odata.id":"accounts({a:account})"},"RefAcc":{"@odata.id":"accounts({a:account})"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_refsResponse","RefAccOut":{"accountid":"{a:account}"},"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}}
+--- the action-echo
+> (as the administrator)
+> POST /api/data/v9.2/new_f6c3bEcho
+> Content-Type: application/json
+> {"InText":"f6c3b echo, administrator"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bEchoResponse","OutText":"f6c3b echo, administrator"}
+--- Recalculate
+> (as the administrator)
+> POST /api/data/v9.2/xrmv_orders({a:order, administrator})/Microsoft.Dynamics.CRM.new_f6c3bRecalc
+> Content-Type: application/json
+> {"Increment":2.25}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bRecalcResponse","Total":12.25}
+  stored order {a:order, administrator}: xrmv_amount=12.25
+  tasks: "f6c3b echo, administrator"
+==== a member with the privileges ====
+--- no response property
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_none
+> Content-Type: application/json
+> {"Text":"f6c3b"}
+< 204 NoContent
+< OData-Version: 4.0
+--- a single Entity property, typed
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}
+--- a single Entity property, typed, a record without its key
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b","lastname":"ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#contacts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b","lastname":"ent"}
+--- a single Entity property of account
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entityuntyped
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","name":"f6c3b ent"}
+--- a single Entity property of account, the record without @odata.type
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entityuntyped
+> Content-Type: application/json
+> {"Ent":{"accountid":"{a:account}","name":"f6c3b"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","accountid":"{a:account}","name":"f6c3b"}
+--- a single Entity property, unset
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- a single EntityCollection property
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}]}
+--- a single EntityCollection property, empty
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+--- a single EntityCollection property, unset
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+--- a value of each type
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={a:member};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+--- each property unset
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Text":"f6c3b"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":false,"CashOut":null,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={a:member};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":0,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- Decimal and Money as IEEE754 strings
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Text":"f6c3b","Dec":"1.50","Cash":"3.50"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Request to custom API \u0027xt_f6c3b_all\u0027 is invalid: the parameter \u0027Dec\u0027 takes a value of type Decimal (Edm.Decimal), which the JSON string \u00221.50\u0022 is not."}}
+--- Decimal and Money as IEEE754 strings with IEEE754Compatible=true
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json; IEEE754Compatible=true
+> {"Text":"f6c3b","Dec":"1.50","Cash":"3.50"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":false,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={a:member};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":1.5,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- the function, a value of each type
+> (as a member with the privileges)
+> GET /api/data/v9.2/xt_f6c3b_allget(Bool=true,Date=2015-07-15T05:30:00Z,Dec=1.50,Flt=2.5,Int=42,Cash=3.50,Pick=2,Text='f6c3b all',Id={a:a Guid value},Texts=@ts,Ref=@r,Ent=@e,Ents=@es)?@ts=%5B%22a%22%2C%22b%22%5D&@r=%7B%27%40odata.id%27%3A%27accounts%28{a:account}%29%27%7D&@e=%7B%22%40odata.type%22%3A%22%23Microsoft.Dynamics.CRM.account%22%2C%22accountid%22%3A%22{a:account}%22%2C%22name%22%3A%22f6c3b%20ent%22%7D&@es=%5B%7B%22%40odata.type%22%3A%22%23Microsoft.Dynamics.CRM.account%22%2C%22accountid%22%3A%22{a:account}%22%2C%22name%22%3A%22f6c3b%20ents%22%7D%5D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allgetResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={a:member};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+--- the function, each property unset
+> (as a member with the privileges)
+> GET /api/data/v9.2/xt_f6c3b_allget(Text='f6c3b')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allgetResponse","BoolOut":false,"CashOut":null,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={a:member};Outputs=","DateOut":"0001-01-01T00:00:00Z","DecOut":0,"EntOut":null,"EntsOut":null,"FltOut":0,"IdOut":"{empty}","IntOut":0,"PickOut":null,"RefOut":null,"TextOut":"f6c3b","TextsOut":null}
+--- references with and without @odata.type
+> (as a member with the privileges)
+> POST /api/data/v9.2/xt_f6c3b_refs
+> Content-Type: application/json
+> {"Ref":{"@odata.id":"accounts({a:account})"},"RefAcc":{"@odata.id":"accounts({a:account})"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_refsResponse","RefAccOut":{"accountid":"{a:account}"},"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"}}
+--- the action-echo
+> (as a member with the privileges)
+> POST /api/data/v9.2/new_f6c3bEcho
+> Content-Type: application/json
+> {"InText":"f6c3b echo, member"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bEchoResponse","OutText":"f6c3b echo, member"}
+--- Recalculate
+> (as a member with the privileges)
+> POST /api/data/v9.2/xrmv_orders({a:order, member})/Microsoft.Dynamics.CRM.new_f6c3bRecalc
+> Content-Type: application/json
+> {"Increment":2.25}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bRecalcResponse","Total":12.25}
+  stored order {a:order, member}: xrmv_amount=12.25
+  tasks: "f6c3b echo, member"

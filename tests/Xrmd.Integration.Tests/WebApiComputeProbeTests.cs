@@ -420,7 +420,7 @@ public sealed class WebApiComputeProbeTests(XrmdFixture fx, Xunit.Abstractions.I
     /// received (status, the headers of <see cref="AnswerHeaders"/> when set, the body as text). A line break of a multipart body
     /// (<c>\r\n</c>) is written <c>\n</c>.
     /// </summary>
-    private sealed class Dump(XrmdFixture fx, HttpClient client)
+    internal sealed class Dump(XrmdFixture fx, HttpClient client)
     {
         public StringBuilder Text { get; } = new();
 

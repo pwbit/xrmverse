@@ -25,18 +25,18 @@ public class ActionRecordReaderTests
     private static readonly Guid Id = Guid.Parse("d0d0d0d0-0000-4000-8000-0000f6b2b601");
     private static readonly Guid SensorRow = Guid.Parse("d0d0d0d0-0000-4000-8000-0000f6b2b602");
 
-    private static EntityMetadata Entity(string logicalName, string setName, string? tableType, params AttributeMetadata[] attributes)
+    internal static EntityMetadata Entity(string logicalName, string setName, string? tableType, params AttributeMetadata[] attributes)
     {
         var e = new EntityMetadata { LogicalName = logicalName, EntitySetName = setName, OwnershipType = OwnershipTypes.UserOwned, TableType = tableType };
         e.SetAttributes(SystemAttributes.Complete(e, attributes));
         return e;
     }
 
-    private static readonly EntityMetadata Sensor = Entity("new_sensor", "new_sensors", ElasticTables.TableTypeElastic,
+    internal static readonly EntityMetadata Sensor = Entity("new_sensor", "new_sensors", ElasticTables.TableTypeElastic,
         new StringAttributeMetadata { LogicalName = "new_name", MaxLength = 100 },
         new IntegerAttributeMetadata { LogicalName = "new_value" });
 
-    private static readonly EntityMetadata Project = Entity("pb_project", "pb_projects", null,
+    internal static readonly EntityMetadata Project = Entity("pb_project", "pb_projects", null,
         new StringAttributeMetadata { LogicalName = "pb_name", MaxLength = 100 },
         new LookupAttributeMetadata { LogicalName = "pb_sensorid", Targets = ["new_sensor"] },
         new StringAttributeMetadata { LogicalName = "pb_sensoridpid", MaxLength = 100 });

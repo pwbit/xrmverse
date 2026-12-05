@@ -2,22 +2,27 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Metadata;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Pipeline.CustomApis;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
 /// The JSON of custom API calls on the Web API (plan 15, C8, ruling X9): an action body or a function's parameters read
-/// into the API's request parameters, and the response written back.
+/// into the API's request parameters, sent through the organization service's model door (<see cref="CustomApiEndpoints"/>),
+/// and the model response written back (S.2f6c3b, Decision 7).
 /// <para>
-/// Each declared parameter is read to exactly the SDK type <see cref="CustomApiTypes.SdkType"/> gives its type (an
-/// <see cref="OptionSetValue"/> for a Picklist, a <see cref="Money"/> for Money, …), and a JSON value that does not fit
-/// that type is 400 <c>0x80040203</c> naming the parameter. Everything else is left to <see cref="CustomApiValidator"/>,
+/// Each declared parameter is read to the model type of its <see cref="CustomApiType"/> (a <see cref="ChoiceValue"/> for a
+/// Picklist, a <see cref="MoneyValue"/> for Money, a <see cref="Record"/> for an Entity, …: the model twins of the SDK types
+/// <see cref="CustomApiTypes.SdkType"/> gives), and a JSON value that does not fit that type is 400 <c>0x80040203</c> naming
+/// the parameter. Everything else is left to <see cref="CustomApiValidator"/>,
 /// which the organization service runs on the request: a missing or null required parameter, an undeclared parameter (kept
 /// here as its raw text) and the table of a record.
 /// </para>
@@ -34,12 +39,12 @@ public static class CustomApiJson
     /// then also be a string.</param>
     /// <exception cref="XrmdFaultException">400 <c>0x80040203</c> naming a parameter whose value does not fit its type, or a
     /// <c>Target</c> sent to an entity-bound API (its record is the one of the URL).</exception>
-    public static ParameterCollection ReadBody(CustomApiDefinition api, JsonObject body, IMetadataStore store, bool ieee754Compatible)
+    public static ParameterBag ReadBody(CustomApiDefinition api, JsonObject body, IMetadataStore store, bool ieee754Compatible)
     {
         ArgumentNullException.ThrowIfNull(api);
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
-        var parameters = new ParameterCollection();
+        var parameters = new ParameterBag();
         foreach (var (name, node) in body)
         {
             if (name.StartsWith('@')) continue; // instance annotations
@@ -57,13 +62,13 @@ public static class CustomApiJson
     /// <exception cref="XrmdFaultException">400 <c>0x80040203</c> naming the parameter: a value that does not fit its type, a
     /// pair without a value, a parameter given twice, an alias the query does not give, or a <c>Target</c> sent to an
     /// entity-bound API.</exception>
-    public static ParameterCollection ReadFunctionParameters(CustomApiDefinition api, string inline, IQueryCollection aliases, IMetadataStore store)
+    public static ParameterBag ReadFunctionParameters(CustomApiDefinition api, string inline, IQueryCollection aliases, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(api);
         ArgumentNullException.ThrowIfNull(inline);
         ArgumentNullException.ThrowIfNull(aliases);
         ArgumentNullException.ThrowIfNull(store);
-        var parameters = new ParameterCollection();
+        var parameters = new ParameterBag();
         if (inline.Trim().Length == 0) return parameters;
         foreach (var pair in AuditEndpoints.SplitTopLevel(inline))
         {
@@ -88,7 +93,7 @@ public static class CustomApiJson
     /// </summary>
     /// <exception cref="XrmdFaultException">400 <c>0x80040203</c> when the query gives <c>tag</c> more than once, or when the API
     /// declares a parameter named <c>tag</c> (the two would be one parameter).</exception>
-    public static void ReadTag(CustomApiDefinition api, ParameterCollection parameters, IQueryCollection query)
+    public static void ReadTag(CustomApiDefinition api, ParameterBag parameters, IQueryCollection query)
     {
         ArgumentNullException.ThrowIfNull(api);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -109,7 +114,7 @@ public static class CustomApiJson
     /// </summary>
     /// <param name="baseUrl">Scheme, host and path base of the server (<see cref="ODataJson.BaseUrl"/>).</param>
     /// <param name="store">The tables of the records written.</param>
-    public static IResult WriteResponse(CustomApiDefinition api, OrganizationResponse response, string baseUrl, IMetadataStore store)
+    public static IResult WriteResponse(CustomApiDefinition api, Response response, string baseUrl, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(api);
         ArgumentNullException.ThrowIfNull(response);
@@ -123,13 +128,13 @@ public static class CustomApiJson
 
         if (properties is [{ Type: CustomApiType.Entity } single])
         {
-            if (ValueOf(single) is not Entity entity) return new ODataResult(null);
+            if (ValueOf(single) is not Record entity) return new ODataResult(null);
             var m = store.GetTable(entity.LogicalName);
             var json = new JsonObject
             {
                 ["@odata.context"] = m?.EntitySetName is { } set ? $"{metadata}{set}/$entity" : $"{metadata}{Ns}.crmbaseentity/$entity",
             };
-            foreach (var (key, value) in Record(entity, store, typed: string.IsNullOrEmpty(single.LogicalEntityName)))
+            foreach (var (key, value) in RecordJson(entity, store, typed: string.IsNullOrEmpty(single.LogicalEntityName)))
                 json[key] = value?.DeepClone();
             return new ODataResult(json);
         }
@@ -137,7 +142,7 @@ public static class CustomApiJson
         if (properties is [{ Type: CustomApiType.EntityCollection } many])
         {
             var records = new JsonArray();
-            foreach (var entity in (ValueOf(many) as EntityCollection)?.Entities ?? Enumerable.Empty<Entity>()) records.Add(Record(entity, store, typed: true));
+            foreach (var entity in (ValueOf(many) as RecordCollection)?.Records ?? Enumerable.Empty<Record>()) records.Add(RecordJson(entity, store, typed: true));
             return new ODataResult(new JsonObject
             {
                 ["@odata.context"] = $"{metadata}Collection({Ns}.crmbaseentity)",
@@ -156,12 +161,12 @@ public static class CustomApiJson
         api.RequestParameters.FirstOrDefault(f => string.Equals(f.UniqueName, name, StringComparison.Ordinal));
 
     /// <summary>
-    /// Adds the parameter <paramref name="name"/>: a declared one read to its SDK type (a null of an optional one left out, of
+    /// Adds the parameter <paramref name="name"/>: a declared one read to its model type (a null of an optional one left out, of
     /// a required one kept for the validator to refuse); an undeclared one as the raw text of <paramref name="raw"/>, which the
     /// validator refuses naming it. An undeclared <c>tag</c> is refused here: the Web API takes it from the query string only
     /// (<see cref="ReadTag"/>).
     /// </summary>
-    private static void Add(CustomApiDefinition api, ParameterCollection parameters, string name, JsonNode? node, JsonNode? raw,
+    private static void Add(CustomApiDefinition api, ParameterBag parameters, string name, JsonNode? node, JsonNode? raw,
         IMetadataStore store, bool ieee754Compatible)
     {
         if (api.BindingType == 1 && string.Equals(name, Target, StringComparison.Ordinal))
@@ -183,30 +188,31 @@ public static class CustomApiJson
     }
 
     /// <summary>
-    /// <paramref name="node"/> as a value of the SDK type of <paramref name="field"/> (<see cref="CustomApiTypes.SdkType"/>):
-    /// JSON true/false, numbers (integral for Integer and Picklist), strings (GUID, ISO 8601 date and time), arrays of
-    /// strings, and records (<c>@odata.type</c> with the columns or the primary key, or <c>@odata.id</c> for a reference).
+    /// <paramref name="node"/> as a value of the model type of <paramref name="field"/>'s <see cref="CustomApiType"/>: JSON
+    /// true/false, numbers (integral for Integer and Picklist), strings (GUID, ISO 8601 date and time), arrays of strings, and
+    /// records (<c>@odata.type</c> with the columns or the primary key, or <c>@odata.id</c> for a reference). The arms keep the
+    /// order of the SDK types they compared before, one <see cref="CustomApiType"/> each (S.2f6c3b, Decision 6).
     /// </summary>
     private static object Read(CustomApiDefinition api, CustomApiField field, JsonNode node, IMetadataStore store, bool ieee754Compatible)
     {
-        var type = CustomApiTypes.SdkType(field.Type);
+        var type = field.Type;
         var value = node as JsonValue;
         var kind = node.GetValueKind();
 
-        if (type == typeof(Entity)) return ActionController.ReadEntity(api.UniqueName, field.UniqueName, node, store, field.LogicalEntityName);
-        if (type == typeof(EntityCollection))
-            return ActionController.ReadEntities(api.UniqueName, field.UniqueName, node, store, field.LogicalEntityName);
-        if (type == typeof(EntityReference)) return AuditEndpoints.ReadReference(api.UniqueName, field.UniqueName, node, store);
-        if (type == typeof(DateTime)) return AuditEndpoints.ReadDateTimeOffset(api.UniqueName, field.UniqueName, node);
-        if (type == typeof(bool) && kind is JsonValueKind.True or JsonValueKind.False) return kind == JsonValueKind.True;
-        if (type == typeof(int) && kind == JsonValueKind.Number && value!.TryGetValue<int>(out var integer)) return integer;
-        if (type == typeof(OptionSetValue) && kind == JsonValueKind.Number && value!.TryGetValue<int>(out var option)) return new OptionSetValue(option);
-        if (type == typeof(double) && kind == JsonValueKind.Number && value!.TryGetValue<double>(out var real)) return real;
-        if (type == typeof(decimal) && Decimal(value, kind, ieee754Compatible) is { } number) return number;
-        if (type == typeof(Money) && Decimal(value, kind, ieee754Compatible) is { } amount) return new Money(amount);
-        if (type == typeof(string) && kind == JsonValueKind.String) return value!.GetValue<string>();
-        if (type == typeof(Guid) && kind == JsonValueKind.String && Guid.TryParseExact(value!.GetValue<string>(), "D", out var guid)) return guid;
-        if (type == typeof(string[]) && node is JsonArray items && items.All(i => i?.GetValueKind() == JsonValueKind.String))
+        if (type == CustomApiType.Entity) return ActionController.ReadRecord(api.UniqueName, field.UniqueName, node, store, field.LogicalEntityName);
+        if (type == CustomApiType.EntityCollection)
+            return ActionController.ReadRecords(api.UniqueName, field.UniqueName, node, store, field.LogicalEntityName);
+        if (type == CustomApiType.EntityReference) return AuditEndpoints.ReadRecordReference(api.UniqueName, field.UniqueName, node, store);
+        if (type == CustomApiType.DateTime) return AuditEndpoints.ReadDateTimeOffset(api.UniqueName, field.UniqueName, node);
+        if (type == CustomApiType.Boolean && kind is JsonValueKind.True or JsonValueKind.False) return kind == JsonValueKind.True;
+        if (type == CustomApiType.Integer && kind == JsonValueKind.Number && value!.TryGetValue<int>(out var integer)) return integer;
+        if (type == CustomApiType.Picklist && kind == JsonValueKind.Number && value!.TryGetValue<int>(out var option)) return new ChoiceValue(option);
+        if (type == CustomApiType.Float && kind == JsonValueKind.Number && value!.TryGetValue<double>(out var real)) return real;
+        if (type == CustomApiType.Decimal && Decimal(value, kind, ieee754Compatible) is { } number) return number;
+        if (type == CustomApiType.Money && Decimal(value, kind, ieee754Compatible) is { } amount) return new MoneyValue(amount);
+        if (type == CustomApiType.String && kind == JsonValueKind.String) return value!.GetValue<string>();
+        if (type == CustomApiType.Guid && kind == JsonValueKind.String && Guid.TryParseExact(value!.GetValue<string>(), "D", out var guid)) return guid;
+        if (type == CustomApiType.StringArray && node is JsonArray items && items.All(i => i?.GetValueKind() == JsonValueKind.String))
             return items.Select(i => i!.GetValue<string>()).ToArray();
         throw Invalid(api, $"the parameter '{field.UniqueName}' takes a value of type {field.Type} "
                            + $"({CustomApiTypes.EdmTypeName(field.Type, field.LogicalEntityName)}), which {Describe(node)} is not.");
@@ -238,8 +244,7 @@ public static class CustomApiJson
         }
         catch (JsonException)
         {
-            var type = CustomApiTypes.SdkType(field.Type);
-            if (type == typeof(Guid) || type == typeof(DateTime)) return JsonValue.Create(text);
+            if (field.Type is CustomApiType.Guid or CustomApiType.DateTime) return JsonValue.Create(text);
             throw Invalid(api, $"the value '{text}' of the parameter '{field.UniqueName}' is not an OData literal of type {field.Type} "
                                + $"({CustomApiTypes.EdmTypeName(field.Type, field.LogicalEntityName)}); quote a string as 'text'.");
         }
@@ -259,23 +264,54 @@ public static class CustomApiJson
 
     // ---- writing ----------------------------------------------------------------------------------------------------
 
-    /// <summary>A response value as JSON: records as objects, collections and string arrays as arrays, the rest as columns are.</summary>
+    /// <summary>
+    /// A response value as JSON: records as objects, collections and string arrays as arrays, the rest as columns are
+    /// (<see cref="FallbackJson"/>).
+    /// </summary>
     private static JsonNode? Value(object? value, IMetadataStore store, bool typed) => value switch
     {
         null => null,
-        Entity entity => Record(entity, store, typed),
-        EntityCollection collection => new JsonArray(collection.Entities.Select(e => (JsonNode)Record(e, store, typed: true)).ToArray()),
-        EntityReference reference => Reference(reference, store, typed),
+        Record entity => RecordJson(entity, store, typed),
+        RecordCollection collection => new JsonArray(collection.Records.Select(e => (JsonNode)RecordJson(e, store, typed: true)).ToArray()),
+        RecordReference reference => Reference(reference, store, typed),
         string[] texts => new JsonArray(texts.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray()),
-        _ => ODataJson.ToJsonValue(value),
+        _ => FallbackJson(value),
+    };
+
+    /// <summary>
+    /// Any other value (a column a step put in a record of an unknown table) as the SDK value writer wrote its SDK twin before the
+    /// route moved to the model door (S.2f6c3b, Decision 7): the model values whose own text differs from that twin's keep the
+    /// twin's text, the nine of <see cref="RollupActions.RowValueJson"/> included, and every other value is written by
+    /// <see cref="ODataJson.ValueJson"/> through it.
+    /// </summary>
+    private static JsonNode? FallbackJson(object value) => value switch
+    {
+        // (S.2f6c3b, Decision 7) the texts the SDK value writer gave the SDK twins of these values: their type names, and a relationship's
+        // schema name and role.
+        ColumnSelection => "Microsoft.Xrm.Sdk.Query.ColumnSet",
+        RecordQuery => "Microsoft.Xrm.Sdk.Query.QueryExpression",
+        FetchQuery => "Microsoft.Xrm.Sdk.Query.FetchExpression",
+        AttributeQuery => "Microsoft.Xrm.Sdk.Query.QueryByAttribute",
+        RelationshipName relationship => $"{relationship.SchemaName}.{relationship.PrimaryEntityRole}",
+        ParameterBag => "Microsoft.Xrm.Sdk.ParameterCollection",
+        PrincipalAccessValue => "Microsoft.Crm.Sdk.Messages.PrincipalAccess",
+        PrivilegeGrant => "Microsoft.Crm.Sdk.Messages.RolePrivilege",
+        PrincipalAccessValue[] => "Microsoft.Crm.Sdk.Messages.PrincipalAccess[]",
+        PrivilegeGrant[] => "Microsoft.Crm.Sdk.Messages.RolePrivilege[]",
+        AttributeAuditEntry => "Microsoft.Crm.Sdk.Messages.AttributeAuditDetail",
+        RelationshipAuditEntry => "Microsoft.Crm.Sdk.Messages.RelationshipAuditDetail",
+        ShareAuditEntry => "Microsoft.Crm.Sdk.Messages.ShareAuditDetail",
+        RolePrivilegeAuditEntry => "Microsoft.Crm.Sdk.Messages.RolePrivilegeAuditDetail",
+        AuditEntryCollection => "Microsoft.Crm.Sdk.Messages.AuditDetailCollection",
+        _ => RollupActions.RowValueJson(value),
     };
 
     /// <summary>
     /// A record: <c>@odata.type</c> when <paramref name="typed"/>, then its columns as a record of its table is written (any
-    /// value as a plain column when the table is unknown), and its primary key from <see cref="Entity.Id"/> when the columns
+    /// value as a plain column when the table is unknown), and its primary key from <see cref="Record.Id"/> when the columns
     /// lack it.
     /// </summary>
-    private static JsonObject Record(Entity entity, IMetadataStore store, bool typed)
+    private static JsonObject RecordJson(Record entity, IMetadataStore store, bool typed)
     {
         var m = string.IsNullOrEmpty(entity.LogicalName) ? null : store.GetTable(entity.LogicalName);
         var json = new JsonObject();
@@ -287,7 +323,7 @@ public static class CustomApiJson
         return json;
     }
 
-    private static JsonObject Plain(Entity entity, IMetadataStore store)
+    private static JsonObject Plain(Record entity, IMetadataStore store)
     {
         var json = new JsonObject();
         foreach (var (name, value) in entity.Attributes) json[name] = Value(value, store, typed: true);
@@ -295,7 +331,7 @@ public static class CustomApiJson
     }
 
     /// <summary>A reference as a record of its table holding its primary key: <c>{ "@odata.type", "{table}id": "{guid}" }</c>.</summary>
-    private static JsonObject Reference(EntityReference reference, IMetadataStore store, bool typed)
+    private static JsonObject Reference(RecordReference reference, IMetadataStore store, bool typed)
     {
         var json = new JsonObject();
         if (typed) json[ODataType] = $"#{Ns}.{reference.LogicalName}";

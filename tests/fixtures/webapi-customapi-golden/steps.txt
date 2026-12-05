@@ -1,0 +1,437 @@
+==== inputs at 20 ====
+step at 20 on xt_f6c3b_global, BridgeProbePlugin input|Text=string:f6c3b replaced: registered
+--- xt_f6c3b_global
+> POST /api/data/v9.2/xt_f6c3b_global
+> Content-Type: application/json
+> {"Text":"f6c3b global"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_globalResponse","Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","TextOut":"f6c3b replaced"}
+  queued jobs: 0
+step at 20 on xt_f6c3b_all, BridgeProbePlugin input|Ref=reference:account,{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 20 on xt_f6c3b_all, BridgeProbePlugin input|Ent=record:account,{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 20 on new_f6c3bEcho, BridgeProbePlugin input|InText=string:f6c3b replaced echo: registered
+--- new_f6c3bEcho
+> POST /api/data/v9.2/new_f6c3bEcho
+> Content-Type: application/json
+> {"InText":"f6c3b echo"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bEchoResponse","OutText":"f6c3b replaced echo"}
+  queued jobs: 0
+  tasks: "f6c3b replaced echo"
+step at 20 on new_f6c3bRecalc, BridgeProbePlugin input|Increment=decimal:5: registered
+--- new_f6c3bRecalc
+> POST /api/data/v9.2/xrmv_orders({a:order})/Microsoft.Dynamics.CRM.new_f6c3bRecalc
+> Content-Type: application/json
+> {"Increment":2.5}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bRecalcResponse","Total":15}
+  queued jobs: 0
+  stored order {a:order}: xrmv_amount=15
+==== outputs at 40 ====
+step at 40 on xt_f6c3b_entity, BridgeProbePlugin output|EntOut=record:account,{a:other account}: registered
+--- xt_f6c3b_entity
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entity, BridgeProbePlugin output|EntOut=record:account,{a:other account},text: registered
+--- xt_f6c3b_entity
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#accounts/$entity","@odata.type":"#Microsoft.Dynamics.CRM.account","new_text":"f6c3 text","accountid":"{a:other account}"}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entity, BridgeProbePlugin output|EntOut=record:new_f6c3bnosuch,{a:row of an unknown table},lookup,choices,aliased,referencearray,optionarray,moneyarray,objectarray: registered
+--- xt_f6c3b_entity
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.crmbaseentity/$entity","@odata.type":"#Microsoft.Dynamics.CRM.new_f6c3bnosuch","new_lookup":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:row of an unknown table}"},"new_choices":"1,2","new_aliased":"Microsoft.Xrm.Sdk.AliasedValue","new_referencearray":"Microsoft.Xrm.Sdk.EntityReference[]","new_optionarray":"Microsoft.Xrm.Sdk.OptionSetValue[]","new_moneyarray":"Microsoft.Xrm.Sdk.Money[]","new_objectarray":"System.Object[]","new_f6c3bnosuchid":"{a:row of an unknown table}"}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entity, BridgeProbePlugin output|EntOut=string:not a record: registered
+--- xt_f6c3b_entity
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040224","message":"Custom API \u0027xt_f6c3b_entity\u0027 declares the response property \u0027EntOut\u0027 as Entity (Entity), but a plug-in of the call set it to String."}}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entity, BridgeProbePlugin output|EntOut=null:: registered
+--- xt_f6c3b_entity
+> POST /api/data/v9.2/xt_f6c3b_entity
+> Content-Type: application/json
+> {"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"}}
+< 204 NoContent
+< OData-Version: 4.0
+  queued jobs: 0
+step at 40 on xt_f6c3b_entities, BridgeProbePlugin output|EntsOut=records:account,{a:other account}: registered
+--- xt_f6c3b_entities
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"}]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entities, BridgeProbePlugin output|EntsOut=records:new_f6c3bnosuch,{a:row of an unknown table},lookup,choices,aliased,referencearray: registered
+--- xt_f6c3b_entities
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c3bnosuch","new_lookup":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:row of an unknown table}"},"new_choices":"1,2","new_aliased":"Microsoft.Xrm.Sdk.AliasedValue","new_referencearray":"Microsoft.Xrm.Sdk.EntityReference[]","new_f6c3bnosuchid":"{a:row of an unknown table}"}]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entities, BridgeProbePlugin output|EntsOut=record:account,{a:other account}: registered
+--- xt_f6c3b_entities
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}]}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040224","message":"Custom API \u0027xt_f6c3b_entities\u0027 declares the response property \u0027EntsOut\u0027 as EntityCollection (EntityCollection), but a plug-in of the call set it to Entity."}}
+  queued jobs: 0
+step at 40 on xt_f6c3b_entities, BridgeProbePlugin output|EntsOut=null:: registered
+--- xt_f6c3b_entities
+> POST /api/data/v9.2/xt_f6c3b_entities
+> Content-Type: application/json
+> {"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Collection(Microsoft.Dynamics.CRM.crmbaseentity)","value":[]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|BoolOut=bool:false: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":false,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|DateOut=datetime:2016-02-03T04:05:06Z: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2016-02-03T04:05:06Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|DecOut=decimal:7.10: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":7.1,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|EntOut=record:account,{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|EntsOut=records:account,{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|RefOut=reference:account,{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:other account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|FltOut=double:0.25: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":0.25,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|IntOut=int:7: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":7,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|CashOut=money:9.90: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":9.9,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|PickOut=option:3: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":3,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|TextOut=string:f6c3b replaced: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b replaced","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|TextsOut=strings:x,y: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["x","y"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|IdOut=guid:{a:other account}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:other account}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|RefOut=reference:new_f6c3bnosuch,{a:row of an unknown table}: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c3bnosuch","new_f6c3bnosuchid":"{a:row of an unknown table}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|EntOut=record:new_f6c3bnosuch,{a:row of an unknown table},lookup,choices,aliased: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.xt_f6c3b_allResponse","BoolOut":true,"CashOut":3.5,"Context":"Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=","DateOut":"2015-07-15T05:30:00Z","DecOut":1.5,"EntOut":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c3bnosuch","new_lookup":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:row of an unknown table}"},"new_choices":"1,2","new_aliased":"Microsoft.Xrm.Sdk.AliasedValue","new_f6c3bnosuchid":"{a:row of an unknown table}"},"EntsOut":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"FltOut":2.5,"IdOut":"{a:a Guid value}","IntOut":42,"PickOut":2,"RefOut":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}"},"TextOut":"f6c3b all","TextsOut":["a","b"]}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|IntOut=string:seven: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040224","message":"Custom API \u0027xt_f6c3b_all\u0027 declares the response property \u0027IntOut\u0027 as Integer (Int32), but a plug-in of the call set it to String."}}
+  queued jobs: 0
+step at 40 on xt_f6c3b_all, BridgeProbePlugin output|IntOut=long:7: registered
+--- xt_f6c3b_all
+> POST /api/data/v9.2/xt_f6c3b_all
+> Content-Type: application/json
+> {"Bool":true,"Date":"2015-07-15T07:30:00+02:00","Dec":1.50,"Ent":{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ent"},"Ents":[{"@odata.type":"#Microsoft.Dynamics.CRM.account","accountid":"{a:account}","name":"f6c3b ents"},{"@odata.type":"#Microsoft.Dynamics.CRM.contact","firstname":"f6c3b"}],"Ref":{"@odata.id":"accounts({a:account})"},"Flt":2.5,"Int":42,"Cash":3.50,"Pick":2,"Text":"f6c3b all","Texts":["a","b"],"Id":"{a:a Guid value}"}
+< 500 InternalServerError
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040224","message":"Custom API \u0027xt_f6c3b_all\u0027 declares the response property \u0027IntOut\u0027 as Integer (Int32), but a plug-in of the call set it to Int64."}}
+  queued jobs: 0
+step at 40 on new_f6c3bEcho, BridgeProbePlugin output|OutText=string:f6c3b replaced out: registered
+--- new_f6c3bEcho
+> POST /api/data/v9.2/new_f6c3bEcho
+> Content-Type: application/json
+> {"InText":"f6c3b echo out"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bEchoResponse","OutText":"f6c3b replaced out"}
+  queued jobs: 0
+  tasks: "f6c3b echo out"
+step at 40 on new_f6c3bRecalc, BridgeProbePlugin output|Total=decimal:99.50: registered
+--- new_f6c3bRecalc
+> POST /api/data/v9.2/xrmv_orders({a:order})/Microsoft.Dynamics.CRM.new_f6c3bRecalc
+> Content-Type: application/json
+> {"Increment":1}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.new_f6c3bRecalcResponse","Total":99.5}
+  queued jobs: 0
+  stored order {a:order}: xrmv_amount=16
+==== the caller's request after the call ====
+step at 20 on xt_f6c3b_global, BridgeProbePlugin input|Text=string:f6c3b replaced: registered
+--- through the organization service's SDK member
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_global"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Text: String:"f6c3b global"
+< OK OrganizationResponse Context="Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=" TextOut="f6c3b replaced"
+after the call:
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_global"
+  RequestId: null
+  Parameters: ParameterCollection[1]
+    Text: String:"f6c3b replaced"
+  queued jobs: 0
+step at 20 on xt_f6c3b_all, BridgeProbePlugin input|Ref=reference:account,{a:other account}: registered
+--- through the organization service's SDK member
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_all"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Ref: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    Text: String:"f6c3b all"
+< OK OrganizationResponse BoolOut=false CashOut=null Context="Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=" DateOut=DateTime:01/01/0001 00:00:00 DecOut=Decimal:0 EntOut=null EntsOut=null FltOut=Double:0 IdOut={empty} IntOut=Int32:0 PickOut=null RefOut=EntityReference TextOut="f6c3b all" TextsOut=null
+after the call:
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_all"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Ref: EntityReference
+      LogicalName: String:"account"
+      Id: Guid:{a:other account}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+    Text: String:"f6c3b all"
+  queued jobs: 0
+step at 20 on xt_f6c3b_all, BridgeProbePlugin input|Ent=record:account,{a:other account}: registered
+--- through the organization service's SDK member
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_all"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Ent: Entity(account)
+      Id: Guid:{a:account}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1]
+        name: String:"f6c3b ent"
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    Text: String:"f6c3b all"
+< OK OrganizationResponse BoolOut=false CashOut=null Context="Stage=30;PrimaryEntityName=none;PrimaryEntityId={empty};UserId={user};Outputs=" DateOut=DateTime:01/01/0001 00:00:00 DecOut=Decimal:0 EntOut=Entity EntsOut=null FltOut=Double:0 IdOut={empty} IntOut=Int32:0 PickOut=null RefOut=null TextOut="f6c3b all" TextsOut=null
+after the call:
+Request: OrganizationRequest
+  RequestName: String:"xt_f6c3b_all"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Ent: Entity(account)
+      Id: Guid:{a:other account}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[0]
+      FormattedValues: FormattedValueCollection[0]
+      KeyAttributes: KeyAttributeCollection[0]
+      RelatedEntities: RelatedEntityCollection[0]
+    Text: String:"f6c3b all"
+  queued jobs: 0
+step at 20 on new_f6c3bRecalc, BridgeProbePlugin input|Increment=decimal:5: registered
+--- through the organization service's SDK member
+Request: OrganizationRequest
+  RequestName: String:"new_f6c3bRecalc"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Increment: Decimal:2.5
+    Target: EntityReference
+      LogicalName: String:"xrmv_order"
+      Id: Guid:{a:order}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+< OK OrganizationResponse Total=Decimal:21.00
+after the call:
+Request: OrganizationRequest
+  RequestName: String:"new_f6c3bRecalc"
+  RequestId: null
+  Parameters: ParameterCollection[2]
+    Increment: Decimal:5
+    Target: EntityReference
+      LogicalName: String:"xrmv_order"
+      Id: Guid:{a:order}
+      Name: null
+      KeyAttributes: KeyAttributeCollection[0]
+      RowVersion: null
+  queued jobs: 0
+  stored order {a:order}: xrmv_amount=21

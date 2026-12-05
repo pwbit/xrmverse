@@ -3141,6 +3141,203 @@ captured on the code before the change. Pull request #439.
   `WebApiComputeModelTests`. The budget is the CI integration shards within 10% of the S.2f6c2 pull request run (#436),
   sum and slowest shard (S.2f6c3a, Decision 10).
 
+### The custom API operations on the organization service's model door (S.2f6c3b)
+
+S.2f6c3b lets the organization service's model door take the names of the custom API catalog and puts the Web API's
+custom API routes on that door: `CustomApiEndpoints` (`POST {name}`, `GET {name}(…)` and `GET {name}`, each also with the
+`Microsoft.Dynamics.CRM.` prefix; bound to a record, `POST` and `GET {set}({id})/Microsoft.Dynamics.CRM.{name}`; bound to
+a collection, `POST` and `GET {set}/Microsoft.Dynamics.CRM.{name}`) and `CustomApiJson`, which reads the parameters and
+writes the answer. An activated XAML action is called through the same routes, as the custom API it stands for. It is the
+second half of the third part of S.2f6c, so S.2f6c3 is done. Nothing changes for a caller: every Web API answer (status,
+the headers a route sets, the body, `$batch` included), every fault (code, status and text), every plug-in context,
+webhook body and queued job context, every stored row, and every golden of earlier steps stays as it was. The new goldens
+in `tests/fixtures/webapi-customapi-golden/` were captured on the code before the change. Pull request #442.
+
+- **The scope, measured; no split.** Before the change `Xrmd.WebApi` counted 10 files that name an SDK type, among them
+  the two custom API files:
+
+  | File | Lines | Lines naming an SDK type (about) | Requests sent |
+  |---|---|---|---|
+  | `CustomApiEndpoints.cs` | 168 | 4 | the catalog definition's unique name (a custom API, or an activated action as the custom API it stands for) |
+  | `CustomApiJson.cs` | 320 | 23 | (reads the request parameters, writes the response) |
+
+  488 lines, about 27 of them naming an SDK type. The door work is one rule, the readers are three small twins, and the
+  two files move together because the route passes the parameters and the answer of `CustomApiJson` through: one step,
+  no split (S.2f6c3b, Decision 1). Not in S.2f6c3b: the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the
+  CLI and the other files keep calling them); `CoreResponses.TypedRequest` (below); `CustomApiTypes.SdkType` (the
+  validator and `Xrmd.Metadata` keep it); `ActionController.ReadEntity`; `CustomApiOperations` and the `$metadata`
+  declarations.
+- **The door's catalog rule.** At the SDK edge a custom API or activated action name has no branch of its own: after the
+  shared checks (the migration lock; the change-set check, which refuses no catalog name by name), the `default:` branch
+  reads the caller's request in and runs it through the pipeline's model entry, which finds the definition (a custom API
+  first, then an activated action), validates the request, runs the main operation and completes the response. The
+  pipeline's refusal of an elastic `Target` in a change set runs inside that run, on both paths alike (S.2f6c3b,
+  Decision 2). In `src/Xrmd.Core/OrganizationService.cs` the primary constructor gains two optional parameters after
+  `migrationLock`, `CustomApiRegistry? customApis` and `IActivatedActions? activatedActions`, which the host resolves; a
+  service built without them takes no catalog name. A name outside the door's fixed set is looked up once by the private
+  `IsCatalogNameAsync`: never a name the server handles itself (`PipelineExecutor.IsReservedMessageName`) or one of
+  `DefaultBranchMessages`; a custom API whose unique name equals it, compared ordinal, else an activated action whose
+  message equals it, compared ordinal; it raises no fault of its own. A name it admits takes a new arm after the
+  default-branch arm, the same `RunDoorAsync` as the SDK member's default branch: the same checks and the same run as
+  through the SDK edge, answered with the model entry's response as it is (read in when it is an unread shell). Another
+  casing of a catalog name keeps the `NotSupportedException` with its text unchanged, as for the 36 fixed names
+  (S.2f6c3b, Decision 3). The route finds the API ignoring case and then compares its unique name ordinal, so it only ever
+  sends a name the door admits. Four names the SDK member handles itself (`CloneAsPatch`, `CloneAsSolution`,
+  `LocalTimeFromUtcTime`, `UtcTimeFromLocalTime`) are not reserved names, but none can be a catalog name: a custom API name
+  must start with an existing publisher's prefix and `_`, and an activated action's message is `{prefix}_{name}`; a test
+  pins that the catalog knows none of them and that the door refuses each. No public member is added, and
+  `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's plain request of the name. The door's
+  model request has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, also a plain
+  request of the name for every catalog name. The probes confirmed it before any change: a global, an entity-bound and a
+  collection-bound API, the action-echo and Recalculate run through the pipeline's model entry with a model request and
+  through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook bodies, the same queued
+  contexts and the same validator faults. `CoreResponses.TypedRequest` also serves requests the core issues itself, so it
+  is not changed (S.2f6c3b, Decision 4).
+- **The request is built in one place.** The earlier route files name their door messages in a private enumeration
+  (`DoorMessage`); a custom API name cannot be listed in advance. `CustomApiEndpoints` keeps the rule's intent instead:
+  its one builder is `private static Request DoorRequest(CustomApiDefinition api, ParameterBag parameters) => new Request
+  { Name = api.UniqueName, Parameters = parameters };`, the name taken only from the catalog definition the route found
+  (`registry.FindAsync(…) ?? FindActionAsync(…)`, checked by the ordinal comparison), never from text of the URL; the only
+  other `CustomApiDefinition` made in the file is the one `AsCustomApi` makes of an activated action. The file has no
+  `DoorMessage`, and `WebApiRelationModelTests.DoorNames` does not change: the door's catalog rule is what admits the
+  names (S.2f6c3b, Decision 5).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old values,
+  as observed on the code before the change (S.2f6c3b, Decision 6): the body's order (instance annotations `@…` skipped)
+  or the parameter list's order with the aliases resolved, each declared and each undeclared parameter where it stands;
+  then `tag` when the query gives it; then `Target` last for a call bound to a record. A `null` of an optional parameter
+  is left out, of a required one kept as `null`. The bag is ordinal, so two names that differ only in case are both kept,
+  and a parameter given twice in the list fails with the same text. The values:
+
+  | Type | Value before | Value now |
+  |---|---|---|
+  | Boolean | `bool` | `bool` |
+  | DateTime | `DateTime` (UTC) | `DateTime` (UTC) |
+  | Decimal | `decimal` (its scale kept: `1.50`) | `decimal` (its scale kept: `1.50`) |
+  | Entity | `Entity` (its key also as its `Id`) | `Record` (`ActionController.ReadRecord`) |
+  | EntityCollection | `EntityCollection` | `RecordCollection` (`ActionController.ReadRecords`) |
+  | EntityReference | `EntityReference` | `RecordReference` (`AuditEndpoints.ReadRecordReference`) |
+  | Float | `double` | `double` |
+  | Integer | `int` | `int` |
+  | Money | `Money` | `MoneyValue` |
+  | Picklist | `OptionSetValue` | `ChoiceValue` |
+  | String | `string` | `string` |
+  | StringArray | `string[]` | `string[]` |
+  | Guid | `Guid` | `Guid` |
+  | an undeclared parameter | its raw text, a `string` | the same |
+  | `tag` | `string` | `string` |
+  | `Target` | `EntityReference` of the set's table and the key | `RecordReference` of the same |
+
+  An EntityCollection's `EntityName` follows one rule for a body and for a function alias alike: the table of its records
+  when they are all of one table, else `null`.
+- **The two files on the door.** Every check, text and order stays; only the types and the call change, and the two files
+  name no SDK type (S.2f6c3b, Decision 7):
+  - `CustomApiJson.ReadBody` and `ReadFunctionParameters` answer a `ParameterBag`, and `ReadTag` takes one (public, the
+    same names, checks and texts). `Read` switches on the parameter's `CustomApiType` instead of comparing the SDK type
+    `CustomApiTypes.SdkType` gives it, with the same arms in the same order and the same texts;
+  - the readers are model twins of the old ones, each the old body on a model type with the SDK reader its shim:
+    `ActionController.ReadRecords` (`ReadEntities` is now `SdkRecords.ToSdk(ReadRecords(…))`) and
+    `AuditEndpoints.ReadRecordReference` (`ReadReference`, which other routes still call, is now its shim);
+    `ActionController.ReadRecord` is reused as it is. The tests show each twin and its shim equal, property by property,
+    to a written-out copy of the old reader for every accepted input, and alike for every refused one;
+  - `CustomApiEndpoints.InvokeAsync` (signature unchanged) reads the bag, then `tag`, sets `Target` last when the call is
+    bound to a record, and sends `DoorRequest(api, parameters)` through
+    `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - `CustomApiJson.WriteResponse` reads the model response: the single Entity property as a `Record` (else 204), the single
+    EntityCollection property as a `RecordCollection` (else empty), references as `RecordReference`, the records written
+    by the model `ODataJson.ToRecordJson`, the writer the SDK shim called. A column value that is not a primitive, placed
+    in a record of an unknown table by a post-operation step, was written as its SDK type's name, and the model writer
+    would write the model type's. The answer keeps the old text for every such value: a column set, the three query kinds,
+    a relationship name (its schema name and role, `account_tasks.Referencing`), a parameter collection, an access or a
+    privilege value and their arrays, and the four audit entries and their collection each have an arm that writes the
+    old text (`"Microsoft.Xrm.Sdk.Query.ColumnSet"`, …); then `RollupActions.RowValueJson`, now `internal`, keeps the old
+    text of the nine types the rollup pinned, and writes every other value with `ODataJson.ValueJson`. Unlike the rollup
+    row (S.2f6c3a), these values keep their old text in a custom API answer.
+- **Why nothing changes.** The door runs the SDK edge's default branch for catalog names, with the same shared checks in
+  the same order, through the same model entry; the requests carry the same parameters in the same order with values
+  whose SDK twins are the old values; the request type is not read. The routes read the same URL, query and body with the
+  same checks and texts, and write the same JSON: the model writers are the ones the SDK shims called, and the fallback
+  keeps every old text (S.2f6c3b, Decision 9). No SDK member of the organization service changes, so SOAP, MCP, the CLI and
+  every SDK caller are untouched. At run time the door adds one in-memory catalog lookup (the snapshot the route and the
+  pipeline read), the route builds a model request instead of an SDK request the edge read in, and each answer is
+  converted once less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c3b, Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the names of the custom API catalog; the
+    names it checks the door refuses are all still refused, and none is a catalog name.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 10 → 8.
+  - Visibility only, no assertion changes, so the new tests reuse them: `ActionWebApiTests.Recalculate` and `Action`,
+    `WebApiComputeProbeTests.Dump`, `ActionRecordReaderTests.Entity`, `Sensor` and `Project` are `internal`.
+  - `BridgeProbePlugin` (test plug-ins) gains value kinds, additive only: `int`, `decimal`, `double`, `datetime`, `money`,
+    `option`, `reference:{table},{guid}`, `records:{table},{guid},…` and `strings:{a},{b}`.
+
+  New:
+  - `WebApiCustomApiProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change, with custom APIs and activated actions of
+    their own (`xt_f6c3b…`, `new_f6c3bEcho`, `new_f6c3bRecalc`); `Custom_api_routes_name_no_sdk_type`, which checks by
+    reflection that no member of the two classes (and of their nested and compiler-made types) names an SDK type; and
+    `Custom_api_routes_send_only_door_names`, which checks that the request `DoorRequest` builds for each probe API and
+    action passes the door's name filter.
+  - `OrganizationCustomApiDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_custom_apis` runs each of 222
+    cases through the door and through the SDK member and compares the answer or the fault, the caller's request after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the orders and tasks read back, and
+    checks that an output a post-operation step replaced is in the door's answer; each API and action in an open change
+    set (with the elastic-bound API there) and under the migration lock, held by an organization service of the test's own
+    so the shared organization is never locked. `Catalog_names_pass_the_door_filter` also checks that each catalog name in
+    another casing, a name of no catalog entry, every name on a service built without the catalog, and the name of an API
+    removed after one call keep the `NotSupportedException`; `Sdk_edge_names_are_not_catalog_names` pins the four names
+    above.
+  - `CustomApiReaderTwinTests` (`Xrmd.WebApi.Tests`): `Record_collection_reader_twins_agree` and `…_refuse_alike`,
+    `Record_collection_entity_name_follows_one_rule`, `Reference_reader_twins_agree` and `…_refuse_alike`, which compare
+    each twin, its shim and a written-out copy of the old reader.
+  - `CustomApiDoorRequestTests` (`Xrmd.WebApi.Tests`): `Body_parameters_are_the_model_twins_of_todays` and
+    `Function_parameters_are_the_model_twins_of_todays` compare each bag (each type given, inline, as an alias, quoted and
+    bare, optional ones left out and `null`, undeclared parameters, names that differ in case, IEEE754 strings, records of
+    one and of two tables) with `SdkMessages.ToModel` of the request built as before, key by key in order;
+    `Tag_comes_after_the_parameters`; `Response_values_keep_todays_text`, which checks for 43 values that the answer
+    writes, in a record of an unknown table, the text the old writer gave its SDK twin.
+  - `WebApiCustomApiModelTests` (`Xrmd.Repository.Tests`): `Custom_api_routes_are_sdk_free` (the two files use no SDK
+    namespace) and `Custom_api_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`,
+    the `DoorRequest` above, the single assignment of `api`, the single `new CustomApiDefinition(` inside `AsCustomApi`, and
+    no request made in `CustomApiJson.cs`).
+- **What the probes pinned.** `tests/fixtures/webapi-customapi-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: what a step, a webhook and a queued job see of the global, entity-bound and collection-bound actions
+    and functions (inline values, aliases, the prefix), of an API declaring one parameter of each of the thirteen types
+    (each given, only the required one, the required one `null`, undeclared parameters, `?tag=`), and of the two activated
+    actions;
+  - `steps.txt`: a pre-operation step that replaces an input (a String, an EntityReference and an Entity parameter, the
+    actions' inputs) and a post-operation step that replaces an output (the single Entity property with a row of a known
+    table and of a table that does not exist, the single EntityCollection property, a property of each type, a value of
+    the wrong type): what is stored, what is queued and what the route answers; and the caller's request after a call;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, each API and action under the migration
+    lock and in a change set; and the names (`names`);
+  - `answers.txt`: the 204 of an API without response properties, the single Entity property (`$metadata#{set}/$entity`,
+    the `crmbaseentity` context of an unknown table, 204 when unset), the single EntityCollection property, the
+    `{name}Response` with one property of each type and with each property unset, references with and without
+    `@odata.type`, and the activated actions' outputs.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`):
+  in a `$batch` change set each action form runs and each function form is refused with 400 ("A GET request is not
+  allowed in a change set."); outside one each runs; an action followed in the same change set by a request that fails is
+  rolled back with it. The door's and the pipeline's `NotSupportedException` are both answered 500 with the generic text.
+  One answer is wrong, a known issue (#443, see [Known issues](known-issues.md)): a function alias given twice in the
+  query is joined into one value instead of being refused. These answers are not yet checked against Dataverse (#444):
+  unset response properties hold the .NET defaults; a response property set by a step to a value of another type answers
+  500 `0x80040224`; a row of a table that does not exist in an Entity output; the IEEE754 strings, a date only and a date
+  without a zone; `tag`; a catalog name in another casing (404 on the Web API, run through the SDK member); the migration
+  lock on functions; bare and quoted GUIDs in a function.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 10 → 8 (`CustomApiEndpoints.cs` and `CustomApiJson.cs` name no SDK
+  namespace any more); no file enters (`ActionController.cs` and `AuditEndpoints.cs` counted already, `RollupActions.cs`
+  names no SDK namespace); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as
+  before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source
+  change is about 170 lines added and 80 removed in seven files. At run time the routes do the same work or less (above).
+  The tests gain `WebApiCustomApiProbeTests` (about 11 seconds of test time on SQL Server, and about 8 seconds on
+  PostgreSQL; no organization of its own), `OrganizationCustomApiDoorTests` (about 20 seconds on SQL Server and 16 on
+  PostgreSQL, no organization of its own), `CustomApiReaderTwinTests`, `CustomApiDoorRequestTests` and
+  `WebApiCustomApiModelTests`. The budget is the CI integration shards within 10% of the S.2f6c3a pull request run
+  (#439), sum and slowest shard (S.2f6c3b, Decision 11).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

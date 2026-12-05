@@ -1305,7 +1305,9 @@ namespace Xrmd.TestPlugins
     /// invariant culture) and <c>bytes</c> (a <c>byte[]</c> from base64). S.2f6c3a probes of the rollup and elastic query routes add the
     /// kinds <c>record</c> (<c>record:{table},{guid},{column kind},…</c>: an <see cref="Entity"/> of that table and id with one column per
     /// kind named, see <see cref="RecordColumn"/>) and <c>expando</c> (<c>expando:{HasMore};{PagingCookie or -};{Result}</c>: an
-    /// <c>expando</c> <see cref="Entity"/> as ExecuteCosmosSqlQuery answers it, <c>PagingCookie</c> left out for <c>-</c>).
+    /// <c>expando</c> <see cref="Entity"/> as ExecuteCosmosSqlQuery answers it, <c>PagingCookie</c> left out for <c>-</c>). S.2f6c3b probes of
+    /// the custom API routes add the kinds <c>int</c>, <c>decimal</c>, <c>double</c>, <c>datetime</c>, <c>money</c>, <c>option</c>,
+    /// <c>reference</c> (<c>{table},{guid}</c>), <c>records</c> (an <see cref="EntityCollection"/> of one <c>record</c>) and <c>strings</c>.
     /// </summary>
     public class BridgeProbePlugin : IPlugin
     {
@@ -1372,7 +1374,13 @@ namespace Xrmd.TestPlugins
             return argument.Substring(0, eq);
         }
 
-        /// <summary>The value of <c>{name}={kind}:{value}</c>: a <see cref="Guid"/>, a <see cref="bool"/>, a string, null, a <see cref="long"/> or a <c>byte[]</c>.</summary>
+        /// <summary>
+        /// The value of <c>{name}={kind}:{value}</c>: a <see cref="Guid"/>, a <see cref="bool"/>, a string, null, a <see cref="long"/>, a
+        /// <c>byte[]</c>, a <c>record</c> or an <c>expando</c>; and (S.2f6c3b) an <see cref="int"/>, a <see cref="decimal"/>, a
+        /// <see cref="double"/> (invariant culture), a <see cref="DateTime"/> (<c>datetime</c>, read as UTC), a <see cref="Money"/>
+        /// (<c>money</c>), an <see cref="OptionSetValue"/> (<c>option</c>), an <see cref="EntityReference"/> (<c>reference</c>), an
+        /// <see cref="EntityCollection"/> (<c>records</c>) or a <c>string[]</c> (<c>strings</c>, comma-separated).
+        /// </summary>
         private static object? Typed(string argument)
         {
             var text = argument.Substring(argument.IndexOf('=') + 1);
@@ -1389,8 +1397,35 @@ namespace Xrmd.TestPlugins
                 case "bytes": return Convert.FromBase64String(value);
                 case "record": return Record(value);
                 case "expando": return Expando(value);
+                case "int": return int.Parse(value, CultureInfo.InvariantCulture);
+                case "decimal": return decimal.Parse(value, CultureInfo.InvariantCulture);
+                case "double": return double.Parse(value, CultureInfo.InvariantCulture);
+                case "datetime": return DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+                case "money": return new Money(decimal.Parse(value, CultureInfo.InvariantCulture));
+                case "option": return new OptionSetValue(int.Parse(value, CultureInfo.InvariantCulture));
+                case "reference": return Reference(value);
+                case "records": return Records(value);
+                case "strings": return value.Split(',');
                 default: throw new InvalidPluginExecutionException("Unknown kind in " + argument);
             }
+        }
+
+        /// <summary>The value of the kind <c>reference</c>: <c>{table},{guid}</c>, an <see cref="EntityReference"/>.</summary>
+        private static EntityReference Reference(string value)
+        {
+            var comma = value.IndexOf(',');
+            if (comma <= 0) throw new InvalidPluginExecutionException("The reference kind needs {table},{guid}: " + value);
+            return new EntityReference(value.Substring(0, comma), new Guid(value.Substring(comma + 1)));
+        }
+
+        /// <summary>
+        /// The value of the kind <c>records</c>: <c>{table},{guid},{column kind},…</c>, an <see cref="EntityCollection"/> of the one record
+        /// the kind <c>record</c> makes of the same text, its <c>EntityName</c> the table.
+        /// </summary>
+        private static EntityCollection Records(string value)
+        {
+            var record = Record(value);
+            return new EntityCollection(new List<Entity> { record }) { EntityName = record.LogicalName };
         }
 
         /// <summary>The value of the kind <c>record</c>: <c>{table},{guid},{column kind},…</c>.</summary>

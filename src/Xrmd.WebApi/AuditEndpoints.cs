@@ -214,13 +214,14 @@ public static class AuditEndpoints
     /// <summary>
     /// An entity reference parameter of an operation (the target of a history function, a custom API's EntityReference):
     /// <c>{'@odata.id':'set(id)'}</c> (the id may be a full URL) or the entity form of the actions (<c>@odata.type</c> and the
-    /// primary key).
+    /// primary key), as the model's reference (S.2f6c3b, Decision 6).
     /// </summary>
-    internal static EntityReference ReadReference(string operation, string parameter, JsonNode node, IMetadataStore store)
+    internal static Xrmd.Model.Records.RecordReference ReadRecordReference(string operation, string parameter, JsonNode node, IMetadataStore store)
     {
         if (node is not JsonObject target)
             throw XrmdFaultException.InvalidArgument($"The parameter '{parameter}' of operation '{operation}' must be an entity reference object.");
-        if (!target.ContainsKey("@odata.id")) return ActionController.ReadEntityReference(operation, parameter, node, store);
+        if (!target.ContainsKey("@odata.id"))
+            return Xrmd.Abstractions.Sdk.SdkRecords.ToModel(ActionController.ReadEntityReference(operation, parameter, node, store));
         if (target.Count != 1 || target["@odata.id"] is not JsonValue v || !v.TryGetValue<string>(out var url))
             throw XrmdFaultException.InvalidArgument(
                 $"The parameter '{parameter}' of operation '{operation}' must be {{'@odata.id':'<entityset>(<id>)'}} with no other property.");
@@ -230,8 +231,15 @@ public static class AuditEndpoints
         var entity = store.GetTableBySetName(setName)
                      ?? throw XrmdFaultException.InvalidArgument(
                          $"The '@odata.id' '{url}' of parameter '{parameter}' of operation '{operation}' names the entity set '{setName}', which does not exist.");
-        return new EntityReference(entity.LogicalName, id);
+        return new Xrmd.Model.Records.RecordReference { LogicalName = entity.LogicalName!, Id = id };
     }
+
+    /// <summary>
+    /// The SDK twin of <see cref="ReadRecordReference"/>: the reference it reads as an SDK <see cref="EntityReference"/>, with the
+    /// same refusals (S.2f6c3b, Decision 6).
+    /// </summary>
+    internal static EntityReference ReadReference(string operation, string parameter, JsonNode node, IMetadataStore store) =>
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operation, parameter, node, store));
 
     internal static string ReadString(string function, string name, string text)
     {

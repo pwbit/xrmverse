@@ -844,8 +844,8 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
     /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
     /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and
-    /// BulkDetectDuplicates (names compared ordinal); any other name is refused with a <see cref="NotSupportedException"/> before
-    /// any check, and nothing is written.
+    /// BulkDetectDuplicates, and the names of the custom API catalog (names compared ordinal); any other name is refused with a
+    /// <see cref="NotSupportedException"/> before any check, and nothing is written.
     /// </summary>
     [Fact]
     public async Task Door_takes_only_its_messages()

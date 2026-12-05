@@ -67,9 +67,10 @@ public static partial class RollupActions
     /// <summary>
     /// A column of the answered row as Web API JSON: the model writer's <see cref="ODataJson.ValueJson"/>, except for the model values
     /// whose own text differs from the text the row writer gave their SDK twins (a value a post-operation step put in the row), which
-    /// keep that text (S.2f6c3a, Decision 6).
+    /// keep that text (S.2f6c3a, Decision 6). Its second caller is the custom API response writer (<c>CustomApiJson</c>), for the
+    /// values its own arms do not take (S.2f6c3b, Decision 7).
     /// </summary>
-    private static JsonNode? RowValueJson(object? value) => value switch
+    internal static JsonNode? RowValueJson(object? value) => value switch
     {
         // (S.2f6c3a, Decision 6) the texts the row writer gave these values before the route moved to the model door.
         RecordReference => "Microsoft.Xrm.Sdk.EntityReference",

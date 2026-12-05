@@ -31,8 +31,8 @@ public static partial class ODataJson
         ReadRecord(body, m, store, replacePartyLists).ToSdk();
 
     /// <summary>
-    /// An SDK column value as Web API JSON, for the callers that hold SDK values (<c>CustomApiJson</c>, <c>FunctionController</c>,
-    /// S.2f6c): the value switch of the writer on the SDK types, as before S.2f6b1 (the model writer's is <see cref="ValueJson"/>).
+    /// An SDK column value as Web API JSON, for the callers that hold SDK values (<c>FunctionController</c>, S.2f6c): the value
+    /// switch of the writer on the SDK types, as before S.2f6b1 (the model writer's is <see cref="ValueJson"/>).
     /// </summary>
     internal static JsonNode? ToJsonValue(object? value) => value switch
     {

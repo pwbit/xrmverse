@@ -11,6 +11,7 @@ using Xrmd.Model.Query;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Bulk;
+using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Merge;
 using Xrmd.Query.Model;
 using Xrmd.Solution;
@@ -37,7 +38,8 @@ public sealed partial class OrganizationService(
     IDbConnectionFactory factory, CallerResolver callerResolver, CoreOperations ops, PipelineExecutor executor, MetadataOperations metadata,
     SolutionImporter importer, SolutionExporter exporter, AuditMessages audit, Xrmd.Security.FieldSecurity fields,
     AutoNumberMessages autoNumbers, SolutionUninstaller uninstaller, SolutionPromoter promoter, AccessMessages access,
-    ChangeSet? changeSet = null, IMigrationLock? migrationLock = null)
+    ChangeSet? changeSet = null, IMigrationLock? migrationLock = null, CustomApiRegistry? customApis = null,
+    Xrmd.Pipeline.Workflows.IActivatedActions? activatedActions = null)
 {
     private readonly IMigrationLock _migrationLock = migrationLock ?? NoMigrationLock.Instance;
 
@@ -169,7 +171,9 @@ public sealed partial class OrganizationService(
     /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
     /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates or
-    /// BulkDetectDuplicates (the name compared ordinal), answered as <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
+    /// BulkDetectDuplicates (the name compared ordinal), or any custom API or activated action the catalog knows (the name compared
+    /// ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
+    /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
     /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate,
@@ -190,7 +194,8 @@ public sealed partial class OrganizationService(
     /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple; the thirteen
     /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery and
     /// the four duplicate detection messages: the model entry's response as it is (read in when it is an unread shell, so an output a
-    /// post-operation step replaced reaches the caller).</returns>
+    /// post-operation step replaced reaches the caller); a custom API or an activated action: the model entry's response as it is (read
+    /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
     /// missing or invalid parameter or an unknown table, 403 when the caller has no systemuser, else the pipeline's faults; for an
@@ -270,18 +275,35 @@ public sealed partial class OrganizationService(
     };
 
     /// <summary>
+    /// True when <paramref name="name"/> is the name of a custom API or of an activated action that the catalog knows, compared ordinal
+    /// (S.2f6c3b, Decision 3): never a name the server handles itself (<see cref="PipelineExecutor.IsReservedMessageName(string)"/>) or a
+    /// name of <see cref="DefaultBranchMessages"/>; a custom API whose unique name equals it, else an activated action whose message
+    /// equals it. Raises no fault of its own; false on a service built without the catalog.
+    /// </summary>
+    private async Task<bool> IsCatalogNameAsync(string name, CancellationToken ct)
+    {
+        if (executor.IsReservedMessageName(name) || DefaultBranchMessages.Contains(name)) return false;
+        if (customApis is not null && await customApis.FindAsync(name, ct) is { } api && string.Equals(api.UniqueName, name, StringComparison.Ordinal))
+            return true;
+        return activatedActions is not null
+               && (await activatedActions.GetAsync(ct)).Any(action => string.Equals(action.Message, name, StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// The model door's switch (Decision 2): <paramref name="createOnly"/> is the create-only flag of an Upsert
     /// (<see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>; a parameter, never a mark on the caller's request).
     /// </summary>
     private async Task<Response> ExecuteModelAsync(Request request, bool createOnly, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.Name is not ("Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or BulkTargets.CreateMultiple
-            or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple
-            or CoreOperations.CalculateRollupFieldMessage)
-            && !(request.Name is { } given && DefaultBranchMessages.Contains(given)))
+        var fixedName = request.Name is "Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or BulkTargets.CreateMultiple
+            or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple or CoreOperations.CalculateRollupFieldMessage
+            || (request.Name is { } given && DefaultBranchMessages.Contains(given));
+        // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
+        var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
+        if (!fixedName && !catalog)
             throw new NotSupportedException($"The model door of the organization service does not take '{request.Name}' yet: use the SDK member.");
-        var name = request.Name;
+        var name = request.Name!; // a fixed name or a catalog name, never null
         DemandNotLocked(name);
         RefuseOutsideChangeSet(name);
         switch (name)
@@ -344,6 +366,10 @@ public sealed partial class OrganizationService(
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
                 // Decision 3; S.2f6c3a, Decision 3).
+                return await RunDoorAsync(request, ct);
+            case var _ when catalog:
+                // A custom API or an activated action: the SDK member's default branch, the caller's request run as it is (plan 15;
+                // issue #343; S.2f6c3b, Decision 3).
                 return await RunDoorAsync(request, ct);
             case BulkTargets.CreateMultiple or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple:
                 return await DoorBulkAsync(request, ct);

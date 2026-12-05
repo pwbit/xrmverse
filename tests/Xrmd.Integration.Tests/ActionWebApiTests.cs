@@ -28,7 +28,7 @@ namespace Xrmd.Integration.Tests;
 public sealed class ActionWebApiTests(XrmdFixture fx) : IAsyncLifetime
 {
     private const string Order = TestEntities.Order;
-    private const string Recalculate = "Recalculate-9DF696A1-E6DE-F111-84E8-002248872B66";
+    internal const string Recalculate = "Recalculate-9DF696A1-E6DE-F111-84E8-002248872B66";
     private const string Ns = "Microsoft.Dynamics.CRM.";
 
     private readonly string _run = Guid.NewGuid().ToString("N")[..8];
@@ -46,7 +46,7 @@ public sealed class ActionWebApiTests(XrmdFixture fx) : IAsyncLifetime
 
     private string Name(string what) => $"{what} {_run}";
 
-    private static WorkflowRow Action(string name, string uniqueName, string xaml, string primaryEntity) => new()
+    internal static WorkflowRow Action(string name, string uniqueName, string xaml, string primaryEntity) => new()
     {
         Id = Guid.NewGuid(), Name = name, Category = 3, Mode = 0, Type = 1, Scope = 4, RunAs = 1, PrimaryEntity = primaryEntity,
         UniqueName = uniqueName, Xaml = xaml,

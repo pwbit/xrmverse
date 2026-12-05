@@ -693,25 +693,36 @@ public static partial class ActionController
         Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecord(operationName, parameterName, node, store, defaultTable));
 
     /// <summary>
-    /// A <c>Collection(crmbaseentity)</c> parameter with the columns of each record, each read as <see cref="ReadEntity"/>
-    /// reads one.
+    /// A <c>Collection(crmbaseentity)</c> parameter with the columns of each record, each read as <see cref="ReadRecord"/> reads
+    /// one; <see cref="Xrmd.Model.Records.RecordCollection.EntityName"/> is the table of the records when they are all of one table,
+    /// else <c>null</c> (S.2f6c3b, Decision 6).
     /// </summary>
-    /// <exception cref="XrmdFaultException">400 naming the parameter: not an array, or a record <see cref="ReadEntity"/> refuses.</exception>
-    internal static EntityCollection ReadEntities(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable)
+    /// <exception cref="XrmdFaultException">400 naming the parameter: not an array, a null item, or a record <see cref="ReadRecord"/>
+    /// refuses.</exception>
+    internal static Xrmd.Model.Records.RecordCollection ReadRecords(string operationName, string parameterName, JsonNode node, IMetadataStore store,
+        string? defaultTable)
     {
         if (node is not JsonArray items)
             throw Invalid(new Operation(operationName, false, [], null, []), new Parameter(parameterName, Kind.EntityCollection, false),
                 $"must be a Collection({Ns}.crmbaseentity)");
-        var collection = new EntityCollection();
+        var collection = new Xrmd.Model.Records.RecordCollection();
         foreach (var item in items)
-            collection.Entities.Add(item is null
+            collection.Records.Add(item is null
                 ? throw Invalid(new Operation(operationName, false, [], null, []), new Parameter(parameterName, Kind.EntityCollection, false),
                     "must not hold a null record")
-                : ReadEntity(operationName, parameterName, item, store, defaultTable));
-        if (collection.Entities.Count > 0 && collection.Entities.Select(e => e.LogicalName).Distinct(StringComparer.Ordinal).Count() == 1)
-            collection.EntityName = collection.Entities[0].LogicalName;
+                : ReadRecord(operationName, parameterName, item, store, defaultTable));
+        if (collection.Records.Count > 0 && collection.Records.Select(r => r.LogicalName).Distinct(StringComparer.Ordinal).Count() == 1)
+            collection.EntityName = collection.Records[0].LogicalName;
         return collection;
     }
+
+    /// <summary>
+    /// A <c>Collection(crmbaseentity)</c> parameter as an SDK <see cref="EntityCollection"/>: the SDK twin of the collection
+    /// <see cref="ReadRecords"/> reads, with the same refusals (S.2f6c3b, Decision 6).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 naming the parameter, as <see cref="ReadRecords"/>.</exception>
+    internal static EntityCollection ReadEntities(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable) =>
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecords(operationName, parameterName, node, store, defaultTable));
 
     /// <summary>The unqualified name of an <c>@odata.type</c> (with or without <c>#</c> and the namespace).</summary>
     private static string TypeName(string type)
