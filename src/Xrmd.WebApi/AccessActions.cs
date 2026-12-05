@@ -3,20 +3,22 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The access and sharing messages of the Web API (plan 3.5 UI-1b task 2), with the Learn request and response shapes, executed as
-/// the SDK requests of the same name by <see cref="OrganizationService.ExecuteAsync"/> (so the privileges, the checks and the
-/// faults are the SDK path's):
+/// The access and sharing messages of the Web API (plan 3.5 UI-1b task 2), with the Learn request and response shapes, sent as the
+/// model requests of the same name through the organization service's model door
+/// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c4a, Decision 5), so the privileges, the checks
+/// and the faults are the SDK path's:
 /// <list type="bullet">
 /// <item><c>GET systemusers({id})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t={"@odata.id":"accounts({id})"}</c>
 /// (also bound to <c>teams({id})</c>) → <c>{ "AccessRights": "ReadAccess, WriteAccess" }</c>. Learn also binds it to the
@@ -42,6 +44,15 @@ public static class AccessActions
     private const string Modify = "ModifyAccess";
     private const string Revoke = "RevokeAccess";
     private const string BoundPrefix = Ns + "." + RetrievePrincipalAccess + "(";
+
+    /// <summary>
+    /// The messages the access routes send through the organization service's model door: messages the door takes. A model request of
+    /// this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c4a, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     /// <summary>The unbound operation names (reserved as entity set names, see <see cref="ActionController.OperationNames"/>).</summary>
     public static IReadOnlyList<string> OperationNames { get; } = [RetrieveShared, Grant, Modify, Revoke];
@@ -75,16 +86,15 @@ public static class AccessActions
         string segment, string operation)
     {
         var parameters = operation[BoundPrefix.Length..^1];
-        var request = ToRetrievePrincipalAccess(segment, parameters, Alias(context), store);
-        var response = await service.ExecuteAsync(request, context.RequestAborted);
-        return ODataJson.Result(context, ToJson(Context(context.Request, RetrievePrincipalAccess + "Response"), (AccessRights)response.Results["AccessRights"]));
+        var response = await service.ExecuteAsync(ToRetrievePrincipalAccess(segment, parameters, Alias(context), store), context.RequestAborted);
+        return ODataJson.Result(context, ToJson(Context(context.Request, RetrievePrincipalAccess + "Response"), (AccessMask)response.Results["AccessRights"]!));
     }
 
     private static async Task<IResult> SharedAsync(HttpContext context, OrganizationService service, IMetadataStore store, string parameters)
     {
         var response = await service.ExecuteAsync(ToRetrieveShared(parameters, Alias(context), store), context.RequestAborted);
         return ODataJson.Result(context, ToJson(Context(context.Request, RetrieveShared + "Response"),
-            (PrincipalAccess[])response.Results["PrincipalAccesses"], store));
+            (PrincipalAccessValue[])response.Results["PrincipalAccesses"]!, store));
     }
 
     private static async Task<IResult> ActionAsync(HttpContext context, OrganizationService service, IMetadataStore store, string action)
@@ -109,7 +119,8 @@ public static class AccessActions
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a segment without a GUID key or a bad parameter; 404 for an unknown entity set
     /// or one other than systemuser and team.</exception>
-    public static OrganizationRequest ToRetrievePrincipalAccess(string segment, string parameters, Func<string, string?> alias, IMetadataStore store)
+    /// <remarks>The parameters of the SDK's typed request, in its order: <c>Target</c>, then <c>Principal</c> (S.2f6c4a, Decision 6).</remarks>
+    public static Request ToRetrievePrincipalAccess(string segment, string parameters, Func<string, string?> alias, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(segment);
         ArgumentNullException.ThrowIfNull(store);
@@ -124,16 +135,20 @@ public static class AccessActions
         var id = Guid.TryParseExact(keyText, "D", out var key)
             ? key
             : throw XrmdFaultException.InvalidArgument($"Invalid key '{keyText}' for entity set '{setName}': a GUID is expected.");
-        return new RetrievePrincipalAccessRequest { Target = TargetOf(RetrievePrincipalAccess, parameters, alias, store), Principal = new EntityReference(entity.LogicalName, id) };
+        return DoorRequest(DoorMessage.RetrievePrincipalAccess, new ParameterBag
+        {
+            ["Target"] = TargetOf(RetrievePrincipalAccess, parameters, alias, store),
+            ["Principal"] = new RecordReference { LogicalName = entity.LogicalName!, Id = id },
+        });
     }
 
     /// <summary>The RetrieveSharedPrincipalsAndAccess request of the parameter list <paramref name="parameters"/> (<c>Target=…</c>).</summary>
     /// <exception cref="XrmdFaultException">400 for a missing or bad parameter.</exception>
-    public static OrganizationRequest ToRetrieveShared(string parameters, Func<string, string?> alias, IMetadataStore store) =>
-        new RetrieveSharedPrincipalsAndAccessRequest { Target = TargetOf(RetrieveShared, parameters, alias, store) };
+    public static Request ToRetrieveShared(string parameters, Func<string, string?> alias, IMetadataStore store) =>
+        DoorRequest(DoorMessage.RetrieveSharedPrincipalsAndAccess, new ParameterBag { ["Target"] = TargetOf(RetrieveShared, parameters, alias, store) });
 
     /// <summary>The only parameter of the two functions: <c>Target</c>, as an <c>@odata.id</c> or an entity.</summary>
-    private static EntityReference TargetOf(string function, string parameters, Func<string, string?> alias, IMetadataStore store)
+    private static RecordReference TargetOf(string function, string parameters, Func<string, string?> alias, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(alias);
@@ -151,43 +166,50 @@ public static class AccessActions
                 text = alias(text) ?? throw XrmdFaultException.InvalidArgument($"Parameter alias '{text}' of function '{function}' has no value.");
             target = AuditEndpoints.Parse(function, name, text);
         }
-        return AuditEndpoints.ReadReference(function, "Target",
+        return AuditEndpoints.ReadRecordReference(function, "Target",
             target ?? throw XrmdFaultException.InvalidArgument($"Required parameter 'Target' of function '{function}' is missing."), store);
     }
 
     /// <summary>
-    /// The SDK request of the action <paramref name="action"/> (GrantAccess, ModifyAccess or RevokeAccess) for its JSON <paramref name="body"/>.
+    /// The model request of the action <paramref name="action"/> (GrantAccess, ModifyAccess or RevokeAccess) for its JSON <paramref name="body"/>.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown, missing or wrongly typed parameter or property, naming it.</exception>
-    public static OrganizationRequest ToActionRequest(string action, JsonObject body, IMetadataStore store)
+    /// <remarks>The parameters of the SDK's typed request, in its order: <c>Target</c>, then <c>PrincipalAccess</c> (a
+    /// <see cref="PrincipalAccessValue"/>) or <c>Revokee</c>, read in that order (S.2f6c4a, Decision 6).</remarks>
+    public static Request ToActionRequest(string action, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
-        var second = action switch
+        var (message, second) = action switch
         {
-            Grant or Modify => "PrincipalAccess",
-            Revoke => "Revokee",
+            Grant => (DoorMessage.GrantAccess, "PrincipalAccess"),
+            Modify => (DoorMessage.ModifyAccess, "PrincipalAccess"),
+            Revoke => (DoorMessage.RevokeAccess, "Revokee"),
             _ => throw new ArgumentException($"'{action}' is not an access action of this controller.", nameof(action)),
         };
         foreach (var (name, _) in body)
             if (name != "Target" && name != second && !name.StartsWith('@'))
                 throw XrmdFaultException.InvalidArgument(
                     $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{action}'.");
-        var target = AuditEndpoints.ReadReference(action, "Target", Required(action, body, "Target"), store);
+        var target = AuditEndpoints.ReadRecordReference(action, "Target", Required(action, body, "Target"), store);
         var node = Required(action, body, second);
-        return action switch
+        return DoorRequest(message, new ParameterBag
         {
-            Grant => new GrantAccessRequest { Target = target, PrincipalAccess = ReadPrincipalAccess(action, node, store) },
-            Modify => new ModifyAccessRequest { Target = target, PrincipalAccess = ReadPrincipalAccess(action, node, store) },
-            _ => new RevokeAccessRequest { Target = target, Revokee = AuditEndpoints.ReadReference(action, second, node, store) },
-        };
+            ["Target"] = target,
+            [second] = message == DoorMessage.RevokeAccess
+                ? AuditEndpoints.ReadRecordReference(action, second, node, store)
+                : ReadPrincipalAccess(action, node, store),
+        });
     }
 
     private static JsonNode Required(string action, JsonObject body, string name) =>
         body[name] ?? throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' is required.");
 
-    /// <summary>A <c>PrincipalAccess</c>: <c>AccessMask</c> (<c>AccessRights</c>) and <c>Principal</c> (a systemuser or a team record).</summary>
-    private static PrincipalAccess ReadPrincipalAccess(string action, JsonNode node, IMetadataStore store)
+    /// <summary>
+    /// A <c>PrincipalAccess</c>: <c>AccessMask</c> (<c>AccessRights</c>) and <c>Principal</c> (a systemuser or a team record), the mask
+    /// read before the principal (S.2f6c4a, Decision 6).
+    /// </summary>
+    private static PrincipalAccessValue ReadPrincipalAccess(string action, JsonNode node, IMetadataStore store)
     {
         if (node is not JsonObject json)
             throw XrmdFaultException.InvalidArgument($"The parameter 'PrincipalAccess' of operation '{action}' must be a {Ns}.PrincipalAccess object.");
@@ -199,28 +221,26 @@ public static class AccessActions
             $"The property 'AccessMask' of parameter 'PrincipalAccess' of operation '{action}' is required.");
         var principal = json["Principal"] ?? throw XrmdFaultException.InvalidArgument(
             $"The property 'Principal' of parameter 'PrincipalAccess' of operation '{action}' is required.");
-        return new PrincipalAccess
-        {
-            AccessMask = ReadAccessRights(action, "AccessMask", mask),
-            Principal = AuditEndpoints.ReadReference(action, "PrincipalAccess/Principal", principal, store),
-        };
+        var rights = ReadAccessRights(action, "AccessMask", mask);
+        return new PrincipalAccessValue(AuditEndpoints.ReadRecordReference(action, "PrincipalAccess/Principal", principal, store), rights);
     }
 
     /// <summary>
     /// An <c>AccessRights</c> value in the enum string form: member names joined by commas (case-insensitive, spaces allowed).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a value that is not a string, an empty list or element, a number or an unknown name.</exception>
-    public static AccessRights ReadAccessRights(string operation, string name, JsonNode node)
+    /// <remarks>The model's access mask carries the SDK enumeration's member names, values and order (S.2f6c4a, Decision 7).</remarks>
+    public static AccessMask ReadAccessRights(string operation, string name, JsonNode node)
     {
-        var names = Enum.GetNames<AccessRights>();
-        var rights = AccessRights.None;
+        var names = Enum.GetNames<AccessMask>();
+        var rights = AccessMask.None;
         if (node is JsonValue v && v.TryGetValue<string>(out var text))
         {
             var parts = text.Split(',', StringSplitOptions.TrimEntries);
             var matched = parts.Select(p => names.FirstOrDefault(n => string.Equals(n, p, StringComparison.OrdinalIgnoreCase))).ToList();
             if (matched.All(m => m is not null))
             {
-                foreach (var member in matched) rights |= Enum.Parse<AccessRights>(member!);
+                foreach (var member in matched) rights |= Enum.Parse<AccessMask>(member!);
                 return rights;
             }
         }
@@ -231,17 +251,17 @@ public static class AccessActions
     // ---- JSON -------------------------------------------------------------------------------------------------------
 
     /// <summary>The <c>AccessRights</c> enum string form: the member names joined by <c>", "</c> (<c>None</c> for no right).</summary>
-    public static string FormatRights(AccessRights rights) => rights.ToString();
+    public static string FormatRights(AccessMask rights) => rights.ToString();
 
     /// <summary>The RetrievePrincipalAccessResponse JSON.</summary>
-    public static JsonObject ToJson(string context, AccessRights rights) => new()
+    public static JsonObject ToJson(string context, AccessMask rights) => new()
     {
         ["@odata.context"] = context,
         ["AccessRights"] = FormatRights(rights),
     };
 
     /// <summary>The RetrieveSharedPrincipalsAndAccessResponse JSON: each <c>PrincipalAccess</c> as <c>{ AccessMask, Principal }</c>.</summary>
-    public static JsonObject ToJson(string context, IEnumerable<PrincipalAccess> accesses, IMetadataStore store) => new()
+    public static JsonObject ToJson(string context, IEnumerable<PrincipalAccessValue> accesses, IMetadataStore store) => new()
     {
         ["@odata.context"] = context,
         ["PrincipalAccesses"] = new JsonArray([.. accesses.Select(a => (JsonNode?)new JsonObject
@@ -268,7 +288,7 @@ public static class AccessActions
 
         var access = new EdmComplexType(Ns, "PrincipalAccess");
         access.AddStructuralProperty("AccessMask", new EdmEnumTypeReference(rights, false));
-        access.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "Principal", Target = crmBase, TargetMultiplicity = EdmMultiplicity.ZeroOrOne });
+        access.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("Principal", crmBase, EdmMultiplicity.ZeroOrOne));
         model.AddElement(access);
 
         var principalResponse = new EdmComplexType(Ns, RetrievePrincipalAccess + "Response");

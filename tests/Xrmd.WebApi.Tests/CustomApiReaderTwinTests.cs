@@ -17,9 +17,11 @@ namespace Xrmd.WebApi.Tests;
 /// readings <c>ActionController.ReadEntities</c> and <c>AuditEndpoints.ReadReference</c> did before they became their SDK shims
 /// (<see cref="ReadEntitiesAsBefore"/>, <see cref="ReadReferenceAsBefore"/>), as S.2f6c3a did for <c>ReadQueryPaging</c>
 /// (<c>ComputeDoorRequestTests.Paging_reader_twins_agree</c>). For every accepted input, the SDK twin of the model value, the value of
-/// today's shim and the value read as before are equal property by property; every refused input is refused by all three with the same
-/// fault. The members are internal, so they are called by reflection. The tables are those of <c>ActionRecordReaderTests</c> (an elastic
-/// table with a key of two columns, a table with a lookup), with <c>account</c> and <c>contact</c> as the probes' tables.
+/// today's shim and the value read as before are equal property by property; every input the entities reader refuses is refused by
+/// all three with the same fault. <c>AuditEndpoints.ReadReference</c> went with its last caller (S.2f6c4a, Decision 7): its reference is compared with the
+/// reading it did before only. The members are internal, so they are called by reflection. The tables are those of
+/// <c>ActionRecordReaderTests</c> (an elastic table with a key of two columns, a table with a lookup), with <c>account</c> and
+/// <c>contact</c> as the probes' tables.
 /// </summary>
 public class CustomApiReaderTwinTests
 {
@@ -67,9 +69,6 @@ public class CustomApiReaderTwinTests
 
     private static RecordReference ReadRecordReference(JsonNode node) =>
         (RecordReference)Internal(typeof(AuditEndpoints), "ReadRecordReference", ReferenceSignature, Operation, RefParameter, node, Store)!;
-
-    private static EntityReference ReadReference(JsonNode node) =>
-        (EntityReference)Internal(typeof(AuditEndpoints), "ReadReference", ReferenceSignature, Operation, RefParameter, node, Store)!;
 
     private static EntityReference ReadEntityReference(JsonNode node) =>
         (EntityReference)Internal(ActionControllerType, "ReadEntityReference", ReferenceSignature, Operation, RefParameter, node, Store)!;
@@ -226,7 +225,8 @@ public class CustomApiReaderTwinTests
     // ---- AuditEndpoints.ReadRecordReference ----------------------------------------------------------------------------------
 
     /// <summary>
-    /// The reading <c>AuditEndpoints.ReadReference</c> did before it became the shim of <c>ReadRecordReference</c>, written out:
+    /// The reading <c>AuditEndpoints.ReadReference</c> did before it became the shim of <c>ReadRecordReference</c> (removed with its last
+    /// caller, S.2f6c4a, Decision 7), written out:
     /// <c>{'@odata.id':'set(id)'}</c> (the id may be a full URL), or the entity form read by <c>ActionController.ReadEntityReference</c>,
     /// with the same refusals.
     /// </summary>
@@ -286,9 +286,8 @@ public class CustomApiReaderTwinTests
     };
 
     /// <summary>
-    /// For every accepted reference, the SDK twin of <c>ReadRecordReference</c>'s <see cref="RecordReference"/> equals the
-    /// <see cref="EntityReference"/> of <c>ReadReference</c> and of the reading it did before: logical name, id, name, key attributes and
-    /// row version.
+    /// For every accepted reference, <c>ReadRecordReference</c>'s <see cref="RecordReference"/> and its SDK twin equal the
+    /// <see cref="EntityReference"/> of the reading <c>ReadReference</c> did before: logical name, id, name, key attributes and row version.
     /// </summary>
     [Theory]
     [MemberData(nameof(AcceptedReferences))]
@@ -298,26 +297,21 @@ public class CustomApiReaderTwinTests
         var model = ReadRecordReference(Alias(text));
         (model.LogicalName, model.Id, model.Name, model.RowVersion).Should().Be((expected.LogicalName, expected.Id, expected.Name, expected.RowVersion));
         model.KeyAttributes.Select(a => a.Key).Should().Equal(expected.KeyAttributes.Select(a => a.Key));
-        foreach (var reference in new[] { SdkRecords.ToSdk(model), ReadReference(Alias(text)) })
-        {
-            (reference.LogicalName, reference.Id, reference.Name, reference.RowVersion)
-                .Should().Be((expected.LogicalName, expected.Id, expected.Name, expected.RowVersion));
-            reference.KeyAttributes.Select(a => a.Key).Should().Equal(expected.KeyAttributes.Select(a => a.Key));
-            reference.KeyAttributes.Should().BeEquivalentTo(expected.KeyAttributes);
-        }
+        var reference = SdkRecords.ToSdk(model);
+        (reference.LogicalName, reference.Id, reference.Name, reference.RowVersion)
+            .Should().Be((expected.LogicalName, expected.Id, expected.Name, expected.RowVersion));
+        reference.KeyAttributes.Select(a => a.Key).Should().Equal(expected.KeyAttributes.Select(a => a.Key));
+        reference.KeyAttributes.Should().BeEquivalentTo(expected.KeyAttributes);
     }
 
-    /// <summary>Every refused reference gives the same fault, code, status and text, from both readers and as before.</summary>
+    /// <summary>Every refused reference gives the same fault, code, status and text, from <c>ReadRecordReference</c> and as before.</summary>
     [Theory]
     [MemberData(nameof(RefusedReferences))]
     public void Reference_reader_twins_refuse_alike(string text)
     {
         var before = FluentActions.Invoking(() => ReadReferenceAsBefore(Alias(text))).Should().Throw<XrmdFaultException>().Which;
         before.HttpStatus.Should().Be(400);
-        foreach (var read in new Action[] { () => ReadRecordReference(Alias(text)), () => ReadReference(Alias(text)) })
-        {
-            var fault = FluentActions.Invoking(read).Should().Throw<XrmdFaultException>().Which;
-            (fault.ErrorCode, fault.HttpStatus, fault.Message).Should().Be((before.ErrorCode, before.HttpStatus, before.Message));
-        }
+        var fault = FluentActions.Invoking(() => ReadRecordReference(Alias(text))).Should().Throw<XrmdFaultException>().Which;
+        (fault.ErrorCode, fault.HttpStatus, fault.Message).Should().Be((before.ErrorCode, before.HttpStatus, before.Message));
     }
 }

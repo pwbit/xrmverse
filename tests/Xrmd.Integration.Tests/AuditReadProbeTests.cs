@@ -172,10 +172,10 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
 
     private static async Task<Guid> OrganizationIdAsync(CoreScenarioKit kit) => (Guid)(await kit.ScalarAsync("SELECT organizationid FROM data.organization"))!;
 
-    private static async Task<bool> OrganizationAuditAsync(CoreScenarioKit kit) =>
+    internal static async Task<bool> OrganizationAuditAsync(CoreScenarioKit kit) =>
         Convert.ToBoolean(await kit.ScalarAsync("SELECT isauditenabled FROM data.organization"), CultureInfo.InvariantCulture);
 
-    private static async Task SetOrganizationAuditAsync(CoreScenarioKit kit, bool enabled) =>
+    internal static async Task SetOrganizationAuditAsync(CoreScenarioKit kit, bool enabled) =>
         await kit.Admin.UpdateAsync(new Entity("organization", await OrganizationIdAsync(kit)) { ["isauditenabled"] = enabled });
 
     /// <summary>
@@ -289,7 +289,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     /// <c>createdon</c>, one second after the previous one's (starting at <see cref="StampBase"/>), so the history's order and the names
     /// <c>{a:audit n}</c> do not depend on the clock's resolution.
     /// </summary>
-    private sealed class Stamper(CoreScenarioKit kit, Func<IEnumerable<Guid>> watched)
+    internal sealed class Stamper(CoreScenarioKit kit, Func<IEnumerable<Guid>> watched)
     {
         private readonly List<Guid> _stamped = [];
         private readonly DateTime _start = StampBase();
@@ -322,7 +322,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     }
 
     /// <summary>The audit rows of <paramref name="objects"/> left, oldest first, by role.</summary>
-    private static async Task<string> RowsLeftAsync(CoreScenarioKit kit, IEnumerable<Guid> objects)
+    internal static async Task<string> RowsLeftAsync(CoreScenarioKit kit, IEnumerable<Guid> objects)
     {
         var rows = await TestSql.RowsAsync(kit.ConnectionString,
             $"SELECT auditid FROM data.audit WHERE objectid IN ({InList(objects)}) ORDER BY createdon, auditid");
@@ -335,7 +335,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     /// DeleteAuditData arrangement (which deletes every closed quarter) deletes an arranged row, whenever the test runs. The rows
     /// stamped after it (a few seconds, or <see cref="LaterThanStamps"/>) stay in the current quarter.
     /// </summary>
-    private static DateTime StampBase()
+    internal static DateTime StampBase()
     {
         var now = DateTime.UtcNow;
         var hourAgo = now.AddHours(-1);

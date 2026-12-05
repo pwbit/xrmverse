@@ -5,21 +5,21 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The audit operations of the Web API (plan 13, rulings A4, A7, A8), with the Learn request and response shapes, executed as the
-/// SDK requests of the same name by <see cref="OrganizationService.ExecuteAsync"/> (so the privileges and refusals are the SDK
-/// path's):
+/// The audit operations of the Web API (plan 13, rulings A4, A7, A8), with the Learn request and response shapes, sent as the
+/// model requests of the same name through the organization service's model door
+/// (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>; S.2f6c4a, Decision 5), so the privileges and refusals
+/// are the SDK path's:
 /// <list type="bullet">
 /// <item><c>GET audits({id})/Microsoft.Dynamics.CRM.RetrieveAuditDetails</c> → <c>{ AuditDetail }</c>.</item>
 /// <item><c>GET RetrieveRecordChangeHistory(Target=@target,PagingInfo=@paginginfo)?@target={'@odata.id':'accounts(id)'}&amp;@paginginfo={...}</c>
@@ -29,7 +29,8 @@ namespace Xrmd.WebApi;
 /// <item><c>POST DeleteRecordChangeHistory</c> with <c>{ Target }</c> → <c>{ DeletedEntriesCount }</c>; <c>POST DeleteAuditData</c>
 /// with <c>{ EndDate }</c> (<c>Edm.DateTimeOffset</c>) → <c>{ PartitionsDeleted }</c>.</item>
 /// </list>
-/// An <c>AuditDetail</c> is written as in Learn's samples (<see cref="ToJson"/>), without <c>AuditRecord</c>, which the Web API
+/// An <c>AuditDetail</c> is written as in Learn's samples
+/// (<see cref="ToJson(Xrmd.Model.Records.AuditEntry, IMetadataStore, string, bool)"/>), without <c>AuditRecord</c>, which the Web API
 /// does not return. <c>Prefer: odata.include-annotations</c> adds the formatted values of the old and new values.
 /// </summary>
 public static class AuditEndpoints
@@ -41,6 +42,15 @@ public static class AuditEndpoints
     private const string AttributeHistory = "RetrieveAttributeChangeHistory";
     private const string DeleteHistory = "DeleteRecordChangeHistory";
     private const string DeleteData = "DeleteAuditData";
+
+    /// <summary>
+    /// The messages the audit routes send through the organization service's model door: messages the door takes. A model request of
+    /// this file is only ever made by <see cref="DoorRequest"/>.
+    /// </summary>
+    private enum DoorMessage { RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory, DeleteAuditData }
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c4a, Decision 5).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     /// <summary>The unbound operations, whose names are reserved as entity set names (the bound function is reached through <c>audits</c>).</summary>
     public static IReadOnlyList<string> OperationNames { get; } = [RecordHistory, AttributeHistory, DeleteHistory, DeleteData];
@@ -73,21 +83,23 @@ public static class AuditEndpoints
             ? key
             : throw XrmdFaultException.InvalidArgument($"Invalid key '{keyText}' for entity set '{setName}': a GUID is expected.");
 
-        var response = (RetrieveAuditDetailsResponse)await service.ExecuteAsync(new RetrieveAuditDetailsRequest { AuditId = id }, context.RequestAborted);
+        var response = await service.ExecuteAsync(DoorRequest(DoorMessage.RetrieveAuditDetails, new ParameterBag { ["AuditId"] = id }),
+            context.RequestAborted);
         var formatted = Formatted(context);
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = Context(context.Request, "RetrieveAuditDetailsResponse"),
-            ["AuditDetail"] = ToJson(response.AuditDetail, store, ODataJson.BaseUrl(context.Request), formatted),
+            ["AuditDetail"] = ToJson((Xrmd.Model.Records.AuditEntry)response.Results["AuditDetail"]!, store, ODataJson.BaseUrl(context.Request), formatted),
         });
     }
 
     private static async Task<IResult> HistoryAsync(HttpContext context, OrganizationService service, IMetadataStore store, string function,
         string parameters)
     {
-        var request = ToFunctionRequest(function, parameters, a => context.Request.Query[a].ToString() is { Length: > 0 } v ? v : null, store);
-        var response = await service.ExecuteAsync(request, context.RequestAborted);
-        var collection = (AuditDetailCollection)response.Results["AuditDetailCollection"];
+        var response = await service.ExecuteAsync(
+            ToFunctionRequest(function, parameters, a => context.Request.Query[a].ToString() is { Length: > 0 } v ? v : null, store),
+            context.RequestAborted);
+        var collection = (Xrmd.Model.Records.AuditEntryCollection)response.Results["AuditDetailCollection"]!;
         var formatted = Formatted(context);
         var baseUrl = ODataJson.BaseUrl(context.Request);
         var details = new JsonArray();
@@ -113,7 +125,7 @@ public static class AuditEndpoints
         return ODataJson.Result(context, new JsonObject
         {
             ["@odata.context"] = Context(context.Request, action + "Response"),
-            [property] = (int)response.Results[property],
+            [property] = (int)response.Results[property]!,
         });
     }
 
@@ -131,65 +143,69 @@ public static class AuditEndpoints
     // ---- requests ---------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The SDK request of the history function <paramref name="function"/> for its parameter list <paramref name="parameters"/>
+    /// The model request of the history function <paramref name="function"/> for its parameter list <paramref name="parameters"/>
     /// (<c>Name=value</c> pairs, each value inline or an <c>@alias</c> that <paramref name="alias"/> resolves from the query string).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown, repeated or missing parameter, an alias without a value, or a value
     /// of the wrong shape (naming it).</exception>
-    public static OrganizationRequest ToFunctionRequest(string function, string parameters, Func<string, string?> alias, IMetadataStore store)
+    /// <remarks>The parameters in the URL's order, a <c>null</c> left out: <c>Target</c> a record reference, <c>AttributeLogicalName</c>
+    /// a string, <c>PagingInfo</c> the model's paging (S.2f6c4a, Decision 6).</remarks>
+    public static Request ToFunctionRequest(string function, string parameters, Func<string, string?> alias, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(alias);
         ArgumentNullException.ThrowIfNull(store);
-        string[] allowed = function switch
+        var (message, allowed) = function switch
         {
-            RecordHistory => ["Target", "PagingInfo"],
-            AttributeHistory => ["Target", "AttributeLogicalName", "PagingInfo"],
+            RecordHistory => (DoorMessage.RetrieveRecordChangeHistory, new[] { "Target", "PagingInfo" }),
+            AttributeHistory => (DoorMessage.RetrieveAttributeChangeHistory, new[] { "Target", "AttributeLogicalName", "PagingInfo" }),
             _ => throw new ArgumentException($"'{function}' is not an audit function of this controller.", nameof(function)),
         };
-        var request = new OrganizationRequest(function);
+        var bag = new ParameterBag();
         foreach (var pair in SplitTopLevel(parameters))
         {
             var eq = pair.IndexOf('=');
             var name = eq > 0 ? pair[..eq].Trim() : pair.Trim();
             if (eq <= 0 || !allowed.Contains(name, StringComparer.Ordinal))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' is not a valid parameter for the function '{function}'.");
-            if (request.Parameters.ContainsKey(name))
+            if (bag.ContainsKey(name))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{function}' is given more than once.");
             var text = pair[(eq + 1)..].Trim();
             if (text.StartsWith('@'))
                 text = alias(text) ?? throw XrmdFaultException.InvalidArgument($"Parameter alias '{text}' of function '{function}' has no value.");
             if (text == "null") continue;
-            request[name] = name switch
+            bag[name] = name switch
             {
-                "Target" => ReadReference(function, name, Parse(function, name, text), store),
+                "Target" => ReadRecordReference(function, name, Parse(function, name, text), store),
                 "AttributeLogicalName" => ReadString(function, name, text),
-                _ => ReadPagingInfo(function, Parse(function, name, text)),
+                _ => ReadQueryPaging(function, Parse(function, name, text)),
             };
         }
         foreach (var required in allowed.Where(p => p != "PagingInfo"))
-            if (!request.Parameters.ContainsKey(required))
+            if (!bag.ContainsKey(required))
                 throw XrmdFaultException.InvalidArgument($"Required parameter '{required}' of function '{function}' is missing.");
-        return request;
+        return DoorRequest(message, bag);
     }
 
     /// <summary>
-    /// The SDK request of the action <paramref name="action"/> for its JSON <paramref name="body"/>: <c>Target</c> (the entity
+    /// The model request of the action <paramref name="action"/> for its JSON <paramref name="body"/>: <c>Target</c> (the entity
     /// reference form of the other actions) for DeleteRecordChangeHistory, <c>EndDate</c> (<c>Edm.DateTimeOffset</c>, read as UTC)
     /// for DeleteAuditData.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown parameter or a value of the wrong type, naming it.</exception>
-    public static OrganizationRequest ToActionRequest(string action, JsonObject body, IMetadataStore store)
+    /// <remarks><c>Target</c> a record reference read in the entity form only, <c>EndDate</c> a UTC <see cref="DateTime"/>
+    /// (S.2f6c4a, Decision 6).</remarks>
+    public static Request ToActionRequest(string action, JsonObject body, IMetadataStore store)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(store);
-        var parameter = action switch
+        var (message, parameter) = action switch
         {
-            DeleteHistory => "Target",
-            DeleteData => "EndDate",
+            DeleteHistory => (DoorMessage.DeleteRecordChangeHistory, "Target"),
+            DeleteData => (DoorMessage.DeleteAuditData, "EndDate"),
             _ => throw new ArgumentException($"'{action}' is not an audit action of this controller.", nameof(action)),
         };
-        var request = new OrganizationRequest(action);
+        var bag = new ParameterBag();
         foreach (var (name, node) in body)
         {
             if (name.StartsWith('@')) continue; // instance annotations
@@ -197,11 +213,11 @@ public static class AuditEndpoints
                 throw XrmdFaultException.InvalidArgument(
                     $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{action}'.");
             if (node is null) throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of operation '{action}' must not be null.");
-            request[name] = action == DeleteHistory
-                ? ActionController.ReadEntityReference(action, name, node, store)
+            bag[name] = action == DeleteHistory
+                ? ActionController.ReadRecordReference(action, name, node, store)
                 : ReadDateTimeOffset(action, name, node);
         }
-        return request;
+        return DoorRequest(message, bag);
     }
 
     internal static DateTime ReadDateTimeOffset(string action, string name, JsonNode node) =>
@@ -221,7 +237,7 @@ public static class AuditEndpoints
         if (node is not JsonObject target)
             throw XrmdFaultException.InvalidArgument($"The parameter '{parameter}' of operation '{operation}' must be an entity reference object.");
         if (!target.ContainsKey("@odata.id"))
-            return Xrmd.Abstractions.Sdk.SdkRecords.ToModel(ActionController.ReadEntityReference(operation, parameter, node, store));
+            return ActionController.ReadRecordReference(operation, parameter, node, store); // the model reader (S.2f6c4a, Decision 7)
         if (target.Count != 1 || target["@odata.id"] is not JsonValue v || !v.TryGetValue<string>(out var url))
             throw XrmdFaultException.InvalidArgument(
                 $"The parameter '{parameter}' of operation '{operation}' must be {{'@odata.id':'<entityset>(<id>)'}} with no other property.");
@@ -233,13 +249,6 @@ public static class AuditEndpoints
                          $"The '@odata.id' '{url}' of parameter '{parameter}' of operation '{operation}' names the entity set '{setName}', which does not exist.");
         return new Xrmd.Model.Records.RecordReference { LogicalName = entity.LogicalName!, Id = id };
     }
-
-    /// <summary>
-    /// The SDK twin of <see cref="ReadRecordReference"/>: the reference it reads as an SDK <see cref="EntityReference"/>, with the
-    /// same refusals (S.2f6c3b, Decision 6).
-    /// </summary>
-    internal static EntityReference ReadReference(string operation, string parameter, JsonNode node, IMetadataStore store) =>
-        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operation, parameter, node, store));
 
     internal static string ReadString(string function, string name, string text)
     {
@@ -286,13 +295,6 @@ public static class AuditEndpoints
         }
         return paging;
     }
-
-    /// <summary>
-    /// The SDK twin of <see cref="ReadQueryPaging"/>: the paging it reads as an SDK <see cref="PagingInfo"/>, with the same refusals
-    /// (S.2f6c3a, Decision 6).
-    /// </summary>
-    internal static PagingInfo ReadPagingInfo(string function, JsonNode node) =>
-        Xrmd.Abstractions.Sdk.SdkQueries.ToSdk(ReadQueryPaging(function, node));
 
     /// <summary>A parameter value as JSON; single-quoted strings (Learn's examples) are read as JSON strings.</summary>
     internal static JsonNode Parse(string function, string name, string text)
@@ -366,7 +368,7 @@ public static class AuditEndpoints
     // ---- JSON -------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// An <see cref="AuditDetail"/> as the Web API writes it (Learn's samples): <c>@odata.type</c> of its type, then
+    /// An <see cref="Xrmd.Model.Records.AuditEntry"/> as the Web API writes it (Learn's samples): <c>@odata.type</c> of its kind, then
     /// <list type="bullet">
     /// <item><c>AttributeAuditDetail</c>: <c>InvalidNewValueAttributes</c>, <c>LocLabelLanguageCode</c>, <c>DeletedAttributes</c>
     /// as <c>{Count, Keys, Values}</c>, <c>OldValue</c> and <c>NewValue</c> as records with their entity's <c>@odata.type</c>
@@ -375,22 +377,25 @@ public static class AuditEndpoints
     /// <c>Principal</c>, <c>OldPrivileges</c> and <c>NewPrivileges</c> (<c>AccessRights</c> member names);
     /// <c>RolePrivilegeAuditDetail</c>: <c>OldRolePrivileges</c>, <c>NewRolePrivileges</c>, <c>InvalidNewPrivileges</c>.</item>
     /// </list>
-    /// A record reference is <c>{ "@odata.type": "#Microsoft.Dynamics.CRM.x", "xid": "…" }</c>. No <c>AuditRecord</c>.
+    /// A record reference is <c>{ "@odata.type": "#Microsoft.Dynamics.CRM.x", "xid": "…" }</c>. No <c>AuditRecord</c>. The body the SDK
+    /// writer had, on the model entries, with the same JSON (S.2f6c4a, Decision 7): <c>@odata.type</c> is the Web API type our
+    /// <c>$metadata</c> declares for the kind; the members the entries do not carry are written as the SDK detail held them on every
+    /// path that reaches the writer (no invalid new value attributes, label language 0, no invalid new privileges).
     /// </summary>
     /// <param name="baseUrl">The server's base URL (kept for the record links of a later version; not written today).</param>
     /// <param name="includeFormattedValues">Writes the formatted value annotations of the old and new values.</param>
-    public static JsonObject ToJson(AuditDetail detail, IMetadataStore store, string baseUrl, bool includeFormattedValues = false)
+    public static JsonObject ToJson(Xrmd.Model.Records.AuditEntry entry, IMetadataStore store, string baseUrl, bool includeFormattedValues = false)
     {
-        ArgumentNullException.ThrowIfNull(detail);
+        ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(store);
         _ = baseUrl;
-        var json = new JsonObject { [ODataType] = $"#{Ns}.{detail.GetType().Name}" };
-        switch (detail)
+        var json = new JsonObject { [ODataType] = $"#{Ns}.{AuditTypeName(entry)}" };
+        switch (entry)
         {
-            case AttributeAuditDetail a:
-                json["InvalidNewValueAttributes"] = new JsonArray([.. (a.InvalidNewValueAttributes ?? Enumerable.Empty<string>()).Select(n => (JsonNode?)n)]);
-                json["LocLabelLanguageCode"] = a.LocLabelLanguageCode;
-                var deleted = a.DeletedAttributes ?? [];
+            case Xrmd.Model.Records.AttributeAuditEntry a:
+                json["InvalidNewValueAttributes"] = new JsonArray();
+                json["LocLabelLanguageCode"] = 0;
+                var deleted = a.DeletedAttributes;
                 json["DeletedAttributes"] = new JsonObject
                 {
                     ["Count"] = deleted.Count,
@@ -400,47 +405,69 @@ public static class AuditEndpoints
                 json["OldValue"] = Record(a.OldValue, store, includeFormattedValues);
                 json["NewValue"] = Record(a.NewValue, store, includeFormattedValues);
                 break;
-            case RelationshipAuditDetail r:
+            case Xrmd.Model.Records.RelationshipAuditEntry r:
                 json["RelationshipName"] = r.RelationshipName;
-                json["TargetRecords"] = new JsonArray([.. (r.TargetRecords ?? Enumerable.Empty<EntityReference>()).Select(t => (JsonNode?)Reference(t, store))]);
+                json["TargetRecords"] = new JsonArray([.. r.TargetRecords.Select(t => (JsonNode?)Reference(t, store))]);
                 break;
-            case ShareAuditDetail s:
+            case Xrmd.Model.Records.ShareAuditEntry s:
                 json["OldPrivileges"] = s.OldPrivileges.ToString();
                 json["NewPrivileges"] = s.NewPrivileges.ToString();
                 json["Principal"] = s.Principal is null ? null : Reference(s.Principal, store);
                 break;
-            case RolePrivilegeAuditDetail p:
-                json["InvalidNewPrivileges"] = new JsonArray([.. (p.InvalidNewPrivileges ?? Enumerable.Empty<Guid>()).Select(g => (JsonNode?)g.ToString())]);
+            case Xrmd.Model.Records.RolePrivilegeAuditEntry p:
+                json["InvalidNewPrivileges"] = new JsonArray();
                 json["OldRolePrivileges"] = Privileges(p.OldRolePrivileges);
                 json["NewRolePrivileges"] = Privileges(p.NewRolePrivileges);
                 break;
             default:
-                throw new InvalidOperationException($"The audit detail type '{detail.GetType().Name}' has no Web API form in xrmverse.");
+                throw new InvalidOperationException($"The audit detail type '{AuditTypeName(entry)}' has no Web API form in xrmverse.");
         }
         return json;
     }
 
-    private static JsonObject Record(Entity? entity, IMetadataStore store, bool includeFormattedValues)
+    /// <summary>
+    /// The Web API type of an audit entry: the type our <c>$metadata</c> declares for its kind, the name the SDK detail's CLR type
+    /// carries (S.2f6c4a, Decision 7).
+    /// </summary>
+    private static string AuditTypeName(Xrmd.Model.Records.AuditEntry entry) => entry switch
     {
-        if (entity is null) return new JsonObject();
-        var json = new JsonObject { [ODataType] = $"#{Ns}.{entity.LogicalName}" };
-        if (store.GetTable(entity.LogicalName) is not { } m) return json;
-        var record = ODataJson.ToRecordJson(entity, m, includeFormattedValues, relationships: store.GetOneToManyDefinitions());
-        foreach (var (name, value) in record.ToList())
+        Xrmd.Model.Records.AttributeAuditEntry => "AttributeAuditDetail",
+        Xrmd.Model.Records.RelationshipAuditEntry => "RelationshipAuditDetail",
+        Xrmd.Model.Records.ShareAuditEntry => "ShareAuditDetail",
+        Xrmd.Model.Records.RolePrivilegeAuditEntry => "RolePrivilegeAuditDetail",
+        _ => entry.GetType().Name,
+    };
+
+    /// <summary>
+    /// A record of an attribute entry: its <c>@odata.type</c>, then its columns as <see cref="ODataJson"/> writes a record; only the type
+    /// when the table has been deleted (S.2f6c4a, Decision 7).
+    /// </summary>
+    private static JsonObject Record(Xrmd.Model.Records.Record? record, IMetadataStore store, bool includeFormattedValues)
+    {
+        if (record is null) return new JsonObject();
+        var json = new JsonObject { [ODataType] = $"#{Ns}.{record.LogicalName}" };
+        if (store.GetTable(record.LogicalName) is not { } m) return json;
+        var columns = ODataJson.ToRecordJson(record, m, includeFormattedValues, relationships: store.GetOneToManyDefinitions());
+        foreach (var (name, value) in columns.ToList())
         {
-            record.Remove(name);
+            columns.Remove(name);
             json[name] = value;
         }
         return json;
     }
 
-    internal static JsonObject Reference(EntityReference reference, IMetadataStore store)
+    /// <summary>A record reference as an audit entry and an access answer write it: its <c>@odata.type</c> and its primary key (S.2f6c4a, Decision 7).</summary>
+    internal static JsonObject Reference(Xrmd.Model.Records.RecordReference reference, IMetadataStore store)
     {
         var key = store.GetTable(reference.LogicalName) is { } m ? SystemAttributes.PrimaryIdName(m) : reference.LogicalName + "id";
         return new JsonObject { [ODataType] = $"#{Ns}.{reference.LogicalName}", [key] = reference.Id.ToString() };
     }
 
-    private static JsonArray Privileges(RolePrivilege[]? privileges) =>
+    /// <summary>
+    /// The privileges of a role privilege entry: the depth as its member name (the number when it has none), the privilege and the
+    /// business unit; the privilege name is not written (S.2f6c4a, Decision 7).
+    /// </summary>
+    private static JsonArray Privileges(Xrmd.Model.Security.PrivilegeGrant[]? privileges) =>
         new([.. (privileges ?? []).Select(p => (JsonNode?)new JsonObject
         {
             ["Depth"] = p.Depth.ToString(),
@@ -473,12 +500,13 @@ public static class AuditEndpoints
         model.AddElement(paging);
 
         var accessRights = new EdmEnumType(Ns, "AccessRights", EdmPrimitiveTypeKind.Int32, isFlags: true);
-        foreach (var right in Enum.GetValues<AccessRights>())
+        // The model's access mask carries the SDK enumeration's member names, values and order (S.2f6c4a, Decision 7).
+        foreach (var right in Enum.GetValues<AccessMask>())
             accessRights.AddMember(right.ToString(), new EdmEnumMemberValue((int)right));
         model.AddElement(accessRights);
 
         var detail = new EdmComplexType(Ns, "AuditDetail", null, isAbstract: true, isOpen: false);
-        detail.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "AuditRecord", Target = crmBase, TargetMultiplicity = EdmMultiplicity.ZeroOrOne });
+        detail.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("AuditRecord", crmBase, EdmMultiplicity.ZeroOrOne));
         model.AddElement(detail);
         EdmComplexType Derived(string name)
         {
@@ -490,17 +518,17 @@ public static class AuditEndpoints
         var attribute = Derived("AttributeAuditDetail");
         attribute.AddStructuralProperty("InvalidNewValueAttributes", Collection(core.GetString(false)));
         attribute.AddStructuralProperty("LocLabelLanguageCode", EdmPrimitiveTypeKind.Int32, isNullable: false);
-        attribute.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "OldValue", Target = crmBase, TargetMultiplicity = EdmMultiplicity.ZeroOrOne });
-        attribute.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "NewValue", Target = crmBase, TargetMultiplicity = EdmMultiplicity.ZeroOrOne });
+        attribute.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("OldValue", crmBase, EdmMultiplicity.ZeroOrOne));
+        attribute.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("NewValue", crmBase, EdmMultiplicity.ZeroOrOne));
 
         var relationship = Derived("RelationshipAuditDetail");
         relationship.AddStructuralProperty("RelationshipName", EdmPrimitiveTypeKind.String, isNullable: true);
-        relationship.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "TargetRecords", Target = crmBase, TargetMultiplicity = EdmMultiplicity.Many });
+        relationship.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("TargetRecords", crmBase, EdmMultiplicity.Many));
 
         var share = Derived("ShareAuditDetail");
         share.AddStructuralProperty("OldPrivileges", new EdmEnumTypeReference(accessRights, false));
         share.AddStructuralProperty("NewPrivileges", new EdmEnumTypeReference(accessRights, false));
-        share.AddUnidirectionalNavigation(new EdmNavigationPropertyInfo { Name = "Principal", Target = crmBase, TargetMultiplicity = EdmMultiplicity.ZeroOrOne });
+        share.AddUnidirectionalNavigation(ODataEdmModelBuilder.Navigation("Principal", crmBase, EdmMultiplicity.ZeroOrOne));
 
         var rolePrivilege = Derived("RolePrivilegeAuditDetail");
         rolePrivilege.AddStructuralProperty("InvalidNewPrivileges", Collection(core.GetGuid(false)));

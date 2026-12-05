@@ -166,20 +166,25 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
-    /// S.2f6c3a, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges,
-    /// CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole,
-    /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
+    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate, Disassociate,
+    /// RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam,
+    /// AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
-    /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates or
-    /// BulkDetectDuplicates (the name compared ordinal), or any custom API or activated action the catalog knows (the name compared
+    /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates,
+    /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
+    /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess or RevokeAccess (the name
+    /// compared ordinal; S.2f6c4a, Decision 3), or any custom API or activated action the catalog knows (the name compared
     /// ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
     /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate,
     /// RetrieveEntityChanges, the thirteen messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages from
-    /// InitializeFileBlocksUpload to DownloadBlock, ExecuteCosmosSqlQuery and the four duplicate detection messages run the caller's
-    /// request itself, as the SDK member's default branch runs the caller's request read in (<see cref="DefaultBranchMessages"/>).
+    /// InitializeFileBlocksUpload to DownloadBlock, ExecuteCosmosSqlQuery, the four duplicate detection messages and the three share
+    /// messages run the caller's request itself, as the SDK member's default branch runs the caller's request read in
+    /// (<see cref="DefaultBranchMessages"/>). The five audit messages and the two access reads run as the SDK member's audit and access
+    /// arms run them, on the caller's request itself: the audit messages through <see cref="AuditMessages"/> without a session, the access
+    /// reads through <see cref="AccessMessages"/> in a connection of their own.
     /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
     /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
@@ -192,9 +197,10 @@ public sealed partial class OrganizationService(
     /// <see cref="RecordChanges"/>, or the page a step left there when it has no model twin); CreateMultiple: <c>Ids</c>, a
     /// <see cref="Guid"/> array in target order; UpsertMultiple: <c>Results</c>, one <c>Upsert</c> response per target; UpdateMultiple
     /// and DeleteMultiple: no result; on an elastic table, the session token of the last write except for DeleteMultiple; the thirteen
-    /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery and
-    /// the four duplicate detection messages: the model entry's response as it is (read in when it is an unread shell, so an output a
-    /// post-operation step replaced reaches the caller); a custom API or an activated action: the model entry's response as it is (read
+    /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery, the
+    /// four duplicate detection messages and the three share messages: the model entry's response as it is (read in when it is an unread
+    /// shell, so an output a post-operation step replaced reaches the caller); an audit message or an access read: the model response as it
+    /// is; a custom API or an activated action: the model entry's response as it is (read
     /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
     /// <exception cref="XrmdFaultException">As the SDK member: 503 while the organization is locked for a migration, 400 for a
@@ -260,8 +266,8 @@ public sealed partial class OrganizationService(
     /// Associate, Disassociate, RetrieveEntityChanges, the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow, the
     /// five file block messages (InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
     /// DownloadBlock; DeleteFile is not one of them), ExecuteCosmosSqlQuery and the four duplicate detection messages
-    /// (PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates) (S.2f6c3a, Decision 3). Names compared
-    /// ordinal.
+    /// (PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates) (S.2f6c3a, Decision 3), and the three share
+    /// messages (GrantAccess, ModifyAccess, RevokeAccess) (S.2f6c4a, Decision 3). Names compared ordinal.
     /// </summary>
     private static readonly HashSet<string> DefaultBranchMessages = new(StringComparer.Ordinal)
     {
@@ -271,7 +277,7 @@ public sealed partial class OrganizationService(
         QueueSchema.RetrieveUserQueues, EmailMessages.SendEmail, PipelineExecutor.ExecuteWorkflowMessage, "InitializeFileBlocksUpload",
         "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", ElasticCosmosQuery.MessageName,
         Duplicates.DuplicateRulePublisher.PublishMessage, Duplicates.DuplicateRulePublisher.UnpublishMessage,
-        Duplicates.DuplicateFinder.RetrieveMessage, Duplicates.BulkDetectDuplicatesJob.Message,
+        Duplicates.DuplicateFinder.RetrieveMessage, Duplicates.BulkDetectDuplicatesJob.Message, "GrantAccess", "ModifyAccess", "RevokeAccess",
     };
 
     /// <summary>
@@ -298,7 +304,10 @@ public sealed partial class OrganizationService(
         ArgumentNullException.ThrowIfNull(request);
         var fixedName = request.Name is "Create" or "Retrieve" or "Update" or "Delete" or ElasticUpsert.MessageName or BulkTargets.CreateMultiple
             or BulkTargets.UpdateMultiple or BulkTargets.UpsertMultiple or BulkTargets.DeleteMultiple or CoreOperations.CalculateRollupFieldMessage
-            || (request.Name is { } given && DefaultBranchMessages.Contains(given));
+            || (request.Name is { } given && DefaultBranchMessages.Contains(given))
+            // The five audit messages and the two access reads, compared ordinal (S.2f6c4a, Decision 3).
+            || (request.Name is { } audited && AuditMessages.Messages.Contains(audited, StringComparer.Ordinal))
+            || request.Name is AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess;
         // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
         var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
         if (!fixedName && !catalog)
@@ -363,6 +372,18 @@ public sealed partial class OrganizationService(
                 if (request.Parameters.TryGetValue("Target", out var rollupTarget) && rollupTarget is RecordReference rollupRow)
                     ops.NormalizeRollupTarget(rollupRow);
                 return await RunDoorAsync(request, ct);
+            case var n when AuditMessages.Messages.Contains(n, StringComparer.Ordinal):
+                // The SDK member's audit arm without the mirror: the same checks and the same run as the SDK edge, the model response
+                // returned as it is (S.2f6c4a, Decision 3).
+                return await audit.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+            case AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess:
+            {
+                // The SDK member's access arm without the mirror: the same checks and the same run as the SDK edge, the model response
+                // returned as it is (S.2f6c4a, Decision 3).
+                var accessCaller = await callerResolver.ResolveAsync(ct);
+                await using var accessConn = await factory.OpenAsync(ct);
+                return await access.ExecuteAsync(request, accessCaller, new DataSession(accessConn, null), ct);
+            }
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
                 // Decision 3; S.2f6c3a, Decision 3).

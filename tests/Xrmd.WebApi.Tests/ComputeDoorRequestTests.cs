@@ -384,12 +384,9 @@ public class ComputeDoorRequestTests
     private static QueryPaging ReadQueryPaging(JsonNode node) =>
         (QueryPaging)Internal(typeof(AuditEndpoints), "ReadQueryPaging", [typeof(string), typeof(JsonNode)], PagingFunction, node)!;
 
-    private static PagingInfo ReadPagingInfo(JsonNode node) =>
-        (PagingInfo)Internal(typeof(AuditEndpoints), "ReadPagingInfo", [typeof(string), typeof(JsonNode)], PagingFunction, node)!;
-
     /// <summary>
-    /// The reading <c>AuditEndpoints.ReadPagingInfo</c> did before it became the shim of <c>ReadQueryPaging</c>, written out: each
-    /// property set in the body's order, with the same refusals.
+    /// The reading <c>AuditEndpoints.ReadPagingInfo</c> did before it became the shim of <c>ReadQueryPaging</c> (removed with its last
+    /// caller, S.2f6c4a, Decision 7), written out: each property set in the body's order, with the same refusals.
     /// </summary>
     private static PagingInfo ReadAsBefore(JsonNode node)
     {
@@ -455,7 +452,7 @@ public class ComputeDoorRequestTests
 
     /// <summary>
     /// For every accepted <c>PagingInfo</c>, the SDK twin of <c>ReadQueryPaging</c>'s <see cref="QueryPaging"/> equals, property by
-    /// property, the <see cref="PagingInfo"/> of <c>ReadPagingInfo</c> and of the reading it did before (<see cref="ReadAsBefore"/>).
+    /// property, the <see cref="PagingInfo"/> of the reading <c>ReadPagingInfo</c> did before (<see cref="ReadAsBefore"/>).
     /// </summary>
     [Theory]
     [MemberData(nameof(AcceptedPaging))]
@@ -464,21 +461,17 @@ public class ComputeDoorRequestTests
         var model = ReadQueryPaging(JsonNode.Parse(json)!);
         var expected = Properties(ReadAsBefore(JsonNode.Parse(json)!));
         Properties(model.ToSdk()).Should().Equal(expected);
-        Properties(ReadPagingInfo(JsonNode.Parse(json)!)).Should().Equal(expected);
         Text(model).Should().Be(Text(ReadAsBefore(JsonNode.Parse(json)!).ToModel()));
     }
 
-    /// <summary>Every refused <c>PagingInfo</c> gives the same fault, code, status and text, from both readers and as before.</summary>
+    /// <summary>Every refused <c>PagingInfo</c> gives the same fault, code, status and text, from <c>ReadQueryPaging</c> and as before.</summary>
     [Theory]
     [MemberData(nameof(RefusedPaging))]
     public void Paging_reader_twins_refuse_alike(string json)
     {
         var before = FluentActions.Invoking(() => ReadAsBefore(JsonNode.Parse(json)!)).Should().Throw<XrmdFaultException>().Which;
-        foreach (var read in new Action[] { () => ReadQueryPaging(JsonNode.Parse(json)!), () => ReadPagingInfo(JsonNode.Parse(json)!) })
-        {
-            var fault = FluentActions.Invoking(read).Should().Throw<XrmdFaultException>().Which;
-            (fault.ErrorCode, fault.HttpStatus, fault.Message).Should().Be((before.ErrorCode, before.HttpStatus, before.Message));
-        }
+        var fault = FluentActions.Invoking(() => ReadQueryPaging(JsonNode.Parse(json)!)).Should().Throw<XrmdFaultException>().Which;
+        (fault.ErrorCode, fault.HttpStatus, fault.Message).Should().Be((before.ErrorCode, before.HttpStatus, before.Message));
     }
 
     /// <summary>Every public property of <paramref name="paging"/> as <c>name=value</c>, in declaration order.</summary>

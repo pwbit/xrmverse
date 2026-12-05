@@ -628,9 +628,10 @@ public static partial class ActionController
     /// <summary>
     /// An entity reference parameter (<c>crmbaseentity</c>), as Learn's examples send <c>Target</c>:
     /// <c>{ "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "{guid}" }</c>. The type names the entity and the
-    /// primary key the record; any other property (an alternate key, a column value) is refused, naming it.
+    /// primary key the record; any other property (an alternate key, a column value) is refused, naming it. The model's reference,
+    /// with the body the SDK reader had (S.2f6c4a, Decision 7).
     /// </summary>
-    private static EntityReference ReadEntityReference(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store)
+    private static Xrmd.Model.Records.RecordReference ReadRecordReference(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store)
     {
         if (node is not JsonObject entity) throw Invalid(operation, parameter, $"must be an entity ({Ns}.crmbaseentity) object");
         var type = entity[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : null;
@@ -642,16 +643,33 @@ public static partial class ActionController
                 throw Invalid(operation, parameter with { Name = $"{parameter.Name}/{name}" },
                     $"is not supported: only '{key}' identifies the {m.LogicalName} record");
         return entity[key] is { } id
-            ? new EntityReference(m.LogicalName, ReadGuid(operation, parameter with { Name = $"{parameter.Name}/{key}" }, id))
+            ? new Xrmd.Model.Records.RecordReference
+            {
+                LogicalName = m.LogicalName!, Id = ReadGuid(operation, parameter with { Name = $"{parameter.Name}/{key}" }, id),
+            }
             : throw Invalid(operation, parameter, $"must carry its key '{key}'");
     }
 
+    /// <summary>The SDK twin of <see cref="ReadRecordReference(Operation, Parameter, JsonNode, IMetadataStore)"/>, with the same
+    /// refusals (S.2f6c4a, Decision 7).</summary>
+    private static EntityReference ReadEntityReference(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store) =>
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operation, parameter, node, store));
+
     /// <summary>
-    /// An entity reference parameter <paramref name="parameterName"/> of operation <paramref name="operationName"/>, read as
-    /// <see cref="ReadEntityReference"/> reads <c>Target</c> (for the operations of other controllers).
+    /// An entity reference parameter <paramref name="parameterName"/> of operation <paramref name="operationName"/> in the entity
+    /// form, read as the actions of this controller read <c>Target</c> (for the operations of other controllers), as the model's
+    /// reference (S.2f6c4a, Decision 7).
+    /// </summary>
+    internal static Xrmd.Model.Records.RecordReference ReadRecordReference(string operationName, string parameterName, JsonNode node,
+        IMetadataStore store) =>
+        ReadRecordReference(new Operation(operationName, false, [], null, []), new Parameter(parameterName, Kind.EntityReference, false), node, store);
+
+    /// <summary>
+    /// The SDK twin of <see cref="ReadRecordReference(string, string, JsonNode, IMetadataStore)"/>: the reference it reads as an SDK
+    /// <see cref="EntityReference"/>, with the same refusals (S.2f6c4a, Decision 7).
     /// </summary>
     internal static EntityReference ReadEntityReference(string operationName, string parameterName, JsonNode node, IMetadataStore store) =>
-        ReadEntityReference(new Operation(operationName, false, [], null, []), new Parameter(parameterName, Kind.EntityReference, false), node, store);
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operationName, parameterName, node, store));
 
     /// <summary>
     /// An entity parameter (<c>crmbaseentity</c>) with its columns: <c>{ "@odata.type": "Microsoft.Dynamics.CRM.{table}",

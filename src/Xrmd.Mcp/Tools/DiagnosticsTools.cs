@@ -7,6 +7,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.WebApi;
@@ -93,7 +94,7 @@ public static class DiagnosticsTools
             var details = new JsonArray();
             foreach (var detail in collection.AuditDetails)
             {
-                var json = AuditEndpoints.ToJson(detail, store, "", includeFormattedValues: false);
+                var json = AuditDetailJson(detail, store);
                 if (detail.AuditRecord is { } audit)
                 {
                     var user = audit.GetAttributeValue<EntityReference>("userid");
@@ -119,6 +120,20 @@ public static class DiagnosticsTools
                 },
             };
         }, cancellationToken);
+
+    /// <summary>
+    /// An audit detail of a history as the Web API writes it: the detail crosses into the model once and is written by
+    /// <see cref="AuditEndpoints.ToJson(Xrmd.Model.Records.AuditEntry, IMetadataStore, string, bool)"/> (S.2f6c4a, Decision 7). A detail
+    /// that has no model twin (the base detail, a relationship detail with a null target) is refused with the exception and text the
+    /// SDK writer gave the base detail.
+    /// </summary>
+    internal static JsonObject AuditDetailJson(AuditDetail detail, IMetadataStore store)
+    {
+        ArgumentNullException.ThrowIfNull(detail);
+        return AuditEndpoints.ToJson(new SdkMirror().In(detail) as Xrmd.Model.Records.AuditEntry
+            ?? throw new InvalidOperationException($"The audit detail type '{detail.GetType().Name}' has no Web API form in xrmverse."),
+            store, "", includeFormattedValues: false);
+    }
 
     private static int StatusCode(string status) =>
         AsyncStatuses.TryGetValue(status.Trim(), out var code) ? code

@@ -843,8 +843,10 @@ public sealed class OrganizationModelDoorTests(XrmdFixture fx, Xunit.Abstraction
     /// UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam, AddPrivilegesRole,
     /// RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
-    /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates and
-    /// BulkDetectDuplicates, and the names of the custom API catalog (names compared ordinal); any other name is refused with a
+    /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates,
+    /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
+    /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess and RevokeAccess (S.2f6c4a,
+    /// Decision 3), and the names of the custom API catalog (names compared ordinal); any other name is refused with a
     /// <see cref="NotSupportedException"/> before any check, and nothing is written.
     /// </summary>
     [Fact]

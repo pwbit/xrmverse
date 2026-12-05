@@ -52,6 +52,13 @@ public sealed class ODataEdmModelBuilder(IMetadataStore store, CustomApiRegistry
         return model;
     }
 
+    /// <summary>
+    /// The unidirectional navigation property <paramref name="name"/> to <paramref name="target"/>, of <paramref name="multiplicity"/>,
+    /// as a route file declares one in <c>$metadata</c> (the route files build no other object with a <c>Name</c>; S.2f6c4a, Decision 5).
+    /// </summary>
+    internal static EdmNavigationPropertyInfo Navigation(string name, IEdmEntityType target, EdmMultiplicity multiplicity) =>
+        new() { Name = name, Target = target, TargetMultiplicity = multiplicity };
+
     /// <summary>Name of the structural property holding a lookup's id: <c>_{name}_value</c>.</summary>
     public static string LookupValueProperty(string lookupLogicalName) => $"_{lookupLogicalName}_value";
 

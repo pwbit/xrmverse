@@ -1,0 +1,128 @@
+<ComplexType Name="PagingInfo">
+  <Property Name="PageNumber" Type="Edm.Int32" Nullable="false" />
+  <Property Name="Count" Type="Edm.Int32" Nullable="false" />
+  <Property Name="PagingCookie" Type="Edm.String" />
+  <Property Name="ReturnTotalRecordCount" Type="Edm.Boolean" Nullable="false" />
+</ComplexType>
+<EnumType Name="AccessRights" IsFlags="true">
+  <Member Name="None" Value="0" />
+  <Member Name="ReadAccess" Value="1" />
+  <Member Name="WriteAccess" Value="2" />
+  <Member Name="AppendAccess" Value="4" />
+  <Member Name="AppendToAccess" Value="16" />
+  <Member Name="CreateAccess" Value="32" />
+  <Member Name="DeleteAccess" Value="65536" />
+  <Member Name="ShareAccess" Value="262144" />
+  <Member Name="AssignAccess" Value="524288" />
+</EnumType>
+<ComplexType Name="AuditDetail" Abstract="true">
+  <NavigationProperty Name="AuditRecord" Type="Microsoft.Dynamics.CRM.crmbaseentity" />
+</ComplexType>
+<ComplexType Name="AttributeAuditDetail" BaseType="Microsoft.Dynamics.CRM.AuditDetail" OpenType="true">
+  <Property Name="InvalidNewValueAttributes" Type="Collection(Edm.String)" Nullable="false" />
+  <Property Name="LocLabelLanguageCode" Type="Edm.Int32" Nullable="false" />
+  <NavigationProperty Name="OldValue" Type="Microsoft.Dynamics.CRM.crmbaseentity" />
+  <NavigationProperty Name="NewValue" Type="Microsoft.Dynamics.CRM.crmbaseentity" />
+</ComplexType>
+<ComplexType Name="RelationshipAuditDetail" BaseType="Microsoft.Dynamics.CRM.AuditDetail" OpenType="true">
+  <Property Name="RelationshipName" Type="Edm.String" />
+  <NavigationProperty Name="TargetRecords" Type="Collection(Microsoft.Dynamics.CRM.crmbaseentity)" />
+</ComplexType>
+<ComplexType Name="ShareAuditDetail" BaseType="Microsoft.Dynamics.CRM.AuditDetail" OpenType="true">
+  <Property Name="OldPrivileges" Type="Microsoft.Dynamics.CRM.AccessRights" Nullable="false" />
+  <Property Name="NewPrivileges" Type="Microsoft.Dynamics.CRM.AccessRights" Nullable="false" />
+  <NavigationProperty Name="Principal" Type="Microsoft.Dynamics.CRM.crmbaseentity" />
+</ComplexType>
+<ComplexType Name="RolePrivilegeAuditDetail" BaseType="Microsoft.Dynamics.CRM.AuditDetail" OpenType="true">
+  <Property Name="InvalidNewPrivileges" Type="Collection(Edm.Guid)" Nullable="false" />
+  <Property Name="OldRolePrivileges" Type="Collection(Microsoft.Dynamics.CRM.RolePrivilege)" Nullable="false" />
+  <Property Name="NewRolePrivileges" Type="Collection(Microsoft.Dynamics.CRM.RolePrivilege)" Nullable="false" />
+</ComplexType>
+<ComplexType Name="AuditDetailCollection">
+  <Property Name="AuditDetails" Type="Collection(Microsoft.Dynamics.CRM.AuditDetail)" Nullable="false" />
+  <Property Name="MoreRecords" Type="Edm.Boolean" Nullable="false" />
+  <Property Name="PagingCookie" Type="Edm.String" />
+  <Property Name="TotalRecordCount" Type="Edm.Int32" Nullable="false" />
+</ComplexType>
+<ComplexType Name="RetrieveAuditDetailsResponse">
+  <Property Name="AuditDetail" Type="Microsoft.Dynamics.CRM.AuditDetail" />
+</ComplexType>
+<ComplexType Name="RetrieveRecordChangeHistoryResponse">
+  <Property Name="AuditDetailCollection" Type="Microsoft.Dynamics.CRM.AuditDetailCollection" />
+</ComplexType>
+<ComplexType Name="RetrieveAttributeChangeHistoryResponse">
+  <Property Name="AuditDetailCollection" Type="Microsoft.Dynamics.CRM.AuditDetailCollection" />
+</ComplexType>
+<ComplexType Name="DeleteRecordChangeHistoryResponse">
+  <Property Name="DeletedEntriesCount" Type="Edm.Int32" Nullable="false" />
+</ComplexType>
+<ComplexType Name="DeleteAuditDataResponse">
+  <Property Name="PartitionsDeleted" Type="Edm.Int32" Nullable="false" />
+</ComplexType>
+<ComplexType Name="PrincipalAccess">
+  <Property Name="AccessMask" Type="Microsoft.Dynamics.CRM.AccessRights" Nullable="false" />
+  <NavigationProperty Name="Principal" Type="Microsoft.Dynamics.CRM.crmbaseentity" />
+</ComplexType>
+<ComplexType Name="RetrievePrincipalAccessResponse">
+  <Property Name="AccessRights" Type="Microsoft.Dynamics.CRM.AccessRights" Nullable="false" />
+</ComplexType>
+<ComplexType Name="RetrieveSharedPrincipalsAndAccessResponse">
+  <Property Name="PrincipalAccesses" Type="Collection(Microsoft.Dynamics.CRM.PrincipalAccess)" Nullable="false" />
+</ComplexType>
+<Function Name="RetrieveAuditDetails" IsBound="true">
+  <Parameter Name="entity" Type="Microsoft.Dynamics.CRM.audit" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse" Nullable="false" />
+</Function>
+<Function Name="RetrieveRecordChangeHistory">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <Parameter Name="PagingInfo" Type="Microsoft.Dynamics.CRM.PagingInfo" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse" Nullable="false" />
+</Function>
+<Function Name="RetrieveAttributeChangeHistory">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <Parameter Name="AttributeLogicalName" Type="Edm.String" Nullable="false" />
+  <Parameter Name="PagingInfo" Type="Microsoft.Dynamics.CRM.PagingInfo" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse" Nullable="false" />
+</Function>
+<Action Name="DeleteRecordChangeHistory">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.DeleteRecordChangeHistoryResponse" Nullable="false" />
+</Action>
+<Action Name="DeleteAuditData">
+  <Parameter Name="EndDate" Type="Edm.DateTimeOffset" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.DeleteAuditDataResponse" Nullable="false" />
+</Action>
+<Function Name="RetrievePrincipalAccess" IsBound="true">
+  <Parameter Name="entity" Type="Microsoft.Dynamics.CRM.systemuser" Nullable="false" />
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse" Nullable="false" />
+</Function>
+<Function Name="RetrievePrincipalAccess" IsBound="true">
+  <Parameter Name="entity" Type="Microsoft.Dynamics.CRM.team" Nullable="false" />
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse" Nullable="false" />
+</Function>
+<Function Name="RetrieveSharedPrincipalsAndAccess">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <ReturnType Type="Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse" Nullable="false" />
+</Function>
+<Action Name="GrantAccess">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <Parameter Name="PrincipalAccess" Type="Microsoft.Dynamics.CRM.PrincipalAccess" />
+</Action>
+<Action Name="ModifyAccess">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <Parameter Name="PrincipalAccess" Type="Microsoft.Dynamics.CRM.PrincipalAccess" />
+</Action>
+<Action Name="RevokeAccess">
+  <Parameter Name="Target" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+  <Parameter Name="Revokee" Type="Microsoft.Dynamics.CRM.crmbaseentity" Nullable="false" />
+</Action>
+<FunctionImport Name="RetrieveRecordChangeHistory" Function="Microsoft.Dynamics.CRM.RetrieveRecordChangeHistory" />
+<FunctionImport Name="RetrieveAttributeChangeHistory" Function="Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistory" />
+<ActionImport Name="DeleteRecordChangeHistory" Action="Microsoft.Dynamics.CRM.DeleteRecordChangeHistory" />
+<ActionImport Name="DeleteAuditData" Action="Microsoft.Dynamics.CRM.DeleteAuditData" />
+<FunctionImport Name="RetrieveSharedPrincipalsAndAccess" Function="Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccess" />
+<ActionImport Name="GrantAccess" Action="Microsoft.Dynamics.CRM.GrantAccess" />
+<ActionImport Name="ModifyAccess" Action="Microsoft.Dynamics.CRM.ModifyAccess" />
+<ActionImport Name="RevokeAccess" Action="Microsoft.Dynamics.CRM.RevokeAccess" />

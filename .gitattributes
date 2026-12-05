@@ -29,3 +29,4 @@ tests/fixtures/webapi-action-golden/** -text
 tests/fixtures/webapi-file-golden/** -text
 tests/fixtures/webapi-compute-golden/** -text
 tests/fixtures/webapi-customapi-golden/** -text
+tests/fixtures/webapi-access-golden/** -text

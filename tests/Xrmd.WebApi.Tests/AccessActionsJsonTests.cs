@@ -1,18 +1,18 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
 using Microsoft.OData.Edm.Validation;
-using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
 /// The access and sharing messages of the Web API (plan 3.5 UI-1b task 2): the Learn request shapes of RetrievePrincipalAccess,
-/// RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess and RevokeAccess translated into the SDK requests, the
+/// RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess and RevokeAccess translated into the model requests, the
 /// <c>AccessRights</c> string form, the response JSON, the operations in <c>$metadata</c> and their reserved names.
 /// </summary>
 public class AccessActionsJsonTests
@@ -46,9 +46,9 @@ public class AccessActionsJsonTests
         var request = AccessActions.ToRetrievePrincipalAccess($"systemusers({User})", "Target=@t",
             a => a == "@t" ? $$"""{"@odata.id":"accounts({{Record}})"}""" : null, Store());
 
-        request.Should().BeOfType<RetrievePrincipalAccessRequest>();
-        request["Target"].Should().BeEquivalentTo(new EntityReference("account", Record));
-        request["Principal"].Should().BeEquivalentTo(new EntityReference("systemuser", User));
+        request.Name.Should().Be("RetrievePrincipalAccess");
+        request["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Record });
+        request["Principal"].Should().BeEquivalentTo(new RecordReference { LogicalName = "systemuser", Id = User });
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public class AccessActionsJsonTests
     {
         var request = AccessActions.ToRetrievePrincipalAccess($"teams({Team})", $"Target={TargetJson}", _ => null, Store());
 
-        request["Principal"].Should().BeEquivalentTo(new EntityReference("team", Team));
-        request["Target"].Should().BeEquivalentTo(new EntityReference("account", Record));
+        request["Principal"].Should().BeEquivalentTo(new RecordReference { LogicalName = "team", Id = Team });
+        request["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Record });
     }
 
     [Fact]
@@ -85,8 +85,8 @@ public class AccessActionsJsonTests
     {
         var request = AccessActions.ToRetrieveShared("Target=@t", a => $$"""{'@odata.id':'accounts({{Record}})'}""", Store());
 
-        request.Should().BeOfType<RetrieveSharedPrincipalsAndAccessRequest>();
-        request["Target"].Should().BeEquivalentTo(new EntityReference("account", Record));
+        request.Name.Should().Be("RetrieveSharedPrincipalsAndAccess");
+        request["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Record });
     }
 
     [Fact]
@@ -94,13 +94,16 @@ public class AccessActionsJsonTests
     {
         var body = Body($$"""{ "Target": {{TargetJson}}, "PrincipalAccess": { "AccessMask": "ReadAccess, WriteAccess", "Principal": {{UserJson}} } }""");
 
-        var grant = AccessActions.ToActionRequest("GrantAccess", body, Store()).Should().BeOfType<GrantAccessRequest>().Subject;
-        grant.Target.Should().BeEquivalentTo(new EntityReference("account", Record));
-        grant.PrincipalAccess.AccessMask.Should().Be(AccessRights.ReadAccess | AccessRights.WriteAccess);
-        grant.PrincipalAccess.Principal.Should().BeEquivalentTo(new EntityReference("systemuser", User));
+        var grant = AccessActions.ToActionRequest("GrantAccess", body, Store());
+        grant.Name.Should().Be("GrantAccess");
+        grant["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Record });
+        var access = grant["PrincipalAccess"].Should().BeOfType<PrincipalAccessValue>().Subject;
+        access.AccessMask.Should().Be(AccessMask.ReadAccess | AccessMask.WriteAccess);
+        access.Principal.Should().BeEquivalentTo(new RecordReference { LogicalName = "systemuser", Id = User });
 
-        var modify = AccessActions.ToActionRequest("ModifyAccess", body, Store()).Should().BeOfType<ModifyAccessRequest>().Subject;
-        modify.PrincipalAccess.AccessMask.Should().Be(AccessRights.ReadAccess | AccessRights.WriteAccess);
+        var modify = AccessActions.ToActionRequest("ModifyAccess", body, Store());
+        modify.Name.Should().Be("ModifyAccess");
+        modify["PrincipalAccess"].Should().BeOfType<PrincipalAccessValue>().Which.AccessMask.Should().Be(AccessMask.ReadAccess | AccessMask.WriteAccess);
     }
 
     [Fact]
@@ -108,19 +111,20 @@ public class AccessActionsJsonTests
     {
         var body = Body($$"""{ "Target": {{TargetJson}}, "Revokee": {{UserJson}} }""");
 
-        var revoke = AccessActions.ToActionRequest("RevokeAccess", body, Store()).Should().BeOfType<RevokeAccessRequest>().Subject;
-        revoke.Target.Should().BeEquivalentTo(new EntityReference("account", Record));
-        revoke.Revokee.Should().BeEquivalentTo(new EntityReference("systemuser", User));
+        var revoke = AccessActions.ToActionRequest("RevokeAccess", body, Store());
+        revoke.Name.Should().Be("RevokeAccess");
+        revoke["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Record });
+        revoke["Revokee"].Should().BeEquivalentTo(new RecordReference { LogicalName = "systemuser", Id = User });
     }
 
     [Theory]
-    [InlineData("ReadAccess", AccessRights.ReadAccess)]
-    [InlineData("readaccess,ShareAccess", AccessRights.ReadAccess | AccessRights.ShareAccess)]
-    [InlineData(" DeleteAccess , AssignAccess ", AccessRights.DeleteAccess | AccessRights.AssignAccess)]
+    [InlineData("ReadAccess", AccessMask.ReadAccess)]
+    [InlineData("readaccess,ShareAccess", AccessMask.ReadAccess | AccessMask.ShareAccess)]
+    [InlineData(" DeleteAccess , AssignAccess ", AccessMask.DeleteAccess | AccessMask.AssignAccess)]
     [InlineData("ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess",
-        AccessRights.ReadAccess | AccessRights.WriteAccess | AccessRights.AppendAccess | AccessRights.AppendToAccess
-        | AccessRights.CreateAccess | AccessRights.DeleteAccess | AccessRights.ShareAccess | AccessRights.AssignAccess)]
-    public void Access_rights_are_a_comma_separated_list_of_member_names(string text, AccessRights expected)
+        AccessMask.ReadAccess | AccessMask.WriteAccess | AccessMask.AppendAccess | AccessMask.AppendToAccess
+        | AccessMask.CreateAccess | AccessMask.DeleteAccess | AccessMask.ShareAccess | AccessMask.AssignAccess)]
+    public void Access_rights_are_a_comma_separated_list_of_member_names(string text, AccessMask expected)
     {
         AccessActions.ReadAccessRights("GrantAccess", "AccessMask", JsonValue.Create(text)).Should().Be(expected);
     }
@@ -146,9 +150,9 @@ public class AccessActionsJsonTests
     [Fact]
     public void Rights_are_written_as_member_names()
     {
-        AccessActions.FormatRights(AccessRights.ReadAccess | AccessRights.WriteAccess | AccessRights.AssignAccess)
+        AccessActions.FormatRights(AccessMask.ReadAccess | AccessMask.WriteAccess | AccessMask.AssignAccess)
             .Should().Be("ReadAccess, WriteAccess, AssignAccess");
-        AccessActions.FormatRights(AccessRights.None).Should().Be("None");
+        AccessActions.FormatRights(AccessMask.None).Should().Be("None");
     }
 
     [Theory]
@@ -185,13 +189,13 @@ public class AccessActionsJsonTests
     public void The_responses_are_written_with_the_learn_shapes()
     {
         var principal = AccessActions.ToJson("https://host/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse",
-            AccessRights.ReadAccess | AccessRights.WriteAccess);
+            AccessMask.ReadAccess | AccessMask.WriteAccess);
         principal["@odata.context"]!.GetValue<string>().Should().EndWith("RetrievePrincipalAccessResponse");
         principal["AccessRights"]!.GetValue<string>().Should().Be("ReadAccess, WriteAccess");
 
         var shared = AccessActions.ToJson("https://host/$metadata#Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse",
-            [new PrincipalAccess { AccessMask = AccessRights.ReadAccess, Principal = new EntityReference("systemuser", User) },
-             new PrincipalAccess { AccessMask = AccessRights.DeleteAccess | AccessRights.ShareAccess, Principal = new EntityReference("team", Team) }],
+            [new PrincipalAccessValue(new RecordReference { LogicalName = "systemuser", Id = User }, AccessMask.ReadAccess),
+             new PrincipalAccessValue(new RecordReference { LogicalName = "team", Id = Team }, AccessMask.DeleteAccess | AccessMask.ShareAccess)],
             Store());
         var items = shared["PrincipalAccesses"]!.AsArray();
         items.Should().HaveCount(2);

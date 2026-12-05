@@ -1,18 +1,20 @@
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.OData.Edm;
 using Microsoft.OData.Edm.Validation;
-using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
+using Record = Xrmd.Model.Records.Record;
 
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// The audit operations of the Web API (plan 13, task 5): the Learn request shapes translated into the SDK requests, the
+/// The audit operations of the Web API (plan 13, task 5): the Learn request shapes translated into the model requests, the
 /// <c>AuditDetail</c> JSON of the Learn samples, the operations in <c>$metadata</c> and their reserved names.
 /// </summary>
 public class AuditRoutingTests
@@ -41,7 +43,7 @@ public class AuditRoutingTests
 
     private static FakeStore Store() => new(Account(), AuditEntity());
 
-    private static OrganizationRequest Function(string name, string parameters, params (string Alias, string Value)[] aliases) =>
+    private static Request Function(string name, string parameters, params (string Alias, string Value)[] aliases) =>
         AuditEndpoints.ToFunctionRequest(name, parameters, a => aliases.FirstOrDefault(x => x.Alias == a).Value, Store());
 
     private static XrmdFaultException Refused(Action act) =>
@@ -55,21 +57,21 @@ public class AuditRoutingTests
             ("@target", $"{{ '@odata.id':'accounts({Id})'}}"),
             ("@paginginfo", """{ "PageNumber": 1, "Count": 2, "ReturnTotalRecordCount": true }"""));
 
-        request.RequestName.Should().Be("RetrieveRecordChangeHistory");
-        request["Target"].Should().BeEquivalentTo(new EntityReference("account", Id));
-        var paging = request["PagingInfo"].Should().BeOfType<PagingInfo>().Subject;
+        request.Name.Should().Be("RetrieveRecordChangeHistory");
+        request["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Id });
+        var paging = request["PagingInfo"].Should().BeOfType<QueryPaging>().Subject;
         (paging.PageNumber, paging.Count, paging.ReturnTotalRecordCount).Should().Be((1, 2, true));
 
         // Inline, without paging info, and the target as a full URL.
         var inline = Function("RetrieveRecordChangeHistory", $"Target={{\"@odata.id\":\"https://host/api/data/v9.2/accounts({Id})\"}}");
-        inline["Target"].Should().BeEquivalentTo(new EntityReference("account", Id));
+        inline["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Id });
         inline.Parameters.ContainsKey("PagingInfo").Should().BeFalse();
 
         var attribute = Function("RetrieveAttributeChangeHistory", "Target=@t,AttributeLogicalName=@a,PagingInfo=@p",
             ("@t", $"{{'@odata.id':'accounts({Id})'}}"), ("@a", "'description'"),
             ("@p", """{"PageNumber":2,"Count":1,"PagingCookie":"<cookie page=\"1\" />"}"""));
         attribute["AttributeLogicalName"].Should().Be("description");
-        ((PagingInfo)attribute["PagingInfo"]).PagingCookie.Should().Be("<cookie page=\"1\" />");
+        ((QueryPaging)attribute["PagingInfo"]!).PagingCookie.Should().Be("<cookie page=\"1\" />");
     }
 
     [Fact]
@@ -87,16 +89,16 @@ public class AuditRoutingTests
     }
 
     [Fact]
-    public void Post_bodies_become_the_sdk_requests()
+    public void Post_bodies_become_the_model_requests()
     {
         var delete = AuditEndpoints.ToActionRequest("DeleteRecordChangeHistory",
             JsonNode.Parse($$"""{ "Target": { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "{{Id}}" } }""")!.AsObject(), Store());
-        delete.RequestName.Should().Be("DeleteRecordChangeHistory");
-        delete["Target"].Should().BeEquivalentTo(new EntityReference("account", Id));
+        delete.Name.Should().Be("DeleteRecordChangeHistory");
+        delete["Target"].Should().BeEquivalentTo(new RecordReference { LogicalName = "account", Id = Id });
 
         var data = AuditEndpoints.ToActionRequest("DeleteAuditData",
             JsonNode.Parse("""{ "EndDate": "2026-06-30T00:00:00+02:00" }""")!.AsObject(), Store());
-        data.RequestName.Should().Be("DeleteAuditData");
+        data.Name.Should().Be("DeleteAuditData");
         data["EndDate"].Should().Be(new DateTime(2026, 6, 29, 22, 0, 0, DateTimeKind.Utc));
 
         Refused(() => AuditEndpoints.ToActionRequest("DeleteAuditData", JsonNode.Parse("""{ "EndDate": "soon" }""")!.AsObject(), Store()))
@@ -108,12 +110,11 @@ public class AuditRoutingTests
     [Fact]
     public void Attribute_audit_detail_json_follows_the_learn_sample()
     {
-        var detail = new AttributeAuditDetail
-        {
-            OldValue = new Entity("account"),
-            NewValue = new Entity("account") { ["parentaccountid"] = new EntityReference("account", Other) { Name = "A. Datum" }, ["description"] = "new" },
-        };
-        detail.NewValue.FormattedValues["parentaccountid"] = "A. Datum";
+        var after = new Record { LogicalName = "account" };
+        after.Attributes["parentaccountid"] = new RecordReference { LogicalName = "account", Id = Other, Name = "A. Datum" };
+        after.Attributes["description"] = "new";
+        after.FormattedValues["parentaccountid"] = "A. Datum";
+        var detail = new AttributeAuditEntry { OldValue = new Record { LogicalName = "account" }, NewValue = after };
         detail.DeletedAttributes[0] = "new_gone";
 
         var json = AuditEndpoints.ToJson(detail, Store(), "https://host", includeFormattedValues: true);
@@ -139,18 +140,18 @@ public class AuditRoutingTests
     public void Other_audit_detail_types_have_their_json()
     {
         var store = Store();
-        var relationship = new RelationshipAuditDetail { RelationshipName = "new_account_tag" };
-        relationship.TargetRecords.Add(new EntityReference("account", Other) { Name = "x" });
+        var relationship = new RelationshipAuditEntry { RelationshipName = "new_account_tag" };
+        relationship.TargetRecords.Add(new RecordReference { LogicalName = "account", Id = Other, Name = "x" });
         var r = AuditEndpoints.ToJson(relationship, store, "https://host");
         r["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.RelationshipAuditDetail");
         r["RelationshipName"]!.GetValue<string>().Should().Be("new_account_tag");
         r["TargetRecords"]![0]!["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.account");
         r["TargetRecords"]![0]!["accountid"]!.GetValue<string>().Should().Be(Other.ToString());
 
-        var share = AuditEndpoints.ToJson(new ShareAuditDetail
+        var share = AuditEndpoints.ToJson(new ShareAuditEntry
         {
-            Principal = new EntityReference("systemuser", Other), OldPrivileges = AccessRights.None,
-            NewPrivileges = AccessRights.ReadAccess | AccessRights.WriteAccess,
+            Principal = new RecordReference { LogicalName = "systemuser", Id = Other }, OldPrivileges = AccessMask.None,
+            NewPrivileges = AccessMask.ReadAccess | AccessMask.WriteAccess,
         }, store, "https://host");
         share["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.ShareAuditDetail");
         share["OldPrivileges"]!.GetValue<string>().Should().Be("None");
@@ -158,9 +159,9 @@ public class AuditRoutingTests
         share["Principal"]!["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.systemuser");
         share["Principal"]!["systemuserid"]!.GetValue<string>().Should().Be(Other.ToString());
 
-        var role = AuditEndpoints.ToJson(new RolePrivilegeAuditDetail
+        var role = AuditEndpoints.ToJson(new RolePrivilegeAuditEntry
         {
-            OldRolePrivileges = [], NewRolePrivileges = [new RolePrivilege(3, Id, Other)],
+            OldRolePrivileges = [], NewRolePrivileges = [new PrivilegeGrant(Id, null, Other, PrivilegeScope.Global)],
         }, store, "https://host");
         role["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail");
         role["OldRolePrivileges"]!.AsArray().Should().BeEmpty();
@@ -173,7 +174,7 @@ public class AuditRoutingTests
     [Fact]
     public void Deleted_table_values_carry_their_type_only()
     {
-        var detail = new AttributeAuditDetail { OldValue = new Entity("new_gone"), NewValue = new Entity("new_gone") };
+        var detail = new AttributeAuditEntry { OldValue = new Record { LogicalName = "new_gone" }, NewValue = new Record { LogicalName = "new_gone" } };
         var json = AuditEndpoints.ToJson(detail, Store(), "https://host");
         json["OldValue"]!.AsObject().Select(p => p.Key).Should().Equal("@odata.type");
         json["NewValue"]!["@odata.type"]!.GetValue<string>().Should().Be("#Microsoft.Dynamics.CRM.new_gone");

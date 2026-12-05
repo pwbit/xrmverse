@@ -3338,6 +3338,194 @@ in `tests/fixtures/webapi-customapi-golden/` were captured on the code before th
   `WebApiCustomApiModelTests`. The budget is the CI integration shards within 10% of the S.2f6c3a pull request run
   (#439), sum and slowest shard (S.2f6c3b, Decision 11).
 
+### The audit and access operations on the organization service's model door (S.2f6c4a)
+
+S.2f6c4a lets the organization service's model door take the five audit messages and the five access messages, and puts
+the Web API's audit and access routes on that door: `AuditEndpoints` (`GET
+audits({id})/Microsoft.Dynamics.CRM.RetrieveAuditDetails`, `GET RetrieveRecordChangeHistory(…)`, `GET
+RetrieveAttributeChangeHistory(…)`, `POST DeleteRecordChangeHistory`, `POST DeleteAuditData`) and `AccessActions` (`GET
+systemusers({id})/` and `teams({id})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(…)`, `GET
+RetrieveSharedPrincipalsAndAccess(…)`, `POST GrantAccess`, `POST ModifyAccess`, `POST RevokeAccess`). MCP's
+`get_audit_history` now writes its details with the same model writer. It is the first half of the fourth part of
+S.2f6c; S.2f6c4b carries `FunctionController`. Nothing changes for a caller: every Web API answer (status, the headers a
+route sets, the body, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and
+queued job context, every stored row, every MCP answer, and every golden of earlier steps stays as it was. The new
+goldens in `tests/fixtures/webapi-access-golden/` were captured on the code before the change. Pull request #445.
+
+- **The scope, measured; the split.** Before the change `Xrmd.WebApi` counted 8 files that name an SDK type, among them
+  the three files of S.2f6c4:
+
+  | File | Lines | Lines naming an SDK type (about) | Requests sent |
+  |---|---|---|---|
+  | `AuditEndpoints.cs` | 559 | 42 | RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory, DeleteAuditData |
+  | `AccessActions.cs` | 311 | 35 | RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess |
+  | `FunctionController.cs` | 497 | 31 | WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime, a read of the organization row |
+
+  1,367 lines, about 108 of them naming an SDK type. Unlike the earlier parts of S.2f6c, seven of the ten audit and access
+  names, and every name `FunctionController` sends, take an arm of their own at the SDK edge rather than its default
+  branch, so each needs a door arm of its own; `FunctionController` also needs model twins the core does not have yet.
+  `AuditEndpoints` and `AccessActions` share readers and a writer and move together: S.2f6c4a moves them (`Xrmd.WebApi`
+  8 → 6), and S.2f6c4b carries `FunctionController` (S.2f6c4a, Decision 1). Not in S.2f6c4a: the SDK members of
+  `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other files keep calling them); `CoreResponses.TypedRequest`
+  (below); `ActionController.ReadEntityReference`, `ReadEntity` and `ReadEntities`, which stay as shims until S.2f6c5; the
+  `$metadata` declarations other than the `AccessRights` enumeration.
+- **The door's ten names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the ten names, compared ordinal, so
+  it now takes 46 fixed names and then the custom API catalog (S.2f6c4a, Decision 3). Each runs as the SDK member runs it,
+  with the same checks and the same run as through the SDK edge (S.2f6c4a, Decision 2):
+  - the five audit names take a new arm: the SDK member's audit arm without the mirror, `AuditMessages.ExecuteAsync` on
+    the caller's model request without a session, the model response returned as it is;
+  - RetrievePrincipalAccess and RetrieveSharedPrincipalsAndAccess take a new arm: the SDK member's access arm without the
+    mirror, `AccessMessages.ExecuteAsync` on the caller's model request in a connection of its own, the model response
+    returned as it is;
+  - GrantAccess, ModifyAccess and RevokeAccess join `DefaultBranchMessages`: one pipeline run of the caller's request
+    through the pipeline's model entry, as the SDK member's default branch runs the caller's request read in.
+
+  The SDK edge's audit and access arms match their names ignoring case; the routes only send the canonical names, and
+  another casing keeps the door's `NotSupportedException` with its text unchanged, as for every fixed name. The catalog
+  rule (S.2f6c3b) is not consulted for a fixed name, so it is unchanged. No public member is added, and
+  `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** For the audit and access reads the handler gets the same model request on both
+  paths, since the SDK edge reads the caller's request in first. The three share actions run through the pipeline's model
+  entry: the SDK edge handed it the caller's typed request read in (`GrantAccessRequest`, …); the door's model request has
+  no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, a plain request of the name for the
+  three. The probes confirmed it before any change: each of the three, for a user and a team principal, with one right,
+  several rights, `None` and `CreateAccess`, run through the pipeline's model entry with a model request and through the
+  SDK member gave the same contexts at stages 10, 20 and 40, the same webhook bodies, the same queued contexts, the same
+  share rows and the same faults, on both providers. `CoreResponses.TypedRequest` also serves requests the core issues
+  itself, so it is not changed (S.2f6c4a, Decision 4).
+- **The request is built in one place.** Each file has the standing form of the route files: a private `enum
+  DoorMessage` naming its five messages and one `private static Request DoorRequest(DoorMessage message, ParameterBag
+  parameters) => new Request { Name = message.ToString(), Parameters = parameters };`. `AuditEndpoints.ToFunctionRequest`
+  and `ToActionRequest` map their `string` argument to the member in the switch that checked it before, with the same
+  `ArgumentException` texts. `WebApiRelationModelTests.DoorNames` gains the ten names (S.2f6c4a, Decision 5).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old
+  values, as observed on the code before the change (S.2f6c4a, Decision 6):
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | RetrieveAuditDetails | `AuditId` | `Guid` (the same) |
+  | RetrieveRecordChangeHistory | the order of the URL's parameter list among `Target` and `PagingInfo`; a `null` left out | `RecordReference` (`EntityReference`), `QueryPaging` (`PagingInfo`) |
+  | RetrieveAttributeChangeHistory | the order of the URL's parameter list among `Target`, `AttributeLogicalName` and `PagingInfo`; a `null` left out | as above, `AttributeLogicalName` a `string` |
+  | DeleteRecordChangeHistory | `Target` (instance annotations `@…` skipped; the entity form only) | `RecordReference` (`EntityReference`) |
+  | DeleteAuditData | `EndDate` | `DateTime` in UTC, an offset applied (the same) |
+  | RetrievePrincipalAccess | `Target`, then `Principal` (the bound user or team), whatever the URL's order | `RecordReference` (`EntityReference`) |
+  | RetrieveSharedPrincipalsAndAccess | `Target` | `RecordReference` (`EntityReference`) |
+  | GrantAccess, ModifyAccess | `Target`, then `PrincipalAccess`, whatever the body's order | `RecordReference`, `PrincipalAccessValue` (`EntityReference`, `PrincipalAccess`) |
+  | RevokeAccess | `Target`, then `Revokee`, whatever the body's order | `RecordReference` (`EntityReference`) |
+
+  The values are read in the old order, so the first fault is the old one: `AccessMask` before `Principal`, `Target`
+  before the second parameter. A parameter given twice in a function's parameter list fails with the same text (the bag
+  is ordinal, as the SDK collection).
+- **The readers and writers, and the two files on the door.** Each reader and writer is a model twin with the old body
+  (S.2f6c4a, Decision 7):
+  - `ActionController.ReadRecordReference` (internal, new) holds the old `ReadEntityReference` body on a
+    `RecordReference`; both `ReadEntityReference` overloads are now `SdkRecords.ToSdk(ReadRecordReference(…))` shims, as
+    `ActionController` keeps SDK callers until S.2f6c5. `AuditEndpoints.ReadRecordReference` reads the entity form through
+    it;
+  - `AuditEndpoints.ToJson(AuditEntry, IMetadataStore, string, bool)` (public, new) is the old writer's body on the model
+    audit entries. `@odata.type` comes from a map of the four kinds to `AttributeAuditDetail`, `RelationshipAuditDetail`,
+    `ShareAuditDetail` and `RolePrivilegeAuditDetail`, the type names `$metadata` declares. The three members the model
+    entries do not carry are written as the constants the old writer always wrote on every path a route reaches:
+    `InvalidNewValueAttributes` `[]`, `LocLabelLanguageCode` `0` and `InvalidNewPrivileges` `[]`. A privilege's
+    `PrivilegeName` is not written, as before. The depth and access texts are the same for every value, so no literal table
+    is needed;
+  - `AccessActions` reads and writes `AccessMask` for the SDK's `AccessRights` (`ReadAccessRights`, `FormatRights`,
+    `ToJson`) and `PrincipalAccessValue` for `PrincipalAccess`; `AuditEndpoints.AddOperations` declares the `AccessRights`
+    EDM enumeration from `Enum.GetValues<AccessMask>()`. The tests show the two enumerations have the same names, values,
+    order and texts;
+  - `get_audit_history` (`src/Xrmd.Mcp/Tools/DiagnosticsTools.cs`) writes each detail through the internal
+    `AuditDetailJson`: the detail crosses into the model once and the model writer writes it; the tool's other lines are
+    unchanged. A relationship audit detail with no target now raises the same `InvalidOperationException` ("The audit
+    detail type '…' has no Web API form in xrmverse.") as a plain detail; it used to fail with a null reference. No path
+    reaches either: the core's details always have a model twin;
+  - the SDK writer `ToJson(AuditDetail, …)` and its helpers, and the SDK shims `AuditEndpoints.ReadPagingInfo` and
+    `ReadReference`, are removed with their last caller;
+  - both files send their requests through `OrganizationService.ExecuteAsync(Request, CancellationToken)`, read the
+    answers as `AuditEntry`, `AuditEntryCollection`, `int`, `AccessMask` and `PrincipalAccessValue[]`, and name no SDK
+    type. The `$metadata` navigation properties the two files declare are built by a new internal
+    `ODataEdmModelBuilder.Navigation`, which makes the same object, so each file keeps a single request initializer.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run,
+  through the same handlers; the requests carry the same parameters in the same order with values whose SDK twins are the
+  old values; the request type is not read. The routes read the same URL, query and body with the same checks and texts,
+  and write the same JSON: the model writers are the old bodies on the model types, with the same texts. MCP answers the
+  same: its details cross into the model once, and the writer is the same (S.2f6c4a, Decision 9). No SDK member of the
+  organization service changes, so SOAP, the CLI and every SDK caller are untouched. At run time each Web API answer is
+  converted once less; `get_audit_history` converts each detail once more (SDK to model).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c4a, Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the ten names; the names it checks the
+    door refuses are all still refused, and none is one of the ten.
+  - `WebApiRelationModelTests.DoorNames`: the ten names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 8 → 6.
+  - `AuditRoutingTests` and `AccessActionsJsonTests`: the model request's `Name` instead of the typed request's type, and
+    `RecordReference`, `QueryPaging`, `PrincipalAccessValue`, `AccessMask` and the model audit entries with the same
+    values; every asserted JSON value unchanged.
+  - `ComputeDoorRequestTests.Paging_reader_twins_agree` and `…_refuse_alike`,
+    `CustomApiReaderTwinTests.Reference_reader_twins_agree` and `…_refuse_alike`, and
+    `AccessAuditTwinTests.Audit_writer_twins_agree`: only the leg that called a removed shim or the removed SDK writer is
+    gone; the comparison with the written-out copy of the old reader or writer stays.
+  - Visibility only, so the new tests reuse them: helpers of `AuditReadProbeTests` (`Stamper` among them) and
+    `WebApiAccessAuditProbeTests` are `internal`.
+
+  New:
+  - `WebApiAccessAuditProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Answers_are_todays`,
+    `Faults_are_todays` and `Metadata_is_todays`, captured before any change, with tables of their own
+    (`new_f6c4audited`, `new_f6c4shared`); `Access_and_audit_routes_name_no_sdk_type`, which checks by reflection that no
+    member of the two classes (and of their nested and compiler-made types) names an SDK type;
+    `Access_and_audit_routes_send_only_door_messages`; and
+    `Mcp_audit_detail_without_a_model_twin_is_refused_with_the_base_detail_text`.
+  - `OrganizationAccessAuditDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_access_and_audit` runs each case
+    through the door and through the SDK member and compares the answer or the fault, the caller's request after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs, the share rows and the audit rows
+    left; each of the ten names in an open change set and under the migration lock, held by an organization service of
+    the test's own. A role privilege grant's `PrivilegeName` is `""` read in from the SDK answer and `null` in the model
+    answer; no route and no MCP tool writes it, so the test reads both as `null`.
+    `Access_and_audit_names_pass_the_door_filter` checks that each of the ten names in another casing, and `WhoAmI`, keep
+    the `NotSupportedException`, and that a custom API still passes the catalog rule.
+  - `AccessAuditTwinTests` (`Xrmd.WebApi.Tests`): the reference reader twins agree and refuse alike with a written-out
+    copy of the old reader; the audit writer twins agree, for 63 entries of the four kinds with and without formatted
+    values, with a written-out copy of the old writer and through a round trip; `Access_rights_twins_agree`.
+  - `AccessAuditDoorRequestTests` (`Xrmd.WebApi.Tests`): `Audit_requests_are_the_model_twins_of_todays` (164 cases) and
+    `Access_requests_are_the_model_twins_of_todays` (250 cases) compare each built request with `SdkMessages.ToModel` of
+    the request built as before, key by key in order; `First_fault_is_todays`.
+  - `WebApiAccessAuditModelTests` (`Xrmd.Repository.Tests`): `Access_and_audit_routes_are_sdk_free` and
+    `Access_and_audit_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`).
+- **What the probes pinned.** `tests/fixtures/webapi-access-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: what a step, a webhook and a queued job see of GrantAccess, ModifyAccess and RevokeAccess, for a user
+    and a team, with one right, several rights and `None`, with `Target` as `@odata.id`, as a full URL and in the entity
+    form, and the share rows stored after each call;
+  - `answers.txt`: RetrieveAuditDetails and both histories for each audit entry kind (each column kind, a column and a
+    table deleted after the change, an associate and a disassociate, shares and share changes, role privileges with each
+    depth), with and without `Prefer: odata.include-annotations`, paged over two pages with the total and the cookie; the
+    two deletes and the rows left; the access reads for a user and a team; and `get_audit_history`;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the ten messages under the migration lock
+    and in a change set;
+  - `metadata.txt`: the `$metadata` elements the two files declare.
+
+  Found while probing, all as before the change: in a `$batch` change set each GET route is refused with 400, the two
+  deletes with 400, and GrantAccess, ModifyAccess and RevokeAccess run and are rolled back with the change set; outside
+  one each route runs. Through the organization service, under the migration lock the audit and access reads run and
+  the two deletes and the three share actions are refused with 503; in an open change set the five audit messages are
+  refused with 400 and the other five run. Some answers are wrong, a known issue (#446, see
+  [Known issues](known-issues.md)): the order of role privileges in an audit detail depends on the database, a few
+  texts differ between routes for the same input, and a body that repeats a key answers the raw .NET text. Some answers
+  are not yet checked against Dataverse (#447): operation names in another casing, a column or a table that does not
+  exist in a history, DeleteRecordChangeHistory's `Target` form, DeleteAuditData's `EndDate` forms, the access masks
+  GrantAccess and ModifyAccess refuse, RevokeAccess of a principal without a share, the texts of role privilege depths,
+  paging limits and the `$metadata` declarations.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 8 → 6 (`AuditEndpoints.cs` and `AccessActions.cs` name no SDK
+  namespace any more); no file enters (`ActionController.cs` counted already, and so did `DiagnosticsTools.cs` in
+  `Xrmd.Mcp`, which stays 8); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as
+  before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source
+  change is about 250 lines added and 140 removed in seven files. At run time the routes do the same work or less (above).
+  The tests gain `WebApiAccessAuditProbeTests` (about 12 seconds of test time on SQL Server, and about 9 on
+  PostgreSQL; no organization of its own), `OrganizationAccessAuditDoorTests` (about 33 seconds on SQL Server and
+  20 on PostgreSQL, no organization of its own), `AccessAuditTwinTests`, `AccessAuditDoorRequestTests` and
+  `WebApiAccessAuditModelTests`. The budget is the CI integration shards within 10% of the S.2f6c3b pull request run
+  (#442), sum and slowest shard; that run's fourth shard ran much longer than the other three, so the shard timings in
+  `eng/test-timings/` are refreshed (S.2f6c4a, Decision 11).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

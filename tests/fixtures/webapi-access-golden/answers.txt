@@ -1,0 +1,610 @@
+arranged: {a:create}, {a:update}, {a:update to null}, {a:associate}, {a:disassociate}, {a:share ReadAccess}, {a:share changed to WriteAccess}, {a:share changed to AppendAccess}, {a:share changed to AppendToAccess}, {a:share changed to DeleteAccess}, {a:share changed to ShareAccess}, {a:share changed to AssignAccess}, {a:share granted ReadAccess, WriteAccess}, {a:share revoked}, {a:team share}, {a:role privileges added}, {a:role privilege removed}, {a:role privilege of depth 4}, {a:role privilege of depth 9}, {a:create of the deleted table's row}, {a:update of the deleted table's row}
+==== audit details ====
+--- create
+> GET /api/data/v9.2/audits({a:create})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","exchangerate":1,"new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"new_name":"f6c4 row","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}}
+--- update
+> GET /api/data/v9.2/audits({a:update})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8}}}
+--- update to null
+> GET /api/data/v9.2/audits({a:update to null})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}}}
+--- associate
+> GET /api/data/v9.2/audits({a:associate})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]}}
+--- disassociate
+> GET /api/data/v9.2/audits({a:disassociate})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]}}
+--- share ReadAccess
+> GET /api/data/v9.2/audits({a:share ReadAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to WriteAccess
+> GET /api/data/v9.2/audits({a:share changed to WriteAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess","NewPrivileges":"WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to AppendAccess
+> GET /api/data/v9.2/audits({a:share changed to AppendAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"WriteAccess","NewPrivileges":"AppendAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to AppendToAccess
+> GET /api/data/v9.2/audits({a:share changed to AppendToAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendAccess","NewPrivileges":"AppendToAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to DeleteAccess
+> GET /api/data/v9.2/audits({a:share changed to DeleteAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendToAccess","NewPrivileges":"DeleteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to ShareAccess
+> GET /api/data/v9.2/audits({a:share changed to ShareAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"DeleteAccess","NewPrivileges":"ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share changed to AssignAccess
+> GET /api/data/v9.2/audits({a:share changed to AssignAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ShareAccess","NewPrivileges":"AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share granted ReadAccess, WriteAccess
+> GET /api/data/v9.2/audits({a:share granted ReadAccess, WriteAccess})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AssignAccess","NewPrivileges":"ReadAccess, WriteAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- share revoked
+> GET /api/data/v9.2/audits({a:share revoked})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+--- team share
+> GET /api/data/v9.2/audits({a:team share})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}}}
+--- role privileges added
+> GET /api/data/v9.2/audits({a:role privileges added})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}]}}
+--- role privilege removed
+> GET /api/data/v9.2/audits({a:role privilege removed})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit}]}}
+--- role privilege of depth 4
+> GET /api/data/v9.2/audits({a:role privilege of depth 4})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}]}}
+--- role privilege of depth 9
+> GET /api/data/v9.2/audits({a:role privilege of depth 9})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{a:prvReadnew_f6c4shared},{businessunit},{businessunit}]}}
+--- create of the deleted table's row
+> GET /api/data/v9.2/audits({a:create of the deleted table's row})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":4,"Keys":[0,1,2,3],"Values":["new_name","ownerid","statecode","statuscode"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"}}}
+--- update of the deleted table's row
+> GET /api/data/v9.2/audits({a:update of the deleted table's row})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_name"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"}}}
+--- create, with the annotations
+> GET /api/data/v9.2/audits({a:create})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","exchangerate@OData.Community.Display.V1.FormattedValue":"1.0000000000","exchangerate":1,"new_choice@OData.Community.Display.V1.FormattedValue":"One","new_choice":100000000,"new_choices@OData.Community.Display.V1.FormattedValue":"Gamma; Alpha","new_choices":"100000002,100000000","new_money@OData.Community.Display.V1.FormattedValue":"12.34","new_money":12.34,"new_name":"f6c4 row","_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 1","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole@OData.Community.Display.V1.FormattedValue":"7","new_whole":7,"_ownerid_value@OData.Community.Display.V1.FormattedValue":"Test Admin","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode@OData.Community.Display.V1.FormattedValue":"Active","statecode":0,"statuscode@OData.Community.Display.V1.FormattedValue":"Active","statuscode":1,"_transactioncurrencyid_value@OData.Community.Display.V1.FormattedValue":"Euro","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}}
+--- update, with the annotations
+> GET /api/data/v9.2/audits({a:update})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"One","new_choice":100000000,"new_choices@OData.Community.Display.V1.FormattedValue":"Gamma; Alpha","new_choices":"100000002,100000000","new_money@OData.Community.Display.V1.FormattedValue":"12.34","new_money":12.34,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 1","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole@OData.Community.Display.V1.FormattedValue":"7","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":100000001,"new_choices@OData.Community.Display.V1.FormattedValue":"Beta","new_choices":"100000001","new_money@OData.Community.Display.V1.FormattedValue":"0.50","new_money":0.5,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 2","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole@OData.Community.Display.V1.FormattedValue":"-8","new_whole":-8}}}
+--- update to null, with the annotations
+> GET /api/data/v9.2/audits({a:update to null})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":100000001,"new_choices@OData.Community.Display.V1.FormattedValue":"Beta","new_choices":"100000001","new_money@OData.Community.Display.V1.FormattedValue":"0.50","new_money":0.5,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 2","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole@OData.Community.Display.V1.FormattedValue":"-8","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}}}
+--- create of the deleted table's row, with the annotations
+> GET /api/data/v9.2/audits({a:create of the deleted table's row})/Microsoft.Dynamics.CRM.RetrieveAuditDetails
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAuditDetailsResponse","AuditDetail":{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":4,"Keys":[0,1,2,3],"Values":["new_name","ownerid","statecode","statuscode"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4gone"}}}
+==== histories ====
+--- the row's history
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AssignAccess","NewPrivileges":"ReadAccess, WriteAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ShareAccess","NewPrivileges":"AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"DeleteAccess","NewPrivileges":"ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendToAccess","NewPrivileges":"DeleteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendAccess","NewPrivileges":"AppendToAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"WriteAccess","NewPrivileges":"AppendAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess","NewPrivileges":"WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","exchangerate":1,"new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"new_name":"f6c4 row","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+--- the row's history, with the annotations
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AssignAccess","NewPrivileges":"ReadAccess, WriteAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ShareAccess","NewPrivileges":"AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"DeleteAccess","NewPrivileges":"ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendToAccess","NewPrivileges":"DeleteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendAccess","NewPrivileges":"AppendToAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"WriteAccess","NewPrivileges":"AppendAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess","NewPrivileges":"WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}]},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":100000001,"new_choices@OData.Community.Display.V1.FormattedValue":"Beta","new_choices":"100000001","new_money@OData.Community.Display.V1.FormattedValue":"0.50","new_money":0.5,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 2","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole@OData.Community.Display.V1.FormattedValue":"-8","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"One","new_choice":100000000,"new_choices@OData.Community.Display.V1.FormattedValue":"Gamma; Alpha","new_choices":"100000002,100000000","new_money@OData.Community.Display.V1.FormattedValue":"12.34","new_money":12.34,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 1","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole@OData.Community.Display.V1.FormattedValue":"7","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice@OData.Community.Display.V1.FormattedValue":"Two","new_choice":100000001,"new_choices@OData.Community.Display.V1.FormattedValue":"Beta","new_choices":"100000001","new_money@OData.Community.Display.V1.FormattedValue":"0.50","new_money":0.5,"_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 2","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole@OData.Community.Display.V1.FormattedValue":"-8","new_whole":-8}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","exchangerate@OData.Community.Display.V1.FormattedValue":"1.0000000000","exchangerate":1,"new_choice@OData.Community.Display.V1.FormattedValue":"One","new_choice":100000000,"new_choices@OData.Community.Display.V1.FormattedValue":"Gamma; Alpha","new_choices":"100000002,100000000","new_money@OData.Community.Display.V1.FormattedValue":"12.34","new_money":12.34,"new_name":"f6c4 row","_new_sharedid_value@OData.Community.Display.V1.FormattedValue":"f6c4 shared row 1","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole@OData.Community.Display.V1.FormattedValue":"7","new_whole":7,"_ownerid_value@OData.Community.Display.V1.FormattedValue":"Test Admin","_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode@OData.Community.Display.V1.FormattedValue":"Active","statecode":0,"statuscode@OData.Community.Display.V1.FormattedValue":"Active","statuscode":1,"_transactioncurrencyid_value@OData.Community.Display.V1.FormattedValue":"Euro","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"}}]}}
+--- the row's history, page 1 of 5 rows with the total
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t,PagingInfo=@p)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A5%2C%27ReturnTotalRecordCount%27%3Atrue%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":15,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AssignAccess","NewPrivileges":"ReadAccess, WriteAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ShareAccess","NewPrivileges":"AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"DeleteAccess","NewPrivileges":"ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}]}}
+--- the row's history, page 2 of 5 rows with the cookie of page 1
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t,PagingInfo=@p)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D&@p=%7B%27PageNumber%27%3A2%2C%27Count%27%3A5%2C%27ReturnTotalRecordCount%27%3Atrue%2C%27PagingCookie%27%3A%27%3Ccookie%20page%3D%221%22%20%2F%3E%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"\u003Ccookie page=\u00222\u0022 /\u003E","TotalRecordCount":15,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendToAccess","NewPrivileges":"DeleteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendAccess","NewPrivileges":"AppendToAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"WriteAccess","NewPrivileges":"AppendAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess","NewPrivileges":"WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}]}}
+--- the row's history, a page past the end
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t,PagingInfo=@p)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D&@p=%7B%27PageNumber%27%3A9%2C%27Count%27%3A5%2C%27ReturnTotalRecordCount%27%3Atrue%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00229\u0022 /\u003E","TotalRecordCount":15,"AuditDetails":[]}}
+--- the history of new_text
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_text')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"}}]}}
+--- the history of new_whole
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_whole')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_whole":-8}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_whole":7}}]}}
+--- the history of new_choice
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_choice')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000000},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000000}}]}}
+--- the history of new_choices
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_choices')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choices":"100000001"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choices":"100000002,100000000"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choices":"100000001"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choices":"100000002,100000000"}}]}}
+--- the history of new_money
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_money')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_money":0.5},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_money":12.34},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_money":0.5}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_money":12.34}}]}}
+--- the history of new_sharedid
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_sharedid')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}"}}]}}
+--- the history of new_dropped
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_dropped')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}}]}}
+--- the history of new_text, with the annotations
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_text')?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+> Prefer: odata.include-annotations="*"
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< Preference-Applied: odata.include-annotations="*"
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"}}]}}
+--- the history of new_text, page 1 of 1 row with the total
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_text',PagingInfo=@p)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D&@p=%7B%27PageNumber%27%3A1%2C%27Count%27%3A1%2C%27ReturnTotalRecordCount%27%3Atrue%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":3,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"}}]}}
+--- the history of new_text, page 2 of 1 row with the cookie of page 1
+> GET /api/data/v9.2/RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName='new_text',PagingInfo=@p)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D&@p=%7B%27PageNumber%27%3A2%2C%27Count%27%3A1%2C%27ReturnTotalRecordCount%27%3Atrue%2C%27PagingCookie%27%3A%27%3Ccookie%20page%3D%221%22%20%2F%3E%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveAttributeChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"\u003Ccookie page=\u00222\u0022 /\u003E","TotalRecordCount":3,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"}}]}}
+--- the role's history
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%27%40odata.id%27%3A%27roles%28{a:role}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit}]},{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}]}]}}
+--- the history of the role with the depths 4 and 9
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%27%40odata.id%27%3A%27roles%28{a:depth role}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveRecordChangeHistoryResponse","AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"\u003Ccookie page=\u00221\u0022 /\u003E","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{a:prvReadnew_f6c4shared},{businessunit},{businessunit}]},{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}]}]}}
+--- the history of the deleted table's row, Target as @odata.id
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4gones%28{a:row of the deleted table}%29%27%7D
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The \u0027@odata.id\u0027 \u0027new_f6c4gones({a:row of the deleted table})\u0027 of parameter \u0027Target\u0027 of operation \u0027RetrieveRecordChangeHistory\u0027 names the entity set \u0027new_f6c4gones\u0027, which does not exist."}}
+--- the history of the deleted table's row, Target in the entity form
+> GET /api/data/v9.2/RetrieveRecordChangeHistory(Target=@t)?@t=%7B%22%40odata.type%22%3A%22Microsoft.Dynamics.CRM.new_f6c4gone%22%2C%22new_f6c4goneid%22%3A%22{a:row of the deleted table}%22%7D
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Target\u0027 of operation \u0027RetrieveRecordChangeHistory\u0027 names the entity type \u0027new_f6c4gone\u0027, which does not exist."}}
+==== mcp ====
+--- the row's history
+> get_audit_history table=new_f6c4audited, id={a:row}, take=50
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"},"AuditRecord":{"auditid":"{a:team share}","createdon":"{date}","action":"Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share revoked}","createdon":"{date}","action":"Unshare","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AssignAccess","NewPrivileges":"ReadAccess, WriteAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share granted ReadAccess, WriteAccess}","createdon":"{date}","action":"Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ShareAccess","NewPrivileges":"AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to AssignAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"DeleteAccess","NewPrivileges":"ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to ShareAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendToAccess","NewPrivileges":"DeleteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to DeleteAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"AppendAccess","NewPrivileges":"AppendToAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to AppendToAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"WriteAccess","NewPrivileges":"AppendAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to AppendAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess","NewPrivileges":"WriteAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share changed to WriteAccess}","createdon":"{date}","action":"Modify Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share ReadAccess}","createdon":"{date}","action":"Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}],"AuditRecord":{"auditid":"{a:disassociate}","createdon":"{date}","action":"Disassociate Entities","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RelationshipAuditDetail","RelationshipName":"new_f6c4audited_shared","TargetRecords":[{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4shared","new_f6c4sharedid":"{a:shared row 1}"}],"AuditRecord":{"auditid":"{a:associate}","createdon":"{date}","action":"Associate Entities","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"AuditRecord":{"auditid":"{a:update to null}","createdon":"{date}","action":"Update","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_choice":100000001,"new_choices":"100000001","new_money":0.5,"_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 2}","new_text":"two","new_whole":-8},"AuditRecord":{"auditid":"{a:update}","createdon":"{date}","action":"Update","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","exchangerate":1,"new_choice":100000000,"new_choices":"100000002,100000000","new_money":12.34,"new_name":"f6c4 row","_new_sharedid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"new_sharedid","_new_sharedid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"new_f6c4shared","_new_sharedid_value":"{a:shared row 1}","new_text":"one","new_whole":7,"_ownerid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"ownerid","_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"systemuser","_ownerid_value":"{user}","statecode":0,"statuscode":1,"_transactioncurrencyid_value@Microsoft.Dynamics.CRM.associatednavigationproperty":"transactioncurrencyid","_transactioncurrencyid_value@Microsoft.Dynamics.CRM.lookuplogicalname":"transactioncurrency","_transactioncurrencyid_value":"{a:base currency}"},"AuditRecord":{"auditid":"{a:create}","createdon":"{date}","action":"Create","userid":"{user}","username":"Test Admin"}}]}}
+--- the row's history, two entries
+> get_audit_history table=new_f6c4audited, id={a:row}, take=2
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":true,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"None","NewPrivileges":"ReadAccess, AppendToAccess, ShareAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"},"AuditRecord":{"auditid":"{a:team share}","createdon":"{date}","action":"Share","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.ShareAuditDetail","OldPrivileges":"ReadAccess, WriteAccess, AssignAccess","NewPrivileges":"None","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"},"AuditRecord":{"auditid":"{a:share revoked}","createdon":"{date}","action":"Unshare","userid":"{user}","username":"Test Admin"}}]}}
+--- the history of new_text
+> get_audit_history table=new_f6c4audited, id={a:row}, column=new_text
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"AuditRecord":{"auditid":"{a:update to null}","createdon":"{date}","action":"Update","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"two"},"AuditRecord":{"auditid":"{a:update}","createdon":"{date}","action":"Update","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":0,"Keys":[],"Values":[]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited","new_text":"one"},"AuditRecord":{"auditid":"{a:create}","createdon":"{date}","action":"Create","userid":"{user}","username":"Test Admin"}}]}}
+--- the history of new_dropped
+> get_audit_history table=new_f6c4audited, id={a:row}, column=new_dropped
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"AuditRecord":{"auditid":"{a:update}","createdon":"{date}","action":"Update","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.AttributeAuditDetail","InvalidNewValueAttributes":[],"LocLabelLanguageCode":0,"DeletedAttributes":{"Count":1,"Keys":[0],"Values":["new_dropped"]},"OldValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"NewValue":{"@odata.type":"#Microsoft.Dynamics.CRM.new_f6c4audited"},"AuditRecord":{"auditid":"{a:create}","createdon":"{date}","action":"Create","userid":"{user}","username":"Test Admin"}}]}}
+--- the role's history
+> get_audit_history table=role, id={a:role}
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit}],"AuditRecord":{"auditid":"{a:role privilege removed}","createdon":"{date}","action":"Remove Privileges From Role","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvCreatenew_f6c4shared},{a:prvDeletenew_f6c4shared},{a:prvReadnew_f6c4shared},{a:prvWritenew_f6c4shared},{businessunit},{businessunit},{businessunit},{businessunit}],"AuditRecord":{"auditid":"{a:role privileges added}","createdon":"{date}","action":"Add Privileges to Role","userid":"{user}","username":"Test Admin"}}]}}
+--- the history of the role with the depths 4 and 9
+> get_audit_history table=role, id={a:depth role}
+< isError=false
+< {"AuditDetailCollection":{"MoreRecords":false,"PagingCookie":"<cookie page=\"1\" />","TotalRecordCount":-1,"AuditDetails":[{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{a:prvReadnew_f6c4shared},{businessunit},{businessunit}],"AuditRecord":{"auditid":"{a:role privilege of depth 9}","createdon":"{date}","action":"Add Privileges to Role","userid":"{user}","username":"Test Admin"}},{"@odata.type":"#Microsoft.Dynamics.CRM.RolePrivilegeAuditDetail","InvalidNewPrivileges":[],"OldRolePrivileges":[],"NewRolePrivileges":[{a:prvAppendnew_f6c4shared},{businessunit}],"AuditRecord":{"auditid":"{a:role privilege of depth 4}","createdon":"{date}","action":"Add Privileges to Role","userid":"{user}","username":"Test Admin"}}]}}
+--- the history of the deleted table's row
+> get_audit_history table=new_f6c4gone, id={a:row of the deleted table}
+< isError=true
+< An error occurred invoking 'get_audit_history': 0x80040203: The entity with a name = 'new_f6c4gone' with namemapping = 'Logical' was not found in the MetadataCache.
+==== deletes ====
+--- DeleteRecordChangeHistory of a row with two audit rows
+> POST /api/data/v9.2/DeleteRecordChangeHistory
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c4audited","new_f6c4auditedid":"{a:row with a history}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteRecordChangeHistoryResponse","DeletedEntriesCount":2}
+  audit rows left: 0
+--- DeleteRecordChangeHistory of the same row again
+> POST /api/data/v9.2/DeleteRecordChangeHistory
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c4audited","new_f6c4auditedid":"{a:row with a history}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteRecordChangeHistoryResponse","DeletedEntriesCount":0}
+--- DeleteRecordChangeHistory of a record without audit rows
+> POST /api/data/v9.2/DeleteRecordChangeHistory
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c4audited","new_f6c4auditedid":"{a:record without audit rows}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteRecordChangeHistoryResponse","DeletedEntriesCount":0}
+  audit rows left: 4 {a:2002 q1 row, deletes}, {a:2002 q2 row, deletes}, {a:2002 q3 row, deletes}, {a:2002 q4 row, deletes}
+--- DeleteAuditData until 2002-06-30T00:00:00Z (the last day of a quarter)
+> POST /api/data/v9.2/DeleteAuditData
+> Content-Type: application/json
+> {"EndDate":"2002-06-30T00:00:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAuditDataResponse","PartitionsDeleted":2}
+  audit rows left: 2 {a:2002 q3 row, deletes}, {a:2002 q4 row, deletes}
+--- DeleteAuditData until 2002-06-30T00:00:00Z again
+> POST /api/data/v9.2/DeleteAuditData
+> Content-Type: application/json
+> {"EndDate":"2002-06-30T00:00:00Z"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAuditDataResponse","PartitionsDeleted":0}
+  audit rows left: 2 {a:2002 q3 row, deletes}, {a:2002 q4 row, deletes}
+--- DeleteAuditData until 2002-12-31 (a date without time)
+> POST /api/data/v9.2/DeleteAuditData
+> Content-Type: application/json
+> {"EndDate":"2002-12-31"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAuditDataResponse","PartitionsDeleted":2}
+  audit rows left: 0
+==== access ====
+--- RetrieveSharedPrincipalsAndAccess, no share
+> GET /api/data/v9.2/RetrieveSharedPrincipalsAndAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse","PrincipalAccesses":[]}
+--- RetrievePrincipalAccess, the user, no share
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"None"}
+--- RetrievePrincipalAccess, the user, a share of ReadAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess"}
+--- RetrievePrincipalAccess, the user, a share of WriteAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"WriteAccess"}
+--- RetrievePrincipalAccess, the user, a share of AppendAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AppendAccess"}
+--- RetrievePrincipalAccess, the user, a share of AppendToAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AppendToAccess"}
+--- RetrievePrincipalAccess, the user, a share of DeleteAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"DeleteAccess"}
+--- RetrievePrincipalAccess, the user, a share of ShareAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ShareAccess"}
+--- RetrievePrincipalAccess, the user, a share of AssignAccess
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AssignAccess"}
+--- RetrievePrincipalAccess, the user, a share of four rights
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess, WriteAccess, ShareAccess, AssignAccess"}
+--- RetrieveSharedPrincipalsAndAccess, a user share
+> GET /api/data/v9.2/RetrieveSharedPrincipalsAndAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse","PrincipalAccesses":[{"AccessMask":"ReadAccess, WriteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}]}
+--- RetrievePrincipalAccess, the team, no share
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"None"}
+--- RetrievePrincipalAccess, the team, a share of ReadAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess"}
+--- RetrievePrincipalAccess, the team, a share of WriteAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"WriteAccess"}
+--- RetrievePrincipalAccess, the team, a share of AppendAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AppendAccess"}
+--- RetrievePrincipalAccess, the team, a share of AppendToAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AppendToAccess"}
+--- RetrievePrincipalAccess, the team, a share of DeleteAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"DeleteAccess"}
+--- RetrievePrincipalAccess, the team, a share of ShareAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ShareAccess"}
+--- RetrievePrincipalAccess, the team, a share of AssignAccess
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"AssignAccess"}
+--- RetrievePrincipalAccess, the team, a share of four rights
+> GET /api/data/v9.2/teams({a:team})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess, WriteAccess, ShareAccess, AssignAccess"}
+--- RetrieveSharedPrincipalsAndAccess, a team share
+> GET /api/data/v9.2/RetrieveSharedPrincipalsAndAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse","PrincipalAccesses":[{"AccessMask":"ReadAccess, WriteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"AccessMask":"ReadAccess, WriteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}}]}
+--- RetrieveSharedPrincipalsAndAccess, a user share and a team share, Target in the entity form
+> GET /api/data/v9.2/RetrieveSharedPrincipalsAndAccess(Target=@t)?@t=%7B%22%40odata.type%22%3A%22Microsoft.Dynamics.CRM.new_f6c4audited%22%2C%22new_f6c4auditedid%22%3A%22{a:row}%22%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveSharedPrincipalsAndAccessResponse","PrincipalAccesses":[{"AccessMask":"ReadAccess, WriteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}},{"AccessMask":"ReadAccess, WriteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"#Microsoft.Dynamics.CRM.team","teamid":"{a:team}"}}]}
+--- RetrievePrincipalAccess, the user, a row the user owns
+> GET /api/data/v9.2/systemusers({a:user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row of the user}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess"}
+--- RetrievePrincipalAccess, the administrator, the row
+> GET /api/data/v9.2/systemusers({user})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(Target=@t)?@t=%7B%27%40odata.id%27%3A%27new_f6c4auditeds%28{a:row}%29%27%7D
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrievePrincipalAccessResponse","AccessRights":"ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess"}
+--- ModifyAccess, AccessMask a name in another casing
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"readaccess","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 204 NoContent
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask names with spaces
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"  WriteAccess ,  AppendAccess  ","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 204 NoContent
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=6 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask a list of every shareable name
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"ReadAccess, WriteAccess, AppendAccess, AppendToAccess, DeleteAccess, ShareAccess, AssignAccess","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 204 NoContent
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=851991 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask a name given twice
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"ReadAccess, ReadAccess","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 204 NoContent
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask a number
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"1","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027AccessMask\u0027 of operation \u0027ModifyAccess\u0027 must be a Microsoft.Dynamics.CRM.AccessRights value: member names joined by commas (None, ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess)."}}
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask an unknown name
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"ReadAccess, NoSuchAccess","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027AccessMask\u0027 of operation \u0027ModifyAccess\u0027 must be a Microsoft.Dynamics.CRM.AccessRights value: member names joined by commas (None, ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess)."}}
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask an empty element
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"ReadAccess,","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027AccessMask\u0027 of operation \u0027ModifyAccess\u0027 must be a Microsoft.Dynamics.CRM.AccessRights value: member names joined by commas (None, ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess)."}}
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask an empty string
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027AccessMask\u0027 of operation \u0027ModifyAccess\u0027 must be a Microsoft.Dynamics.CRM.AccessRights value: member names joined by commas (None, ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess)."}}
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask CreateAccess
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":"CreateAccess","Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Invalid access mask CreateAccess."}}
+  share rows of {a:row}: 2
+    principal={a:user} principaltypecode=8 table=new_f6c4audited accessrightsmask=1 inheritedaccessrightsmask=0
+    principal={a:team} principaltypecode=9 table=new_f6c4audited accessrightsmask=786435 inheritedaccessrightsmask=0
+--- ModifyAccess, AccessMask a JSON number
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":1,"Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027AccessMask\u0027 of operation \u0027ModifyAccess\u0027 must be a Microsoft.Dynamics.CRM.AccessRights value: member names joined by commas (None, ReadAccess, WriteAccess, AppendAccess, AppendToAccess, CreateAccess, DeleteAccess, ShareAccess, AssignAccess)."}}
+--- ModifyAccess, AccessMask null
+> POST /api/data/v9.2/ModifyAccess
+> Content-Type: application/json
+> {"Target":{"@odata.id":"new_f6c4auditeds({a:row})"},"PrincipalAccess":{"AccessMask":null,"Principal":{"@odata.type":"Microsoft.Dynamics.CRM.systemuser","systemuserid":"{a:user}"}}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The property \u0027AccessMask\u0027 of parameter \u0027PrincipalAccess\u0027 of operation \u0027ModifyAccess\u0027 is required."}}
