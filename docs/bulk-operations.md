@@ -6,7 +6,7 @@
 
 Bulk operations let one request create, update or upsert many records of a table, faster than one request per record.
 xrmverse offers the bulk messages `CreateMultiple`, `UpdateMultiple`, `UpsertMultiple` and `DeleteMultiple`, plus
-`Upsert`, on the SDK (SOAP and `IOrganizationService`) and as Web API actions. This page covers standard tables in detail;
+`Upsert`, on the SDK (`IOrganizationService`, as a plug-in's organization service) and as Web API actions. This page covers standard tables in detail;
 [Elastic tables](elastic-tables.md#bulk-messages-and-partial-success) covers partial success there.
 
 Microsoft describes the behaviour in these Learn pages, which this page follows and paraphrases:

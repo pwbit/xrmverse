@@ -378,7 +378,7 @@ public sealed class SolutionExportTests(XrmdFixture fx) : IAsyncLifetime
     public async Task Solution_export_import_round_trips_file_and_image_attributes()
     {
         await ProjectWithFileAndImageColumnsAsync();
-        await Store.LoadAsync(); // the cache reloaded orders the attributes by name: the export must keep the creation order
+        await Store.LoadAsync(); // the export after a reload keeps the creation order
         var first = await ExportAsync(Admin);
 
         var customizations = Document(Entries(first)["customizations.xml"]);
@@ -537,7 +537,7 @@ public sealed class SolutionExportTests(XrmdFixture fx) : IAsyncLifetime
         var unknown = new ExportSolutionRequest { SolutionName = Fixture };
         unknown["ExportSomethingNew"] = true;
         (await FaultAsync(() => Admin.ExecuteAsync(unknown))).Message.Should().Contain("ExportSomethingNew");
-        // The defaults ServiceClient sends (false, null) are accepted.
+        // The defaults a client sends (false, null) are accepted.
         var defaults = new ExportSolutionRequest
         {
             SolutionName = Fixture, Managed = false, ExportAutoNumberingSettings = false, ExportCalendarSettings = false, TargetVersion = null,

@@ -123,8 +123,8 @@ run once the server is up.
 With `--auth local` the server is its own identity provider, so no app registrations are needed and nothing is sent to
 Microsoft. `server init` generates each organization's administrator and a one-time initial password, shown once (and
 written to `<dir>/secrets/<org>/admin-password`, a folder only that organization's container mounts; the server consumes the file at its first start). Every organization needs an
-`https` host (`--domain` or `--public-host`, with a proxy and certificates as in section 6), because ServiceClient and MSAL
-refuse other authorities. `pac` does not work in this mode. Users, TOTP, service clients, connection strings, backups and the
+`https` host (`--domain` or `--public-host`, with a proxy and certificates as in section 6), because MSAL refuses other
+authorities. Users, TOTP, service clients, Web API clients, backups and the
 move to Entra are in [Local identity provider](local-idp.md).
 
 ## 5. Initialize
@@ -203,7 +203,7 @@ change to the machine's trust store. Profiles you create with `xrmd auth login` 
 root on the machine instead, as for any other client. `server doctor` judges the root here: it warns 14 days before
 `caddy-root.crt` expires; an expired served certificate or root is an error.
 
-Every other client (browsers, ServiceClient, `pac`, XrmToolBox) must trust `caddy-root.crt`:
+Every other client (browsers, Web API clients and tools) must trust `caddy-root.crt`:
 
 - **Windows**: `certutil -addstore -f Root caddy-root.crt` in an elevated prompt (machine store), or the
   Certificates MMC snap-in, Trusted Root Certification Authorities, Import. See
@@ -457,6 +457,9 @@ releases and the one installed. Offline, `upgrade` cannot pull: `docker load` th
 The server image moved from `ghcr.io/power-builders-italia/xrmd` to `ghcr.io/pwbit/xrmd` when the GitHub
 organization was renamed. `server upgrade` moves an installation that still names the old repository to the new one;
 offline, set `XRMD_IMAGE` to `ghcr.io/pwbit/xrmd:<version>` yourself.
+
+After an upgrade to the release that removed the SOAP endpoint, SOAP clients (`ServiceClient`, `CrmServiceClient`, the Plugin Registration Tool,
+`pac`) no longer connect: see [SOAP organization service](microsoft-sdk.md#soap-organization-service).
 
 ### Uninstall
 

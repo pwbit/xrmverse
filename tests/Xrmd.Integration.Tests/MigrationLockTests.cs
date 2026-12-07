@@ -6,9 +6,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Admin.Migration;
 using Xrmd.Metadata.Sdk;
@@ -25,7 +22,6 @@ namespace Xrmd.Integration.Tests;
 public sealed class MigrationLockTests(XrmdFixture fx)
 {
     private const string Api = "api/data/v9.2/";
-    private const int Unexpected = unchecked((int)0x80040216);
 
     private sealed class Host(WebApplicationFactory<Program> app, XrmdFixture fx) : IAsyncDisposable
     {
@@ -78,21 +74,14 @@ public sealed class MigrationLockTests(XrmdFixture fx)
     }
 
     [Fact]
-    public async Task Soap_RetrieveMultiple_allowed_Soap_Create_is_503_fault()
+    public async Task Soap_is_the_refusal_under_the_lock()
     {
         await using var host = Start();
         await LockAsync(host);
-        const string path = "XRMServices/2011/Organization.svc/web";
-        StringContent Soap(OrganizationRequest request) =>
-            new(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(request)), Encoding.UTF8, "text/xml");
 
-        var read = await host.SendAsync(HttpMethod.Post, path, Soap(new RetrieveMultipleRequest { Query = new QueryExpression("account") { TopCount = 1 } }));
-        read.StatusCode.Should().Be(HttpStatusCode.OK, await read.Content.ReadAsStringAsync());
-
-        var write = await host.SendAsync(HttpMethod.Post, path, Soap(new CreateRequest { Target = new Entity("account") { ["name"] = "locked" } }));
-        var fault = await write.Content.ReadAsStringAsync();
-        write.StatusCode.Should().Be(HttpStatusCode.InternalServerError, fault);
-        fault.Should().Contain(Unexpected.ToString(System.Globalization.CultureInfo.InvariantCulture)).And.Contain("The organization is being migrated");
+        using var req = SoapRefusalTests.SoapRequest(DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+        using var res = await host.Client.SendAsync(req);
+        await SoapRefusalTests.ShouldBeTheRefusalAsync(res);
     }
 
     [Fact]

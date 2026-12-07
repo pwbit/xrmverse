@@ -5,7 +5,6 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,7 +45,6 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
     private const string Many = "new_f2audited_account";
     private const string AccountLookup = "new_accountid";
     private const string Secret = "new_secret";
-    private const string SoapPath = "XRMServices/2011/Organization.svc/web";
     private const int ChoiceA = 100000000, ChoiceB = 100000001, ChoiceC = 100000002;
 
     private static readonly SemaphoreSlim TableLock = new(1, 1);
@@ -442,26 +440,6 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
         }
     }
 
-    /// <summary>
-    /// <paramref name="request"/> through the SOAP endpoint (an <c>Execute</c> envelope): the response deserialized as the client does
-    /// it, or the SOAP fault (HTTP status, error code and message; its timestamp left out).
-    /// </summary>
-    private async Task<string> SoapAsync(OrganizationRequest request, Guid objectId)
-    {
-        using var message = new HttpRequestMessage(HttpMethod.Post, SoapPath)
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(request)), Encoding.UTF8, "text/xml"),
-        };
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(objectId, fx.BaseUrl));
-        using var response = await fx.Client.SendAsync(message);
-        if (response.StatusCode == System.Net.HttpStatusCode.OK)
-            return ResponseText(await OrganizationSoapEndpointTests.ExecuteResultAsync(response), null);
-        XNamespace contracts = "http://schemas.microsoft.com/xrm/2011/Contracts";
-        var fault = XDocument.Parse(await response.Content.ReadAsStringAsync()).Descendants(contracts + "OrganizationServiceFault").Single();
-        var code = (int)fault.Element(contracts + "ErrorCode")!;
-        return string.Create(CultureInfo.InvariantCulture, $"SOAP fault: {(int)response.StatusCode} 0x{code:X8} ") + CoreDump.Quote((string)fault.Element(contracts + "Message")!) + "\n";
-    }
-
     private async Task<(int Status, string Body)> SendAsync(HttpMethod method, string path, string? json = null, Guid? objectId = null)
     {
         using var request = new HttpRequestMessage(method, Api + path);
@@ -806,7 +784,7 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 1, 3 and 4 (<c>doors.txt</c>): one attribute, relationship, share and role privilege row (and a role privilege row
-    /// whose stored depth is 9), then for the service, SOAP, the core boundary in a transaction (rolled back) and the Web API: the
+    /// whose stored depth is 9), then for the service, the core boundary in a transaction (rolled back) and the Web API: the
     /// details, the history in two pages of two with the total count, the attribute history of <c>new_choices</c>, the reader's history
     /// (no profile for <c>new_secret</c>), DeleteRecordChangeHistory and DeleteAuditData with the rows left. The boundary adds an
     /// audited Update in the same transaction and a delete rolled back with it. Last, <c>AuditHistoryPlugin</c> on Update of the pipe
@@ -896,7 +874,6 @@ public sealed class AuditReadProbeTests(XrmdFixture fx)
             var sdkDoors = new (string Door, Func<OrganizationRequest, bool, Task<string>> Call)[]
             {
                 ("service", (r, asReader) => CallAsync(() => (asReader ? ServiceFor(fx, readerObject) : admin).ExecuteAsync(r))),
-                ("soap", (r, asReader) => SoapAsync(r, asReader ? readerObject : fx.AdminObjectId)),
                 ("boundary", (r, asReader) => CallAsync(() => BoundaryAsync(kit, r, asReader ? readerCaller : kit.Caller))),
             };
             var doorIndex = 0;

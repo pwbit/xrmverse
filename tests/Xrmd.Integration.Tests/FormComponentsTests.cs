@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Data.SqlClient;
@@ -27,7 +26,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// Plan 3.5 UI-1b, task 1: the solution import fills <c>isdefault</c> and <c>formactivationstate</c> of a form, and
-/// <c>RetrieveAppComponents</c> and <c>RetrieveUnpublished</c> answer over the SDK, SOAP and the Web API.
+/// <c>RetrieveAppComponents</c> and <c>RetrieveUnpublished</c> answer over the SDK and the Web API.
 /// </summary>
 [Collection("real-export")]
 public sealed class FormComponentsTests(XrmdFixture fx)
@@ -36,8 +35,6 @@ public sealed class FormComponentsTests(XrmdFixture fx)
     private const string Api = "/api/data/v9.2/";
     private const string FirstForm = "f83260a8-d6cf-f111-a05b-7ced8d2d53e4";
     private static readonly string FixturePath = Path.Combine(System.AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", "OpenProject365_1_0_1_1.zip");
-    private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
-    private static readonly XNamespace Services = "http://schemas.microsoft.com/xrm/2011/Contracts/Services";
 
     private async Task<List<object?[]>> RowsAsync(string sql)
     {
@@ -199,20 +196,6 @@ public sealed class FormComponentsTests(XrmdFixture fx)
         var body = JsonNode.Parse(text)!;
         body["@odata.context"]!.GetValue<string>().Should().Contain("crmbaseentity");
         body["value"]!.AsArray().Select(r => r!["appmodulecomponentid"]!.GetValue<Guid>()).ToHashSet().Should().BeEquivalentTo(expected);
-
-        // SOAP.
-        using var req = new HttpRequestMessage(HttpMethod.Post, "XRMServices/2011/Organization.svc/web")
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(
-                new RetrieveAppComponentsRequest { AppModuleId = app })), Encoding.UTF8, "text/xml"),
-        };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-        var soap = await fx.Client.SendAsync(req);
-        var soapText = await soap.Content.ReadAsStringAsync();
-        soap.StatusCode.Should().Be(HttpStatusCode.OK, soapText);
-        var result = XDocument.Parse(soapText).Root!.Element(Soap + "Body")!.Element(Services + "ExecuteResponse")!.Element(Services + "ExecuteResult")!;
-        ((string)result.Attribute(XName.Get("type", "http://www.w3.org/2001/XMLSchema-instance"))!).Should().EndWith(":RetrieveAppComponentsResponse");
-        foreach (var id in expected) soapText.Should().Contain(id.ToString());
     }
 
     [Fact]

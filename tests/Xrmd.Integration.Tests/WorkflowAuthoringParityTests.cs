@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Xml.Linq;
 using FluentAssertions;
@@ -5,7 +6,6 @@ using FluentAssertions.Execution;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.PowerPlatform.Dataverse.Client;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Cli;
@@ -21,7 +21,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// <c>xrmd</c> run in process (<see cref="CliApp.RunAsync"/>) against a host: <paramref name="handler"/> is a TestServer's handler, or
-/// null for a real socket (the ServiceClient host on port 80). It signs in as <paramref name="objectId"/> with a development token.
+/// null for a real socket (the Kestrel host on port 80). It signs in as <paramref name="objectId"/> with a development token.
 /// </summary>
 internal sealed class InProcessCli(HttpMessageHandler? handler) : IDisposable
 {
@@ -73,16 +73,19 @@ internal sealed class InProcessCli(HttpMessageHandler? handler) : IDisposable
 }
 
 /// <summary>
-/// Plan 2.21, Task 8 (A20, first half): the 2.14 parity scenario authored as code. Its five processes are the YAML twins of the export
-/// (<c>tests/fixtures/workflows/yaml</c>), applied with <c>xrmd workflow apply &lt;file&gt; --solution xrmdWfTest --activate</c> into an
-/// organization that holds the export's <c>xrmv_order</c> table but none of its processes (the export imported without them,
-/// <see cref="WorkflowParityAssertions.ZipWithoutProcesses"/>). The real ServiceClient then sees the effects the imported processes give
-/// (ServiceClientAcceptanceTests' <c>ServiceClient_parity_*</c>): the same <see cref="WorkflowParityAssertions"/>.
+/// The 2.14 parity scenario through the Web API of a real host, for both ways its five processes get into the organization, with the
+/// same <see cref="WorkflowParityAssertions"/> (S.2r1, Decision 4). <c>Imported_*</c>: the export <c>xrmdWfTest_1_0_0_2.zip</c>
+/// imported unmodified through <c>ImportSolution</c>, then only the processes each test shows activated (plan 2.14, Task 9: the
+/// export's business rule refuses every order with an amount, so with it active no amount could be set, as on Dataverse).
+/// <c>Authored_*</c> (plan 2.21, Task 8, A20, first half): the scenario authored as code, its five processes being the YAML twins of
+/// the export (<c>tests/fixtures/workflows/yaml</c>), applied with <c>xrmd workflow apply &lt;file&gt; --solution xrmdWfTest
+/// --activate</c> into an organization that holds the export's <c>xrmv_order</c> table but none of its processes (the export imported
+/// without them, <see cref="WorkflowParityAssertions.ZipWithoutProcesses"/>).
 /// </summary>
 /// <remarks>Binds Kestrel to 127.0.0.1:80; skip with <c>dotnet test --filter Category!=Acceptance</c>.</remarks>
-[Collection("serviceclient")]
+[Collection("kestrel-host")]
 [Trait("Category", "Acceptance")]
-public sealed class WorkflowAuthoringParityTests(ServiceClientFixture fx, ITestOutputHelper output) : IAsyncLifetime
+public sealed class WorkflowAuthoringParityTests(KestrelHostFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
     public Task InitializeAsync()
     {
@@ -96,54 +99,83 @@ public sealed class WorkflowAuthoringParityTests(ServiceClientFixture fx, ITestO
         return Task.CompletedTask;
     }
 
-    private ServiceClient Connect()
+    /// <summary>A Web API client of the host, signed in as the administrator.</summary>
+    private HttpClient Connect()
     {
-        var client = new ServiceClient(new Uri(ServiceClientFixture.BaseUrl),
-            _ => Task.FromResult(DevTokenFactory.Create(fx.AdminObjectId, ServiceClientFixture.BaseUrl)), useUniqueInstance: true, new TestOutputLogger(output));
-        client.IsReady.Should().BeTrue(client.LastError);
-        return client;
+        var api = new HttpClient { BaseAddress = new Uri(KestrelHostFixture.BaseUrl), Timeout = TimeSpan.FromMinutes(5) };
+        api.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, KestrelHostFixture.BaseUrl));
+        return api;
     }
 
     /// <summary>
-    /// The setup of the authored path: no process of the export is left in the organization (<see cref="WorkflowParityAssertions.DeleteProcesses"/>:
-    /// the imported ones of the <c>ServiceClient_parity_*</c> tests share their ids with the twins, so each twin is created from its
-    /// YAML), the export without its processes is imported (the table, the publisher and the solution), then each of
-    /// <paramref name="fixtures"/> is applied with the CLI and activated, in order.
+    /// The setup of the authored path: no process of the export is left in the organization (<see cref="WorkflowParityAssertions.DeleteProcessesAsync"/>:
+    /// the imported ones of the <c>Imported_*</c> tests share their ids with the twins, so each twin is created from its YAML), the
+    /// export without its processes is imported (the table, the publisher and the solution), then each of <paramref name="fixtures"/>
+    /// is applied with the CLI and activated, in order.
     /// </summary>
-    private Func<Task> Authored(ServiceClient client, params string[] fixtures) => async () =>
+    private Func<Task> Authored(HttpClient api, params string[] fixtures) => async () =>
     {
-        P.DeleteProcesses(client);
-        client.Execute(new ImportSolutionRequest { CustomizationFile = P.ZipWithoutProcesses(), ImportJobId = Guid.NewGuid() });
-        using var cli = await InProcessCli.LoginAsync(null, ServiceClientFixture.BaseUrl, fx.AdminObjectId);
+        await P.DeleteProcessesAsync(api);
+        await P.ImportSolutionAsync(api, P.ZipWithoutProcesses());
+        using var cli = await InProcessCli.LoginAsync(null, KestrelHostFixture.BaseUrl, fx.AdminObjectId);
         foreach (var fixture in fixtures) await cli.ApplyTwinAsync(fixture, activate: true);
     };
 
     [Fact]
     public async Task Authored_realtime_creates_task()
     {
-        using var client = Connect();
-        await P.RealtimeCreatesTaskAsync(client, Authored(client, "child.yaml", "oncreate.yaml"));
+        using var api = Connect();
+        await P.RealtimeCreatesTaskAsync(api, Authored(api, "child.yaml", "oncreate.yaml"));
     }
 
     [Fact]
     public async Task Authored_background_waits_then_sends_email()
     {
-        using var client = Connect();
-        await P.BackgroundWaitsThenSendsEmailAsync(client, Authored(client, "onupdate.yaml"));
+        using var api = Connect();
+        await P.BackgroundWaitsThenSendsEmailAsync(api, Authored(api, "onupdate.yaml"));
     }
 
     [Fact]
     public async Task Authored_business_rule_sets_and_refuses()
     {
-        using var client = Connect();
-        await P.BusinessRuleSetsAndRefusesAsync(client, Authored(client, "business-rule.yaml"));
+        using var api = Connect();
+        await P.BusinessRuleSetsAndRefusesAsync(api, Authored(api, "business-rule.yaml"));
     }
 
     [Fact]
     public async Task Authored_action_returns_total()
     {
-        using var client = Connect();
-        await P.ActionReturnsTotalAsync(client, Authored(client, "recalculate.yaml"));
+        using var api = Connect();
+        await P.ActionReturnsTotalAsync(api, Authored(api, "recalculate.yaml"));
+    }
+
+    [Fact]
+    public async Task Imported_realtime_creates_task()
+    {
+        using var api = Connect();
+        await P.RealtimeCreatesTaskAsync(api, P.Imported(api, P.Child, P.OnCreate));
+    }
+
+    [Fact]
+    public async Task Imported_background_waits_then_sends_email()
+    {
+        using var api = Connect();
+        await P.BackgroundWaitsThenSendsEmailAsync(api, P.Imported(api, P.OnUpdate));
+    }
+
+    [Fact]
+    public async Task Imported_business_rule_sets_and_refuses()
+    {
+        using var api = Connect();
+        await P.BusinessRuleSetsAndRefusesAsync(api, P.Imported(api, P.Rule));
+    }
+
+    [Fact]
+    public async Task Imported_action_returns_total()
+    {
+        using var api = Connect();
+        await P.ActionReturnsTotalAsync(api, P.Imported(api, P.Recalculate));
     }
 }
 

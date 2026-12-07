@@ -23,7 +23,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// Plan 2.11, task 6 (A17): SendEmail changes the email's state. IssueSend true leaves the email Pending Send; since plan 4.1b it also
 /// queues the send job (<see cref="EmailSendTests"/>), which these tests do not run. It runs as a core message: through the pipeline
-/// (its own plug-in steps, not the Update steps), the SDK, SOAP and the Web API bound action.
+/// (its own plug-in steps, not the Update steps), the SDK and the Web API bound action.
 /// </summary>
 [Collection("xrmd")]
 public sealed class SendEmailTests(XrmdFixture fx) : IAsyncLifetime

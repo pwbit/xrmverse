@@ -33,7 +33,7 @@ public static class SessionCookie
 
     /// <summary>
     /// The paths on which the cookie stands in for the bearer header: the Web API, web resources (with or without the cache-busting
-    /// prefix), custom control files (<c>/Controls</c>, plan 3.5 UI-1d), entity ribbon diffs (<c>/Ribbon</c>, UI-1e) and <c>ClientGlobalContext.js.aspx</c>. Never the Admin API, MCP, SOAP or <c>/api/session</c> itself.
+    /// prefix), custom control files (<c>/Controls</c>, plan 3.5 UI-1d), entity ribbon diffs (<c>/Ribbon</c>, UI-1e) and <c>ClientGlobalContext.js.aspx</c>. Never the Admin API, MCP, the SOAP route or <c>/api/session</c> itself.
     /// </summary>
     public static bool AcceptedOn(PathString path) =>
         AcceptedPrefixes.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase)) || UiHosting.IsPrefixedWebResource(path);

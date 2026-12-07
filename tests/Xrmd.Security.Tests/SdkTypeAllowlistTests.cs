@@ -10,7 +10,7 @@ using Xrmd.Pipeline.Serialization;
 
 namespace Xrmd.Security.Tests;
 
-/// <summary>The types the deserialization of async payloads and SOAP requests accepts (<see cref="SdkTypeAllowlist"/>).</summary>
+/// <summary>The types the deserialization of async payloads accepts (<see cref="SdkTypeAllowlist"/>).</summary>
 public sealed class SdkTypeAllowlistTests
 {
     /// <summary>An early-bound entity of a plug-in or client assembly.</summary>

@@ -1,12 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
@@ -17,40 +14,24 @@ using Xrmd.TestSupport;
 
 namespace Xrmd.Integration.Tests.SdkFree;
 
-/// <summary>Plan S.2a, Task 4: an SDK-free server refuses SOAP, SDK plug-in registration and migration from Dataverse; a standard server is unchanged.</summary>
+/// <summary>
+/// Plan S.2a, Task 4: an SDK-free server refuses SDK plug-in registration and migration from Dataverse, where a standard server
+/// accepts them; both answer the SOAP route with the same refusal (S.2r1, Decision 1).
+/// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeRefusalTests(XrmdFixture fx)
 {
-    private const string SoapPath = "XRMServices/2011/Organization.svc/web";
-    private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
-    private static readonly XNamespace Contracts = "http://schemas.microsoft.com/xrm/2011/Contracts";
     private const string FeatureNotAvailableHex = "0x80090900";
 
     [Fact]
-    public async Task Soap_is_refused_with_a_soap_fault()
+    public async Task Soap_is_the_same_refusal_in_an_sdk_free_organization()
     {
         await using var app = NewSdkFreeApp();
         using var client = app.CreateClient();
 
-        var res = await client.SendAsync(SoapRequest(client.BaseAddress!, authenticated: true));
-
-        var text = await res.Content.ReadAsStringAsync();
-        res.StatusCode.Should().Be(HttpStatusCode.NotImplemented, text);
-        res.Content.Headers.ContentType!.MediaType.Should().Be("text/xml");
-        res.Content.Headers.ContentType.CharSet.Should().Be("utf-8");
-        var fault = XDocument.Parse(text).Root!.Element(Soap + "Body")!.Element(Soap + "Fault")!;
-        ((string)fault.Element("faultcode")!).Should().Be("s:Client");
-        var faultString = fault.Element("faultstring")!;
-        ((string)faultString).Should().Be(SdkFreeMessages.Soap);
-        ((string)faultString.Attribute(XNamespace.Xml + "lang")!).Should().Be("en-US");
-        var detail = fault.Element("detail")!.Element(Contracts + "OrganizationServiceFault")!;
-        ((string)detail.Element(Contracts + "ErrorCode")!).Should().Be("-2146891520");
-        ((string)detail.Element(Contracts + "Message")!).Should().Be(SdkFreeMessages.Soap);
-        // The SDK's own data contract reads the hand-written detail (what ServiceClient raises as FaultException<OrganizationServiceFault>).
-        using var reader = detail.CreateReader();
-        var parsed = (OrganizationServiceFault)new DataContractSerializer(typeof(OrganizationServiceFault)).ReadObject(reader)!;
-        parsed.ErrorCode.Should().Be(unchecked((int)0x80090900));
-        parsed.Message.Should().Be(SdkFreeMessages.Soap);
+        using var req = SoapRefusalTests.SoapRequest(Token(client));
+        using var res = await client.SendAsync(req);
+        await SoapRefusalTests.ShouldBeTheRefusalAsync(res);
     }
 
     [Fact]
@@ -59,7 +40,8 @@ public sealed class SdkFreeRefusalTests(XrmdFixture fx)
         await using var app = NewSdkFreeApp();
         using var client = app.CreateClient();
 
-        var res = await client.SendAsync(SoapRequest(client.BaseAddress!, authenticated: false));
+        using var req = SoapRefusalTests.SoapRequest(bearer: null);
+        using var res = await client.SendAsync(req);
 
         res.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -165,10 +147,11 @@ public sealed class SdkFreeRefusalTests(XrmdFixture fx)
     }
 
     [Fact]
-    public async Task Standard_server_is_unchanged()
+    public async Task Standard_server_refuses_soap_and_keeps_plugin_registration()
     {
-        var soap = await fx.Client.SendAsync(SoapRequest(fx.Client.BaseAddress!, authenticated: true));
-        soap.StatusCode.Should().Be(HttpStatusCode.OK, await soap.Content.ReadAsStringAsync());
+        using (var soap = SoapRefusalTests.SoapRequest(Token(fx.Client)))
+        using (var refusal = await fx.Client.SendAsync(soap))
+            await SoapRefusalTests.ShouldBeTheRefusalAsync(refusal);
 
         await PluginTestHelper.ClearAsync(fx);
         try
@@ -198,14 +181,7 @@ public sealed class SdkFreeRefusalTests(XrmdFixture fx)
         error["message"]!.GetValue<string>().Should().Be(message);
     }
 
-    private HttpRequestMessage SoapRequest(Uri baseUrl, bool authenticated)
-    {
-        var body = OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(new WhoAmIRequest()));
-        var req = new HttpRequestMessage(HttpMethod.Post, SoapPath) { Content = new StringContent(body, Encoding.UTF8, "text/xml") };
-        if (authenticated)
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, baseUrl.ToString()));
-        return req;
-    }
+    private string Token(HttpClient client) => DevTokenFactory.Create(fx.AdminObjectId, client.BaseAddress!.ToString());
 
     private async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpMethod method, string path, JsonObject? body = null)
     {

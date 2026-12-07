@@ -436,7 +436,7 @@ public sealed class MetadataUpdateTests(XrmdFixture fx)
         Store.GetEntity(name)!.Attributes.Should().Contain(a => a.LogicalName == "new_d");
     }
 
-    /// <summary>Sets a property the SDK exposes read-only (the server sets it; a Web API body or a SOAP request can carry it).</summary>
+    /// <summary>Sets a property the SDK exposes read-only (the server sets it; a Web API body can carry it).</summary>
     private static void SetReadOnly(object target, string property, object value) =>
         target.GetType().GetProperty(property)!.GetSetMethod(nonPublic: true)!.Invoke(target, [value]);
 

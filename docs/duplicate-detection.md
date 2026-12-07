@@ -211,8 +211,8 @@ Content-Type: application/json
 { "lastname": "Rossi", "emailaddress1": "mario.rossi@example.com" }
 ```
 
-**The answer** when a duplicate exists is error code **`0x80040333`** (`-2147220685`): HTTP **412** on the Web API, a SOAP fault
-with the same `ErrorCode` over the SDK. The message text is xrmverse's own, so switch on the code. Learn shows 500 on one page
+**The answer** when a duplicate exists is error code **`0x80040333`** (`-2147220685`): HTTP **412** on the Web API, a fault
+with the same `ErrorCode` through a plug-in's organization service. The message text is xrmverse's own, so switch on the code. Learn shows 500 on one page
 and 412 on another for this error; xrmverse takes 412 (the checklist records the real status).
 
 **When the check runs.** All of these hold: the two organization switches are on; the table has the flag; at least one

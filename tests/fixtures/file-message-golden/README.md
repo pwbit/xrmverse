@@ -67,14 +67,14 @@ Per case a line `{door} {case}:`, then:
   hash), the number of other blobs of the case left, and the number of staging folders of the case's sessions left with
   their blocks.
 
-The doors: `service` is the organization service as the administrator; `soap` its SOAP endpoint (an `Execute` envelope);
-`webapi` the Web API's actions as the administrator, and `webapi files` its file routes; `boundary`
-`CoreSdkBoundary.ExecuteCoreAsync` with the host's `IPipelineCore` and the SDK nested delegate a plug-in's service gets, in a
-transaction that is committed or rolled back after the calls (`fileattachment rows of the case in the transaction` lists
-what the transaction saw); `model` `IPipelineCore.ExecuteCoreAsync` with model requests and a model nested delegate, as a
-model caller without a mirror; `member` a public member of `FileColumnService` called directly; `admin` the migration
-files phase and verification phase, run as `MigrationSharingFilesPhaseTests` and `MigrationVerificationTests` drive them
-(a run row in `meta.migration_run`, deleted after the case).
+The doors: `service` is the organization service as the administrator; `webapi` the Web API's actions as the administrator,
+and `webapi files` its file routes; `boundary` `CoreSdkBoundary.ExecuteCoreAsync` with the host's `IPipelineCore` and the
+SDK nested delegate a plug-in's service gets, in a transaction that is committed or rolled back after the calls
+(`fileattachment rows of the case in the transaction` lists what the transaction saw); `model`
+`IPipelineCore.ExecuteCoreAsync` with model requests and a model nested delegate, as a model caller without a mirror;
+`member` a public member of `FileColumnService` called directly; `admin` the migration files phase and verification phase,
+run as `MigrationSharingFilesPhaseTests` and `MigrationVerificationTests` drive them (a run row in `meta.migration_run`,
+deleted after the case).
 
 | File | Test | What it holds |
 | --- | --- | --- |
@@ -136,10 +136,9 @@ faults at once, so the fault it gets shows which check runs first):
 `doors.txt` (each door: the upload of a file and of an image (Initialize, two UploadBlocks, Commit), the download of a file
 and of a full image (Initialize, one DownloadBlock), DeleteFile of a file and of a full image):
 
-- **service**, **soap**, **webapi** (the actions), **boundary committed** and **model** leave the same rows, sessions and
-  blobs. Their responses differ only in form: SOAP hands no request object (no `caller's request` line); the Web API's
-  DeleteFile answers 204 with no body; the model door answers model responses (`Response`, `Name`, `ParameterBag`) with the
-  same values.
+- **service**, **webapi** (the actions), **boundary committed** and **model** leave the same rows, sessions and blobs.
+  Their responses differ only in form: the Web API's DeleteFile answers 204 with no body; the model door answers model
+  responses (`Response`, `Name`, `ParameterBag`) with the same values.
 - **boundary rolled back**: the upload leaves no row, session or `fileattachment` row; the blob the commit wrote is deleted
   after the rollback, but the two staged blocks stay in the store (`staging folders left: 1, blocks 2`) until the sweep;
   the download leaves no session; DeleteFile leaves the column, its row and its blob as they were.

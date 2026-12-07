@@ -228,7 +228,7 @@ organization another host (`ORG_<ORG>_HOST`); `server org add` gives the new org
   this instead, and the ports are published on `XRMD_BIND` for it.
 - **Forwarded headers.** Each organization honors `X-Forwarded-Proto`, `-Host` and `-For` only from the proxy (its
   fixed `.10` address on `edge`, or `TRUSTED_PROXIES`) and only for its own host, so the URLs it generates
-  (`@odata.context`, `@odata.nextLink`, the SOAP address, the file download `Location`, the OAuth metadata) use
+  (`@odata.context`, `@odata.nextLink`, the endpoints of `RetrieveCurrentOrganization`, the file download `Location`, the OAuth metadata) use
   `https://<host>`. A forwarded host of another organization is ignored and logged once.
 - **Audience.** The default audience becomes `https://<host>/`; `ORG_<ORG>_AUDIENCE` still overrides it.
 - **Changing organizations.** `server org add|remove` rewrite the `Caddyfile` in place (the proxy reads it through a

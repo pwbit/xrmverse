@@ -68,7 +68,8 @@ On-premises is not a secondary mode, it is the reason the project exists:
 
 ## Self-sufficiency
 
-XrmToolBox is Windows-only and `pac` does not cover everything (it cannot create tables or register plug-ins). That is why
+XrmToolBox is Windows-only, `pac` does not cover everything (it cannot create tables or register plug-ins), and both are built on
+the SOAP organization service, which xrmverse does not serve. That is why
 the `xrmd` CLI is **complete and cross-platform**: you can manage an environment from Windows, macOS or Linux with no other
 tool (see [CLI xrmd](cli.md)).
 

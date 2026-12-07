@@ -18,7 +18,7 @@ and the [organization table reference](https://learn.microsoft.com/power-apps/de
 
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
-| APIs | `RetrieveEntityChanges` (SDK, SOAP) and Web API delta queries | Same |
+| APIs | `RetrieveEntityChanges` (SDK) and Web API delta queries | Same |
 | Switching on | `ChangeTrackingEnabled`, one-way | Same |
 | Tables that can be tracked | All except intersect tables and some system tables, `audit` included | **Narrower**: Dataverse tracks `audit` |
 | Retention of deletions | `expirechangetrackingindays`, default 7 days | Same |
@@ -31,7 +31,7 @@ and the [organization table reference](https://learn.microsoft.com/power-apps/de
 | Task | How | Chapter |
 |---|---|---|
 | Switch a table on | `xrmd change-tracking enable <table>`, `UpdateEntity`, web admin, solution | [Switching a table on](#switching-a-table-on) |
-| Sync with the SDK | `RetrieveEntityChangesRequest` | [RetrieveEntityChanges (SDK, SOAP)](#retrieveentitychanges-sdk-soap) |
+| Sync with the SDK | `RetrieveEntityChangesRequest` | [RetrieveEntityChanges (SDK)](#retrieveentitychanges-sdk) |
 | Sync with the Web API | `Prefer: odata.track-changes`, then the delta link | [Web API delta queries](#web-api-delta-queries) |
 | Set how long deletions are kept | `xrmd change-tracking retention <days>` | [Retention and expired tokens](#retention-and-expired-tokens) |
 
@@ -77,9 +77,9 @@ metadata may do it.
   seeks instead of scanning. An organization whose tables were switched on by an earlier import gets both at startup.
 - **Deleting the table** (`DeleteEntity`) removes its tracking rows and its deletion log in the same transaction.
 
-## RetrieveEntityChanges (SDK, SOAP)
+## RetrieveEntityChanges (SDK)
 
-`RetrieveEntityChangesRequest` works over the SDK and SOAP, from a plug-in's service and through `ExecuteMultiple` and
+`RetrieveEntityChangesRequest` works over the SDK, from a plug-in's service and through `ExecuteMultiple` and
 transactions as any other message.
 
 | Parameter | What it does |

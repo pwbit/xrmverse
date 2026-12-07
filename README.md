@@ -55,9 +55,9 @@ To try it, start with [Getting started](docs/getting-started.md).
 xrmverse is a server that **speaks Microsoft Dataverse's language** and that you install **on your own servers**, instead of running in the Microsoft cloud.
 
 Within the [documented compatibility scope](docs/dataverse-comparison.md):
-- code built on `ServiceClient` / `IOrganizationService` and on the Web API can connect through the supported interfaces (see [connection requirements](docs/getting-started.md#notes));
-- existing **.NET plugins** run in the same pipeline (PreValidation, PreOperation, PostOperation);
-- XrmToolBox and the Plugin Registration Tool use the supported SDK connection path; `pac` support depends on the authentication mode and operation (the [local identity provider](docs/local-idp.md) does not support `pac`);
+- code built on the Web API (OData v4) connects with an OAuth token from Entra or the [local identity provider](docs/local-idp.md); the SOAP organization service is not served, so `ServiceClient`, `CrmServiceClient` and tools built on them do not connect (see [SOAP organization service](docs/microsoft-sdk.md#soap-organization-service));
+- existing **.NET plugins** run in the same pipeline (PreValidation, PreOperation, PostOperation), with their in-process organization service;
+- plug-ins are registered with `xrmd plugin register`, the Web API or MCP, and solutions move with `xrmd solution import/export`: the Plugin Registration Tool and `pac` do not connect;
 - **solutions** import and export in the native format.
 
 Underneath, though, are your SQL Server, your network and your rules.
@@ -133,7 +133,7 @@ The documentation is in English and lives in [`docs/`](docs/), one page per topi
 | Page | What it covers |
 |---|---|
 | [Installing xrmverse](docs/install.md) | Production install from a release: requirements, host names on 443, certificates, your own reverse proxy, offline install, upgrade |
-| [Getting started](docs/getting-started.md) | Quick start with Docker, the repository compose file, development tokens, notes (ServiceClient port, Apple Silicon) |
+| [Getting started](docs/getting-started.md) | Quick start with Docker, the repository compose file, development tokens, notes (SDK clients, Apple Silicon) |
 | [Deploy to Azure](docs/deploy-to-azure.md) | One-click ARM template for one VM from the xrmd image in a community Compute Gallery (preview) |
 | [Installing the Microsoft SDK](docs/microsoft-sdk.md) | Bring your own SDK: `xrmd sdk install`, what needs it and what does not |
 | [Configuration](docs/configuration.md) | Configuration keys and environment variables of `xrmd` |
@@ -162,10 +162,10 @@ The documentation is in English and lives in [`docs/`](docs/), one page per topi
 | [Webhooks](docs/webhooks.md) | Service endpoints of contract 8 and their steps: registering (CLI, Web API, SDK), the request sent, outcomes and retries, known limits |
 | [Cloud flow connector](docs/flow-connector.md) | xrmverse's own custom connector for cloud flows: setup with `xrmd connector export`, the row and custom API actions, column types, known limits |
 | [Security](docs/security.md) | Roles, privileges and depth, business units, teams, sharing, hierarchy security, access teams |
-| [Local identity provider](docs/local-idp.md) | Sign-in without Entra: `server init --auth local`, users and TOTP, service clients, ServiceClient connection strings, HTTPS and proxy, keys and backups, limits, no `pac` |
+| [Local identity provider](docs/local-idp.md) | Sign-in without Entra: `server init --auth local`, users and TOTP, service clients, Web API clients with MSAL, HTTPS and proxy, keys and backups, limits, no `pac` |
 | [Auditing](docs/auditing.md) | The `audit` table, switches, audit messages, retention, known limits |
 | [Field-level security](docs/field-security.md) | Secured columns, field security profiles, field sharing, known limits |
-| [Custom APIs](docs/custom-apis.md) | Imported custom API definitions: tables, calling through the SDK, SOAP and the Web API, validation, the main operation, `$metadata`, solutions, known limits |
+| [Custom APIs](docs/custom-apis.md) | Imported custom API definitions: tables, calling through the Web API and a plug-in's organization service, validation, the main operation, `$metadata`, solutions, known limits |
 | [Solutions](docs/solutions.md) | Messages, managed solutions and layers (install, upgrade, uninstall), import and export, preserved XML, deleting a solution, size limits, known limits |
 | [Files and images](docs/files-and-images.md) | File and image columns, blob stores, thumbnails, known differences |
 | [Activities and notes](docs/activities.md) | Activities, `activitypointer`, party lists, notes and their attachments, custom activities, `SendEmail` without a provider, refused messages, known limits |
@@ -218,7 +218,7 @@ Contributions are welcome under the same license, with a DCO sign-off: see [Cont
 |---|---|
 | `src/Xrmd.Host` | The `xrmd` server process (ASP.NET Core) |
 | `src/Xrmd.Core`, `Xrmd.Abstractions` | The internal `IOrganizationService` and shared contracts |
-| `src/Xrmd.WebApi` | OData v4 Web API and the minimal SOAP endpoint |
+| `src/Xrmd.WebApi` | OData v4 Web API and the refusal of the removed SOAP route |
 | `src/Xrmd.Metadata` | Metadata model and cache, SQL DDL generation |
 | `src/Xrmd.Schema` | Schema as code: YAML export, diff and apply |
 | `src/Xrmd.Query` | FetchXML, QueryExpression and OData compiled to T-SQL |

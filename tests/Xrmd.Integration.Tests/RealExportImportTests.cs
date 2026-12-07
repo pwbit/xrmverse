@@ -1,3 +1,7 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
@@ -189,6 +193,50 @@ public sealed class RealExportImportTests(XrmdFixture fx) : IAsyncLifetime
         var log = (string)(await ScalarAsync($"SELECT data FROM data.importjob WHERE importjobid = '{jobId}'"))!;
         log.Should().NotContain("customapis/", "the custom API files are read, not kept as unread entries");
         XElement.Parse(log).Element("customApis")!.Elements("customApi").Should().HaveCount(27);
+    }
+
+    /// <summary>
+    /// A custom API of the unmodified export called through the Web API (S.2r1, Decision 4): <c>op365_ExpireAgentProposals</c> is
+    /// global, takes no parameter and returns an Integer <c>Count</c>, 0 here (no proposal exists). A Count of 0 is also the default
+    /// an unset property gets (C7), so the trace row of the export's plug-in type, written with tracing set to All, is what shows the
+    /// main operation ran.
+    /// </summary>
+    [OpenProject365Fact]
+    public async Task Real_export_custom_api_runs_its_plug_in_type_through_the_Web_API()
+    {
+        await ImportOpenProject365Async();
+        var typeName = (string)(await ScalarAsync("""
+            SELECT t.typename FROM data.customapi AS c JOIN data.plugintype AS t ON t.plugintypeid = c.plugintypeid
+            WHERE c.uniquename = N'op365_ExpireAgentProposals'
+            """))!;
+        var setting = Convert.ToInt32(await ScalarAsync("SELECT plugintracelogsetting FROM data.organization"));
+        var traces = "SELECT COUNT(*) FROM data.plugintracelog " +
+                     $"WHERE typename = N'{typeName.Replace("'", "''")}' AND messagename = N'op365_ExpireAgentProposals'";
+        var before = Convert.ToInt32(await ScalarAsync(traces));
+
+        HttpStatusCode status;
+        string body;
+        await ScalarAsync("UPDATE data.organization SET plugintracelogsetting = 2");
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/data/v9.2/op365_ExpireAgentProposals")
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+            using var response = await fx.Client.SendAsync(request);
+            (status, body) = (response.StatusCode, await response.Content.ReadAsStringAsync());
+        }
+        finally
+        {
+            await ScalarAsync($"UPDATE data.organization SET plugintracelogsetting = {setting}");
+        }
+
+        status.Should().Be(HttpStatusCode.OK, body);
+        var json = JsonNode.Parse(body)!.AsObject();
+        json["@odata.context"]!.GetValue<string>().Should().EndWith("$metadata#Microsoft.Dynamics.CRM.op365_ExpireAgentProposalsResponse");
+        json["Count"]!.GetValue<int>().Should().Be(0);
+        Convert.ToInt32(await ScalarAsync(traces)).Should().Be(before + 1, "the export's plug-in type ran as the main operation");
     }
 
     [OpenProject365Fact]

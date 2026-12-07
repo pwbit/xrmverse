@@ -12,14 +12,14 @@ context, the same stages and the same services.
 
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
-| Registration | Rows of `pluginassembly`, `plugintype`, `sdkmessageprocessingstep`, `sdkmessageprocessingstepimage` through the SDK, SOAP (Plugin Registration Tool) or Web API | Same; steps take effect at once, without a restart |
+| Registration | Rows of `pluginassembly`, `plugintype`, `sdkmessageprocessingstep`, `sdkmessageprocessingstepimage` through the Web API, the CLI or MCP | Same rows; steps take effect at once, without a restart. The Plugin Registration Tool does not connect |
 | Stages and transaction | 10, 20, 40 (sync and async); 20, 30 and 40 in one transaction | Same |
 | Context and services | `InputParameters`, images, `Depth`, `SharedVariables`, `IOrganizationServiceFactory`, `ITracingService` | Same |
 | Isolation | A collectible `AssemblyLoadContext` in the `xrmd` process | **Differs**: no security sandbox; plug-in code runs in the server process |
 | Microsoft SDK | Installed by you (`xrmd sdk install`) | **Differs**: bring your own SDK |
 | Instances | A new instance per execution | **Differs**: no instance cache |
 | Doomed transactions | A few read-only calls do not doom it; calls after it is doomed still run, then roll back | **Differs** in detail (see [Sandbox and limits](#sandbox-and-limits)) |
-| Custom actions over the Web API | Not served (SDK and SOAP only) | **Narrower** (custom APIs are served) |
+| Custom actions over the Web API | Not served (SDK only: a plug-in's organization service) | **Narrower** (custom APIs are served) |
 | Steps on elastic `*Multiple` messages | Refused | **Narrower** |
 | Incoming email deliveries | Run as the delivery user at depth 1, with the reserved shared variable `xrmverse_MailboxDeliveryId`; stage 10 inside the import's transaction | **Extra** variable; **Differs** for stage 10 (see [Incoming email deliveries](#incoming-email-deliveries)) |
 
@@ -27,7 +27,7 @@ context, the same stages and the same services.
 
 | Task | How | Chapter |
 |---|---|---|
-| Register an assembly and its steps | `xrmd plugin register`, `xrmd plugin step add`, Plugin Registration Tool, Web API | [Registration](#registration) |
+| Register an assembly and its steps | `xrmd plugin register`, `xrmd plugin step add`, Web API, MCP | [Registration](#registration) |
 | Know which messages accept steps | Message list | [Messages](#messages) |
 | Read traces | `plugintracelog`, MCP `get_plugin_traces` | [Trace](#trace) |
 | Follow asynchronous steps | `asyncoperation` | [Async queue](#async-queue) |
@@ -36,9 +36,10 @@ context, the same stages and the same services.
 ## Registration
 
 Plug-ins are registered as in Dataverse, by creating the rows of `pluginassembly` (`content` = base64 of the DLL),
-`plugintype`, `sdkmessageprocessingstep` and `sdkmessageprocessingstepimage` via SDK/SOAP (`ServiceClient`, Plugin
-Registration Tool) or Web API. Registered steps take effect immediately, without a restart; a new `content` replaces the
-loaded assembly. The CLI does the same with `xrmd plugin` (see [CLI xrmd](cli.md)).
+`plugintype`, `sdkmessageprocessingstep` and `sdkmessageprocessingstepimage` through the Web API or MCP. Registered steps
+take effect immediately, without a restart; a new `content` replaces the loaded assembly. The CLI does the same with
+`xrmd plugin` (see [CLI xrmd](cli.md)). The Plugin Registration Tool and `ServiceClient` do not connect: xrmverse does not
+serve the SOAP organization service (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)).
 
 ## Stages
 
@@ -58,7 +59,7 @@ Pre/post images (Create: post only; Delete: pre only) and filtering attributes (
 | `Create`, `Update`, `Delete`, `Retrieve`, `RetrieveMultiple`, `Assign` | For `Retrieve` and `RetrieveMultiple` the result is in `OutputParameters["BusinessEntity"]` / `["BusinessEntityCollection"]`, as in Dataverse |
 | `SetState` | Executed as an `Update` of `statecode`/`statuscode`: `Update` steps fire, not those registered on `SetState` |
 | `Associate`, `Disassociate` | 1:N, N:N and security relationships (see [Security](security.md)) |
-| Custom actions | A custom `sdkmessage` row, via SDK/SOAP only (see [Custom actions and custom APIs](#custom-actions-and-custom-apis)) |
+| Custom actions | A custom `sdkmessage` row, through the SDK only (see [Custom actions and custom APIs](#custom-actions-and-custom-apis)) |
 | Custom APIs | See [Custom APIs](custom-apis.md) |
 | `AddUserToRecordTeam`, `RemoveUserFromRecordTeam` | Steps without a table filter at stages 10, 20 and 40; `AccessTeamId` is in the stage 40 output. The team, the membership and the share are written by the core, so the `Create`, `GrantAccess` and `Associate` steps do not fire for them; a pre-operation plug-in that changes `Record`, `SystemUserId` or `TeamTemplateId` gets 400 (see [Security](security.md#access-teams)) |
 | `RetrieveEntityChanges` | A step without a table filter fires for every table and sees it as `PrimaryEntityName`; the read is at stage 30 like `RetrieveMultiple`, the result is in `OutputParameters["EntityChanges"]`, and the Web API delta queries run through the same message (see [Change tracking](change-tracking.md)) |
@@ -106,7 +107,7 @@ left out, and, for a queue's mailbox, `AddToQueue`, whose nested `queueitem` Cre
 - **`SharedVariables["xrmverse_MailboxDeliveryId"]`**: the mailbox id as a string (`D` format), an **xrmverse extension**. Every
   context of the delivery has it in its own `SharedVariables`, the nested `queueitem` Create included, so a guard reads its
   own context, not `ParentContext`. An asynchronous step of a delivery sees it in its context too.
-- **Reserved.** The variable is the server's. No SDK, SOAP or Web API parameter maps to it (a `tag` does not reach it), and a
+- **Reserved.** The variable is the server's. No SDK or Web API parameter maps to it (a `tag` does not reach it), and a
   synchronous plug-in or workflow step that adds, changes or removes it fails the message with 400 `InvalidArgument`. The
   requests a plug-in makes, synchronous or asynchronous, do not carry it.
 - **Server values.** `senton`, `correlationmethod` and `emailsender` are written by the core at stage 30: they are not in the
@@ -132,9 +133,9 @@ asynchronous stage 40 steps, 2 accepts any.
 ### One assembly per name
 
 A `pluginassembly` `name` is unique in the organization, ignoring case, as in Dataverse. A
-Create (SDK, SOAP or Web API) with the name of an existing assembly, given or taken from the metadata, and an Update that
+Create (SDK or Web API) with the name of an existing assembly, given or taken from the metadata, and an Update that
 renames an assembly to the name of another, fail with 412 `0x80040237` (DuplicateRecord): update the existing assembly
-instead (`xrmd plugin register` and the Plugin Registration Tool do). A solution import that carries an assembly under another id than
+instead (`xrmd plugin register` does). A solution import that carries an assembly under another id than
 the organization's assembly of the same name fails with the same error before anything is written, naming the assembly
 and both ids (the two are not merged); with the same id it updates the assembly as usual. A database written before
 this rule may still hold assemblies sharing a name; when they are the same assembly identity, their builds replace each
@@ -168,7 +169,7 @@ Both are messages that a solution adds, and both are called with an
 `OrganizationRequest` by name.
 - A *custom action* is only an `sdkmessage` row (category `CustomAction`): stage 30 does nothing, the request is not
   checked against any declared parameter, there is no privilege check, the outputs are whatever the steps set, and it is
-  reachable through the SDK and SOAP only.
+  reachable through the SDK only (a plug-in's organization service).
 - A *custom API* is created over the SDK or the Web API, or imported from the `customapis/` folder of a solution: its parameters are validated before stage 10,
   its `executeprivilegename` is demanded, its plug-in type runs at stage 30 as the main operation, its response is
   completed to the declared properties, and it is also a Web API action or function declared in `$metadata`. See
@@ -224,20 +225,17 @@ Both are messages that a solution adds, and both are called with an
   them), and loads the new one. It never waits for an early-bound copy: those stay loaded until restart (two bullets
   down), so two copies of one early-bound assembly can be in memory side by side, after an update or after the
   registration check of a new build (next bullet). That matters only to a component that scans the loaded assemblies
-  for proxy types, such as an in-process `ServiceClient`: the SDK keeps a process-wide registry of them and fails with
-  "A proxy type with the name … has been defined by another assembly".
+  for proxy types: the SDK keeps a process-wide registry of them and fails with "A proxy type with the name … has been
+  defined by another assembly".
 - The `typename` check of a `plugintype` registration runs inside the registration's transaction, which may still roll
   back, so it never releases the copy that the executions run. With the same `content` it uses that copy. With another
   one, it loads an ordinary assembly into a copy of its own, unloaded as soon as the check is done; an early-bound one
   is loaded beside the copy in use, and the first execution of that `content`, once the registration has committed,
   runs it instead of loading another. If the registration rolls back, that early-bound copy stays in memory until restart.
-- Early-bound assemblies (`[assembly: ProxyTypesAssembly]`, classes generated by CrmSvcUtil/`pac modelbuilder`): they work,
+- Early-bound assemblies (`[assembly: ProxyTypesAssembly]`, generated early-bound classes): they work,
   but the SDK keeps every assembly of this kind alive for the whole life of the process, so its old copy is never
   released. After an update, both copies stay in memory until xrmd restarts (memory grows with every update). The new
-  `content` runs at once, in synchronous and asynchronous steps alike. Only a Dataverse `ServiceClient` running inside the
-  same process, whose first proxy-type scan comes after the update, would hit the error above. xrmd hosts no
-  `ServiceClient`, so this only matters to in-process test harnesses: they should connect their client before updating
-  an early-bound assembly.
+  `content` runs at once, in synchronous and asynchronous steps alike.
 
 ## Trace
 

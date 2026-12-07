@@ -18,7 +18,7 @@ namespace Xrmd.Core.Solutions;
 /// <summary>The options of a promote (plan 2.6, rulings M10 and M11).</summary>
 /// <param name="DropData">The caller confirms that the tables and columns with data may be dropped (Admin API only).</param>
 /// <param name="DryRun">Return the plan without writing anything.</param>
-/// <param name="FromSdk">The request came through the SDK, SOAP or Web API (<c>DeleteAndPromote</c>, <c>StageAndUpgrade</c> and
+/// <param name="FromSdk">The request came through the SDK or the Web API (<c>DeleteAndPromote</c>, <c>StageAndUpgrade</c> and
 /// their async forms): any data loss is refused there, whatever <paramref name="DropData"/> says.</param>
 /// <param name="Upgrade">The promote is the second half of <c>StageAndUpgrade</c> (its refusals name that operation).</param>
 /// <param name="ExpectedDataLoss">The data loss the caller confirms, as its dry run showed it; null confirms whatever the plan

@@ -40,7 +40,6 @@ Everything outside these rules fails with an explicit error; nothing is silently
 |---|---|
 | CLI `xrmd webhook` and `xrmd plugin step` | Create, list, show, update and delete endpoints; add steps (see [CLI xrmd](cli.md)) |
 | Web API | Create and update `serviceendpoints` and `sdkmessageprocessingsteps` rows |
-| SDK (SOAP) and the Plug-in Registration Tool | "Register New WebHook" and step registration, as with Dataverse |
 | Web admin | **Not available**: the Plug-ins page lists plug-in steps only |
 
 ## Registering a webhook
@@ -80,12 +79,8 @@ POST /api/data/v9.2/sdkmessageprocessingsteps
   "sdkmessageid@odata.bind": "/sdkmessages(<id>)", "sdkmessagefilterid@odata.bind": "/sdkmessagefilters(<id>)" }
 ```
 
-### With the SDK (SOAP)
-
-1. Create an `Entity("serviceendpoint")` with `contract` = `OptionSetValue(8)`, `authtype`, `url` and `authvalue`.
-2. Create a step whose `eventhandler` is `EntityReference("serviceendpoint", id)` and whose `plugintypeid` is empty.
-
-The Plug-in Registration Tool's "Register New WebHook" performs the same two operations.
+The Plug-in Registration Tool does not connect: xrmverse does not serve the SOAP organization service (see
+[SOAP organization service](microsoft-sdk.md#soap-organization-service)).
 
 ## Managing webhooks
 

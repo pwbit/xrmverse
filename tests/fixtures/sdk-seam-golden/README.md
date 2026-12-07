@@ -51,7 +51,7 @@ written `f4 draft {name}` (its random part removed). Dates never reach the file.
 
 The doors: `windows` runs each request through the pipeline's SDK entry (`CoreScenarios.ViaPipelineAsync`:
 `PipelineExecutor.ExecuteAsync` as the administrator at depth 1, the pipeline opening its own session), which the
-organization service, SOAP, the Web API, MCP and the CLI reach. `boundary` calls `CoreSdkBoundary.ExecuteCoreAsync` (what
+organization service, the Web API, MCP and the CLI reach. `boundary` calls `CoreSdkBoundary.ExecuteCoreAsync` (what
 a plug-in's service and a custom workflow activity reach) with the host's `IPipelineCore`, the nested delegate a plug-in's
 service gets (the pipeline in the same session), each case in a transaction of its own rolled back after the call.
 

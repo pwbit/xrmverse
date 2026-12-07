@@ -150,7 +150,7 @@ public static partial class ServerCommands
 
         var sdkFree = new Option<bool>("--sdk-free")
         {
-            Description = "Experimental: an SDK-free server, for apps born on xrmverse only (no SOAP, no Microsoft SDK plug-ins, no exchange with Dataverse). See docs/microsoft-sdk.md.",
+            Description = "Experimental: an SDK-free server, for apps born on xrmverse only (no Microsoft SDK plug-ins, no exchange with Dataverse). See docs/microsoft-sdk.md.",
         };
 
         var tdsPort = new Option<int?>("--tds-port")

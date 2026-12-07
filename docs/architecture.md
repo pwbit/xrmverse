@@ -145,7 +145,7 @@ Stages 20, 30 and 40 share the same transaction: if a plugin throws, everything 
 
 - A plugin receives the same context as in Dataverse: `InputParameters`, pre/post images, `Depth`, `SharedVariables`, `IOrganizationServiceFactory`, `ITracingService`.
 - Each assembly runs in an isolated `AssemblyLoadContext`; `Microsoft.Xrm.Sdk` is shared with the host so that types match. .NET plug-ins therefore need the Microsoft SDK, which you install yourself (see [Installing the Microsoft SDK](microsoft-sdk.md)).
-- Registration uses the standard tables (`pluginassembly`, `plugintype`, `sdkmessageprocessingstep`…): the Plugin Registration Tool and solution import work with no special API.
+- Registration uses the standard tables (`pluginassembly`, `plugintype`, `sdkmessageprocessingstep`…): `xrmd plugin register`, the Web API and solution import work with no special API.
 
 ## Data and metadata
 

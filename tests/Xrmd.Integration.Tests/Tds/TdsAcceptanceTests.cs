@@ -13,8 +13,8 @@ public class TdsAcceptanceCollection : ICollectionFixture<TdsAcceptanceFixture>;
 
 /// <summary>
 /// Its own SQL Server container and a Local-mode host whose SQL endpoint presents a certificate for <c>localhost</c> issued by a
-/// test CA. The CA is trusted in the system the way <see cref="LocalIdpServiceClientFixture"/> trusts its certificate (the Linux
-/// system directory, then removed again), so a client connects with <c>Encrypt=True</c> and <em>without</em> TrustServerCertificate.
+/// test CA. The CA is added to the system trust store (the Linux system directory) for the collection and removed again at the
+/// end, so a client connects with <c>Encrypt=True</c> and <em>without</em> TrustServerCertificate.
 /// </summary>
 public sealed class TdsAcceptanceFixture : IAsyncLifetime
 {

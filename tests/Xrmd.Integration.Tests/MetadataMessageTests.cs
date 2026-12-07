@@ -2,10 +2,7 @@ using Xrmd.Abstractions.Storage;
 using System.Data.Common;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Runtime.Serialization;
 using System.Text;
-using System.Xml;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Data.SqlClient;
@@ -28,16 +25,12 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// The SDK metadata messages (CreateEntity, CreateAttribute, CreateOneToMany, CreateManyToMany, CreateOptionSet, Update*,
-/// InsertOptionValue, Delete*, Retrieve*, PublishXml, PublishAllXml) through <see cref="OrganizationService"/> and through
-/// the SOAP endpoint, with their privileges and the components a delete must not orphan.
+/// InsertOptionValue, Delete*, Retrieve*, PublishXml, PublishAllXml) through <see cref="OrganizationService"/>, with their
+/// privileges and the components a delete must not orphan.
 /// </summary>
 [Collection("xrmd")]
 public sealed class MetadataMessageTests(XrmdFixture fx) : IAsyncLifetime
 {
-    private const string SoapPath = "XRMServices/2011/Organization.svc/web";
-    private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
-    private static readonly XNamespace Services = "http://schemas.microsoft.com/xrm/2011/Contracts/Services";
-
     private readonly string _run = Guid.NewGuid().ToString("N")[..8];
 
     private IMetadataStore Store => fx.App.Services.GetRequiredService<IMetadataStore>();
@@ -936,91 +929,5 @@ public sealed class MetadataMessageTests(XrmdFixture fx) : IAsyncLifetime
         var read = await FaultAsync(() => core.ExecuteNonPipelineAsync(new RetrieveOptionSetRequest { Name = "nonexistent" + _run },
             Caller.Internal, new DataSession(conn, null), default));
         read.HttpStatus.Should().Be(404);
-    }
-
-    // ---- SOAP -------------------------------------------------------------------------------------------------------
-
-    private async Task<OrganizationResponse> SoapAsync(OrganizationRequest request)
-    {
-        var serializer = new DataContractSerializer(typeof(OrganizationRequest), new DataContractSerializerSettings
-        {
-            RootName = new XmlDictionary().Add("request"),
-            RootNamespace = new XmlDictionary().Add(Services.NamespaceName),
-            DataContractResolver = new KnownTypesResolver(),
-        });
-        var sb = new StringBuilder();
-        using (var w = XmlWriter.Create(sb, new XmlWriterSettings { OmitXmlDeclaration = true }))
-        {
-            w.WriteStartElement("s", "Envelope", Soap.NamespaceName);
-            w.WriteStartElement("s", "Body", Soap.NamespaceName);
-            w.WriteStartElement("Execute", Services.NamespaceName);
-            serializer.WriteObject(w, request);
-            w.WriteEndElement();
-            w.WriteEndElement();
-            w.WriteEndElement();
-        }
-
-        using var req = new HttpRequestMessage(HttpMethod.Post, SoapPath) { Content = new StringContent(sb.ToString(), Encoding.UTF8, "text/xml") };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-        var res = await fx.Client.SendAsync(req);
-        var body = await res.Content.ReadAsStringAsync();
-        res.StatusCode.Should().Be(HttpStatusCode.OK, body);
-
-        var result = XDocument.Parse(body).Root!.Element(Soap + "Body")!.Element(Services + "ExecuteResponse")!.Element(Services + "ExecuteResult")!;
-        var reader = new DataContractSerializer(typeof(OrganizationResponse), new DataContractSerializerSettings
-        {
-            RootName = new XmlDictionary().Add("ExecuteResult"),
-            RootNamespace = new XmlDictionary().Add(Services.NamespaceName),
-            DataContractResolver = new KnownTypesResolver(),
-        });
-        using var xml = result.CreateReader();
-        return (OrganizationResponse)reader.ReadObject(xml)!;
-    }
-
-    [Fact]
-    public async Task Metadata_messages_round_trip_through_soap()
-    {
-        var optionSetName = $"new_soapcolors{_run}";
-        var optionSet = await SoapAsync(new CreateOptionSetRequest
-        {
-            OptionSet = new OptionSetMetadata([new OptionMetadata(Label("Red"), 100000000)]) { Name = optionSetName, DisplayName = Label("Colors") },
-        });
-        ((Guid)optionSet.Results["OptionSetId"]).Should().Be(Store.GetOptionSet(optionSetName)!.MetadataId!.Value);
-
-        var name = Name("soap");
-        var entity = await SoapAsync(CreateEntity(name));
-        ((Guid)entity.Results["EntityId"]).Should().Be(Store.GetEntity(name)!.MetadataId!.Value);
-
-        var attribute = await SoapAsync(new CreateAttributeRequest
-        {
-            EntityName = name,
-            Attribute = new PicklistAttributeMetadata
-            {
-                LogicalName = "new_color", SchemaName = "new_Color", DisplayName = Label("Color"),
-                OptionSet = new OptionSetMetadata { IsGlobal = true, Name = optionSetName },
-            },
-        });
-        ((Guid)attribute.Results["AttributeId"]).Should().NotBeEmpty();
-
-        var relationshipName = $"new_soap_mm_{_run}";
-        await SoapAsync(new CreateManyToManyRequest
-        {
-            ManyToManyRelationship = new ManyToManyRelationshipMetadata
-            {
-                SchemaName = relationshipName, Entity1LogicalName = name, Entity2LogicalName = TestEntities.Project,
-            },
-            IntersectEntitySchemaName = relationshipName,
-        });
-
-        var relationship = await SoapAsync(new RetrieveRelationshipRequest { Name = relationshipName });
-        relationship.Results["RelationshipMetadata"].Should().BeOfType<ManyToManyRelationshipMetadata>()
-            .Which.Entity2LogicalName.Should().Be(TestEntities.Project);
-        var retrieved = await SoapAsync(new RetrieveOptionSetRequest { Name = optionSetName });
-        retrieved.Results["OptionSetMetadata"].Should().BeOfType<OptionSetMetadata>()
-            .Which.Options.Single().Label.LocalizedLabels.Single().Label.Should().Be("Red");
-
-        await SoapAsync(new DeleteRelationshipRequest { Name = relationshipName });
-        await SoapAsync(new DeleteEntityRequest { LogicalName = name });
-        Store.GetEntity(name).Should().BeNull();
     }
 }

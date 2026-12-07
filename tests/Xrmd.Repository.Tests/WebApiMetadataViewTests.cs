@@ -5,20 +5,19 @@ namespace Xrmd.Repository.Tests;
 
 /// <summary>
 /// S.2f6a: the Web API reads table, column and relationship definitions on the model (<c>Xrmd.Model.Metadata</c>), not through the SDK
-/// view of the metadata store. The code of each file but the two metadata endpoints (outside comments and string literals) names no
+/// view of the metadata store. The code of each file but the metadata endpoint (outside comments and string literals) names no
 /// SDK metadata class, calls no SDK view read and has no <c>using Xrmd.Metadata.Sdk;</c>; the OData layer files use no SDK namespace
 /// at all.
 /// </summary>
 public sealed class WebApiMetadataViewTests
 {
     /// <summary>
-    /// The files that keep the SDK view: <c>MetadataController.cs</c> (the metadata definitions as JSON, S.2f6d) and
-    /// <c>OrganizationSoapEndpoint.cs</c> (the SOAP endpoint, S.2i). Every other file reads metadata on the model (S.2f6a Tasks 2
-    /// and 3: the OData layer, the entity-set routes, the actions and the functions).
+    /// The file that keeps the SDK view: <c>MetadataController.cs</c> (the metadata definitions as JSON, S.2f6d). Every other file
+    /// reads metadata on the model (S.2f6a Tasks 2 and 3: the OData layer, the entity-set routes, the actions and the functions).
     /// </summary>
     private static readonly string[] ViewFiles =
     [
-        "src/Xrmd.WebApi/MetadataController.cs", "src/Xrmd.WebApi/OrganizationSoapEndpoint.cs",
+        "src/Xrmd.WebApi/MetadataController.cs",
     ];
 
     private static readonly Regex ViewUsing = new(@"\bXrmd\.Metadata\.Sdk\b", RegexOptions.CultureInvariant);

@@ -140,7 +140,7 @@ public sealed class CalculatedWriteTests(XrmdFixture fx) : IAsyncLifetime
         catch (XrmdValidationException ex)
         {
             // In process the store's refusal arrives as the validation error itself; every front end answers it with
-            // 400 0x80040203 (ODataErrorMiddleware, the SOAP fault), which the Web API tests assert on the wire.
+            // 400 0x80040203 (ODataErrorMiddleware), which the Web API tests assert on the wire.
             return ex.Message;
         }
         catch (XrmdFaultException ex)

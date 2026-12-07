@@ -4,7 +4,7 @@ using Xrmd.Core.Errors;
 namespace Xrmd.Core;
 
 /// <summary>
-/// The <c>UnMaskedData</c> optional parameter of Retrieve and RetrieveMultiple (a request parameter on the SDK and SOAP, a
+/// The <c>UnMaskedData</c> optional parameter of Retrieve and RetrieveMultiple (a request parameter on the SDK, a
 /// query option on the Web API). xrmverse has no masking (ruling F5): asking for unmasked data is a 400 rather than a
 /// request that silently means nothing; false, or leaving it out, is accepted. The core Retrieve and RetrieveMultiple refuse
 /// it (<c>CoreOperations</c>), so every path through the pipeline is covered, the plug-in service included; the

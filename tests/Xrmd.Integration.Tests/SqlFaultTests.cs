@@ -4,15 +4,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
@@ -163,30 +160,6 @@ public sealed class SqlFaultTests(XrmdFixture fx)
             var error = JsonNode.Parse(await res.Content.ReadAsStringAsync())!["error"]!;
             error["code"]!.GetValue<string>().Should().Be(code);
             error["message"]!.GetValue<string>().Should().Contain(text).And.Contain("Retry the request");
-        }
-    }
-
-    [Fact]
-    public async Task Soap_returns_the_code()
-    {
-        var deadlock = await DeadlockAsync(fx.ConnectionString);
-        var timeout = await TimeoutAsync();
-        foreach (var (ex, code) in new[] { (deadlock, DeadlockCode), (timeout, TimeoutCode) })
-        {
-            await using var app = await HostAsync(ex);
-            var body = OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(
-                new CreateRequest { Target = new Entity(Log) { ["pb_name"] = "x" } }));
-            using var req = new HttpRequestMessage(HttpMethod.Post, "XRMServices/2011/Organization.svc/web")
-            {
-                Content = new StringContent(body, Encoding.UTF8, "text/xml"),
-            };
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-            using var res = await app.CreateClient().SendAsync(req);
-            res.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-            XNamespace contracts = "http://schemas.microsoft.com/xrm/2011/Contracts";
-            var detail = XDocument.Parse(await res.Content.ReadAsStringAsync()).Descendants(contracts + "OrganizationServiceFault").Single();
-            ((int)detail.Element(contracts + "ErrorCode")!).Should().Be(code);
-            ((string)detail.Element(contracts + "Message")!).Should().Contain("Retry the request");
         }
     }
 

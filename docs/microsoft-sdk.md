@@ -4,7 +4,7 @@
 
 ## Introduction
 
-The Microsoft SDK is the set of assemblies that plug-ins, clients and the SOAP endpoint are built on. It is not open source,
+The Microsoft SDK is the set of assemblies that plug-ins and custom workflow activities are built on. It is not open source,
 so **xrmverse does not ship it**: no image, release archive or package contains it. You download it yourself, once, after
 accepting Microsoft's license terms ("bring your own SDK"). The `xrmd sdk` commands do the download, check it and record
 your acceptance.
@@ -111,6 +111,59 @@ when there is none.
 | `GET /admin/health` | `sdkMode`, `sdkVersion` (null in mode `none`), and `workflowSdkVersion` (null without the workflow SDK) |
 | `xrmd server doctor` (`GET /admin/doctor`) | `sdk` check: an error, naming `xrmd sdk install`, when the loaded SDK is not the pinned one. `sdk-workflow` check: a warning, naming the file, the folder and `xrmd sdk install`, when the workflow SDK is missing or is not the pinned one |
 
+## SOAP organization service
+
+The SOAP organization service is **removed in every organization** (from the release that removed the SOAP endpoint), in organizations that use the Microsoft SDK
+and in SDK-free ones alike. Its route, `/XRMServices/2011/Organization.svc/web`, stays only to give SOAP clients an explicit
+answer instead of a silent failure:
+
+- HTTP **501**, `text/xml; charset=utf-8`, with a SOAP 1.1 fault (`s:Client`);
+- its `OrganizationServiceFault` detail has the error code `0x80090900` (FeatureNotAvailable), the `HelpLink` of this section
+  and the text `The SOAP organization service is not available; use the Web API instead. See
+  https://xrmverse.com/docs/microsoft-sdk#soap-organization-service`;
+- the request body is not read, so every SOAP message gets the same answer. A Dataverse SDK client raises it as its usual
+  `FaultException<OrganizationServiceFault>` with this text.
+
+`RetrieveCurrentOrganization` still lists the `OrganizationService` endpoint, because its answer has Dataverse's shape and
+Web API clients read it; that URL leads to the answer above.
+
+### Compared with Dataverse
+
+Dataverse serves the organization service over SOAP to the .NET SDK clients. xrmverse serves the Web API only.
+
+### What no longer connects
+
+`ServiceClient` (`Microsoft.PowerPlatform.Dataverse.Client`), `CrmServiceClient`, the Plugin Registration Tool, the Power
+Platform CLI (`pac`) and the tools built on them (XrmToolBox tools among them) use the SOAP organization service, so they do
+not connect to any xrmverse organization.
+
+### What connects
+
+- Clients of the Web API (OData v4), with a token from MSAL or any OAuth 2.0 library: from Microsoft Entra ID, or from the
+  [local identity provider](local-idp.md), whose `/adfs` sign-in and Dataverse-shaped `WWW-Authenticate` challenge stay for
+  them.
+- The CLI (`xrmd`), the web admin, the Admin API and [MCP](mcp.md).
+
+### How to move
+
+| You used | Use instead |
+|---|---|
+| `ServiceClient` or `CrmServiceClient` code | The Web API: `https://<host>/api/data/v9.2/`, with the same tables and messages, except the operations listed in [Known issues](known-issues.md#pipeline-workflows-and-integrations) (custom actions, assigning a process definition, the history of a deleted table) |
+| The Plugin Registration Tool | `xrmd plugin register` and `xrmd plugin step add`, the Web API (rows of `pluginassembly`, `plugintype`, `sdkmessageprocessingstep`) or MCP; see [Plug-ins](plugins.md#registration) |
+| `pac solution import` and `export` | `xrmd solution import` and `xrmd solution export`, or the Web API actions `ImportSolution` and `ExportSolution`; see [Solutions](solutions.md) |
+| A script or tool built on the SDK client | The Web API, the CLI or MCP |
+
+### Plug-ins and custom workflow activities
+
+In an organization that uses the Microsoft SDK, SDK plug-ins and custom workflow activities still run: they get their
+organization service in process, from `IOrganizationServiceFactory`, not over SOAP. An SDK-free organization refuses them,
+as before (see [SDK-free servers](#sdk-free-servers)).
+
+### Upgrading
+
+After an upgrade to the release that removed the SOAP endpoint, SOAP clients no longer connect to any organization of the installation. Move them
+to the Web API, the CLI or MCP as above before you upgrade. Nothing in the database changes.
+
 ## SDK-free servers
 
 **Experimental.** An SDK-free server never loads the Microsoft SDK, so you install none. This release has the mode, the
@@ -120,7 +173,7 @@ and says which component still needs the SDK (see [Known limits](#known-limits))
 ### Introduction
 
 An SDK-free server is meant for apps that are born on xrmverse: they use the Web API, webhooks, service endpoints and
-workflows, and they do not bring Microsoft SDK plug-ins or a SOAP client. The mode is the setting `Sdk:Mode` (environment
+workflows, and they do not bring Microsoft SDK plug-ins or custom workflow activities. The mode is the setting `Sdk:Mode` (environment
 variable `XRMD_SDK_MODE`): `standard` (the default) or `none`. Any other value is refused at startup with exit code 3 and the
 message `Sdk:Mode '<value>' is not valid: use 'standard' or 'none'.`
 
@@ -146,7 +199,7 @@ section:
 
 | Feature | Answer |
 |---|---|
-| SOAP endpoint (`/XRMServices/2011/Organization.svc`) | HTTP 501 with a SOAP fault |
+| SOAP organization service (`/XRMServices/2011/Organization.svc/web`) | HTTP 501 with a SOAP fault, as in every organization: see [SOAP organization service](#soap-organization-service) |
 | Creating or updating a `pluginassembly`, creating a `plugintype` (Web API, CLI) | HTTP 400 |
 | `POST /admin/migrate/packages` and `/admin/migrate/runs`, and the MCP tool that starts a migration | HTTP 400: no migration from Dataverse (the MCP tool answers with a tool error carrying the same message, not an HTTP status) |
 | Importing a solution that carries plug-in assemblies | Refused, through the same check as the two rows above |
@@ -176,4 +229,5 @@ Reporting: `GET /admin/health` has `sdkMode`, and `sdkVersion` is null; `xrmd se
 ## See also
 
 - [Getting started (Docker)](getting-started.md), [Installing xrmverse](install.md)
-- [Plug-ins](plugins.md), [Classic workflows](workflows.md), [SDK-free servers](#sdk-free-servers)
+- [Plug-ins](plugins.md), [Classic workflows](workflows.md), [SOAP organization service](#soap-organization-service),
+  [SDK-free servers](#sdk-free-servers)

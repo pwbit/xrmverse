@@ -251,7 +251,7 @@ observed on the code before S.2f5c with a model request built in a scratch test 
    step on RetrieveMultiple of the probe table, answered (one row; the step held a `QueryExpression`, and the core got a
    `RecordQuery`, the step's view read back in).
 
-**No public door produces any of the three.** The organization service, SOAP and a plug-in's own service cross an SDK
+**No public door produces any of the three.** The organization service and a plug-in's own service cross an SDK
 request through a mirror, which kept a top-level `PagingInfo` as its own twin before S.2f5c (since S.2f5c it
 crosses as its `QueryPaging` twin, and the caller keeps its own instance) and twins `QueryExpression`, `QueryByAttribute` and `FetchExpression` into model definitions; the Web API,
 MCP and the CLI build SDK requests for these messages; the Web API and TDS queries reach the core as a model query

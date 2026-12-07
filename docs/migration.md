@@ -321,7 +321,7 @@ md|json|csv]` (csv: the issues), `xrmd migrate cancel <runId>` and `xrmd migrate
 #### The lock
 
 From the start until the run is finalized, the organization is locked: every write (Web API, `$batch`
-parts, SOAP, MCP, file uploads, the Admin API) is a **503** with code `0x80040216`, "The organization is being
+parts, MCP, file uploads, the Admin API) is a **503** with code `0x80040216`, "The organization is being
 migrated…". Reads go through. The lock survives a restart. While it is on, the asynchronous worker runs only the
 migration job, and the audit, change tracking and elastic TTL clean-ups skip their passes.
 

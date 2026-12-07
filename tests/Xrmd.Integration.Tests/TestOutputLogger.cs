@@ -3,7 +3,7 @@ using Xunit.Abstractions;
 
 namespace Xrmd.Integration.Tests;
 
-/// <summary>An <see cref="ILogger"/> that writes to the xunit test output (for clients under test, e.g. ServiceClient).</summary>
+/// <summary>An <see cref="ILogger"/> that writes to the xunit test output (for clients under test).</summary>
 public sealed class TestOutputLogger(ITestOutputHelper output, LogLevel minimum = LogLevel.Information) : ILogger
 {
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;

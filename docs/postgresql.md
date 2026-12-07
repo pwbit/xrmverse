@@ -5,7 +5,7 @@
 ## Introduction
 
 An xrmverse server can keep its organizations on **PostgreSQL 16 or later** instead of SQL Server. Clients do not see the
-difference: the Web API, the SDK (SOAP), FetchXML, QueryExpression, OData, the web admin and the CLI work the same way, and
+difference: the Web API, the SDK (a plug-in's organization service), FetchXML, QueryExpression, OData, the web admin and the CLI work the same way, and
 the same organization answers the same way on either engine. The engine is chosen once per server, when you create the
 installation; every organization of that server uses it.
 
@@ -187,7 +187,7 @@ Every feature runs on PostgreSQL. One query construct is refused where it is com
 | Front end | What the caller gets |
 |---|---|
 | Web API and Admin API | HTTP **501**, `{"error":{"code":"0x80040216","message":"'<feature>' is not available on PostgreSQL organizations yet."}}` |
-| SDK (SOAP), plug-ins | An `OrganizationServiceFault` with `ErrorCode` `0x80040216` (-2147220970) and the same message (HTTP 500, as every SOAP fault) |
+| Plug-ins (their organization service) | An `OrganizationServiceFault` with `ErrorCode` `0x80040216` (-2147220970) and the same message |
 | MCP | A tool error with the same message |
 | CLI commands that call the server | The same message, exit code 1 (server 5xx) |
 

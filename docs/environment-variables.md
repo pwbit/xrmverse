@@ -50,7 +50,7 @@ Every organization has two user-owned tables with the Dataverse names (details i
 100000005 Secret. The relationship `environmentvariabledefinition_environmentvariablevalue` cascades Delete, Assign and
 Reparent: deleting a definition deletes its value.
 
-They are ordinary tables for every read path: the SDK, SOAP, the Web API, FetchXML and QueryExpression, including the usual
+They are ordinary tables for every read path: the SDK, the Web API, FetchXML and QueryExpression, including the usual
 helper code that queries the definition with an outer link to its value. The Basic User role reads both at Global depth, so
 plug-ins and form scripts read them as the calling user; System Administrator and System Customizer hold every privilege on
 them.

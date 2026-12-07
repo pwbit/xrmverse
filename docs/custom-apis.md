@@ -7,7 +7,7 @@
 A custom API is a message that a solution defines: a name, how it is bound, its request parameters, its response
 properties and, usually, the plug-in type that does the work. xrmverse imports the custom API definitions of a solution
 exported from Dataverse, lets you create and change them directly (see [Authoring](#authoring)), and runs them: they can
-be called through the SDK (`OrganizationRequest` by name), the SOAP endpoint and the Web API, with the plug-in type as
+be called through the Web API and through the SDK (`OrganizationRequest` by name, from a plug-in's organization service), with the plug-in type as
 the main operation. Custom actions (a custom `sdkmessage` row) keep working as before; see
 [Plug-ins](plugins.md). XAML actions (classic processes of category 3) are a third kind of message; see
 [Custom APIs, XAML actions and custom actions](#custom-apis-xaml-actions-and-custom-actions).
@@ -20,8 +20,8 @@ Microsoft's own description of the feature is on Learn:
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
 | Import from a Dataverse export | APIs, parameters and properties of every binding and type | Same; Power Fx custom APIs are refused |
-| Authoring | SDK, SOAP, Web API and CLI Creates | Narrower: no deep insert, managed APIs never changed in place |
-| Calling | SDK by name, SOAP, Web API | Differs: Web API names are case-sensitive; only the `tag` optional parameter |
+| Authoring | Web API, SDK and CLI Creates | Narrower: no deep insert, managed APIs never changed in place |
+| Calling | Web API, SDK by name | Differs: Web API names are case-sensitive; only the `tag` optional parameter |
 | Main operation | the registered plug-in type | Same idea; runs as a stand-in step |
 | Business events, background operations | not available | Narrower |
 
@@ -30,7 +30,7 @@ Microsoft's own description of the feature is on Learn:
 | Task | How | Chapter |
 |---|---|---|
 | Bring APIs from Dataverse | solution import | [What is imported](#what-is-imported) |
-| Create an API | SDK, SOAP, Web API or `xrmd customapi create` | [Authoring](#authoring) |
+| Create an API | Web API, SDK or `xrmd customapi create` | [Authoring](#authoring) |
 | Call it | `OrganizationRequest` by name, or a Web API action/function | [Binding and calling](#binding-and-calling) |
 | Understand an error | validation and error codes | [Validation and error codes](#validation-and-error-codes) |
 | Add steps to its message | plug-in registration | [The main operation and steps](#the-main-operation-and-steps) |
@@ -136,7 +136,7 @@ Each API owns one `sdkmessage` row (`name` = the unique name, `categoryname` `Cu
 
 ## Authoring
 
-The three tables are written like any other table, over the SDK, SOAP and the Web API, by a user who holds the Create,
+The three tables are written like any other table, over the Web API and the SDK, by a user who holds the Create,
 Write or Delete privilege on them (System Administrator, System Customizer). A custom API made this way is callable by
 the next request, with no restart, and `$metadata` lists it. The API's `sdkmessage` and `sdkmessagefilter` rows are
 created, updated and deleted by the server; writing them directly, or creating an `sdkmessage` with an API's name, stays
@@ -173,11 +173,6 @@ service.Create(new Entity("customapiresponseproperty")
     ["customapiid"] = new EntityReference("customapi", apiId),
 });
 ```
-
-### SOAP
-
-The same `Create` requests as the SDK sends: `CreateRequest` with the `customapi` entity, then with the
-parameters and properties.
 
 ### Web API
 
@@ -275,19 +270,20 @@ Calls by internal code (solution import, restore, cascade delete) skip these che
 ### The plug-in that does the work
 
 The plug-in type that does the work is built and registered as for any plug-in (see [Plug-ins](plugins.md));
-registering it with the Plug-in Registration Tool is optional and needs that Microsoft tool, which you bring yourself.
+register it with `xrmd plugin register`, the Web API or MCP. The Plug-in Registration Tool does not connect (see
+[SOAP organization service](microsoft-sdk.md#soap-organization-service)).
 
 ## Binding and calling
 
-### SDK and SOAP
+### SDK
 
 An `OrganizationRequest` whose `RequestName` is the API's unique name (ignoring case), with one entry
 per parameter; for a table-bound API, `Target` is an `EntityReference` to a record of the bound table. The response's
 `Results` hold every declared response property, and its `ResponseName` is the request name as the caller spelled it.
-Through `ServiceClient` this is an ordinary `Execute`:
+From a plug-in it is an ordinary `Execute` of its organization service:
 
 ```csharp
-var response = client.Execute(new OrganizationRequest("op365_ExpireAgentProposals"));
+var response = service.Execute(new OrganizationRequest("op365_ExpireAgentProposals"));
 var count = (int)response.Results["Count"];
 ```
 

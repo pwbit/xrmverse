@@ -7,14 +7,14 @@ using Xrmd.Host;
 
 namespace Xrmd.Integration.Tests;
 
-[CollectionDefinition("serviceclient")]
-public class ServiceClientCollection : ICollectionFixture<ServiceClientFixture>;
+[CollectionDefinition("kestrel-host")]
+public class KestrelHostCollection : ICollectionFixture<KestrelHostFixture>;
 
 /// <summary>
-/// Its own SQL Server container + the xrmd host on Kestrel at <see cref="BaseUrl"/>: ServiceClient opens its own
-/// connections and drops the port of the instance URI, so the host must listen on 127.0.0.1:80.
+/// Its own test database and the xrmd host on a real Kestrel at <see cref="BaseUrl"/> (127.0.0.1:80): Kestrel's request body limits
+/// and the workflow parity scenarios run over real sockets, as a client outside the process sees them (S.2r1, Decision 4).
 /// </summary>
-public sealed class ServiceClientFixture : IAsyncLifetime
+public sealed class KestrelHostFixture : IAsyncLifetime
 {
     public const string BaseUrl = "http://127.0.0.1/";
     public const string OrgName = "Test Org";
@@ -68,8 +68,8 @@ public sealed class ServiceClientFixture : IAsyncLifetime
         catch (Exception ex)
         {
             throw new InvalidOperationException(
-                $"ServiceClient acceptance requires binding {ListenUrl} because ServiceClient drops the port from the instance URI " +
-                $"(binding failed: {ex.Message}). Run as root / with CAP_NET_BIND_SERVICE and with port 80 free.", ex);
+                $"The Kestrel host acceptance tests bind {ListenUrl} (binding failed: {ex.Message}). " +
+                "Run as root / with CAP_NET_BIND_SERVICE and with port 80 free.", ex);
         }
 
         await TestPublishers.EnsureAsync(ConnectionString);

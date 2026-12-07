@@ -20,7 +20,7 @@ using static Xrmd.Integration.Tests.SecurityTestHelper;
 
 namespace Xrmd.Integration.Tests;
 
-/// <summary>The data a Web API or SOAP record team test needs: a template and a record of <c>account</c> (flag on), and a reader.</summary>
+/// <summary>The data a Web API record team test needs: a template and a record of <c>account</c> (flag on), and a reader.</summary>
 internal sealed class RecordTeamSetup(XrmdFixture fx) : IAsyncDisposable
 {
     private readonly List<Guid> _templates = [];

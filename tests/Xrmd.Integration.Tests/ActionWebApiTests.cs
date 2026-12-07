@@ -21,7 +21,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// Issue #343: an activated XAML action (category 3, plan 2.14 W14) is a Web API operation as a custom API is: a global one is
 /// <c>POST {message}</c>, a bound one <c>POST {set}({id})/Microsoft.Dynamics.CRM.{message}</c> with the record of the URL as
-/// <c>Target</c>; its request runs through the organization service as over SOAP, and its outputs are the JSON body. A Draft
+/// <c>Target</c>; its request runs through the organization service, and its outputs are the JSON body. A Draft
 /// (or deactivated) action is the 404 of an unknown segment; <c>$metadata</c> declares the activated ones.
 /// </summary>
 [Collection("xrmd")]

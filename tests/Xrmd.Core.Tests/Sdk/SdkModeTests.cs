@@ -58,7 +58,6 @@ public class SdkModeTests
     public void Refusals_carry_the_docs_link()
     {
         const string link = "https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers";
-        SdkFreeMessages.Soap.Should().Contain(link);
         SdkFreeMessages.PluginAssembly.Should().Contain(link);
         SdkFreeMessages.Migration.Should().Contain(link);
     }

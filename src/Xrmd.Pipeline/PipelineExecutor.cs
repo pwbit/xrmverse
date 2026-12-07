@@ -56,8 +56,8 @@ public sealed record InvocationContext(Caller Caller, Guid InitiatingUserId, int
     /// <summary>
     /// Plan 4.1c: shared variables only the server sets (the <see cref="MailSchema.MailboxDeliveryVariable"/> of a mailbox delivery),
     /// copied into the <c>SharedVariables</c> of this execution and of the nested requests the core issues for it (such as the
-    /// <c>queueitem</c> Create of AddToQueue), never into a request a plug-in or a workflow makes. Built by server code only: no SDK,
-    /// SOAP or Web API parameter and no plug-in reaches it.
+    /// <c>queueitem</c> Create of AddToQueue), never into a request a plug-in or a workflow makes. Built by server code only: no SDK
+    /// or Web API parameter and no plug-in reaches it.
     /// </summary>
     public IReadOnlyDictionary<string, object>? ServerSharedVariables { get; init; }
 

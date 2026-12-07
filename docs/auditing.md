@@ -40,7 +40,7 @@ no audit row.** Whether each detail matches a real Dataverse is not verified unl
 |---|---|
 | CLI `xrmd audit` | `status`, `enable`, `disable`, `retention`, `history`, `delete` (see [CLI xrmd](cli.md)) |
 | Web admin | Audit section (`/manage/audit`): switch the organization on or off, set the retention, browse the audit log. Tables: per-table and per-column switches. Record forms: the record's audit history. It does not delete audit data (see [Web admin](web-admin.md)) |
-| SDK, SOAP and Web API | The metadata properties and the audit messages below |
+| SDK and Web API | The metadata properties and the audit messages below |
 | MCP | The tool `get_audit_history` (see [MCP](mcp.md)) |
 | Solutions | Carry the table and column switches (see [Solutions and auditing](#solutions-and-auditing)) |
 
@@ -151,8 +151,8 @@ advises, the messages below are the contract, and the format may change.
 
 ### Audit messages
 
-The messages run outside the plug-in pipeline (no `sdkmessage` rows, no steps can be registered on them) and work on the SDK,
-SOAP and Web API paths, and from a plug-in's service.
+The messages run outside the plug-in pipeline (no `sdkmessage` rows, no steps can be registered on them) and work on the SDK
+and Web API paths, and from a plug-in's service.
 
 | Message | Privileges | Web API |
 |---|---|---|
@@ -186,7 +186,7 @@ SOAP and Web API paths, and from a plug-in's service.
 
 - History survives the record: the rows of a deleted record, column or table stay readable.
 - A column the table no longer has moves to `DeletedAttributes`.
-- On the Web API the history of a deleted table cannot be named (see [Known limits](#known-limits)); the SDK and SOAP paths reach it.
+- On the Web API the history of a deleted table cannot be named (see [Known limits](#known-limits)); the SDK path (a plug-in's organization service) reaches it.
 
 ## Privileges
 
@@ -268,7 +268,7 @@ write no audit row either).
 | Concurrent metadata edits | The table and column switches of the CLI and the web admin read the full definition and send it back without `If-Match`: a metadata change made by someone else in between can be overwritten |
 | `CanBeChanged` true on a fixed setting | Sent explicitly with an unchanged value, it is ignored, not refused: the server cannot tell it from the default of the SDK object |
 | Web API `ShareAuditDetail` rights | Written as .NET flag names separated by `, ` (`"ReadAccess, WriteAccess"`); Dataverse's exact separator is not verified |
-| Deleted tables on the Web API | `RetrieveRecordChangeHistory` and `DeleteRecordChangeHistory` name the record by its `@odata.type` or entity set, which a deleted table no longer has, so the Web API refuses them with a 400. The SDK and SOAP paths name the table by its logical name and reach that history |
+| Deleted tables on the Web API | `RetrieveRecordChangeHistory` and `DeleteRecordChangeHistory` name the record by its `@odata.type` or entity set, which a deleted table no longer has, so the Web API refuses them with a 400. The SDK path (a plug-in's organization service) names the table by its logical name and reaches that history |
 | Web admin record history | Calls `RetrieveAuditDetails` once per row; one failing call fails that page of 20 (as the CLI's `history` does) |
 
 ### Not verified against a real Dataverse

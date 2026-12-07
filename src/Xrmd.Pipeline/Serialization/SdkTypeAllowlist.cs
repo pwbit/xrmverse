@@ -6,7 +6,7 @@ using Microsoft.Xrm.Sdk;
 namespace Xrmd.Pipeline.Serialization;
 
 /// <summary>
-/// The types the data-contract deserialization of untrusted XML (the <c>asyncoperation.data</c> payload, SOAP requests)
+/// The types the data-contract deserialization of untrusted XML (the <c>asyncoperation.data</c> payload)
 /// accepts: .NET primitives (<see cref="string"/>, <see cref="bool"/>, the integer types, <see cref="float"/>,
 /// <see cref="double"/>, <see cref="decimal"/>, <see cref="char"/>, <see cref="Guid"/>, <see cref="DateTime"/>,
 /// <see cref="DateTimeOffset"/>, <see cref="TimeSpan"/>, <see cref="Uri"/>), the types and enums of the

@@ -155,7 +155,7 @@ With `Entra`, xrmd accepts only **v2.0** tokens (issuer `https://login.microsoft
 
 | Topic | Note |
 |---|---|
-| ServiceClient | `Microsoft.PowerPlatform.Dataverse.Client` drops the port from the URI, so it works only if the server responds on the default port (80/443). Give the organizations host names on 443 (`server init --domain`, see [Installing xrmverse](install.md)), or map `80:5000`; the acceptance tests use Kestrel on port 80 |
+| SDK clients | `ServiceClient`, `CrmServiceClient`, the Plugin Registration Tool and `pac` do not connect: the SOAP organization service is not served. Use the Web API (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)) |
 | Apple Silicon | The `mssql/server:2022-latest` image is `linux/amd64` and runs under emulation (Rosetta/QEMU): startup is slow and SQL Server may take longer to become healthy |
 | Network | The Docker build requires access to `api.nuget.org` for the restore |
 

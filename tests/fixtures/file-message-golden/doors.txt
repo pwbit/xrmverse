@@ -411,7 +411,7 @@ service DeleteFile of a full image:
     blob {id6}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap upload of a file:
+webapi upload of a file:
   arranged:
     data.new_f4files {a:row 206}: 1 row(s)
       new_name: String:"f4 row"
@@ -423,24 +423,16 @@ soap upload of a file:
       new_text: String:"f4 text"
       fileattachment rows: 0
       sessions: 0
-  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
-    FileContinuationToken: String:{token}
-    ResponseName: String:"InitializeFileBlocksUpload"
-    Results: ParameterCollection[1]
-      FileContinuationToken: String:{token}
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
-    FileId: Guid:{id7}
-    FileSizeInBytes: Int64:600
-    ResponseName: String:"CommitFileBlocksUpload"
-    Results: ParameterCollection[2]
-      FileId: Guid:{id7}
-      FileSizeInBytes: Int64:600
+  InitializeFileBlocksUpload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
+  UploadBlock: Status: 204
+  (no body)
+  UploadBlock: Status: 204
+  (no body)
+  CommitFileBlocksUpload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{id7}","FileSizeInBytes":600}
   after the commit:
     data.new_f4files {a:row 206}: 1 row(s)
       new_name: String:"f4 row"
@@ -476,7 +468,7 @@ soap upload of a file:
     blob {id7}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap upload of an image:
+webapi upload of an image:
   arranged:
     data.new_f4files {a:row 207}: 1 row(s)
       new_name: String:"f4 row"
@@ -488,24 +480,16 @@ soap upload of an image:
       new_text: String:"f4 text"
       fileattachment rows: 0
       sessions: 0
-  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
-    FileContinuationToken: String:{token}
-    ResponseName: String:"InitializeFileBlocksUpload"
-    Results: ParameterCollection[1]
-      FileContinuationToken: String:{token}
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
-    FileId: Guid:{id8}
-    FileSizeInBytes: Int64:766
-    ResponseName: String:"CommitFileBlocksUpload"
-    Results: ParameterCollection[2]
-      FileId: Guid:{id8}
-      FileSizeInBytes: Int64:766
+  InitializeFileBlocksUpload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
+  UploadBlock: Status: 204
+  (no body)
+  UploadBlock: Status: 204
+  (no body)
+  CommitFileBlocksUpload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{id8}","FileSizeInBytes":766}
   after the commit:
     data.new_f4files {a:row 207}: 1 row(s)
       new_name: String:"f4 row"
@@ -541,7 +525,7 @@ soap upload of an image:
     blob {id8}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap download of a file:
+webapi download of a file:
   arranged:
     data.new_f4files {a:row 208}: 1 row(s)
       new_name: String:"f4 row"
@@ -573,22 +557,12 @@ soap download of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
-    FileContinuationToken: String:{token}
-    FileName: String:"first.txt"
-    FileSizeInBytes: Int64:600
-    IsChunkingSupported: Boolean:True
-    ResponseName: String:"InitializeFileBlocksDownload"
-    Results: ParameterCollection[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"first.txt"
-      FileSizeInBytes: Int64:600
-      IsChunkingSupported: Boolean:True
-  DownloadBlock: Response: DownloadBlockResponse
-    Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    ResponseName: String:"DownloadBlock"
-    Results: ParameterCollection[1]
-      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+  InitializeFileBlocksDownload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"first.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
+  DownloadBlock: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"base64 of length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09"}
   after the commit:
     data.new_f4files {a:row 208}: 1 row(s)
       new_name: String:"f4 row"
@@ -625,7 +599,7 @@ soap download of a file:
     blob {id9}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap download of a full image:
+webapi download of a full image:
   arranged:
     data.new_f4files {a:row 209}: 1 row(s)
       new_name: String:"f4 row"
@@ -657,22 +631,12 @@ soap download of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
-    FileContinuationToken: String:{token}
-    FileName: String:"new_pic.png"
-    FileSizeInBytes: Int64:766
-    IsChunkingSupported: Boolean:True
-    ResponseName: String:"InitializeFileBlocksDownload"
-    Results: ParameterCollection[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"new_pic.png"
-      FileSizeInBytes: Int64:766
-      IsChunkingSupported: Boolean:True
-  DownloadBlock: Response: DownloadBlockResponse
-    Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    ResponseName: String:"DownloadBlock"
-    Results: ParameterCollection[1]
-      Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  InitializeFileBlocksDownload: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"new_pic.png","FileSizeInBytes":766,"IsChunkingSupported":true}
+  DownloadBlock: Status: 200
+  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"base64 of length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0"}
   after the commit:
     data.new_f4files {a:row 209}: 1 row(s)
       new_name: String:"f4 row"
@@ -709,7 +673,7 @@ soap download of a full image:
     blob {id10}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap DeleteFile of a file:
+webapi DeleteFile of a file:
   arranged:
     data.new_f4files {a:row 210}: 1 row(s)
       new_name: String:"f4 row"
@@ -741,9 +705,8 @@ soap DeleteFile of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Response: DeleteFileResponse
-    ResponseName: String:"DeleteFile"
-    Results: ParameterCollection[0]
+  DeleteFile: Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 210}: 1 row(s)
       new_name: String:"f4 row"
@@ -759,7 +722,7 @@ soap DeleteFile of a file:
     blob {id11}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-soap DeleteFile of a full image:
+webapi DeleteFile of a full image:
   arranged:
     data.new_f4files {a:row 211}: 1 row(s)
       new_name: String:"f4 row"
@@ -791,9 +754,8 @@ soap DeleteFile of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Response: DeleteFileResponse
-    ResponseName: String:"DeleteFile"
-    Results: ParameterCollection[0]
+  DeleteFile: Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 211}: 1 row(s)
       new_name: String:"f4 row"
@@ -809,7 +771,7 @@ soap DeleteFile of a full image:
     blob {id12}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi upload of a file:
+boundary committed upload of a file:
   arranged:
     data.new_f4files {a:row 212}: 1 row(s)
       new_name: String:"f4 row"
@@ -821,16 +783,31 @@ webapi upload of a file:
       new_text: String:"f4 text"
       fileattachment rows: 0
       sessions: 0
-  InitializeFileBlocksUpload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
-  UploadBlock: Status: 204
-  (no body)
-  UploadBlock: Status: 204
-  (no body)
-  CommitFileBlocksUpload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{id13}","FileSizeInBytes":600}
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id13}
+    FileSizeInBytes: Int64:600
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id13}
+      FileSizeInBytes: Int64:600
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id13}
+  committed
   after the commit:
     data.new_f4files {a:row 212}: 1 row(s)
       new_name: String:"f4 row"
@@ -866,7 +843,7 @@ webapi upload of a file:
     blob {id13}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi upload of an image:
+boundary committed upload of an image:
   arranged:
     data.new_f4files {a:row 213}: 1 row(s)
       new_name: String:"f4 row"
@@ -878,16 +855,31 @@ webapi upload of an image:
       new_text: String:"f4 text"
       fileattachment rows: 0
       sessions: 0
-  InitializeFileBlocksUpload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
-  UploadBlock: Status: 204
-  (no body)
-  UploadBlock: Status: 204
-  (no body)
-  CommitFileBlocksUpload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{id14}","FileSizeInBytes":766}
+  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
+    FileContinuationToken: String:{token}
+    ResponseName: String:"InitializeFileBlocksUpload"
+    Results: ParameterCollection[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  UploadBlock: Response: UploadBlockResponse
+    ResponseName: String:"UploadBlock"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
+    FileId: Guid:{id14}
+    FileSizeInBytes: Int64:766
+    ResponseName: String:"CommitFileBlocksUpload"
+    Results: ParameterCollection[2]
+      FileId: Guid:{id14}
+      FileSizeInBytes: Int64:766
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id14}
+  committed
   after the commit:
     data.new_f4files {a:row 213}: 1 row(s)
       new_name: String:"f4 row"
@@ -923,7 +915,7 @@ webapi upload of an image:
     blob {id14}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi download of a file:
+boundary committed download of a file:
   arranged:
     data.new_f4files {a:row 214}: 1 row(s)
       new_name: String:"f4 row"
@@ -955,12 +947,27 @@ webapi download of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"first.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
-  DownloadBlock: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"base64 of length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09"}
+  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
+    FileContinuationToken: String:{token}
+    FileName: String:"first.txt"
+    FileSizeInBytes: Int64:600
+    IsChunkingSupported: Boolean:True
+    ResponseName: String:"InitializeFileBlocksDownload"
+    Results: ParameterCollection[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"first.txt"
+      FileSizeInBytes: Int64:600
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  DownloadBlock: Response: DownloadBlockResponse
+    Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id15}
+  committed
   after the commit:
     data.new_f4files {a:row 214}: 1 row(s)
       new_name: String:"f4 row"
@@ -997,7 +1004,7 @@ webapi download of a file:
     blob {id15}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi download of a full image:
+boundary committed download of a full image:
   arranged:
     data.new_f4files {a:row 215}: 1 row(s)
       new_name: String:"f4 row"
@@ -1029,12 +1036,27 @@ webapi download of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"new_pic.png","FileSizeInBytes":766,"IsChunkingSupported":true}
-  DownloadBlock: Status: 200
-  Content-Type: application/json; odata.metadata=minimal; charset=utf-8
-  {"@odata.context":"http://localhost/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"base64 of length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0"}
+  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
+    FileContinuationToken: String:{token}
+    FileName: String:"new_pic.png"
+    FileSizeInBytes: Int64:766
+    IsChunkingSupported: Boolean:True
+    ResponseName: String:"InitializeFileBlocksDownload"
+    Results: ParameterCollection[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"new_pic.png"
+      FileSizeInBytes: Int64:766
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  DownloadBlock: Response: DownloadBlockResponse
+    Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    ResponseName: String:"DownloadBlock"
+    Results: ParameterCollection[1]
+      Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id16}
+  committed
   after the commit:
     data.new_f4files {a:row 215}: 1 row(s)
       new_name: String:"f4 row"
@@ -1071,7 +1093,7 @@ webapi download of a full image:
     blob {id16}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi DeleteFile of a file:
+boundary committed DeleteFile of a file:
   arranged:
     data.new_f4files {a:row 216}: 1 row(s)
       new_name: String:"f4 row"
@@ -1103,8 +1125,12 @@ webapi DeleteFile of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Status: 204
-  (no body)
+  DeleteFile: Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  committed
   after the commit:
     data.new_f4files {a:row 216}: 1 row(s)
       new_name: String:"f4 row"
@@ -1120,7 +1146,7 @@ webapi DeleteFile of a file:
     blob {id17}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi DeleteFile of a full image:
+boundary committed DeleteFile of a full image:
   arranged:
     data.new_f4files {a:row 217}: 1 row(s)
       new_name: String:"f4 row"
@@ -1152,8 +1178,12 @@ webapi DeleteFile of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Status: 204
-  (no body)
+  DeleteFile: Response: DeleteFileResponse
+    ResponseName: String:"DeleteFile"
+    Results: ParameterCollection[0]
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  committed
   after the commit:
     data.new_f4files {a:row 217}: 1 row(s)
       new_name: String:"f4 row"
@@ -1169,7 +1199,7 @@ webapi DeleteFile of a full image:
     blob {id18}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-boundary committed upload of a file:
+boundary rolled back upload of a file:
   arranged:
     data.new_f4files {a:row 218}: 1 row(s)
       new_name: String:"f4 row"
@@ -1205,43 +1235,22 @@ boundary committed upload of a file:
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 1
     {id19}
-  committed
   after the commit:
     data.new_f4files {a:row 218}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id19}
-      new_doc_name: String:"door.txt"
+      new_doc: null
+      new_doc_name: null
       new_pic: null
       new_picid: null
       new_pic_timestamp: null
       new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id19}
-        filename: String:"door.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 218}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
+      fileattachment rows: 0
       sessions: 0
   after the deletion queue is idle:
-    blob {id19}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id19}: none
     other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary committed upload of an image:
+    staging folders left: 1, blocks 2
+boundary rolled back upload of an image:
   arranged:
     data.new_f4files {a:row 219}: 1 row(s)
       new_name: String:"f4 row"
@@ -1277,43 +1286,22 @@ boundary committed upload of an image:
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 1
     {id20}
-  committed
   after the commit:
     data.new_f4files {a:row 219}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id20}
-      new_pic_timestamp: {volatile}
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
       new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id20}
-        filename: String:"door.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 219}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
+      fileattachment rows: 0
       sessions: 0
   after the deletion queue is idle:
-    blob {id20}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id20}: none
     other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary committed download of a file:
+    staging folders left: 1, blocks 2
+boundary rolled back download of a file:
   arranged:
     data.new_f4files {a:row 220}: 1 row(s)
       new_name: String:"f4 row"
@@ -1365,7 +1353,6 @@ boundary committed download of a file:
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 1
     {id21}
-  committed
   after the commit:
     data.new_f4files {a:row 220}: 1 row(s)
       new_name: String:"f4 row"
@@ -1396,13 +1383,12 @@ boundary committed download of a file:
         statecode: Int32:0
         statuscode: Int32:1
         versionnumber: {rowversion}
-      sessions: 1
-      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+      sessions: 0
   after the deletion queue is idle:
     blob {id21}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-boundary committed download of a full image:
+boundary rolled back download of a full image:
   arranged:
     data.new_f4files {a:row 221}: 1 row(s)
       new_name: String:"f4 row"
@@ -1454,7 +1440,6 @@ boundary committed download of a full image:
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 1
     {id22}
-  committed
   after the commit:
     data.new_f4files {a:row 221}: 1 row(s)
       new_name: String:"f4 row"
@@ -1485,13 +1470,12 @@ boundary committed download of a full image:
         statecode: Int32:0
         statuscode: Int32:1
         versionnumber: {rowversion}
-      sessions: 1
-      session: download, caller {user}, new_f4files.new_pic, file name "new_pic.png", 0 block(s)
+      sessions: 0
   after the deletion queue is idle:
     blob {id22}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-boundary committed DeleteFile of a file:
+boundary rolled back DeleteFile of a file:
   arranged:
     data.new_f4files {a:row 222}: 1 row(s)
       new_name: String:"f4 row"
@@ -1528,23 +1512,42 @@ boundary committed DeleteFile of a file:
     Results: ParameterCollection[0]
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 0
-  committed
   after the commit:
     data.new_f4files {a:row 222}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
+      new_doc: Guid:{id23}
+      new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
       new_pic_timestamp: null
       new_text: String:"f4 text"
-      fileattachment rows: 0
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id23}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 222}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id23}: none
+    blob {id23}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-boundary committed DeleteFile of a full image:
+boundary rolled back DeleteFile of a full image:
   arranged:
     data.new_f4files {a:row 223}: 1 row(s)
       new_name: String:"f4 row"
@@ -1581,283 +1584,26 @@ boundary committed DeleteFile of a full image:
     Results: ParameterCollection[0]
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 0
-  committed
   after the commit:
     data.new_f4files {a:row 223}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id24}: none
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary rolled back upload of a file:
-  arranged:
-    data.new_f4files {a:row 224}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
-    FileContinuationToken: String:{token}
-    ResponseName: String:"InitializeFileBlocksUpload"
-    Results: ParameterCollection[1]
-      FileContinuationToken: String:{token}
-  caller's request: unchanged
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
-    FileId: Guid:{id25}
-    FileSizeInBytes: Int64:600
-    ResponseName: String:"CommitFileBlocksUpload"
-    Results: ParameterCollection[2]
-      FileId: Guid:{id25}
-      FileSizeInBytes: Int64:600
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id25}
-  after the commit:
-    data.new_f4files {a:row 224}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id25}: none
-    other blobs left: 0
-    staging folders left: 1, blocks 2
-boundary rolled back upload of an image:
-  arranged:
-    data.new_f4files {a:row 225}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  InitializeFileBlocksUpload: Response: InitializeFileBlocksUploadResponse
-    FileContinuationToken: String:{token}
-    ResponseName: String:"InitializeFileBlocksUpload"
-    Results: ParameterCollection[1]
-      FileContinuationToken: String:{token}
-  caller's request: unchanged
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  UploadBlock: Response: UploadBlockResponse
-    ResponseName: String:"UploadBlock"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  CommitFileBlocksUpload: Response: CommitFileBlocksUploadResponse
-    FileId: Guid:{id26}
-    FileSizeInBytes: Int64:766
-    ResponseName: String:"CommitFileBlocksUpload"
-    Results: ParameterCollection[2]
-      FileId: Guid:{id26}
-      FileSizeInBytes: Int64:766
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id26}
-  after the commit:
-    data.new_f4files {a:row 225}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id26}: none
-    other blobs left: 0
-    staging folders left: 1, blocks 2
-boundary rolled back download of a file:
-  arranged:
-    data.new_f4files {a:row 226}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id27}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id27}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 226}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
-    FileContinuationToken: String:{token}
-    FileName: String:"first.txt"
-    FileSizeInBytes: Int64:600
-    IsChunkingSupported: Boolean:True
-    ResponseName: String:"InitializeFileBlocksDownload"
-    Results: ParameterCollection[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"first.txt"
-      FileSizeInBytes: Int64:600
-      IsChunkingSupported: Boolean:True
-  caller's request: unchanged
-  DownloadBlock: Response: DownloadBlockResponse
-    Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    ResponseName: String:"DownloadBlock"
-    Results: ParameterCollection[1]
-      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id27}
-  after the commit:
-    data.new_f4files {a:row 226}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id27}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id27}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 226}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id27}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary rolled back download of a full image:
-  arranged:
-    data.new_f4files {a:row 227}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id28}
+      new_picid: Guid:{id24}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 1
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id28}
+        fileattachmentid: Guid:{id24}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 227}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  InitializeFileBlocksDownload: Response: InitializeFileBlocksDownloadResponse
-    FileContinuationToken: String:{token}
-    FileName: String:"new_pic.png"
-    FileSizeInBytes: Int64:766
-    IsChunkingSupported: Boolean:True
-    ResponseName: String:"InitializeFileBlocksDownload"
-    Results: ParameterCollection[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"new_pic.png"
-      FileSizeInBytes: Int64:766
-      IsChunkingSupported: Boolean:True
-  caller's request: unchanged
-  DownloadBlock: Response: DownloadBlockResponse
-    Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    ResponseName: String:"DownloadBlock"
-    Results: ParameterCollection[1]
-      Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id28}
-  after the commit:
-    data.new_f4files {a:row 227}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id28}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id28}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 227}
+        objectid: Guid:{a:row 223}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -1870,156 +1616,12 @@ boundary rolled back download of a full image:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id28}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary rolled back DeleteFile of a file:
-  arranged:
-    data.new_f4files {a:row 228}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id29}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id29}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 228}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  DeleteFile: Response: DeleteFileResponse
-    ResponseName: String:"DeleteFile"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 0
-  after the commit:
-    data.new_f4files {a:row 228}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id29}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id29}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 228}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id29}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-boundary rolled back DeleteFile of a full image:
-  arranged:
-    data.new_f4files {a:row 229}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id30}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id30}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 229}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  DeleteFile: Response: DeleteFileResponse
-    ResponseName: String:"DeleteFile"
-    Results: ParameterCollection[0]
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 0
-  after the commit:
-    data.new_f4files {a:row 229}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id30}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id30}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 229}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id30}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id24}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
 model upload of a file:
   arranged:
-    data.new_f4files {a:row 230}: 1 row(s)
+    data.new_f4files {a:row 224}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2045,12 +1647,410 @@ model upload of a file:
   CommitFileBlocksUpload: Response: Response
     Name: String:"CommitFileBlocksUpload"
     Results: ParameterBag[2]
-      FileId: Guid:{id31}
+      FileId: Guid:{id25}
       FileSizeInBytes: Int64:600
   caller's request: unchanged
   fileattachment rows of the case in the transaction: 1
-    {id31}
+    {id25}
   committed
+  after the commit:
+    data.new_f4files {a:row 224}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id25}
+      new_doc_name: String:"door.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id25}
+        filename: String:"door.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 224}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id25}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+model upload of an image:
+  arranged:
+    data.new_f4files {a:row 225}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  InitializeFileBlocksUpload: Response: Response
+    Name: String:"InitializeFileBlocksUpload"
+    Results: ParameterBag[1]
+      FileContinuationToken: String:{token}
+  caller's request: unchanged
+  UploadBlock: Response: Response
+    Name: String:"UploadBlock"
+    Results: ParameterBag[0]
+  caller's request: unchanged
+  UploadBlock: Response: Response
+    Name: String:"UploadBlock"
+    Results: ParameterBag[0]
+  caller's request: unchanged
+  CommitFileBlocksUpload: Response: Response
+    Name: String:"CommitFileBlocksUpload"
+    Results: ParameterBag[2]
+      FileId: Guid:{id26}
+      FileSizeInBytes: Int64:766
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id26}
+  committed
+  after the commit:
+    data.new_f4files {a:row 225}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id26}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id26}
+        filename: String:"door.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 225}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id26}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+model download of a file:
+  arranged:
+    data.new_f4files {a:row 226}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id27}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id27}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 226}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  InitializeFileBlocksDownload: Response: Response
+    Name: String:"InitializeFileBlocksDownload"
+    Results: ParameterBag[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"first.txt"
+      FileSizeInBytes: Int64:600
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  DownloadBlock: Response: Response
+    Name: String:"DownloadBlock"
+    Results: ParameterBag[1]
+      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id27}
+  committed
+  after the commit:
+    data.new_f4files {a:row 226}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id27}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id27}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 226}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+  after the deletion queue is idle:
+    blob {id27}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+model download of a full image:
+  arranged:
+    data.new_f4files {a:row 227}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id28}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id28}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 227}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  InitializeFileBlocksDownload: Response: Response
+    Name: String:"InitializeFileBlocksDownload"
+    Results: ParameterBag[4]
+      FileContinuationToken: String:{token}
+      FileName: String:"new_pic.png"
+      FileSizeInBytes: Int64:766
+      IsChunkingSupported: Boolean:True
+  caller's request: unchanged
+  DownloadBlock: Response: Response
+    Name: String:"DownloadBlock"
+    Results: ParameterBag[1]
+      Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 1
+    {id28}
+  committed
+  after the commit:
+    data.new_f4files {a:row 227}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id28}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id28}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 227}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 1
+      session: download, caller {user}, new_f4files.new_pic, file name "new_pic.png", 0 block(s)
+  after the deletion queue is idle:
+    blob {id28}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+model DeleteFile of a file:
+  arranged:
+    data.new_f4files {a:row 228}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id29}
+      new_doc_name: String:"first.txt"
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id29}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 228}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  DeleteFile: Response: Response
+    Name: String:"DeleteFile"
+    Results: ParameterBag[0]
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  committed
+  after the commit:
+    data.new_f4files {a:row 228}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id29}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+model DeleteFile of a full image:
+  arranged:
+    data.new_f4files {a:row 229}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id30}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id30}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 229}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  DeleteFile: Response: Response
+    Name: String:"DeleteFile"
+    Results: ParameterBag[0]
+  caller's request: unchanged
+  fileattachment rows of the case in the transaction: 0
+  committed
+  after the commit:
+    data.new_f4files {a:row 229}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id30}: none
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+webapi files upload of a file (PATCH in chunks):
+  arranged:
+    data.new_f4files {a:row 230}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  PATCH (start): Status: 200
+  Location: /api/data/v9.2/new_f4filess({a:row 230})/new_doc?sessiontoken={token}
+  x-ms-chunk-size: 4194304
+  (no body)
+  PATCH (bytes 0-299): Status: 206
+  (no body)
+  PATCH (bytes 300-599): Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 230}: 1 row(s)
       new_name: String:"f4 row"
@@ -2086,7 +2086,7 @@ model upload of a file:
     blob {id31}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-model upload of an image:
+webapi files upload of an image (PATCH in chunks):
   arranged:
     data.new_f4files {a:row 231}: 1 row(s)
       new_name: String:"f4 row"
@@ -2098,28 +2098,14 @@ model upload of an image:
       new_text: String:"f4 text"
       fileattachment rows: 0
       sessions: 0
-  InitializeFileBlocksUpload: Response: Response
-    Name: String:"InitializeFileBlocksUpload"
-    Results: ParameterBag[1]
-      FileContinuationToken: String:{token}
-  caller's request: unchanged
-  UploadBlock: Response: Response
-    Name: String:"UploadBlock"
-    Results: ParameterBag[0]
-  caller's request: unchanged
-  UploadBlock: Response: Response
-    Name: String:"UploadBlock"
-    Results: ParameterBag[0]
-  caller's request: unchanged
-  CommitFileBlocksUpload: Response: Response
-    Name: String:"CommitFileBlocksUpload"
-    Results: ParameterBag[2]
-      FileId: Guid:{id32}
-      FileSizeInBytes: Int64:766
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id32}
-  committed
+  PATCH (start): Status: 200
+  Location: /api/data/v9.2/new_f4filess({a:row 231})/new_pic?sessiontoken={token}
+  x-ms-chunk-size: 4194304
+  (no body)
+  PATCH (bytes 0-399): Status: 206
+  (no body)
+  PATCH (bytes 400-765): Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 231}: 1 row(s)
       new_name: String:"f4 row"
@@ -2155,7 +2141,7 @@ model upload of an image:
     blob {id32}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-model download of a file:
+webapi files download of a file (GET $value):
   arranged:
     data.new_f4files {a:row 232}: 1 row(s)
       new_name: String:"f4 row"
@@ -2187,22 +2173,12 @@ model download of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Response: Response
-    Name: String:"InitializeFileBlocksDownload"
-    Results: ParameterBag[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"first.txt"
-      FileSizeInBytes: Int64:600
-      IsChunkingSupported: Boolean:True
-  caller's request: unchanged
-  DownloadBlock: Response: Response
-    Name: String:"DownloadBlock"
-    Results: ParameterBag[1]
-      Data: Byte[]:[600] sha256:841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id33}
-  committed
+  Status: 200
+  Content-Type: application/octet-stream
+  x-ms-file-name: first.txt
+  x-ms-file-size: 600
+  mimetype: text/plain
+  body: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
   after the commit:
     data.new_f4files {a:row 232}: 1 row(s)
       new_name: String:"f4 row"
@@ -2233,13 +2209,12 @@ model download of a file:
         statecode: Int32:0
         statuscode: Int32:1
         versionnumber: {rowversion}
-      sessions: 1
-      session: download, caller {user}, new_f4files.new_doc, file name "first.txt", 0 block(s)
+      sessions: 0
   after the deletion queue is idle:
     blob {id33}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-model download of a full image:
+webapi files download of a full image (GET $value?size=full):
   arranged:
     data.new_f4files {a:row 233}: 1 row(s)
       new_name: String:"f4 row"
@@ -2271,22 +2246,12 @@ model download of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  InitializeFileBlocksDownload: Response: Response
-    Name: String:"InitializeFileBlocksDownload"
-    Results: ParameterBag[4]
-      FileContinuationToken: String:{token}
-      FileName: String:"new_pic.png"
-      FileSizeInBytes: Int64:766
-      IsChunkingSupported: Boolean:True
-  caller's request: unchanged
-  DownloadBlock: Response: Response
-    Name: String:"DownloadBlock"
-    Results: ParameterBag[1]
-      Data: Byte[]:[766] sha256:43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 1
-    {id34}
-  committed
+  Status: 200
+  Content-Type: application/octet-stream
+  x-ms-file-name: new_pic.png
+  x-ms-file-size: 766
+  mimetype: image/png
+  body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
   after the commit:
     data.new_f4files {a:row 233}: 1 row(s)
       new_name: String:"f4 row"
@@ -2317,13 +2282,12 @@ model download of a full image:
         statecode: Int32:0
         statuscode: Int32:1
         versionnumber: {rowversion}
-      sessions: 1
-      session: download, caller {user}, new_f4files.new_pic, file name "new_pic.png", 0 block(s)
+      sessions: 0
   after the deletion queue is idle:
     blob {id34}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-model DeleteFile of a file:
+webapi files delete of a file (DELETE of the column):
   arranged:
     data.new_f4files {a:row 234}: 1 row(s)
       new_name: String:"f4 row"
@@ -2355,12 +2319,8 @@ model DeleteFile of a file:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Response: Response
-    Name: String:"DeleteFile"
-    Results: ParameterBag[0]
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 0
-  committed
+  Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 234}: 1 row(s)
       new_name: String:"f4 row"
@@ -2376,7 +2336,7 @@ model DeleteFile of a file:
     blob {id35}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-model DeleteFile of a full image:
+webapi files delete of an image (DELETE of the column):
   arranged:
     data.new_f4files {a:row 235}: 1 row(s)
       new_name: String:"f4 row"
@@ -2408,12 +2368,8 @@ model DeleteFile of a full image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  DeleteFile: Response: Response
-    Name: String:"DeleteFile"
-    Results: ParameterBag[0]
-  caller's request: unchanged
-  fileattachment rows of the case in the transaction: 0
-  committed
+  Status: 204
+  (no body)
   after the commit:
     data.new_f4files {a:row 235}: 1 row(s)
       new_name: String:"f4 row"
@@ -2429,43 +2385,24 @@ model DeleteFile of a full image:
     blob {id36}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files upload of a file (PATCH in chunks):
+webapi files /Image/download.aspx of the current image (thumbnail and full):
   arranged:
     data.new_f4files {a:row 236}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  PATCH (start): Status: 200
-  Location: /api/data/v9.2/new_f4filess({a:row 236})/new_doc?sessiontoken={token}
-  x-ms-chunk-size: 4194304
-  (no body)
-  PATCH (bytes 0-299): Status: 206
-  (no body)
-  PATCH (bytes 300-599): Status: 204
-  (no body)
-  after the commit:
-    data.new_f4files {a:row 236}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id37}
-      new_doc_name: String:"door.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id37}
+      new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 1
       [0]
         createdby: null
         createdon: DateTime:{date}
         fileattachmentid: Guid:{id37}
-        filename: String:"door.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
         objectid: Guid:{a:row 236}
@@ -2475,35 +2412,90 @@ webapi files upload of a file (PATCH in chunks):
         owningbusinessunit: null
         owningteam: null
         owninguser: null
-        regardingfieldname: String:"new_doc"
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  thumbnail: Status: 200
+  Content-Type: image/png
+  body: length 459 sha256 7F82F4B1444AAC454C5242CE7BD54B6D9A8CC4286906759987531FEECBC36C5F
+  full: Status: 200
+  Content-Type: image/png
+  body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  after the commit:
+    data.new_f4files {a:row 236}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id37}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id37}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 236}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
         statecode: Int32:0
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id37}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id37}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files upload of an image (PATCH in chunks):
+webapi files /Image/download.aspx of a replaced image (thumbnail and full):
   arranged:
     data.new_f4files {a:row 237}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id38}
+      new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
-      fileattachment rows: 0
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id38}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 237}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
       sessions: 0
-  PATCH (start): Status: 200
-  Location: /api/data/v9.2/new_f4filess({a:row 237})/new_pic?sessiontoken={token}
-  x-ms-chunk-size: 4194304
-  (no body)
-  PATCH (bytes 0-399): Status: 206
-  (no body)
-  PATCH (bytes 400-765): Status: 204
-  (no body)
+  thumbnail: Status: 404
+  Content-Type: application/json; odata.metadata=minimal
+  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {id39} in its column 'new_pic'."}}
+  full: Status: 404
+  Content-Type: application/json; odata.metadata=minimal
+  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {id39} in its column 'new_pic'."}}
   after the commit:
     data.new_f4files {a:row 237}: 1 row(s)
       new_name: String:"f4 row"
@@ -2518,7 +2510,7 @@ webapi files upload of an image (PATCH in chunks):
         createdby: null
         createdon: DateTime:{date}
         fileattachmentid: Guid:{id38}
-        filename: String:"door.png"
+        filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
@@ -2539,82 +2531,9 @@ webapi files upload of an image (PATCH in chunks):
     blob {id38}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files download of a file (GET $value):
+webapi files /Image/download.aspx of an unknown image id:
   arranged:
     data.new_f4files {a:row 238}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id39}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id39}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 238}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  Status: 200
-  Content-Type: application/octet-stream
-  x-ms-file-name: first.txt
-  x-ms-file-size: 600
-  mimetype: text/plain
-  body: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-  after the commit:
-    data.new_f4files {a:row 238}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id39}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id39}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 238}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id39}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-webapi files download of a full image (GET $value?size=full):
-  arranged:
-    data.new_f4files {a:row 239}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2632,7 +2551,7 @@ webapi files download of a full image (GET $value?size=full):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 239}
+        objectid: Guid:{a:row 238}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2644,14 +2563,11 @@ webapi files download of a full image (GET $value?size=full):
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 200
-  Content-Type: application/octet-stream
-  x-ms-file-name: new_pic.png
-  x-ms-file-size: 766
-  mimetype: image/png
-  body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+  Status: 404
+  Content-Type: application/json; odata.metadata=minimal
+  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {unknown} in its column 'new_pic'."}}
   after the commit:
-    data.new_f4files {a:row 239}: 1 row(s)
+    data.new_f4files {a:row 238}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2669,7 +2585,7 @@ webapi files download of a full image (GET $value?size=full):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 239}
+        objectid: Guid:{a:row 238}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2685,9 +2601,9 @@ webapi files download of a full image (GET $value?size=full):
     blob {id40}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files delete of a file (DELETE of the column):
+webapi files /Image/download.aspx of a column that is no image column:
   arranged:
-    data.new_f4files {a:row 240}: 1 row(s)
+    data.new_f4files {a:row 239}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: Guid:{id41}
       new_doc_name: String:"first.txt"
@@ -2705,7 +2621,7 @@ webapi files delete of a file (DELETE of the column):
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 240}
+        objectid: Guid:{a:row 239}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2717,26 +2633,47 @@ webapi files delete of a file (DELETE of the column):
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 204
-  (no body)
+  Status: 400
+  Content-Type: application/json; odata.metadata=minimal
+  {"error":{"code":"0x80040203","message":"Attribute 'new_doc' of entity 'new_f4files' is not an image column."}}
   after the commit:
-    data.new_f4files {a:row 240}: 1 row(s)
+    data.new_f4files {a:row 239}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
+      new_doc: Guid:{id41}
+      new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
       new_pic_timestamp: null
       new_text: String:"f4 text"
-      fileattachment rows: 0
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id41}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 239}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id41}: none
+    blob {id41}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files delete of an image (DELETE of the column):
+webapi files /Image/download.aspx of an unknown table:
   arranged:
-    data.new_f4files {a:row 241}: 1 row(s)
+    data.new_f4files {a:row 240}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2754,6 +2691,76 @@ webapi files delete of an image (DELETE of the column):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 240}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  Status: 400
+  Content-Type: application/json; odata.metadata=minimal
+  {"error":{"code":"0x80040203","message":"The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."}}
+  after the commit:
+    data.new_f4files {a:row 240}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id42}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id42}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 240}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id42}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+member FindImageRecordAsync of the current image id:
+  arranged:
+    data.new_f4files {a:row 241}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id43}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id43}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
         objectid: Guid:{a:row 241}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
@@ -2766,29 +2773,12 @@ webapi files delete of an image (DELETE of the column):
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 204
-  (no body)
+  FindImageRecordAsync: Guid:{a:row 241}
   after the commit:
     data.new_f4files {a:row 241}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id42}: none
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-webapi files /Image/download.aspx of the current image (thumbnail and full):
-  arranged:
-    data.new_f4files {a:row 242}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
       new_pic: Thumbnail:[True]
       new_picid: Guid:{id43}
       new_pic_timestamp: {volatile}
@@ -2803,44 +2793,7 @@ webapi files /Image/download.aspx of the current image (thumbnail and full):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 242}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  thumbnail: Status: 200
-  Content-Type: image/png
-  body: length 459 sha256 7F82F4B1444AAC454C5242CE7BD54B6D9A8CC4286906759987531FEECBC36C5F
-  full: Status: 200
-  Content-Type: image/png
-  body: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-  after the commit:
-    data.new_f4files {a:row 242}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id43}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id43}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 242}
+        objectid: Guid:{a:row 241}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2856,9 +2809,9 @@ webapi files /Image/download.aspx of the current image (thumbnail and full):
     blob {id43}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files /Image/download.aspx of a replaced image (thumbnail and full):
+member FindImageRecordAsync of a replaced image id:
   arranged:
-    data.new_f4files {a:row 243}: 1 row(s)
+    data.new_f4files {a:row 242}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2876,7 +2829,7 @@ webapi files /Image/download.aspx of a replaced image (thumbnail and full):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 243}
+        objectid: Guid:{a:row 242}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2888,14 +2841,9 @@ webapi files /Image/download.aspx of a replaced image (thumbnail and full):
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  thumbnail: Status: 404
-  Content-Type: application/json; odata.metadata=minimal
-  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {id45} in its column 'new_pic'."}}
-  full: Status: 404
-  Content-Type: application/json; odata.metadata=minimal
-  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {id45} in its column 'new_pic'."}}
+  FindImageRecordAsync: null
   after the commit:
-    data.new_f4files {a:row 243}: 1 row(s)
+    data.new_f4files {a:row 242}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -2913,7 +2861,7 @@ webapi files /Image/download.aspx of a replaced image (thumbnail and full):
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 243}
+        objectid: Guid:{a:row 242}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2929,27 +2877,27 @@ webapi files /Image/download.aspx of a replaced image (thumbnail and full):
     blob {id44}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files /Image/download.aspx of an unknown image id:
+member FindImageRecordAsync of an unknown image id:
   arranged:
-    data.new_f4files {a:row 244}: 1 row(s)
+    data.new_f4files {a:row 243}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id46}
+      new_picid: Guid:{id45}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 1
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id46}
+        fileattachmentid: Guid:{id45}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 244}
+        objectid: Guid:{a:row 243}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2961,29 +2909,27 @@ webapi files /Image/download.aspx of an unknown image id:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 404
-  Content-Type: application/json; odata.metadata=minimal
-  {"error":{"code":"0x80040217","message":"No record of new_f4files holds the image with Id = {unknown} in its column 'new_pic'."}}
+  FindImageRecordAsync: null
   after the commit:
-    data.new_f4files {a:row 244}: 1 row(s)
+    data.new_f4files {a:row 243}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id46}
+      new_picid: Guid:{id45}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 1
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id46}
+        fileattachmentid: Guid:{id45}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 244}
+        objectid: Guid:{a:row 243}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -2996,14 +2942,14 @@ webapi files /Image/download.aspx of an unknown image id:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id46}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id45}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files /Image/download.aspx of a column that is no image column:
+member FindImageRecordAsync of a column that is no image column (a file column):
   arranged:
-    data.new_f4files {a:row 245}: 1 row(s)
+    data.new_f4files {a:row 244}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id47}
+      new_doc: Guid:{id46}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -3013,13 +2959,13 @@ webapi files /Image/download.aspx of a column that is no image column:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id47}
+        fileattachmentid: Guid:{id46}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 245}
+        objectid: Guid:{a:row 244}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3031,13 +2977,11 @@ webapi files /Image/download.aspx of a column that is no image column:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 400
-  Content-Type: application/json; odata.metadata=minimal
-  {"error":{"code":"0x80040203","message":"Attribute 'new_doc' of entity 'new_f4files' is not an image column."}}
+  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_doc' of entity 'new_f4files' is not an image column."
   after the commit:
-    data.new_f4files {a:row 245}: 1 row(s)
+    data.new_f4files {a:row 244}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id47}
+      new_doc: Guid:{id46}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -3047,13 +2991,13 @@ webapi files /Image/download.aspx of a column that is no image column:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id47}
+        fileattachmentid: Guid:{id46}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 245}
+        objectid: Guid:{a:row 244}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3066,10 +3010,78 @@ webapi files /Image/download.aspx of a column that is no image column:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id47}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id46}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
     other blobs left: 0
     staging folders left: 0, blocks 0
-webapi files /Image/download.aspx of an unknown table:
+member FindImageRecordAsync of a column that is no image column (a text column):
+  arranged:
+    data.new_f4files {a:row 245}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id47}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id47}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 245}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f4files' is not an image column."
+  after the commit:
+    data.new_f4files {a:row 245}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id47}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 1
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id47}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 245}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id47}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+member FindImageRecordAsync of an unknown column:
   arranged:
     data.new_f4files {a:row 246}: 1 row(s)
       new_name: String:"f4 row"
@@ -3101,9 +3113,7 @@ webapi files /Image/download.aspx of an unknown table:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  Status: 400
-  Content-Type: application/json; odata.metadata=minimal
-  {"error":{"code":"0x80040203","message":"The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."}}
+  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_nosuchcolumn' of entity 'new_f4files' is not an image column."
   after the commit:
     data.new_f4files {a:row 246}: 1 row(s)
       new_name: String:"f4 row"
@@ -3139,7 +3149,7 @@ webapi files /Image/download.aspx of an unknown table:
     blob {id48}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-member FindImageRecordAsync of the current image id:
+member FindImageRecordAsync of an unknown table:
   arranged:
     data.new_f4files {a:row 247}: 1 row(s)
       new_name: String:"f4 row"
@@ -3171,7 +3181,7 @@ member FindImageRecordAsync of the current image id:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  FindImageRecordAsync: Guid:{a:row 247}
+  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."
   after the commit:
     data.new_f4files {a:row 247}: 1 row(s)
       new_name: String:"f4 row"
@@ -3207,417 +3217,9 @@ member FindImageRecordAsync of the current image id:
     blob {id49}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
-member FindImageRecordAsync of a replaced image id:
-  arranged:
-    data.new_f4files {a:row 248}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id50}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id50}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 248}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: null
-  after the commit:
-    data.new_f4files {a:row 248}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id50}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id50}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 248}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id50}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-member FindImageRecordAsync of an unknown image id:
-  arranged:
-    data.new_f4files {a:row 249}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id51}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id51}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 249}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: null
-  after the commit:
-    data.new_f4files {a:row 249}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id51}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id51}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 249}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id51}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-member FindImageRecordAsync of a column that is no image column (a file column):
-  arranged:
-    data.new_f4files {a:row 250}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id52}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id52}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 250}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_doc' of entity 'new_f4files' is not an image column."
-  after the commit:
-    data.new_f4files {a:row 250}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id52}
-      new_doc_name: String:"first.txt"
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id52}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 250}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id52}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-member FindImageRecordAsync of a column that is no image column (a text column):
-  arranged:
-    data.new_f4files {a:row 251}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id53}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id53}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 251}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_text' of entity 'new_f4files' is not an image column."
-  after the commit:
-    data.new_f4files {a:row 251}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id53}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id53}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 251}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id53}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-member FindImageRecordAsync of an unknown column:
-  arranged:
-    data.new_f4files {a:row 252}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id54}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id54}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 252}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "Attribute 'new_nosuchcolumn' of entity 'new_f4files' is not an image column."
-  after the commit:
-    data.new_f4files {a:row 252}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id54}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id54}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 252}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id54}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-member FindImageRecordAsync of an unknown table:
-  arranged:
-    data.new_f4files {a:row 253}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id55}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id55}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 253}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  FindImageRecordAsync: Fault: XrmdFaultException 0x80040203 400 "The entity with a name = 'new_f4nosuchtable' with namemapping = 'Logical' was not found in the MetadataCache."
-  after the commit:
-    data.new_f4files {a:row 253}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id55}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 1
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id55}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 253}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id55}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
 admin files phase: the file and the image of a row:
   arranged:
-    data.new_f4files {a:row 254}: 1 row(s)
+    data.new_f4files {a:row 248}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -3632,25 +3234,25 @@ admin files phase: the file and the image of a row:
   modifiedon: kept (the arranged value)
   modifiedby: kept (the other user)
   after the commit:
-    data.new_f4files {a:row 254}: 1 row(s)
+    data.new_f4files {a:row 248}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id56}
+      new_doc: Guid:{id50}
       new_doc_name: String:"migrated.txt"
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id57}
+      new_picid: Guid:{id51}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 2
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id56}
+        fileattachmentid: Guid:{id50}
         filename: String:"migrated.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 254}
+        objectid: Guid:{a:row 248}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3664,13 +3266,13 @@ admin files phase: the file and the image of a row:
       [1]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id57}
+        fileattachmentid: Guid:{id51}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 254}
+        objectid: Guid:{a:row 248}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3683,13 +3285,13 @@ admin files phase: the file and the image of a row:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id56}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    blob {id57}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id50}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id51}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
 admin files phase: a file over new_doc's MaxSizeInKB:
   arranged:
-    data.new_f4files {a:row 255}: 1 row(s)
+    data.new_f4files {a:row 249}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -3701,29 +3303,29 @@ admin files phase: a file over new_doc's MaxSizeInKB:
       sessions: 0
   files: ran
   issues: 1
-    8 error 0x80044a02 new_f4files {a:row 255} : "The file is larger than the maximum size of the column."
+    8 error 0x80044a02 new_f4files {a:row 249} : "The file is larger than the maximum size of the column."
   modifiedon: kept (the arranged value)
   modifiedby: kept (the other user)
   after the commit:
-    data.new_f4files {a:row 255}: 1 row(s)
+    data.new_f4files {a:row 249}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id58}
+      new_picid: Guid:{id52}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 1
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id58}
+        fileattachmentid: Guid:{id52}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 255}
+        objectid: Guid:{a:row 249}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3736,12 +3338,200 @@ admin files phase: a file over new_doc's MaxSizeInKB:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id58}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id52}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
 admin files phase over a row that already has a file and an image:
   arranged:
-    data.new_f4files {a:row 256}: 1 row(s)
+    data.new_f4files {a:row 250}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id53}
+      new_doc_name: String:"first.txt"
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id54}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 2
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id53}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 250}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      [1]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id54}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 250}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  files: ran
+  issues: 0
+  modifiedon: kept (the arranged value)
+  modifiedby: kept (the other user)
+  after the commit:
+    data.new_f4files {a:row 250}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id55}
+      new_doc_name: String:"migrated.txt"
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id56}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 2
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id55}
+        filename: String:"migrated.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 250}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      [1]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id56}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 250}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id53}: none
+    blob {id54}: none
+    blob {id55}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id56}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+admin files phase, then its verification:
+  arranged:
+    data.new_f4files {a:row 251}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: null
+      new_doc_name: null
+      new_pic: null
+      new_picid: null
+      new_pic_timestamp: null
+      new_text: String:"f4 text"
+      fileattachment rows: 0
+      sessions: 0
+  files: ran
+  verification: ran
+  issues: 1
+    10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
+  modifiedon: kept (the arranged value)
+  modifiedby: kept (the other user)
+  after the commit:
+    data.new_f4files {a:row 251}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id57}
+      new_doc_name: String:"migrated.txt"
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id58}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 2
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id57}
+        filename: String:"migrated.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 251}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      [1]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id58}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 251}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id57}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id58}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+admin verification of a row whose file and image are the package's:
+  arranged:
+    data.new_f4files {a:row 252}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: Guid:{id59}
       new_doc_name: String:"first.txt"
@@ -3759,7 +3549,7 @@ admin files phase over a row that already has a file and an image:
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 256}
+        objectid: Guid:{a:row 252}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3779,7 +3569,7 @@ admin files phase over a row that already has a file and an image:
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 256}
+        objectid: Guid:{a:row 252}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3791,15 +3581,73 @@ admin files phase over a row that already has a file and an image:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-  files: ran
-  issues: 0
+  verification: ran
+  issues: 1
+    10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
   modifiedon: kept (the arranged value)
   modifiedby: kept (the other user)
   after the commit:
-    data.new_f4files {a:row 256}: 1 row(s)
+    data.new_f4files {a:row 252}: 1 row(s)
+      new_name: String:"f4 row"
+      new_doc: Guid:{id59}
+      new_doc_name: String:"first.txt"
+      new_pic: Thumbnail:[True]
+      new_picid: Guid:{id60}
+      new_pic_timestamp: {volatile}
+      new_text: String:"f4 text"
+      fileattachment rows: 2
+      [0]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id59}
+        filename: String:"first.txt"
+        filesizeinbytes: Int64:600
+        mimetype: String:"text/plain"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 252}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_doc"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      [1]
+        createdby: null
+        createdon: DateTime:{date}
+        fileattachmentid: Guid:{id60}
+        filename: String:"new_pic.png"
+        filesizeinbytes: Int64:766
+        mimetype: String:"image/png"
+        modifiedby: null
+        modifiedon: DateTime:{date}
+        objectid: Guid:{a:row 252}
+        objectidtype: Int32:{otc}
+        objecttypecode: String:"new_f4files"
+        overriddencreatedon: null
+        owningbusinessunit: null
+        owningteam: null
+        owninguser: null
+        regardingfieldname: String:"new_pic"
+        statecode: Int32:0
+        statuscode: Int32:1
+        versionnumber: {rowversion}
+      sessions: 0
+  after the deletion queue is idle:
+    blob {id59}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {id60}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    other blobs left: 0
+    staging folders left: 0, blocks 0
+admin verification of a row whose file differs from the package:
+  arranged:
+    data.new_f4files {a:row 253}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: Guid:{id61}
-      new_doc_name: String:"migrated.txt"
+      new_doc_name: String:"other.txt"
       new_pic: Thumbnail:[True]
       new_picid: Guid:{id62}
       new_pic_timestamp: {volatile}
@@ -3809,12 +3657,12 @@ admin files phase over a row that already has a file and an image:
         createdby: null
         createdon: DateTime:{date}
         fileattachmentid: Guid:{id61}
-        filename: String:"migrated.txt"
-        filesizeinbytes: Int64:600
+        filename: String:"other.txt"
+        filesizeinbytes: Int64:500
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 256}
+        objectid: Guid:{a:row 253}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -3834,253 +3682,7 @@ admin files phase over a row that already has a file and an image:
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 256}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id59}: none
-    blob {id60}: none
-    blob {id61}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    blob {id62}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-admin files phase, then its verification:
-  arranged:
-    data.new_f4files {a:row 257}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: null
-      new_doc_name: null
-      new_pic: null
-      new_picid: null
-      new_pic_timestamp: null
-      new_text: String:"f4 text"
-      fileattachment rows: 0
-      sessions: 0
-  files: ran
-  verification: ran
-  issues: 1
-    10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
-  modifiedon: kept (the arranged value)
-  modifiedby: kept (the other user)
-  after the commit:
-    data.new_f4files {a:row 257}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id63}
-      new_doc_name: String:"migrated.txt"
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id64}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 2
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id63}
-        filename: String:"migrated.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 257}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      [1]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id64}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 257}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id63}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    blob {id64}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-admin verification of a row whose file and image are the package's:
-  arranged:
-    data.new_f4files {a:row 258}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id65}
-      new_doc_name: String:"first.txt"
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id66}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 2
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id65}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 258}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      [1]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id66}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 258}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  verification: ran
-  issues: 1
-    10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
-  modifiedon: kept (the arranged value)
-  modifiedby: kept (the other user)
-  after the commit:
-    data.new_f4files {a:row 258}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id65}
-      new_doc_name: String:"first.txt"
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id66}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 2
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id65}
-        filename: String:"first.txt"
-        filesizeinbytes: Int64:600
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 258}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      [1]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id66}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 258}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_pic"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      sessions: 0
-  after the deletion queue is idle:
-    blob {id65}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    blob {id66}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
-    other blobs left: 0
-    staging folders left: 0, blocks 0
-admin verification of a row whose file differs from the package:
-  arranged:
-    data.new_f4files {a:row 259}: 1 row(s)
-      new_name: String:"f4 row"
-      new_doc: Guid:{id67}
-      new_doc_name: String:"other.txt"
-      new_pic: Thumbnail:[True]
-      new_picid: Guid:{id68}
-      new_pic_timestamp: {volatile}
-      new_text: String:"f4 text"
-      fileattachment rows: 2
-      [0]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id67}
-        filename: String:"other.txt"
-        filesizeinbytes: Int64:500
-        mimetype: String:"text/plain"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 259}
-        objectidtype: Int32:{otc}
-        objecttypecode: String:"new_f4files"
-        overriddencreatedon: null
-        owningbusinessunit: null
-        owningteam: null
-        owninguser: null
-        regardingfieldname: String:"new_doc"
-        statecode: Int32:0
-        statuscode: Int32:1
-        versionnumber: {rowversion}
-      [1]
-        createdby: null
-        createdon: DateTime:{date}
-        fileattachmentid: Guid:{id68}
-        filename: String:"new_pic.png"
-        filesizeinbytes: Int64:766
-        mimetype: String:"image/png"
-        modifiedby: null
-        modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 259}
+        objectid: Guid:{a:row 253}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4095,29 +3697,29 @@ admin verification of a row whose file differs from the package:
   verification: ran
   issues: 2
     10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
-    10 error verify-file-mismatch new_f4files {a:row 259} new_doc: "The file files/new_f4files/new_doc/{a:row 259} differs from the package (500 bytes in the organization, 600 in the package)."
+    10 error verify-file-mismatch new_f4files {a:row 253} new_doc: "The file files/new_f4files/new_doc/{a:row 253} differs from the package (500 bytes in the organization, 600 in the package)."
   modifiedon: kept (the arranged value)
   modifiedby: kept (the other user)
   after the commit:
-    data.new_f4files {a:row 259}: 1 row(s)
+    data.new_f4files {a:row 253}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id67}
+      new_doc: Guid:{id61}
       new_doc_name: String:"other.txt"
       new_pic: Thumbnail:[True]
-      new_picid: Guid:{id68}
+      new_picid: Guid:{id62}
       new_pic_timestamp: {volatile}
       new_text: String:"f4 text"
       fileattachment rows: 2
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id67}
+        fileattachmentid: Guid:{id61}
         filename: String:"other.txt"
         filesizeinbytes: Int64:500
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 259}
+        objectid: Guid:{a:row 253}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4131,13 +3733,13 @@ admin verification of a row whose file differs from the package:
       [1]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id68}
+        fileattachmentid: Guid:{id62}
         filename: String:"new_pic.png"
         filesizeinbytes: Int64:766
         mimetype: String:"image/png"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 259}
+        objectid: Guid:{a:row 253}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4150,13 +3752,13 @@ admin verification of a row whose file differs from the package:
         versionnumber: {rowversion}
       sessions: 0
   after the deletion queue is idle:
-    blob {id67}: length 500 sha256 EAA3D5D7874CAABEB35BF877320B36E414F935299A65AAE13B39BDB873884A7B
-    blob {id68}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
+    blob {id61}: length 500 sha256 EAA3D5D7874CAABEB35BF877320B36E414F935299A65AAE13B39BDB873884A7B
+    blob {id62}: length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0
     other blobs left: 0
     staging folders left: 0, blocks 0
 admin verification of a row without its file and image:
   arranged:
-    data.new_f4files {a:row 260}: 1 row(s)
+    data.new_f4files {a:row 254}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -4169,12 +3771,12 @@ admin verification of a row without its file and image:
   verification: ran
   issues: 3
     10 info verify-table new_f4files  : "new_f4files: 1 exported, 1 present, 1 sampled"
-    10 error verify-file-missing new_f4files {a:row 260} new_doc: "The file files/new_f4files/new_doc/{a:row 260} of the package is not in the organization."
-    10 error verify-file-missing new_f4files {a:row 260} new_pic: "The file files/new_f4files/new_pic/{a:row 260} of the package is not in the organization."
+    10 error verify-file-missing new_f4files {a:row 254} new_doc: "The file files/new_f4files/new_doc/{a:row 254} of the package is not in the organization."
+    10 error verify-file-missing new_f4files {a:row 254} new_pic: "The file files/new_f4files/new_pic/{a:row 254} of the package is not in the organization."
   modifiedon: kept (the arranged value)
   modifiedby: kept (the other user)
   after the commit:
-    data.new_f4files {a:row 260}: 1 row(s)
+    data.new_f4files {a:row 254}: 1 row(s)
       new_name: String:"f4 row"
       new_doc: null
       new_doc_name: null
@@ -4190,9 +3792,9 @@ admin verification of a row without its file and image:
     staging folders left: 0, blocks 0
 member SweepAsync with a fileattachment table:
   arranged:
-    data.new_f4files {a:row 261}: 1 row(s)
+    data.new_f4files {a:row 255}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id69}
+      new_doc: Guid:{id63}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -4202,13 +3804,13 @@ member SweepAsync with a fileattachment table:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id69}
+        fileattachmentid: Guid:{id63}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 261}
+        objectid: Guid:{a:row 255}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4220,24 +3822,24 @@ member SweepAsync with a fileattachment table:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-    data.new_f4files {a:orphan blob 262}: 0 row(s)
+    data.new_f4files {a:orphan blob 256}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
-    data.new_f4files {a:orphan staging 263}: 0 row(s)
+    data.new_f4files {a:orphan staging 257}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
   after the sweep now:
-    {database}/{id69}: no orphan record, 1 blob(s)
-    {database}/{a:orphan blob 262}: orphan since the first sweep, 1 blob(s)
-    {database}/_upload/{a:orphan staging 263}/: orphan since the first sweep, 1 blob(s)
+    {database}/{id63}: no orphan record, 1 blob(s)
+    {database}/{a:orphan blob 256}: orphan since the first sweep, 1 blob(s)
+    {database}/_upload/{a:orphan staging 257}/: orphan since the first sweep, 1 blob(s)
   after the sweep 25 hours later:
-    {database}/{id69}: no orphan record, 1 blob(s)
-    {database}/{a:orphan blob 262}: no orphan record, 0 blob(s)
-    {database}/_upload/{a:orphan staging 263}/: no orphan record, 0 blob(s)
+    {database}/{id63}: no orphan record, 1 blob(s)
+    {database}/{a:orphan blob 256}: no orphan record, 0 blob(s)
+    {database}/_upload/{a:orphan staging 257}/: no orphan record, 0 blob(s)
   after the commit:
-    data.new_f4files {a:row 261}: 1 row(s)
+    data.new_f4files {a:row 255}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id69}
+      new_doc: Guid:{id63}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -4247,13 +3849,13 @@ member SweepAsync with a fileattachment table:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id69}
+        fileattachmentid: Guid:{id63}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 261}
+        objectid: Guid:{a:row 255}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4265,22 +3867,22 @@ member SweepAsync with a fileattachment table:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-    data.new_f4files {a:orphan blob 262}: 0 row(s)
+    data.new_f4files {a:orphan blob 256}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
-    data.new_f4files {a:orphan staging 263}: 0 row(s)
+    data.new_f4files {a:orphan staging 257}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
   after the deletion queue is idle:
-    blob {id69}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
-    blob {a:orphan blob 262}: none
+    blob {id63}: length 600 sha256 841E7865D01F3E752159CF38190999E8C87698DC72191D91F9320BA0BCC5FD09
+    blob {a:orphan blob 256}: none
     other blobs left: 0
     staging folders left: 0, blocks 0
 member SweepAsync without a fileattachment table:
   arranged:
-    data.new_f4files {a:row 264}: 1 row(s)
+    data.new_f4files {a:row 258}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id70}
+      new_doc: Guid:{id64}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -4290,13 +3892,13 @@ member SweepAsync without a fileattachment table:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id70}
+        fileattachmentid: Guid:{id64}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 264}
+        objectid: Guid:{a:row 258}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4308,24 +3910,24 @@ member SweepAsync without a fileattachment table:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-    data.new_f4files {a:orphan blob 265}: 0 row(s)
+    data.new_f4files {a:orphan blob 259}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
-    data.new_f4files {a:orphan staging 266}: 0 row(s)
+    data.new_f4files {a:orphan staging 260}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
   after the sweep now:
-    {database}/{id70}: orphan since the first sweep, 1 blob(s)
-    {database}/{a:orphan blob 265}: orphan since the first sweep, 1 blob(s)
-    {database}/_upload/{a:orphan staging 266}/: orphan since the first sweep, 1 blob(s)
+    {database}/{id64}: orphan since the first sweep, 1 blob(s)
+    {database}/{a:orphan blob 259}: orphan since the first sweep, 1 blob(s)
+    {database}/_upload/{a:orphan staging 260}/: orphan since the first sweep, 1 blob(s)
   after the sweep 25 hours later:
-    {database}/{id70}: no orphan record, 0 blob(s)
-    {database}/{a:orphan blob 265}: no orphan record, 0 blob(s)
-    {database}/_upload/{a:orphan staging 266}/: no orphan record, 0 blob(s)
+    {database}/{id64}: no orphan record, 0 blob(s)
+    {database}/{a:orphan blob 259}: no orphan record, 0 blob(s)
+    {database}/_upload/{a:orphan staging 260}/: no orphan record, 0 blob(s)
   after the commit:
-    data.new_f4files {a:row 264}: 1 row(s)
+    data.new_f4files {a:row 258}: 1 row(s)
       new_name: String:"f4 row"
-      new_doc: Guid:{id70}
+      new_doc: Guid:{id64}
       new_doc_name: String:"first.txt"
       new_pic: null
       new_picid: null
@@ -4335,13 +3937,13 @@ member SweepAsync without a fileattachment table:
       [0]
         createdby: null
         createdon: DateTime:{date}
-        fileattachmentid: Guid:{id70}
+        fileattachmentid: Guid:{id64}
         filename: String:"first.txt"
         filesizeinbytes: Int64:600
         mimetype: String:"text/plain"
         modifiedby: null
         modifiedon: DateTime:{date}
-        objectid: Guid:{a:row 264}
+        objectid: Guid:{a:row 258}
         objectidtype: Int32:{otc}
         objecttypecode: String:"new_f4files"
         overriddencreatedon: null
@@ -4353,14 +3955,14 @@ member SweepAsync without a fileattachment table:
         statuscode: Int32:1
         versionnumber: {rowversion}
       sessions: 0
-    data.new_f4files {a:orphan blob 265}: 0 row(s)
+    data.new_f4files {a:orphan blob 259}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
-    data.new_f4files {a:orphan staging 266}: 0 row(s)
+    data.new_f4files {a:orphan staging 260}: 0 row(s)
       fileattachment rows: 0
       sessions: 0
   after the deletion queue is idle:
-    blob {id70}: none
-    blob {a:orphan blob 265}: none
+    blob {id64}: none
+    blob {a:orphan blob 259}: none
     other blobs left: 0
     staging folders left: 0, blocks 0

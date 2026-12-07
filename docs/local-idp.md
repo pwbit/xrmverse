@@ -12,10 +12,10 @@ ID tenant is needed, and nothing leaves your network to sign in. This page is th
 | Area | xrmverse Local mode | Compared with Dataverse |
 |---|---|---|
 | Identity provider | The server's own IdP, endpoints under `/adfs/*` | **Extra**: Dataverse signs in with Entra ID only |
-| Flows | Client credentials, authorization code with PKCE, device code, refresh tokens | Covers what `ServiceClient` and the xrmverse tools use |
+| Flows | Client credentials, authorization code with PKCE, device code, refresh tokens | Covers what MSAL-based Web API clients and the xrmverse tools use |
 | Multi-factor | Password plus optional TOTP | **Narrower** than Entra policies (no conditional access) |
 | Application users | A confidential client bound to any enabled `systemuser` you choose | **Differs**: there is no `systemuser.applicationid` |
-| Power Platform CLI (`pac`) | Not supported | **Narrower**: `pac` hard-codes Microsoft's authorities |
+| Power Platform CLI (`pac`) | Does not connect | **Narrower**: `pac` uses the SOAP organization service, which xrmverse does not serve |
 | Transport | HTTPS only | Same as the cloud service |
 
 ### Tasks at a glance
@@ -25,7 +25,7 @@ ID tenant is needed, and nothing leaves your network to sign in. This page is th
 | Create an environment in Local mode | `xrmd server init --auth local` | [Create an environment](#create-an-environment) |
 | Give a user a password, TOTP | `xrmd idp user set-password`, `xrmd idp user totp enable` | [Users and TOTP](#users-and-totp) |
 | Let a service sign in | `xrmd idp client add --app-user` | [Services](#services) |
-| Connect from .NET | `ServiceClient` connection strings | [Connect with ServiceClient](#connect-with-serviceclient) |
+| Connect from .NET | MSAL.NET and the Web API | [Connect a Web API client](#connect-a-web-api-client) |
 | Move to Entra later | Remap `azureactivedirectoryobjectid` | [Moving from Local to Entra](#moving-from-local-to-entra) |
 
 ## When to choose Local
@@ -41,7 +41,7 @@ Choose Entra ([Installing xrmverse](install.md#4-entra-app-registrations)) when 
 ### How it works
 
 Local mode serves the OAuth 2.0 endpoints under `/adfs/*` of the environment's own host. They follow the layout of Active
-Directory Federation Services, because that is what `ServiceClient` expects from an on-premises server.
+Directory Federation Services, so MSAL and other OAuth 2.0 libraries find them as they find an on-premises server's.
 
 | Flow | Used by |
 |---|---|
@@ -134,36 +134,35 @@ For a desktop application that signs a person in with a browser, make a public c
 xrmd idp client add --name "my tool" --public --redirect-uri http://localhost
 ```
 
-## Connect with ServiceClient
+## Connect a Web API client
 
-Use the environment's URL with the audience as the host. `ServiceClient` drops the port of the URL, so Local mode listens on 443.
-
-Service (client credentials):
-
-```csharp
-var client = new ServiceClient(
-    "AuthType=ClientSecret;Url=https://acme.example.com;ClientId=<client id>;ClientSecret=<secret>");
-```
-
-Person, interactive, with a public client (the browser opens the local sign-in page):
+Use the environment's URL with the audience as the host, the authority `https://<host>/adfs/` and the scope
+`https://<host>/.default`. Then call the Web API with the token. For example, with MSAL.NET and a service (client
+credentials):
 
 ```csharp
-var client = new ServiceClient(
-    "AuthType=OAuth;Url=https://acme.example.com;Username=kim@example.com;" +
-    "ClientId=<public client id>;RedirectUri=http://localhost;LoginPrompt=Auto");
+var msal = ConfidentialClientApplicationBuilder.Create("<client id>")
+    .WithClientSecret("<secret>")
+    .WithAuthority("https://acme.example.com/adfs/", validateAuthority: true)
+    .Build();
+var token = await msal.AcquireTokenForClient(["https://acme.example.com/.default"]).ExecuteAsync();
+
+using var http = new HttpClient { BaseAddress = new Uri("https://acme.example.com/api/data/v9.2/") };
+http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+var me = await http.GetStringAsync("WhoAmI");
 ```
 
-With your own token source (for example MSAL.NET and the device-code flow against `https://acme.example.com/adfs/`):
+A person signs in the same way with a public client (`xrmd idp client add --public`) and MSAL's interactive or device-code
+flow. A Web API request without a token gets a 401 whose `WWW-Authenticate` header names the authorization URI, as Dataverse
+does, so a client can discover the authority. The integration tests `Idp/ClientCredentialsTests` (client credentials) and
+`Idp/InteractiveFlowTests` (device code) run these flows with MSAL.NET.
 
-```csharp
-var client = new ServiceClient(new Uri("https://acme.example.com"), async resource => await GetTokenAsync(resource));
-```
-
-The first two connection strings are what `ServiceClient` supports for on-premises servers with ADFS. The acceptance tests `ServiceClient_client_secret_works_without_entra` and `ServiceClient_token_provider_works` run the first and third form against a real host (see `tests/Xrmd.Integration.Tests/LocalIdpServiceClientTests.cs`). The interactive `AuthType=OAuth` form is checked by hand.
+`ServiceClient` and `CrmServiceClient` connection strings do not connect: they use the SOAP organization service, which no
+organization serves (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)).
 
 ## HTTPS only
 
-Local mode requires `Auth:Audience` with `https://`. The host refuses to start otherwise, and `server init --auth local` refuses an organization without an `https` URL. There is no HTTP exception: MSAL, which `ServiceClient` uses, rejects authorities that are not HTTPS. Use the production install with certificates ([Certificates](install.md#6-certificates)).
+Local mode requires `Auth:Audience` with `https://`. The host refuses to start otherwise, and `server init --auth local` refuses an organization without an `https` URL. There is no HTTP exception: MSAL rejects authorities that are not HTTPS. Use the production install with certificates ([Certificates](install.md#6-certificates)).
 
 Clients must trust the certificate. With Caddy's internal CA, trust `caddy-root.crt` as described there.
 
@@ -178,9 +177,9 @@ The IdP builds its issuer and URLs from the configured audience. A proxy in fron
 - Access tokens are signed JWTs and are not encrypted; codes and refresh tokens are.
 - Key rotation is not available yet (backlog B1). The signing key is created at the first start and used until then.
 
-## pac is not supported
+## pac does not connect
 
-The Power Platform CLI (`pac auth create --url https://<host>`) does **not** work in Local mode: `pac` has Microsoft's authorities hard-coded and cannot use another identity provider. To move solutions use `xrmd solution import` and `xrmd solution export` (see [Solutions](solutions.md)). With Entra mode `pac` works.
+The Power Platform CLI (`pac`) does **not** connect to xrmverse, in Local mode or with Entra: it uses the SOAP organization service, which no organization serves (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)). To move solutions use `xrmd solution import` and `xrmd solution export` (see [Solutions](solutions.md)).
 
 ## Where the keys are
 

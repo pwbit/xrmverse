@@ -2,8 +2,8 @@
 
 What `tests/Xrmd.Integration.Tests/AuditReadProbeTests.cs` saw of the five audit messages (RetrieveAuditDetails,
 RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and DeleteAuditData) through each
-door: the organization service, SOAP, the core boundary (`CoreSdkBoundary.ExecuteNonPipelineAsync`, what the plug-in service
-and the custom workflow activity service call) and the Web API, and through a real plug-in. They were captured on the code
+door: the organization service, the core boundary (`CoreSdkBoundary.ExecuteNonPipelineAsync`, what the plug-in service and
+the custom workflow activity service call) and the Web API, and through a real plug-in. They were captured on the code
 before `AuditReader`, `AuditFieldSecurity` and `AuditMessages` move from the Dataverse SDK types onto the server's model
 (plan S.2f2, Task 1; items 1 to 5 of the plan's Review Focus). Later tasks keep these files byte-identical. The same
 write-if-missing rule applies as in the other golden directories: a missing file is written once and the test fails, and an
@@ -47,12 +47,12 @@ privilege ids (see `audit-write-golden/README.md`). The files are the same on SQ
 
 Ids are written by role (`kit.Name`): the audit rows by the write that made them (`{a:create}`, `{a:update 1}`,
 `{a:share}`, …, or `{a:audit n}` in `messages.txt`) and their transactions (`{a:transaction of create}`), the records,
-users (`{a:reader}`, and `{a:reader aad}` for its object id), roles, the privileges of the table and the audit privileges by
-name, `{user}` for the administrator, `{businessunit}` for the root business unit, `{unknown}` for the unknown audit id.
+users (`{a:reader}`, and `{a:reader aad}` for its object id), roles, the privileges of the table and the audit privileges
+by name, `{user}` for the administrator, `{businessunit}` for the root business unit, `{unknown}` for the unknown audit id.
 `createdon` (with its formatted value) is taken out of every audit record of an answer, as in `audit-write-golden`'s
-`reads.txt`; its type, kind and formatted value are pinned by `core-response-golden/RetrieveAuditDetails.txt`. The 2001 dates of DeleteAuditData
-stay as they are; Web API dates from 2024 on would be `{date}` (the files hold none). The SOAP fault's timestamp is left
-out. No run id, timestamp, row version or token reaches a file.
+`reads.txt`; its type, kind and formatted value are pinned by `core-response-golden/RetrieveAuditDetails.txt`. The 2001
+dates of DeleteAuditData stay as they are; Web API dates from 2024 on would be `{date}` (the files hold none). No run id,
+timestamp, row version or token reaches a file.
 
 ## Files
 
@@ -121,23 +121,25 @@ out. No run id, timestamp, row version or token reaches a file.
   parameter (400, each printing the type's full name).
 
 `doors.txt`: one `new_f2audited` row created (every column of the table), updated twice (`new_text`, `new_choices` and
-`new_secret`; then `new_big`, `new_choices` and `new_money` cleared), associated with an account, shared (Read and Write) and the share modified (Read); a role given a privilege at
-Deep, then the privilege removed; a second role given a privilege at Global, whose stored depth is then set to 9 in SQL. Then for the
-**service**, **soap** (an `Execute` envelope, the response deserialized as the client does) and the **boundary** (each
-call in a transaction rolled back after): RetrieveAuditDetails of the create and the second update, the relationship, the share and
-the modified share (old and new masks), the role privilege, the removed role privilege (old and new grants) and the depth 9
-row; RetrieveRecordChangeHistory page 1 and page 2 of two rows with the total count (6) (the cookie of
-page 1 sent back); RetrieveAttributeChangeHistory of `new_choices`; the reader's history (no profile for `new_secret`);
+`new_secret`; then `new_big`, `new_choices` and `new_money` cleared), associated with an account, shared (Read and Write)
+and the share modified (Read); a role given a privilege at Deep, then the privilege removed; a second role given a
+privilege at Global, whose stored depth is then set to 9 in SQL. Then for the **service** and the **boundary** (each call
+in a transaction rolled back after): RetrieveAuditDetails of the create and the second update, the relationship, the share
+and the modified share (old and new masks), the role privilege, the removed role privilege (old and new grants) and the
+depth 9 row; RetrieveRecordChangeHistory page 1 and page 2 of two rows with the total count (6) (the cookie of page 1 sent
+back); RetrieveAttributeChangeHistory of `new_choices`; the reader's history (no profile for `new_secret`);
 DeleteRecordChangeHistory of a row of the door's own (rows left: none, or both for the boundary, whose transaction is
 rolled back); DeleteAuditData until 2001-06-30 Utc (rows left: the third and fourth quarters of 2001 and the current one,
 or all for the boundary). Then the **boundary in one transaction**: an audited Update of the row through
-`CoreSdkBoundary.ExecuteCoreAsync`, the history's first page in the same transaction (the new row first, its `createdon` set in the
-transaction after every stamp; total 7), a DeleteRecordChangeHistory of the row (7), the count in the transaction (0), and
-the rows after the rollback (the six again). Then the **webapi**: the same reads (`GET audits({id})/Microsoft.Dynamics.CRM.RetrieveAuditDetails`,
-`GET RetrieveRecordChangeHistory(Target=@t,PagingInfo=@p)`, `GET RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName=@a)`,
-the reader's `GET RetrieveRecordChangeHistory(Target=@t)`), `POST DeleteRecordChangeHistory` and `POST DeleteAuditData`,
-JSON as returned. Last, `AuditHistoryPlugin` registered on Update of the pipe table at stage 20 (the table's auditing on for
-the case): the `pb_data` it stores.
+`CoreSdkBoundary.ExecuteCoreAsync`, the history's first page in the same transaction (the new row first, its `createdon`
+set in the transaction after every stamp; total 7), a DeleteRecordChangeHistory of the row (7), the count in the
+transaction (0), and the rows after the rollback (the six again). Then the **webapi**: the same reads
+(`GET audits({id})/Microsoft.Dynamics.CRM.RetrieveAuditDetails`,
+`GET RetrieveRecordChangeHistory(Target=@t,PagingInfo=@p)`,
+`GET RetrieveAttributeChangeHistory(Target=@t,AttributeLogicalName=@a)`, the reader's
+`GET RetrieveRecordChangeHistory(Target=@t)`), `POST DeleteRecordChangeHistory` and `POST DeleteAuditData`, JSON as
+returned. Last, `AuditHistoryPlugin` registered on Update of the pipe table at stage 20 (the table's auditing on for the
+case): the `pb_data` it stores.
 
 ## Step 1 (checked before the probes)
 
@@ -183,9 +185,9 @@ the case): the `pb_data` it stores.
 
 ## What today's code shows (recorded as it is)
 
-- The five messages answer the same classes and members through the service, SOAP and the boundary. The Web API writes
-  the details without `AuditRecord`, `NewPrivileges` of a share as .NET flag names, and a role privilege's `Depth` as its
-  name (`"Deep"`) or, for an undefined depth, its number (`"9"`).
+- The five messages answer the same classes and members through the service and the boundary. The Web API writes the
+  details without `AuditRecord`, `NewPrivileges` of a share as .NET flag names, and a role privilege's `Depth` as its name
+  (`"Deep"`) or, for an undefined depth, its number (`"9"`).
 - A message name is matched ignoring case; a parameter name is matched as written. A column name of
   RetrieveAttributeChangeHistory is matched as written: `NEW_TEXT` finds no change.
 - A message name is printed in a parameter fault as the caller wrote it (`'retrieveauditdetails'`).
@@ -198,11 +200,6 @@ the case): the `pb_data` it stores.
 
 ## Differences found (Decision 7)
 
-- **SOAP and an undefined privilege depth.** A role privilege grant whose stored depth the SDK does not define (9, written
-  in SQL) is answered by the service and the boundary (`PrivilegeDepth:9`) and by the Web API (`"Depth":"9"`), but through
-  SOAP the response cannot be serialized (the data contract serializer refuses an enum value it does not define): a 500
-  "An unexpected error occurred." No message writes such a depth (`RoleGrantsAsync` reads only the four depths, see
-  `audit-write-golden/README.md`); only a row changed outside the server holds one.
 - **The audit actions in a Web API change set** are refused with the change set guard's 400, as every request that is not
   a record write, `$ref` or action is. Whether Dataverse accepts them in a change set is not verified.
 - No other difference from Dataverse was found that `docs/known-issues.md` or `docs/auditing.md` does not already list.

@@ -644,7 +644,7 @@ another rule there).
 - **Read it from your own context**: a guard reads `context.SharedVariables`, not `context.ParentContext.SharedVariables`.
 - **Allow the delivery** when the variable is present, names a `mailbox` whose `regardingobjectid` is the destination
   queue, and `UserId` is that mailbox's delivery user.
-- **It cannot be forged.** No request parameter of the SDK, SOAP or the Web API maps to it (a `tag` does not), and a plug-in
+- **It cannot be forged.** No request parameter of the SDK or the Web API maps to it (a `tag` does not), and a plug-in
   or workflow step that adds, changes or removes it fails the message with a 400. Requests a plug-in makes do not carry it.
 - **Asynchronous steps** of a delivery see the variable in their context; the requests they make do not carry it.
 - **Webhooks** get it in the body's `SharedVariables` (also in a trimmed body).
@@ -723,7 +723,7 @@ are the server's (see [CLI](cli.md#exit-codes)).
 - **Model-driven apps.** The list command bar has **Add to queue** on queue-enabled tables, and **Pick**, **Release**,
   **Route** and **Remove from queue** on the queue item grid (see [Model-driven apps](model-driven-apps.md)).
 - **CLI.** `xrmd queue` (see [CLI](cli.md)).
-- **Web API, SDK, SOAP.** The messages above.
+- **Web API, SDK.** The messages above.
 - **Web admin.** Queues are tables like others; there is no queue-specific page. A table's page has a one-way switch to
   enable queues for the table (`IsValidForQueue`). The **Email** page (System Administrators) lists profiles and mailboxes
   with their outgoing and incoming tests and last sync, links mailboxes for sending and receiving, approves and tests them

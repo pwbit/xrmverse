@@ -7,7 +7,7 @@ namespace Xrmd.Solution.Tests;
 
 /// <summary>
 /// <see cref="SolutionImporter.ReadRequest"/>: the path ImportSolution, ImportSolutionAsync and ExecuteAsync(ImportSolution)
-/// share on SOAP and the Web API.
+/// share on the Web API and a plug-in's organization service.
 /// </summary>
 public class ImportRequestTests
 {

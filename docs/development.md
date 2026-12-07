@@ -24,8 +24,8 @@ On the first start, `.devcontainer/post-create.sh` runs once. It follows the CI 
 
 ### Tests
 
-`dotnet test` works inside the container. The container lets the `vscode` user open port 80, so the ServiceClient
-acceptance tests can run too. They run `server init --accept-sql-server-eula`, so run them only if you accept the SQL
+`dotnet test` works inside the container. The container lets the `vscode` user open port 80, so the acceptance tests
+that start Kestrel on port 80 can run too. They run `server init --accept-sql-server-eula`, so run them only if you accept the SQL
 Server terms; otherwise use `--filter "Category!=Acceptance"`, as CI and the `devcontainer` workflow do.
 
 The integration tests start SQL Server containers with Testcontainers, which sets `ACCEPT_EULA` for those test
@@ -95,12 +95,15 @@ machine before you open a pull request (see [Tests on PostgreSQL](#tests-on-post
 
 ```bash
 dotnet test      # integration tests use Testcontainers (the Docker daemon is required)
-dotnet test --filter "Category!=Acceptance"   # excludes the ServiceClient acceptance tests
+dotnet test --filter "Category!=Acceptance"   # excludes the acceptance tests
 ```
 
-The ServiceClient acceptance tests (`[Trait("Category", "Acceptance")]`) start Kestrel on `127.0.0.1:80`: they need
-permission to open port 80 (root, or `CAP_NET_BIND_SERVICE` / `net.ipv4.ip_unprivileged_port_start=80` on
-Linux) and the port must be free. Where that is not possible, exclude them with the filter above.
+The acceptance tests (`[Trait("Category", "Acceptance")]`) never run in CI. Two classes, `SolutionAcceptanceTests` (Kestrel's
+request body limits) and `WorkflowAuthoringParityTests` (the workflow parity scenarios through the Web API), share
+`KestrelHostFixture`, which starts the host on a real Kestrel at `127.0.0.1:80`: they need permission to open port 80 (root, or
+`CAP_NET_BIND_SERVICE` / `net.ipv4.ip_unprivileged_port_start=80` on Linux) and the port must be free. The others start
+containers or a host of their own (`HostRoutingAcceptanceTests`, `MultiOrgAcceptanceTests`, `SqlEditionAcceptanceTests`,
+`Tds/TdsAcceptanceTests`, …). Where that is not possible, exclude them with the filter above.
 
 ## SDK-free probe
 
@@ -108,6 +111,9 @@ Linux) and the port must be free. Where that is not possible, exclude them with 
 are compared with `tests/fixtures/sdk-free-baseline.json` (the steps that still need the SDK) and
 `tests/fixtures/sdk-free-assemblies.json`. A step that fails and is not in the baseline is a regression; a step in the baseline
 that now passes must be removed from it, so the lists only shrink. See [SDK-free servers](microsoft-sdk.md#sdk-free-servers).
+
+The step sections below record each step as it was merged. Those before S.2r1 name the SOAP organization service among the
+doors of the time; S.2r1 removed it (see [The SOAP organization service removed](#the-soap-organization-service-removed-s2r1)).
 
 ### SDK usage counter
 
@@ -2068,7 +2074,8 @@ golden of earlier steps stays as it was. The new goldens in `tests/fixtures/weba
 the change. Pull request #423.
 
 - **The split of S.2f6.** Measured before the plan, `src/Xrmd.WebApi` has 46 `.cs` files (11,203 lines), 28 of them SDK files.
-  One, `OrganizationSoapEndpoint.cs`, is the SOAP endpoint, which stays SDK-based and moves out of the Web API in S.2i. The other
+  One, `OrganizationSoapEndpoint.cs`, is the SOAP endpoint, which stays SDK-based and moves out of the Web API in S.2i (S.2r1
+  removed it instead). The other
   27 hold about 685 lines that name an SDK type or read the SDK view, in three kinds of use that change for different reasons and
   carry different risks:
 
@@ -2157,7 +2164,7 @@ the change. Pull request #423.
   - `ODataModelLayerTests` (`Xrmd.WebApi.Tests`): `Model_layer_reads_each_column_kind` and
     `Navigations_follow_the_model_relationships`.
   - `WebApiMetadataViewTests` (`Xrmd.Repository.Tests`): `Web_api_reads_metadata_on_the_model` (no tracked `.cs` file of
-    `src/Xrmd.WebApi` other than `MetadataController.cs` and `OrganizationSoapEndpoint.cs` names an SDK metadata class or calls an SDK
+    `src/Xrmd.WebApi` other than `MetadataController.cs` and `OrganizationSoapEndpoint.cs` (removed in S.2r1) names an SDK metadata class or calls an SDK
     view read, and the four OData layer files use no SDK namespace at all) and `Only_the_metadata_endpoints_use_the_view` (no other such file names `Xrmd.Metadata.Sdk`).
 - **What the probes pinned.** `tests/fixtures/webapi-meta-golden/` holds seven files (its README lists every case):
   - `csdl.txt`: every `EntityType` and `EntitySet` of `$metadata` on a fresh organization with the probe table `new_f6akinds`,
@@ -2632,7 +2639,7 @@ every workflow run, every stored row and every golden of earlier steps stays as 
 `tests/fixtures/webapi-action-golden/` were captured on the code before the change. Pull request #434.
 
 - **The scope, and the split of S.2f6c.** Measured before the plan, `Xrmd.WebApi` counted 20 files that name an SDK type.
-  Four are not S.2f6c's: `MetadataController.cs` (S.2f6d), `OrganizationSoapEndpoint.cs` (SOAP, S.2h/S.2i) and the two
+  Four are not S.2f6c's: `MetadataController.cs` (S.2f6d), `OrganizationSoapEndpoint.cs` (SOAP, S.2h/S.2i; removed in S.2r1) and the two
   shims of S.2f6b, `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs` (S.2i). The other 16 are the files, actions and
   functions: about 6,100 lines, about 290 of them naming an SDK type, about five times S.2f6b2b. They reach the organization
   service on four kinds of branch of its SDK edge, and each kind needs different work at the door:
@@ -3540,7 +3547,7 @@ the custom API golden named under "The tests". The new goldens in `tests/fixture
 the code before the change. Pull request #448.
 
 - **The scope, measured; no split.** Before the change `Xrmd.WebApi` counted 6 files that name an SDK type
-  (`ActionController.cs`, `FunctionController.cs`, `MetadataController.cs`, `OrganizationSoapEndpoint.cs`,
+  (`ActionController.cs`, `FunctionController.cs`, `MetadataController.cs`, `OrganizationSoapEndpoint.cs` (removed in S.2r1),
   `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs`). The file of S.2f6c4b is `FunctionController.cs` (497 lines, about 23
   of them naming an SDK type):
 
@@ -4062,6 +4069,40 @@ every MCP answer, and every golden of earlier steps stays as it was. The new gol
   `UnboundDoorRequestTests` and `WebApiComponentProbeTests`. The budget is the CI integration shards within 10% of the
   S.2f6c5a pull request run (#451), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if the
   slowest shard misses its budget while the sum holds (S.2f6c5b1, Decision 9).
+
+### The SOAP organization service removed (S.2r1)
+
+S.2r1 removes the SOAP organization service in every organization, in organizations that use the Microsoft SDK and in SDK-free
+ones alike (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)). Pull request #459.
+
+- **The refusal.** `src/Xrmd.WebApi/OrganizationSoapRefusal.cs` (the S.2a refusal of SDK-free servers, renamed) is mapped in
+  every organization on `POST /XRMServices/2011/Organization.svc/web`: HTTP 501, `text/xml; charset=utf-8`, a SOAP 1.1
+  `s:Client` fault whose `OrganizationServiceFault` detail carries `0x80090900` (FeatureNotAvailable), the text
+  `OrganizationSoapRefusal.Message` and `OrganizationSoapRefusal.DocsLink` as its `HelpLink`. The body is never read. The type
+  names no SDK type; the envelope is written by hand from wire identifiers. `OrganizationSoapEndpoint.cs` is deleted. What stays
+  because the route stays: the route's challenge prefix (a client without a token gets 401 with the `WWW-Authenticate`
+  header), `/XRMServices` among the UI host's server paths (GET stays a 405) and in the migration lock's list, and the three
+  endpoints of `RetrieveCurrentOrganization`. No other answer, stored row, MCP answer or golden of earlier steps changes.
+- **The tests.** `SoapRefusalTests` pins the refusal in a standard organization: a Dataverse SDK `Execute` envelope, a body
+  that is missing, empty, not XML, of the SOAP 1.2 content type or 2 MB long, no token, and the neighbouring paths; the detail is read back with the SDK's own `OrganizationServiceFault` data contract.
+  `SdkFreeRefusalTests` and `MigrationLockTests.Soap_is_the_refusal_under_the_lock` assert the same envelope in an SDK-free
+  organization and under the migration lock. The 14 `CustomWorkflowActivityTests` drive the published custom activity hosts
+  through a Web API client, with the same rows, codes and texts. The audit and file door probes lose their `soap` door: the
+  `soap` blocks of `audit-read-golden/doors.txt` and `file-message-golden/doors.txt` were removed by hand, never regenerated.
+- **Tests removed** (S.2r1, Decision 4). `OrganizationSoapEndpointTests` (21 tests) with the endpoint; six CI tests whose only
+  subject was SOAP (in `CustomApiAuthoringWebApiTests`, `CustomApiExecutionTests`, `MetadataMessageTests`,
+  `RetrieveUserPrivilegesTests`, `SqlFaultTests` and `WebhookWebApiTests`; their SDK and Web API tests stay); the SOAP legs of
+  `FormComponentsTests` and `MailboxDeliveryContractTests`; and the `ServiceClient` acceptance classes, which never ran in CI.
+  Each behaviour of the deleted acceptance tests that is not specific to the SOAP client has a CI test; the workflow parity
+  scenarios are kept in `WorkflowAuthoringParityTests` through the Web API, and a real export's custom API runs in CI through
+  the Web API (`RealExportImportTests`). `ServiceClientFixture` is now `KestrelHostFixture`.
+- **Goldens** (S.2r1, Decision 5). Only the two `doors.txt` above and four golden READMEs change, by hand, in one commit;
+  `sdk-free-baseline.json` and `sdk-free-assemblies.json` are unchanged (the tour uses no SOAP).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` goes from 5 to 4; every other project as before. Integration test
+  time only shrinks: `OrganizationSoapEndpointTests` and eight SOAP test cases go, `CustomWorkflowActivityTests` changes only
+  its client. The budget is the CI integration shards within 10% of the S.2f6c5b1 pull request run (#456), sum and slowest
+  shard; the shard timings in `eng/test-timings/` are refreshed only if the slowest shard misses its budget while the sum
+  holds (S.2r1, Decision 8).
 
 ## Tests on PostgreSQL
 

@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Http.Metadata;
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The request body limit of the routes that carry a solution file (the SOAP endpoint, which carries
-/// <c>ImportSolution</c>/<c>ImportSolutionAsync</c>/<c>ExecuteAsync</c>, and the Web API actions <c>ImportSolution</c>,
+/// The request body limit of the routes that carry a solution file (the Web API actions <c>ImportSolution</c>,
 /// <c>ImportSolutionAsync</c>, <c>StageAndUpgrade</c> and <c>StageAndUpgradeAsync</c>) and of the routes that carry a file (the <c>PATCH</c> of a file or image column, whose
 /// single-request upload is "less than 128 MB" in Learn's "Use file column data", and the <c>UploadBlock</c> action, a 4 MB
 /// block that is about 5.6 MB once base64 encoded): 128 MB, Dataverse's maximum request payload (Learn "Work with data using

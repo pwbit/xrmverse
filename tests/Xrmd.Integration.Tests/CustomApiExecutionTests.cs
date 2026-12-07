@@ -1,6 +1,5 @@
 using Xrmd.Abstractions.Storage;
 using System.Data.Common;
-using System.Net.Http.Headers;
 using System.Text;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
@@ -22,7 +21,7 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// Custom APIs run through the pipeline (plan 15, task 4): the request is checked against the definition before anything
 /// runs (C6), the execute privilege is demanded, the plug-in type runs as the main operation at stage 30 between the steps
-/// of the API's message, and the response is completed to the declared properties (C7). Through the SDK and SOAP.
+/// of the API's message, and the response is completed to the declared properties (C7). Through the SDK.
 /// </summary>
 [Collection("solution-import")]
 public sealed class CustomApiExecutionTests(XrmdFixture fx) : IAsyncLifetime
@@ -30,7 +29,6 @@ public sealed class CustomApiExecutionTests(XrmdFixture fx) : IAsyncLifetime
     private const string Solution = "XtCustomApiRuns";
     private const string Echo = "Xrmd.TestPlugins.CustomApiEchoPlugin";
     private const string WrongType = "Xrmd.TestPlugins.CustomApiWrongTypePlugin";
-    private const string Soap = "XRMServices/2011/Organization.svc/web";
 
     /// <summary>One request parameter of each of the 13 types, by name and type.</summary>
     private static readonly (string Name, int Type)[] AllTypes =
@@ -297,30 +295,5 @@ public sealed class CustomApiExecutionTests(XrmdFixture fx) : IAsyncLifetime
         await InvalidAsync(() => Admin.DeleteAsync("pluginassembly", assembly), "xt_Kept");
 
         (await Admin.ExecuteAsync(new OrganizationRequest("xt_Kept") { ["Text"] = "still" })).Results["TextOut"].Should().Be("still");
-    }
-
-    [Fact]
-    public async Task Soap_execute_calls_a_custom_api()
-    {
-        await ImportAsync(new TestApi("xt_Soap", PluginTypeName: Echo,
-            Requests: [("Texts", 11, false, null), ("Ref", 5, false, null), ("Cash", 8, false, null), ("Id", 12, false, null)],
-            Responses: [("TextsOut", 11), ("RefOut", 5), ("CashOut", 8), ("IdOut", 12)]));
-        var reference = new EntityReference("systemuser", Guid.NewGuid());
-        var id = Guid.NewGuid();
-        var request = new OrganizationRequest("xt_Soap") { ["Texts"] = new[] { "x", "y" }, ["Ref"] = reference, ["Cash"] = new Money(4.5m), ["Id"] = id };
-
-        using var http = new HttpRequestMessage(HttpMethod.Post, Soap)
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(request)), Encoding.UTF8, "text/xml"),
-        };
-        http.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-        var response = await OrganizationSoapEndpointTests.ExecuteResultAsync(await fx.Client.SendAsync(http));
-
-        response.ResponseName.Should().Be("xt_Soap");
-        response.Results["TextsOut"].Should().BeOfType<string[]>().Which.Should().Equal("x", "y");
-        response.Results["RefOut"].Should().BeOfType<EntityReference>().Which.Id.Should().Be(reference.Id);
-        ((EntityReference)response.Results["RefOut"]).LogicalName.Should().Be("systemuser");
-        response.Results["CashOut"].Should().BeOfType<Money>().Which.Value.Should().Be(4.5m);
-        response.Results["IdOut"].Should().Be(id);
     }
 }

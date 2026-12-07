@@ -7,7 +7,6 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,7 +49,6 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
 {
     private const string Golden = "file-message-golden";
     private const string Api = "/api/data/v9.2/";
-    private const string SoapPath = "XRMServices/2011/Organization.svc/web";
     private const string Files = "new_f4files", Elastic = "new_f4elastic", Note = "annotation";
     private const string Doc = "new_doc", Pic = "new_pic", Text = "new_text";
 
@@ -432,30 +430,6 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
 
     private static string Indent(string text, int depth) =>
         string.Concat(text.TrimEnd('\n').Split('\n').Select(l => new string(' ', depth * 2) + l + "\n"));
-
-    /// <summary>
-    /// <paramref name="request"/> through the SOAP endpoint (an <c>Execute</c> envelope): the response deserialized as the client does
-    /// it, or the SOAP fault (HTTP status, error code and message).
-    /// </summary>
-    private async Task<(OrganizationResponse? Response, string Text)> SoapAsync(OrganizationRequest request)
-    {
-        using var message = new HttpRequestMessage(HttpMethod.Post, SoapPath)
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(request)), Encoding.UTF8, "text/xml"),
-        };
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-        using var response = await fx.Client.SendAsync(message);
-        if (response.StatusCode == System.Net.HttpStatusCode.OK)
-        {
-            var typed = await OrganizationSoapEndpointTests.ExecuteResultAsync(response);
-            return (typed, Outcome(typed, null));
-        }
-        XNamespace contracts = "http://schemas.microsoft.com/xrm/2011/Contracts";
-        var fault = XDocument.Parse(await response.Content.ReadAsStringAsync()).Descendants(contracts + "OrganizationServiceFault").Single();
-        var code = (int)fault.Element(contracts + "ErrorCode")!;
-        return (null, string.Create(CultureInfo.InvariantCulture, $"SOAP fault: {(int)response.StatusCode} 0x{code:X8} ")
-                      + CoreDump.Quote((string)fault.Element(contracts + "Message")!) + "\n");
-    }
 
     private static readonly Regex JsonToken = new("\"FileContinuationToken\":\"[^\"]*\"");
     private static readonly Regex SessionToken = new("sessiontoken=[^&\\s]*");
@@ -1056,7 +1030,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
         json is not null && JsonNode.Parse(json) is JsonObject o && o["FileContinuationToken"] is JsonValue v ? v.GetValue<string>() : null;
 
     /// <summary>
-    /// Runs <paramref name="body"/> through <paramref name="door"/>: the organization service, SOAP, the Web API's actions, the core boundary
+    /// Runs <paramref name="body"/> through <paramref name="door"/>: the organization service, the Web API's actions, the core boundary
     /// in a transaction committed or rolled back, or the model entry of the core in a transaction committed.
     /// </summary>
     private async Task<string> ThroughAsync(CoreScenarioKit kit, string door, Guid id, List<Guid> files, Func<DoorCall, Task<string>> body)
@@ -1067,12 +1041,6 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
                 return await body(async (message, parameters) =>
                 {
                     var (response, text) = await ServiceAsync(kit, Typed(message, parameters));
-                    return (TokenOf(response), message + ": " + text);
-                });
-            case "soap":
-                return await body(async (message, parameters) =>
-                {
-                    var (response, text) = await SoapAsync(Typed(message, parameters));
                     return (TokenOf(response), message + ": " + text);
                 });
             case "webapi":
@@ -1143,9 +1111,9 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
 
     /// <summary>
     /// Review Focus 2 and 5 → <c>doors.txt</c>: the upload, download and delete of a file and of an image through each door (the
-    /// organization service, SOAP, the Web API's actions and its file endpoints, the core boundary in a transaction committed and rolled
-    /// back, the model entry of the core); the Admin files phase and its verification on <c>new_f4files</c>; <c>FindImageRecordAsync</c>
-    /// and <c>/Image/download.aspx</c>; the sweep of orphans with and without a <c>fileattachment</c> table.
+    /// organization service, the Web API's actions and its file endpoints, the core boundary in a transaction committed and rolled back,
+    /// the model entry of the core); the Admin files phase and its verification on <c>new_f4files</c>; <c>FindImageRecordAsync</c> and
+    /// <c>/Image/download.aspx</c>; the sweep of orphans with and without a <c>fileattachment</c> table.
     /// </summary>
     [Fact]
     public async Task File_doors_are_todays()
@@ -1165,7 +1133,7 @@ public sealed class FileMessageProbeTests(XrmdFixture fx)
         try
         {
             // ---- the messages through each door ----
-            foreach (var door in new[] { "service", "soap", "webapi", "boundary committed", "boundary rolled back", "model" })
+            foreach (var door in new[] { "service", "webapi", "boundary committed", "boundary rolled back", "model" })
             {
                 async Task DoorCase(string name, Func<Guid, Task> arrange, Func<DoorCall, Guid, Task<string>> body)
                 {

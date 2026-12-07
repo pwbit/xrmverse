@@ -68,10 +68,6 @@ public static class SdkFreeMessages
     /// <summary>The documentation page of SDK-free servers.</summary>
     public const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers";
 
-    /// <summary>The SOAP organization service is refused.</summary>
-    public const string Soap =
-        "The SOAP organization service is not available on an SDK-free server; use the Web API instead. See " + DocsLink;
-
     /// <summary>Registering a plug-in assembly is refused.</summary>
     public const string PluginAssembly =
         "Plug-in assemblies built on the Microsoft SDK cannot be registered on an SDK-free server; use webhooks or service endpoints instead. See " + DocsLink;

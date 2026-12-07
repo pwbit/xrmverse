@@ -22,7 +22,7 @@ namespace Xrmd.Core.Solutions;
 /// <summary>The options of an uninstall (plan 2.6, rulings M9 and M10).</summary>
 /// <param name="DropData">The caller confirms that the tables and columns with data may be dropped (Admin API only).</param>
 /// <param name="DryRun">Return the plan without writing anything.</param>
-/// <param name="FromSdk">The request came through the SDK, SOAP or Web API (Delete of the solution row, UninstallSolutionAsync):
+/// <param name="FromSdk">The request came through the SDK or the Web API (Delete of the solution row, UninstallSolutionAsync):
 /// any data loss is refused there, whatever <paramref name="DropData"/> says.</param>
 /// <param name="ExpectedDataLoss">The data loss the caller confirms, as its dry run showed it (each table, or table and column);
 /// null confirms whatever the plan drops. A loss of the plan made under the lock that is not in it is a 409 (final review M1).</param>

@@ -26,7 +26,7 @@ stages, rank and `runas` in code, the on-premises developer page
 |---|---|---|
 | Workflows (real-time, background, on demand, child) | run from the solution XAML with an own interpreter | Same behaviour for the supported steps; no Windows Workflow Foundation |
 | Business rules | Entity scope runs on the server | Narrower: Form scope is stored but not run on the server |
-| Actions (XAML) | run as the main operation of their message, over the SDK, SOAP and the Web API | Same |
+| Actions (XAML) | run as the main operation of their message, over the Web API and the SDK | Same |
 | Dialogs, business process flows, cloud/desktop/AI flows | imported and kept for export | Narrower: never run |
 | Unsupported steps and expressions | process imports, then fails explicitly when it would run | Differs: Dataverse would run them |
 | Custom workflow activities | run through CoreWF on .NET, in the `xrmd` process | Differs: no sandbox isolation; .NET Framework-only APIs fail |
@@ -123,19 +123,19 @@ queued at post-operation inside the triggering transaction, so the job of a roll
 
 ## Getting processes in, activating and running them
 
-Processes arrive in two ways. **Solution import** (`xrmd solution import`, `ImportSolution`, `pac` with Entra; see
+Processes arrive in two ways. **Solution import** (`xrmd solution import`, `ImportSolution`; see
 [Solutions](solutions.md)) brings the processes of a file. **Authoring as code** writes them from YAML: `xrmd workflow
 apply`, the authoring API and the MCP tools compile a file to the same designer XAML and store it in the same row (see
-[Workflow authoring as code](workflow-authoring.md)). A raw Create or Update of `workflow` through the SDK, SOAP or the Web
+[Workflow authoring as code](workflow-authoring.md)). A raw Create or Update of `workflow` through the SDK or the Web
 API is accepted under the same rules (a Draft definition of category 0, 2 or 3, its XAML parsed and validated, no
 server-written column); An Update re-validates the XAML only when it sends a definition column (the XAML, mode, trigger or stage columns), so an imported Draft with unsupported steps, or of category 1, 4 or 5, can still be renamed. A Create or Update of `processtrigger` is 400 ("its rows are written by solution import only").
 What a client can do:
 
-| Operation | SDK / SOAP | Web API | Rule |
+| Operation | SDK | Web API | Rule |
 |---|---|---|---|
 | Activate | `SetStateRequest` (`State` 1, `Status` 2) or an Update of `statecode`/`statuscode` | `PATCH workflows(<id>)` with `"statecode": 1, "statuscode": 2` | needs Write on the definition, the activation privileges below; the XAML is parsed and validated (below) |
 | Deactivate | `SetStateRequest` (`State` 0, `Status` 1) | `PATCH` with `"statecode": 0, "statuscode": 1` | deletes the activation row, unless a job that has not ended still uses it: then it is deleted when that job ends |
-| Assign | `AssignRequest` | not available: a `PATCH` of `ownerid` is an Update of a column other than the state, so it is 400 with the refusal above; use `AssignRequest` through the SDK or SOAP | assigning a definition also reassigns its current activation, in the same transaction; background jobs queued from then on, `runas` 0 runs and the scope use the new owner |
+| Assign | `AssignRequest` | not available: a `PATCH` of `ownerid` is an Update of a column other than the state, so it is 400 with the refusal above; use `AssignRequest` through the SDK (a plug-in's organization service) | assigning a definition also reassigns its current activation, in the same transaction; background jobs queued from then on, `runas` 0 runs and the scope use the new owner |
 | Delete | `DeleteRequest` | `DELETE workflows(<id>)` | 400 while the process is Activated; a Draft definition takes its activations with it and cancels (3/32) the jobs still waiting on them |
 | Run on demand | `ExecuteWorkflowRequest` (`WorkflowId`, `EntityId`) | `POST workflows(<id>)/Microsoft.Dynamics.CRM.ExecuteWorkflow` with `{ "EntityId": "<id>" }` | see below |
 
@@ -413,7 +413,7 @@ request with 400 `0x80040265`. How actions compare with custom APIs: see [Custom
 
 ### Calling an action
 
-Through the SDK and SOAP, send an `OrganizationRequest` named after the message, with `Target` for a bound action. On the Web
+Through the SDK, send an `OrganizationRequest` named after the message, with `Target` for a bound action. On the Web
 API, an activated action is an OData action named after its message:
 
 | Action | Request |
@@ -422,14 +422,14 @@ API, an activated action is an OData action named after its message:
 | Bound to a table | `POST /api/data/v9.2/<entityset>(<id>)/Microsoft.Dynamics.CRM.<message>` |
 
 The body is a JSON object with the input arguments; a bound action takes its `Target` from the URL (a `Target` in the body is
-400). The request then runs through the organization service exactly as over SOAP, with the same checks and errors: a missing
+400). The request then runs through the organization service exactly as through the SDK, with the same checks and errors: a missing
 required input is 400 `0x80040203`, the caller's privileges apply to the steps, and plug-in steps on the message fire. The
 response is written as a custom API's: 200 with `@odata.context` `$metadata#Microsoft.Dynamics.CRM.<message>Response` and one
 property per output argument (`null` for one the XAML did not set); the record or the collection itself when the only output is an Entity or an
 EntityCollection; 204 when the action has no output arguments.
 
 A Draft or deactivated action is not a Web API operation: the request is 404 `0x80060888`, as for any unknown segment, where
-the same call over SOAP is 400 "not activated" (the 404 is from memory of Dataverse, not confirmed on Learn). An action is
+the same call through the SDK is 400 "not activated" (the 404 is from memory of Dataverse, not confirmed on Learn). An action is
 always called with `POST`, never as a function, and a bound action only on a record of its table.
 
 `$metadata` declares every activated action, after the custom APIs, as `<Action>` in `Microsoft.Dynamics.CRM`: bound with
@@ -502,7 +502,7 @@ Each item is refused with an error or stated here; none is a silent difference.
   background job's progress and error are on its `asyncoperation` row (`message`, `friendlymessage`, `errorcode`).
 - **No Pause or Resume** of workflow jobs; cancel them instead.
 - **No Assign over the Web API.** `PATCH workflows(<id>)` with `ownerid@odata.bind` is 400; assign a process with
-  `AssignRequest` (SDK or SOAP).
+  `AssignRequest` through the SDK (a plug-in's organization service).
 - **Form-scope business rules** do not run on the server (no forms until phase 3).
 - **"Send email from template"** is an unsupported step: xrmverse has no email templates.
 - **Custom workflow activities** run on .NET: an API that exists only on .NET Framework fails with the plug-in "could not be

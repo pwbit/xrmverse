@@ -406,8 +406,8 @@ deleting a record deletes its `postregarding` row, its posts and their comments;
 Web API it binds per target (`regardingobjectid_account@odata.bind`). A table cannot be deleted while posts are about its
 records: "Entity '{name}' cannot be deleted: N posts are regarding its records. Delete them first."
 
-**Messages.** `post` and `postcomment` support Create, Retrieve, RetrieveMultiple and Delete, through the Web API, the SDK,
-SOAP and FetchXML, and plug-ins and webhooks see their Create and Delete. Refused with a 400 (`0x80040203`). The first three
+**Messages.** `post` and `postcomment` support Create, Retrieve, RetrieveMultiple and Delete, through the Web API, the SDK
+and FetchXML, and plug-ins and webhooks see their Create and Delete. Refused with a 400 (`0x80040203`). The first three
 rows are raised before any privilege check, and for every caller except that the server itself (`Caller.Internal`) may write
 `postregarding`; the two missing-lookup rows are raised only after `prvCreatePost` has been checked:
 
@@ -468,7 +468,7 @@ timeline writes a user as `@[8,{a1b2c3d4-...},"Full Name"]` (type code 8, the id
 
 ## What is refused
 
-These messages are answered with a 400 that says why (through the SDK, SOAP and the Web API, unbound or bound), and no
+These messages are answered with a 400 that says why (through the SDK and the Web API, unbound or bound), and no
 custom API or custom action can take their names: `Book`, `Reschedule`, `AddRecurrence`, `DeliverPromoteEmail`,
 `DeliverIncomingEmail`, `CheckIncomingEmail`, `CheckPromoteEmail`, `BackgroundSendEmail`, `SendEmailFromTemplate`,
 `SendTemplate`, `InstantiateTemplate`, `Rollup`, `Restore`, `AppendRelatedParty`,

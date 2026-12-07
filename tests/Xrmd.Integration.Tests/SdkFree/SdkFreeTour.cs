@@ -162,7 +162,7 @@ public sealed class TourContext(RunningProcess host, string baseUrl, Guid adminO
 /// Plan S.2a, Task 6: the fixed tour of the SDK-free probe. Each step does the smallest real thing of its area over the public
 /// surfaces of a published host (Web API, Admin API, authoring API, MCP, SQL endpoint, web shell, CLI), reusing the request shapes
 /// of that area's tests. The names and their order are fixed: a later plan may only remove names from the baseline, never add a step
-/// without the owner's OK. None of the steps uses a feature an SDK-free server refuses by design (SOAP, SDK plug-ins, migration).
+/// without the owner's OK. None of the steps uses a feature an SDK-free server refuses by design (SDK plug-ins, migration).
 /// </summary>
 public static class SdkFreeTour
 {

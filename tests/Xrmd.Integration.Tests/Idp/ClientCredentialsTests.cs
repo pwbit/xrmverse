@@ -16,7 +16,7 @@ namespace Xrmd.Integration.Tests.Idp;
 
 /// <summary>
 /// Plan 2.8, Task 3: the OpenIddict server of <c>Auth:Mode=Local</c> with the ADFS-compatible layout (L1), WebFinger, the built-in
-/// clients (L10) and the client-credentials grant, end to end with MSAL.NET as ServiceClient uses it.
+/// clients (L10) and the client-credentials grant, end to end with MSAL.NET as a Web API client uses it.
 /// </summary>
 [Collection("xrmd")]
 public sealed class ClientCredentialsTests(XrmdFixture fx)

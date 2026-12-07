@@ -184,12 +184,37 @@ public sealed class MetadataStoreTests(XrmdFixture fx) : IAsyncLifetime
         reloaded.GetAllEntities().Select(e => e.LogicalName).Should().BeEquivalentTo("pb_project", "pb_task");
         reloaded.GetEntity("pb_task")!.ObjectTypeCode.Should().Be(10001);
         var project = reloaded.GetEntity("pb_project")!;
-        project.Should().BeEquivalentTo(store.GetEntity("pb_project")!, o => o.RespectingRuntimeTypes()
-            .Excluding(e => e.Attributes)); // attribute order is not persisted
-        project.Attributes.Should().BeEquivalentTo(store.GetEntity("pb_project")!.Attributes, o => o.RespectingRuntimeTypes());
+        project.Should().BeEquivalentTo(store.GetEntity("pb_project")!, o => o.RespectingRuntimeTypes().WithStrictOrdering());
+        project.Attributes.Should().BeEquivalentTo(store.GetEntity("pb_project")!.Attributes, o => o.RespectingRuntimeTypes().WithStrictOrdering(),
+            "a load gives the attributes in their creation order, the order of the running cache");
         project.Attributes.Single(a => a.LogicalName == "ownerid").AttributeType.Should().Be(AttributeTypeCode.Owner);
         project.Attributes.Single(a => a.LogicalName == "statuscode").Should().BeOfType<StatusAttributeMetadata>();
         reloaded.GetEntityBySetName("pb_tasks").Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task LoadAsync_keeps_the_creation_order_of_added_and_remaining_attributes()
+    {
+        var store = await NewStoreAsync();
+        await store.CreateEntityAsync(Project(), PrimaryName());
+        await store.AddAttributeAsync("pb_project", new StringAttributeMetadata { LogicalName = "pb_zeta", MaxLength = 10 });
+        await store.AddAttributeAsync("pb_project", new StringAttributeMetadata { LogicalName = "pb_alpha", MaxLength = 10 });
+        await store.AddAttributeAsync("pb_project", new StringAttributeMetadata { LogicalName = "pb_mid", MaxLength = 10 });
+        await using (var conn = await _factory.OpenAsync())
+        {
+            var session = new DataSession(conn, await conn.BeginTransactionAsync());
+            await store.DeleteAttributeAsync(session, "pb_project", "pb_alpha", default);
+            await session.Transaction!.CommitAsync();
+            session.Committed();
+        }
+        await store.AddAttributeAsync("pb_project", new StringAttributeMetadata { LogicalName = "pb_beta", MaxLength = 10 });
+
+        var running = store.GetEntity("pb_project")!.Attributes.Select(a => a.LogicalName).ToList();
+        running.Should().ContainInConsecutiveOrder("pb_zeta", "pb_mid", "pb_beta");
+        running.Should().NotBeInAscendingOrder(StringComparer.Ordinal);
+        await store.LoadAsync();
+        store.GetEntity("pb_project")!.Attributes.Select(a => a.LogicalName).Should().Equal(running, "a reload keeps the order of the running cache");
+        (await NewStoreAsync()).GetEntity("pb_project")!.Attributes.Select(a => a.LogicalName).Should().Equal(running, "so does a new process");
     }
 
     [Fact]

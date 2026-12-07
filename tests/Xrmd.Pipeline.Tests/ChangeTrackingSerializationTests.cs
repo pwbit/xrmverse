@@ -6,7 +6,7 @@ using Xrmd.Pipeline.Serialization;
 
 namespace Xrmd.Pipeline.Tests;
 
-/// <summary>Plan 2.13: the RetrieveEntityChanges response goes through the restricted data contracts (SOAP, async payloads).</summary>
+/// <summary>Plan 2.13: the RetrieveEntityChanges response goes through the restricted data contracts (the Web API, async payloads).</summary>
 public class ChangeTrackingSerializationTests
 {
     [Theory]

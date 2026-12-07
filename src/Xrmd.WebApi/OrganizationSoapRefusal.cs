@@ -3,35 +3,42 @@ using System.Xml;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// The SOAP organization service route of an SDK-free server (plan S.2a): the same route and authorization as
-/// <see cref="OrganizationSoapEndpoint"/>, answered with HTTP 501 and a SOAP 1.1 fault whose detail is an
-/// <c>OrganizationServiceFault</c> (<see cref="ErrorCodes.FeatureNotAvailable"/>, <see cref="SdkFreeMessages.Soap"/>), so that a
-/// ServiceClient raises its usual fault. The request body is not read. The envelope is written by hand with an
-/// <see cref="XmlWriter"/>: this type names no SDK type, so mapping it loads no SDK assembly. The element names and namespaces
-/// are wire identifiers of the organization service.
+/// The route of the SOAP organization service, which was removed (S.2r1, Decision 1): every organization answers it with HTTP 501
+/// and a SOAP 1.1 fault whose detail is an <c>OrganizationServiceFault</c> (<see cref="ErrorCodes.FeatureNotAvailable"/>,
+/// <see cref="Message"/>), so that a Dataverse SDK client raises its usual fault with a pointer to the Web API. The request body is
+/// not read. The envelope is written by hand with an <see cref="XmlWriter"/>: this type names no SDK type, so mapping it loads no
+/// SDK assembly. The element names and namespaces are wire identifiers of the organization service.
 /// </summary>
-public static class SdkFreeSoapEndpoint
+public static class OrganizationSoapRefusal
 {
+    /// <summary>The route a Dataverse SDK client posts its SOAP requests to.</summary>
+    public const string Route = "/XRMServices/2011/Organization.svc/web";
+
+    /// <summary>The documentation of the removal.</summary>
+    public const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#soap-organization-service";
+
+    /// <summary>The text of the refusal.</summary>
+    public const string Message = "The SOAP organization service is not available; use the Web API instead. See " + DocsLink;
+
     private const string SoapNs = "http://schemas.xmlsoap.org/soap/envelope/";
     private const string ContractsNs = "http://schemas.microsoft.com/xrm/2011/Contracts";
 
-    /// <summary>Maps <see cref="OrganizationSoapEndpoint.Route"/> to the refusal.</summary>
+    /// <summary>Maps <see cref="Route"/> to the refusal.</summary>
     public static IEndpointRouteBuilder Map(IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
-        app.MapPost(OrganizationSoapEndpoint.Route, HandleAsync).RequireAuthorization();
+        app.MapPost(Route, HandleAsync).RequireAuthorization();
         return app;
     }
 
     private static async Task HandleAsync(HttpContext context)
     {
-        var envelope = Envelope(ErrorCodes.FeatureNotAvailable, SdkFreeMessages.Soap);
+        var envelope = Envelope(ErrorCodes.FeatureNotAvailable, Message);
         context.Response.StatusCode = StatusCodes.Status501NotImplemented;
         context.Response.ContentType = "text/xml; charset=utf-8";
         context.Response.ContentLength = envelope.Length;
@@ -62,7 +69,7 @@ public static class SdkFreeSoapEndpoint
             w.WriteElementString("ErrorCode", ContractsNs, code.ToString(System.Globalization.CultureInfo.InvariantCulture));
             w.WriteStartElement("ErrorDetails", ContractsNs);
             w.WriteEndElement();
-            w.WriteElementString("HelpLink", ContractsNs, SdkFreeMessages.DocsLink);
+            w.WriteElementString("HelpLink", ContractsNs, DocsLink);
             w.WriteElementString("Message", ContractsNs, message);
             w.WriteElementString("Timestamp", ContractsNs, XmlConvert.ToString(DateTime.UtcNow, XmlDateTimeSerializationMode.Utc));
             w.WriteStartElement("InnerFault", ContractsNs);

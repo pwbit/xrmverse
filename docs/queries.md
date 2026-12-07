@@ -24,7 +24,7 @@ language you use. This page lists what each language supports, the limits, and w
 
 | Frontend | Features |
 |---|---|
-| SDK / SOAP (`ServiceClient`) | `QueryExpression`, `QueryByAttribute` (criteria, nested filters, link-entity, order, `TopCount`, `PageInfo`) |
+| SDK (`IOrganizationService`, a plug-in's organization service) | `QueryExpression`, `QueryByAttribute` (criteria, nested filters, link-entity, order, `TopCount`, `PageInfo`) |
 | FetchXML | `FetchExpression` via SDK and Web API `?fetchXml=` (filters, link-entity, order, aggregates, `top`, `page`/`count`/`paging-cookie`) |
 | `ExecuteCosmosSqlQuery` (elastic tables) | SDK message and Web API function: a subset of Cosmos-style SQL with `c.props` paths into JSON columns, paged by `PagingCookie`: see [Querying JSON columns](elastic-tables.md#querying-json-columns) |
 | OData (Web API) | `$select`, `$filter`, `$orderby`, `$top`, `$count`, `$expand` (single-valued, nested), `$apply`, `odata.maxpagesize` + `@odata.nextLink` |

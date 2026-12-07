@@ -11,7 +11,7 @@ the server's Web API, Admin API or MCP endpoint **as the signed-in user**: the C
 
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
-| Role | installs, administers and scripts an xrmverse server | Differs: plays the part of `pac` and the admin center for xrmverse; `pac` itself still works for solutions |
+| Role | installs, administers and scripts an xrmverse server | Differs: plays the part of `pac` and the admin center for xrmverse; `pac` itself does not connect (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)) |
 | Identity | every command runs as the signed-in user, through the Web API, Admin API or MCP | Same security as any client: no privileged path |
 | Installation commands | `xrmd server` sets up Docker Compose, certificates and organizations | Extra: Dataverse is a hosted service |
 | Destructive commands | confirmation, dry runs, `--cascade` only through the Admin API | Extra safety |

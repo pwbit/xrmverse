@@ -775,7 +775,7 @@ public sealed class WorkflowAuthoringTests(XrmdFixture fx) : IAsyncLifetime
     public async Task Applied_process_runs_like_imported()
     {
         // The parity OnCreate (and its child), applied under names of this test and activated: creating an order creates the task,
-        // as ServiceClient_parity_realtime_creates_task asserts for the imported process.
+        // as WorkflowAuthoringParityTests.Imported_realtime_creates_task asserts for the imported process.
         var child = AuthoringTestHelper.Fixture("child.yaml")
             .Replace("id: 0fe1b782-e5de-f111-84e8-002248872b66\n", "", StringComparison.Ordinal)
             .Replace("name: Child", $"name: {Name("Child")}", StringComparison.Ordinal);

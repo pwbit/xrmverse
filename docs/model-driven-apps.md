@@ -72,7 +72,7 @@ that names the member.
   A button in the header collapses it (see [The navigation toggle](#the-navigation-toggle)).
 - **Views**: the public and personal views of a table, a view selector, the view's columns and widths, its order, a
   header-click sort, paging with first, previous and next, and quick find.
-- **Server messages and tables** the shell uses: `RetrieveUserPrivileges` (SDK, SOAP and the Web API bound function
+- **Server messages and tables** the shell uses: `RetrieveUserPrivileges` (SDK and the Web API bound function
   `systemusers({id})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()`), the `userquery` table (personal views), the
   `userentityuisettings` table (the last form used), and
   `usersettings.uilanguageid` and `usersettings.paginglimit`.
@@ -1272,7 +1272,7 @@ theme's colours and in light or dark:
 
 ### Formatted values on aggregate results
 
-Aggregate FetchXML results (SDK, SOAP and the Web API) now carry formatted
+Aggregate FetchXML results (SDK and the Web API) now carry formatted
 values, which the charts use: a group-by on a choice, a Yes/No or a status gives its label in the caller's language, a
 group-by on a lookup its name; `count` and `countcolumn` are formatted as whole numbers; other aggregates as their column
 (see the [known limits](#known-limits-of-dashboards-and-charts-ui-1f) for dates and money).
@@ -1815,7 +1815,7 @@ None of these is silent: each is refused with an explicit error or stated here.
   reported in the result, not hidden. There is no selection on the board and the calendar. Custom commands do not appear
   in the view's bar yet.
 - **`RetrieveAppComponents`, `RetrievePrincipalAccess` and `RetrieveUnpublished`** are available since UI-1b, to the
-  SDK, SOAP and Web API callers and to plug-ins. A plug-in's `RetrievePrincipalAccess` and
+  SDK and Web API callers and to plug-ins. A plug-in's `RetrievePrincipalAccess` and
   `RetrieveSharedPrincipalsAndAccess` run in its own transaction, outside the pipeline (no plug-in step fires on them),
   and see the rows it has not committed yet.
 - **No N:N `appmoduleroles_association` and no collection-valued `$expand`.** `appmoduleroles` is a plain intersect

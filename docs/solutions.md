@@ -5,10 +5,11 @@
 ## Introduction
 
 `xrmd` imports **managed and unmanaged** solutions, and exports unmanaged ones, in the native `solution.zip` format (`solution.xml`, `customizations.xml`,
-`[Content_Types].xml`, assemblies and web resources), with the same messages as Dataverse: via SDK/SOAP (`ServiceClient`,
-`pac solution import`/`export`, which use `ServiceClient`) and as Web API actions. Acceptance criterion B
-(import of the sample solution with `ServiceClient`, imported plug-ins that fire, N:N, asynchronous import, export
-round-trip) is the `SolutionAcceptanceTests` test.
+`[Content_Types].xml`, assemblies and web resources), with the same messages as Dataverse, as Web API actions and with
+`xrmd solution import`/`export`. `pac solution import`/`export` and `ServiceClient` do not connect: they use the SOAP
+organization service, which xrmverse does not serve (see [SOAP organization service](microsoft-sdk.md#soap-organization-service)).
+Acceptance criterion B (import of the sample solution through the Web API, imported plug-ins that fire, N:N, asynchronous
+import, export round-trip) is the `SolutionAcceptanceTests` test.
 Managed solutions (layers, upgrades, uninstall) are described in [Managed solutions and layers](#managed-solutions-and-layers).
 The page then follows the life of a solution: the messages, importing, exporting, what is preserved, deleting, and the
 limits.
@@ -17,7 +18,7 @@ limits.
 
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
-| File format | native `solution.zip`, imported and exported with the same messages | Same; `pac` and `ServiceClient` work |
+| File format | native `solution.zip`, imported and exported with the same messages | Same file and messages; `pac` and `ServiceClient` do not connect |
 | Unmanaged solutions | import, export, add and remove components | Same |
 | Managed solutions | install, update, stage, upgrade, promote, uninstall, layers | Narrower: no managed export, no patches |
 | Layer merging | the top layer wins for every component | Differs: Dataverse merges forms, site maps and app modules |
@@ -31,8 +32,8 @@ limits.
 
 | Task | How | Chapter |
 |---|---|---|
-| Import a solution | `xrmd solution import`, `ImportSolution`, `pac solution import` | [Import](#import) |
-| Export an unmanaged solution | `ExportSolution`, `pac solution export` | [Export](#export) |
+| Import a solution | `xrmd solution import`, `ImportSolution` | [Import](#import) |
+| Export an unmanaged solution | `xrmd solution export`, `ExportSolution` | [Export](#export) |
 | Upgrade a managed solution | `--mode upgrade`, `StageAndUpgrade`, or stage then promote | [Install, update, stage, upgrade, promote](#install-update-stage-upgrade-promote) |
 | Uninstall a managed solution | `xrmd solution uninstall`, Admin API, web admin | [Uninstall](#uninstall) |
 | See the layers of a component | `xrmd solution layers` | [Where to manage them](#where-to-manage-them) |
@@ -282,7 +283,7 @@ is still on it); a component whose top layer was removed is **restored** from th
 This is a deliberate difference from Dataverse. Before an uninstall, a promote
 (`DeleteAndPromote`, `StageAndUpgrade`) or an upgrade removes a table or a column, xrmverse lists every table to be dropped
 that has at least one row and every column to be dropped that has at least one non-null value. If the list is not empty,
-SDK, SOAP and Web API requests are refused with 400 naming each table and column and the Admin command that confirms; nothing
+SDK and Web API requests are refused with 400 naming each table and column and the Admin command that confirms; nothing
 changes. Only the Admin API (`dropData: true`), `xrmd solution uninstall --drop-data` and the web admin dialog, after
 showing the plan, drop the data. `dryRun: true` returns the plan without writing. The confirmation can carry what the
 dry run showed (`expectedDataLoss`, the web admin always sends it): when the plan made under the lock drops a table or column
@@ -763,21 +764,16 @@ rejected with 403. The dependency refusal `0x8004f01d` exists only for the unins
 ## Size limit
 
 - A `CustomizationFile` (decoded) over 95 MB, Dataverse's maximum for a solution file, is rejected by
-  `ImportSolution`, `ImportSolutionAsync` and `ExecuteAsync(ImportSolution)`, via SOAP and Web API, before writing
+  `ImportSolution`, `ImportSolutionAsync` and `ExecuteAsync(ImportSolution)`, on the Web API, before writing
   anything: 400 `0x80040375` (ImportFileTooLargeToUpload), "The import file is too large to upload." (code and
   message from Learn). The limit is 95 × 1024 × 1024 bytes: Learn says "95 MB" without specifying the unit.
 - The **uncompressed** content of the zip is limited to 100 MB in total (`SolutionZip.MaxUncompressedBytes`, zip
   bomb defense): beyond that it is 400 "The solution file is larger than 100 MB uncompressed.". Dataverse does not have this limit: a
   valid file of 95 MB compressed that expands beyond 100 MB is explicitly rejected by xrmverse.
-- The routes that carry a solution file (SOAP endpoint, Web API `ImportSolution` and `ImportSolutionAsync`) accept
+- The routes that carry a solution file (Web API `ImportSolution` and `ImportSolutionAsync`) accept
   requests up to 128 MB (134,217,728 bytes), Dataverse's maximum for a request, so a 95 MB file fits once
-  base64-encoded. Beyond that: 413 (via SOAP a fault with status 413). The other routes stay at Kestrel's default
+  base64-encoded. Beyond that: 413. The other routes stay at Kestrel's default
   limit (30,000,000 bytes, 413 beyond), lower than Dataverse's 128 MB.
-- The SOAP endpoint does not know the message before reading the body: the 128 MB limit and the array quota
-  (`byte[]` up to 128 MB) apply to **every** SOAP message, not only the import, and the body is read entirely into memory
-  before deserialization. Memory per SOAP request can therefore reach a few hundred MB (body plus
-  deserialized objects); the buffer is not preallocated from `Content-Length` (a client could declare 128 MB without
-  sending it).
 - A large import holds in memory, per request, the file, the decompressed entries (up to 100 MB), the XML documents and the
   parsed package: the peak can reach **a few hundred MB per import**, and there is no limit on the number of concurrent
   imports (no gate): several large imports together add up their memory.
@@ -827,7 +823,7 @@ None of these is silent: each is refused with an explicit error or stated here.
     `RetrieveDependenciesForUninstall`, `RetrieveDependentComponents` and dependency tracking beyond layers are not available
     (layers are readable through the Admin API, CLI, MCP and web admin).
   - `LayerDesiredOrder`, `ConvertToManaged`, templates and `SolutionParameters` stay refused.
-  - Data loss is refused on SDK, SOAP and Web API paths (deliberate, see above).
+  - Data loss is refused on SDK and Web API paths (deliberate, see above).
   - `CanCreateCharts` is read from a managed table but not enforced: xrmverse has no chart table
     (`savedqueryvisualization`), so there is no chart to create.
   - `CanCreateForms` and `CanCreateViews` are checked on `Create` only: an `Update` that moves an existing form
@@ -842,7 +838,7 @@ None of these is silent: each is refused with an explicit error or stated here.
 - `asyncoperation.regardingobjectid` remains a `UniqueIdentifier` (not navigable).
 - In `$metadata` the metadata entity sets (`EntityDefinitions`, `RelationshipDefinitions`,
   `GlobalOptionSetDefinitions`, …) are minimal open types (key and name) and `crmbaseentity` is not their base type: a
-  client that generates proxies from the CSDL gets them incomplete (`ServiceClient` uses `RetrieveEntity` and is not affected).
+  client that generates proxies from the CSDL gets them incomplete.
 - The referencing navigation property of a custom 1:N relationship is its `ReferencingEntityNavigationPropertyName` (default:
   the lookup's `SchemaName`, `xv_ProjectId`, as Dataverse) in `$metadata`, `$expand`, `@odata.bind` and the retrieved
   relationship; `@odata.bind` accepts exactly that name. A re-import does not change the name of an existing relationship.

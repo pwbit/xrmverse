@@ -9,9 +9,10 @@ namespace Xrmd.Admin.Migration;
 /// <summary>
 /// The HTTP side of the migration lock (plan M3 R4): while the organization is locked, a request with a method other than GET, HEAD
 /// or OPTIONS is answered 503 with the Web API error envelope, except the migration's own routes (<c>/admin/migrate</c>), sign-in
-/// (<c>/connect</c>, <c>/adfs</c>, <c>/api/session</c>), the health probe, and the two endpoints whose reads are POSTs (the SOAP
-/// endpoint and <c>/mcp</c>): their messages are checked one by one by the organization service. The parts of a Web API
-/// <c>$batch</c> come through here one by one.
+/// (<c>/connect</c>, <c>/adfs</c>, <c>/api/session</c>), the health probe, <c>/mcp</c>, whose reads are POSTs and whose messages
+/// are checked one by one by the organization service, and the route of the removed organization service (<c>/XRMServices</c>),
+/// whose refusal is answered the same in every state (S.2r1, Decision 1). The parts of a Web API <c>$batch</c> come through here
+/// one by one.
 /// </summary>
 public sealed class MigrationLockMiddleware(RequestDelegate next, IMigrationLock migrationLock)
 {

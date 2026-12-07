@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json.Nodes;
-using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Xrmd.Core.Errors;
@@ -11,14 +9,12 @@ using static Xrmd.Integration.Tests.SecurityTestHelper;
 
 namespace Xrmd.Integration.Tests;
 
-/// <summary>RetrieveUserPrivileges (plan 3.5 UI-1a task 3): the SDK message over SOAP and the function bound to systemuser.</summary>
+/// <summary>RetrieveUserPrivileges (plan 3.5 UI-1a task 3): the SDK message and the function bound to systemuser.</summary>
 [Collection("xrmd")]
 public sealed class RetrieveUserPrivilegesTests(XrmdFixture fx)
 {
     private const string Api = "/api/data/v9.2/";
     private const string Function = "/Microsoft.Dynamics.CRM.RetrieveUserPrivileges()";
-    private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
-    private static readonly XNamespace Services = "http://schemas.microsoft.com/xrm/2011/Contracts/Services";
 
     private async Task<(Guid Oid, Guid User)> UserWithAsync(params (string, DepthMask)[] own)
     {
@@ -129,25 +125,5 @@ public sealed class RetrieveUserPrivilegesTests(XrmdFixture fx)
 
         var missing = async () => await ServiceFor(fx, oid).ExecuteAsync(new RetrieveUserPrivilegesRequest { UserId = Guid.NewGuid() });
         (await missing.Should().ThrowAsync<XrmdFaultException>()).Which.HttpStatus.Should().Be(404);
-    }
-
-    [Fact]
-    public async Task Soap_request_returns_a_RetrieveUserPrivilegesResponse()
-    {
-        var (_, user) = await UserWithAsync(("prvReadAccount", DepthMask.Deep));
-        var body = OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(new RetrieveUserPrivilegesRequest { UserId = user }));
-        using var req = new HttpRequestMessage(HttpMethod.Post, "XRMServices/2011/Organization.svc/web")
-        {
-            Content = new StringContent(body, Encoding.UTF8, "text/xml"),
-        };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-
-        var res = await fx.Client.SendAsync(req);
-
-        var text = await res.Content.ReadAsStringAsync();
-        res.StatusCode.Should().Be(HttpStatusCode.OK, text);
-        var result = XDocument.Parse(text).Root!.Element(Soap + "Body")!.Element(Services + "ExecuteResponse")!.Element(Services + "ExecuteResult")!;
-        ((string)result.Attribute(XName.Get("type", "http://www.w3.org/2001/XMLSchema-instance"))!).Should().EndWith(":RetrieveUserPrivilegesResponse");
-        text.Should().Contain("prvReadAccount");
     }
 }

@@ -12,7 +12,7 @@ namespace Xrmd.Core;
 /// Maps <see cref="ICurrentUser.ObjectId"/> to the caller's <c>systemuser</c> (by <c>azureactivedirectoryobjectid</c>),
 /// which must be enabled and have at least one role (direct or from an owner team, per the <see cref="SecurityCache"/>),
 /// then applies the impersonation the request asks for (<see cref="ICurrentUser.CallerObjectId"/>, else
-/// <see cref="ICurrentUser.CallerId"/>, or the SOAP <c>CallerId</c> header through <see cref="ImpersonateAsync"/>).
+/// <see cref="ICurrentUser.CallerId"/>).
 /// Scoped: the result is cached for the instance. Every front end requires this mapping before doing anything.
 /// </summary>
 /// <remarks>
@@ -36,7 +36,10 @@ public sealed class CallerResolver(IDbConnectionFactory factory, ICurrentUser cu
     /// <summary>The authenticated user (member, enabled, with roles), then the impersonation of the HTTP headers if present. Cached.</summary>
     /// <exception cref="XrmdFaultException">403 NotMemberOfOrganization when no systemuser matches; 403 UserDisabled
     /// (<c>0x80040225</c>) when it is disabled; 403 UserNotAssignedRoles (<c>0x80042F09</c>) when it has no role; 400 for an
-    /// impersonation header that is not a GUID; the faults of <see cref="ImpersonateAsync"/>.</exception>
+    /// impersonation header that is not a GUID; for the impersonation, 403 CannotActOnBehalfOfAnotherUser (<c>0x8004A110</c>) when the
+    /// authenticated user lacks <c>prvActOnBehalfOfAnotherUser</c> held directly, or the target is SYSTEM; 404
+    /// ObjectDoesNotExist for an unknown <c>systemuserid</c>, 403 NotMemberOfOrganization for an unknown object id, 403 UserDisabled
+    /// or UserNotAssignedRoles for the impersonated user.</exception>
     public async Task<Caller> ResolveAsync(CancellationToken ct = default)
     {
         if (_caller is not null) return _caller;
@@ -51,25 +54,6 @@ public sealed class CallerResolver(IDbConnectionFactory factory, ICurrentUser cu
         if (_caller is not null) return _caller;
         var authenticated = await AuthenticatedAsync(conn, ct);
         return _caller = await ImpersonateAsync(conn, authenticated, currentUser.CallerId, currentUser.CallerObjectId, ct);
-    }
-
-    /// <summary>
-    /// Impersonation from the SOAP <c>CallerId</c> header (read before the body): replaces the cached caller with
-    /// <paramref name="systemUserId"/> (or, winning over it, the user with Entra object id <paramref name="objectId"/>)
-    /// impersonated by the authenticated user. Neither given (null or <see cref="Guid.Empty"/>): the caller of
-    /// <see cref="ResolveAsync(CancellationToken)"/>.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">403 CannotActOnBehalfOfAnotherUser (<c>0x8004A110</c>) when the authenticated user
-    /// lacks <c>prvActOnBehalfOfAnotherUser</c> held directly, or the target is SYSTEM; 404 ObjectDoesNotExist for an unknown
-    /// <paramref name="systemUserId"/>; 403 NotMemberOfOrganization for an unknown <paramref name="objectId"/>; 403
-    /// UserDisabled or UserNotAssignedRoles for the impersonated user; the faults of
-    /// <see cref="ResolveAsync(CancellationToken)"/>.</exception>
-    public async Task<Caller> ImpersonateAsync(Guid? systemUserId, Guid? objectId, CancellationToken ct = default)
-    {
-        await using var conn = await factory.OpenAsync(ct);
-        await ResolveAsync(conn, ct);
-        if (IsNone(systemUserId) && IsNone(objectId)) return _caller!;
-        return _caller = await ImpersonateAsync(conn, _authenticated!, systemUserId, objectId, ct);
     }
 
     private async Task<Caller> AuthenticatedAsync(DbConnection conn, CancellationToken ct)

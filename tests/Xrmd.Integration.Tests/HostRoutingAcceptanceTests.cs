@@ -38,7 +38,7 @@ namespace Xrmd.Integration.Tests;
 /// </list>
 /// The test's <see cref="HttpClient"/>s resolve <c>*.xrm.test</c> to 127.0.0.1 with a <c>ConnectCallback</c> and trust Caddy's
 /// internal root, exported from the container, with <see cref="ScopedTrust"/> for their own host only. What this test cannot
-/// check (ServiceClient through real name resolution; no xrmd port published by a real <c>server up</c>) is checked
+/// check (a Web API client through real name resolution; no xrmd port published by a real <c>server up</c>) is checked
 /// by hand. Needs Docker and a free host port 443.
 /// </summary>
 [Trait("Category", "Acceptance")]
@@ -346,6 +346,6 @@ public sealed class HostRoutingAcceptanceTests(ITestOutputHelper output) : IAsyn
     }
 }
 
-/// <summary>Host port 443 is bound by this class (Caddy) and by <c>serviceclient-local</c>: both collections run alone, never in parallel.</summary>
+/// <summary>Host port 443 is bound by this class (Caddy): its collection runs alone, never in parallel with another.</summary>
 [CollectionDefinition("host-port-443", DisableParallelization = true)]
 public class HostPort443Collection;

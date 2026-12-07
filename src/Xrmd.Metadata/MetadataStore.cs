@@ -258,7 +258,8 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
 
             var attributes = new Dictionary<string, List<ColumnDefinition>>(StringComparer.Ordinal);
             await using (var cmd = conn.Command(
-                             "SELECT entity_logical_name, definition, unmodelled_xml FROM meta.attribute ORDER BY entity_logical_name, logical_name"))
+                             // In creation order, as the cache has them while it runs (migration 0022): a reload keeps the order.
+                             "SELECT entity_logical_name, definition, unmodelled_xml FROM meta.attribute ORDER BY entity_logical_name, creation_order, logical_name"))
             await using (var rd = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await rd.ReadAsync(ct))
@@ -2004,13 +2005,17 @@ public sealed partial class MetadataStore(IDbConnectionFactory factory, IEnumera
         DataSession session, string entityLogicalName, IEnumerable<ColumnDefinition> attributes, long stamp, CancellationToken ct,
         IReadOnlyDictionary<(string, string), int>? imageOrder = null)
     {
+        // Each attribute is numbered after the table's last one, in the order given, which is the order the cache appends them in.
+        var order = await ScalarAsync<int>(session,
+            "SELECT COALESCE(MAX(creation_order), 0) FROM meta.attribute WHERE entity_logical_name = @entity", ct, ("@entity", entityLogicalName));
         foreach (var a in attributes)
         {
             await ExecuteAsync(session,
-                "INSERT INTO meta.attribute (metadata_id, entity_logical_name, logical_name, definition, version_stamp) " +
-                "VALUES (@id, @entity, @name, @definition, @stamp)", ct,
+                "INSERT INTO meta.attribute (metadata_id, entity_logical_name, logical_name, definition, version_stamp, creation_order) " +
+                "VALUES (@id, @entity, @name, @definition, @stamp, @order)", ct,
                 ("@id", a.MetadataId!.Value), ("@entity", entityLogicalName), ("@name", a.LogicalName!),
-                ("@definition", StoredAttributeJson(a, imageOrder is null ? null : OrdinalOf(imageOrder, entityLogicalName, a))), ("@stamp", stamp));
+                ("@definition", StoredAttributeJson(a, imageOrder is null ? null : OrdinalOf(imageOrder, entityLogicalName, a))), ("@stamp", stamp),
+                ("@order", ++order));
         }
     }
 

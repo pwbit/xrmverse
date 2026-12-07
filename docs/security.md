@@ -7,7 +7,7 @@
 Security decides who can see and change which records. xrmverse uses the Dataverse model: tree-shaped **business units** (one root), **users** (`systemuser`) in a BU,
 **teams** (owner team `teamtype` 0, access team `teamtype` 1), **roles** with privileges at a **depth**, records owned
 by a user or a team (`ownerid`, `owningbusinessunit`), plus per-record **sharing**. Every request (Web API,
-SOAP, plugin service, asynchronous jobs) goes through the same checks before the pipeline; reads get an added
+plugin service, asynchronous jobs) goes through the same checks before the pipeline; reads get an added
 predicate in the SQL query (never row filters applied after the query).
 
 ### Compared with Dataverse
@@ -15,7 +15,7 @@ predicate in the SQL query (never row filters applied after the query).
 | Area | xrmverse | Compared with Dataverse |
 |---|---|---|
 | Model | Business units, users, owner and access teams, roles with depth, ownership, sharing | Same |
-| Where it is enforced | Before the pipeline for every request; reads get a predicate in the SQL query | Same rules for every client (Web API, SOAP, plug-ins, async jobs) |
+| Where it is enforced | Before the pipeline for every request; reads get a predicate in the SQL query | Same rules for every client (Web API, plug-ins, async jobs) |
 | Standard roles | System Administrator, System Customizer, Basic User, Delegate | **Differs**: the content of System Customizer and Basic User is xrmverse's choice |
 | Roles per business unit | Roles exist only in the root business unit | **Differs**: no per-BU copies |
 | Users | Mapped from the token's `oid`, no auto-provisioning; disabled, never deleted | Same principle |
@@ -80,7 +80,7 @@ before custom APIs.
 
 ## Administering roles and teams
 
-With the SDK and SOAP: `Associate`/`Disassociate` of `systemuserroles_association`, `teamroles_association`,
+With the SDK: `Associate`/`Disassociate` of `systemuserroles_association`, `teamroles_association`,
 `teammembership_association`; `AddPrivilegesRole`, `ReplacePrivilegesRole`, `RemovePrivilegeRole`. Whoever assigns a role or
 adds privileges must have Write on the principal or on the role, and every privilege of the role at an equal or higher depth
 (`RoleUpdateValidationFailure`); System Administrator can be assigned only by a System Administrator. Adding a member to
@@ -176,8 +176,7 @@ on every form that uses one of its controls. Import solutions with custom contro
 
 ## Impersonation
 
-HTTP header `MSCRMCallerID` (systemuserid) or `CallerObjectId` (oid; takes precedence over `MSCRMCallerID`),
-SOAP header `CallerId` (`ServiceClient.CallerId`; if present it replaces the HTTP header). It requires
+HTTP header `MSCRMCallerID` (systemuserid) or `CallerObjectId` (oid; takes precedence over `MSCRMCallerID`). It requires
 `prvActOnBehalfOfAnotherUser` from a directly assigned role (not from a team) or a direct System Administrator, otherwise
 `0x8004A110`; `Guid.Empty` = no impersonation; SYSTEM cannot be impersonated. The effective privileges are the intersection
 of the impersonated user's and the impersonator's. `createdby`/`modifiedby` are the impersonated user; `createdonbehalfby`/`modifiedonbehalfby` are
@@ -230,7 +229,7 @@ xrmverse privilege id. What the column does is in [Migration](migration.md#recor
 
 ## Error codes
 
-Web API: HTTP 403 unless indicated; SOAP: a fault with the same `ErrorCode`.
+Web API: HTTP 403 unless indicated; the SDK (a plug-in's organization service): a fault with the same `ErrorCode`.
 
 | Code | Name | When |
 |---|---|---|
@@ -379,7 +378,7 @@ security cache is invalidated on commit, so the change takes effect on the next 
 
 `AddUserToRecordTeam` and `RemoveUserFromRecordTeam` take `Record` (an `EntityReference`), `SystemUserId` and
 `TeamTemplateId`, and answer `AccessTeamId`:
-- SDK and SOAP: `AddUserToRecordTeamRequest` and `RemoveUserFromRecordTeamRequest`.
+- SDK: `AddUserToRecordTeamRequest` and `RemoveUserFromRecordTeamRequest`.
 - Web API: `POST systemusers({id})/Microsoft.Dynamics.CRM.AddUserToRecordTeam` with
   `{ "Record": { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "<id>" }, "TeamTemplate": { "teamtemplateid": "<id>" } }`,
   answering `{ "AccessTeamId": "<id>" }`; `RemoveUserFromRecordTeam` has the same shape. A missing or untyped `Record` is 400.
@@ -559,8 +558,7 @@ on every table that has a hierarchical relationship (`account` through `account_
   widened only by a System Administrator). Whoever has Write on teams without those privileges cannot add members to teams
   more powerful than themselves.
 - Changing the business unit of a user or team does not move the `owningbusinessunit` of the records they own.
-- `CallerObjectId` takes precedence over `MSCRMCallerID`; via SOAP the `CallerId` header replaces the HTTP header. A SOAP
-  `Header` after the `Body` makes the request malformed (fault `0x80040203`, "The SOAP request is malformed.").
+- `CallerObjectId` takes precedence over `MSCRMCallerID`.
 - Asynchronous jobs run as the owner of the `asyncoperation` row (`ownerid` = `UserId` of the context that
   queued them); `createdby` is the `InitiatingUserId`, which the job restores. The Entra object ids of a job's context are
   read from the `systemuser` rows of these two users, not from the payload. An asynchronous step whose
@@ -577,7 +575,7 @@ on every table that has a hierarchical relationship (`account` through `account_
 - Nested plugin calls (`CreateOrganizationService(context.UserId)`) run with all the privileges
   of the impersonated user: the impersonator is not propagated, so the privilege intersection applies only to the
   top-level request.
-- The deserialization allowlist (SOAP and asynchronous payloads) admits only .NET primitives, types and enums of
+- The deserialization allowlist (asynchronous payloads) admits only .NET primitives, types and enums of
   `Microsoft.Xrm.Sdk`/`Microsoft.Crm.Sdk.Proxy`, their arrays and early-bound subclasses of `Entity`,
   `OrganizationRequest`, `OrganizationResponse`: `DBNull` and every other .NET type are rejected (a plugin that puts a
   different type in `SharedVariables` fails when queued asynchronously).

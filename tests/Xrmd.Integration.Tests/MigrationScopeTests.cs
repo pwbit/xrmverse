@@ -170,7 +170,7 @@ public sealed class MigrationScopeTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public async Task Organization_service_write_inside_scope_fails_and_writes_nothing()
     {
-        // Every front end (Web API, SOAP, MCP, plug-ins) writes through the organization service and its pipeline: inside the scope
+        // Every front end (Web API, MCP, plug-ins) writes through the organization service and its pipeline: inside the scope
         // that path fails explicitly instead of firing steps, workflows or webhooks with migrated values.
         var id = Guid.NewGuid();
 

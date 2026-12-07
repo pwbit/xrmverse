@@ -99,7 +99,7 @@ in every organization, has no permissions and cannot be changed or deleted, and 
 A secured column the caller cannot read on a record is handled the same way wherever it was asked for (a
 column set, `AllColumns`, `$select`, `$expand`, a FetchXML attribute or link-entity):
 
-- the SDK and SOAP return the column's key with a null value, so a protected value looks like an empty one;
+- the SDK (a plug-in's organization service) returns the column's key with a null value, so a protected value looks like an empty one;
 - the Web API leaves the property out of the JSON;
 - the value is not read from SQL, unless a field share may grant it on some of the rows (then it is read and blanked per
   row);
@@ -115,7 +115,7 @@ column set, `AllColumns`, `$select`, `$expand`, a FetchXML attribute or link-ent
 
 ## Writes
 
-Checked before the pipeline, on the SDK, SOAP and Web API paths:
+Checked before the pipeline, on the SDK and Web API paths:
 
 - **Create**: a secured column sent with a value needs create permission (403 `0x8004F502`); sent as null it is
   accepted, since it writes nothing.
@@ -215,7 +215,7 @@ Each of these is either refused with an error or stated here; none is a silent d
   manager with the column rights can share that column of a report's record.
 - **Masking is not supported.** `canreadunmasked` other than 0 is a 400 on a direct write (on solution import it becomes
   0 with a warning), and no masking rules are seeded. Values are never masked, so asking for unmasked data
-  (`UnMaskedData` true on Retrieve or RetrieveMultiple through the SDK, SOAP or a plug-in's organization service, or as a
+  (`UnMaskedData` true on Retrieve or RetrieveMultiple through a plug-in's organization service, or as a
   Web API query option, including on a single column's URL) is a 400; false, or leaving it out, is accepted.
 - **The web admin record form** lets a user edit a secured column that the user can read but not update; saving then
   fails with 403 `0x8004F507`. The editor is not disabled ahead of time.

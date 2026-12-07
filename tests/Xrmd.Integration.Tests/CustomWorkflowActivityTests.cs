@@ -4,9 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
@@ -126,7 +124,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         var name = "No subject " + _run;
 
         var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name }))
-            .Should().ThrowAsync<SoapFaultException>();
+            .Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.InvalidArgument);
         fault.Which.Message.Should().Contain("'Subject'").And.Contain("required input argument")
@@ -152,7 +150,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
             .GetAttributeValue<string>(S.UnsupportedStepsColumn).Should().Contain(XamlWorkflowParser.WorkflowSdkMissingReason);
 
         var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = "No SDK " + _run }))
-            .Should().ThrowAsync<SoapFaultException>();
+            .Should().ThrowAsync<WebApiFaultException>();
         fault.Which.Code.Should().Be(ErrorCodes.InvalidArgument);
         fault.Which.Message.Should().Contain("xrmd sdk install").And.Contain(process.Name);
     }
@@ -166,7 +164,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         await using var activated = await host.ImportAsync(Solution("abort"), (process, ThrowThenNote("abort", "Refused " + _run)));
         var name = "Abort " + _run;
 
-        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<SoapFaultException>();
+        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.ISVAborted);
         fault.Which.Message.Should().Be("Refused " + _run);
@@ -196,7 +194,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         await using var activated = await host.ImportAsync(Solution("crash"), (process, ThrowThenNote("crash", "Broken " + _run)));
         var name = "Crash " + _run;
 
-        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<SoapFaultException>();
+        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.UnexpectedPluginException);
         fault.Which.Message.Should().Contain("Xrmd.TestWorkflowActivities.ThrowActivity").And.Contain("System.InvalidOperationException")
@@ -217,7 +215,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         await using var activated = await host.ImportAsync(Solution("swallow"), (process, ThrowThenNote("swallow", "")));
         var name = "Swallow " + _run;
 
-        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<SoapFaultException>();
+        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.UnexpectedPluginException);
         fault.Which.Message.Should().Be(Xrmd.Pipeline.PipelineExecutor.NoActiveTransactionMessage);
@@ -233,7 +231,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         var name = "Sleep " + _run;
         var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<SoapFaultException>();
+        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<WebApiFaultException>();
 
         watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(40), "the run ends at the plug-in timeout, not when the activity returns");
         fault.Which.Code.Should().Be(ErrorCodes.UnexpectedPluginException);
@@ -263,7 +261,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         await using var activated = await host.ImportAsync(Solution("stopcancel"), (process, ThrowThenNote("stop-canceled", "Halt " + _run)));
         var name = "Stop canceled " + _run;
 
-        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<SoapFaultException>();
+        var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = name })).Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.ISVAborted);
         fault.Which.Message.Should().Be("Halt " + _run);
@@ -294,7 +292,7 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         await using var activated = await host.ImportAsync(Solution("unregistered"), (process, xaml));
 
         var fault = await host.Admin.Invoking(s => s.CreateAsync(new Entity("account") { ["name"] = "Unregistered " + _run }))
-            .Should().ThrowAsync<SoapFaultException>();
+            .Should().ThrowAsync<WebApiFaultException>();
 
         fault.Which.Code.Should().Be(ErrorCodes.InvalidArgument);
         fault.Which.Message.Should().Contain("'Xrmd.TestWorkflowActivities.NotAnActivity'").And.Contain("is not registered");
@@ -468,43 +466,168 @@ public sealed class CustomWorkflowActivityTests(XrmdFixture fx, CustomActivityHo
         """ + Footer;
 }
 
-/// <summary>A fault of the SOAP organization endpoint: its <c>OrganizationServiceFault</c> code and message.</summary>
-public sealed class SoapFaultException(int code, string message) : Exception(message)
+/// <summary>An error answer of the Web API: its HTTP status, and the code (<c>error.code</c>, <c>0x…</c>) and message of its body.</summary>
+public sealed class WebApiFaultException(HttpStatusCode status, int code, string message) : Exception(message)
 {
+    public HttpStatusCode Status { get; } = status;
+
     public int Code { get; } = code;
+
+    /// <summary>
+    /// The exception of the error answer <paramref name="response"/> to <paramref name="method"/> <paramref name="path"/>: a
+    /// <see cref="WebApiFaultException"/> when its body carries an <c>error.code</c> of the form <c>0x…</c>, else an
+    /// <see cref="InvalidOperationException"/> with the status and the body.
+    /// </summary>
+    public static async Task<Exception> FromAsync(HttpResponseMessage response, HttpMethod method, string path)
+    {
+        var text = await response.Content.ReadAsStringAsync();
+        System.Text.Json.Nodes.JsonNode? error;
+        try { error = System.Text.Json.Nodes.JsonNode.Parse(text)?["error"]; }
+        catch (System.Text.Json.JsonException) { error = null; }
+        if (error?["code"]?.GetValue<string>() is not { } code || !code.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            return new InvalidOperationException($"{(int)response.StatusCode} {method} {path}: {text}");
+        return new WebApiFaultException(response.StatusCode,
+            unchecked((int)uint.Parse(code[2..], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture)),
+            error["message"]?.GetValue<string>() ?? "");
+    }
 }
 
-/// <summary>The SDK requests of one user against a published host, over its SOAP organization endpoint.</summary>
-public sealed class SoapClient(HttpClient http, Func<string> url, string audience, Guid objectId)
+/// <summary>
+/// The requests of one user against a published host, over its Web API (S.2r1, Decision 4). Entity set names, primary keys and
+/// column types come from the host's <c>EntityDefinitions</c>, read once per table by each client; a query shape the tests do not use throws
+/// <see cref="NotSupportedException"/>.
+/// </summary>
+public sealed class PublishedWebApiClient(HttpClient http, Func<string> url, string audience, Guid objectId)
 {
-    private static readonly XNamespace Soap = "http://schemas.xmlsoap.org/soap/envelope/";
-    private static readonly XNamespace Contracts = "http://schemas.microsoft.com/xrm/2011/Contracts";
+    private const string LookupLogicalName = "@Microsoft.Dynamics.CRM.lookuplogicalname";
+    private readonly Dictionary<string, Table> _tables = new(StringComparer.Ordinal);
 
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request)
+    private sealed record Table(string EntitySetName, string PrimaryId, IReadOnlyDictionary<string, string> Types);
+
+    public async Task<Guid> CreateAsync(Entity entity)
     {
-        using var message = new HttpRequestMessage(HttpMethod.Post, url() + "XRMServices/2011/Organization.svc/web")
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(request)), Encoding.UTF8, "text/xml"),
-        };
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(objectId, audience));
-        var response = await http.SendAsync(message);
-        if (response.StatusCode == HttpStatusCode.InternalServerError)
-        {
-            var text = await response.Content.ReadAsStringAsync();
-            var detail = XDocument.Parse(text).Descendants(Soap + "Fault").Single().Element("detail")?.Element(Contracts + "OrganizationServiceFault");
-            if (detail is null) throw new InvalidOperationException(text);
-            throw new SoapFaultException((int)detail.Element(Contracts + "ErrorCode")!, (string)detail.Element(Contracts + "Message")!);
-        }
-        return await OrganizationSoapEndpointTests.ExecuteResultAsync(response);
+        var table = await TableAsync(entity.LogicalName);
+        var body = new System.Text.Json.Nodes.JsonObject();
+        foreach (var (name, value) in entity.Attributes)
+            body[name] = value switch
+            {
+                string s => s,
+                bool b => b,
+                int i => i,
+                Guid g => g.ToString(),
+                OptionSetValue o => o.Value,
+                _ => throw new NotSupportedException($"A column value of type {value?.GetType().Name ?? "null"} ({name})."),
+            };
+        using var response = await SendAsync(HttpMethod.Post, table.EntitySetName, body.ToJsonString());
+        var location = response.Headers.GetValues("OData-EntityId").Single();
+        return Guid.Parse(location[(location.LastIndexOf('(') + 1)..^1]);
     }
 
-    public async Task<Guid> CreateAsync(Entity entity) => (Guid)(await ExecuteAsync(new CreateRequest { Target = entity })).Results["id"];
+    public async Task<Entity> RetrieveAsync(string entity, Guid id, ColumnSet columns)
+    {
+        var table = await TableAsync(entity);
+        using var response = await SendAsync(HttpMethod.Get, $"{table.EntitySetName}({id})?$select={Select(table, columns)}");
+        return ToEntity(entity, table, System.Text.Json.Nodes.JsonNode.Parse(await response.Content.ReadAsStringAsync())!.AsObject());
+    }
 
-    public async Task<Entity> RetrieveAsync(string entity, Guid id, ColumnSet columns) =>
-        (Entity)(await ExecuteAsync(new RetrieveRequest { Target = new EntityReference(entity, id), ColumnSet = columns })).Results["Entity"];
+    public async Task<EntityCollection> RetrieveMultipleAsync(QueryExpression query)
+    {
+        if (query.LinkEntities.Count > 0 || query.Criteria.Filters.Count > 0 || query.Criteria.FilterOperator != LogicalOperator.And
+            || query.Orders.Count > 0 || query.TopCount is not null || query.Distinct)
+            throw new NotSupportedException("A query with links, nested filters, an Or filter, an order, a top count or distinct.");
+        var table = await TableAsync(query.EntityName);
+        var filter = string.Join(" and ", query.Criteria.Conditions.Select(c =>
+        {
+            if (c.Operator != ConditionOperator.Equal || c.Values.Count != 1 || c.EntityName is not null)
+                throw new NotSupportedException($"The condition {c.AttributeName} {c.Operator}.");
+            return $"{Property(table, c.AttributeName)} eq " + c.Values[0] switch
+            {
+                string s => "'" + s.Replace("'", "''", StringComparison.Ordinal) + "'",
+                Guid g => g.ToString(),
+                var v => throw new NotSupportedException($"A condition value of type {v?.GetType().Name ?? "null"}."),
+            };
+        }));
+        var path = $"{table.EntitySetName}?$select={Select(table, query.ColumnSet)}" + (filter.Length > 0 ? "&$filter=" + Uri.EscapeDataString(filter) : "");
+        using var response = await SendAsync(HttpMethod.Get, path);
+        var rows = System.Text.Json.Nodes.JsonNode.Parse(await response.Content.ReadAsStringAsync())!["value"]!.AsArray();
+        return new EntityCollection(rows.Select(r => ToEntity(query.EntityName, table, r!.AsObject())).ToList()) { EntityName = query.EntityName };
+    }
 
-    public async Task<EntityCollection> RetrieveMultipleAsync(QueryBase query) =>
-        (EntityCollection)(await ExecuteAsync(new RetrieveMultipleRequest { Query = query })).Results["EntityCollection"];
+    public async Task ImportSolutionAsync(byte[] zip)
+    {
+        var body = new System.Text.Json.Nodes.JsonObject
+        {
+            ["CustomizationFile"] = Convert.ToBase64String(zip),
+            ["ImportJobId"] = Guid.NewGuid().ToString(),
+            ["OverwriteUnmanagedCustomizations"] = false,
+            ["PublishWorkflows"] = false,
+        };
+        using var response = await SendAsync(HttpMethod.Post, "ImportSolution", body.ToJsonString());
+    }
+
+    public async Task SetStateAsync(string entity, Guid id, int state, int status)
+    {
+        var table = await TableAsync(entity);
+        using var response = await SendAsync(HttpMethod.Patch, $"{table.EntitySetName}({id})", $$"""{"statecode":{{state}},"statuscode":{{status}}}""");
+    }
+
+    private static string Select(Table table, ColumnSet columns)
+    {
+        if (columns.AllColumns) throw new NotSupportedException("All columns.");
+        return string.Join(',', columns.Columns.Select(c => Property(table, c)).Prepend(table.PrimaryId).Distinct());
+    }
+
+    private static string Property(Table table, string column) => IsLookup(table, column) ? $"_{column}_value" : column;
+
+    private static bool IsLookup(Table table, string column) =>
+        table.Types.TryGetValue(column, out var type) && type is "Lookup" or "Customer" or "Owner";
+
+    private static Entity ToEntity(string logicalName, Table table, System.Text.Json.Nodes.JsonObject json)
+    {
+        var entity = new Entity(logicalName, Guid.Parse(json[table.PrimaryId]!.GetValue<string>()));
+        foreach (var (key, node) in json)
+        {
+            if (key.Contains('@', StringComparison.Ordinal) || node is null) continue;
+            if (key.Length > "__value".Length && key.StartsWith('_') && key.EndsWith("_value", StringComparison.Ordinal))
+            {
+                entity[key[1..^"_value".Length]] = new EntityReference(json[key + LookupLogicalName]!.GetValue<string>(), Guid.Parse(node.GetValue<string>()));
+                continue;
+            }
+            entity[key] = table.Types.GetValueOrDefault(key) switch
+            {
+                "Uniqueidentifier" => Guid.Parse(node.GetValue<string>()),
+                "String" or "Memo" => node.GetValue<string>(),
+                "Boolean" => node.GetValue<bool>(),
+                "Integer" => node.GetValue<int>(),
+                "Picklist" or "State" or "Status" => new OptionSetValue(node.GetValue<int>()),
+                var type => throw new NotSupportedException($"A column of type {type ?? "unknown"} ({key})."),
+            };
+        }
+        return entity;
+    }
+
+    /// <summary>The entity set name, primary key and column types of <paramref name="logicalName"/>, read once by this client.</summary>
+    private async Task<Table> TableAsync(string logicalName)
+    {
+        if (_tables.TryGetValue(logicalName, out var known)) return known;
+        using var response = await SendAsync(HttpMethod.Get,
+            $"EntityDefinitions(LogicalName='{logicalName}')?$select=EntitySetName,PrimaryIdAttribute&$expand=Attributes($select=LogicalName,AttributeType)");
+        var json = System.Text.Json.Nodes.JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
+        return _tables[logicalName] = new Table(json["EntitySetName"]!.GetValue<string>(), json["PrimaryIdAttribute"]!.GetValue<string>(),
+            json["Attributes"]!.AsArray().ToDictionary(a => a!["LogicalName"]!.GetValue<string>(), a => a!["AttributeType"]!.GetValue<string>()));
+    }
+
+    /// <summary>Sends one request; an answer that is not 2xx throws <see cref="WebApiFaultException"/>.</summary>
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? json = null)
+    {
+        using var message = new HttpRequestMessage(method, url() + "api/data/v9.2/" + path);
+        if (json is not null) message.Content = new StringContent(json, Encoding.UTF8, "application/json");
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(objectId, audience));
+        message.Headers.Add("Prefer", "odata.include-annotations=\"*\"");
+        var response = await http.SendAsync(message);
+        if (response.IsSuccessStatusCode) return response;
+        using (response) throw await WebApiFaultException.FromAsync(response, method, path);
+    }
 }
 
 /// <summary>
@@ -605,11 +728,11 @@ public sealed class CustomActivityHost : IAsyncDisposable
 
     public string ConnectionString => TestProvider.WithDatabase(_fx.ConnectionString, Database);
 
-    public SoapClient Admin { get; }
+    public PublishedWebApiClient Admin { get; }
 
     public string Output => _process.Output;
 
-    public SoapClient Client(Guid objectId) => new(_http, () => Url, _fx.BaseUrl, objectId);
+    public PublishedWebApiClient Client(Guid objectId) => new(_http, () => Url, _fx.BaseUrl, objectId);
 
     public static async Task<CustomActivityHost> StartAsync(XrmdFixture fx, string sdk, ITestOutputHelper output)
     {
@@ -708,7 +831,7 @@ public sealed class CustomActivityHost : IAsyncDisposable
             entries["solution.xml"] = Save(manifest);
         }, processes.Select(p => p.Process).ToArray());
 
-        await Admin.ExecuteAsync(new ImportSolutionRequest { CustomizationFile = zip, ImportJobId = Guid.NewGuid() });
+        await Admin.ImportSolutionAsync(zip);
         return new Deactivation(this, processes.Select(p => p.Process.Id).ToList());
     }
 
@@ -724,10 +847,7 @@ public sealed class CustomActivityHost : IAsyncDisposable
             {
                 try
                 {
-                    await host.Admin.ExecuteAsync(new SetStateRequest
-                    {
-                        EntityMoniker = new EntityReference(S.Table, id), State = new OptionSetValue(S.DraftState), Status = new OptionSetValue(S.DraftStatus),
-                    });
+                    await host.Admin.SetStateAsync(S.Table, id, S.DraftState, S.DraftStatus);
                 }
                 catch (Exception)
                 {

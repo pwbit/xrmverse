@@ -7,7 +7,7 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2f6c4b (Decision 2): the SDK twin of <see cref="TimeZoneMessages.Execute(Xrmd.Model.Messages.Request)"/>, with today's name and
-/// signature, for the callers still on the SDK (the organization service's SDK edge, so SOAP, the CLI and MCP). Transitional: removed
+/// signature, for the callers still on the SDK (the organization service's SDK edge, so the CLI and MCP). Transitional: removed
 /// with its callers' moves.
 /// </summary>
 public static partial class TimeZoneMessages

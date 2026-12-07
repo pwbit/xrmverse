@@ -18,7 +18,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// Plan 4.1c, task 7 ("Contract for the contact center"): <see cref="MailSchema.MailboxDeliveryVariable"/> cannot come from an API
-/// caller (no request parameter, query option or SOAP element maps to a shared variable), and a webhook body carries it, a trimmed
+/// caller (no request parameter or query option maps to a shared variable), and a webhook body carries it, a trimmed
 /// one included.
 /// </summary>
 [Collection("xrmd")]
@@ -90,17 +90,6 @@ public sealed class MailboxDeliveryContractTests(XrmdFixture fx) : IAsyncLifetim
             (await fx.Client.SendAsync(req)).StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
-        // SOAP: the same request as the SDK client serializes it.
-        var soap = new CreateRequest { Target = new Entity(TestEntities.Pipe) { ["pb_name"] = "soap" } };
-        soap.Parameters["tag"] = forged;
-        soap.Parameters[Key] = forged;
-        using (var req = Authorized(HttpMethod.Post, "XRMServices/2011/Organization.svc/web",
-                   new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(soap)), Encoding.UTF8, "text/xml")))
-        {
-            var res = await fx.Client.SendAsync(req);
-            res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
-        }
-
         // Web API $batch: a change set whose POST has ?tag= and a header named after the variable.
         const string batch = "batch_delivery", changeSet = "changeset_delivery";
         var part = "Content-Type: application/http\r\nContent-Transfer-Encoding: binary\r\nContent-ID: 1\r\n\r\n" +
@@ -117,7 +106,7 @@ public sealed class MailboxDeliveryContractTests(XrmdFixture fx) : IAsyncLifetim
         }
 
         var log = await LogAsync();
-        log.Should().HaveCount(12, "four Creates, three stages each");
+        log.Should().HaveCount(9, "three Creates, three stages each");
         log.Should().OnlyContain(l => l.EndsWith("|<none>", StringComparison.Ordinal));
     }
 

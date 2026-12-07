@@ -18,14 +18,13 @@ using static Xrmd.Integration.Tests.SecurityTestHelper;
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// Plan 3.2, task 5: webhooks authored and delivered end to end over the Web API and SOAP: the POSTs that create an endpoint and a
+/// Plan 3.2, task 5: webhooks authored and delivered end to end over the Web API: the POSTs that create an endpoint and a
 /// step, delivery of a Create to a local receiver with the configured header, the write-only <c>authvalue</c>, the navigation
 /// properties and <c>$metadata</c>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class WebhookWebApiTests(XrmdFixture fx) : IAsyncLifetime
 {
-    private const string Soap = "XRMServices/2011/Organization.svc/web";
     private const string HeaderName = "x-test-token";
     private const string HeaderValue = "w3b-hook-abc";
 
@@ -229,35 +228,5 @@ public sealed class WebhookWebApiTests(XrmdFixture fx) : IAsyncLifetime
         text.Should().Contain("<EntityType Name=\"serviceendpoint\"")
             .And.Contain("Name=\"eventhandler_serviceendpoint\"")
             .And.NotContain("serviceendpoint_sdkmessageprocessingstep", "collection-valued navigation is a stated limit");
-    }
-
-    [Fact]
-    public async Task Soap_creates_endpoint()
-    {
-        var receiver = NewReceiver();
-        var endpoint = new Entity("serviceendpoint")
-        {
-            ["name"] = "soap hook", ["contract"] = new OptionSetValue(8), ["authtype"] = new OptionSetValue(5),
-            ["url"] = receiver.Url, ["authvalue"] = HeaderSettings,
-        };
-
-        using var req = new HttpRequestMessage(HttpMethod.Post, Soap)
-        {
-            Content = new StringContent(OrganizationSoapEndpointTests.Envelope(OrganizationSoapEndpointTests.Execute(
-                new Microsoft.Xrm.Sdk.Messages.CreateRequest { Target = endpoint })), Encoding.UTF8, "text/xml"),
-        };
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
-        var response = (Microsoft.Xrm.Sdk.Messages.CreateResponse)await OrganizationSoapEndpointTests.ExecuteResultAsync(await fx.Client.SendAsync(req));
-        var id = (Guid)response.Results["id"];
-
-        var stored = await Admin.RetrieveAsync("serviceendpoint", id, new Microsoft.Xrm.Sdk.Query.ColumnSet("name", "isauthvalueset"));
-        stored.GetAttributeValue<string>("name").Should().Be("soap hook");
-        stored.GetAttributeValue<bool>("isauthvalueset").Should().BeTrue();
-        stored.Contains("authvalue").Should().BeFalse();
-
-        await PostAsync("sdkmessageprocessingsteps", StepBody("soap hook step", id));
-        await Admin.CreateAsync(new Entity("account") { ["name"] = "Halloway Ironworks" });
-        // The step is synchronous: the receiver already has the POST when the Create returns.
-        receiver.Requests.Should().ContainSingle().Which.Headers[HeaderName].Should().Be(HeaderValue);
     }
 }

@@ -1,36 +1,29 @@
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
-using System.ServiceModel;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.PowerPlatform.Dataverse.Client;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
-using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Solution;
 using Xrmd.TestSupport;
-using Xrmd.WebApi;
 using Xunit.Abstractions;
 
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// Plan 5 acceptance (criterion B): the hand-written fixture solution imported with the real Dataverse
-/// <see cref="ServiceClient"/> (the same <c>ImportSolution</c> message <c>pac solution import</c> sends), its plug-ins
-/// firing on records created and updated through the client, its N:N queried, the asynchronous import polled to
-/// completion and the export round-tripped.
+/// Plan 5 acceptance (criterion B): the hand-written fixture solution imported through the Web API of a real Kestrel host (the
+/// <c>ImportSolution</c> message), its plug-ins firing on records created and updated through the Web API, its N:N queried, the
+/// asynchronous import polled to completion and the export round-tripped; and solution files over Kestrel's default request body
+/// limit (S.2r1, Decision 4: the Web API is the client).
 /// </summary>
 /// <remarks>Binds Kestrel to 127.0.0.1:80; skip with <c>dotnet test --filter Category!=Acceptance</c>.</remarks>
-[Collection("serviceclient")]
+[Collection("kestrel-host")]
 [Trait("Category", "Acceptance")]
-public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutputHelper output) : IAsyncLifetime
+public sealed class SolutionAcceptanceTests(KestrelHostFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
     private const string Fixture = SolutionFixtureZip.FixtureName;
     private const string AssemblyEntry = "PluginAssemblies/XrmdTestPlugins-6B1C3F4E-1A2B-4C3D-8E9F-0A1B2C3D4E10/XrmdTestPlugins.dll";
@@ -58,10 +51,6 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
         await cmd.ExecuteNonQueryAsync();
     }
 
-    private ServiceClient Connect() =>
-        new(new Uri(ServiceClientFixture.BaseUrl), _ => Task.FromResult(DevTokenFactory.Create(fx.AdminObjectId, ServiceClientFixture.BaseUrl)),
-            useUniqueInstance: true, new TestOutputLogger(output));
-
     private static Dictionary<string, byte[]> Entries(byte[] zip)
     {
         using var archive = new ZipArchive(new MemoryStream(zip), ZipArchiveMode.Read);
@@ -76,86 +65,130 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
 
     private static string Normalized(byte[] xml) => XmlNormalizer.Normalize(XDocument.Load(new MemoryStream(xml)));
 
-    private static byte[] Export(ServiceClient client) =>
-        ((ExportSolutionResponse)client.Execute(new ExportSolutionRequest { SolutionName = Fixture, Managed = false })).ExportSolutionFile;
+    /// <summary>Sends one request to the Web API with every annotation; an answer that is not 2xx fails the test with its body.</summary>
+    private static async Task<JsonObject?> SendAsync(HttpClient http, HttpMethod method, string path, JsonNode? body = null,
+        string? solution = null)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        if (body is not null) request.Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json");
+        request.Headers.Add("Prefer", "odata.include-annotations=\"*\"");
+        if (solution is not null) request.Headers.Add("MSCRM.SolutionUniqueName", solution);
+        using var response = await http.SendAsync(request);
+        var text = await response.Content.ReadAsStringAsync();
+        response.IsSuccessStatusCode.Should().BeTrue("{0} {1} answers {2}: {3}", method, path, (int)response.StatusCode, text);
+        if (response.Headers.TryGetValues("OData-EntityId", out var location) && text.Length == 0)
+        {
+            var id = location.Single();
+            return new JsonObject { ["id"] = id[(id.LastIndexOf('(') + 1)..^1] };
+        }
+        return text.Length == 0 ? null : JsonNode.Parse(text)!.AsObject();
+    }
+
+    private static async Task<Guid> CreateAsync(HttpClient http, string set, JsonObject body) =>
+        Guid.Parse((await SendAsync(http, HttpMethod.Post, set, body))!["id"]!.GetValue<string>());
+
+    private static async Task<JsonObject> GetAsync(HttpClient http, string path) => (await SendAsync(http, HttpMethod.Get, path))!;
+
+    private static async Task<List<JsonObject>> RowsAsync(HttpClient http, string path) =>
+        (await GetAsync(http, path))["value"]!.AsArray().Select(r => r!.AsObject()).ToList();
+
+    /// <summary>The entity set name of <paramref name="logicalName"/>, from its definition.</summary>
+    private static async Task<string> SetAsync(HttpClient http, string logicalName) =>
+        (await GetAsync(http, $"EntityDefinitions(LogicalName='{logicalName}')?$select=EntitySetName"))["EntitySetName"]!.GetValue<string>();
+
+    private static async Task ImportAsync(HttpClient http, byte[] zip, Guid? importJobId = null) =>
+        await SendAsync(http, HttpMethod.Post, "ImportSolution", new JsonObject
+        {
+            ["CustomizationFile"] = Convert.ToBase64String(zip), ["ImportJobId"] = (importJobId ?? Guid.NewGuid()).ToString(),
+        });
+
+    private static async Task<byte[]> ExportAsync(HttpClient http, string solution) =>
+        Convert.FromBase64String((await SendAsync(http, HttpMethod.Post, "ExportSolution",
+            new JsonObject { ["SolutionName"] = solution, ["Managed"] = false }))!["ExportSolutionFile"]!.GetValue<string>());
 
     [Fact]
-    public void Criterion_B_import_then_plugins_fire_through_ServiceClient()
+    public async Task Criterion_B_import_then_plugins_fire_through_the_Web_API()
     {
-        using var client = Connect();
-        client.IsReady.Should().BeTrue(client.LastError);
+        using var http = WebApi();
         var fixtureZip = SolutionFixtureZip.Build();
 
         // 1. ImportSolution: the fixture's tables, N:N, option set, role, plug-in assembly and steps.
         var importJobId = Guid.NewGuid();
-        var imported = client.Execute(new ImportSolutionRequest { CustomizationFile = fixtureZip, ImportJobId = importJobId });
-        imported.Should().BeOfType<ImportSolutionResponse>();
-        var job = client.Retrieve("importjob", importJobId, new ColumnSet("solutionname", "progress", "completedon"));
-        job.GetAttributeValue<string>("solutionname").Should().Be(Fixture);
-        job.GetAttributeValue<double>("progress").Should().Be(100);
-        job.GetAttributeValue<DateTime?>("completedon").Should().NotBeNull();
+        await ImportAsync(http, fixtureZip, importJobId);
+        var job = await GetAsync(http, $"importjobs({importJobId})?$select=solutionname,progress,completedon");
+        job["solutionname"]!.GetValue<string>().Should().Be(Fixture);
+        job["progress"]!.GetValue<double>().Should().Be(100);
+        job["completedon"].Should().NotBeNull();
+        var projects = await SetAsync(http, "xv_project");
+        var tags = await SetAsync(http, "xv_tag");
 
         // 2. Create: the imported pre-operation Create step sets xv_description.
-        var projectId = client.Create(new Entity("xv_project") { ["xv_name"] = "Apollo" });
-        client.Retrieve("xv_project", projectId, new ColumnSet("xv_description")).GetAttributeValue<string>("xv_description")
+        var projectId = await CreateAsync(http, projects, new JsonObject { ["xv_name"] = "Apollo" });
+        (await GetAsync(http, $"{projects}({projectId})?$select=xv_description"))["xv_description"]!.GetValue<string>()
             .Should().Be("set by the fixture pre-operation create step");
 
         // 3. Update: the imported post-operation Update step records its context, with the pre-image the solution registers.
-        client.Update(new Entity("xv_project", projectId) { ["xv_name"] = "Apollo 2" });
-        var logs = new QueryExpression(TestEntities.PipeLog) { ColumnSet = new ColumnSet("pb_name", "pb_data") };
-        var log = client.RetrieveMultiple(logs).Entities.Should().ContainSingle().Subject;
-        log.GetAttributeValue<string>("pb_name").Should().Be("Update|40|0|1");
-        log.GetAttributeValue<string>("pb_data").Split('\n').Should().Contain(l => l.StartsWith("pre=PreImage:", StringComparison.Ordinal)
+        await SendAsync(http, HttpMethod.Patch, $"{projects}({projectId})", new JsonObject { ["xv_name"] = "Apollo 2" });
+        var log = (await RowsAsync(http, $"{await SetAsync(http, TestEntities.PipeLog)}?$select=pb_name,pb_data")).Should().ContainSingle().Subject;
+        log["pb_name"]!.GetValue<string>().Should().Be("Update|40|0|1");
+        log["pb_data"]!.GetValue<string>().Split('\n').Should().Contain(l => l.StartsWith("pre=PreImage:", StringComparison.Ordinal)
             && l.Contains("xv_name", StringComparison.Ordinal));
-        client.Retrieve("xv_project", projectId, new ColumnSet("xv_name")).GetAttributeValue<string>("xv_name").Should().Be("Apollo 2");
+        (await GetAsync(http, $"{projects}({projectId})?$select=xv_name"))["xv_name"]!.GetValue<string>().Should().Be("Apollo 2");
 
-        // 4. The imported N:N: Associate, then RetrieveMultiple on the intersect entity and through a link-entity.
-        var tagId = client.Create(new Entity("xv_tag") { ["xv_name"] = "urgent" });
-        client.Associate("xv_project", projectId, new Relationship("xv_project_xv_tag"),
-            new EntityReferenceCollection { new EntityReference("xv_tag", tagId) });
-        var intersect = client.RetrieveMultiple(new QueryExpression("xv_project_xv_tag") { ColumnSet = new ColumnSet("xv_projectid", "xv_tagid") });
-        var pair = intersect.Entities.Should().ContainSingle().Subject;
-        pair.GetAttributeValue<Guid>("xv_projectid").Should().Be(projectId);
-        pair.GetAttributeValue<Guid>("xv_tagid").Should().Be(tagId);
-        var tagsOfProject = new QueryExpression("xv_tag") { ColumnSet = new ColumnSet("xv_name") };
-        tagsOfProject.AddLink("xv_project_xv_tag", "xv_tagid", "xv_tagid").LinkCriteria.AddCondition("xv_projectid", ConditionOperator.Equal, projectId);
-        client.RetrieveMultiple(tagsOfProject).Entities.Select(e => e.GetAttributeValue<string>("xv_name")).Should().Equal("urgent");
+        // 4. The imported N:N: associate, then a query on the intersect entity and one through a link-entity.
+        var tagId = await CreateAsync(http, tags, new JsonObject { ["xv_name"] = "urgent" });
+        await SendAsync(http, HttpMethod.Post, $"{projects}({projectId})/xv_project_xv_tag/$ref", new JsonObject { ["@odata.id"] = $"{tags}({tagId})" });
+        var intersect = await RowsAsync(http, $"{await SetAsync(http, "xv_project_xv_tag")}?$select=xv_projectid,xv_tagid");
+        var pair = intersect.Should().ContainSingle().Subject;
+        Guid.Parse(pair["xv_projectid"]!.GetValue<string>()).Should().Be(projectId);
+        Guid.Parse(pair["xv_tagid"]!.GetValue<string>()).Should().Be(tagId);
+        var tagsOfProject = $"{tags}?fetchXml=" + Uri.EscapeDataString($"""
+            <fetch><entity name="xv_tag"><attribute name="xv_name" />
+              <link-entity name="xv_project_xv_tag" from="xv_tagid" to="xv_tagid">
+                <filter><condition attribute="xv_projectid" operator="eq" value="{projectId}" /></filter>
+              </link-entity>
+            </entity></fetch>
+            """);
+        (await RowsAsync(http, tagsOfProject)).Select(e => e["xv_name"]!.GetValue<string>()).Should().Equal("urgent");
 
         // 5. ImportSolutionAsync (an upgrade of the same solution): the host's worker runs it; poll asyncoperation to 30.
         var asyncImportJobId = Guid.NewGuid();
-        var queued = (ImportSolutionAsyncResponse)client.Execute(
-            new ImportSolutionAsyncRequest { CustomizationFile = fixtureZip, ImportJobId = asyncImportJobId });
-        queued.ImportJobKey.Should().Be(asyncImportJobId.ToString());
+        var queued = (await SendAsync(http, HttpMethod.Post, "ImportSolutionAsync", new JsonObject
+        {
+            ["CustomizationFile"] = Convert.ToBase64String(fixtureZip), ["ImportJobId"] = asyncImportJobId.ToString(),
+        }))!;
+        queued["ImportJobKey"]!.GetValue<string>().Should().Be(asyncImportJobId.ToString());
+        var operationId = Guid.Parse(queued["AsyncOperationId"]!.GetValue<string>());
         var deadline = DateTime.UtcNow.AddMinutes(2);
-        Entity operation;
+        JsonObject operation;
         while (true)
         {
-            operation = client.Retrieve("asyncoperation", queued.AsyncOperationId, new ColumnSet("statecode", "statuscode", "operationtype", "message"));
-            if (operation.GetAttributeValue<OptionSetValue>("statecode").Value == 3 || DateTime.UtcNow > deadline) break;
-            Thread.Sleep(500);
+            operation = await GetAsync(http, $"asyncoperations({operationId})?$select=statecode,statuscode,operationtype,message");
+            if (operation["statecode"]!.GetValue<int>() == 3 || DateTime.UtcNow > deadline) break;
+            await Task.Delay(500);
         }
-        operation.GetAttributeValue<OptionSetValue>("statuscode").Value.Should().Be(30, operation.GetAttributeValue<string>("message"));
-        operation.GetAttributeValue<OptionSetValue>("operationtype").Value.Should().Be(203);
-        client.Retrieve("importjob", asyncImportJobId, new ColumnSet("progress")).GetAttributeValue<double>("progress").Should().Be(100);
+        operation["statuscode"]!.GetValue<int>().Should().Be(30, operation["message"]?.GetValue<string>());
+        operation["operationtype"]!.GetValue<int>().Should().Be(203);
+        (await GetAsync(http, $"importjobs({asyncImportJobId})?$select=progress"))["progress"]!.GetValue<double>().Should().Be(100);
         // The upgrade kept the records and the association.
-        client.RetrieveMultiple(tagsOfProject).Entities.Should().ContainSingle();
+        (await RowsAsync(http, tagsOfProject)).Should().ContainSingle();
 
         // 6. ExportSolution round trip: the plug-in assembly byte for byte, solution.xml equal to the fixture's, and the
-        // exported file imported again through the client exports the same customizations.
-        var exported = Export(client);
+        // exported file imported again through the Web API exports the same customizations.
+        var exported = await ExportAsync(http, Fixture);
         var entries = Entries(exported);
         entries[AssemblyEntry].Should().Equal(SolutionFixtureZip.TestPluginBytes);
         Normalized(entries["solution.xml"]).Should().Be(Normalized(SolutionFixtureZip.ReadFixtureFile("solution.xml")));
 
-        client.Execute(new ImportSolutionRequest { CustomizationFile = exported, ImportJobId = Guid.NewGuid() });
-        var again = Entries(Export(client));
+        await ImportAsync(http, exported);
+        var again = Entries(await ExportAsync(http, Fixture));
         Normalized(again["customizations.xml"]).Should().Be(Normalized(entries["customizations.xml"]));
         Normalized(again["solution.xml"]).Should().Be(Normalized(entries["solution.xml"]));
         again[AssemblyEntry].Should().Equal(SolutionFixtureZip.TestPluginBytes);
 
         // The imported steps still fire after the round trip.
-        var second = client.Create(new Entity("xv_project") { ["xv_name"] = "Gemini" });
-        client.Retrieve("xv_project", second, new ColumnSet("xv_description")).GetAttributeValue<string>("xv_description")
+        var second = await CreateAsync(http, projects, new JsonObject { ["xv_name"] = "Gemini" });
+        (await GetAsync(http, $"{projects}({second})?$select=xv_description"))["xv_description"]!.GetValue<string>()
             .Should().Be("set by the fixture pre-operation create step");
     }
 
@@ -179,27 +212,19 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
 
     private HttpClient WebApi()
     {
-        var http = new HttpClient { BaseAddress = new Uri(ServiceClientFixture.BaseUrl + "api/data/v9.2/"), Timeout = TimeSpan.FromMinutes(5) };
+        var http = new HttpClient { BaseAddress = new Uri(KestrelHostFixture.BaseUrl + "api/data/v9.2/"), Timeout = TimeSpan.FromMinutes(5) };
         http.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, ServiceClientFixture.BaseUrl));
+            new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, KestrelHostFixture.BaseUrl));
         return http;
     }
 
     [Fact]
-    public async Task Solution_file_over_the_default_body_limit_imports_through_SOAP_and_the_Web_API()
+    public async Task Solution_file_over_the_default_body_limit_imports_through_the_Web_API()
     {
         var zip = LargeFixture(40 * 1024 * 1024);
         Convert.ToBase64String(zip).Length.Should().BeGreaterThan(30_000_000, "the file must not fit Kestrel's default body limit");
 
-        // SOAP (ServiceClient, as pac): the import routes take up to 128 MB, the CustomizationFile array included.
-        using (var client = Connect())
-        {
-            client.IsReady.Should().BeTrue(client.LastError);
-            client.Execute(new ImportSolutionRequest { CustomizationFile = zip, ImportJobId = Guid.NewGuid() })
-                .Should().BeOfType<ImportSolutionResponse>();
-        }
-
-        // Web API ImportSolution: the same limit.
+        // Web API ImportSolution: the import routes take up to 128 MB, the CustomizationFile included.
         using var http = WebApi();
         var body = new JsonObject { ["CustomizationFile"] = Convert.ToBase64String(zip), ["ImportJobId"] = Guid.NewGuid().ToString() };
         using (var response = await http.PostAsync("ImportSolution", new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")))
@@ -218,19 +243,10 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
     }
 
     [Fact]
-    public async Task Solution_file_over_95_MB_is_ImportFileTooLargeToUpload_through_SOAP_and_the_Web_API()
+    public async Task Solution_file_over_95_MB_is_ImportFileTooLargeToUpload_through_the_Web_API()
     {
         // 95 MB + 1 byte: once base64 encoded it still fits the 128 MB request limit, so the import path itself refuses it.
         var file = new byte[Xrmd.Solution.SolutionImporter.MaxCustomizationFileBytes + 1];
-
-        using (var client = Connect())
-        {
-            client.IsReady.Should().BeTrue(client.LastError);
-            var act = () => client.Execute(new ImportSolutionRequest { CustomizationFile = file, ImportJobId = Guid.NewGuid() });
-            var fault = act.Should().Throw<FaultException<OrganizationServiceFault>>().Which.Detail;
-            fault.ErrorCode.Should().Be(ErrorCodes.ImportFileTooLargeToUpload);
-            fault.Message.Should().Be("The import file is too large to upload.");
-        }
 
         using var http = WebApi();
         var body = new JsonObject { ["CustomizationFile"] = Convert.ToBase64String(file) };
@@ -243,29 +259,28 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
     }
 
     [Fact]
-    public void Solution_adding_a_prefixed_column_to_account_exports_as_a_system_entity()
+    public async Task Solution_adding_a_prefixed_column_to_account_exports_as_a_system_entity()
     {
-        using var client = Connect();
-        client.IsReady.Should().BeTrue(client.LastError);
+        using var http = WebApi();
         const string solution = "AccountExtension";
-        var publisherId = client.RetrieveMultiple(new QueryExpression("publisher")
-        {
-            ColumnSet = new ColumnSet("publisherid"), Criteria = { Conditions = { new ConditionExpression("customizationprefix", ConditionOperator.Equal, "xv") } },
-        }).Entities.Should().ContainSingle().Subject.Id;
-        var solutionId = client.Create(new Entity("solution")
+        var publisherId = (await RowsAsync(http, "publishers?$select=publisherid&$filter=customizationprefix eq 'xv'"))
+            .Should().ContainSingle().Subject["publisherid"]!.GetValue<string>();
+        var solutionId = await CreateAsync(http, "solutions", new JsonObject
         {
             ["uniquename"] = solution, ["friendlyname"] = solution, ["version"] = "1.0.0.0",
-            ["publisherid"] = new EntityReference("publisher", publisherId),
+            ["publisherid@odata.bind"] = $"/publishers({publisherId})",
         });
+        var created = false;
         try
         {
-            client.Execute(new Microsoft.Xrm.Sdk.Messages.CreateAttributeRequest
+            await SendAsync(http, HttpMethod.Post, "EntityDefinitions(LogicalName='account')/Attributes", new JsonObject
             {
-                EntityName = "account", SolutionUniqueName = solution,
-                Attribute = new Microsoft.Xrm.Sdk.Metadata.StringAttributeMetadata { LogicalName = "xv_note", SchemaName = "xv_Note", MaxLength = 200 },
-            });
+                ["@odata.type"] = "Microsoft.Dynamics.CRM.StringAttributeMetadata",
+                ["LogicalName"] = "xv_note", ["SchemaName"] = "xv_Note", ["MaxLength"] = 200,
+            }, solution);
+            created = true;
 
-            var exported = ((ExportSolutionResponse)client.Execute(new ExportSolutionRequest { SolutionName = solution, Managed = false })).ExportSolutionFile;
+            var exported = await ExportAsync(http, solution);
             var customizations = XDocument.Parse(Encoding.UTF8.GetString(Entries(exported)["customizations.xml"]).TrimStart('\uFEFF'));
             var account = customizations.Root!.Element("Entities")!.Elements("Entity").Should().ContainSingle().Subject;
             account.Element("Name")!.Value.Should().BeEquivalentTo("account");
@@ -277,31 +292,12 @@ public sealed class SolutionAcceptanceTests(ServiceClientFixture fx, ITestOutput
             (root.Attribute("type")!.Value, root.Attribute("behavior")!.Value).Should().Be(("2", "0"), "the column is the root component, not the table");
 
             // The exported file imports again into the same organization without errors.
-            client.Execute(new ImportSolutionRequest { CustomizationFile = exported, ImportJobId = Guid.NewGuid() });
+            await ImportAsync(http, exported);
         }
         finally
         {
-            try { client.Execute(new Microsoft.Xrm.Sdk.Messages.DeleteAttributeRequest { EntityLogicalName = "account", LogicalName = "xv_note" }); }
-            catch (FaultException) { /* not created */ }
-            client.Delete("solution", solutionId);
+            if (created) await SendAsync(http, HttpMethod.Delete, "EntityDefinitions(LogicalName='account')/Attributes(LogicalName='xv_note')");
+            await SendAsync(http, HttpMethod.Delete, $"solutions({solutionId})");
         }
-    }
-
-    [Fact]
-    public async Task SOAP_body_over_the_limit_is_413()
-    {
-        using var http = new HttpClient { BaseAddress = new Uri(ServiceClientFixture.BaseUrl), Timeout = TimeSpan.FromMinutes(5) };
-        using var request = new HttpRequestMessage(HttpMethod.Post, "XRMServices/2011/Organization.svc/web")
-        {
-            Content = new ByteArrayContent(new byte[SolutionFileSizeLimit.MaxBytes + 1]),
-        };
-        request.Content.Headers.ContentType = new MediaTypeHeaderValue("text/xml");
-        request.Headers.Authorization =
-            new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, ServiceClientFixture.BaseUrl));
-        request.Headers.ExpectContinue = true; // the client reads the 413 instead of failing on the body the server never reads
-
-        using var response = await http.SendAsync(request);
-
-        response.StatusCode.Should().Be(HttpStatusCode.RequestEntityTooLarge);
     }
 }

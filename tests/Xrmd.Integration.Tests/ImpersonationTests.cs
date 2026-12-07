@@ -18,9 +18,8 @@ using static Xrmd.Integration.Tests.SecurityTestHelper;
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// Impersonation through the HTTP headers <c>MSCRMCallerID</c> and <c>CallerObjectId</c> (the SOAP <c>CallerId</c> header
-/// is covered by <see cref="OrganizationSoapEndpointTests"/>). D holds the Delegate role directly plus Read and Create
-/// Global on <c>pb_project</c>; L, in a child business unit, holds Create Global on <c>pb_project</c>.
+/// Impersonation through the HTTP headers <c>MSCRMCallerID</c> and <c>CallerObjectId</c>. D holds the Delegate role directly
+/// plus Read and Create Global on <c>pb_project</c>; L, in a child business unit, holds Create Global on <c>pb_project</c>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class ImpersonationTests(XrmdFixture fx) : IAsyncLifetime

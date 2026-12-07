@@ -74,7 +74,7 @@ passes `dryRun: false`; with `dryRun: false`, rejections are a tool error (`isEr
 
 ### `list_custom_apis`
 
-`list_custom_apis` returns `{ customApis: [...] }`, each entry with `uniqueName`, `name`, `displayName`, `description`, `binding` (`global`, `entity:<table>` or `collection:<table>`), `kind` (`action` or `function`), `private`, `pluginType`, `parameters` (`uniqueName`, `type`, `optional`, `table`) and `properties` (`uniqueName`, `type`, `table`). It reads as the caller and pages through every result. The caller needs read access to custom APIs and to plug-in types: without the plug-in type privilege the tool fails with the server's refusal naming it. The tool is read-only: create custom APIs with the CLI, the SDK or the Web API (see [Custom APIs](custom-apis.md#authoring)).
+`list_custom_apis` returns `{ customApis: [...] }`, each entry with `uniqueName`, `name`, `displayName`, `description`, `binding` (`global`, `entity:<table>` or `collection:<table>`), `kind` (`action` or `function`), `private`, `pluginType`, `parameters` (`uniqueName`, `type`, `optional`, `table`) and `properties` (`uniqueName`, `type`, `table`). It reads as the caller and pages through every result. The caller needs read access to custom APIs and to plug-in types: without the plug-in type privilege the tool fails with the server's refusal naming it. The tool is read-only: create custom APIs with the CLI or the Web API (see [Custom APIs](custom-apis.md#authoring)).
 
 ## Knowledge for agents
 

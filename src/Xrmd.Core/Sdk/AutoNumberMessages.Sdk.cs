@@ -8,7 +8,7 @@ namespace Xrmd.Core;
 
 /// <summary>
 /// S.2f6c5a (Decision 3): the SDK twin of <see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>,
-/// with today's name and signature, for the callers still on the SDK (the organization service's SDK edge, so SOAP, the CLI and MCP).
+/// with today's name and signature, for the callers still on the SDK (the organization service's SDK edge, so the CLI and MCP).
 /// Transitional: removed with its callers' moves.
 /// </summary>
 public sealed partial class AutoNumberMessages
