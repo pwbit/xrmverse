@@ -1,6 +1,6 @@
 import {
   Badge, Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Field, Input, makeStyles,
-  MessageBar, MessageBarBody, Radio, RadioGroup, Select, tokens,
+  Radio, RadioGroup, Select, tokens,
 } from '@fluentui/react-components';
 import { useState, type ReactNode } from 'react';
 import { t } from '../../shell/i18n/t';
@@ -39,13 +39,6 @@ export function MatchingLabel({ text }: { text: string }) {
     </>
   );
 }
-
-/** The note that the filter is an xrmverse extension, which Dataverse does not apply. */
-export const ExtensionNote = () => (
-  <MessageBar intent="warning">
-    <MessageBarBody>{t('forms.controls.filterExtension')}</MessageBarBody>
-  </MessageBar>
-);
 
 export type AddControlKind = 'subgrid' | 'quickview' | 'webresource';
 
@@ -265,7 +258,6 @@ function SubgridDialog(props: AddControlDialogProps) {
       <Field label={t('forms.controls.label')} required>
         <Input value={label} onChange={(_, d) => typeLabel(d.value)} />
       </Field>
-      {matching && <ExtensionNote />}
     </Shell>
   );
 }

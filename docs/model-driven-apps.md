@@ -28,7 +28,7 @@ that names the member.
 | Queues | **Add to queue** on lists of queue-enabled tables; **Pick**, **Release**, **Route** and **Remove from queue** on the queue item grid | Same idea; own look (see [Email and queues](email-and-queues.md)) |
 | Email form | editable party lists, **Send**, the send status, attachments with a preview of PDF files, images and plain text | Same idea; own look (see [Email form](#email-form)) |
 | Modern look | presentation overlay, board, calendar, cards, wizard, free grid, coloured choice values | Extra; the background colour of a choice value is Dataverse's own `Color` |
-| `XrmVerse`, app side panes, app notifications, app OnLoad | a client extension, panes beside the page, app-wide notifications and a `xrmverse_AppOnLoad` setting | Extra; not importable into Dataverse (see [xrmverse extensions](#xrmverse-extensions)) |
+| `XrmVerse`, app side panes, app notifications, app OnLoad | a client extension, panes beside the page, app-wide notifications and a `xrmverse_AppOnLoad` setting | Extra (see [xrmverse extensions](#xrmverse-extensions)) |
 | Business process flows, client-side business rules, editable grids, offline, canvas apps, custom pages | not available | Narrower |
 
 ### Tasks at a glance
@@ -600,9 +600,9 @@ selected value has a colour; otherwise the cell shows the values as text, as in 
 
 #### Compared with Dataverse
 
-The background is Dataverse's `Color`: a solution exported from xrmverse carries it, and Power Apps shows it where it
-shows choice colours. The text colour is an xrmverse extension kept in the overlay web resource: Dataverse does not read
-it, and the overlay travels in a solution as an ordinary web resource.
+The background is Dataverse's `Color` attribute of the option, so a solution imported from Dataverse brings its colours.
+The text colour is an xrmverse extension kept in the overlay web resource, which travels in a solution as an ordinary web
+resource.
 
 #### Classic look
 
@@ -1674,7 +1674,6 @@ The web admin's form designer (see [Forms](web-admin.md#forms)) offers the filte
   table that can hold the same records are listed).
 - **Properties** of a subgrid without a relationship: Records **All records** or **Matching a column of this form**, with
   the same two column lists, and the hint "Lists {table} records whose {target} equals this form's {source}."
-- Both show the warning "xrmverse extension. Exported to Dataverse, this subgrid lists all records of the view."
 
 On **Save**, the designer writes the form's entries to the **first** resource named by the environment's value of
 `xrmverse_SubgridFilters`, keeping every other form's entries. If the environment's value names none, the designer creates
@@ -1683,18 +1682,12 @@ Default solution's publisher, and sets the environment's value to name it. To sh
 solution. A resource from a managed solution, or one that cannot be parsed, is not written: the designer shows an error
 and keeps the page's changes. The designer reads and writes only the environment's value, never an app's.
 
-#### In Dataverse
+### xrmverse extensions in solutions
 
-A solution with a filtered subgrid imports into Dataverse, because the FormXml is a standard subgrid, but there the
-subgrid lists **all records** of its view: Dataverse does not read `xrmverse_SubgridFilters` (the setting definition does
-not exist there, so an `appsetting` for it does not import). Keep such forms out of solutions that you also deploy to
-Dataverse, or accept the unfiltered grid there.
-
-### Not importable into Dataverse
-
-A solution whose app uses `xrmverse_AppOnLoad`, or whose scripts call `XrmVerse`, does not import into Dataverse: the
-setting definition does not exist there and the scripts fail on `XrmVerse`. Keep such an app out of solutions that you
-also deploy to Dataverse. Import and export in xrmverse keep the setting in the app's `<appsettings>` like any other.
+Import and export in xrmverse keep the `xrmverse_AppOnLoad` and `xrmverse_SubgridFilters` settings in the app's
+`<appsettings>` like any other, and the web resources they name travel as ordinary web resources. These solutions are meant
+for xrmverse environments: importing them into Dataverse is not a goal (see
+[Philosophy](philosophy.md#dataverse-is-an-input)).
 
 ### Known limits of the xrmverse extensions (X.10)
 
@@ -1713,7 +1706,6 @@ also deploy to Dataverse. Import and export in xrmverse keep the setting in the 
 
 ### Known limits of the subgrids filtered by a form column (X.11)
 
-- **xrmverse only.** In Dataverse the same subgrid lists all records of its view.
 - **One `appsetting` per app.** An app has one value of `xrmverse_SubgridFilters`: two solutions that set it for the same
   app overwrite each other's value, and only the last imported list of resources applies to that app. The environment's
   value still applies too.

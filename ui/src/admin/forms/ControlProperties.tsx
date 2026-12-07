@@ -6,7 +6,7 @@ import { t } from '../../shell/i18n/t';
 import type { AttributeMeta } from '../tables/metadata';
 import { loadEntity } from '../tables/tableApi';
 import { useLoad, useLoadFor } from '../tables/useLoad';
-import { ExtensionNote, MatchingLabel } from './AddControlDialog';
+import { MatchingLabel } from './AddControlDialog';
 import {
   MAX_RECORDS_PER_PAGE, setControl, validPerPage, type ControlSpec, type QuickViewSpec, type SubgridSpec, type WebResourceSpec,
 } from './formControls';
@@ -165,7 +165,6 @@ function SubgridProperties({ design, attributes, cell, spec, onChange, readOnly 
               <MessageBarBody>{problem}</MessageBarBody>
             </MessageBar>
           )}
-          <ExtensionNote />
         </div>
       )}
       <LoadFailed error={views.error} />

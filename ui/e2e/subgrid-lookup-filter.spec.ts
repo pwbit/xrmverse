@@ -338,7 +338,6 @@ test('the designer adds a subgrid of contacts matching the form\'s parent accoun
     await target.selectOption('parentcustomerid');
     await dialog.getByRole('combobox', { name: 'Default view' }).selectOption({ label: VIEW_NAME });
     await dialog.getByRole('textbox', { name: /^Label/ }).fill('Contacts of the parent');
-    await expect(dialog.getByText('xrmverse extension. Exported to Dataverse, this subgrid lists all records of the view.')).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Add', exact: true })).toBeEnabled();
     await dialog.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(dialog).toHaveCount(0);

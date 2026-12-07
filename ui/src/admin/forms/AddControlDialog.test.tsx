@@ -170,7 +170,6 @@ describe('AddControlDialog', { timeout: PAGE_TEST_TIMEOUT }, () => {
     openForm();
     const dialog = await openDialog(user, 'forms.controls.addSubgrid');
     await user.click(within(dialog).getByRole('radio', { name: new RegExp(`^${en['forms.controls.records.matching']}`) }));
-    expect(within(dialog).getByText(en['forms.controls.filterExtension'])).toBeInTheDocument();
     const table = within(dialog).getByRole('combobox', { name: en['forms.controls.table'] });
     await waitFor(() => expect(table).toBeEnabled());
     await user.selectOptions(table, 'account');

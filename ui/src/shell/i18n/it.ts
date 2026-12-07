@@ -667,7 +667,6 @@ export const it: Partial<Record<keyof typeof en, string>> = {
   'forms.controls.filterSource': 'Colonna di questo modulo',
   'forms.controls.filterTarget': 'Corrisponde alla colonna di {table}',
   'forms.controls.filterTargetHint': 'Sono elencate solo le colonne di ricerca di {table} che possono contenere gli stessi record.',
-  'forms.controls.filterExtension': 'Estensione di xrmverse. Esportata in Dataverse, questa griglia secondaria elenca tutti i record della visualizzazione.',
   'forms.controls.relationship': 'Relazione',
   'forms.controls.relationshipOption': '{table} ({relationship})',
   'forms.controls.table': 'Tabella',

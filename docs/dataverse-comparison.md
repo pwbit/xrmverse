@@ -18,8 +18,10 @@ flowchart LR
   A --> D[Not in xrmverse<br/>refused with an error]
 ```
 
-Nothing falls between these three groups: what xrmverse cannot reproduce faithfully is refused with an explicit error or
-stated on the feature's page, never silently run differently (see [Philosophy](philosophy.md)).
+Nothing falls between these three groups: what comes from Dataverse and xrmverse cannot reproduce faithfully is refused
+with an explicit error or stated on the feature's page, never silently run differently. Dataverse is an input: solutions,
+data and clients come in from Dataverse, while exporting back to Dataverse is not a goal (see
+[Philosophy](philosophy.md#dataverse-is-an-input)).
 
 ## Same as Dataverse
 

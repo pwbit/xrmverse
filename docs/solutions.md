@@ -509,8 +509,8 @@ exported: an imported app that relies on the environment's look shows the target
 carry setting environment values in a solution; xrmverse does not yet (a known limit). See
 [Model-driven apps](model-driven-apps.md#looks-classic-and-modern).
 Choice colours: the background colour of a choice value is the option's `Color` attribute in `customizations.xml`, written
-on export and read on import, so it round-trips with Dataverse. The text colour of a value is not part of the choice: it
-lives in the `choices` key of a presentation overlay (an xrmverse extension that Dataverse ignores), which travels as
+on export and read on import, so the colours of a solution imported from Dataverse are kept. The text colour of a value is
+not part of the choice: it lives in the `choices` key of a presentation overlay (an xrmverse extension), which travels as
 that overlay's web resource. See [Choice colours](model-driven-apps.md#choice-colours-modern-look).
 
 - Calculated columns (`SourceType` 1 with a `FormulaDefinitionFileName`, see [Calculated columns](calculated-columns.md)): the XAML file is read and

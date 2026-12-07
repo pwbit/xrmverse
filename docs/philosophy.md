@@ -10,6 +10,7 @@ cannot behave exactly like Dataverse. Every other page of this manual applies th
 | Principle | In one line |
 |---|---|
 | [The contract, not an imitation](#the-contract-not-an-imitation) | Same endpoints, messages, tables, solution format and error codes |
+| [Dataverse is an input](#dataverse-is-an-input) | What comes from Dataverse runs here; nothing has to go back |
 | [One semantics](#one-semantics) | Every client goes through the same Core, pipeline and security |
 | [Your data, your hardware](#your-data-your-hardware) | On-premises is the reason the project exists |
 | [Self-sufficiency](#self-sufficiency) | A complete, cross-platform CLI |
@@ -28,10 +29,27 @@ Three rules follow:
 |---|---|
 | **Drop-in first** | Every extension of our own uses the `xrmverse_` prefix and never alters standard objects |
 | **Fail visibly** | Anything that cannot be reproduced faithfully is rejected with an explicit error, never silently executed differently |
-| **Solution round-trip** | A solution exported from xrmverse can still be imported into Dataverse |
+| **Dataverse is an input** | Solutions, data and clients come in from Dataverse; going back to Dataverse is not a goal |
 
 Because of "fail visibly", each page of this manual ends with a **Known limits** chapter: what is refused, what differs and
 what is not verified. The full list is in [Known issues and limitations](known-issues.md).
+
+## Dataverse is an input
+
+Dataverse is where xrmverse comes from, not where it has to go back. xrmverse **accepts** what Dataverse produces: it
+imports Dataverse solutions, migrates data and structure from a Dataverse environment, and serves the clients written for
+Dataverse through the protocols this manual documents. It does **not** promise the reverse: a solution exported from xrmverse is meant
+for another xrmverse environment, and is not checked against an import into Dataverse.
+
+| Direction | What it means for you |
+|---|---|
+| **Into xrmverse** | A Dataverse solution, a migration or a client call works, or fails with an explicit error that names what is not supported |
+| **Within xrmverse** | Export and import between xrmverse environments keep everything, `xrmverse_` extensions included |
+| **Back to Dataverse** | Not a goal: a solution that uses xrmverse features may not import into Dataverse |
+
+The standard objects and the solution format stay those of Dataverse, so that Dataverse content keeps coming in; every
+extension of our own uses the `xrmverse_` prefix. Features of our own may work differently from Dataverse: each feature
+page says how, in its "Compared with Dataverse" table.
 
 ## One semantics
 

@@ -28,6 +28,7 @@ behaves as it does.
 | Database | SQL Server with direct access; one database per organization | **Differs**: managed Azure SQL, no direct access |
 | Stages and transaction | Stages 20, 30 and 40 share one transaction | Same |
 | UI | xrmverse's own renderer of the same customizations | **Differs**: faithful for the supported Client API, not pixel-identical |
+| Direction | Solutions, data and clients come in from Dataverse; exporting back to Dataverse is not a goal | **Differs**: see [Dataverse is an input](philosophy.md#dataverse-is-an-input) |
 
 ## Overview
 

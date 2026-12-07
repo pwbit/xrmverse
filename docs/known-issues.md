@@ -2,13 +2,15 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of December 5, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 7, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
 
-xrmverse follows one rule: what it cannot reproduce faithfully fails explicitly (an error that names what is not
-supported), and never diverges from Dataverse in silence. Most entries below are therefore refusals, not wrong results.
+xrmverse follows one rule: what comes from Dataverse and cannot be reproduced faithfully fails explicitly (an error that
+names what is not supported), never in silence. Most entries below are therefore refusals, not wrong results. Dataverse is
+an input: importing into Dataverse a solution exported from xrmverse is not a goal, so it has no entries here (see
+[Philosophy](philosophy.md#dataverse-is-an-input)).
 
 **Status** (third column of every table):
 
@@ -128,7 +130,6 @@ Features that are missing or partial today. Each one fails explicitly where it i
 | Solution source folders: unknown solution | `diff` and `sync` exit 4 when the server answers "not found" for the solution; another server may answer differently. | Stays |
 | Solution patches | A patch is refused at import, and `CloneAsPatch` and `CloneAsSolution` always return 400. See [Solutions](solutions.md). | Not scheduled |
 | Export of a managed solution | `ExportSolution` exports unmanaged solutions only; asking for a managed export is a 400. Managed solutions can be imported, upgraded and uninstalled. | Not scheduled |
-| Export into Dataverse not yet verified (#20) | A solution exported by xrmverse is checked against its own import, not yet against an import into a real Dataverse environment. | Not scheduled |
 | Microsoft first-party solutions | Solutions from Microsoft (Sales, Customer Service and similar) depend on components xrmverse does not have. Their import is not blocked but logs a warning, and they are not supported. | Stays |
 | Assign, Share, Unshare, Reparent and Merge cascades | These cascade settings of a relationship are stored, imported and exported, but not applied: only Delete cascades run. See [Solutions](solutions.md). | Not scheduled |
 | `xrmd solution delete --cascade` has no dry run | The cascade delete of an unmanaged solution (which drops its tables and their data) asks for confirmation but cannot preview what it removes. `xrmd solution uninstall --dry-run` exists for managed solutions. | Not scheduled |
@@ -220,11 +221,8 @@ still differ. See [PostgreSQL organizations](postgresql.md#known-limits).
 | Limitation | Description | Status |
 |---|---|---|
 | Rendering | The model-driven UI is xrmverse's own renderer: faithful for the supported Client API, not pixel-identical to Microsoft's Unified Interface. Two looks are available, classic and modern (see [Looks: classic and modern](model-driven-apps.md#looks-classic-and-modern)). | Stays |
-| Solutions using `XrmVerse` or `xrmverse_AppOnLoad` do not import into Dataverse | The `xrmverse_AppOnLoad` setting definition does not exist in Dataverse and scripts that call `XrmVerse` fail there. Keep such apps out of solutions that you also deploy to Dataverse. See [xrmverse extensions](model-driven-apps.md#xrmverse-extensions). | Stays |
-| Subgrid filtered by a form column is xrmverse-only | A subgrid set to list the records matching a lookup of the form keeps a standard FormXml with no relationship; the filter is in the JSON web resources named by the `xrmverse_SubgridFilters` setting, which Dataverse does not have. In Dataverse the same subgrid lists all records of its view. See [Subgrids filtered by a form column](model-driven-apps.md#subgrids-filtered-by-a-form-column). | Stays |
 | One `xrmverse_SubgridFilters` value per app | An app has one `appsetting` row per setting: two solutions that set `xrmverse_SubgridFilters` for the same app overwrite each other's value, and the last import wins. The environment's value is merged with the app's. The form designer stores its entries only in the first resource named by the environment's value. See [Known limits of the subgrids filtered by a form column](model-driven-apps.md#known-limits-of-the-subgrids-filtered-by-a-form-column-x11). | Stays |
 | An unreadable subgrid filter resource hides dataset controls | While a web resource named by `xrmverse_SubgridFilters` cannot be read, every subgrid of the app without a relationship that is replaced by a dataset PCF control shows a notice instead of the control, since xrmverse cannot tell which subgrids the missing resource filters. See [Known limits of the subgrids filtered by a form column](model-driven-apps.md#known-limits-of-the-subgrids-filtered-by-a-form-column-x11). | Stays |
-| Choice text colour | The text colour of a coloured choice value is an xrmverse extension, kept in the `choices` key of the modern look's presentation overlay; Dataverse ignores it. The background colour is the option's own `Color` and round-trips with Dataverse. See [Choice colours](model-driven-apps.md#choice-colours-modern-look). | Stays |
 | Attachment preview | The email form previews PDF files, images and plain text only; HTML, SVG and XML attachments are never rendered and can only be downloaded. See [Email form](model-driven-apps.md#email-form). | Stays |
 | HTML body of a received email (#335) | The email form shows the HTML body of a received email as source text instead of rendering it. | Planned (#335) |
 | `xrmverse_EmailSendFrom` does not exist in Dataverse | The sender policy that allows sending from queues only is an xrmverse setting; Dataverse has no such switch. See [Sender policy](email-and-queues.md#sender-policy-xrmverse_emailsendfrom). | Stays |

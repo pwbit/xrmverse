@@ -1082,7 +1082,6 @@ export const en = {
   'forms.controls.filterSource': 'Column of this form',
   'forms.controls.filterTarget': 'Matches column of {table}',
   'forms.controls.filterTargetHint': 'Only lookups of {table} that can hold the same records are listed.',
-  'forms.controls.filterExtension': 'xrmverse extension. Exported to Dataverse, this subgrid lists all records of the view.',
   'forms.controls.relationship': 'Relationship',
   'forms.controls.relationshipOption': '{table} ({relationship})',
   'forms.controls.table': 'Table',
