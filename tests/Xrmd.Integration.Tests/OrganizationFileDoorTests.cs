@@ -596,7 +596,8 @@ public sealed class OrganizationFileDoorTests(XrmdFixture fx, Xunit.Abstractions
     /// <summary>
     /// Each of the five names, as a request with no parameter, answers through the door what <c>ExecuteAsync(OrganizationRequest)</c>
     /// answers (the same fault type, code, status and text), never the door's <see cref="NotSupportedException"/>; each name with its
-    /// first letter lowercased, and DeleteFile, are refused by the door with that exception, its text unchanged (names compared ordinal).
+    /// first letter lowercased, and <c>deleteFile</c>, are refused by the door with that exception, its text unchanged (names compared
+    /// ordinal). The door takes DeleteFile since S.2f6c5a, so its other casing is the name pinned as refused (S.2f6c5a, Decision 8).
     /// </summary>
     [Fact]
     public async Task File_names_pass_the_door_filter()
@@ -610,7 +611,7 @@ public sealed class OrganizationFileDoorTests(XrmdFixture fx, Xunit.Abstractions
             door.Should().NotStartWith(nameof(NotSupportedException), name);
             door.Should().Be(sdk, name);
         }
-        foreach (var name in Probe.Messages.Select(n => char.ToLowerInvariant(n[0]) + n[1..]).Append("DeleteFile"))
+        foreach (var name in Probe.Messages.Select(n => char.ToLowerInvariant(n[0]) + n[1..]).Append("deleteFile"))
         {
             var call = () => service.ExecuteAsync(new ModelRequest { Name = name });
             (await call.Should().ThrowExactlyAsync<NotSupportedException>(name)).Which.Message.Should()

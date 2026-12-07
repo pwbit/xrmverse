@@ -9,6 +9,7 @@ using Xrmd.Core;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Solution;
 
 namespace Xrmd.WebApi;
@@ -41,10 +42,15 @@ namespace Xrmd.WebApi;
 /// 204; <c>GET GetAutoNumberSeed(EntityName='…',AttributeName='…')</c> → <c>{ AutoNumberSeedValue }</c> and
 /// <c>GET GetNextAutoNumberValue(…)</c> → <c>{ NextAutoNumberValue }</c>: 200.</item>
 /// </list>
-/// The body becomes the SDK request of the same name (<see cref="ToRequest"/>) executed by
-/// <see cref="OrganizationService.ExecuteAsync"/>, so every privilege, check and refusal is the SDK path's, with its status
-/// and message. A parameter the action does not have, a value of the wrong type and a <c>null</c> for a non-nullable
-/// parameter are 400 naming the parameter. Each operation is declared in <c>$metadata</c> (<see cref="AddOperations"/>).
+/// The file block actions, DeleteFile, the autonumber seed messages, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
+/// GetTrackingTokenEmail and the patch actions (<see cref="DoorMessage"/>) are sent through the organization service's model door
+/// (<see cref="ToDoorRequest"/>, <see cref="DoorRequest"/>), so the checks and the faults are the SDK path's, with its status and
+/// message; the body of every other operation becomes the SDK request of the same name
+/// (<see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>) executed by
+/// <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>, whose checks and faults are the SDK path's too,
+/// until those operations move to the door (S.2f6c5a, Decision 7). A parameter the action does not have, a value
+/// of the wrong type and a <c>null</c> for a non-nullable parameter are 400 naming the parameter. Each operation is declared in
+/// <c>$metadata</c> (<see cref="AddOperations"/>).
 /// </summary>
 public static partial class ActionController
 {
@@ -71,6 +77,25 @@ public static partial class ActionController
     private sealed record ResponseProperty(string Name, EdmPrimitiveTypeKind Type);
 
     private sealed record Operation(string Name, bool IsFunction, Parameter[] Parameters, string? Response, ResponseProperty[] Properties);
+
+    /// <summary>
+    /// The operations sent through the organization service's model door: messages the door takes. An operation is on the door when a
+    /// member's name equals its <see cref="Operation.Name"/> (ordinal). A model request of this file is only ever made by
+    /// <see cref="DoorRequest"/> (S.2f6c5a, Decision 6).
+    /// </summary>
+    private enum DoorMessage
+    {
+        InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload, DownloadBlock, DeleteFile,
+        SetAutoNumberSeed, GetAutoNumberSeed, GetNextAutoNumberValue, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
+        GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution,
+    }
+
+    /// <summary>The <see cref="DoorMessage"/> members by name (ordinal): the one test of whether an operation is on the door (S.2f6c5a, Decision 6).</summary>
+    private static readonly Dictionary<string, DoorMessage> DoorMessages =
+        Enum.GetValues<DoorMessage>().ToDictionary(m => m.ToString(), StringComparer.Ordinal);
+
+    /// <summary>The model request <paramref name="message"/> with <paramref name="parameters"/>, in their order (S.2f6c5a, Decision 6).</summary>
+    private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };
 
     /// <summary>The parameters of ImportSolution and ImportSolutionAsync (Learn), in Learn's order.</summary>
     private static Parameter[] ImportParameters(bool async) =>
@@ -247,16 +272,19 @@ public static partial class ActionController
     /// <summary>The parameters of the two autonumber functions: the table and the column, both strings.</summary>
     private static Parameter[] AutoNumberColumn => [new("EntityName", Kind.String, false), new("AttributeName", Kind.String, false)];
 
-    /// <summary>The solution patch actions (Learn), refused until xrmverse supports patches (plan 2.6, ruling M12).</summary>
-    private static readonly string[] PatchActions = ["CloneAsPatch", "CloneAsSolution"];
+    /// <summary>
+    /// The solution patch actions (Learn), refused until xrmverse supports patches (plan 2.6, ruling M12); sent through the organization
+    /// service's model door (S.2f6c5a, Decision 6).
+    /// </summary>
+    private static readonly DoorMessage[] PatchActions = [DoorMessage.CloneAsPatch, DoorMessage.CloneAsSolution];
 
     /// <summary>
     /// The names of the unbound actions and functions this controller serves, the refused patch actions and those of
     /// <see cref="DuplicateDetectionActions"/>, <see cref="AccessActions"/> and <see cref="RollupActions"/> (all reserved as entity set names).
     /// </summary>
     public static IReadOnlyList<string> OperationNames { get; } =
-        [.. Operations.Select(o => o.Name), .. PatchActions, .. DuplicateDetectionActions.OperationNames, .. AccessActions.OperationNames,
-         .. RollupActions.OperationNames];
+        [.. Operations.Select(o => o.Name), .. PatchActions.Select(m => m.ToString()), .. DuplicateDetectionActions.OperationNames,
+         .. AccessActions.OperationNames, .. RollupActions.OperationNames];
 
     public static IEndpointRouteBuilder MapActionEndpoints(this IEndpointRouteBuilder parent)
     {
@@ -270,71 +298,84 @@ public static partial class ActionController
             if (operation.Name is "ImportSolution" or "ImportSolutionAsync" or "StageAndUpgrade" or "StageAndUpgradeAsync" or "UploadBlock")
                 SolutionFileSizeLimit.ApplyTo(route);
         }
-        // Solution patches are deferred (plan 2.6, ruling M12): the two patch actions are refused by the SDK path, with the reason.
-        foreach (var name in PatchActions)
-            routes.MapPost("/" + name, async (HttpContext context, OrganizationService service) =>
-            {
-                await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
-                await service.ExecuteAsync(new OrganizationRequest(name), context.RequestAborted); // always refused (400)
-                return Results.NoContent();
-            });
+        // Solution patches are deferred (plan 2.6, ruling M12): the two patch actions are refused by the door, with the reason.
+        foreach (var message in PatchActions)
+            routes.MapPost("/" + message, (HttpContext context, OrganizationService service) => PatchAsync(context, service, message));
         routes.MapGet("/RetrieveFormattedImportJobResults({parameters})", RetrieveFormattedImportJobResultsAsync);
         routes.MapGet("/RetrieveExchangeRate({parameters})", RetrieveExchangeRateAsync);
         // Elastic tables: the basic Cosmos SQL subset (plan #78).
         parent.MapCosmosQueryFunction();
-        foreach (var name in (string[])["GetAutoNumberSeed", "GetNextAutoNumberValue"])
-            routes.MapGet("/" + name + "({parameters})", (HttpContext context, OrganizationService service, string parameters) =>
-                StringFunctionAsync(context, service, Find(name), parameters));
+        foreach (var message in (DoorMessage[])[DoorMessage.GetAutoNumberSeed, DoorMessage.GetNextAutoNumberValue])
+            routes.MapGet("/" + message + "({parameters})", (HttpContext context, OrganizationService service, string parameters) =>
+                StringFunctionAsync(context, service, message, parameters));
         return parent;
     }
 
+    /// <summary>
+    /// An action: its model request (<see cref="ToDoorRequest"/>) when the operation is sent through the organization service's model
+    /// door, else the SDK request of the same name (<see cref="ToRequest(Operation, JsonObject, IMetadataStore, bool)"/>), until the
+    /// remaining operations move (S.2f6c5a, Decision 6).
+    /// </summary>
     private static async Task<IResult> PostAsync(HttpContext context, OrganizationService service, IMetadataStore store, Operation operation)
     {
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
-        var response = await service.ExecuteAsync(ToRequest(operation, body, store, IsIeee754Compatible(context.Request.ContentType)),
-            context.RequestAborted);
+        var ieee754Compatible = IsIeee754Compatible(context.Request.ContentType);
+        if (DoorMessages.ContainsKey(operation.Name))
+            return Respond(context, operation,
+                await service.ExecuteAsync(ToDoorRequest(operation.Name, body, store, ieee754Compatible), context.RequestAborted));
+        var response = await service.ExecuteAsync(ToRequest(operation, body, store, ieee754Compatible), context.RequestAborted);
         return Respond(context, operation, response);
+    }
+
+    /// <summary>A patch action: the body read, then the model request with no parameter, always refused (400) (S.2f6c5a, Decision 6).</summary>
+    private static async Task<IResult> PatchAsync(HttpContext context, OrganizationService service, DoorMessage message)
+    {
+        await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
+        await service.ExecuteAsync(DoorRequest(message, new ParameterBag()), context.RequestAborted); // always refused (400)
+        return Results.NoContent();
     }
 
     private static async Task<IResult> RetrieveFormattedImportJobResultsAsync(HttpContext context, OrganizationService service, string parameters)
     {
-        var operation = Find("RetrieveFormattedImportJobResults");
+        var operation = Find(nameof(DoorMessage.RetrieveFormattedImportJobResults));
         var id = ParseImportJobId(parameters, alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null);
-        var request = new OrganizationRequest(operation.Name) { ["ImportJobId"] = id };
-        return Respond(context, operation, await service.ExecuteAsync(request, context.RequestAborted));
+        return Respond(context, operation, await service.ExecuteAsync(
+            DoorRequest(DoorMessage.RetrieveFormattedImportJobResults, new ParameterBag { ["ImportJobId"] = id }), context.RequestAborted));
     }
 
     private static async Task<IResult> RetrieveExchangeRateAsync(HttpContext context, OrganizationService service, string parameters)
     {
-        var operation = Find("RetrieveExchangeRate");
+        var operation = Find(nameof(DoorMessage.RetrieveExchangeRate));
         var id = ParseGuidParameter(operation.Name, "TransactionCurrencyId", parameters,
             alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null);
-        var request = new OrganizationRequest(operation.Name) { ["TransactionCurrencyId"] = id };
-        return Respond(context, operation, await service.ExecuteAsync(request, context.RequestAborted));
+        return Respond(context, operation, await service.ExecuteAsync(
+            DoorRequest(DoorMessage.RetrieveExchangeRate, new ParameterBag { ["TransactionCurrencyId"] = id }), context.RequestAborted));
     }
 
-    private static async Task<IResult> StringFunctionAsync(HttpContext context, OrganizationService service, Operation operation, string parameters)
+    private static async Task<IResult> StringFunctionAsync(HttpContext context, OrganizationService service, DoorMessage message, string parameters)
     {
-        var request = ToStringFunctionRequest(operation, parameters, alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null);
-        return Respond(context, operation, await service.ExecuteAsync(request, context.RequestAborted));
+        var operation = Find(message.ToString());
+        var values = ToStringFunctionParameters(operation, parameters, alias => context.Request.Query[alias].ToString() is { Length: > 0 } v ? v : null);
+        return Respond(context, operation, await service.ExecuteAsync(DoorRequest(message, values), context.RequestAborted));
     }
 
     /// <summary>
-    /// The SDK request of a function whose parameters are all strings (<c>Name='text'</c> pairs, each value inline or an
-    /// <c>@alias</c> that <paramref name="alias"/> resolves from the query string, where it may be quoted or not).
+    /// The parameters of a function whose parameters are all strings (<c>Name='text'</c> pairs, each value inline or an
+    /// <c>@alias</c> that <paramref name="alias"/> resolves from the query string, where it may be quoted or not), in the list's order
+    /// (S.2f6c5a, Decision 6).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for an unknown, repeated or missing parameter, an alias without a value, or a
     /// value that is not a quoted string.</exception>
-    private static OrganizationRequest ToStringFunctionRequest(Operation operation, string parameters, Func<string, string?> alias)
+    private static ParameterBag ToStringFunctionParameters(Operation operation, string parameters, Func<string, string?> alias)
     {
-        var request = new OrganizationRequest(operation.Name);
+        var values = new ParameterBag();
         foreach (var pair in SplitParameters(parameters))
         {
             var eq = pair.IndexOf('=');
             var name = eq > 0 ? pair[..eq].Trim() : pair.Trim();
             if (eq <= 0 || operation.Parameters.All(p => p.Name != name))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' is not a valid parameter for the function '{operation.Name}'.");
-            if (request.Parameters.ContainsKey(name))
+            if (values.ContainsKey(name))
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{operation.Name}' is given more than once.");
             var text = pair[(eq + 1)..].Trim();
             var aliased = text.StartsWith('@');
@@ -343,12 +384,12 @@ public static partial class ActionController
             if (text.Length >= 2 && text[0] == '\'' && text[^1] == '\'') text = text[1..^1].Replace("''", "'", StringComparison.Ordinal);
             else if (!aliased)
                 throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of function '{operation.Name}' must be an Edm.String ('text').");
-            request[name] = text;
+            values[name] = text;
         }
         foreach (var required in operation.Parameters.Where(p => !p.Nullable))
-            if (!request.Parameters.ContainsKey(required.Name))
+            if (!values.ContainsKey(required.Name))
                 throw XrmdFaultException.InvalidArgument($"Required parameter '{required.Name}' of function '{operation.Name}' is missing.");
-        return request;
+        return values;
     }
 
     /// <summary>The <c>Name=value</c> pairs of a parameter list, split on the commas outside quotes.</summary>
@@ -368,16 +409,40 @@ public static partial class ActionController
         if (parameters[start..].Trim().Length > 0) yield return parameters[start..];
     }
 
-    private static IResult Respond(HttpContext context, Operation operation, OrganizationResponse response)
+    /// <summary>The answer of the SDK response: the answer of its model twin (S.2f6c5a, Decision 7).</summary>
+    private static IResult Respond(HttpContext context, Operation operation, OrganizationResponse response) =>
+        Respond(context, operation, Xrmd.Abstractions.Sdk.SdkMessages.ToModel(response));
+
+    /// <summary>
+    /// The answer of <paramref name="operation"/>: 204 with <c>OData-Version: 4.0</c> for an operation without a response type, else
+    /// the response type written by <see cref="ResponseJson"/> (S.2f6c5a, Decision 7).
+    /// </summary>
+    private static IResult Respond(HttpContext context, Operation operation, Response response)
     {
         if (operation.Response is null)
         {
             context.Response.Headers["OData-Version"] = "4.0";
             return Results.NoContent();
         }
+        return ODataJson.Result(context, ResponseJson(MetadataController.ServiceRoot(context.Request), operation.Name, response)!);
+    }
+
+    /// <summary>
+    /// The response type of operation <paramref name="operationName"/> written from <paramref name="response"/>: its
+    /// <c>@odata.context</c> under <paramref name="serviceRoot"/>, then each property of the type in its order (an absent result is
+    /// <c>null</c>, <c>Edm.Binary</c> is base64); <c>null</c> for an operation without a response type (S.2f6c5a, Decision 7).
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="operationName"/> is not an operation of this controller.</exception>
+    /// <exception cref="InvalidOperationException">A result of a type the response type cannot carry.</exception>
+    internal static JsonObject? ResponseJson(string serviceRoot, string operationName, Response response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        var operation = Operations.FirstOrDefault(o => o.Name == operationName)
+                        ?? throw new ArgumentException($"'{operationName}' is not an operation of this controller.", nameof(operationName));
+        if (operation.Response is null) return null;
         var json = new JsonObject
         {
-            ["@odata.context"] = $"{MetadataController.ServiceRoot(context.Request)}$metadata#{Ns}.{operation.Response}",
+            ["@odata.context"] = $"{serviceRoot}$metadata#{Ns}.{operation.Response}",
         };
         foreach (var property in operation.Properties)
         {
@@ -396,7 +461,7 @@ public static partial class ActionController
                     $"Response property '{property.Name}' of '{operation.Name}' has an unexpected type {value.GetType().Name}."),
             };
         }
-        return ODataJson.Result(context, json);
+        return json;
     }
 
     private static Operation Find(string name) => Operations.First(o => o.Name == name);
@@ -417,16 +482,49 @@ public static partial class ActionController
         ToRequest(Operations.FirstOrDefault(o => o.Name == action && !o.IsFunction)
                   ?? throw new ArgumentException($"'{action}' is not an action of this controller.", nameof(action)), body, store, ieee754Compatible);
 
+    /// <summary>
+    /// The model request of action <paramref name="action"/> for its JSON <paramref name="body"/>, as the organization service's model
+    /// door takes it: the parameters <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/> reads, in the same order, with the
+    /// same checks and faults, each the model twin of the SDK value (an entity reference is the model's reference) (S.2f6c5a, Decision 6).
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="action"/> is not an action of this controller sent through the model door.</exception>
+    /// <exception cref="XrmdFaultException">400, as <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>.</exception>
+    public static Request ToDoorRequest(string action, JsonObject body, IMetadataStore store, bool ieee754Compatible = false)
+    {
+        var operation = Operations.FirstOrDefault(o => o.Name == action && !o.IsFunction);
+        if (operation is null || !DoorMessages.TryGetValue(operation.Name, out var message))
+            throw new ArgumentException($"'{action}' is not an action of this controller sent through the organization service's model door.", nameof(action));
+        var parameters = new ParameterBag();
+        foreach (var (name, value) in ReadParameters(operation, body, store, ieee754Compatible, model: true)) parameters[name] = value;
+        return DoorRequest(message, parameters);
+    }
+
     /// <summary>True when the content type carries the OData JSON parameter <c>IEEE754Compatible=true</c> (any case).</summary>
     public static bool IsIeee754Compatible(string? contentType) =>
         Microsoft.Net.Http.Headers.MediaTypeHeaderValue.TryParse(contentType, out var media)
         && media.Parameters.Any(p => string.Equals(p.Name.Value, "IEEE754Compatible", StringComparison.OrdinalIgnoreCase)
                                      && string.Equals(p.Value.Value?.Trim('"'), "true", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>The SDK request of <paramref name="operation"/>: the parameters <see cref="ReadParameters"/> reads (S.2f6c5a, Decision 6).</summary>
     private static OrganizationRequest ToRequest(Operation operation, JsonObject body, IMetadataStore store, bool ieee754Compatible)
     {
-        ArgumentNullException.ThrowIfNull(store);
         var request = new OrganizationRequest(operation.Name);
+        foreach (var (name, value) in ReadParameters(operation, body, store, ieee754Compatible, model: false)) request[name] = value;
+        return request;
+    }
+
+    /// <summary>
+    /// The parameters of <paramref name="operation"/> in <paramref name="body"/>, in the body's order: annotations skipped, a parameter the
+    /// operation does not have refused, a <c>null</c> of a nullable parameter left unset (an empty string for
+    /// <see cref="Parameter.NullIsEmpty"/>), a Web API-only option refused when set, the <c>SolutionComponent</c> of
+    /// RemoveSolutionComponent read as its key <c>ComponentId</c>. Each value is the SDK's, or for <paramref name="model"/> its model twin
+    /// (<see cref="ReadValue"/>). The one reader of both requests (S.2f6c5a, Decision 6).
+    /// </summary>
+    private static List<KeyValuePair<string, object?>> ReadParameters(Operation operation, JsonObject body, IMetadataStore store,
+        bool ieee754Compatible, bool model)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        var parameters = new List<KeyValuePair<string, object?>>();
         foreach (var (name, node) in body)
         {
             if (name.StartsWith('@')) continue; // instance annotations
@@ -436,7 +534,7 @@ public static partial class ActionController
             if (node is null)
             {
                 if (!parameter.Nullable) throw Invalid(operation, parameter, "must not be null");
-                if (parameter.NullIsEmpty) request[name] = "";
+                if (parameter.NullIsEmpty) parameters.Add(new(name, ""));
                 continue;
             }
             if (parameter.WebApiOnly)
@@ -444,18 +542,26 @@ public static partial class ActionController
                 if (ReadBoolean(operation, parameter, node)) throw XrmdFaultException.InvalidArgument(parameter.Refusal!);
                 continue;
             }
-            if (parameter.Kind == Kind.SolutionComponent)
-                request["ComponentId"] = SolutionComponentId(operation, parameter, node);
-            else if (parameter.Kind == Kind.EntityReference)
-                request[name] = ReadEntityReference(operation, parameter, node, store);
-            else
-                request[name] = ReadValue(operation, parameter, node, ieee754Compatible);
+            parameters.Add(parameter.Kind == Kind.SolutionComponent
+                ? new("ComponentId", SolutionComponentId(operation, parameter, node))
+                : new(name, ReadValue(operation, parameter, node, store, ieee754Compatible, model)));
         }
-        return request;
+        return parameters;
     }
 
-    private static object ReadValue(Operation operation, Parameter parameter, JsonNode node, bool ieee754Compatible) => parameter.Kind switch
+    /// <summary>
+    /// The value of <paramref name="parameter"/>: the SDK's, or for <paramref name="model"/> its model twin, the same value for every
+    /// kind but the entity reference (the model's reference). The kinds without a model value yet are refused in model mode: no
+    /// operation sent through the model door has them (S.2f6c5a, Decision 6).
+    /// </summary>
+    private static object ReadValue(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store, bool ieee754Compatible,
+        bool model) => parameter.Kind switch
     {
+        Kind.EntityCollection or Kind.SolutionParameters or Kind.LayerDesiredOrder or Kind.ExportComponentsParams or Kind.Label when model =>
+            throw new InvalidOperationException($"The parameter kind {parameter.Kind} has no model value yet (S.2f6c5a, Decision 6)."),
+        Kind.EntityReference => model
+            ? ReadRecordReference(operation, parameter, node, store)
+            : ReadEntityReference(operation, parameter, node, store),
         Kind.Boolean => ReadBoolean(operation, parameter, node),
         Kind.Int32 => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : throw Invalid(operation, parameter, "must be an Edm.Int32"),
         Kind.Int64 => ReadInt64(operation, parameter, node, ieee754Compatible),

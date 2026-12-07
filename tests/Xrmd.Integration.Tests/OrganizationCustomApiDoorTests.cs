@@ -704,10 +704,11 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
 
     /// <summary>
     /// CloneAsPatch, CloneAsSolution, LocalTimeFromUtcTime and UtcTimeFromLocalTime are not catalog names (S.2f6c3b, Decision 3): a custom
-    /// API of each name is refused (the publisher prefix fault) and the catalog knows none of them. The door refuses CloneAsPatch,
-    /// CloneAsSolution and UtcTimeFromLocalTime with its <see cref="NotSupportedException"/>, its text unchanged; LocalTimeFromUtcTime is
-    /// one of the door's fixed names since S.2f6c4b, so its answer to <c>TimeZoneCode</c> 110 and <c>UtcTime</c> 2026-03-29T01:30:00Z is
-    /// the SDK member's answer to the same request read into the model (S.2f6c4b, Decision 8).
+    /// API of each name is refused (the publisher prefix fault) and the catalog knows none of them. The door refuses UtcTimeFromLocalTime
+    /// with its <see cref="NotSupportedException"/>, its text unchanged; LocalTimeFromUtcTime is one of the door's fixed names since
+    /// S.2f6c4b, so its answer to <c>TimeZoneCode</c> 110 and <c>UtcTime</c> 2026-03-29T01:30:00Z is the SDK member's answer to the same
+    /// request read into the model (S.2f6c4b, Decision 8). CloneAsPatch and CloneAsSolution are fixed names of the door since S.2f6c5a, so
+    /// the door's fault for each is the SDK member's fault for the same name (type, code, status and text) (S.2f6c5a, Decision 8).
     /// </summary>
     [Fact]
     public async Task Sdk_edge_names_are_not_catalog_names()
@@ -730,9 +731,18 @@ public sealed class OrganizationCustomApiDoorTests(XrmdFixture fx, Xunit.Abstrac
                 (await kit.Services.GetRequiredService<CustomApiRegistry>().FindAsync(name, CancellationToken.None)).Should().BeNull(name);
                 (await kit.Services.GetRequiredService<IActivatedActions>().GetAsync(CancellationToken.None))
                     .Should().NotContain(a => string.Equals(a.Message, name, StringComparison.OrdinalIgnoreCase), name);
-                if (name != "LocalTimeFromUtcTime")
+                if (name == "UtcTimeFromLocalTime")
                 {
                     await AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
+                    continue;
+                }
+                if (name != "LocalTimeFromUtcTime")
+                {
+                    var sdkFault = await AsCallerAsync(kit, fx.AdminObjectId, (service, _) =>
+                        OutcomeAsync(async () => (await service.ExecuteAsync(new OrganizationRequest(name))).ToModel()));
+                    var doorFault = await AsCallerAsync(kit, fx.AdminObjectId, (service, _) =>
+                        OutcomeAsync(() => service.ExecuteAsync(new ModelRequest { Name = name })));
+                    doorFault.Should().Be(sdkFault, name);
                     continue;
                 }
                 var utc = new DateTime(2026, 3, 29, 1, 30, 0, DateTimeKind.Utc);

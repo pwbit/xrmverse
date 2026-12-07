@@ -1,24 +1,26 @@
 using System.Data.Common;
 using System.Globalization;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.Core;
 
 /// <summary>
 /// The seed messages of the autonumber columns (autonumber plan, ruling N6), outside the plug-in pipeline like the other
-/// metadata messages: <c>SetAutoNumberSeed</c> (<c>EntityName</c>, <c>AttributeName</c>, <c>Value</c>; requires
-/// <c>prvWriteAttribute</c>) restarts the column's sequence at <c>Value</c>; <c>GetAutoNumberSeed</c> answers
-/// <c>AutoNumberSeedValue</c> (the last seed set, 1000 by default) and <c>GetNextAutoNumberValue</c> answers
-/// <c>NextAutoNumberValue</c> (what the next Create takes); the two reads are open to every organization member.
+/// metadata messages: <c>SetAutoNumberSeed</c> (<c>EntityName</c>, <c>AttributeName</c>, <c>Value</c>) restarts the column's sequence at
+/// <c>Value</c>; <c>GetAutoNumberSeed</c> answers <c>AutoNumberSeedValue</c> (the last seed set, 1000 by default) and
+/// <c>GetNextAutoNumberValue</c> answers <c>NextAutoNumberValue</c> (what the next Create takes).
+/// <para>
+/// S.2f6c5a (Decision 3): a partial class in two parts. This part names no SDK type and holds the body on the model request
+/// (<see cref="ExecuteAsync(Request, Caller, DataSession?, CancellationToken)"/>); the SDK twin (<c>Sdk/AutoNumberMessages.Sdk.cs</c>)
+/// reads the SDK request in and answers today's typed response.
+/// </para>
 /// </summary>
-public sealed class AutoNumberMessages(IMetadataStore store, SecurityGuard guard, IDbConnectionFactory factory)
+public sealed partial class AutoNumberMessages(IMetadataStore store, SecurityGuard guard, IDbConnectionFactory factory)
 {
     private const string SetAutoNumberSeed = "SetAutoNumberSeed";
     private const string GetAutoNumberSeed = "GetAutoNumberSeed";
@@ -30,16 +32,21 @@ public sealed class AutoNumberMessages(IMetadataStore store, SecurityGuard guard
     /// <summary>True for one of <see cref="Messages"/> (ignoring case).</summary>
     public static bool IsAutoNumberMessage(string? name) => name is not null && Messages.Contains(name, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Runs <paramref name="request"/> for <paramref name="caller"/>, in <paramref name="session"/> when given.</summary>
+    /// <summary>
+    /// Runs <paramref name="request"/> for <paramref name="caller"/>, in <paramref name="session"/> when given, on the model (S.2f6c5a,
+    /// Decision 3): the name matched ignoring case, the table and the column read from the store's model ignoring case. The response
+    /// carries no name, as the typed SDK responses of today's body carry none, and its one result for a read (<c>AutoNumberSeedValue</c>
+    /// or <c>NextAutoNumberValue</c>, a <see cref="long"/>); none for SetAutoNumberSeed.
+    /// </summary>
     /// <exception cref="XrmdFaultException">403 PrivilegeDenied; 400 for a missing or invalid parameter, an unknown table or
     /// column, or a column without an AutoNumberFormat.</exception>
     /// <exception cref="NotSupportedException">Not an autonumber message.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, Caller caller, DataSession? session, CancellationToken ct)
+    public async Task<Response> ExecuteAsync(Request request, Caller caller, DataSession? session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
-        var name = Messages.FirstOrDefault(m => string.Equals(m, request.RequestName, StringComparison.OrdinalIgnoreCase))
-                   ?? throw new NotSupportedException($"Request '{request.RequestName}' is not an autonumber message.");
+        var name = Messages.FirstOrDefault(m => string.Equals(m, request.Name, StringComparison.OrdinalIgnoreCase))
+                   ?? throw new NotSupportedException($"Request '{request.Name}' is not an autonumber message.");
         var attribute = Column(request);
         if (name == SetAutoNumberSeed)
         {
@@ -50,7 +57,7 @@ public sealed class AutoNumberMessages(IMetadataStore store, SecurityGuard guard
                 await using var cmd = s.Command(AutoNumberSequences.ResetSql(attribute, value, s.Dialect));
                 await cmd.ExecuteNonQueryAsync(ct);
             }, ct);
-            return new SetAutoNumberSeedResponse();
+            return new Response();
         }
 
         long seed = 0, next = 0;
@@ -61,41 +68,45 @@ public sealed class AutoNumberMessages(IMetadataStore store, SecurityGuard guard
             if (await reader.ReadAsync(ct)) (seed, next) = (reader.GetInt64(0), reader.GetInt64(1));
             else (seed, next) = (AutoNumberFormat.DefaultSeed, AutoNumberFormat.DefaultSeed); // not created yet (an older store)
         }, ct);
-        // The typed responses of the SDK, so that a caller's cast works (the ServiceClient maps them by name the same way).
-        OrganizationResponse response = name == GetAutoNumberSeed ? new GetAutoNumberSeedResponse() : new GetNextAutoNumberValueResponse();
-        if (name == GetAutoNumberSeed) response.Results["AutoNumberSeedValue"] = seed;
-        else response.Results["NextAutoNumberValue"] = next;
-        return response;
+        return name == GetAutoNumberSeed
+            ? new Response { Results = { [AutoNumberSeedValue] = seed } }
+            : new Response { Results = { [NextAutoNumberValue] = next } };
     }
 
-    /// <summary>The autonumber column the request names.</summary>
-    private StringAttributeMetadata Column(OrganizationRequest request)
+    private const string AutoNumberSeedValue = "AutoNumberSeedValue";
+    private const string NextAutoNumberValue = "NextAutoNumberValue";
+
+    /// <summary>
+    /// The autonumber column the request names: a text column with an <c>AutoNumberFormat</c> (the model of the SDK view's
+    /// <c>StringAttributeMetadata</c>).
+    /// </summary>
+    private TextColumn Column(Request request)
     {
         var entityName = Text(request, "EntityName");
         var attributeName = Text(request, "AttributeName");
-        var entity = store.GetEntity(entityName.ToLowerInvariant())
-                     ?? throw XrmdFaultException.InvalidArgument($"Entity '{entityName}' does not exist.");
-        var attribute = (entity.Attributes ?? []).FirstOrDefault(a => string.Equals(a.LogicalName, attributeName, StringComparison.OrdinalIgnoreCase))
-                        ?? throw XrmdFaultException.InvalidArgument($"Attribute '{attributeName}' does not exist on entity '{entity.LogicalName}'.");
-        if (attribute is not StringAttributeMetadata { AutoNumberFormat: { Length: > 0 } } column)
+        var table = store.GetTable(entityName.ToLowerInvariant())
+                    ?? throw XrmdFaultException.InvalidArgument($"Entity '{entityName}' does not exist.");
+        var attribute = (table.Attributes ?? []).FirstOrDefault(a => string.Equals(a.LogicalName, attributeName, StringComparison.OrdinalIgnoreCase))
+                        ?? throw XrmdFaultException.InvalidArgument($"Attribute '{attributeName}' does not exist on entity '{table.LogicalName}'.");
+        if (attribute is not TextColumn { AutoNumberFormat: { Length: > 0 } } column)
             throw XrmdFaultException.InvalidArgument(
-                $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' is not an autonumber column: it has no AutoNumberFormat.");
+                $"Attribute '{table.LogicalName}.{attribute.LogicalName}' is not an autonumber column: it has no AutoNumberFormat.");
         return column;
     }
 
-    private static string Text(OrganizationRequest request, string name) =>
+    private static string Text(Request request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is string { Length: > 0 } text ? text : throw Missing(request, name);
 
-    private static long Value(OrganizationRequest request)
+    private static long Value(Request request)
     {
         if (!request.Parameters.TryGetValue("Value", out var raw) || raw is not (long or int)) throw Missing(request, "Value");
         var value = Convert.ToInt64(raw, CultureInfo.InvariantCulture);
-        if (value < 0) throw XrmdFaultException.InvalidArgument($"The parameter 'Value' of request '{request.RequestName}' cannot be negative ({value}).");
+        if (value < 0) throw XrmdFaultException.InvalidArgument($"The parameter 'Value' of request '{request.Name}' cannot be negative ({value}).");
         return value;
     }
 
-    private static XrmdFaultException Missing(OrganizationRequest request, string name) =>
-        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or of the wrong type.");
+    private static XrmdFaultException Missing(Request request, string name) =>
+        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing or of the wrong type.");
 
     private async Task InSessionAsync(DataSession? session, bool transaction, Func<DataSession, Task> work, CancellationToken ct)
     {

@@ -4037,11 +4037,11 @@ model door: OK Response
 --- a custom API named CloneAsPatch: XrmdFaultException|0x80040203|400|Custom API 'CloneAsPatch' cannot be created: The custom API name 'CloneAsPatch' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are {prefixes}. Create a publisher with 'xrmd publisher create' first.
 --- CloneAsPatch
 SDK member: XrmdFaultException|0x80040203|400|CloneAsPatch is not supported: solution patches are not supported yet by xrmverse.
-model door: NotSupportedException|-|-|The model door of the organization service does not take 'CloneAsPatch' yet: use the SDK member.
+model door: XrmdFaultException|0x80040203|400|CloneAsPatch is not supported: solution patches are not supported yet by xrmverse.
 --- a custom API named CloneAsSolution: XrmdFaultException|0x80040203|400|Custom API 'CloneAsSolution' cannot be created: The custom API name 'CloneAsSolution' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are {prefixes}. Create a publisher with 'xrmd publisher create' first.
 --- CloneAsSolution
 SDK member: XrmdFaultException|0x80040203|400|CloneAsSolution is not supported: solution patches are not supported yet by xrmverse.
-model door: NotSupportedException|-|-|The model door of the organization service does not take 'CloneAsSolution' yet: use the SDK member.
+model door: XrmdFaultException|0x80040203|400|CloneAsSolution is not supported: solution patches are not supported yet by xrmverse.
 --- a custom API named LocalTimeFromUtcTime: XrmdFaultException|0x80040203|400|Custom API 'LocalTimeFromUtcTime' cannot be created: The custom API name 'LocalTimeFromUtcTime' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are {prefixes}. Create a publisher with 'xrmd publisher create' first.
 --- LocalTimeFromUtcTime
 SDK member: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request 'LocalTimeFromUtcTime' is missing or invalid.

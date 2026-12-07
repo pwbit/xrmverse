@@ -3734,6 +3734,194 @@ the code before the change. Pull request #448.
   refreshed in S.2f6c4a and are refreshed here only if the slowest shard misses its budget while the sum holds (S.2f6c4b,
   Decision 11).
 
+### The file, seed and read actions of `ActionController` on the organization service's model door (S.2f6c5a)
+
+S.2f6c5a puts fourteen Web API actions and functions of `ActionController` on the organization service's model door: the five
+file block actions (`InitializeFileBlocksUpload`, `UploadBlock`, `CommitFileBlocksUpload`, `InitializeFileBlocksDownload` and
+`DownloadBlock`), `DeleteFile`, `GetTrackingTokenEmail`, `RetrieveExchangeRate(…)`, `RetrieveFormattedImportJobResults(…)`,
+`CloneAsPatch`, `CloneAsSolution`, and the three autonumber messages (`SetAutoNumberSeed`, `GetAutoNumberSeed(…)` and
+`GetNextAutoNumberValue(…)`). It is the first of three parts of S.2f6c5, so S.2f6c5 is not done. Nothing changes for a caller:
+every Web API answer (status, the headers a route sets, the body, `$batch` included), every fault (code, status and text),
+every plug-in context, webhook body and queued job context, every stored row (the autonumber sequences, the file rows and the
+blobs included), every MCP answer, and every golden of earlier steps stays as it was, apart from the two lines of the custom API
+golden named under "The tests". The new goldens in `tests/fixtures/webapi-unbound-golden/` were captured on the code before the
+change. Pull request #451.
+
+- **The scope, measured; split in three.** `ActionController.cs` has 894 lines, about 33 of them naming an SDK type. Its 28
+  operations need model twins of three SDK-only collaborators (the autonumber messages, the metadata-write entry with the
+  solution component messages and the `Label` value, and the request readers of the solution importer and exporter with four
+  SDK-only parameter values), about three times the size of S.2f6c4b, so the item is split by collaborator:
+
+  | Part | Operations | Needs |
+  |---|---|---|
+  | S.2f6c5a (this step) | the fourteen above | the small autonumber twin; the door's default branch for `DeleteFile`, `GetTrackingTokenEmail` and `RetrieveExchangeRate` |
+  | S.2f6c5b | `InsertOptionValue`, `UpdateOptionValue`, `PublishXml`, `PublishAllXml`, `AddSolutionComponent`, `RemoveSolutionComponent` | a model entry of the metadata writes and of the solution component messages, the `Label` parameter as the model label set |
+  | S.2f6c5c | `ImportSolution`, `ImportSolutionAsync`, `ExportSolution`, `UninstallSolutionAsync`, `StageAndUpgrade`, `StageAndUpgradeAsync`, `DeleteAndPromote`, `DeleteAndPromoteAsync` | model readers of the solution importer and exporter, model values of `SolutionParameters`, `LayerDesiredOrder`, `ExportComponentsParams` and `ComponentParameters`; then the SDK path of the file is removed and the file is SDK-free |
+
+  `ExecuteCosmosSqlQuery` has been on the door since S.2f6c3a. S.2f6c5b and S.2f6c5c may be planned as one. The file stays
+  SDK in this step, so `Xrmd.WebApi` stays at 5 until S.2f6c5c (5 → 4 then).
+- **The autonumber twin.** `AutoNumberMessages` is now `sealed partial`: `ExecuteAsync(Request, Caller, DataSession?,
+  CancellationToken) → Task<Response>` (public, model) holds the old body on the model request: the name matched ignoring
+  case, the table read from the store by its lower-case name and the column from its `Attributes` ignoring case, the
+  autonumber check on the model column (a `TextColumn` with an `AutoNumberFormat`, the model type of the string attribute the
+  SDK check accepted; every other column kind is refused as before), `Value` as an `int` or a `long`, the same session
+  handling and the same SQL. It answers a model `Response` with the old result (`AutoNumberSeedValue` or `NextAutoNumberValue`,
+  a `long`; none for `SetAutoNumberSeed`) and no response name, as the SDK responses had none. The SDK `ExecuteAsync` moves
+  to the new `src/Xrmd.Core/Sdk/AutoNumberMessages.Sdk.cs` as a shim: the request read into the model, the model member, then
+  the old typed response (`SetAutoNumberSeedResponse`, `GetAutoNumberSeedResponse` or `GetNextAutoNumberValueResponse`) with
+  the one result copied. `AutoNumberMessages.cs` is SDK-free and the shim file enters, so `Xrmd.Core` stays at 16 (S.2f6c5a,
+  Decision 3).
+- **The door's nine names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes nine more names, compared ordinal, so it
+  now takes 60 fixed names and then the custom API catalog. Each runs as the SDK member runs it, with the same checks and the
+  same run as through the SDK edge:
+  - `DeleteFile`, `RetrieveExchangeRate` and `GetTrackingTokenEmail` join the default branch (the five file block names were
+    already there); `DeleteFile` was not on the door before, because S.2f6c2 left it to this step;
+  - `RetrieveFormattedImportJobResults` reads the import job's `data` column through the door's `Retrieve` and answers the
+    formatted results as before;
+  - `CloneAsPatch` and `CloneAsSolution` answer the fault of the SDK member with its text ("… is not supported: solution
+    patches are not supported yet by xrmverse."); they are fixed names now, so the catalog rule (S.2f6c3b) is not consulted
+    for them, and the rule itself is unchanged;
+  - the three autonumber messages take the model twin above;
+  - each answers the model response as it is.
+
+  The SDK edge matches the autonumber messages ignoring case; the door compares all nine names ordinal, so another casing
+  keeps the door's `NotSupportedException` with its text unchanged (the route sends the exact name). No public member is added
+  and `OrganizationService.cs` stays SDK-free.
+- **What a step is handed.** Every request of the fourteen is a plain request of its name on the SDK path, and the model
+  request is paired by the pipeline's model entry with a plain request of the name, so a step sees the same request type on
+  both paths. The import job read of `RetrieveFormattedImportJobResults` is a `Retrieve` on both paths, paired with
+  `RetrieveRequest`. The probes confirmed it before any change: through the door and through the SDK member, `DeleteFile`,
+  `RetrieveExchangeRate`, `GetTrackingTokenEmail` and the job read gave the same answers or faults, dumps at 10, 20 and 40,
+  webhook bodies and queued jobs for every caller they ran as (30 cases, none different). `CoreResponses.TypedRequest` also
+  serves requests the core issues itself, so it is not changed (S.2f6c5a, Decision 5).
+- **The request is built in one place.** `ActionController` has a private `enum DoorMessage` naming the fourteen messages and
+  one `private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name =
+  message.ToString(), Parameters = parameters };`. An operation goes through the door when a `DoorMessage` member has its name
+  (ordinal); every other operation still becomes the SDK request of its name until S.2f6c5c. The loop that read the body's
+  parameters is now one reader, `ReadParameters(…, bool model)`, with the same checks, texts and order (annotations skipped,
+  unknown parameter, `null` handling, the `SolutionComponent` name); the SDK `ToRequest` (public, unchanged signature) and the
+  new `public static Request ToDoorRequest(string action, JsonObject body, IMetadataStore store, bool ieee754Compatible =
+  false)` both call it. The model reader reads the `Target` entity reference as a `RecordReference`; the five parameter kinds
+  that have no model value yet (`EntityCollection`, `SolutionParameters`, `LayerDesiredOrder`, `ExportComponentsParams` and
+  `Label`) throw an `InvalidOperationException` in the model mode, which no door operation reaches. The functions send
+  `DoorRequest` from the ids and strings their parsers read (`ToStringFunctionRequest` became
+  `ToStringFunctionParameters`, with the same checks and texts), and the two patch actions send an empty request after the
+  body was read. `WebApiRelationModelTests.DoorNames` gains the nine names (S.2f6c5a, Decision 6).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. Both paths carry the same parameters, in the same order, with values whose SDK twins are the old values, as observed
+  on the code before the change:
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | InitializeFileBlocksUpload | `Target`, `FileName`, `FileAttributeName` | `RecordReference` (`EntityReference`), `string`, `string` |
+  | UploadBlock | `BlockId`, `BlockData`, `FileContinuationToken` | `string`, `byte[]`, `string` |
+  | CommitFileBlocksUpload | `FileName`, `MimeType` only when given, `BlockList`, `FileContinuationToken` | `string`, `string`, `string[]`, `string` |
+  | InitializeFileBlocksDownload | `Target`, `FileAttributeName` | `RecordReference` (`EntityReference`), `string` |
+  | DownloadBlock | `Offset`, `BlockLength`, `FileContinuationToken` | `long`, `long`, `string` |
+  | DeleteFile | `FileId` | `Guid` (the same) |
+  | SetAutoNumberSeed | `EntityName`, `AttributeName`, `Value` | `string`, `string`, `long` (the same) |
+  | GetTrackingTokenEmail | `Subject` only when given (`null` is the same as absent) | `string` (the same) |
+  | GetAutoNumberSeed, GetNextAutoNumberValue | `EntityName`, `AttributeName`, in the URL's order | `string` (the same) |
+  | RetrieveFormattedImportJobResults, RetrieveExchangeRate | `ImportJobId`, `TransactionCurrencyId` | `Guid` (the same) |
+  | CloneAsPatch, CloneAsSolution | none | none |
+
+  The parameters of the POST actions follow the body's order, a `null` of an optional one is not set. `UnboundDoorRequestTests`
+  compares each built request with `SdkMessages.ToModel` of the request built as before, key by key in order.
+- **The answer writer.** `ActionController.ResponseJson(string, string, Response)` is the old `Respond` body on the model
+  response (the same value switch for `Guid`, `string`, `long`, `int`, `decimal`, `bool` and `byte[]`, the same
+  `InvalidOperationException` text for another type, `null` for an operation without a response type). The model `Respond`
+  writes it (204 with `OData-Version: 4.0`, or the JSON result) and the SDK `Respond` is its shim through
+  `SdkMessages.ToModel`, which serves the operations still on the SDK path until S.2f6c5c. The probes showed that `ToModel`
+  keeps the CLR type and value of every response property of the file's operations, including a decimal's scale and the bytes.
+  The class summary of `ActionController` now says that the fourteen operations are sent through the organization service's
+  model door and the others become the SDK request of the same name.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run (the
+  migration lock and the open change set included); each request carries the same parameters in the same order, read by the
+  same loop; a step is handed the same request type; the answer is written by the old body. The routes read the same body,
+  URL and query with the same checks and texts. SOAP, the CLI, MCP and every SDK caller of the autonumber messages reach the
+  same body through the shim. No SDK member of the organization service changes. At run time each of the fourteen requests and
+  answers is converted once less on the Web API; an autonumber message through the SDK edge is converted once more (SDK to
+  model and back), and each SDK operation of the file once more for its answer (S.2f6c5a, Decision 9).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5a,
+  Decision 8):
+  - `OrganizationFileDoorTests.File_names_pass_the_door_filter`: `"DeleteFile"` becomes `"deleteFile"`, since the door now
+    takes `DeleteFile` and the other casing stays refused; the test still pins a name outside the door's names refused with a
+    `NotSupportedException`, and nothing is written. This is a deliberate change.
+  - `OrganizationCustomApiDoorTests.Sdk_edge_names_are_not_catalog_names`: the publisher-prefix fault and the two catalog
+    checks stay for the four names; the door-refusal leg stays for `UtcTimeFromLocalTime`; for `CloneAsPatch` and
+    `CloneAsSolution` it now checks that the door's fault equals the SDK member's fault for the same name (type, code, status
+    and text). This is a deliberate change.
+  - `tests/fixtures/webapi-customapi-golden/faults.txt`, section `names`: the door now answers `CloneAsPatch` and
+    `CloneAsSolution` as the SDK member does, so two lines, which pinned the door's `NotSupportedException` for them since
+    S.2f6c3b, were edited by hand in a commit of their own: the `model door:` line of each is now
+    `XrmdFaultException|0x80040203|400|` followed by the SDK member's text. The file was not regenerated and nothing else in
+    it changed. This is a deliberate change.
+  - `WebApiRelationModelTests.DoorNames`: the nine names.
+  - `ActionTwinTests`: `PatchActions` is now an array of `DoorMessage`, so the line that read it as `string[]` reads the same
+    two names through `ToString()`; every assertion is unchanged.
+  - Visibility only (`private` → `internal`): helpers of `WebApiUnboundProbeTests` that `OrganizationUnboundDoorTests` reuses.
+  - `tests/fixtures/sdk-usage-baseline.json` is unchanged (`Xrmd.WebApi` 5, `Xrmd.Core` 16).
+
+  New:
+  - `WebApiUnboundProbeTests` (integration): the three golden probes `Contexts_are_todays`, `Answers_are_todays` and
+    `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5aseed`);
+    `Unbound_routes_name_no_sdk_type`, which checks by reflection that no member of the door path of `ActionController` (and of
+    its nested and compiler-made types) names an SDK type; and `Unbound_routes_send_only_door_messages`, which checks that
+    each name of `DoorMessage` gets past the door's filter and that the metadata and solution operations still answer as the
+    SDK member does.
+  - `OrganizationUnboundDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_unbound_actions` runs 172 cases through
+    the door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies and the queued jobs, each of the fourteen also in an open change set and under
+    the migration lock; `Unbound_names_pass_the_door_filter` checks that each of the nine names gets the same outcome on both
+    paths and that a custom API still passes the catalog rule.
+  - `AutoNumberTwinTests` (integration): `Autonumber_twins_agree` (30 inputs, typed and plain requests, `int` and `long`
+    values, other casings, with a written-out copy of the old body) and `Autonumber_twins_refuse_alike`.
+  - `ActionTwinTests` (`Xrmd.WebApi.Tests`): the request readers agree (every body of the routing tests and of the file tests,
+    each parameter with each value of its kind, each wrong type, `null` and an annotation, with `IEEE754Compatible` off and
+    on), every door operation has model kinds, and the answer writers agree for every operation and every value type.
+  - `UnboundDoorRequestTests` (`Xrmd.WebApi.Tests`): `Unbound_requests_are_the_model_twins_of_todays` (35 bodies, each with
+    `IEEE754Compatible` off and on, 20 string function inputs, 8 GUID function inputs and the two patch actions),
+    `First_fault_is_todays`, and `Door_posts_reach_the_model_door`, which checks that the eight door POST actions reach the
+    model door and three others still reach the SDK member.
+  - `WebApiUnboundModelTests` (`Xrmd.Repository.Tests`): `Unbound_routes_build_only_door_requests`: one `new Request`, in
+    `DoorRequest`; one `new OrganizationRequest`, in the SDK `ToRequest`; each send is a `DoorRequest`, a builder answering
+    one, or the one SDK send in `PostAsync`. It skips the `$metadata` declaration of a navigation property, which names a
+    property and is not a request, until S.2f6c5c makes the file SDK-free.
+- **What the probes pinned.** `tests/fixtures/webapi-unbound-golden/` holds three files (its README lists every case):
+  - `contexts.txt`: what a step at 10, 20 and 40, a webhook and a queued job see behind each operation, for each caller;
+  - `answers.txt`: each operation's body for each case, the autonumber sequence after each autonumber case, and the same
+    messages through the organization service's SDK member;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets per caller; every parameter of every action
+    missing, `null`, of another JSON type, with an annotation and given twice; every URL parameter of the functions given twice;
+    each operation in a `$batch` change set and outside one; through the SDK member, the fourteen messages under the
+    migration lock and in an open change set.
+
+  Found while probing, all as before the change: in a `$batch` change set the four `GET` functions answer 400 ("A GET request
+  is not allowed in a change set."), `SetAutoNumberSeed` answers 400 ("cannot run in a change set: it commits in a transaction
+  of its own.") and `CloneAsPatch` and `CloneAsSolution` answer 400 ("cannot run in a change set: only record writes, $ref and
+  actions can."), although they are actions; outside a change set all run. Under the migration lock only
+  `RetrieveFormattedImportJobResults` and `RetrieveExchangeRate` run: the other twelve answer 503 with a text that says reads are
+  allowed. In an open change set the three autonumber messages are refused, the two reads among them. Through the SDK member
+  `RetrieveFormattedImportJobResults`, `CloneAsPatch` and `CloneAsSolution` in another casing throw a `NotSupportedException`,
+  while the other names of the file run in any casing; every route in another casing runs as the canonical name. A repeated
+  JSON key of an action answers 400 for every parameter (#446); a GUID function parameter given twice, or followed by an
+  unknown parameter, answers "Invalid … a GUID is expected." with the rest of the list as the value, while the autonumber
+  functions answer "is given more than once"; `ImportJobId` as the empty GUID answers 400 where `TransactionCurrencyId` and
+  `FileId` answer 404; `InitializeFileBlocksDownload` matches the column name case-sensitively where the autonumber messages
+  do not; `SetAutoNumberSeed` accepts 0 and `Int64.MaxValue`; the SDK autonumber messages ignore an unknown parameter that the
+  Web API refuses; a missing `FileAttributeName` answers "Attribute '' not found…" and a missing `FileContinuationToken`
+  "token is not valid". The wrong answers are a known issue (#452) and the behaviours not yet checked against Dataverse are
+  listed in #453 (see [Known issues](known-issues.md)). `GetTrackingTokenEmail` answers its tracking-off fault in every case:
+  its success answer is not pinned, because the probes never write the organization row.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` stays at 5 (`ActionController.cs` keeps the SDK for the operations of
+  S.2f6c5b and S.2f6c5c), and one file leaves `Xrmd.Core` while one enters, so it stays at 16; every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiUnboundProbeTests` (about 12 seconds of test time on SQL Server, and about 8 on PostgreSQL; no organization of its
+  own), `OrganizationUnboundDoorTests` (about 17 seconds for its main test on SQL Server), `AutoNumberTwinTests`,
+  `ActionTwinTests`, `UnboundDoorRequestTests` and `WebApiUnboundModelTests`. The budget is the CI integration shards within
+  10% of the S.2f6c4b pull request run (#448), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed
+  only if the slowest shard misses its budget while the sum holds (S.2f6c5a, Decision 11).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

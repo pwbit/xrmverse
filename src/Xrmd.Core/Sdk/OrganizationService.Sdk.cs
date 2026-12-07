@@ -605,7 +605,7 @@ public sealed partial class OrganizationService : IOrganizationService
             case "RetrieveFormattedImportJobResults":
                 return await RetrieveFormattedImportJobResultsAsync(request, ct);
             case var name when AuditMessages.IsAuditMessage(name):
-                // Outside the pipeline, as Dataverse registers no plug-in step on them; each in a connection of its own.
+                // Outside the pipeline, as in Dataverse; each in a connection of its own.
                 return await ExecuteAuditSdkAsync(request, ct);
             case var name when AutoNumberMessages.IsAutoNumberMessage(name):
                 // Outside the pipeline, like the metadata messages.

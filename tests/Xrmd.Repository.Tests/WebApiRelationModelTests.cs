@@ -27,7 +27,10 @@ public sealed class WebApiRelationModelTests
             "RetrieveRecordChangeHistory", "RetrieveAttributeChangeHistory", "DeleteRecordChangeHistory", "DeleteAuditData",
             "RetrievePrincipalAccess", "RetrieveSharedPrincipalsAndAccess", "GrantAccess", "ModifyAccess", "RevokeAccess",
             // The five function names (S.2f6c4b, Decision 6).
-            "WhoAmI", "RetrieveUserPrivileges", "RetrieveAppComponents", "InitializeFrom", "LocalTimeFromUtcTime"];
+            "WhoAmI", "RetrieveUserPrivileges", "RetrieveAppComponents", "InitializeFrom", "LocalTimeFromUtcTime",
+            // The nine names of the file, seed and read actions (S.2f6c5a, Decision 6).
+            "DeleteFile", "GetTrackingTokenEmail", "RetrieveExchangeRate", "RetrieveFormattedImportJobResults", "CloneAsPatch", "CloneAsSolution",
+            "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

@@ -63,6 +63,9 @@ public sealed partial class OrganizationService(
 
     private Guid? _organizationId;
 
+    /// <summary>The message that answers the log of an <c>importjob</c> as a workbook.</summary>
+    private const string RetrieveFormattedImportJobResults = "RetrieveFormattedImportJobResults";
+
     /// <summary>
     /// The secured columns the resolved caller cannot read through its field security profiles, for each of
     /// <paramref name="entities"/> (logical names; unknown ones have none); empty when field security does not restrict the
@@ -88,7 +91,7 @@ public sealed partial class OrganizationService(
     /// <summary>
     /// The partition the row <paramref name="id"/> of an elastic table is stored in, found by id alone (the id is unique, plan 3.4
     /// ruling E1), for a front end that names a row by id alone and must reach it whatever its partition (the file routes of the
-    /// Web API, final review I2): the stored partition of the row, or null for a standard table, a missing row or a row stored without
+    /// Web API): the stored partition of the row, or null for a standard table, a missing row or a row stored without
     /// partition; the request that then carries the partition is handled as any other. On the model (S.2f5b).
     /// </summary>
     /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; 400 for an unknown entity.</exception>
@@ -166,29 +169,37 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
-    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3): a model Create, Retrieve, Update, Upsert, Delete, Associate,
-    /// Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple, AddUserToRecordTeam, RemoveUserFromRecordTeam,
+    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4): a model Create, Retrieve, Update, Upsert,
+    /// Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple,
+    /// AddUserToRecordTeam, RemoveUserFromRecordTeam,
     /// AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
     /// DownloadBlock, CalculateRollupField, ExecuteCosmosSqlQuery, PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates,
     /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
     /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess, WhoAmI,
-    /// RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom or LocalTimeFromUtcTime (51 fixed names, the name compared ordinal;
-    /// S.2f6c4a, Decision 3; S.2f6c4b, Decision 3), or any custom API or activated action the catalog knows (the name compared
+    /// RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime, DeleteFile, GetTrackingTokenEmail,
+    /// RetrieveExchangeRate, RetrieveFormattedImportJobResults, CloneAsPatch, CloneAsSolution, SetAutoNumberSeed, GetAutoNumberSeed or
+    /// GetNextAutoNumberValue (60 fixed names, the name compared ordinal; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a,
+    /// Decision 4), or any custom API or activated action the catalog knows (the name compared
     /// ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
     /// caller's <c>Target</c> is validated in place, as the SDK member changes the caller's entity. Associate, Disassociate,
     /// RetrieveEntityChanges, the thirteen messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages from
-    /// InitializeFileBlocksUpload to DownloadBlock, ExecuteCosmosSqlQuery, the four duplicate detection messages and the three share
-    /// messages run the caller's request itself, as the SDK member's default branch runs the caller's request read in
-    /// (<see cref="DefaultBranchMessages"/>). The five audit messages and the two access reads run as the SDK member's audit and access
-    /// arms run them, on the caller's request itself: the audit messages through <see cref="AuditMessages"/> without a session, the access
+    /// InitializeFileBlocksUpload to DownloadBlock, ExecuteCosmosSqlQuery, the four duplicate detection messages, the three share
+    /// messages, DeleteFile, GetTrackingTokenEmail and RetrieveExchangeRate run the caller's request itself, as the SDK member's default
+    /// branch runs the caller's request read in (<see cref="DefaultBranchMessages"/>). The five audit messages and the two access reads run
+    /// as the SDK member's audit and access arms run them, on the caller's request itself: the audit messages through
+    /// <see cref="AuditMessages"/> without a session, the access
     /// reads through <see cref="AccessMessages"/> in a connection of their own. WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents,
     /// InitializeFrom and LocalTimeFromUtcTime run as the SDK member's arms of the same names run them, on the caller's request itself:
     /// WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents and InitializeFrom through the core's model members in a connection of their
     /// own, LocalTimeFromUtcTime through <see cref="TimeZoneMessages.Execute(Request)"/>, with the same checks and the same run as the SDK edge.
+    /// RetrieveFormattedImportJobResults, CloneAsPatch, CloneAsSolution and the three autonumber messages run as the SDK member's arms of the
+    /// same names run them, with the same checks and the same run as the SDK edge: RetrieveFormattedImportJobResults reads the
+    /// <c>importjob</c> through a model Retrieve run as the SDK member's <c>RetrieveAsync</c> runs it, CloneAsPatch and CloneAsSolution are
+    /// refused with the SDK member's fault, the autonumber messages run through <see cref="AutoNumberMessages"/> without a session.
     /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
     /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
@@ -204,7 +215,9 @@ public sealed partial class OrganizationService(
     /// messages from AddUserToRecordTeam to ExecuteWorkflow, the five file block messages, CalculateRollupField, ExecuteCosmosSqlQuery, the
     /// four duplicate detection messages and the three share messages: the model entry's response as it is (read in when it is an unread
     /// shell, so an output a post-operation step replaced reaches the caller); an audit message or an access read: the model response as it
-    /// is; WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom and LocalTimeFromUtcTime: the model response as it is; a
+    /// is; WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom and LocalTimeFromUtcTime: the model response as it is;
+    /// DeleteFile, GetTrackingTokenEmail and RetrieveExchangeRate: the model entry's response as it is (read in when it is an unread shell);
+    /// RetrieveFormattedImportJobResults and the autonumber messages: the model response as it is; a
     /// custom API or an activated action: the model entry's response as it is (read
     /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
@@ -270,9 +283,10 @@ public sealed partial class OrganizationService(
     /// the same way, the caller's request itself (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2, Decision 3; S.2f6c3a, Decision 3):
     /// Associate, Disassociate, RetrieveEntityChanges, the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow, the
     /// five file block messages (InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
-    /// DownloadBlock; DeleteFile is not one of them), ExecuteCosmosSqlQuery and the four duplicate detection messages
-    /// (PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates) (S.2f6c3a, Decision 3), and the three share
-    /// messages (GrantAccess, ModifyAccess, RevokeAccess) (S.2f6c4a, Decision 3). Names compared ordinal.
+    /// DownloadBlock), ExecuteCosmosSqlQuery and the four duplicate detection messages (PublishDuplicateRule, UnpublishDuplicateRule,
+    /// RetrieveDuplicates, BulkDetectDuplicates) (S.2f6c3a, Decision 3), the three share messages (GrantAccess, ModifyAccess, RevokeAccess)
+    /// (S.2f6c4a, Decision 3), and DeleteFile, RetrieveExchangeRate and GetTrackingTokenEmail (S.2f6c5a, Decision 4). Names compared
+    /// ordinal.
     /// </summary>
     private static readonly HashSet<string> DefaultBranchMessages = new(StringComparer.Ordinal)
     {
@@ -283,6 +297,7 @@ public sealed partial class OrganizationService(
         "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", ElasticCosmosQuery.MessageName,
         Duplicates.DuplicateRulePublisher.PublishMessage, Duplicates.DuplicateRulePublisher.UnpublishMessage,
         Duplicates.DuplicateFinder.RetrieveMessage, Duplicates.BulkDetectDuplicatesJob.Message, "GrantAccess", "ModifyAccess", "RevokeAccess",
+        "DeleteFile", CurrencyMessages.MessageName, EmailMessages.GetTrackingTokenEmail,
     };
 
     /// <summary>
@@ -315,7 +330,10 @@ public sealed partial class OrganizationService(
             || request.Name is AccessMessages.RetrievePrincipalAccess or AccessMessages.RetrieveSharedPrincipalsAndAccess
             // The five function messages, compared ordinal as the SDK edge's arms compare them (S.2f6c4b, Decision 3).
             || request.Name is "WhoAmI" or "RetrieveUserPrivileges" or CoreOperations.RetrieveAppComponents or InitializeFrom.MessageName
-                or TimeZoneMessages.LocalTimeFromUtcTime;
+                or TimeZoneMessages.LocalTimeFromUtcTime
+            // The job read, the patch refusals and the three autonumber messages, compared ordinal (S.2f6c5a, Decision 4).
+            || request.Name is RetrieveFormattedImportJobResults or "CloneAsPatch" or "CloneAsSolution"
+            || (request.Name is { } seeded && AutoNumberMessages.Messages.Contains(seeded, StringComparer.Ordinal));
         // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
         var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
         if (!fixedName && !catalog)
@@ -420,9 +438,36 @@ public sealed partial class OrganizationService(
                 // response returned as it is (S.2f6c4b, Decisions 2 and 3).
                 await callerResolver.ResolveAsync(ct);
                 return TimeZoneMessages.Execute(request);
+            case RetrieveFormattedImportJobResults:
+            {
+                // The SDK member's arm without the mirror: the job id, the table, then the Retrieve of the job's data run as RetrieveAsync
+                // runs it, in that order; the same checks and the same run as the SDK edge, the model response returned as it is
+                // (S.2f6c5a, Decision 4).
+                var jobId = CoreOperations.ImportJobIdParameter(request);
+                ops.TableOf("importjob");
+                var read = new Request
+                {
+                    Name = "Retrieve",
+                    Parameters =
+                    {
+                        ["Target"] = new RecordReference { LogicalName = "importjob", Id = jobId },
+                        ["ColumnSet"] = new ColumnSelection { Columns = ["data"] },
+                    },
+                };
+                return CoreOperations.FormattedImportJobResults((Record)(await RunDoorAsync(read, ct)).Results["Entity"]!);
+            }
+            case "CloneAsPatch" or "CloneAsSolution":
+                // The SDK member's arm: solution patches are deferred (plan 2.6, ruling M12), refused with the same checks and the same
+                // fault as the SDK edge (S.2f6c5a, Decision 4).
+                await callerResolver.ResolveAsync(ct);
+                throw XrmdFaultException.InvalidArgument($"{name} is not supported: {PatchDetector.NotSupported}.");
+            case var n when AutoNumberMessages.Messages.Contains(n, StringComparer.Ordinal):
+                // The SDK member's autonumber arm without the mirror: the model twin, the same checks and the same run as the SDK edge,
+                // the model response returned as it is (S.2f6c5a, Decisions 3 and 4).
+                return await autoNumbers.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
-                // Decision 3; S.2f6c3a, Decision 3).
+                // Decision 3; S.2f6c3a, Decision 3; S.2f6c5a, Decision 4).
                 return await RunDoorAsync(request, ct);
             case var _ when catalog:
                 // A custom API or an activated action: the SDK member's default branch, the caller's request run as it is (plan 15;

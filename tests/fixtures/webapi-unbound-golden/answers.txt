@@ -1,0 +1,807 @@
+==== file blocks ====
+--- InitializeFileBlocksUpload, the administrator
+> POST /api/data/v9.2/InitializeFileBlocksUpload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of the administrator}"},"FileName":"f6c5a.txt","FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
+--- UploadBlock, the administrator
+> POST /api/data/v9.2/UploadBlock
+> Content-Type: application/json
+> {"BlockId":"ZjZjNWEtYmxvY2s=","BlockData":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30\u002BwIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe\u002BxczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK\u002B2vcTL0tng5\u002B71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4\u002Brx\u002BP8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3\u002Bbt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2\u002BLp8Pf\u002BBQwTGiEoLzY9REtSWWBnbnV8g4qRmJ\u002BmrbS7wsnQ197l7PP6AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09rh6O/2/QQLEhkgJy41PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy\u002BQAHDhUcIyoxOD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVs","FileContinuationToken":"{token}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- CommitFileBlocksUpload, the administrator
+> POST /api/data/v9.2/CommitFileBlocksUpload
+> Content-Type: application/json
+> {"FileName":"f6c5a.txt","MimeType":"text/plain","BlockList":["ZjZjNWEtYmxvY2s="],"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{a:file of the row of the file blocks of the administrator}","FileSizeInBytes":600}
+--- InitializeFileBlocksDownload, the administrator
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of the administrator}"},"FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"f6c5a.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
+--- DownloadBlock, the administrator
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":0,"BlockLength":600,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30\u002BwIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe\u002BxczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK\u002B2vcTL0tng5\u002B71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4\u002Brx\u002BP8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3\u002Bbt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2\u002BLp8Pf\u002BBQwTGiEoLzY9REtSWWBnbnV8g4qRmJ\u002BmrbS7wsnQ197l7PP6AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09rh6O/2/QQLEhkgJy41PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy\u002BQAHDhUcIyoxOD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVs"}
+  stored:
+    new_doc: {a:file of the row of the file blocks of the administrator}, new_doc_name: "f6c5a.txt", new_picid: null
+    fileattachment rows: 1
+      "new_doc", "f6c5a.txt", "text/plain", 600, {a:file of the row of the file blocks of the administrator}
+    sessions: 1
+      session: "download", "new_doc", file name "f6c5a.txt", 0 block(s)
+--- InitializeFileBlocksUpload, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/InitializeFileBlocksUpload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of a member with the privileges}"},"FileName":"f6c5a.txt","FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
+--- UploadBlock, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/UploadBlock
+> Content-Type: application/json
+> {"BlockId":"ZjZjNWEtYmxvY2s=","BlockData":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30\u002BwIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe\u002BxczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK\u002B2vcTL0tng5\u002B71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4\u002Brx\u002BP8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3\u002Bbt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2\u002BLp8Pf\u002BBQwTGiEoLzY9REtSWWBnbnV8g4qRmJ\u002BmrbS7wsnQ197l7PP6AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09rh6O/2/QQLEhkgJy41PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy\u002BQAHDhUcIyoxOD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVs","FileContinuationToken":"{token}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- CommitFileBlocksUpload, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/CommitFileBlocksUpload
+> Content-Type: application/json
+> {"FileName":"f6c5a.txt","MimeType":"text/plain","BlockList":["ZjZjNWEtYmxvY2s="],"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{a:file of the row of the file blocks of a member with the privileges}","FileSizeInBytes":600}
+--- InitializeFileBlocksDownload, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of a member with the privileges}"},"FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"f6c5a.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
+--- DownloadBlock, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":0,"BlockLength":600,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30\u002BwIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe\u002BxczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK\u002B2vcTL0tng5\u002B71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4\u002Brx\u002BP8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3\u002Bbt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2\u002BLp8Pf\u002BBQwTGiEoLzY9REtSWWBnbnV8g4qRmJ\u002BmrbS7wsnQ197l7PP6AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09rh6O/2/QQLEhkgJy41PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy\u002BQAHDhUcIyoxOD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVs"}
+  stored:
+    new_doc: {a:file of the row of the file blocks of a member with the privileges}, new_doc_name: "f6c5a.txt", new_picid: null
+    fileattachment rows: 1
+      "new_doc", "f6c5a.txt", "text/plain", 600, {a:file of the row of the file blocks of a member with the privileges}
+    sessions: 1
+      session: "download", "new_doc", file name "f6c5a.txt", 0 block(s)
+--- InitializeFileBlocksUpload, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/InitializeFileBlocksUpload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of a member without the privileges}"},"FileName":"f6c5a.txt","FileAttributeName":"new_doc"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWritenew_f6c5aseed privilege (Id={id1}) on OTC={otc} for entity \u0027new_f6c5aseed\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UploadBlock, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/UploadBlock
+> Content-Type: application/json
+> {"BlockId":"ZjZjNWEtYmxvY2s=","BlockData":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30\u002BwIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe\u002BxczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK\u002B2vcTL0tng5\u002B71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4\u002Brx\u002BP8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3\u002Bbt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2\u002BLp8Pf\u002BBQwTGiEoLzY9REtSWWBnbnV8g4qRmJ\u002BmrbS7wsnQ197l7PP6AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09rh6O/2/QQLEhkgJy41PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy\u002BQAHDhUcIyoxOD9GTVRbYmlwd36FjJOaoaivtr3Ey9LZ4Ofu9fwDChEYHyYtNDtCSVBXXmVs","FileContinuationToken":""}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+--- CommitFileBlocksUpload, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/CommitFileBlocksUpload
+> Content-Type: application/json
+> {"FileName":"f6c5a.txt","MimeType":"text/plain","BlockList":["ZjZjNWEtYmxvY2s="],"FileContinuationToken":""}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+--- InitializeFileBlocksDownload, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the file blocks of a member without the privileges}"},"FileAttributeName":"new_doc"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadnew_f6c5aseed privilege (Id={id2}) on OTC={otc} for entity \u0027new_f6c5aseed\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- DownloadBlock, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":0,"BlockLength":600,"FileContinuationToken":""}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The file continuation token is not valid: it is malformed, expired, or was not issued to this user."}}
+  stored:
+    new_doc: null, new_doc_name: null, new_picid: null
+    fileattachment rows: 0
+    sessions: 0
+--- InitializeFileBlocksDownload, a row with a file
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the partial downloads}"},"FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"f6c5a.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
+--- DownloadBlock, the first 100 bytes
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":0,"BlockLength":100,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"CxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wA=="}
+--- DownloadBlock, from byte 500 past the end
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":500,"BlockLength":400,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"t77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd\u002BhYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbA=="}
+--- DownloadBlock, Offset and BlockLength as strings with IEEE754Compatible=true
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json; IEEE754Compatible=true
+> {"Offset":"100","BlockLength":"50","FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"x87V3OPq8fj/Bg0UGyIpMDc\u002BRUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4="}
+--- DownloadBlock, IEEE754Compatible=true with numbers
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json; IEEE754Compatible=true
+> {"Offset":0,"BlockLength":10,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"CxIZICcuNTxDSg=="}
+--- InitializeFileBlocksDownload, an annotation in the body
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"@odata.context":"f6c5a","Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the partial downloads}"},"FileAttributeName":"new_doc"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"f6c5a.txt","FileSizeInBytes":600,"IsChunkingSupported":true}
+--- InitializeFileBlocksDownload, the column in another casing
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the partial downloads}"},"FileAttributeName":"NEW_DOC"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Attribute \u0027NEW_DOC\u0027 not found on entity \u0027new_f6c5aseed\u0027."}}
+--- InitializeFileBlocksUpload, an image column
+> POST /api/data/v9.2/InitializeFileBlocksUpload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the image blocks}"},"FileName":"f6c5a.png","FileAttributeName":"new_pic"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksUploadResponse","FileContinuationToken":"{token}"}
+--- UploadBlock, an image
+> POST /api/data/v9.2/UploadBlock
+> Content-Type: application/json
+> {"BlockId":"ZjZjNWEtYmxvY2s=","BlockData":"base64 of length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0","FileContinuationToken":"{token}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- CommitFileBlocksUpload, an image
+> POST /api/data/v9.2/CommitFileBlocksUpload
+> Content-Type: application/json
+> {"FileName":"f6c5a.png","MimeType":"image/png","BlockList":["ZjZjNWEtYmxvY2s="],"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CommitFileBlocksUploadResponse","FileId":"{a:image of the row of the image blocks}","FileSizeInBytes":766}
+--- InitializeFileBlocksDownload, an image column
+> POST /api/data/v9.2/InitializeFileBlocksDownload
+> Content-Type: application/json
+> {"Target":{"@odata.type":"Microsoft.Dynamics.CRM.new_f6c5aseed","new_f6c5aseedid":"{a:row of the image blocks}"},"FileAttributeName":"new_pic"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InitializeFileBlocksDownloadResponse","FileContinuationToken":"{token}","FileName":"f6c5a.png","FileSizeInBytes":766,"IsChunkingSupported":true}
+--- DownloadBlock, an image
+> POST /api/data/v9.2/DownloadBlock
+> Content-Type: application/json
+> {"Offset":0,"BlockLength":766,"FileContinuationToken":"{token}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DownloadBlockResponse","Data":"base64 of length 766 sha256 43581B9AE4BCB0CC418F108138BA43DC08ADA7D195B90128C9AB7D864E642AD0"}
+  stored:
+    new_doc: null, new_doc_name: null, new_picid: {a:image of the row of the image blocks}
+    fileattachment rows: 1
+      "new_pic", "f6c5a.png", "image/png", 766, {a:image of the row of the image blocks}
+    sessions: 1
+      session: "download", "new_pic", file name "f6c5a.png", 0 block(s)
+==== DeleteFile ====
+--- DeleteFile, a file of a file column
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:file of row with a file}"}
+< 204 NoContent
+< OData-Version: 4.0
+  stored:
+    new_doc: null, new_doc_name: null, new_picid: null
+    fileattachment rows: 0
+    sessions: 0
+--- DeleteFile, a file of an image column
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:image of row with an image}"}
+< 204 NoContent
+< OData-Version: 4.0
+  stored:
+    new_doc: null, new_doc_name: null, new_picid: null
+    fileattachment rows: 0
+    sessions: 0
+--- DeleteFile, a file deleted already
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:file of row with a file}"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"fileattachment With Id = {a:file of row with a file} Does Not Exist"}}
+--- DeleteFile, a file that never existed
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:file that never existed}"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"fileattachment With Id = {a:file that never existed} Does Not Exist"}}
+--- DeleteFile, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:file of row with a file for a member with the privileges}"}
+< 204 NoContent
+< OData-Version: 4.0
+  stored:
+    new_doc: null, new_doc_name: null, new_picid: null
+    fileattachment rows: 0
+    sessions: 0
+--- DeleteFile, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/DeleteFile
+> Content-Type: application/json
+> {"FileId":"{a:file of row with a file for a member without the privileges}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWritenew_f6c5aseed privilege (Id={id1}) on OTC={otc} for entity \u0027new_f6c5aseed\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  stored:
+    new_doc: {a:file of row with a file for a member without the privileges}, new_doc_name: "f6c5a.txt", new_picid: null
+    fileattachment rows: 1
+      "new_doc", "f6c5a.txt", "text/plain", 600, {a:file of row with a file for a member without the privileges}
+    sessions: 0
+==== GetTrackingTokenEmail ====
+--- GetTrackingTokenEmail, Subject absent, the administrator
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject null, the administrator
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":null}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a string, the administrator
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":"f6c5a subject"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a number, the administrator
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":42}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Subject\u0027 of operation \u0027GetTrackingTokenEmail\u0027 must be an Edm.String."}}
+--- GetTrackingTokenEmail, Subject absent, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject null, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":null}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a string, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":"f6c5a subject"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a number, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":42}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Subject\u0027 of operation \u0027GetTrackingTokenEmail\u0027 must be an Edm.String."}}
+--- GetTrackingTokenEmail, Subject absent, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject null, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":null}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a string, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":"f6c5a subject"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Tracking tokens are off in this organization: it has no trackingprefix. Set organization.trackingprefix to turn them on."}}
+--- GetTrackingTokenEmail, Subject a number, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/GetTrackingTokenEmail
+> Content-Type: application/json
+> {"Subject":42}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Subject\u0027 of operation \u0027GetTrackingTokenEmail\u0027 must be an Edm.String."}}
+==== RetrieveExchangeRate ====
+--- RetrieveExchangeRate, the base currency, the administrator
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:base currency})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.000000000000}
+--- RetrieveExchangeRate, another currency, the administrator
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:currency})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.250000000000}
+--- RetrieveExchangeRate, an unknown id, the administrator
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:unknown currency})
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"transactioncurrency With Id = {a:unknown currency} Does Not Exist"}}
+--- RetrieveExchangeRate, the base currency, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:base currency})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.000000000000}
+--- RetrieveExchangeRate, another currency, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:currency})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.250000000000}
+--- RetrieveExchangeRate, an unknown id, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:unknown currency})
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"transactioncurrency With Id = {a:unknown currency} Does Not Exist"}}
+--- RetrieveExchangeRate, the base currency, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:base currency})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadTransactionCurrency privilege (Id={id3}) on OTC=9105 for entity \u0027transactioncurrency\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveExchangeRate, another currency, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:currency})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadTransactionCurrency privilege (Id={id3}) on OTC=9105 for entity \u0027transactioncurrency\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveExchangeRate, an unknown id, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:unknown currency})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadTransactionCurrency privilege (Id={id3}) on OTC=9105 for entity \u0027transactioncurrency\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveExchangeRate, the id as an alias
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId=@p1)?@p1={a:currency}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.250000000000}
+--- RetrieveExchangeRate, the id in upper case
+> GET /api/data/v9.2/RetrieveExchangeRate(TransactionCurrencyId={a:currency})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.250000000000}
+--- RetrieveExchangeRate, spaces around the parameter
+> GET /api/data/v9.2/RetrieveExchangeRate( TransactionCurrencyId = {a:currency} )
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveExchangeRateResponse","ExchangeRate":1.250000000000}
+==== RetrieveFormattedImportJobResults ====
+--- RetrieveFormattedImportJobResults, a job with a log, the administrator
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with a log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eentity\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a table\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5atable\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Esuccess\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:00.00\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eoptionset\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a choice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5achoice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Efailure\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0x80040203\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a \u0026amp; \u0026lt;error\u0026gt;\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:01.50\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job with an empty log, the administrator
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with an empty log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job without a log, the administrator
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job without a log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job with a log, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with a log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eentity\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a table\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5atable\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Esuccess\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:00.00\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eoptionset\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a choice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5achoice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Efailure\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0x80040203\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a \u0026amp; \u0026lt;error\u0026gt;\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:01.50\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job with an empty log, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with an empty log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job without a log, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job without a log})
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+--- RetrieveFormattedImportJobResults, a job with a log, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with a log})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadImportJob privilege (Id={id4}) on OTC=4428 for entity \u0027importjob\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveFormattedImportJobResults, a job with an empty log, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job with an empty log})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadImportJob privilege (Id={id4}) on OTC=4428 for entity \u0027importjob\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveFormattedImportJobResults, a job without a log, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId={a:import job without a log})
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvReadImportJob privilege (Id={id4}) on OTC=4428 for entity \u0027importjob\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RetrieveFormattedImportJobResults, the id as an alias
+> GET /api/data/v9.2/RetrieveFormattedImportJobResults(ImportJobId=@p1)?@p1={a:import job with a log}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RetrieveFormattedImportJobResultsResponse","FormattedResults":"\u003C?xml version=\u00221.0\u0022 encoding=\u0022utf-8\u0022?\u003E\u003C?mso-application progid=\u0022Excel.Sheet\u0022?\u003E\u003Css:Workbook xmlns=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022 xmlns:ss=\u0022urn:schemas-microsoft-com:office:spreadsheet\u0022\u003E\u003Css:Worksheet ss:Name=\u0022Import results\u0022\u003E\u003Css:Table\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EType\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EName\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EId\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EResult\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EError Code\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003EDescription\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003ETime\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eentity\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a table\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5atable\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Esuccess\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:00.00\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003Css:Row\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Eoptionset\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a choice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Enew_f6c5achoice\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Efailure\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E0x80040203\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003Ef6c5a \u0026amp; \u0026lt;error\u0026gt;\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003Css:Cell\u003E\u003Css:Data ss:Type=\u0022String\u0022\u003E12:00:01.50\u003C/ss:Data\u003E\u003C/ss:Cell\u003E\u003C/ss:Row\u003E\u003C/ss:Table\u003E\u003C/ss:Worksheet\u003E\u003C/ss:Workbook\u003E"}
+==== autonumber ====
+--- GetAutoNumberSeed, the sequence at its default seed
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":1000}
+  sequence: seed 1000, next 1000
+--- GetNextAutoNumberValue, the sequence at its default seed
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":1000}
+  sequence: seed 1000, next 1000
+--- GetAutoNumberSeed, aliases with quoted values
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName=@e,AttributeName=@a)?@e='new_f6c5aseed'&@a='new_code'
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":1000}
+  sequence: seed 1000, next 1000
+--- GetAutoNumberSeed, aliases with unquoted values
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName=@e,AttributeName=@a)?@e=new_f6c5aseed&@a=new_code
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":1000}
+  sequence: seed 1000, next 1000
+--- GetNextAutoNumberValue, aliases with quoted values
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName=@e,AttributeName=@a)?@e='new_f6c5aseed'&@a='new_code'
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":1000}
+  sequence: seed 1000, next 1000
+--- GetNextAutoNumberValue, aliases with unquoted values
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName=@e,AttributeName=@a)?@e=new_f6c5aseed&@a=new_code
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":1000}
+  sequence: seed 1000, next 1000
+--- GetNextAutoNumberValue, the parameters in another order
+> GET /api/data/v9.2/GetNextAutoNumberValue(AttributeName='new_code',EntityName='new_f6c5aseed')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":1000}
+  sequence: seed 1000, next 1000
+--- SetAutoNumberSeed, Value an Int32
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":2500}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 2500, next 2500
+--- GetAutoNumberSeed, after a seed
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":2500}
+  sequence: seed 2500, next 2500
+--- GetNextAutoNumberValue, after a seed
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":2500}
+  sequence: seed 2500, next 2500
+a Create took a number: "F6C5A-02500"
+  sequence: seed 2500, next 2501
+--- GetAutoNumberSeed, after a Create took a number
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":2500}
+  sequence: seed 2500, next 2501
+--- GetNextAutoNumberValue, after a Create took a number
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":2501}
+  sequence: seed 2500, next 2501
+--- SetAutoNumberSeed, Value an Int64 beyond Int32
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":5000000000}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 5000000000, next 5000000000
+--- GetNextAutoNumberValue, after a seed beyond Int32
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":5000000000}
+  sequence: seed 5000000000, next 5000000000
+--- SetAutoNumberSeed, Value a string with IEEE754Compatible=true
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json; IEEE754Compatible=true
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":"3000"}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 3000, next 3000
+--- SetAutoNumberSeed, Value zero
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":0}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 0, next 0
+--- GetAutoNumberSeed, after a seed of zero
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":0}
+  sequence: seed 0, next 0
+--- SetAutoNumberSeed, the table and the column in upper case
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"NEW_F6C5ASEED","AttributeName":"NEW_CODE","Value":4000}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 4000, next 4000
+--- GetAutoNumberSeed, the table and the column in upper case
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='NEW_F6C5ASEED',AttributeName='NEW_CODE')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":4000}
+  sequence: seed 4000, next 4000
+--- SetAutoNumberSeed, an annotation in the body
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"@odata.context":"f6c5a","EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":4100}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 4100, next 4100
+--- setautonumberseed, the action in lower case
+> POST /api/data/v9.2/setautonumberseed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":4200}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 4200, next 4200
+--- getautonumberseed, the function in lower case
+> GET /api/data/v9.2/getautonumberseed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":4200}
+  sequence: seed 4200, next 4200
+--- GETNEXTAUTONUMBERVALUE, the function in upper case
+> GET /api/data/v9.2/GETNEXTAUTONUMBERVALUE(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":4200}
+  sequence: seed 4200, next 4200
+--- GetAutoNumberSeed, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":4200}
+  sequence: seed 4200, next 4200
+--- GetNextAutoNumberValue, a member with the privileges
+> (as a member with the privileges)
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":4200}
+  sequence: seed 4200, next 4200
+--- SetAutoNumberSeed, a member with the privileges
+> (as a member with the privileges)
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":6000}
+< 204 NoContent
+< OData-Version: 4.0
+  sequence: seed 6000, next 6000
+--- GetAutoNumberSeed, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/GetAutoNumberSeed(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetAutoNumberSeedResponse","AutoNumberSeedValue":6000}
+  sequence: seed 6000, next 6000
+--- GetNextAutoNumberValue, a member without the privileges
+> (as a member without the privileges)
+> GET /api/data/v9.2/GetNextAutoNumberValue(EntityName='new_f6c5aseed',AttributeName='new_code')
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.GetNextAutoNumberValueResponse","NextAutoNumberValue":6000}
+  sequence: seed 6000, next 6000
+--- SetAutoNumberSeed, a member without the privileges
+> (as a member without the privileges)
+> POST /api/data/v9.2/SetAutoNumberSeed
+> Content-Type: application/json
+> {"EntityName":"new_f6c5aseed","AttributeName":"new_code","Value":6000}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteAttribute privilege (Id={id5}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  sequence: seed 6000, next 6000
+==== organization service ====
+GetAutoNumberSeed, the typed request: OK GetAutoNumberSeedResponse (null) AutoNumberSeedValue=Int64:1000
+  sequence: seed 1000, next 1000
+GetNextAutoNumberValue, the typed request: OK GetNextAutoNumberValueResponse (null) NextAutoNumberValue=Int64:1000
+  sequence: seed 1000, next 1000
+SetAutoNumberSeed, the typed request: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2500, next 2500
+SetAutoNumberSeed, Value an Int32: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2600, next 2600
+SetAutoNumberSeed, Value an Int64 beyond Int32: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 5000000000, next 5000000000
+SetAutoNumberSeed, Value zero: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 0, next 0
+GetAutoNumberSeed, a plain request: OK GetAutoNumberSeedResponse (null) AutoNumberSeedValue=Int64:0
+  sequence: seed 0, next 0
+GetNextAutoNumberValue, a plain request: OK GetNextAutoNumberValueResponse (null) NextAutoNumberValue=Int64:0
+  sequence: seed 0, next 0
+SetAutoNumberSeed, the table and the column in upper case: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2700, next 2700
+setautonumberseed, the name in another casing: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2800, next 2800
+SETAUTONUMBERSEED, the name in another casing: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2800, next 2800
+getAutoNumberSeed, the name in another casing: OK GetAutoNumberSeedResponse (null) AutoNumberSeedValue=Int64:2800
+  sequence: seed 2800, next 2800
+GETNEXTAUTONUMBERVALUE, the name in another casing: OK GetNextAutoNumberValueResponse (null) NextAutoNumberValue=Int64:2800
+  sequence: seed 2800, next 2800
+GetNextAutoNumberValue, after a Create took a number: OK GetNextAutoNumberValueResponse (null) NextAutoNumberValue=Int64:2801
+  sequence: seed 2800, next 2801
+GetAutoNumberSeed, a member with the privileges: OK GetAutoNumberSeedResponse (null) AutoNumberSeedValue=Int64:2800
+  sequence: seed 2800, next 2801
+SetAutoNumberSeed, a member with the privileges: OK SetAutoNumberSeedResponse (null)
+  sequence: seed 2900, next 2900
+GetAutoNumberSeed, a member without the privileges: OK GetAutoNumberSeedResponse (null) AutoNumberSeedValue=Int64:2900
+  sequence: seed 2900, next 2900
+SetAutoNumberSeed, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteAttribute privilege (Id={id5}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  sequence: seed 2900, next 2900
