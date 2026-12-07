@@ -3,6 +3,18 @@
 Thanks for your interest in xrmverse. This page explains the license of contributions and the basic rules for a pull
 request. How to build and test is in [Development](docs/development.md).
 
+## Where to ask, report and propose
+
+| What | Where |
+|---|---|
+| Questions about installing, configuring or using xrmverse | [Discussions, Q&A](https://github.com/pwbit/xrmverse/discussions/categories/q-a) |
+| Ideas and open-ended proposals | [Discussions, Ideas](https://github.com/pwbit/xrmverse/discussions/categories/ideas) |
+| Reproducible bugs and concrete feature requests | [Issues](https://github.com/pwbit/xrmverse/issues) |
+| Security vulnerabilities | Privately, as described in [SECURITY.md](SECURITY.md) |
+
+In every channel, use synthetic data only: never post secrets, keys, tokens or real personal data, and describe
+Dataverse behavior in your own words instead of pasting Microsoft documentation text.
+
 ## License of contributions
 
 xrmverse is licensed under the [Apache License, Version 2.0](LICENSE). Under section 5 of that license, any

@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/pwbit/xrmverse/discussions/categories/q-a
+    about: Questions about installing, configuring or using xrmverse go to Discussions.
+  - name: Propose an idea
+    url: https://github.com/pwbit/xrmverse/discussions/categories/ideas
+    about: Ideas and open-ended proposals go to Discussions; accepted ones become issues.
   - name: Report a security vulnerability
-    url: https://github.com/pwbit/XRMverse/security/advisories/new
+    url: https://github.com/pwbit/xrmverse/security/advisories/new
     about: Report vulnerabilities privately, as described in SECURITY.md.

@@ -1,0 +1,29 @@
+title: "[Q&A] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a question about installing, configuring or using xrmverse.
+        Do not post secrets, keys, tokens or real personal data: use synthetic data only.
+        Security vulnerabilities: do not post them here, follow [SECURITY.md](https://github.com/pwbit/xrmverse/blob/main/SECURITY.md).
+        Reproducible bugs belong in [Issues](https://github.com/pwbit/xrmverse/issues).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `xrmd --version`, or the release tag.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you are trying to do, what you tried, and where you are stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, database (SQL Server or PostgreSQL), identity provider (Entra ID or Local IdP), client (Web API, SDK, CLI, MCP).

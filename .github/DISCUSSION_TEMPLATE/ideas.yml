@@ -1,0 +1,24 @@
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose an idea or a Dataverse capability you need. Ideas that the maintainers accept become issues on the roadmap.
+        Describe Dataverse behavior in your own words: do not paste text from Microsoft documentation or products.
+        Do not post secrets or real personal data.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need, and why
+    validations:
+      required: true
+  - type: textarea
+    id: dataverse
+    attributes:
+      label: How Dataverse behaves
+      description: If it is a compatibility request, describe the behavior in your own words and link the source.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

@@ -45,6 +45,7 @@ Record the version used. Do not present features in the current source tree as a
 
 ## Feedback and contribution paths
 
+- Questions and ideas: [GitHub Discussions](https://github.com/pwbit/xrmverse/discussions).
 - Reproducible bugs and feature requests: [GitHub Issues](https://github.com/pwbit/xrmverse/issues).
 - Code and documentation contributions: [Contributing](../CONTRIBUTING.md), including the DCO sign-off.
 - Security reports: follow the private reporting channel in [SECURITY.md](../SECURITY.md).
