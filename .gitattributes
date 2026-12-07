@@ -32,3 +32,4 @@ tests/fixtures/webapi-customapi-golden/** -text
 tests/fixtures/webapi-access-golden/** -text
 tests/fixtures/webapi-function-golden/** -text
 tests/fixtures/webapi-unbound-golden/** -text
+tests/fixtures/webapi-component-golden/** -text

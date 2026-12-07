@@ -3922,6 +3922,147 @@ change. Pull request #451.
   10% of the S.2f6c4b pull request run (#448), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed
   only if the slowest shard misses its budget while the sum holds (S.2f6c5a, Decision 11).
 
+### The publish and solution component actions of `ActionController` on the organization service's model door (S.2f6c5b1)
+
+S.2f6c5b1 puts four Web API actions of `ActionController` on the organization service's model door: `PublishXml`,
+`PublishAllXml`, `AddSolutionComponent` and `RemoveSolutionComponent`. It is the first of two parts of S.2f6c5b, so S.2f6c5b
+and S.2f6c5 are not done. Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body,
+`$batch` included), every fault (code, status and text), every stored row (the `solutioncomponent` rows, the `Default`
+membership, `rootcomponentbehavior`, the root component of the columns a table brings, the metadata cache after a publish),
+every MCP answer, and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-component-golden/` were captured on the code before the change. Pull request #456.
+
+- **The scope, measured; split in two.** `ActionController.cs` has about 1,000 lines; since S.2f6c5a its fourteen door
+  operations go through the door and every other action becomes the SDK request of its name. The six operations S.2f6c5a left
+  to S.2f6c5b reach the SDK edge's metadata-write arm, `MetadataOperations.ExecuteAsync(OrganizationRequest, …)`, which has no
+  model entry. The four of this step need about 140 lines; the two option value messages need about 300 more (their body on
+  the model metadata types and a model reader of the `Label` parameter), over one step's size, so S.2f6c5b is split by
+  collaborator:
+
+  | Part | Operations | Needs |
+  |---|---|---|
+  | S.2f6c5b1 (this step) | `PublishXml`, `PublishAllXml`, `AddSolutionComponent`, `RemoveSolutionComponent` | a model entry of `MetadataOperations` for the four messages, the solution component messages on the model |
+  | S.2f6c5b2 | `InsertOptionValue`, `UpdateOptionValue` | their body in the model entry (on the model choice, option, label and column types), the `Label` parameter read as the model label set, its SDK conversion in the shim |
+  | S.2f6c5c (unchanged) | the eight solution operations | as S.2f6c5a describes; then the file is SDK-free |
+
+  `Xrmd.WebApi` stays at 5 in both parts of S.2f6c5b.
+- **The model entry of `MetadataOperations`.** `MetadataOperations` is now `sealed partial`. The new SDK-free file
+  `src/Xrmd.Core/MetadataOperations.Model.cs` holds `public async Task<Response> ExecuteAsync(Request request, Caller caller,
+  DataSession? session, CancellationToken ct)` and `public static bool IsModelMessage(string? messageName)`, true for the four
+  names in any casing (as the metadata messages are matched). The body is the old one for these names, on the model request:
+  the null checks, the write's privilege and kind, a session without a transaction refused with the same
+  `InvalidOperationException`, the canonical name, the privilege demand; the publish messages reload the metadata store when
+  no session is given and answer a model `Response` named as the canonical message; the component messages run the model
+  solution component messages in the caller's session or in a session of their own (committed, or rolled back and the
+  exception rethrown). Any other name is a `NotSupportedException` ("Request '…' is not a metadata message the model entry
+  takes yet: use the SDK member."). The private `InOwnSessionAsync` became generic, with the same body.
+- **The shim.** The SDK `ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)` keeps serving the other
+  metadata writes. After its two null checks it hands a name `IsModelMessage` takes to the model entry, the request read into
+  the model by `SdkMirror`, and answers the old typed response: `PublishXmlResponse` or `PublishAllXmlResponse`, or
+  `AddSolutionComponentResponse` or `RemoveSolutionComponentResponse` with the result `id`, each with the canonical
+  `ResponseName`. The old SDK code of these four messages is removed, since nothing reaches it. So SOAP, the CLI
+  (`solution add-component`, `solution publish`), MCP, `MetadataController`, the admin services that call
+  `MetadataOperations` with a session of their own, and every other SDK caller reach the same body. The probes confirmed that
+  `SdkMirror` keeps every parameter of the four messages as given: a plain request as the Web API built it, a typed
+  `AddSolutionComponentRequest` as the process authoring builds it, `Guid`, `int`, `string`, `bool`, `string[]`, a
+  `List<string>` and `null`.
+- **The model solution component messages.** `SolutionComponentMessages.ExecuteAsync(Request, DataSession,
+  CancellationToken) → Task<Response>` replaces the SDK member, whose only caller was the metadata-write entry. It is the old
+  body on the model request, reading the model metadata store (`GetAllTables`, `GetOneToManyDefinitions`,
+  `GetManyToManyDefinitions`, `GetAllChoiceSets`, `GetTable`) where it read the SDK view; the probes compared both views on the
+  shared organization (tables, columns, choices and relationships, by `MetadataId`, on both engines) and found them equal. It
+  answers a model `Response` named `AddSolutionComponent` or `RemoveSolutionComponent` with the result `id`, and every fault
+  text is the old one. The file no longer names an SDK type, so `Xrmd.Core` goes from 16 to 15 in the SDK usage counter
+  (S.2f6c5b1, Decision 3).
+- **The door's four names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes `PublishXml`, `PublishAllXml`,
+  `AddSolutionComponent` and `RemoveSolutionComponent`, compared ordinal, so it now takes 64 fixed names and then the custom
+  API catalog. One arm sends them to the model entry with the resolved caller and no session, and answers the model response
+  as it is: the same checks and the same run as through the SDK edge (the migration lock and the open change set are the
+  door's shared checks already). The SDK edge matches these names ignoring case; the door compares them ordinal, so another
+  casing (`publishXml`, `PUBLISHALLXML`) keeps the door's `NotSupportedException` with its text unchanged (the route sends
+  the exact name). No public member is added and `OrganizationService.cs` stays SDK-free.
+- **The request reader and the answer writer do not change.** The parameter kinds of the four operations (`String`, `Guid`,
+  `Int32`, `Boolean`, `StringCollection`, and `SolutionComponent`, read as `ComponentId` before the value is read) already
+  have model values equal to the SDK ones, and `ResponseJson` writes `id` or 204. In `ActionController` the `DoorMessage`
+  enum gains the four names after `CloneAsSolution`, so `PostAsync` sends their `ToDoorRequest`; the class summary names
+  them among the door operations. Nothing else in the file changes. Both paths carry the same parameters in the same order,
+  as observed on the code before the change:
+
+  | Message | Parameters, in order | Values |
+  |---|---|---|
+  | PublishXml | `ParameterXml` when given | `string` |
+  | PublishAllXml | none (any parameter is refused) | none |
+  | AddSolutionComponent | the body's keys in the body's order, annotations skipped, `DoNotIncludeSubcomponents` `null` left unset | `Guid`, `int`, `string`, `bool`, `string[]` |
+  | RemoveSolutionComponent | `ComponentId` (from `SolutionComponent`), `ComponentType`, `SolutionUniqueName`, in the body's order | `Guid`, `int`, `string` |
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; each
+  request carries the same parameters in the same order with equal values; the answer is written by the old body. At run time each
+  of the four requests and answers is converted once less on the Web API, and each SDK call of the four messages once more
+  (the request read into the model).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5b1,
+  Decision 6):
+  - `ActionTwinTests`: `DoorNames` gains the four names; `Door_operations_have_model_kinds` counts 16 operations with
+    parameters instead of 12, and the expected keys of a door operation name `SolutionComponent` `ComponentId`, the name the
+    reader gives it.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `PublishAllXml` now reaches the model door (a deliberate
+    change), and `PublishXml`, `AddSolutionComponent` and `RemoveSolutionComponent` are added; `UpdateOptionValue` and
+    `DeleteAndPromote` stay the examples of the SDK path.
+  - `WebApiUnboundProbeTests.Unbound_routes_send_only_door_messages`: the enum's names are the fourteen of S.2f6c5a followed by
+    the four of `WebApiComponentProbeTests.Messages`; the loop that checks that a request with no parameter is refused walks
+    the fourteen, because `PublishXml` and `PublishAllXml` run with no parameter (the four are checked by the tests below).
+  - `WebApiRelationModelTests.DoorNames`: the four names.
+  - `WebApiComponentProbeTests`: the null request of one case is cast to `OrganizationRequest`, since `MetadataOperations`
+    now has two `ExecuteAsync` overloads; compile-only, the golden is unchanged.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.Core` 16 → 15.
+
+  New:
+  - `WebApiComponentProbeTests` (integration): the three golden probes `Answers_are_todays`, `Rows_are_todays` and
+    `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5bcomp`), a global choice, a web
+    resource, a process definition and solutions of their own; and `Component_routes_send_only_door_messages`, which checks
+    that the four names are door messages that pass the door's filter and that an option value and a solution operation still
+    answer as the SDK member does (status, code and message).
+  - `MetadataWriteTwinTests` (integration): `Component_twins_agree` runs 41 inputs through the shim and through the model
+    entry, each with no session, in a caller's session committed and rolled back, and as a member, and compares the answers
+    (name, keys, values and CLR types) and the rows; `Component_twins_refuse_alike` compares 49 refused inputs and the four
+    messages in a session without a transaction (type, code, status, text and rows), and the names the model entry refuses.
+  - `OrganizationComponentDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_component_actions` runs 88 cases
+    through the door and through the SDK member (as each caller, in an open change set and under the migration lock) and
+    compares the answer or the fault, the request after the call and the rows; `Component_names_pass_the_door_filter` checks
+    the four names on both paths, the other casings refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Component_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation,
+    inputs that differ from a valid body by one (each parameter missing, `null`, of another JSON type, with an annotation, in
+    another casing, given twice, in another order; an unknown parameter; the values of the probes), each with
+    `IEEE754Compatible` off and on: where the old reader builds a request, the door's request is its model twin key by key in
+    order; where it refuses, the door's reader refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-component-golden/` holds three files (its README lists every case):
+  - `answers.txt`: each operation's answer for each case, and the same messages through the organization service's SDK
+    member and through `MetadataOperations` with no session and in a caller's session;
+  - `rows.txt`: the `solutioncomponent` rows each case leaves: each kind of component the probe owns (its table with and
+    without `AddRequiredComponents` and `DoNotIncludeSubcomponents`, a column, the choice, the web resource, the process
+    definition and its activation, a relationship given as type 3 and as type 10, an unknown id, an unsupported type) added
+    twice and removed, and the `Default` membership;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome each gets per caller; each operation in a `$batch` change
+    set and outside one; through the SDK member, the four messages under the migration lock, in an open change set and with
+    each parameter missing, `null`, in another casing or of another CLR type.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text (#446); a property
+  annotation is refused as an unknown parameter; through the SDK member an unknown parameter, an optional parameter in another
+  casing and an optional parameter of another type are ignored; the columns made with a table have no `Default` row; the
+  system relationships of a custom table carry no `MetadataId`; `PublishXml` does not read `ParameterXml`;
+  `RemoveSolutionComponent` reads the key of `SolutionComponent` as the component's own id; `AddRequiredComponents` and
+  `IncludedComponentSettingsValues` as `null` answer 400 while `DoNotIncludeSubcomponents` as `null` is accepted; a table added
+  with `AddRequiredComponents` brings its system columns, and adding it again sets `rootcomponentbehavior` again; in a `$batch`
+  change set the four answer 400 and outside one they run; a managed solution and a removal from `Default` answer 400, an
+  unknown solution or component 404, type 300 400. The wrong answers and the behaviours not yet checked against Dataverse are
+  listed in [Known issues](known-issues.md).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` stays at 5 (`ActionController.cs` keeps the SDK for the operations of
+  S.2f6c5b2 and S.2f6c5c), `Xrmd.Core` goes from 16 to 15; every other project as before. `tests/fixtures/sdk-free-assemblies.json`
+  and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain `WebApiComponentProbeTests` (about 11 seconds of
+  test time on SQL Server, about 8 on PostgreSQL; no organization of its own), `MetadataWriteTwinTests` (about 14 seconds on
+  SQL Server), `OrganizationComponentDoorTests` (about 11 seconds on SQL Server) and one test each in
+  `UnboundDoorRequestTests` and `WebApiComponentProbeTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c5a pull request run (#451), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if the
+  slowest shard misses its budget while the sum holds (S.2f6c5b1, Decision 9).
+
 ## Tests on PostgreSQL
 
 The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:

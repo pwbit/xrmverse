@@ -33,12 +33,16 @@ public class ActionTwinTests
 
     private static readonly Guid Id = Fixed(7100), Other = Fixed(7101);
 
-    /// <summary>The fourteen operations sent through the organization service's model door (S.2f6c5a, Decision 6), in the enum's order.</summary>
+    /// <summary>
+    /// The operations sent through the organization service's model door, in the enum's order: the fourteen of S.2f6c5a (Decision 6) and
+    /// the publish and solution component actions (S.2f6c5b1, Decision 6).
+    /// </summary>
     private static readonly string[] DoorNames =
     [
         "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", "DeleteFile",
         "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue", "RetrieveFormattedImportJobResults", "RetrieveExchangeRate",
         "GetTrackingTokenEmail", "CloneAsPatch", "CloneAsSolution",
+        "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent",
     ];
 
     /// <summary>The parameter kinds the model reader has no value for yet (S.2f6c5a, Decision 6).</summary>
@@ -373,10 +377,11 @@ public class ActionTwinTests
     // ---- the door operations ---------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The door operations are the fourteen names of Decision 6; each parameter of each is of a kind the model reader answers; the model
-    /// reader refuses the kinds without a model value yet with an <see cref="InvalidOperationException"/>; <see cref="ActionController.ToDoorRequest"/>
-    /// takes the door's actions only, refusing every other operation of the file as <see cref="ActionController.ToRequest"/> refuses a
-    /// name that is not an action.
+    /// The door operations are the eighteen names of <see cref="DoorNames"/> (S.2f6c5a, Decision 6; S.2f6c5b1, Decision 6), the
+    /// <c>SolutionComponent</c> of RemoveSolutionComponent read as <c>ComponentId</c>; each parameter of each is of a kind the model
+    /// reader answers; the model reader refuses the kinds without a model value yet with an
+    /// <see cref="InvalidOperationException"/>; <see cref="ActionController.ToDoorRequest"/> takes the door's actions only,
+    /// refusing every other operation of the file as <see cref="ActionController.ToRequest"/> refuses a name that is not an action.
     /// </summary>
     [Fact]
     public void Door_operations_have_model_kinds()
@@ -387,7 +392,7 @@ public class ActionTwinTests
         DoorNames.Should().BeSubsetOf(Operations.Select(o => o.Name).Concat(PatchActions));
 
         var doorOperations = Operations.Where(o => DoorNames.Contains(o.Name)).ToList();
-        doorOperations.Should().HaveCount(12, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
+        doorOperations.Should().HaveCount(16, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
         foreach (var operation in doorOperations)
             foreach (var parameter in operation.Parameters)
                 SdkOnlyKinds.Should().NotContain(parameter.Kind, $"{operation.Name}.{parameter.Name}");
@@ -399,7 +404,7 @@ public class ActionTwinTests
             {
                 var request = ActionController.ToDoorRequest(operation.Name, Body(body), Store);
                 request.Name.Should().Be(operation.Name);
-                request.Parameters.Keys.Should().Equal(operation.Parameters.Select(p => p.Name));
+                request.Parameters.Keys.Should().Equal(operation.Parameters.Select(p => p.Kind == "SolutionComponent" ? "ComponentId" : p.Name));
                 ReadParameters(operation, Body(body), false, model: true).Select(p => p.Key).Should().Equal(request.Parameters.Keys);
             }
             else

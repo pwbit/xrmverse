@@ -78,7 +78,7 @@ The metadata messages are `CreateEntity`, `CreateAttribute`, `CreateOneToMany`, 
 `RetrieveAllOptionSets`, `RetrieveAllEntities` (no privilege, as for `RetrieveEntity`). Every write is in its own
 transaction (DDL included) and the cache is published only after the commit. The `SolutionUniqueName` parameter (SDK) and
 the `MSCRM.SolutionUniqueName` header (Web API) also add the component to that solution; every created component
-ends up in `Default` anyway. N:N relationships create an intersect table that is readable in queries (link-entity too) and
+ends up in `Default` anyway, except the columns made together with a table (see [Known issues](known-issues.md), #457). N:N relationships create an intersect table that is readable in queries (link-entity too) and
 written only by `Associate`/`Disassociate` (SDK) or `$ref` (Web API). The `prv…` names of the metadata privileges and
 `prvPublishCustomization` are not verified on Learn (they follow the `prv<Verb><Component>` pattern). The metadata
 write messages, `ImportSolution`, `ImportSolutionAsync`, `ExecuteAsync` and `ExportSolution` from a plug-in's service are

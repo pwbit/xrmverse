@@ -1,11 +1,9 @@
 using System.Data;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
 using Xrmd.Solution;
 
 namespace Xrmd.Core;
@@ -28,6 +26,10 @@ namespace Xrmd.Core;
 /// Response <c>id</c>: the removed <c>solutioncomponentid</c>.</item>
 /// </list>
 /// Neither changes a managed solution (400, plan 2.6 ruling M14); a managed component may be added to an unmanaged one.
+/// <para>
+/// On the model request and the model metadata (<see cref="IMetadataStore.GetAllTables"/>, the relationship and choice definitions,
+/// <see cref="IMetadataStore.GetTable(string)"/>); the class names no SDK type (S.2f6c5b1, Decision 3).
+/// </para>
 /// </summary>
 public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComponentTracker tracker)
 {
@@ -43,11 +45,11 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
 
     /// <exception cref="XrmdFaultException">400 for a missing parameter, an unsupported type or <c>AddRequiredComponents</c>
     /// that cannot be honoured, removal from <c>Default</c>; 404 for an unknown solution or component.</exception>
-    public async Task<OrganizationResponse> ExecuteAsync(OrganizationRequest request, DataSession session, CancellationToken ct)
+    public async Task<Response> ExecuteAsync(Request request, DataSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(session);
-        var add = string.Equals(request.RequestName, "AddSolutionComponent", StringComparison.OrdinalIgnoreCase);
+        var add = string.Equals(request.Name, "AddSolutionComponent", StringComparison.OrdinalIgnoreCase);
         var componentId = Required<Guid>(request, "ComponentId");
         var type = ComponentType.Normalize(Required<int>(request, "ComponentType"));
         var solutionName = request.Parameters.TryGetValue("SolutionUniqueName", out var n) && n is string { Length: > 0 } name
@@ -67,14 +69,14 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
         var solutionId = await tracker.SolutionIdAsync(session, solutionName, ct);
         if (await IsManagedAsync(session, solutionId, ct))
             throw XrmdFaultException.InvalidArgument(
-                $"The solution '{solutionName}' is managed: its components change only by importing, upgrading or uninstalling it, not through {request.RequestName}.");
+                $"The solution '{solutionName}' is managed: its components change only by importing, upgrading or uninstalling it, not through {request.Name}.");
 
         if (!add)
         {
             var removed = await tracker.RemoveAsync(session, solutionId, type, componentId, ct)
                           ?? throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist,
                               $"The component {componentId} of type {type} is not in solution '{solutionName}'.", 404);
-            return new RemoveSolutionComponentResponse { ResponseName = "RemoveSolutionComponent", Results = { ["id"] = removed } };
+            return new Response { Name = "RemoveSolutionComponent", Results = { ["id"] = removed } };
         }
 
         var addRequired = Optional(request, "AddRequiredComponents");
@@ -89,7 +91,7 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
         if (addRequired)
             foreach (var attribute in attributes)
                 await tracker.AddAsync(session, solutionId, ComponentType.Attribute, attribute, null, ct, rootSolutionComponentId: id);
-        return new AddSolutionComponentResponse { ResponseName = "AddSolutionComponent", Results = { ["id"] = id } };
+        return new Response { Name = "AddSolutionComponent", Results = { ["id"] = id } };
     }
 
     /// <summary>
@@ -99,14 +101,14 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
     private async Task<IReadOnlyList<Guid>> EnsureExistsAsync(DataSession session, int type, Guid id, CancellationToken ct)
     {
         if (type == ComponentType.Entity)
-            return (store.GetAllEntities().FirstOrDefault(e => e.MetadataId == id) ?? throw NotFound(type, id))
+            return (store.GetAllTables().FirstOrDefault(e => e.MetadataId == id) ?? throw NotFound(type, id))
                 .Attributes?.Select(a => a.MetadataId).OfType<Guid>().ToList() ?? [];
         var exists = type switch
         {
-            ComponentType.Attribute => store.GetAllEntities().Any(e => (e.Attributes ?? []).Any(a => a.MetadataId == id)),
+            ComponentType.Attribute => store.GetAllTables().Any(e => (e.Attributes ?? []).Any(a => a.MetadataId == id)),
             ComponentType.Relationship or ComponentType.EntityRelationship =>
-                store.GetOneToManyRelationships().Any(r => r.MetadataId == id) || store.GetManyToManyRelationships().Any(r => r.MetadataId == id),
-            ComponentType.OptionSet => store.GetAllOptionSets().Any(o => o.MetadataId == id),
+                store.GetOneToManyDefinitions().Any(r => r.MetadataId == id) || store.GetManyToManyDefinitions().Any(r => r.MetadataId == id),
+            ComponentType.OptionSet => store.GetAllChoiceSets().Any(o => o.MetadataId == id),
             _ => await RowExistsAsync(session, ComponentType.TableOf(type)!, id, ct),
         };
         if (!exists) throw NotFound(type, id);
@@ -133,9 +135,9 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
 
     private async Task<bool> RowExistsAsync(DataSession session, string table, Guid id, CancellationToken ct)
     {
-        var entity = store.GetEntity(table) ?? throw new InvalidOperationException($"The system table '{table}' is missing.");
+        var entity = store.GetTable(table) ?? throw new InvalidOperationException($"The system table '{table}' is missing.");
         await using var cmd = session.Command(
-            session.Dialect.Limit($"SELECT 1 FROM {session.DataTable(entity.LogicalName)} WHERE {session.Quote(SystemAttributes.PrimaryIdName(entity))} = @id", "1"));
+            session.Dialect.Limit($"SELECT 1 FROM {session.DataTable(entity.LogicalName!)} WHERE {session.Quote(SystemAttributes.PrimaryIdName(entity))} = @id", "1"));
         cmd.AddParameter("@id", DbType.Guid, id);
         return await cmd.ExecuteScalarAsync(ct) is not null;
     }
@@ -149,12 +151,12 @@ public sealed class SolutionComponentMessages(IMetadataStore store, SolutionComp
         return await cmd.ExecuteScalarAsync(ct) is true;
     }
 
-    private static T Required<T>(OrganizationRequest request, string name) where T : struct =>
+    private static T Required<T>(Request request, string name) where T : struct =>
         request.Parameters.TryGetValue(name, out var value) && value is T typed ? typed : throw Missing(request, name);
 
-    private static bool Optional(OrganizationRequest request, string name) =>
+    private static bool Optional(Request request, string name) =>
         request.Parameters.TryGetValue(name, out var value) && value is true;
 
-    private static XrmdFaultException Missing(OrganizationRequest request, string name) =>
-        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.RequestName}' is missing or of the wrong type.");
+    private static XrmdFaultException Missing(Request request, string name) =>
+        XrmdFaultException.InvalidArgument($"Required parameter '{name}' of request '{request.Name}' is missing or of the wrong type.");
 }

@@ -1573,11 +1573,12 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
 
     /// <summary>
     /// The names of <see cref="Xrmd.WebApi.ActionController"/>'s <c>DoorMessage</c>, the only names its <c>DoorRequest</c> gives a model
-    /// request (see <c>WebApiUnboundModelTests.Unbound_routes_build_only_door_requests</c>), are the fourteen operations, each a name the
+    /// request (see <c>WebApiUnboundModelTests.Unbound_routes_build_only_door_requests</c>), are the fourteen operations of S.2f6c5a and
+    /// the four messages of <see cref="WebApiComponentProbeTests"/> (S.2f6c5b1, Decision 6). Each of the fourteen is a name the
     /// organization service's model door takes: a request of that name with no parameter is refused with a fault, never answered with
-    /// the door's <see cref="NotSupportedException"/>. An operation of the metadata writes (UpdateOptionValue) and one of the solution operations
-    /// (DeleteAndPromote), not on the door yet, still reach the SDK member: one POST each answers the SDK member's fault (S.2f6c5a,
-    /// Decision 6).
+    /// the door's <see cref="NotSupportedException"/>; the door filter of the four is checked by that class. An operation of the metadata
+    /// writes (UpdateOptionValue) and one of the solution operations (DeleteAndPromote), not on the door yet, still reach the SDK member:
+    /// one POST each answers the SDK member's fault (S.2f6c5a, Decision 6).
     /// </summary>
     [Fact]
     public async Task Unbound_routes_send_only_door_messages()
@@ -1585,9 +1586,10 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
         var enumType = typeof(Xrmd.WebApi.ActionController).GetNestedType("DoorMessage", System.Reflection.BindingFlags.NonPublic);
         enumType.Should().NotBeNull("ActionController names its door messages in one enum");
         enumType!.IsEnum.Should().BeTrue();
-        Enum.GetNames(enumType).Should().Equal(Messages, "ActionController sends these through ExecuteAsync(Request)");
+        Enum.GetNames(enumType).Should().Equal(Messages.Concat(WebApiComponentProbeTests.Messages), "ActionController sends these through ExecuteAsync(Request)");
         var service = TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId);
-        foreach (var name in Enum.GetNames(enumType))
+        // PublishXml and PublishAllXml run with no parameter: the four names of WebApiComponentProbeTests are checked there (S.2f6c5b1, Decision 6).
+        foreach (var name in Messages)
         {
             Exception? fault = null;
             try

@@ -30,7 +30,9 @@ public sealed class WebApiRelationModelTests
             "WhoAmI", "RetrieveUserPrivileges", "RetrieveAppComponents", "InitializeFrom", "LocalTimeFromUtcTime",
             // The nine names of the file, seed and read actions (S.2f6c5a, Decision 6).
             "DeleteFile", "GetTrackingTokenEmail", "RetrieveExchangeRate", "RetrieveFormattedImportJobResults", "CloneAsPatch", "CloneAsSolution",
-            "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue"];
+            "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue",
+            // The four names of the publish and solution component actions (S.2f6c5b1, Decision 6).
+            "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

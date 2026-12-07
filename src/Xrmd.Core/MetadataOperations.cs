@@ -41,10 +41,17 @@ namespace Xrmd.Core;
 /// require <c>prvPublishCustomization</c>.</item>
 /// <item>Reads, for every organization member: RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets,
 /// RetrieveAllEntities, answered by <see cref="MetadataReads"/> on the model (S.2e3c3b2b2: the organization service and the core
-/// send them there directly; <see cref="ExecuteAsync"/> still answers them for its own callers).</item>
+/// send them there directly; <see cref="ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)"/> still answers them for
+/// its own callers).</item>
 /// </list>
+/// <para>
+/// A partial class in two parts (S.2f6c5b1, Decision 3). <c>MetadataOperations.Model.cs</c> names no SDK type and holds the model entry
+/// of PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
+/// (<see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>); this part keeps the SDK member, which
+/// reads those four in and answers today's typed response, and runs the other messages itself.
+/// </para>
 /// </summary>
-public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard,
+public sealed partial class MetadataOperations(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard,
     SolutionComponentTracker tracker, PublisherPrefixRule prefixes)
 {
     /// <summary>First value of an option added without one (the default publisher's option value prefix, 10000).</summary>
@@ -87,8 +94,9 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     private PublisherPrefixRule Prefixes => prefixes;
 
     /// <summary>
-    /// The reads of <see cref="MetadataReads.Messages"/> counted as metadata messages (<see cref="ExecuteAsync"/> answers them): all
-    /// but RetrieveEntity and RetrieveAttribute, which are not (a change set runs them, as before).
+    /// The reads of <see cref="MetadataReads.Messages"/> counted as metadata messages
+    /// (<see cref="ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)"/> answers them): all but RetrieveEntity and
+    /// RetrieveAttribute, which are not (a change set runs them, as before).
     /// </summary>
     private static readonly HashSet<string> ReadMessages = new(
         MetadataReads.Messages.Where(m => m is not ("RetrieveEntity" or "RetrieveAttribute")), StringComparer.OrdinalIgnoreCase);
@@ -118,6 +126,21 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(caller);
+        if (IsModelMessage(request.RequestName))
+        {
+            // The four messages of the model entry: the request read in, the model body, then today's typed response named as the
+            // canonical message (S.2f6c5b1, Decision 3).
+            var response = await ExecuteAsync(new SdkMirror().In(request)!, caller, session, ct);
+            return response.Name switch
+            {
+                "PublishXml" => new PublishXmlResponse { ResponseName = response.Name },
+                "PublishAllXml" => new PublishAllXmlResponse { ResponseName = response.Name },
+                "AddSolutionComponent" => new AddSolutionComponentResponse { ResponseName = response.Name, Results = { ["id"] = response.Results["id"] } },
+                "RemoveSolutionComponent" => new RemoveSolutionComponentResponse { ResponseName = response.Name, Results = { ["id"] = response.Results["id"] } },
+                _ => throw new InvalidOperationException(
+                    $"The model entry answered '{response.Name}', which is not one of its four messages (S.2f6c5b1, Decision 3)."),
+            };
+        }
         var name = request.RequestName ?? "";
         if (ReadMessages.Contains(name)) return ReadSdk(store, request);
         if (!WriteMessages.TryGetValue(name, out var demand))
@@ -131,15 +154,6 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
         await guard.DemandPrivilegeAsync(caller, demand.Privilege, demand.Kind, ct);
         // A Customer column is an attribute as well as two relationships.
         if (message == CustomerColumns.CreateMessage) await guard.DemandPrivilegeAsync(caller, PrivilegeNames.CreateAttribute, Attributes, ct);
-
-        if (message is "PublishXml" or "PublishAllXml")
-        {
-            // Committed metadata is already live: publishing only reloads the cache (not from inside a session).
-            if (session is null) await store.LoadAsync(ct);
-            return message == "PublishXml"
-                ? new PublishXmlResponse { ResponseName = message }
-                : new PublishAllXmlResponse { ResponseName = message };
-        }
 
         // Turning field security off on a column needs read, create and update on it (final review I1), checked before any write.
         if (message == "UpdateAttribute" && request.Parameters.TryGetValue("Attribute", out var changed)
@@ -206,13 +220,12 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
     /// Runs <paramref name="write"/> in a session on a connection and transaction of its own, committed when it succeeds and
     /// rolled back otherwise; the outcome is reported to the session (publishing or discarding the metadata changes).
     /// </summary>
-    private async Task<OrganizationResponse> InOwnSessionAsync(Func<DataSession, CancellationToken, Task<OrganizationResponse>> write,
-        CancellationToken ct)
+    private async Task<T> InOwnSessionAsync<T>(Func<DataSession, CancellationToken, Task<T>> write, CancellationToken ct)
     {
         await using var conn = await factory.OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
         var session = new DataSession(conn, tx);
-        OrganizationResponse response;
+        T response;
         try
         {
             response = await write(session, ct);
@@ -251,8 +264,6 @@ public sealed class MetadataOperations(IMetadataStore store, IDbConnectionFactor
         {
             switch (Message)
             {
-                case "AddSolutionComponent" or "RemoveSolutionComponent":
-                    return await new SolutionComponentMessages(Store, Ops.Tracker).ExecuteAsync(Request, session, ct);
                 case "CreateEntity": return await CreateEntityAsync(session, ct);
                 case "CreateAttribute": return await CreateAttributeAsync(session, ct);
                 case "CreateOneToMany": return await CreateOneToManyAsync(session, ct);

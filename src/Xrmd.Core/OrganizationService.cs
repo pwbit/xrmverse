@@ -169,8 +169,8 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
-    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4): a model Create, Retrieve, Update, Upsert,
-    /// Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple,
+    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4; S.2f6c5b1, Decision 4): a model Create,
+    /// Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple,
     /// AddUserToRecordTeam, RemoveUserFromRecordTeam,
     /// AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
     /// SendEmail, ExecuteWorkflow, InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload,
@@ -178,10 +178,10 @@ public sealed partial class OrganizationService(
     /// BulkDetectDuplicates, RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory,
     /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess, WhoAmI,
     /// RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime, DeleteFile, GetTrackingTokenEmail,
-    /// RetrieveExchangeRate, RetrieveFormattedImportJobResults, CloneAsPatch, CloneAsSolution, SetAutoNumberSeed, GetAutoNumberSeed or
-    /// GetNextAutoNumberValue (60 fixed names, the name compared ordinal; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a,
-    /// Decision 4), or any custom API or activated action the catalog knows (the name compared
-    /// ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
+    /// RetrieveExchangeRate, RetrieveFormattedImportJobResults, CloneAsPatch, CloneAsSolution, SetAutoNumberSeed, GetAutoNumberSeed,
+    /// GetNextAutoNumberValue, PublishXml, PublishAllXml, AddSolutionComponent or RemoveSolutionComponent (64 fixed names, the name compared
+    /// ordinal; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4; S.2f6c5b1, Decision 4), or any custom API or activated
+    /// action the catalog knows (the name compared ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
     /// (<see cref="RunAsync(Request, ModelRequestChain?, CancellationToken)"/>), which hands the steps the typed request of its name. The
@@ -200,6 +200,8 @@ public sealed partial class OrganizationService(
     /// same names run them, with the same checks and the same run as the SDK edge: RetrieveFormattedImportJobResults reads the
     /// <c>importjob</c> through a model Retrieve run as the SDK member's <c>RetrieveAsync</c> runs it, CloneAsPatch and CloneAsSolution are
     /// refused with the SDK member's fault, the autonumber messages run through <see cref="AutoNumberMessages"/> without a session.
+    /// PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent run as the SDK member's metadata arm runs them, through
+    /// the model entry of <see cref="MetadataOperations"/> without a session, with the same checks and the same run as the SDK edge.
     /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
     /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
@@ -217,7 +219,8 @@ public sealed partial class OrganizationService(
     /// shell, so an output a post-operation step replaced reaches the caller); an audit message or an access read: the model response as it
     /// is; WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom and LocalTimeFromUtcTime: the model response as it is;
     /// DeleteFile, GetTrackingTokenEmail and RetrieveExchangeRate: the model entry's response as it is (read in when it is an unread shell);
-    /// RetrieveFormattedImportJobResults and the autonumber messages: the model response as it is; a
+    /// RetrieveFormattedImportJobResults and the autonumber messages: the model response as it is; PublishXml, PublishAllXml,
+    /// AddSolutionComponent and RemoveSolutionComponent: the model response as it is; a
     /// custom API or an activated action: the model entry's response as it is (read
     /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
@@ -333,7 +336,9 @@ public sealed partial class OrganizationService(
                 or TimeZoneMessages.LocalTimeFromUtcTime
             // The job read, the patch refusals and the three autonumber messages, compared ordinal (S.2f6c5a, Decision 4).
             || request.Name is RetrieveFormattedImportJobResults or "CloneAsPatch" or "CloneAsSolution"
-            || (request.Name is { } seeded && AutoNumberMessages.Messages.Contains(seeded, StringComparer.Ordinal));
+            || (request.Name is { } seeded && AutoNumberMessages.Messages.Contains(seeded, StringComparer.Ordinal))
+            // The publish and solution component messages, compared ordinal (S.2f6c5b1, Decision 4).
+            || request.Name is "PublishXml" or "PublishAllXml" or "AddSolutionComponent" or "RemoveSolutionComponent";
         // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
         var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
         if (!fixedName && !catalog)
@@ -465,6 +470,10 @@ public sealed partial class OrganizationService(
                 // The SDK member's autonumber arm without the mirror: the model twin, the same checks and the same run as the SDK edge,
                 // the model response returned as it is (S.2f6c5a, Decisions 3 and 4).
                 return await autoNumbers.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+            case "PublishXml" or "PublishAllXml" or "AddSolutionComponent" or "RemoveSolutionComponent":
+                // The SDK member's metadata arm without the mirror: the model entry of MetadataOperations without a session, the same checks
+                // and the same run as the SDK edge, the model response returned as it is (S.2f6c5b1, Decision 4).
+                return await metadata.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
                 // Decision 3; S.2f6c3a, Decision 3; S.2f6c5a, Decision 4).

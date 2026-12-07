@@ -1,0 +1,712 @@
+==== http ====
+=== as the administrator ===
+--- PublishXml
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, IEEE754Compatible=true
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, an instance annotation
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, ParameterXml empty
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":""}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, no body
+> POST /api/data/v9.2/PublishAllXml
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, IEEE754Compatible=true
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, an instance annotation
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b"}
+< 204 NoContent
+< OData-Version: 4.0
+--- AddSolutionComponent, the web resource
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, the web resource again
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, an instance annotation
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, IEEE754Compatible=true
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, every parameter
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":false,"DoNotIncludeSubcomponents":false,"IncludedComponentSettingsValues":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, IncludedComponentSettingsValues empty
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","IncludedComponentSettingsValues":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, DoNotIncludeSubcomponents null
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","DoNotIncludeSubcomponents":null}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, the parameters in another order
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"ComponentId":"{a:web resource}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id1}"}
+--- AddSolutionComponent, the choice with AddRequiredComponents
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:choice}","ComponentType":9,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":true}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id2}"}
+  rows:
+    f6c5bsolution: choice, componenttype 9, rootcomponentbehavior 0, root none
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+--- RemoveSolutionComponent, the web resource
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id1}"}
+--- RemoveSolutionComponent, the web resource again
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The component {a:web resource} of type 61 is not in solution \u0027f6c5bsolution\u0027."}}
+--- RemoveSolutionComponent, an instance annotation
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:choice}"},"ComponentType":9,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id2}"}
+--- AddSolutionComponent, the web resource back
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id3}"}
+--- RemoveSolutionComponent, IEEE754Compatible=true
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id3}"}
+--- AddSolutionComponent, the web resource back
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id4}"}
+--- RemoveSolutionComponent, the parameters in another order
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id4}"}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+=== as a member with the privileges ===
+--- PublishXml
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, IEEE754Compatible=true
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, an instance annotation
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishXml, ParameterXml empty
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":""}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, no body
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishAllXml
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, IEEE754Compatible=true
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {}
+< 204 NoContent
+< OData-Version: 4.0
+--- PublishAllXml, an instance annotation
+> (as a member with the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b"}
+< 204 NoContent
+< OData-Version: 4.0
+--- AddSolutionComponent, the web resource
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, the web resource again
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, an instance annotation
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, IEEE754Compatible=true
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, every parameter
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":false,"DoNotIncludeSubcomponents":false,"IncludedComponentSettingsValues":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, IncludedComponentSettingsValues empty
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","IncludedComponentSettingsValues":[]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, DoNotIncludeSubcomponents null
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","DoNotIncludeSubcomponents":null}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, the parameters in another order
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"ComponentId":"{a:web resource}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id5}"}
+--- AddSolutionComponent, the choice with AddRequiredComponents
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:choice}","ComponentType":9,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":true}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id6}"}
+  rows:
+    f6c5bsolution: choice, componenttype 9, rootcomponentbehavior 0, root none
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+--- RemoveSolutionComponent, the web resource
+> (as a member with the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id5}"}
+--- RemoveSolutionComponent, the web resource again
+> (as a member with the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The component {a:web resource} of type 61 is not in solution \u0027f6c5bsolution\u0027."}}
+--- RemoveSolutionComponent, an instance annotation
+> (as a member with the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:choice}"},"ComponentType":9,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id6}"}
+--- AddSolutionComponent, the web resource back
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id7}"}
+--- RemoveSolutionComponent, IEEE754Compatible=true
+> (as a member with the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id7}"}
+--- AddSolutionComponent, the web resource back
+> (as a member with the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.AddSolutionComponentResponse","id":"{id8}"}
+--- RemoveSolutionComponent, the parameters in another order
+> (as a member with the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.RemoveSolutionComponentResponse","id":"{id8}"}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+=== as a member without the privileges ===
+--- PublishXml
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishXml, IEEE754Compatible=true
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishXml, an instance annotation
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ParameterXml":"\u003Cimportexportxml\u003E\u003Centities\u003E\u003Centity\u003Enew_f6c5bcomp\u003C/entity\u003E\u003C/entities\u003E\u003C/importexportxml\u003E"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishXml, ParameterXml empty
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishXml
+> Content-Type: application/json
+> {"ParameterXml":""}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishAllXml
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishAllXml, no body
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishAllXml
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishAllXml, IEEE754Compatible=true
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json; IEEE754Compatible=true
+> {}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- PublishAllXml, an instance annotation
+> (as a member without the privileges)
+> POST /api/data/v9.2/PublishAllXml
+> Content-Type: application/json
+> {"@odata.context":"f6c5b"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity \u0027Customization\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the web resource
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the web resource again
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, an instance annotation
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, IEEE754Compatible=true
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, every parameter
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":false,"DoNotIncludeSubcomponents":false,"IncludedComponentSettingsValues":[]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, IncludedComponentSettingsValues empty
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","IncludedComponentSettingsValues":[]}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, DoNotIncludeSubcomponents null
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution","DoNotIncludeSubcomponents":null}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the parameters in another order
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"ComponentId":"{a:web resource}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the choice with AddRequiredComponents
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:choice}","ComponentType":9,"SolutionUniqueName":"f6c5bsolution","AddRequiredComponents":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+--- RemoveSolutionComponent, the web resource
+> (as a member without the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RemoveSolutionComponent, the web resource again
+> (as a member without the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RemoveSolutionComponent, an instance annotation
+> (as a member without the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"@odata.context":"f6c5b","SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:choice}"},"ComponentType":9,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the web resource back
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RemoveSolutionComponent, IEEE754Compatible=true
+> (as a member without the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json; IEEE754Compatible=true
+> {"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"},"ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- AddSolutionComponent, the web resource back
+> (as a member without the privileges)
+> POST /api/data/v9.2/AddSolutionComponent
+> Content-Type: application/json
+> {"ComponentId":"{a:web resource}","ComponentType":61,"SolutionUniqueName":"f6c5bsolution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- RemoveSolutionComponent, the parameters in another order
+> (as a member without the privileges)
+> POST /api/data/v9.2/RemoveSolutionComponent
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5bsolution","ComponentType":61,"SolutionComponent":{"@odata.type":"Microsoft.Dynamics.CRM.solutioncomponent","solutioncomponentid":"{a:web resource}"}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+==== organization service ====
+=== ExecuteAsync(OrganizationRequest) ===
+PublishXml, the typed request: OK PublishXmlResponse "PublishXml"
+PublishAllXml, the typed request: OK PublishAllXmlResponse "PublishAllXml"
+PublishXml, a plain request: OK PublishXmlResponse "PublishXml"
+PublishXml, a plain request without ParameterXml: OK PublishXmlResponse "PublishXml"
+PublishAllXml, a plain request: OK PublishAllXmlResponse "PublishAllXml"
+AddSolutionComponent, the typed request: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id11}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+AddSolutionComponent, the typed request again: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id11}
+RemoveSolutionComponent, the typed request: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id11}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+AddSolutionComponent, the typed request of the process authoring (a process definition): OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id12}
+  rows:
+    f6c5bsolution: process definition, componenttype 29, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+RemoveSolutionComponent, a plain request: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id12}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+AddSolutionComponent, a plain request with every parameter: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id13}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+AddSolutionComponent, IncludedComponentSettingsValues null: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id13}
+AddSolutionComponent, ComponentType 3 (a relationship): OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id14}
+  rows:
+    f6c5bsolution: relationship new_f6c5bcomp_parent, componenttype 10, rootcomponentbehavior 0, root none
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+RemoveSolutionComponent, ComponentType 3 (a relationship): OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id14}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+publishxml, the name in another casing: OK PublishXmlResponse "PublishXml"
+PUBLISHALLXML, the name in another casing: OK PublishAllXmlResponse "PublishAllXml"
+addSolutionComponent, the name in another casing: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id13}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+removesolutioncomponent, the name in another casing: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id13}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+PublishXml, a member with the privileges: OK PublishXmlResponse "PublishXml"
+PublishAllXml, a member with the privileges: OK PublishAllXmlResponse "PublishAllXml"
+AddSolutionComponent, a member with the privileges: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id15}
+RemoveSolutionComponent, a member with the privileges: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id15}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+PublishXml, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity 'Customization'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+PublishAllXml, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity 'Customization'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+AddSolutionComponent, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+RemoveSolutionComponent, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+=== MetadataOperations.ExecuteAsync(OrganizationRequest, …) ===
+PublishXml, no session: OK PublishXmlResponse "PublishXml"
+PublishAllXml, no session: OK PublishAllXmlResponse "PublishAllXml"
+AddSolutionComponent, no session: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id16}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+RemoveSolutionComponent, no session: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id16}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+addsolutioncomponent, the name in another casing, no session: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id17}
+  rows:
+    f6c5bsolution: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+REMOVESOLUTIONCOMPONENT, the name in another casing, no session: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id17}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+publishallxml, the name in another casing, no session: OK PublishAllXmlResponse "PublishAllXml"
+AddSolutionComponent, a caller's session rolled back, the typed request of the process authoring: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id18}
+AddSolutionComponent, a caller's session rolled back, the web resource: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id19}
+PublishAllXml, a caller's session rolled back: OK PublishAllXmlResponse "PublishAllXml"
+PublishXml, a caller's session rolled back: OK PublishXmlResponse "PublishXml"
+the session rolled back
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+AddSolutionComponent, a caller's session committed, the typed request of the process authoring: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id20}
+AddSolutionComponent, a caller's session committed, the web resource: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id21}
+PublishAllXml, a caller's session committed: OK PublishAllXmlResponse "PublishAllXml"
+PublishXml, a caller's session committed: OK PublishXmlResponse "PublishXml"
+the session committed
+  rows:
+    f6c5bother: web resource, componenttype 61, rootcomponentbehavior 0, root none
+    f6c5bsolution: process definition, componenttype 29, rootcomponentbehavior 0, root none
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+RemoveSolutionComponent, a caller's session committed, the process definition: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id20}
+RemoveSolutionComponent, a caller's session committed, the web resource: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id21}
+the session committed
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+PublishAllXml, no session, a member with the privileges: OK PublishAllXmlResponse "PublishAllXml"
+AddSolutionComponent, no session, a member with the privileges: OK AddSolutionComponentResponse "AddSolutionComponent" id=Guid:{id22}
+RemoveSolutionComponent, no session, a member with the privileges: OK RemoveSolutionComponentResponse "RemoveSolutionComponent" id=Guid:{id22}
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)
+PublishAllXml, no session, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvPublishCustomization privilege (Id={id9}) on OTC=0 for entity 'Customization'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+AddSolutionComponent, no session, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+RemoveSolutionComponent, no session, a member without the privileges: XrmdFaultException|0x80040220|403|Principal user (Id={a:member without the privileges}, type=8) is missing prvWriteSolution privilege (Id={id10}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    Default: choice (9, behavior 0), column new_parentid (2, behavior 0), column new_text (2, behavior 0), column new_whole (2, behavior 0), process definition (29, behavior 0), relationship new_f6c5bcomp_parent (10, behavior 0), table (1, behavior 0), web resource (61, behavior 0)

@@ -43,7 +43,8 @@ namespace Xrmd.WebApi;
 /// <c>GET GetNextAutoNumberValue(…)</c> → <c>{ NextAutoNumberValue }</c>: 200.</item>
 /// </list>
 /// The file block actions, DeleteFile, the autonumber seed messages, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
-/// GetTrackingTokenEmail and the patch actions (<see cref="DoorMessage"/>) are sent through the organization service's model door
+/// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
+/// (<see cref="DoorMessage"/>; the last four joined them (S.2f6c5b1, Decision 5)) are sent through the organization service's model door
 /// (<see cref="ToDoorRequest"/>, <see cref="DoorRequest"/>), so the checks and the faults are the SDK path's, with its status and
 /// message; the body of every other operation becomes the SDK request of the same name
 /// (<see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>) executed by
@@ -81,13 +82,14 @@ public static partial class ActionController
     /// <summary>
     /// The operations sent through the organization service's model door: messages the door takes. An operation is on the door when a
     /// member's name equals its <see cref="Operation.Name"/> (ordinal). A model request of this file is only ever made by
-    /// <see cref="DoorRequest"/> (S.2f6c5a, Decision 6).
+    /// <see cref="DoorRequest"/> (S.2f6c5a, Decision 6). PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
+    /// joined them (S.2f6c5b1, Decision 5).
     /// </summary>
     private enum DoorMessage
     {
         InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload, DownloadBlock, DeleteFile,
         SetAutoNumberSeed, GetAutoNumberSeed, GetNextAutoNumberValue, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
-        GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution,
+        GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent,
     }
 
     /// <summary>The <see cref="DoorMessage"/> members by name (ordinal): the one test of whether an operation is on the door (S.2f6c5a, Decision 6).</summary>

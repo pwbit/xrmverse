@@ -229,6 +229,163 @@ public class UnboundDoorRequestTests
         refused.Should().BeGreaterThan(10);
     }
 
+    // ---- the publish and solution component actions (S.2f6c5b1) ------------------------------------------------------------------
+
+    /// <summary>A fixed id of the publish and solution component inputs: <c>d0d0d0d0-0000-4000-8000-000f6c5b{n:D4}</c>, 7200 to 7299.</summary>
+    private static Guid ComponentFixed(int n) =>
+        n is >= 7200 and <= 7299
+            ? Guid.Parse(string.Create(CultureInfo.InvariantCulture, $"d0d0d0d0-0000-4000-8000-000f6c5b{n:D4}"))
+            : throw new ArgumentOutOfRangeException(nameof(n), n, "The component inputs take the ids 7200 to 7299.");
+
+    /// <summary>A JSON object of <paramref name="properties"/> in their order, a name given twice kept twice.</summary>
+    private static string Raw(params (string Name, JsonNode? Value)[] properties) =>
+        "{ " + string.Join(", ", properties.Select(p => $"{JsonValue.Create(p.Name).ToJsonString()}: {p.Value?.ToJsonString() ?? "null"}")) + " }";
+
+    /// <summary>One parameter of an operation: its valid value, a value of another JSON type, a first value for "given twice", its annotation.</summary>
+    private sealed record ComponentParameter(string Name, Func<JsonNode?> Valid, Func<JsonNode?> OtherType, Func<JsonNode?> First, string Annotation);
+
+    /// <summary>The bodies of an operation that differ from its valid body by one input (as the component probe's <c>faults.txt</c>).</summary>
+    private static IEnumerable<string> ByOne(ComponentParameter[] parameters)
+    {
+        (string, JsonNode?)[] Valid() => [.. parameters.Select(p => (p.Name, p.Valid()))];
+        yield return Raw(Valid());
+        yield return Raw([.. Valid(), ("Foo", 1)]);
+        foreach (var p in parameters)
+        {
+            yield return Raw([.. parameters.Where(q => q != p).Select(q => (q.Name, q.Valid()))]);
+            yield return Raw([.. parameters.Select(q => (q.Name, q == p ? null : q.Valid()))]);
+            yield return Raw([.. parameters.Select(q => (q.Name, q == p ? p.OtherType() : q.Valid()))]);
+            yield return Raw([.. parameters.SelectMany(q => q == p
+                ? new (string, JsonNode?)[] { (q.Name, q.Valid()), (q.Name + "@odata.type", p.Annotation) }
+                : new (string, JsonNode?)[] { (q.Name, q.Valid()) })]);
+            yield return Raw([.. parameters.Select(q => (q == p ? q.Name.ToLowerInvariant() : q.Name, q.Valid()))]);
+            yield return Raw([.. parameters.SelectMany(q => q == p
+                ? new (string, JsonNode?)[] { (q.Name, p.First()), (q.Name, q.Valid()) }
+                : new (string, JsonNode?)[] { (q.Name, q.Valid()) })]);
+            yield return Raw([.. parameters.Reverse().Select(q => (q.Name, q.Valid()))]);
+        }
+    }
+
+    /// <summary>
+    /// The POST bodies of PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent: each parameter missing, <c>null</c>,
+    /// of another JSON type, with an annotation, in another casing and given twice; an unknown parameter; <c>{}</c> (an empty body is read
+    /// as <c>{}</c>); the collection empty, <c>null</c>, not empty and of numbers; <c>SolutionComponent</c> not an object, without its key,
+    /// with another property and of another <c>@odata.type</c>; <c>SolutionUniqueName</c> empty and unknown; <c>ParameterXml</c> empty,
+    /// malformed and naming an unknown table; with and without <c>IEEE754Compatible</c> (S.2f6c5b1, Decision 6).
+    /// </summary>
+    private static IEnumerable<(string Action, string Json, bool Ieee754)> ComponentBodies()
+    {
+        var id = ComponentFixed(7200).ToString("D");
+        var unknown = ComponentFixed(7201).ToString("D");
+        const int webResource = 61, unsupported = 300;
+        JsonObject Component(string key) => new() { ["@odata.type"] = $"{Ns}.solutioncomponent", ["solutioncomponentid"] = key };
+        ComponentParameter[] publish = [new("ParameterXml", () => "<importexportxml><entities><entity>new_f6c5bcomp</entity></entities></importexportxml>", () => 1, () => "<importexportxml/>", "Edm.String")];
+        ComponentParameter[] add =
+        [
+            new("ComponentId", () => id, () => 1, () => unknown, "Edm.Guid"),
+            new("ComponentType", () => webResource, () => "61", () => unsupported, "Edm.Int32"),
+            new("SolutionUniqueName", () => "f6c5bsolution", () => 1, () => "f6c5bother", "Edm.String"),
+            new("AddRequiredComponents", () => false, () => "false", () => true, "Edm.Boolean"),
+            new("DoNotIncludeSubcomponents", () => false, () => 0, () => true, "Edm.Boolean"),
+            new("IncludedComponentSettingsValues", () => new JsonArray(), () => "x", () => new JsonArray("x"), "Collection(Edm.String)"),
+        ];
+        ComponentParameter[] remove =
+        [
+            new("SolutionComponent", () => Component(id), () => id, () => Component(unknown), $"#{Ns}.solutioncomponent"),
+            new("ComponentType", () => webResource, () => "61", () => unsupported, "Edm.Int32"),
+            new("SolutionUniqueName", () => "f6c5bsolution", () => 1, () => "f6c5bother", "Edm.String"),
+        ];
+        (string Name, JsonNode? Value)[] AddWith(params (string Name, JsonNode? Value)[] more) =>
+            [("ComponentId", id), ("ComponentType", webResource), ("SolutionUniqueName", "f6c5bsolution"), .. more];
+        (string Name, JsonNode? Value)[] RemoveWith(JsonNode? component, string solution = "f6c5bsolution") =>
+            [("SolutionComponent", component), ("ComponentType", webResource), ("SolutionUniqueName", solution)];
+
+        var bodies = new List<(string, string)>();
+        bodies.AddRange(ByOne(publish).Select(b => ("PublishXml", b)));
+        foreach (var xml in new[] { "", "<importexportxml", "<importexportxml><entities><entity>new_f6c5bnosuch</entity></entities></importexportxml>" })
+            bodies.Add(("PublishXml", Raw(("ParameterXml", xml))));
+        bodies.Add(("PublishXml", "{}"));
+        bodies.Add(("PublishXml", Raw(("@odata.context", "x"), ("ParameterXml", "<importexportxml/>"))));
+        bodies.Add(("PublishAllXml", "{}"));
+        bodies.Add(("PublishAllXml", Raw(("Foo", 1))));
+        bodies.Add(("PublishAllXml", Raw(("ParameterXml", "<importexportxml/>"))));
+        bodies.Add(("PublishAllXml", Raw(("Foo", 1), ("Foo", 2))));
+        bodies.Add(("PublishAllXml", Raw(("@odata.context", "x"))));
+        bodies.AddRange(ByOne(add).Select(b => ("AddSolutionComponent", b)));
+        foreach (var more in new (string, JsonNode?)[][]
+                 {
+                     [("IncludedComponentSettingsValues", new JsonArray("x"))], [("IncludedComponentSettingsValues", new JsonArray("a", "b"))],
+                     [("IncludedComponentSettingsValues", new JsonArray(1))], [("IncludedComponentSettingsValues", new JsonArray((JsonNode?)null))],
+                     [("DoNotIncludeSubcomponents", null)], [("AddRequiredComponents", true), ("DoNotIncludeSubcomponents", true)],
+                 })
+            bodies.Add(("AddSolutionComponent", Raw(AddWith(more))));
+        foreach (var componentId in new[] { "f6c5b", "{" + id + "}", Guid.Empty.ToString("D"), unknown })
+            bodies.Add(("AddSolutionComponent", Raw(("ComponentId", componentId), ("ComponentType", webResource), ("SolutionUniqueName", "f6c5bsolution"))));
+        bodies.Add(("AddSolutionComponent", Raw(("ComponentId", id), ("ComponentType", 61.5), ("SolutionUniqueName", "f6c5bsolution"))));
+        bodies.Add(("AddSolutionComponent", Raw(("ComponentId", id), ("ComponentType", 3), ("SolutionUniqueName", "f6c5bsolution"))));
+        foreach (var solution in new[] { "", "f6c5bnosuch", "f6c5bmanaged" })
+            bodies.Add(("AddSolutionComponent", Raw(("ComponentId", id), ("ComponentType", webResource), ("SolutionUniqueName", solution))));
+        bodies.Add(("AddSolutionComponent", "{}"));
+        bodies.AddRange(ByOne(remove).Select(b => ("RemoveSolutionComponent", b)));
+        bodies.Add(("RemoveSolutionComponent", Raw(("ComponentId", id), ("ComponentType", webResource), ("SolutionUniqueName", "f6c5bsolution"))));
+        foreach (var component in new JsonNode?[]
+                 {
+                     new JsonObject { ["@odata.type"] = $"{Ns}.solutioncomponent" },
+                     new JsonObject { ["@odata.type"] = $"{Ns}.solutioncomponent", ["solutioncomponentid"] = id, ["componenttype"] = webResource },
+                     new JsonObject { ["@odata.type"] = $"{Ns}.account", ["solutioncomponentid"] = id },
+                     new JsonObject { ["solutioncomponentid"] = id },
+                     new JsonObject { ["solutioncomponentid"] = id, ["objectid"] = unknown },
+                     new JsonObject { ["@odata.type"] = $"{Ns}.solutioncomponent", ["solutioncomponentid"] = "f6c5b" },
+                     new JsonObject { ["@odata.type"] = $"{Ns}.solutioncomponent", ["solutioncomponentid"] = null },
+                     new JsonArray(id),
+                 })
+            bodies.Add(("RemoveSolutionComponent", Raw(RemoveWith(component))));
+        foreach (var solution in new[] { "", "f6c5bnosuch", "f6c5bmanaged", "Default" })
+            bodies.Add(("RemoveSolutionComponent", Raw(RemoveWith(Component(id), solution))));
+        bodies.Add(("RemoveSolutionComponent", "{}"));
+        foreach (var (action, json) in bodies)
+            foreach (var ieee in new[] { false, true })
+                yield return (action, json, ieee);
+    }
+
+    /// <summary>
+    /// Each body of PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent (<see cref="ComponentBodies"/>) that builds
+    /// a request builds through <see cref="ActionController.ToDoorRequest"/> the model twin of today's request
+    /// (<see cref="SdkMessages.ToModel(OrganizationRequest)"/> of <see cref="ActionController.ToRequest"/>): the same name, the same keys in
+    /// order, equal values of the same CLR types; each body today refuses is refused alike, the same exception type and text
+    /// (S.2f6c5b1, Decision 6).
+    /// </summary>
+    [Fact]
+    public void Component_requests_are_the_model_twins_of_todays()
+    {
+        var compared = 0;
+        var refused = 0;
+        var actions = new HashSet<string>();
+        using (new AssertionScope())
+        {
+            foreach (var (action, json, ieee) in ComponentBodies())
+            {
+                var label = $"{action} {json} ieee={ieee}";
+                OrganizationRequest? today = null;
+                Request? door = null;
+                var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
+                Describe(doorFault).Should().Be(Describe(todayFault), label);
+                if (today is null || door is null)
+                {
+                    refused++;
+                    continue;
+                }
+                Same(door, today, label);
+                actions.Add(action);
+                compared++;
+            }
+        }
+        actions.Should().BeEquivalentTo(["PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent"]);
+        compared.Should().BeGreaterThan(60);
+        refused.Should().BeGreaterThan(60);
+    }
+
     /// <summary>
     /// A function input with two faults answers today's first text: an unknown parameter and a missing one; a parameter given twice and
     /// an alias without a value, in both orders.
@@ -271,10 +428,12 @@ public class UnboundDoorRequestTests
     }
 
     /// <summary>
-    /// <c>PostAsync</c> sends each of the eight door actions to the organization service's model door (<c>ExecuteAsync(Request)</c>,
+    /// <c>PostAsync</c> sends each of the door actions to the organization service's model door (<c>ExecuteAsync(Request)</c>,
     /// never the SDK member), and <c>PatchAsync</c> each patch action; the actions not on the door yet still reach the SDK member
     /// (<c>ExecuteAsync(OrganizationRequest)</c>). The service is an uninitialized <see cref="Xrmd.Core.OrganizationService"/>: its first
-    /// check fails on the missing collaborator, and the fault's stack shows which member was entered (S.2f6c5a, Decision 6).
+    /// check fails on the missing collaborator, and the fault's stack shows which member was entered (S.2f6c5a, Decision 6). PublishXml,
+    /// PublishAllXml, AddSolutionComponent and RemoveSolutionComponent are door actions now, so twelve actions reach the door;
+    /// UpdateOptionValue and DeleteAndPromote remain the examples of the SDK member (S.2f6c5b1, Decision 6).
     /// </summary>
     [Fact]
     public async Task Door_posts_reach_the_model_door()
@@ -293,7 +452,10 @@ public class UnboundDoorRequestTests
             ("GetTrackingTokenEmail", "{}", true),
             ("UpdateOptionValue", """{ "EntityLogicalName": "account", "AttributeLogicalName": "x", "Value": 1 }""", false),
             ("DeleteAndPromote", """{ "UniqueName": "f6c5a" }""", false),
-            ("PublishAllXml", "{}", false),
+            ("PublishAllXml", "{}", true),
+            ("PublishXml", """{ "ParameterXml": "<importexportxml/>" }""", true),
+            ("AddSolutionComponent", $$"""{ "ComponentId": "{{Id}}", "ComponentType": 61, "SolutionUniqueName": "f6c5a" }""", true),
+            ("RemoveSolutionComponent", $$"""{ "SolutionComponent": { "@odata.type": "{{Ns}}.solutioncomponent", "solutioncomponentid": "{{Id}}" }, "ComponentType": 61, "SolutionUniqueName": "f6c5a" }""", true),
         ];
         var doors = 0;
         using (new AssertionScope())
@@ -310,7 +472,7 @@ public class UnboundDoorRequestTests
                 Entered(fault, patch).Should().Be("model door", patch);
             }
         }
-        doors.Should().Be(8);
+        doors.Should().Be(12);
     }
 
     private static Microsoft.AspNetCore.Http.DefaultHttpContext Context(string json)
