@@ -1021,9 +1021,10 @@ public sealed class WebApiComponentProbeTests(XrmdFixture fx, Xunit.Abstractions
     /// <summary>
     /// The four messages are names of <see cref="Xrmd.WebApi.ActionController"/>'s <c>DoorMessage</c> (so their routes send the model
     /// request) and each passes the filter of the organization service's model door: a request of that name with no parameter is never
-    /// answered with the door's <see cref="NotSupportedException"/>. An option value operation (InsertOptionValue, for an unknown global
-    /// choice) and a solution operation (ImportSolution with <c>{}</c>, refused before any import), not on the door, still reach the SDK
-    /// member: one POST each answers the SDK member's fault (status, code and message) for the same request (S.2f6c5b1, Decision 5).
+    /// answered with the door's <see cref="NotSupportedException"/>. One POST of an option value operation (InsertOptionValue, for an
+    /// unknown global choice), now on the door, answers what the SDK member answers for the same request (S.2f6c5b2, Decision 8); one of a
+    /// solution operation (ImportSolution with <c>{}</c>, refused before any import), not on the door, still reaches the SDK member: each
+    /// answers the SDK member's fault (status, code and message) for the same request (S.2f6c5b1, Decision 5).
     /// </summary>
     [Fact]
     public async Task Component_routes_send_only_door_messages()

@@ -10,6 +10,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
 
 namespace Xrmd.WebApi.Tests;
@@ -35,7 +36,7 @@ public class ActionTwinTests
 
     /// <summary>
     /// The operations sent through the organization service's model door, in the enum's order: the fourteen of S.2f6c5a (Decision 6) and
-    /// the publish and solution component actions (S.2f6c5b1, Decision 6).
+    /// the publish and solution component actions (S.2f6c5b1, Decision 6), then the option value actions (S.2f6c5b2, Decision 8).
     /// </summary>
     private static readonly string[] DoorNames =
     [
@@ -43,10 +44,11 @@ public class ActionTwinTests
         "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue", "RetrieveFormattedImportJobResults", "RetrieveExchangeRate",
         "GetTrackingTokenEmail", "CloneAsPatch", "CloneAsSolution",
         "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent",
+        "InsertOptionValue", "UpdateOptionValue",
     ];
 
     /// <summary>The parameter kinds the model reader has no value for yet (S.2f6c5a, Decision 6).</summary>
-    private static readonly string[] SdkOnlyKinds = ["EntityCollection", "SolutionParameters", "LayerDesiredOrder", "ExportComponentsParams", "Label"];
+    private static readonly string[] SdkOnlyKinds = ["EntityCollection", "SolutionParameters", "LayerDesiredOrder", "ExportComponentsParams"];
 
     /// <summary>The tables of <c>ActionRoutingTests</c> and <c>FileRoutingTests</c>: <c>account</c> and <c>solutioncomponent</c>.</summary>
     private static readonly FakeStore Store = new(
@@ -302,7 +304,8 @@ public class ActionTwinTests
     /// For every body of every action, with <c>IEEE754Compatible</c> on and off: <see cref="ActionController.ToRequest"/> answers the
     /// request today's loop answers (name, keys in order, values by <see cref="ValueText"/>), or the same fault; for a door operation,
     /// <see cref="ActionController.ToDoorRequest"/> answers <see cref="SdkMessages.ToModel(OrganizationRequest)"/> of it (name, keys in
-    /// order, equal values of the same CLR types), or throws the same exception type with the same text.
+    /// order, equal values of the same CLR types), an SDK <see cref="Label"/> expected as its model <see cref="SdkTwin.Model(Label)"/>
+    /// (the conversion of the SDK member's shim, S.2f6c5b2, Decision 8), or throws the same exception type with the same text.
     /// </summary>
     [Fact]
     public void Request_reader_twins_agree()
@@ -339,8 +342,9 @@ public class ActionTwinTests
                     var expected = today.ToModel();
                     model.Name.Should().Be(expected.Name, label);
                     model.Parameters.Keys.Should().Equal(expected.Parameters.Keys, label);
-                    foreach (var (key, value) in expected.Parameters)
+                    foreach (var (key, sdkValue) in expected.Parameters)
                     {
+                        var value = sdkValue is Label sdkLabel ? SdkTwin.Model(sdkLabel) : sdkValue;
                         (model.Parameters[key]?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
                         model.Parameters[key].Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
                     }
@@ -377,7 +381,8 @@ public class ActionTwinTests
     // ---- the door operations ---------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The door operations are the eighteen names of <see cref="DoorNames"/> (S.2f6c5a, Decision 6; S.2f6c5b1, Decision 6), the
+    /// The door operations are the twenty names of <see cref="DoorNames"/> (S.2f6c5a, Decision 6; S.2f6c5b1, Decision 6; S.2f6c5b2,
+    /// Decision 8), the
     /// <c>SolutionComponent</c> of RemoveSolutionComponent read as <c>ComponentId</c>; each parameter of each is of a kind the model
     /// reader answers; the model reader refuses the kinds without a model value yet with an
     /// <see cref="InvalidOperationException"/>; <see cref="ActionController.ToDoorRequest"/> takes the door's actions only,
@@ -392,7 +397,7 @@ public class ActionTwinTests
         DoorNames.Should().BeSubsetOf(Operations.Select(o => o.Name).Concat(PatchActions));
 
         var doorOperations = Operations.Where(o => DoorNames.Contains(o.Name)).ToList();
-        doorOperations.Should().HaveCount(16, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
+        doorOperations.Should().HaveCount(18, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
         foreach (var operation in doorOperations)
             foreach (var parameter in operation.Parameters)
                 SdkOnlyKinds.Should().NotContain(parameter.Kind, $"{operation.Name}.{parameter.Name}");

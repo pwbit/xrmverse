@@ -421,9 +421,10 @@ public sealed class OrganizationComponentDoorTests(XrmdFixture fx, Xunit.Abstrac
     /// <summary>
     /// Each of the four names, as a request with no parameter, answers through the door what <c>ExecuteAsync(OrganizationRequest)</c>
     /// answers (the same answer, or the same fault type, code, status and text), never the door's <see cref="NotSupportedException"/>.
-    /// <c>publishXml</c>, <c>PUBLISHALLXML</c>, <c>addSolutionComponent</c>, <c>removesolutioncomponent</c>, <c>InsertOptionValue</c> and
-    /// <c>UpdateOptionValue</c> are refused by the door with that exception, its text unchanged (names compared ordinal); a custom API of the
-    /// arrangement of <see cref="OrganizationCustomApiDoorTests"/> still passes (S.2f6c5b1, Decision 4). The API takes the ids 9150 to 9199
+    /// <c>publishXml</c>, <c>PUBLISHALLXML</c>, <c>addSolutionComponent</c> and <c>removesolutioncomponent</c> are refused by the door with
+    /// that exception, its text unchanged (names compared ordinal); a custom API of the arrangement of
+    /// <see cref="OrganizationCustomApiDoorTests"/> still passes (S.2f6c5b1, Decision 4). InsertOptionValue and UpdateOptionValue pass the
+    /// door since S.2f6c5b2 (<see cref="OrganizationOptionValueDoorTests"/> checks them and their casings). The API takes the ids 9150 to 9199
     /// of <see cref="ApiProbe.Fixed"/>.
     /// </summary>
     [Fact]
@@ -443,7 +444,7 @@ public sealed class OrganizationComponentDoorTests(XrmdFixture fx, Xunit.Abstrac
                 door.Should().NotStartWith(nameof(NotSupportedException), name);
                 door.Should().Be(sdk, name);
             }
-            foreach (var name in new[] { "publishXml", "PUBLISHALLXML", "addSolutionComponent", "removesolutioncomponent", "InsertOptionValue", "UpdateOptionValue" })
+            foreach (var name in new[] { "publishXml", "PUBLISHALLXML", "addSolutionComponent", "removesolutioncomponent" })
                 await OrganizationCustomApiDoorTests.AsCallerAsync(kit, fx.AdminObjectId, (service, _) => RefusedAsync(service, name));
 
             await apis.ApisAsync(ApiProbe.Global);

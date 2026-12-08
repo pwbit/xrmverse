@@ -1,0 +1,756 @@
+==== http ====
+=== as the administrator ===
+--- InsertOptionValue, the global choice
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000002}
+--- InsertOptionValue, IEEE754Compatible=true
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000003}
+--- InsertOptionValue, an instance annotation
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000004}
+--- InsertOptionValue, a Label with @odata.type
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"@odata.type":"Microsoft.Dynamics.CRM.Label"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000005}
+--- InsertOptionValue, every parameter
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000100,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}]},"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000100}
+--- InsertOptionValue, the parameters in another order
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}]},"OptionSetName":"new_f6c5b2choice"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000101}
+--- InsertOptionValue, the Picklist
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000002}
+--- InsertOptionValue, the MultiSelectPicklist
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000002}
+--- UpdateOptionValue, the global choice
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, IEEE754Compatible=true
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, an instance annotation
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, every parameter
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"MergeLabels":true,"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the colour cleared
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000001,"Color":null,"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the Picklist
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the MultiSelectPicklist
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Value":100000000,"Color":"#ABCDEF","MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the kept statuscode
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"statuscode","Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+=== as f6c5b2 customizer ===
+--- InsertOptionValue, the global choice
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000102}
+--- InsertOptionValue, IEEE754Compatible=true
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000103}
+--- InsertOptionValue, an instance annotation
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000104}
+--- InsertOptionValue, a Label with @odata.type
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"@odata.type":"Microsoft.Dynamics.CRM.Label"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000105}
+--- InsertOptionValue, every parameter
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000110,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}]},"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000110}
+--- InsertOptionValue, the parameters in another order
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}]},"OptionSetName":"new_f6c5b2choice"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000111}
+--- InsertOptionValue, the Picklist
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000003}
+--- InsertOptionValue, the MultiSelectPicklist
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000003}
+--- UpdateOptionValue, the global choice
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, IEEE754Compatible=true
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, an instance annotation
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, every parameter
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"MergeLabels":true,"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the colour cleared
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000001,"Color":null,"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the Picklist
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the MultiSelectPicklist
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Value":100000000,"Color":"#ABCDEF","MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the kept statuscode
+> (as f6c5b2 customizer)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"statuscode","Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+=== as f6c5b2 choices ===
+--- InsertOptionValue, the global choice
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000112}
+--- InsertOptionValue, IEEE754Compatible=true
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000113}
+--- InsertOptionValue, an instance annotation
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000114}
+--- InsertOptionValue, a Label with @odata.type
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"@odata.type":"Microsoft.Dynamics.CRM.Label"}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000115}
+--- InsertOptionValue, every parameter
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000120,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}]},"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000120}
+--- InsertOptionValue, the parameters in another order
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}]},"OptionSetName":"new_f6c5b2choice"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000121}
+--- InsertOptionValue, the Picklist
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, the MultiSelectPicklist
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the global choice
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, IEEE754Compatible=true
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, an instance annotation
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, every parameter
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"MergeLabels":true,"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the colour cleared
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000001,"Color":null,"MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- UpdateOptionValue, the Picklist
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the MultiSelectPicklist
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Value":100000000,"Color":"#ABCDEF","MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the kept statuscode
+> (as f6c5b2 choices)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"statuscode","Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+=== as f6c5b2 reader ===
+--- InsertOptionValue, the global choice
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, IEEE754Compatible=true
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, an instance annotation
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, a Label with @odata.type
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"@odata.type":"Microsoft.Dynamics.CRM.Label"}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, every parameter
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000130,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}]},"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, the parameters in another order
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}]},"OptionSetName":"new_f6c5b2choice"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, the Picklist
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- InsertOptionValue, the MultiSelectPicklist
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}]}}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the global choice
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, IEEE754Compatible=true
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json; IEEE754Compatible=true
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, an instance annotation
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"@odata.context":"f6c5b2","OptionSetName":"new_f6c5b2choice","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, every parameter
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"Color":"#0A0B0C","OptionSetName":"new_f6c5b2choice","ExternalValue":null,"IsHidden":false,"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"MergeLabels":true,"ParentValues":[],"SolutionUniqueName":"f6c5b2solution"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the colour cleared
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000001,"Color":null,"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity \u0027GlobalOptionSetDefinitions\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the Picklist
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the MultiSelectPicklist
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2multi","Value":100000000,"Color":"#ABCDEF","MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UpdateOptionValue, the kept statuscode
+> (as f6c5b2 reader)
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"statuscode","Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}]},"MergeLabels":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity \u0027Attributes\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+==== organization service ====
+=== ExecuteAsync(OrganizationRequest) ===
+InsertOptionValue, the typed request, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000122
+InsertOptionValue, the typed request, the Picklist: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000004
+InsertOptionValue, the typed request as the schema diff builds it (a global choice, a value): OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000200
+InsertOptionValue, the typed request as the schema diff builds it (a column, a value): OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000200
+InsertOptionValue, the typed request as the migration import builds it (OptionSetName null, a column): OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000201
+UpdateOptionValue, the typed request, the global choice: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, the typed request, the MultiSelectPicklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, the typed request with no other property set: OK UpdateOptionValueResponse "UpdateOptionValue"
+InsertOptionValue, a plain request with Color: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000201
+UpdateOptionValue, a plain request with Color empty: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+insertoptionvalue, the name in another casing: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000202
+INSERTOPTIONVALUE, the name in another casing: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000203
+insertOptionValue, the name in another casing: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000204
+updateoptionvalue, the name in another casing: OK UpdateOptionValueResponse "UpdateOptionValue"
+UPDATEOPTIONVALUE, the name in another casing: OK UpdateOptionValueResponse "UpdateOptionValue"
+updateOptionValue, the name in another casing: OK UpdateOptionValueResponse "UpdateOptionValue"
+InsertOptionValue, the global choice, f6c5b2 customizer: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000205
+InsertOptionValue, the Picklist, f6c5b2 customizer: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000202
+UpdateOptionValue, the global choice, f6c5b2 customizer: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, the Picklist, f6c5b2 customizer: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, the kept statuscode, f6c5b2 customizer: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, the global choice, f6c5b2 choices: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000206
+InsertOptionValue, the Picklist, f6c5b2 choices: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, the global choice, f6c5b2 choices: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, the Picklist, f6c5b2 choices: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, the kept statuscode, f6c5b2 choices: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, the global choice, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity 'GlobalOptionSetDefinitions'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+InsertOptionValue, the Picklist, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, the global choice, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity 'GlobalOptionSetDefinitions'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, the Picklist, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, the kept statuscode, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+=== MetadataOperations.ExecuteAsync(OrganizationRequest, …) ===
+InsertOptionValue, no session: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000207
+UpdateOptionValue, no session: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, no session, a value the choice does not have: XrmdFaultException|0x80040217|404|Option value 7 does not exist in global option set 'new_f6c5b2choice'.
+insertoptionvalue, the name in another casing, no session: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000203
+UPDATEOPTIONVALUE, the name in another casing, no session: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, a caller's session rolled back, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000300
+InsertOptionValue, a caller's session rolled back, the Picklist: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000300
+UpdateOptionValue, a caller's session rolled back, the MultiSelectPicklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, a caller's session rolled back, a value the choice does not have: XrmdFaultException|0x80040203|400|Option value 7 does not exist in global option set 'new_f6c5b2choice'.
+the session rolled back
+  read choice: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#GlobalOptionSetDefinitions/$entity","@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Two","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Second","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000005,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000100,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000101,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000102,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000103,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000104,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000105,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000110,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000111,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000112,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000113,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000114,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000115,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000120,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000121,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000122,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"L","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"L","LanguageCode":1033}},"Color":"#010203","ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000204,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000205,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000206,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000207,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6c5b2 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6c5b2choice","OptionSetType":"Picklist","MetadataId":"{a:choice}"}
+  read column new_f6c5b2pick: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.PicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#0F0F0F","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"K","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"K","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Pick","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2pick","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Pick","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2pick}"}
+  read column new_f6c5b2multi: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#ABCDEF","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Multi","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2multi","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Multi","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2multi}"}
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, a caller's session committed, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000301
+InsertOptionValue, a caller's session committed, the Picklist: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000301
+UpdateOptionValue, a caller's session committed, the MultiSelectPicklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, a caller's session committed, a value the choice does not have: XrmdFaultException|0x80040203|400|Option value 7 does not exist in global option set 'new_f6c5b2choice'.
+the session committed
+  read choice: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#GlobalOptionSetDefinitions/$entity","@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Two","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Second","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000005,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000100,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000101,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000102,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000103,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000104,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000105,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000110,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000111,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000112,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000113,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000114,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000115,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000120,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000121,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000122,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"L","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"L","LanguageCode":1033}},"Color":"#010203","ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000204,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000205,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000206,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000207,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000301,"Label":{"LocalizedLabels":[{"Label":"Session committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Session committed","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6c5b2 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6c5b2choice","OptionSetType":"Picklist","MetadataId":"{a:choice}"}
+  read column new_f6c5b2pick: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.PicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#0F0F0F","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"K","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"K","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000301,"Label":{"LocalizedLabels":[{"Label":"Session committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Session committed","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Pick","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2pick","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Pick","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2pick}"}
+  read column new_f6c5b2multi: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#ABCDEF","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Two committed","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Multi","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2multi","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Multi","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2multi}"}
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, Caller.Internal, no session: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000302
+UpdateOptionValue, Caller.Internal, no session: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+=== a managed layer of the probe's own ===
+the managed layers laid on the choice and the Picklist, IsCustomizable 1
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+InsertOptionValue, Caller.Internal, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000303
+UpdateOptionValue, Caller.Internal, the Picklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+InsertOptionValue, the administrator, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000304
+UpdateOptionValue, the administrator, the Picklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: Active, component_type 9, no payload
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: Active, component_type 2, no payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+--- InsertOptionValue over the Web API, the Picklist
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"Layered web","LanguageCode":1033}]}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.InsertOptionValueResponse","NewOptionValue":100000302}
+--- UpdateOptionValue over the Web API, the global choice
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Color":"#336699","MergeLabels":true}
+< 204 NoContent
+< OData-Version: 4.0
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: Active, component_type 9, no payload
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: Active, component_type 2, no payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+the managed layers laid on the choice and the Picklist, IsCustomizable 0
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+InsertOptionValue, Caller.Internal, the global choice: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000305
+UpdateOptionValue, Caller.Internal, the Picklist: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+InsertOptionValue, the administrator, the global choice: XrmdFaultException|0x80040203|400|The global option set 'new_f6c5b2choice' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+UpdateOptionValue, the administrator, the Picklist: XrmdFaultException|0x80040203|400|The attribute 'new_f6c5b2opt.new_f6c5b2pick' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+--- InsertOptionValue over the Web API, the Picklist
+> POST /api/data/v9.2/InsertOptionValue
+> Content-Type: application/json
+> {"EntityLogicalName":"new_f6c5b2opt","AttributeLogicalName":"new_f6c5b2pick","Label":{"LocalizedLabels":[{"Label":"Layered web","LanguageCode":1033}]}}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The attribute \u0027new_f6c5b2opt.new_f6c5b2pick\u0027 cannot be customized: the managed solution \u0027{a:managed layer owner}\u0027 delivers it with IsCustomizable set to false."}}
+--- UpdateOptionValue over the Web API, the global choice
+> POST /api/data/v9.2/UpdateOptionValue
+> Content-Type: application/json
+> {"OptionSetName":"new_f6c5b2choice","Value":100000000,"Color":"#336699","MergeLabels":true}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The global option set \u0027new_f6c5b2choice\u0027 cannot be customized: the managed solution \u0027{a:managed layer owner}\u0027 delivers it with IsCustomizable set to false."}}
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+    layer choice: managed layer owner, component_type 9, a payload
+    layer column new_f6c5b2pick: managed layer owner, component_type 2, a payload
+InsertOptionValue, no session, the global choice, f6c5b2 customizer: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000306
+InsertOptionValue, no session, the Picklist, f6c5b2 customizer: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000303
+UpdateOptionValue, no session, the global choice, f6c5b2 customizer: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, no session, the Picklist, f6c5b2 customizer: OK UpdateOptionValueResponse "UpdateOptionValue"
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, no session, the global choice, f6c5b2 choices: OK InsertOptionValueResponse "InsertOptionValue" NewOptionValue=Int32:100000307
+InsertOptionValue, no session, the Picklist, f6c5b2 choices: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, no session, the global choice, f6c5b2 choices: OK UpdateOptionValueResponse "UpdateOptionValue"
+UpdateOptionValue, no session, the Picklist, f6c5b2 choices: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 choices}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+InsertOptionValue, no session, the global choice, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity 'GlobalOptionSetDefinitions'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+InsertOptionValue, no session, the Picklist, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, no session, the global choice, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteOptionSet privilege (Id={id2}) on OTC=0 for entity 'GlobalOptionSetDefinitions'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+UpdateOptionValue, no session, the Picklist, f6c5b2 reader: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5b2 reader}, type=8) is missing prvWriteAttribute privilege (Id={id1}) on OTC=0 for entity 'Attributes'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  rows:
+    choice: f6c5b2solution, componenttype 9, rootcomponentbehavior 0
+    column new_f6c5b2multi: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    column new_f6c5b2pick: f6c5b2solution, componenttype 2, rootcomponentbehavior 0
+    Default: choice (9), column new_f6c5b2flag (2), column new_f6c5b2multi (2), column new_f6c5b2pick (2), column new_f6c5b2text (2), table (1)
+==== after the cases ====
+  read choice: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#GlobalOptionSetDefinitions/$entity","@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#336699","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Two","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Second","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000005,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000100,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000101,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000102,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000103,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000104,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000105,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000110,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000111,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000112,"Label":{"LocalizedLabels":[{"Label":"A","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"A","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000113,"Label":{"LocalizedLabels":[{"Label":"B","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"B","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000114,"Label":{"LocalizedLabels":[{"Label":"C","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"C","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000115,"Label":{"LocalizedLabels":[{"Label":"D","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"D","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000120,"Label":{"LocalizedLabels":[{"Label":"E","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"E","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Every","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Every","LanguageCode":1033}},"Color":"#0A0B0C","ExternalValue":"","IsHidden":false},{"Value":100000121,"Label":{"LocalizedLabels":[{"Label":"F","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000122,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"L","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"L","LanguageCode":1033}},"Color":"#010203","ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000204,"Label":{"LocalizedLabels":[{"Label":"M","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"M","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000205,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000206,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000207,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000301,"Label":{"LocalizedLabels":[{"Label":"Session committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Session committed","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000302,"Label":{"LocalizedLabels":[{"Label":"Internal","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Internal","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000303,"Label":{"LocalizedLabels":[{"Label":"Layered internal","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Layered internal","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000304,"Label":{"LocalizedLabels":[{"Label":"Layered","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Layered","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000305,"Label":{"LocalizedLabels":[{"Label":"Layered internal","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Layered internal","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000306,"Label":{"LocalizedLabels":[{"Label":"P","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"P","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000307,"Label":{"LocalizedLabels":[{"Label":"P","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"P","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6c5b2 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6c5b2choice","OptionSetType":"Picklist","MetadataId":"{a:choice}"}
+  read column new_f6c5b2flag: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.BooleanAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.BooleanAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.BooleanOptionSetMetadata","TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}},"AttributeType":"Boolean","AttributeTypeName":{"Value":"BooleanType"},"DisplayName":{"LocalizedLabels":[{"Label":"Flag","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2flag","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Flag","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2flag}"}
+  read column new_f6c5b2multi: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.MultiSelectPicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#ABCDEF","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Two committed","LanguageCode":1033}},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"H","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"H","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000200,"Label":{"LocalizedLabels":[{"Label":"J","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"J","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Virtual","AttributeTypeName":{"Value":"MultiSelectPicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Multi","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2multi","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Multi","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2multi}"}
+  read column new_f6c5b2pick: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.PicklistAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"Description":{"LocalizedLabels":[]},"Color":"#0F0F0F","ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false},{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000003,"Label":{"LocalizedLabels":[{"Label":"G","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"G","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000004,"Label":{"LocalizedLabels":[{"Label":"I","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"I","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000201,"Label":{"LocalizedLabels":[{"Label":"K","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"K","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000202,"Label":{"LocalizedLabels":[{"Label":"N","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"N","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000203,"Label":{"LocalizedLabels":[{"Label":"O","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"O","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000301,"Label":{"LocalizedLabels":[{"Label":"Session committed","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Session committed","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000302,"Label":{"LocalizedLabels":[{"Label":"Layered web","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Layered web","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000303,"Label":{"LocalizedLabels":[{"Label":"P","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"P","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Pick","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2pick","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Pick","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2pick}"}
+  read column new_f6c5b2text: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.StringAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","ImeMode":"Auto","MaxLength":100,"IsLocalizable":false,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6c5b2text","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6c5b2Text","IsDataSourceSecret":false,"MetadataId":"{a:column new_f6c5b2text}"}
+  read column statecode: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.StateAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.StateAttributeMetadata","OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"@odata.type":"#Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":1,"Value":0,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"@odata.type":"#Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":2,"Value":1,"Label":{"LocalizedLabels":[{"Label":"Inactive","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Inactive","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"State"},"AttributeType":"State","AttributeTypeName":{"Value":"StateType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status","LanguageCode":1033}},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":false,"IsValidODataAttribute":false,"CanBeSecuredForRead":false,"CanBeSecuredForCreate":false,"CanBeSecuredForUpdate":false,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"statecode","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"StateCode","IsDataSourceSecret":false,"MetadataId":"{a:column statecode}"}
+  read column statuscode: 200 {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6c5b2opt\u0027)/Attributes(Microsoft.Dynamics.CRM.StatusAttributeMetadata)/$entity","@odata.type":"#Microsoft.Dynamics.CRM.StatusAttributeMetadata","OptionSet":{"@odata.type":"#Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"@odata.type":"#Microsoft.Dynamics.CRM.StatusOptionMetadata","State":0,"Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"@odata.type":"#Microsoft.Dynamics.CRM.StatusOptionMetadata","State":1,"Value":2,"Label":{"LocalizedLabels":[{"Label":"Inactive","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Inactive","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Status"},"AttributeType":"Status","AttributeTypeName":{"Value":"StatusType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status Reason","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status Reason","LanguageCode":1033}},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6c5b2opt","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":false,"IsValidODataAttribute":false,"CanBeSecuredForRead":false,"CanBeSecuredForCreate":false,"CanBeSecuredForUpdate":false,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"statuscode","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"StatusCode","IsDataSourceSecret":false,"MetadataId":"{a:column statuscode}"}

@@ -386,6 +386,167 @@ public class UnboundDoorRequestTests
         refused.Should().BeGreaterThan(60);
     }
 
+    // ---- the option value actions (S.2f6c5b2) -------------------------------------------------------------------------------------
+
+    /// <summary>A <c>Microsoft.Dynamics.CRM.Label</c> body with one localized label.</summary>
+    private static JsonObject OptionLabel(string text, int language = 1033) =>
+        new() { ["LocalizedLabels"] = new JsonArray(new JsonObject { ["Label"] = text, ["LanguageCode"] = language }) };
+
+    /// <summary>
+    /// The POST bodies of InsertOptionValue and UpdateOptionValue: on the global choice and on a column, each parameter missing,
+    /// <c>null</c>, of another JSON type, with an annotation, in another casing and given twice; an unknown parameter; <c>{}</c>;
+    /// <c>Label</c> and <c>Description</c> a string, <c>{ "LocalizedLabels": 5 }</c>, <c>[]</c>, <c>{ "LocalizedLabels": null }</c>,
+    /// a localized label <c>null</c>, without text, with a <c>null</c> text, with <c>LanguageCode</c> 0 or without it, with
+    /// <c>UserLocalizedLabel</c>, <c>IsManaged</c>, <c>MetadataId</c>, <c>HasChanged</c>, <c>@odata.type</c> annotations and an unknown
+    /// property, in two languages; <c>ParentValues</c> <c>[]</c>, <c>[1]</c>, <c>["a"]</c>; <c>ExternalValue</c> <c>null</c> and
+    /// <c>"x"</c>; <c>IsHidden</c> <c>false</c> and <c>true</c>; a malformed and a lower case colour; both <c>OptionSetName</c> and the
+    /// column, neither; with and without <c>IEEE754Compatible</c> (S.2f6c5b2, Decision 7).
+    /// </summary>
+    private static IEnumerable<(string Action, string Json, bool Ieee754)> OptionBodies()
+    {
+        var bodies = new List<(string, string)>();
+        foreach (var update in new[] { false, true })
+        {
+            var action = update ? "UpdateOptionValue" : "InsertOptionValue";
+            ComponentParameter[] common =
+            [
+                new("Color", () => "#0078D4", () => 5, () => "#FFFFFF", "Edm.String"),
+                new("ExternalValue", () => "x", () => true, () => "y", "Edm.String"),
+                new("IsHidden", () => false, () => "false", () => true, "Edm.Boolean"),
+                new("Value", () => 100000000, () => "100000000", () => 100000001, "Edm.Int32"),
+                new("Label", () => OptionLabel("L"), () => "L", () => OptionLabel("First"), $"#{Ns}.Label"),
+                new("Description", () => OptionLabel("D"), () => new JsonArray(), () => OptionLabel("First"), $"#{Ns}.Label"),
+                .. update ? (ComponentParameter[])[new("MergeLabels", () => true, () => 1, () => false, "Edm.Boolean")] : [],
+                new("ParentValues", () => new JsonArray(), () => new JsonArray("a"), () => new JsonArray(1), "Collection(Edm.Int32)"),
+                new("SolutionUniqueName", () => "f6c5b2solution", () => 1, () => "f6c5b2other", "Edm.String"),
+            ];
+            ComponentParameter[] global = [new("OptionSetName", () => "new_f6c5b2choice", () => 1, () => "new_f6c5b2other", "Edm.String"), .. common];
+            ComponentParameter[] column =
+            [
+                new("EntityLogicalName", () => "new_f6c5b2opt", () => 1, () => "account", "Edm.String"),
+                new("AttributeLogicalName", () => "new_f6c5b2pick", () => false, () => "new_f6c5b2multi", "Edm.String"),
+                .. common,
+            ];
+            bodies.AddRange(ByOne(global).Select(b => (action, b)));
+            bodies.AddRange(ByOne(column).Select(b => (action, b)));
+
+            (string Name, JsonNode? Value)[] With(params (string Name, JsonNode? Value)[] more) =>
+                [("OptionSetName", "new_f6c5b2choice"), .. update ? (ValueTuple<string, JsonNode?>[])[("Value", 100000000), ("MergeLabels", true)] : [], .. more];
+            var labels = new JsonNode?[]
+            {
+                "L", 5, new JsonArray(), new JsonObject(), JsonNode.Parse("""{ "LocalizedLabels": 5 }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": null }"""), JsonNode.Parse("""{ "LocalizedLabels": [] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [null] }"""), JsonNode.Parse("""{ "LocalizedLabels": [5] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "LanguageCode": 1033 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": null, "LanguageCode": 1033 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "", "LanguageCode": 1033 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 0 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": -1 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L" }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": "1033" }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": 5, "LanguageCode": 1033 }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }, { "Label": "Lf", "LanguageCode": 1036 }] }"""),
+                JsonNode.Parse("""
+                    { "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }],
+                      "UserLocalizedLabel": { "Label": "U", "LanguageCode": 1033 } }
+                    """),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }], "UserLocalizedLabel": null }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }], "UserLocalizedLabel": { "Label": "U" } }"""),
+                JsonNode.Parse("""
+                    { "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033, "IsManaged": true,
+                                            "MetadataId": "d0d0d0d0-0000-4000-8000-00f6c5b27200", "HasChanged": false }] }
+                    """),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033, "IsManaged": null, "MetadataId": null }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033, "MetadataId": "x" }] }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }], "IsManaged": true }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }], "Foo": 1 }"""),
+                JsonNode.Parse("""{ "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033, "Foo": 1 }] }"""),
+                JsonNode.Parse("""
+                    { "@odata.type": "#Microsoft.Dynamics.CRM.Label",
+                      "LocalizedLabels": [{ "@odata.type": "#Microsoft.Dynamics.CRM.LocalizedLabel", "Label": "L", "LanguageCode": 1033 }] }
+                    """),
+                JsonNode.Parse("""{ "@odata.type": "Microsoft.Dynamics.CRM.Label", "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }] }"""),
+                JsonNode.Parse("""{ "@odata.type": "#Microsoft.Dynamics.CRM.LocalizedLabel", "LocalizedLabels": [] }"""),
+                JsonNode.Parse("""{ "localizedlabels": [{ "label": "L", "languagecode": 1033 }] }"""),
+            };
+            foreach (var label in labels)
+            {
+                bodies.Add((action, Raw(With(("Label", label?.DeepClone())))));
+                bodies.Add((action, Raw(With(("Label", OptionLabel("L")), ("Description", label?.DeepClone())))));
+            }
+            foreach (var parents in new JsonNode?[] { new JsonArray(), new JsonArray(1), new JsonArray("a"), new JsonArray(1, 2), new JsonArray((JsonNode?)null) })
+                bodies.Add((action, Raw(With(("Label", OptionLabel("L")), ("ParentValues", parents)))));
+            foreach (var external in new JsonNode?[] { null, "x", "" })
+                bodies.Add((action, Raw(With(("Label", OptionLabel("L")), ("ExternalValue", external)))));
+            foreach (var hidden in new JsonNode?[] { false, true, null })
+                bodies.Add((action, Raw(With(("Label", OptionLabel("L")), ("IsHidden", hidden)))));
+            foreach (var color in new JsonNode?[] { "red", "#0078d4", "#0078D4", "", null, "#12345" })
+                bodies.Add((action, Raw(With(("Label", OptionLabel("L")), ("Color", color)))));
+            bodies.Add((action, Raw(With(("EntityLogicalName", "new_f6c5b2opt"), ("AttributeLogicalName", "new_f6c5b2pick"), ("Label", OptionLabel("L"))))));
+            bodies.Add((action, Raw([.. With(("Label", OptionLabel("L"))).Where(p => p.Name != "OptionSetName")])));
+            foreach (var (table, attribute) in new[] { ("new_f6c5b2opt", "new_f6c5b2text"), ("new_f6c5b2opt", "new_f6c5b2flag"),
+                                                       ("new_f6c5b2opt", "statecode"), ("new_f6c5b2nosuch", "new_nosuch") })
+                bodies.Add((action, Raw([.. With(("EntityLogicalName", table), ("AttributeLogicalName", attribute), ("Label", OptionLabel("L")))
+                    .Where(p => p.Name != "OptionSetName")])));
+            bodies.Add((action, Raw(("OptionSetName", "new_f6c5b2nosuch"), ("Value", 5), ("Label", OptionLabel("L")), ("MergeLabels", true))));
+            bodies.Add((action, "{}"));
+            bodies.Add((action, Raw(("@odata.context", "x"))));
+        }
+        foreach (var (action, json) in bodies)
+            foreach (var ieee in new[] { false, true })
+                yield return (action, json, ieee);
+    }
+
+    /// <summary>
+    /// Each body of InsertOptionValue and UpdateOptionValue (<see cref="OptionBodies"/>) that builds a request builds through
+    /// <see cref="ActionController.ToDoorRequest"/> the model twin of today's request (<see cref="SdkMessages.ToModel(OrganizationRequest)"/>
+    /// of <see cref="ActionController.ToRequest"/>, each SDK <see cref="Label"/> as its model <c>SdkTwin.Model(label)</c>, the conversion of
+    /// the SDK member's shim): the same name, the same keys in order, equal values of the same CLR types; each body today refuses is
+    /// refused alike, the same exception type and text (S.2f6c5b2, Decision 7).
+    /// </summary>
+    [Fact]
+    public void Option_requests_are_the_model_twins_of_todays()
+    {
+        var compared = 0;
+        var refused = 0;
+        var labels = 0;
+        var actions = new HashSet<string>();
+        using (new AssertionScope())
+        {
+            foreach (var (action, json, ieee) in OptionBodies())
+            {
+                var label = $"{action} {json} ieee={ieee}";
+                OrganizationRequest? today = null;
+                Request? door = null;
+                var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
+                Describe(doorFault).Should().Be(Describe(todayFault), label);
+                if (today is null || door is null)
+                {
+                    refused++;
+                    continue;
+                }
+                var expected = today.ToModel();
+                door.Name.Should().Be(expected.Name, label);
+                door.Name.Should().Be(today.RequestName, label);
+                door.Parameters.Keys.Should().Equal(expected.Parameters.Keys, label);
+                foreach (var (key, sdkValue) in expected.Parameters)
+                {
+                    var value = sdkValue is Label sdkLabel ? Xrmd.Metadata.Sdk.SdkTwin.Model(sdkLabel) : sdkValue;
+                    if (sdkValue is Label) labels++;
+                    (door.Parameters[key]?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
+                    door.Parameters[key].Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
+                }
+                actions.Add(action);
+                compared++;
+            }
+        }
+        actions.Should().BeEquivalentTo(["InsertOptionValue", "UpdateOptionValue"]);
+        compared.Should().BeGreaterThan(100);
+        refused.Should().BeGreaterThan(100);
+        labels.Should().BeGreaterThan(100);
+    }
+
     /// <summary>
     /// A function input with two faults answers today's first text: an unknown parameter and a missing one; a parameter given twice and
     /// an alias without a value, in both orders.
@@ -432,8 +593,9 @@ public class UnboundDoorRequestTests
     /// never the SDK member), and <c>PatchAsync</c> each patch action; the actions not on the door yet still reach the SDK member
     /// (<c>ExecuteAsync(OrganizationRequest)</c>). The service is an uninitialized <see cref="Xrmd.Core.OrganizationService"/>: its first
     /// check fails on the missing collaborator, and the fault's stack shows which member was entered (S.2f6c5a, Decision 6). PublishXml,
-    /// PublishAllXml, AddSolutionComponent and RemoveSolutionComponent are door actions now, so twelve actions reach the door;
-    /// UpdateOptionValue and DeleteAndPromote remain the examples of the SDK member (S.2f6c5b1, Decision 6).
+    /// PublishAllXml, AddSolutionComponent and RemoveSolutionComponent are door actions now (S.2f6c5b1, Decision 6), and InsertOptionValue
+    /// and UpdateOptionValue too (S.2f6c5b2, Decision 8), so fourteen actions reach the door; DeleteAndPromote remains the example of the
+    /// SDK member.
     /// </summary>
     [Fact]
     public async Task Door_posts_reach_the_model_door()
@@ -450,7 +612,8 @@ public class UnboundDoorRequestTests
             ("DeleteFile", $$"""{ "FileId": "{{Id}}" }""", true),
             ("SetAutoNumberSeed", $$"""{ "EntityName": "{{Table}}", "AttributeName": "{{Column}}", "Value": 2500 }""", true),
             ("GetTrackingTokenEmail", "{}", true),
-            ("UpdateOptionValue", """{ "EntityLogicalName": "account", "AttributeLogicalName": "x", "Value": 1 }""", false),
+            ("UpdateOptionValue", """{ "EntityLogicalName": "account", "AttributeLogicalName": "x", "Value": 1 }""", true),
+            ("InsertOptionValue", """{ "OptionSetName": "x", "Label": { "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }] } }""", true),
             ("DeleteAndPromote", """{ "UniqueName": "f6c5a" }""", false),
             ("PublishAllXml", "{}", true),
             ("PublishXml", """{ "ParameterXml": "<importexportxml/>" }""", true),
@@ -472,7 +635,7 @@ public class UnboundDoorRequestTests
                 Entered(fault, patch).Should().Be("model door", patch);
             }
         }
-        doors.Should().Be(12);
+        doors.Should().Be(14);
     }
 
     private static Microsoft.AspNetCore.Http.DefaultHttpContext Context(string json)

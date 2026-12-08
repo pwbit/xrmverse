@@ -1235,7 +1235,7 @@ internal sealed class CoreDump(CoreDump.Tokens? tokens = null, bool byName = fal
 
     // ---- golden files -----------------------------------------------------------------------------------------------
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         var dir = new DirectoryInfo(System.AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "xrmverse.sln"))) dir = dir.Parent;

@@ -45,10 +45,11 @@ namespace Xrmd.Core;
 /// its own callers).</item>
 /// </list>
 /// <para>
-/// A partial class in two parts (S.2f6c5b1, Decision 3). <c>MetadataOperations.Model.cs</c> names no SDK type and holds the model entry
-/// of PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
-/// (<see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>); this part keeps the SDK member, which
-/// reads those four in and answers today's typed response, and runs the other messages itself.
+/// A partial class in three parts (S.2f6c5b1, Decision 3; S.2f6c5b2, Decision 3). <c>MetadataOperations.Model.cs</c> names no SDK type and
+/// holds the model entry of PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue and
+/// UpdateOptionValue (<see cref="ExecuteAsync(Xrmd.Model.Messages.Request, Caller, DataSession?, CancellationToken)"/>);
+/// <c>MetadataOperations.OptionValues.cs</c>, SDK-free too, holds the body of the two option value messages; this part keeps the SDK
+/// member, which reads those six in and answers today's typed response, and runs the other messages itself.
 /// </para>
 /// </summary>
 public sealed partial class MetadataOperations(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard,
@@ -128,17 +129,20 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
         ArgumentNullException.ThrowIfNull(caller);
         if (IsModelMessage(request.RequestName))
         {
-            // The four messages of the model entry: the request read in, the model body, then today's typed response named as the
-            // canonical message (S.2f6c5b1, Decision 3).
-            var response = await ExecuteAsync(new SdkMirror().In(request)!, caller, session, ct);
+            // The six messages of the model entry: the request read in, the model body, then today's typed response named as the
+            // canonical message (S.2f6c5b1, Decision 3; S.2f6c5b2, Decision 4).
+            var response = await ExecuteAsync(ModelRequestOf(request), caller, session, ct);
             return response.Name switch
             {
                 "PublishXml" => new PublishXmlResponse { ResponseName = response.Name },
                 "PublishAllXml" => new PublishAllXmlResponse { ResponseName = response.Name },
                 "AddSolutionComponent" => new AddSolutionComponentResponse { ResponseName = response.Name, Results = { ["id"] = response.Results["id"] } },
                 "RemoveSolutionComponent" => new RemoveSolutionComponentResponse { ResponseName = response.Name, Results = { ["id"] = response.Results["id"] } },
+                "InsertOptionValue" => new InsertOptionValueResponse
+                    { ResponseName = response.Name, Results = { ["NewOptionValue"] = response.Results["NewOptionValue"] } },
+                "UpdateOptionValue" => new UpdateOptionValueResponse { ResponseName = response.Name },
                 _ => throw new InvalidOperationException(
-                    $"The model entry answered '{response.Name}', which is not one of its four messages (S.2f6c5b1, Decision 3)."),
+                    $"The model entry answered '{response.Name}', which is not one of its six messages (S.2f6c5b1, Decision 3; S.2f6c5b2, Decision 4)."),
             };
         }
         var name = request.RequestName ?? "";
@@ -149,8 +153,6 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
             throw new InvalidOperationException("Metadata writes need a transaction: the session has none.");
 
         var message = Canonical(name);
-        if (message is "InsertOptionValue" or "UpdateOptionValue" && !IsGlobalTarget(request))
-            demand = (PrivilegeNames.WriteAttribute, Attributes);
         await guard.DemandPrivilegeAsync(caller, demand.Privilege, demand.Kind, ct);
         // A Customer column is an attribute as well as two relationships.
         if (message == CustomerColumns.CreateMessage) await guard.DemandPrivilegeAsync(caller, PrivilegeNames.CreateAttribute, Attributes, ct);
@@ -168,10 +170,36 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
         return await InOwnSessionAsync(write.RunAsync, ct);
     }
 
-    /// <summary>InsertOptionValue or UpdateOptionValue on a global option set (a non-empty <c>OptionSetName</c>), else on an
-    /// attribute's local one.</summary>
-    private static bool IsGlobalTarget(OrganizationRequest request) =>
-        request.Parameters.TryGetValue("OptionSetName", out var name) && name is string { Length: > 0 };
+    /// <summary>
+    /// The model request of <paramref name="request"/> for the model entry: the request read in (<see cref="SdkMirror.In(OrganizationRequest)"/>),
+    /// then for InsertOptionValue and UpdateOptionValue each of <c>Label</c>, <c>Description</c>, <c>MergeLabels</c> and <c>Color</c> the
+    /// SDK request holds: an SDK <see cref="Label"/> under <c>Label</c> or <c>Description</c> becomes its model
+    /// <see cref="Xrmd.Model.Metadata.LabelSet"/>, null stays null, a model
+    /// <see cref="Xrmd.Model.Metadata.LabelSet"/> under <c>Label</c> or <c>Description</c> becomes a mark the body refuses as the SDK member
+    /// refused it, and any other value is the SDK request's own object, so a fault names the CLR type the caller gave (S.2f6c5b2, Decision 4).
+    /// </summary>
+    internal static Xrmd.Model.Messages.Request ModelRequestOf(OrganizationRequest request)
+    {
+        var model = new SdkMirror().In(request)!;
+        if (Canonical(request.RequestName!) is not ("InsertOptionValue" or "UpdateOptionValue")) return model;
+        foreach (var name in new[] { "Label", "Description", "MergeLabels", "Color" })
+        {
+            if (!request.Parameters.TryGetValue(name, out var value)) continue;
+            model.Parameters[name] = value switch
+            {
+                null => null,
+                Label label when name is "Label" or "Description" => ModelLabel(label),
+                Xrmd.Model.Metadata.LabelSet set when name is "Label" or "Description" => new NotAnSdkLabel(set.GetType().Name),
+                _ => value,
+            };
+        }
+        return model;
+    }
+
+    /// <summary>The model of an SDK <see cref="Label"/> through its JSON, as the SDK twins convert a label (S.2f6c5b2, Decision 4).</summary>
+    private static Xrmd.Model.Metadata.LabelSet ModelLabel(Label label) =>
+        System.Text.Json.JsonSerializer.Deserialize<Xrmd.Model.Metadata.LabelSet>(
+            System.Text.Json.JsonSerializer.Serialize(label, MetadataSerializer.Options), Xrmd.Model.Metadata.MetadataJson.Options)!;
 
     /// <summary>
     /// A system component: an attribute of a system (seeded) entity, or a system attribute of any entity (primary key and
@@ -340,8 +368,6 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
                     await Store.UpdateOptionSetAsync(session, optionSet, ct);
                     await TrackChangedAsync(session, ComponentType.OptionSet, OptionSetIdOf(optionSet.Name), ct);
                     return new UpdateOptionSetResponse { ResponseName = Message };
-                case "InsertOptionValue": return await InsertOptionValueAsync(session, ct);
-                case "UpdateOptionValue": return await UpdateOptionValueAsync(session, ct);
                 case "DeleteEntity": return await DeleteEntityAsync(session, ct);
                 case "DeleteAttribute":
                     var deletedFrom = String("EntityLogicalName");
@@ -577,224 +603,6 @@ public sealed partial class MetadataOperations(IMetadataStore store, IDbConnecti
                 ResponseName = Message, Results = { ["OptionSetId"] = MetadataStore.OptionSetId(optionSet.Name!) },
             };
         }
-
-        /// <summary>
-        /// Adds one option to a global option set (<c>OptionSetName</c>) or to the local option set of a Picklist or
-        /// MultiSelect attribute (<c>EntityLogicalName</c>, <c>AttributeLogicalName</c>); without <c>Value</c>, the next
-        /// value from <see cref="FirstOptionValue"/>. A value already in the set is 412 DuplicateRecord. A non-empty
-        /// <c>Color</c> parameter (the SDK request has no property for it) is the option's colour.
-        /// </summary>
-        private async Task<OrganizationResponse> InsertOptionValueAsync(DataSession session, CancellationToken ct)
-        {
-            var label = Parameter<Label>("Label");
-            var description = OptionalParameter<Label>("Description");
-            int? given = Request.Parameters.TryGetValue("Value", out var v) && v is int value ? value : null;
-            var color = ColorParameter();
-            DemandNoUnsupportedOptionParameters();
-
-            var target = OptionTargetOf(update: false);
-            var values = (target.OptionSet?.Options ?? []).Select(x => x.Value).OfType<int>().ToList();
-            if (given is { } taken && values.Contains(taken))
-                throw Duplicate($"The value {taken} is already used by an option of the option set.");
-            var newValue = given ?? Math.Max(FirstOptionValue, values.Count == 0 ? FirstOptionValue : values.Max() + 1);
-            var option = new OptionMetadata(WithUserLabel(MetadataSerializer.Clone(label)), newValue);
-            if (description is not null) option.Description = WithUserLabel(MetadataSerializer.Clone(description));
-            if (color is { Length: > 0 }) option.Color = color;
-            OptionColor.Demand(target.Owner, option);
-
-            await WriteOptionAsync(session, target, option, replaceLabels: false, ct);
-            return new InsertOptionValueResponse { ResponseName = Message, Results = { ["NewOptionValue"] = newValue } };
-        }
-
-        /// <summary>
-        /// Changes the label, description and colour of one option (<c>Value</c>, required) of a global option set
-        /// (<c>OptionSetName</c>) or of the local option set of a Picklist, MultiSelect or Status attribute
-        /// (<c>EntityLogicalName</c>, <c>AttributeLogicalName</c>). With <c>MergeLabels</c> the localized labels given replace
-        /// those of their languages and the others stay; without it the label given is the whole label. A parameter not given
-        /// leaves its property; <c>Color</c> given empty (or null) clears the colour. As only labels and the colour change, a
-        /// caller that is not unrestricted may update the option of a system component.
-        /// </summary>
-        /// <exception cref="XrmdFaultException">404 ObjectDoesNotExist for a value the option set does not have (400 in a
-        /// caller's session); 400 for a missing <c>Value</c>, a <c>Label</c> without localized labels, a State or Boolean
-        /// attribute, a malformed colour, or <c>ParentValues</c>, <c>ExternalValue</c>, <c>IsHidden</c> true.</exception>
-        private async Task<OrganizationResponse> UpdateOptionValueAsync(DataSession session, CancellationToken ct)
-        {
-            var value = Request.Parameters.TryGetValue("Value", out var v) && v is int given
-                ? given
-                : throw XrmdFaultException.InvalidArgument($"Required parameter 'Value' of request '{Request.RequestName}' is missing or not an Int32.");
-            var label = OptionalParameter<Label>("Label");
-            if (label is { LocalizedLabels.Count: 0 })
-                throw XrmdFaultException.InvalidArgument(
-                    $"Parameter 'Label' of request '{Request.RequestName}' has no localized label: an option keeps a label (leave Label out to keep it).");
-            var description = OptionalParameter<Label>("Description");
-            var merge = OptionalParameter<object>("MergeLabels") switch
-            {
-                null => false,
-                bool flag => flag,
-                var other => throw XrmdFaultException.InvalidArgument(
-                    $"Parameter 'MergeLabels' of request '{Request.RequestName}' must be a Boolean, not a {other.GetType().Name}."),
-            };
-            var color = ColorParameter();
-            DemandNoUnsupportedOptionParameters();
-
-            var target = OptionTargetOf(update: true);
-            var existing = target.OptionSet?.Options.FirstOrDefault(o => o.Value == value);
-            if (existing is null)
-            {
-                var message = $"Option value {value} does not exist in {target.What}.";
-                throw Checked ? NotFound(message) : XrmdFaultException.InvalidArgument(message);
-            }
-            var option = MetadataSerializer.Clone(existing);
-            if (label is not null) option.Label = Relabelled(option.Label, label, merge);
-            if (description is not null) option.Description = Relabelled(option.Description, description, merge);
-            if (color is not null) option.Color = color.Length == 0 ? null : color;
-            OptionColor.Demand(target.Owner, option);
-
-            // The option is complete: written as the whole option (its labels and colour replace the stored ones).
-            await WriteOptionAsync(session, target, option, replaceLabels: true, ct);
-            return new UpdateOptionValueResponse { ResponseName = Message };
-        }
-
-        /// <summary>The option set an option value message changes: a global one, or the local one of an attribute.</summary>
-        /// <param name="OptionSet">Its current definition (null for an attribute not published).</param>
-        /// <param name="EntityName">The attribute's entity; null for a global option set.</param>
-        /// <param name="Attribute">The attribute; null for a global option set.</param>
-        private sealed record OptionTarget(OptionSetMetadata? OptionSet, string? EntityName, AttributeMetadata? Attribute)
-        {
-            /// <summary>Names the option set at the start of a validation message.</summary>
-            public string Owner => Attribute is null ? $"Global option set '{OptionSet?.Name}'" : $"Attribute '{EntityName}.{Attribute.LogicalName}'";
-
-            /// <summary>Names the option set inside a message.</summary>
-            public string What => Attribute is null ? $"global option set '{OptionSet?.Name}'" : $"attribute '{EntityName}.{Attribute.LogicalName}'";
-        }
-
-        /// <summary>
-        /// The target of InsertOptionValue (<paramref name="update"/> false) or UpdateOptionValue: a global option set
-        /// (<c>OptionSetName</c>, 404 when unknown) or the local option set of the attribute <c>EntityLogicalName</c>,
-        /// <c>AttributeLogicalName</c>: a Picklist or MultiSelectPicklist, and for an update a Status attribute too (400
-        /// otherwise). A new option on a system component is refused for a caller that is not unrestricted (403).
-        /// </summary>
-        private OptionTarget OptionTargetOf(bool update)
-        {
-            if (IsGlobalTarget(Request))
-            {
-                var optionSetName = (string)Request.Parameters["OptionSetName"];
-                var current = Store.GetOptionSet(optionSetName) as OptionSetMetadata;
-                if (Checked && current is null) throw NotFound($"Could not find optionset with Name '{optionSetName}'.");
-                return new OptionTarget(current ?? new OptionSetMetadata { Name = optionSetName }, null, null);
-            }
-
-            var entityName = String("EntityLogicalName");
-            var attributeName = String("AttributeLogicalName");
-            var attribute = Checked
-                ? EnsureAttribute(entityName, attributeName)
-                : Store.GetEntity(entityName)?.Attributes?.FirstOrDefault(a => a.LogicalName == attributeName);
-            // A new option is never only a label.
-            if (!update && !Unrestricted && Published(entityName, attributeName) is var (owner, published) && IsSystemComponent(owner, published))
-                throw OnlyLabels(owner, published, "a new option");
-            if (update)
-            {
-                if (attribute is not (PicklistAttributeMetadata or MultiSelectPicklistAttributeMetadata or StatusAttributeMetadata))
-                    throw XrmdFaultException.InvalidArgument(
-                        $"Attribute '{attributeName}' of entity '{entityName}' is {(attribute?.AttributeType is { } type ? $"a {type}" : "not a published")} attribute: " +
-                        "UpdateOptionValue changes the options of a Picklist, MultiSelectPicklist or Status attribute (the options of a State or Boolean attribute are not supported here).");
-            }
-            else if (attribute is not (PicklistAttributeMetadata or MultiSelectPicklistAttributeMetadata))
-                throw XrmdFaultException.InvalidArgument(
-                    $"Attribute '{attributeName}' of entity '{entityName}' is not a Picklist or MultiSelectPicklist attribute.");
-            return new OptionTarget(((EnumAttributeMetadata)attribute).OptionSet, entityName, attribute);
-        }
-
-        /// <summary>
-        /// Writes <paramref name="option"/> to <paramref name="target"/> (the store adds a new value and merges an existing
-        /// one; <paramref name="replaceLabels"/>: its labels and colour replace the stored ones) after the customizable check,
-        /// and adds the changed component to the <c>SolutionUniqueName</c> solution.
-        /// </summary>
-        private async Task WriteOptionAsync(DataSession session, OptionTarget target, OptionMetadata option, bool replaceLabels, CancellationToken ct)
-        {
-            if (target.Attribute is not { } attribute)
-            {
-                var name = target.OptionSet!.Name;
-                await DemandCustomizableAsync(session, ComponentType.OptionSet, OptionSetIdOf(name), target.What, ct);
-                await Store.UpdateOptionSetAsync(session, new OptionSetMetadata([option]) { Name = name }, replaceLabels, ct);
-                await TrackChangedAsync(session, ComponentType.OptionSet, OptionSetIdOf(name), ct);
-                return;
-            }
-            await DemandCustomizableAsync(session, ComponentType.Attribute, attribute.MetadataId, target.What, ct);
-            var changes = (EnumAttributeMetadata)Activator.CreateInstance(attribute.GetType())!;
-            changes.LogicalName = attribute.LogicalName;
-            changes.OptionSet = new OptionSetMetadata([option]) { IsGlobal = false };
-            await Store.UpdateAttributeAsync(session, target.EntityName!, changes, replaceLabels, ct);
-            await TrackChangedAsync(session, ComponentType.Attribute, attribute.MetadataId, ct);
-        }
-
-        /// <summary>
-        /// The <c>Color</c> parameter of InsertOptionValue and UpdateOptionValue (the SDK requests have no property for it):
-        /// null when absent; empty when given empty or null (UpdateOptionValue: a clear).
-        /// </summary>
-        /// <exception cref="XrmdFaultException">400 naming <c>Color</c> when it is not a string.</exception>
-        private string? ColorParameter()
-        {
-            if (!Request.Parameters.TryGetValue("Color", out var value)) return null;
-            return value switch
-            {
-                null => "",
-                string text => text,
-                _ => throw XrmdFaultException.InvalidArgument(
-                    $"Parameter 'Color' of request '{Request.RequestName}' must be a string (#RRGGBB), not a {value.GetType().Name}."),
-            };
-        }
-
-        /// <summary>
-        /// 400 naming <c>ParentValues</c> (non-empty), <c>ExternalValue</c> (non-null) or <c>IsHidden</c> (true) of an option
-        /// value message: xrmverse does not model dependent options, external values or hidden options, and never drops them
-        /// silently. <c>IsHidden</c> false is Learn's default (a visible option, what every option is here) and is accepted.
-        /// </summary>
-        private void DemandNoUnsupportedOptionParameters()
-        {
-            if (Request.Parameters.TryGetValue("ParentValues", out var parents) && parents is not (null or System.Collections.ICollection { Count: 0 }))
-                throw NotSupportedParameter("ParentValues");
-            if (Request.Parameters.TryGetValue("ExternalValue", out var external) && external is not null)
-                throw NotSupportedParameter("ExternalValue");
-            if (Request.Parameters.TryGetValue("IsHidden", out var hidden) && hidden is not (null or false))
-                throw NotSupportedParameter("IsHidden");
-        }
-
-        private XrmdFaultException NotSupportedParameter(string name) =>
-            XrmdFaultException.InvalidArgument($"Parameter '{name}' of request '{Request.RequestName}' is not supported by xrmverse.");
-
-        /// <summary>
-        /// <paramref name="current"/> with the localized labels of <paramref name="given"/>: each replaces the one of its
-        /// language (<paramref name="merge"/>) or the given label is the whole label; the user label is the 1033 one, else the first.
-        /// </summary>
-        private static Label Relabelled(Label? current, Label given, bool merge)
-        {
-            var result = merge && current is not null ? MetadataSerializer.Clone(current) : new Label();
-            foreach (var localized in given.LocalizedLabels)
-            {
-                var copy = new LocalizedLabel(localized.Label, localized.LanguageCode);
-                var index = result.LocalizedLabels.ToList().FindIndex(l => l.LanguageCode == localized.LanguageCode);
-                if (index >= 0) result.LocalizedLabels[index] = copy;
-                else result.LocalizedLabels.Add(copy);
-            }
-            result.UserLocalizedLabel = null;
-            return WithUserLabel(result);
-        }
-
-        /// <summary><paramref name="label"/> with its user label set (the 1033 one, else the first) when it has none.</summary>
-        private static Label WithUserLabel(Label label)
-        {
-            if (label.UserLocalizedLabel is null && label.LocalizedLabels.Count > 0)
-                label.UserLocalizedLabel = label.LocalizedLabels.FirstOrDefault(l => l.LanguageCode == 1033) ?? label.LocalizedLabels[0];
-            return label;
-        }
-
-        /// <summary>The parameter <paramref name="name"/>: null when absent or null; 400 naming it when not a <typeparamref name="T"/>.</summary>
-        private T? OptionalParameter<T>(string name) where T : class =>
-            !Request.Parameters.TryGetValue(name, out var value) || value is null
-                ? null
-                : value as T ?? throw XrmdFaultException.InvalidArgument(
-                    $"Parameter '{name}' of request '{Request.RequestName}' must be a {typeof(T).Name}, not a {value.GetType().Name}.");
 
         /// <summary>
         /// Deletes the entity unless a plug-in step is registered on it (400, the Ruling's message): the store would delete

@@ -4076,6 +4076,144 @@ every MCP answer, and every golden of earlier steps stays as it was. The new gol
   S.2f6c5a pull request run (#451), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if the
   slowest shard misses its budget while the sum holds (S.2f6c5b1, Decision 9).
 
+### The option value actions of `ActionController` on the organization service's model door (S.2f6c5b2)
+
+S.2f6c5b2 puts the last two Web API actions of S.2f6c5b on the organization service's model door: `InsertOptionValue` and
+`UpdateOptionValue`. With it the option value row of the S.2f6c5b1 parts table is done, and so is S.2f6c5b; S.2f6c5 is not
+done (S.2f6c5c, the eight solution operations, remains). Nothing changes for a caller, in an organization that uses the
+Microsoft SDK and in one that uses the xrmverse SDK alike: every Web API answer (status, the headers a route sets, the body,
+`$batch` included), every fault (code, status and text), every stored option (value, labels and user label, description,
+colour, the option set and column as read back), every `solutioncomponent` row and layer, every MCP answer, and every golden
+of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-optionvalue-golden/` were captured on the code
+before the change. Pull request #466.
+
+- **The scope, measured.** `ActionController.cs` had about 1,000 lines and eighteen door operations; the two of this step
+  were the last ones S.2f6c5a left to S.2f6c5b, and both reached the SDK edge's metadata-write arm,
+  `MetadataOperations.ExecuteAsync(OrganizationRequest, …)`. Their body in `MetadataOperations.cs` read the SDK metadata
+  view and wrote through the SDK overloads of the metadata view, which only converted to the model and called
+  the model members of `IMetadataStore`; the model view has every read they need. No other option value message exists to
+  move: `DeleteOptionValue`, `OrderOption`, `InsertStatusValue` and `UpdateStateValue` are neither actions of
+  `ActionController` nor metadata messages of the organization service. They answer what any unknown action or message
+  answers (404 "Resource not found for the segment '…'" over the Web API, `NotSupportedException` "Request '…' is not
+  supported yet." through the SDK member), as before; adding them would be a new feature, not a move (see
+  [Known issues](known-issues.md)).
+- **The model body.** The new SDK-free file `src/Xrmd.Core/MetadataOperations.OptionValues.cs` holds a private record,
+  `OptionValueWrite`, with the old body on the model types: `ChoiceSet`, `ChoiceOption`, `LabelSet` and `LocalizedText` for
+  the SDK option set, option, label and localized label; `ChoiceColumn`, `MultiChoiceColumn` and `StatusColumn` for the SDK
+  choice columns; `GetChoiceSet`, `GetTable` and the model system-component checks for the SDK reads; `MetadataJson.Clone`
+  for the SDK serializer's clone. Parameter reads keep the old texts (`Parameter 'Label' of request '…' must be a Label, not
+  a …`). Three short helpers of the SDK write record (the changed component tracked in a solution, the managed layer, the
+  customizable check) and its `SolutionUniqueName` read are copied into the record, since they name no SDK type; the SDK
+  record keeps its own for the other metadata writes. The SDK record loses the two messages and every member only they
+  used.
+- **The model entry.** `IsModelMessage` now takes six names in any casing, the two option value messages added. For the two
+  names the model entry runs the same checks as the SDK member (a target with no `OptionSetName` is a column, a non-empty one
+  a global choice), builds the record with the same flags, and runs it in the caller's session or in a session of its own.
+  `InsertOptionValue` answers a model `Response` with the result `NewOptionValue` (an `int`), `UpdateOptionValue` one with no
+  result. A name the model entry does not take keeps its `NotSupportedException` text.
+- **The shim and the label conversion.** The SDK member hands the two names to the model entry like the four of S.2f6c5b1:
+  the request read in by `SdkMirror`, then each of `Label`, `Description`, `MergeLabels` and `Color` given: an SDK `Label`
+  given as `Label` or `Description` becomes the model `LabelSet` (the same conversion as `SdkTwin.Model`), `null` stays
+  `null`, and any other value, an SDK `Label` given as `MergeLabels` or `Color` included, is handed on as the caller gave it, so a fault that names a value's type names the caller's type as before. A model `LabelSet` given to
+  the SDK member is refused as before ("… must be a Label, not a LabelSet."). The answers are the old typed responses,
+  `InsertOptionValueResponse` with `NewOptionValue` and `UpdateOptionValueResponse`, named as the canonical message. So the
+  schema tools (`SchemaApplier`, and `SchemaDeltaApplier` in a migration import, which an organization on the xrmverse SDK
+  refuses as before), the in-process SDK callers and the organization service reach the same body. The probes confirmed that
+  `SdkMirror` keeps `string`, `int`, `bool`, `int[]`, a `List<int>`, `long`, `char` and `null` as given, for a plain request as
+  the Web API built it and for a typed `InsertOptionValueRequest` or `UpdateOptionValueRequest` as the schema tools build it.
+- **The store is handed the same changes.** For a global choice `UpdateOptionSetAsync` is handed a `ChoiceSet` with its
+  `Name` and the one option written; for a column `UpdateAttributeAsync` is handed a fresh column of the column's own model
+  type (`Activator.CreateInstance`) with its `LogicalName` and a local `ChoiceSet` holding the one option. The option carries
+  its value, label with user label, description when given (an empty one on an update without one), colour when given, an
+  empty `ExternalValue` and `IsHidden` false, and a status option its state; `replaceLabels` is false on an insert and true
+  on an update. `store-calls.txt` records each call as `MetadataJson`, and the model entry writes it line for line.
+- **The door's two names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes `InsertOptionValue` and
+  `UpdateOptionValue`, compared ordinal, so it now takes 66 fixed names and then the custom API catalog. They join the arm of
+  S.2f6c5b1, which sends them to the model entry with the resolved caller and no session: the same checks and the same run as
+  through the SDK edge (the migration lock and the open change set are the door's shared checks already). Another casing
+  (`insertOptionValue`, `UPDATEOPTIONVALUE`) keeps the door's `NotSupportedException` with its text unchanged (the route sends
+  the exact name). No public member is added and `OrganizationService.cs` stays SDK-free.
+- **The `Label` kind's model reader.** In `ActionController`, `ReadLabelSet` reads a `Microsoft.Dynamics.CRM.Label` parameter
+  as the model `LabelSet` with `MetadataJson.Options`, with the checks and fault text of the SDK reader (not an object, not
+  readable, `null`, a localized label `null`, without `Label` or with a `LanguageCode` of 0 or less). `Kind.Label` leaves the
+  kinds the model reader refuses (the other four stay refused until S.2f6c5c). The `DoorMessage` enum gains the two names
+  after `RemoveSolutionComponent`, so `PostAsync` sends their `ToDoorRequest`. `Respond` and `ResponseJson` do not change:
+  `NewOptionValue` is an `int` and `UpdateOptionValue` answers 204. The probes confirmed, for every label body the tests
+  send (`LocalizedLabels`, `UserLocalizedLabel`, `IsManaged`, `MetadataId`, `HasChanged`, an `@odata.type` annotation, an
+  unknown property, lower-case keys), that the model read equals the SDK read converted and that both refuse the same bodies.
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; each
+  request carries the same parameters in the same order with equal values, but for the `Label` kind, whose model value is the
+  shim's conversion of the SDK one; the store is handed the same model objects; the answer is written by the old
+  `ResponseJson`. Neither path depends on the organization's SDK, so the Web API, `$batch`, MCP and the CLI answer the same in
+  both kinds of organization. At run time each request is converted once less on the Web API, and each SDK call of the two
+  messages once more (the request read in and its labels converted).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5b2,
+  Decision 8):
+  - `ActionTwinTests`: `DoorNames` gains the two names; `Door_operations_have_model_kinds` counts 18 operations with
+    parameters instead of 16; `SdkOnlyKinds` loses `Label`; `Request_reader_twins_agree` expects the model `LabelSet` of an
+    SDK `Label`.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `UpdateOptionValue` now reaches the model door (a deliberate
+    change) and `InsertOptionValue` is added; `DeleteAndPromote` stays the example of the SDK path.
+  - `WebApiUnboundProbeTests.Unbound_routes_send_only_door_messages`: the enum's names now end with the two of
+    `WebApiOptionValueProbeTests.Messages`; its `UpdateOptionValue` leg now compares the door's answer with the SDK member's.
+    `WebApiComponentProbeTests.Component_routes_send_only_door_messages`: its summary says the same of its
+    `InsertOptionValue` leg.
+  - `OrganizationComponentDoorTests.Component_names_pass_the_door_filter`: the two names leave the names the door refuses.
+  - `MetadataWriteTwinTests.Component_twins_refuse_alike`: `UpdateOptionSet` replaces `InsertOptionValue` as the example of a
+    name the model entry does not take.
+  - `WebApiRelationModelTests.DoorNames`: the two names.
+
+  New:
+  - `WebApiOptionValueProbeTests` (integration): the four golden probes `Answers_are_todays`, `Rows_are_todays`,
+    `Store_calls_are_todays` and `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5b2opt`),
+    a global choice, a Picklist, a MultiSelectPicklist and a solution of their own, and the table's `statuscode`; and
+    `Option_routes_send_only_door_messages`, which checks that the two names are door messages that pass the door's filter
+    and that a solution operation still answers as the SDK member does.
+  - `OptionValueTwinTests` (integration): `Option_twins_agree` runs the inputs of the organization service section of
+    `answers.txt` through the SDK member and through the model entry, with no session and in a caller's session committed and
+    rolled back, and compares the answers and what the components hold; `Option_writes_hand_the_store_todays_changes`
+    writes `store-calls.txt` line for line through the model entry; `Option_twins_refuse_alike` compares the refused inputs
+    (type, code, status, text and what the components hold) and checks that an SDK `Label` given as `Color` or
+    `MergeLabels` is refused as "… not a Label."
+  - `OrganizationOptionValueDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_option_values` runs each case
+    through the door and through the SDK member (as each caller, in an open change set and under the migration lock) and
+    compares the answer or the fault and what the components hold; `Option_names_pass_the_door_filter` checks the two names on
+    both paths, the other casings refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Option_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation, on a
+    global choice and on a column, inputs that differ from a valid body by one (each parameter missing, `null`, of another JSON
+    type, with an annotation, in another casing, given twice, in another order) and the label, `ParentValues`,
+    `ExternalValue`, `IsHidden`, colour and target bodies of the probes, each with `IEEE754Compatible` off and on: where the
+    old reader builds a request, the door's request is its model twin key by key in order; where it refuses, the door's reader
+    refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-optionvalue-golden/` holds four files (its README lists every case):
+  - `answers.txt`: each operation's answer, and the same messages through the organization service's SDK member (typed
+    requests, the requests the schema tools build, other casings) and through `MetadataOperations` with no session and in a
+    caller's session, also over a managed layer;
+  - `rows.txt`: what each write leaves on the global choice, the Picklist, the MultiSelectPicklist and the kept `statuscode`
+    (the target read back, the `solutioncomponent` rows and the layers);
+  - `store-calls.txt`: the model objects the metadata store is handed for each write;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome of each; each operation in a `$batch`
+    change set and outside one; through the SDK member, the two messages under the migration lock, in an open change set and
+    with each parameter missing, `null`, in another casing or of another CLR type; the other option value names.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text; a property
+  annotation is refused as an unknown parameter; through the organization service (the SDK member) an unknown parameter, a
+  parameter name in another casing and a `Value` or `SolutionUniqueName` of another type (a `long` `Value`, for example, so
+  that a value is assigned) are ignored rather than refused; an `InsertOptionValue` `Label` with no localized label
+  adds an option with an empty label, while `UpdateOptionValue` refuses it; an option added without `Value` takes the highest
+  value plus one, never below 100000000, and a value already used answers 412; with both `OptionSetName` and a column the
+  global choice is written; `UpdateOptionValue` without `MergeLabels` replaces the labels; a description cannot be removed;
+  in a `$batch` change set the two answer 400 and outside one they run; the two write no `audit` row. The wrong answers and
+  the behaviours not yet checked against Dataverse are listed in [Known issues](known-issues.md).
+- **Counts and cost.** SDK usage counter: `Xrmd.Core` stays at 15 and `Xrmd.WebApi` at 4 (`MetadataOperations.cs` and
+  `ActionController.cs` keep the SDK for their other messages; the new file is SDK-free); every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiOptionValueProbeTests` (about 13 seconds of test time on SQL Server, about 10 on PostgreSQL; no organization of its
+  own), `OptionValueTwinTests` (about 27 seconds on SQL Server), `OrganizationOptionValueDoorTests` (about 18 seconds on SQL
+  Server) and one test each in `UnboundDoorRequestTests` and `WebApiOptionValueProbeTests`. The budget is the CI integration
+  shards within 10% of the S.2m1 pull request run (#465), sum and slowest shard; the shard timings in `eng/test-timings/` are
+  refreshed only if the slowest shard misses its budget while the sum holds (S.2f6c5b2, Decision 11).
+
 ### The SOAP organization service removed (S.2r1)
 
 S.2r1 removes the SOAP organization service in every organization, in organizations that use the Microsoft SDK and in SDK-free

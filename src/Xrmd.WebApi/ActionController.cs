@@ -10,6 +10,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
 using Xrmd.Solution;
 
 namespace Xrmd.WebApi;
@@ -43,8 +44,9 @@ namespace Xrmd.WebApi;
 /// <c>GET GetNextAutoNumberValue(…)</c> → <c>{ NextAutoNumberValue }</c>: 200.</item>
 /// </list>
 /// The file block actions, DeleteFile, the autonumber seed messages, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
-/// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
-/// (<see cref="DoorMessage"/>; the last four joined them (S.2f6c5b1, Decision 5)) are sent through the organization service's model door
+/// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue
+/// and UpdateOptionValue (<see cref="DoorMessage"/>; PublishXml to RemoveSolutionComponent joined them (S.2f6c5b1, Decision 5), the two
+/// option value messages after them (S.2f6c5b2, Decision 7)) are sent through the organization service's model door
 /// (<see cref="ToDoorRequest"/>, <see cref="DoorRequest"/>), so the checks and the faults are the SDK path's, with its status and
 /// message; the body of every other operation becomes the SDK request of the same name
 /// (<see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>) executed by
@@ -83,13 +85,14 @@ public static partial class ActionController
     /// The operations sent through the organization service's model door: messages the door takes. An operation is on the door when a
     /// member's name equals its <see cref="Operation.Name"/> (ordinal). A model request of this file is only ever made by
     /// <see cref="DoorRequest"/> (S.2f6c5a, Decision 6). PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
-    /// joined them (S.2f6c5b1, Decision 5).
+    /// joined them (S.2f6c5b1, Decision 5), then InsertOptionValue and UpdateOptionValue (S.2f6c5b2, Decision 7).
     /// </summary>
     private enum DoorMessage
     {
         InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload, DownloadBlock, DeleteFile,
         SetAutoNumberSeed, GetAutoNumberSeed, GetNextAutoNumberValue, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
         GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent,
+        InsertOptionValue, UpdateOptionValue,
     }
 
     /// <summary>The <see cref="DoorMessage"/> members by name (ordinal): the one test of whether an operation is on the door (S.2f6c5a, Decision 6).</summary>
@@ -123,8 +126,8 @@ public static partial class ActionController
 
     /// <summary>
     /// The parameters of InsertOptionValue and UpdateOptionValue (Learn), in Learn's order. <c>ParentValues</c>,
-    /// <c>ExternalValue</c> and <c>IsHidden</c> reach the SDK path, which refuses them when set (<c>IsHidden</c>: when true;
-    /// 400 naming them).
+    /// <c>ExternalValue</c> and <c>IsHidden</c> reach the organization service, which refuses them when set as the SDK path does
+    /// (<c>IsHidden</c>: when true; 400 naming them) (S.2f6c5b2, Decision 7).
     /// </summary>
     private static Parameter[] OptionValueParameters(bool update) =>
     [
@@ -487,7 +490,8 @@ public static partial class ActionController
     /// <summary>
     /// The model request of action <paramref name="action"/> for its JSON <paramref name="body"/>, as the organization service's model
     /// door takes it: the parameters <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/> reads, in the same order, with the
-    /// same checks and faults, each the model twin of the SDK value (an entity reference is the model's reference) (S.2f6c5a, Decision 6).
+    /// same checks and faults, each the model twin of the SDK value (an entity reference is the model's reference (S.2f6c5a, Decision 6),
+    /// a label the model's label set (S.2f6c5b2, Decision 7)).
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="action"/> is not an action of this controller sent through the model door.</exception>
     /// <exception cref="XrmdFaultException">400, as <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>.</exception>
@@ -553,13 +557,14 @@ public static partial class ActionController
 
     /// <summary>
     /// The value of <paramref name="parameter"/>: the SDK's, or for <paramref name="model"/> its model twin, the same value for every
-    /// kind but the entity reference (the model's reference). The kinds without a model value yet are refused in model mode: no
-    /// operation sent through the model door has them (S.2f6c5a, Decision 6).
+    /// kind but the entity reference (the model's reference) and the label (the model's <see cref="LabelSet"/>, S.2f6c5b2, Decision 7).
+    /// The kinds without a model value yet are refused in model mode: no operation sent through the model door has them (S.2f6c5a,
+    /// Decision 6).
     /// </summary>
     private static object ReadValue(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store, bool ieee754Compatible,
         bool model) => parameter.Kind switch
     {
-        Kind.EntityCollection or Kind.SolutionParameters or Kind.LayerDesiredOrder or Kind.ExportComponentsParams or Kind.Label when model =>
+        Kind.EntityCollection or Kind.SolutionParameters or Kind.LayerDesiredOrder or Kind.ExportComponentsParams when model =>
             throw new InvalidOperationException($"The parameter kind {parameter.Kind} has no model value yet (S.2f6c5a, Decision 6)."),
         Kind.EntityReference => model
             ? ReadRecordReference(operation, parameter, node, store)
@@ -582,7 +587,7 @@ public static partial class ActionController
         Kind.ExportComponentsParams => node is JsonObject
             ? new ExportComponentsParams()
             : throw Invalid(operation, parameter, $"must be a {Ns}.ExportComponentsParams object"),
-        Kind.Label => ReadLabel(operation, parameter, node),
+        Kind.Label => model ? ReadLabelSet(operation, parameter, node) : ReadLabel(operation, parameter, node),
         Kind.Int32Collection => node is JsonArray numbers
             ? numbers.Select(n => n is JsonValue nv && nv.TryGetValue<int>(out var item) ? item
                 : throw Invalid(operation, parameter, "must be a Collection(Edm.Int32)")).ToArray()
@@ -609,6 +614,30 @@ public static partial class ActionController
             throw Invalid(operation, parameter, expected);
         }
         if (label is null || label.LocalizedLabels.Any(l => l is null || l.Label is null || l.LanguageCode <= 0))
+            throw Invalid(operation, parameter, expected);
+        return label;
+    }
+
+    /// <summary>
+    /// The model twin of <see cref="ReadLabel"/>: the same <c>Microsoft.Dynamics.CRM.Label</c> read as the model's
+    /// <see cref="LabelSet"/> (<see cref="MetadataJson.Options"/>), with the same checks and fault text (S.2f6c5b2, Decision 7).
+    /// </summary>
+    private static LabelSet ReadLabelSet(Operation operation, Parameter parameter, JsonNode node)
+    {
+        var expected = $"must be a {Ns}.Label object ({{ \"LocalizedLabels\": [{{ \"Label\": \"…\", \"LanguageCode\": 1033 }}] }})";
+        if (node is not JsonObject) throw Invalid(operation, parameter, expected);
+        LabelSet? label;
+        try
+        {
+            label = System.Text.Json.JsonSerializer.Deserialize<LabelSet>(node, MetadataJson.Options);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            throw Invalid(operation, parameter, expected);
+        }
+        // LocalizedLabels is never null: LabelSet starts it as [] and its setter turns null into [], so a missing key or
+        // "LocalizedLabels": null reads as an empty list, as the SDK Label does (S.2f6c5b2, Decision 7).
+        if (label is null || label.LocalizedLabels!.Any(l => l is null || l.Label is null || l.LanguageCode <= 0))
             throw Invalid(operation, parameter, expected);
         return label;
     }

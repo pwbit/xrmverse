@@ -178,7 +178,7 @@ public sealed class MetadataWriteTwinTests(XrmdFixture fx)
         MetadataOperations.IsModelMessage("PublishXml").Should().BeTrue();
         foreach (var name in Probe.Messages.Concat(["publishxml", "PUBLISHALLXML", "addSolutionComponent", "REMOVESOLUTIONCOMPONENT", "removesolutioncomponent"]))
             MetadataOperations.IsModelMessage(name).Should().BeTrue(name);
-        foreach (var name in new[] { "InsertOptionValue", "CreateEntity", "RetrieveAllEntities", null, "", "AddSolutionComponents" })
+        foreach (var name in new[] { "UpdateOptionSet", "CreateEntity", "RetrieveAllEntities", null, "", "AddSolutionComponents" })
             MetadataOperations.IsModelMessage(name).Should().BeFalse(name ?? "null");
 
         await using var kit = await Probe.StartAsync(fx);
@@ -193,7 +193,7 @@ public sealed class MetadataWriteTwinTests(XrmdFixture fx)
             var readerOid = await world.UserAsync("member without the privileges", "f6c5b twin reader", Probe.ReaderPrivileges);
             var reader = await TestServices.CallerAsync(kit.Services, readerOid);
 
-            foreach (var name in new[] { "CreateEntity", "InsertOptionValue", "RetrieveAllEntities", "WhoAmI" })
+            foreach (var name in new[] { "CreateEntity", "UpdateOptionSet", "RetrieveAllEntities", "WhoAmI" })
             {
                 var call = () => metadata.ExecuteAsync(new ModelRequest { Name = name }, caller, null, CancellationToken.None);
                 (await call.Should().ThrowExactlyAsync<NotSupportedException>(name)).Which.Message.Should().Be(

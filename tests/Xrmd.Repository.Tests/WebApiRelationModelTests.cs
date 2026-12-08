@@ -32,7 +32,9 @@ public sealed class WebApiRelationModelTests
             "DeleteFile", "GetTrackingTokenEmail", "RetrieveExchangeRate", "RetrieveFormattedImportJobResults", "CloneAsPatch", "CloneAsSolution",
             "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue",
             // The four names of the publish and solution component actions (S.2f6c5b1, Decision 6).
-            "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent"];
+            "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent",
+            // The two names of the option value actions (S.2f6c5b2, Decision 8).
+            "InsertOptionValue", "UpdateOptionValue"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()
