@@ -1855,7 +1855,7 @@ None of these is silent: each is refused with an explicit error or stated here.
   that same label (#109). In a `distinct` query an order
   on a choice by label is refused (400): set `useraworderby="true"` to sort by value. The group-by order of an aggregate
   query, and the order on a column that names a table (`objecttypecode`), stay by stored value. OData `$orderby` sorts a
-  choice by its value, as Learn states for the Web API; the SQL (TDS) endpoint orders every column by its stored value.
+  choice by its value, as Learn states for the Web API.
   Audit history labels stay in 1033.
 - **Related-table column headers** show the column's own label; Power Apps adds the related table's name in parentheses
   (#104). A related-table lookup without a formatted
@@ -2176,7 +2176,7 @@ None of these is silent: each is refused with an explicit error or stated here.
   through the Web API or the SDK. `localeid`, `dateformatcode` and `timeformatcode` are not modelled.
 - **Month names are not read when typed.** A pattern with `MMM` set through the API is shown, but the form reads such a
   date only as `YYYY-MM-DD`.
-- **Other dates stay in en-US and UTC:** aggregate values grouped by date, audit history and the SQL endpoint.
+- **Other dates stay in en-US and UTC:** aggregate values grouped by date and audit history.
 - **The rules come from the host's time zone database.** `timezonerule` and the daylight names are not modelled; each code
   maps to an IANA zone, so a rule change can land at a different time than in Dataverse. Five codes have a current bias
   different from the one observed in Dataverse (59, 129, 133, 195, 304); the retired codes 13, 30, 251, 256 and 266 use

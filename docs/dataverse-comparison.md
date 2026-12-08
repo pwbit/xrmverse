@@ -32,7 +32,6 @@ data and clients come in from Dataverse, while exporting back to Dataverse is no
 | Security | Roles, business units, teams, sharing, field and hierarchy security, access teams |
 | Application lifecycle | Managed and unmanaged solutions; an unmanaged solution kept in git as unpacked files, compared with an organization and synced back (`xrmd solution unpack`, `pack`, `diff`, `sync`) |
 | Data features | Auditing; file, image, calculated, rollup and formula columns; currencies; activities and notes; duplicate detection; change tracking |
-| Access | A read-only SQL (TDS) endpoint (with the differences below) |
 | User interface | Existing model-driven apps |
 
 ## Works differently
@@ -88,16 +87,6 @@ Each table lists the aspect, what Dataverse does and what xrmverse does.
 | Timeline | Activities, notes and posts of a record, with the settings of the form designer (record types, card forms, rollup, pin, email reply) | Activities and notes, and posts with @mentions of users when an app turns on `xrmverse_TimelinePosts` (off by default, in place of Post Configurations), with Learn's default settings: the timeline's FormXml settings are not read, and a notice says so. No rollup, pin, card forms or email reply; no auto posts, likes, follows, attachments on posts, `#` record references, personal wall or rich text posts; xrmverse's own look, with optional date groups and remembered filters (see [Model-driven apps](model-driven-apps.md#known-limits-of-the-timeline-ui-1g)) |
 | xrmverse-only: `XrmVerse` namespace and app OnLoad | None | App side panes and app notifications through `XrmVerse.App`, an app OnLoad event from the `xrmverse_AppOnLoad` app setting, and a collapsible navigation in both looks; side panes show web resources only; a solution that uses them does not import into Dataverse (see [Model-driven apps](model-driven-apps.md#xrmverse-extensions)) |
 
-### SQL endpoint
-
-| Aspect | Dataverse | xrmverse |
-|---|---|---|
-| SQL endpoint: sign-in | Microsoft Entra only | **Local identity provider only, with a SQL login (user name and password)**: the opposite. Entra organizations have no SQL endpoint for now; a token login is refused with error 18456. Users with TOTP are refused, a disabled user or a user without roles cannot connect, and lockout is shared with web sign-in (see [SQL endpoint](sql-endpoint.md#who-can-connect)). SSMS "Microsoft Entra MFA" and the Power BI Dataverse connector, which sign in with Entra, are expected not to work: a token login that reaches the endpoint is refused with 18456 (not yet verified with these clients); use the Power BI SQL Server connector |
-| SQL endpoint: SQL | A read-only T-SQL subset (see Microsoft's documentation for its limits) | The subset the query engine can express: `SELECT` with `TOP`, `DISTINCT`, `INNER`/`LEFT JOIN` on a lookup, `WHERE`, `ORDER BY`, `GROUP BY` with the aggregates, `sp_executesql`. No subqueries, `UNION`, `HAVING`, `OFFSET`, scalar functions in the select list, `CAST`, `CASE`, `APPLY`; anything else is refused with error 40000. `SET` options are ignored (`SET FMTONLY ON` is refused) and `sys.*` views are not available |
-| SQL endpoint: columns | Lookup, choice and similar columns with their name and label companions; file, image, multiselect choice, party list and virtual columns are refused | Same shape: the id or integer, plus `<column>name` for the name or label. File, image, multiple-choice, party list and virtual columns give `Invalid column name`. `*` leaves out secured columns the user cannot read |
-| SQL endpoint: size and port | 5 minute limit; port 1433 or 5558 | Results are buffered: at most 50000 rows by default (`Tds:MaxRows`), never partial, 5 minute limit. One port per organization, which you choose (`--tds-port`). TLS is required (`Encrypt=True`); `Encrypt=Strict` (TDS 8) is not supported |
-| SQL endpoint: plug-ins | Reads do not trigger plug-ins | Same: no plug-in runs on SQL reads |
-
 ## Not in xrmverse
 
 These Dataverse and Power Platform features are not offered:
@@ -107,7 +96,7 @@ These Dataverse and Power Platform features are not offered:
 | Automation | Power Automate and the Dataverse connector (xrmverse has its own [cloud flow connector](flow-connector.md): actions and the trigger *When a row is created, updated or deleted*) |
 | Apps | Canvas apps and custom pages, Business Process Flows, editable grids, the offline mobile app, Power Pages |
 | AI | Copilot and AI Builder in Power Apps |
-| Data | Virtual tables, Dataverse search (relevance search, vector search) |
+| Data | Virtual tables, Dataverse search (relevance search, vector search), the read-only SQL (TDS) endpoint (removed in every organization: read data through the Web API, see [SQL endpoint](sql-endpoint.md)) |
 | Platform | Multiple organizations in one process, position hierarchy |
 
 ## See also

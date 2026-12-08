@@ -73,52 +73,6 @@ internal static class CalculatedParityExport
         return output.ToArray();
     }
 
-    /// <summary>A copy of the export without its rollup (<c>SourceType</c> 2) and formula (3) columns and the files they name.</summary>
-    public static byte[] WithoutRollupAndFormulaColumns() => Without(2, 3);
-
-    /// <summary>
-    /// A copy of the export without the columns of <paramref name="sourceTypes"/> and the files they name: every other entry is
-    /// copied byte for byte, and customizations.xml loses only those <c>attribute</c> elements (with the whitespace before them).
-    /// </summary>
-    public static byte[] Without(params int[] sourceTypes)
-    {
-        using var source = new ZipArchive(new MemoryStream(Zip()), ZipArchiveMode.Read);
-        var customizationsEntry = source.GetEntry("customizations.xml")!;
-        XDocument customizations;
-        using (var stream = customizationsEntry.Open())
-            customizations = XDocument.Load(stream, LoadOptions.PreserveWhitespace);
-        var removed = customizations.Descendants("attribute").Where(a => sourceTypes.Contains(SourceType(a))).ToList();
-        var removedFiles = removed.Select(a => a.Element("FormulaDefinitionFileName")?.Value.TrimStart('/'))
-            .OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var attribute in removed)
-        {
-            if (attribute.PreviousNode is XText whitespace && string.IsNullOrWhiteSpace(whitespace.Value)) whitespace.Remove();
-            attribute.Remove();
-        }
-
-        var output = new MemoryStream();
-        using (var target = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            foreach (var entry in source.Entries)
-            {
-                if (removedFiles.Contains(entry.FullName)) continue;
-                var copy = target.CreateEntry(entry.FullName);
-                using var to = copy.Open();
-                if (entry.FullName == "customizations.xml")
-                {
-                    var bytes = new UTF8Encoding(false).GetBytes(customizations.Root!.ToString(SaveOptions.DisableFormatting));
-                    to.Write(bytes);
-                }
-                else
-                {
-                    using var from = entry.Open();
-                    from.CopyTo(to);
-                }
-            }
-        }
-        return output.ToArray();
-    }
-
     /// <summary>
     /// The values Dataverse recorded after the parity export (<c>tests/fixtures/calculated/real/&lt;file&gt;</c>): one dictionary per
     /// row, column → text ("" when the column had no value). The files hold no quoted field.
@@ -748,45 +702,5 @@ public sealed class CalculatedParityTests(XrmdFixture fx) : IAsyncLifetime
             .BeEquivalentTo(expected.Values.Concat(CalculatedParityExport.RollupFiles().Values).Select(v => v.Path)
                     .Append(CalculatedParityExport.FormulaFilePath),
                 "only the calculated, rollup and formula columns have formula files");
-    }
-}
-
-/// <summary>
-/// The SQL endpoint part of the calculated column acceptance (plan 2.12a, Task 6): the 2.12a parity export (without its rollup and
-/// formula columns) imported into a database of its own (the shared one holds the provisional <c>xrmv_calcorder</c> of
-/// <see cref="CalculatedTdsQueryTests"/>), read with Microsoft.Data.SqlClient: <c>SELECT … WHERE xrmv_total &gt; … ORDER BY</c>.
-/// </summary>
-[Collection("tds-query")]
-[Trait("Category", "Acceptance")]
-public sealed class CalculatedTdsAcceptanceTests(Tds.TdsQueryFixture fx)
-{
-    [Fact]
-    public async Task Tds_calculated_acceptance()
-    {
-        await using var host = await Tds.TdsTestHost.StartAsync(org: new Tds.TdsTestOrg(await fx.NewDatabaseAsync(), fx.AdminObjectId));
-        await host.App.Services.GetRequiredService<SdkMessageCatalog>().EnsureAsync(default);
-        var service = TestServices.NewOrganizationService(host.App.Services, fx.AdminObjectId);
-        await service.ExecuteAsync(new ImportSolutionRequest
-        {
-            CustomizationFile = CalculatedParityExport.WithoutRollupAndFormulaColumns(), ImportJobId = Guid.NewGuid(),
-        });
-        var account = await service.CreateAsync(new Entity("account") { ["name"] = "Tailspin Example" });
-        foreach (var (code, price, qty) in new[] { ("A1", 10m, 3), ("B2", 25m, 4), ("C3", 7.5m, 2) })
-            await service.CreateAsync(new Entity(CalculatedParityExport.Order)
-            {
-                ["xrmv_name"] = "tds " + code, ["xrmv_code"] = code, ["xrmv_price"] = new Money(price), ["xrmv_qty"] = qty,
-                ["xrmv_amount"] = price * qty, ["xrmv_accountid"] = new EntityReference("account", account),
-            });
-
-        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(host.SqlLoginConnectionString().ConnectionString);
-        await connection.OpenAsync();
-        await using var command = new Microsoft.Data.SqlClient.SqlCommand(
-            "SELECT xrmv_code, xrmv_total, xrmv_label, xrmv_net2 FROM xrmv_calcorder WHERE xrmv_total > 20 ORDER BY xrmv_total DESC", connection);
-        await using var reader = await command.ExecuteReaderAsync();
-        var rows = new List<(string, decimal, string, decimal)>();
-        while (await reader.ReadAsync()) rows.Add((reader.GetString(0), reader.GetDecimal(1), reader.GetString(2), reader.GetDecimal(3)));
-
-        // total = price × qty; label = CONCAT(code, "-", account name); net2 = (amount − amount / 10) × 2.
-        rows.Should().Equal(("B2", 100m, "B2-Tailspin Example", 180m), ("A1", 30m, "A1-Tailspin Example", 54m));
     }
 }

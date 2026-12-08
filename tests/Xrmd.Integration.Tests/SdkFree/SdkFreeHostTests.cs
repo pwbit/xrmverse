@@ -15,7 +15,7 @@ namespace Xrmd.Integration.Tests.SdkFree;
 [Collection("xrmd")]
 public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
 {
-    private const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers";
+    private const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
 
     private readonly List<RunningProcess> _hosts = [];
     private readonly List<string> _databases = [];
@@ -39,7 +39,7 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
 
         host.Process.ExitCode.Should().Be(3, host.Output);
         host.Output.Should().Contain("sdk-free: refused Microsoft.Xrm.Sdk requested by Xrmd.")
-            .And.Contain("This build cannot run as an SDK-free server yet:")
+            .And.Contain("This build cannot run an organization on the xrmverse SDK yet:")
             .And.Contain(DocsLink);
         host.Output.Should().NotContain("   at ", "no stack trace is printed");
     }

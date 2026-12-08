@@ -28,8 +28,8 @@ cd "$root"
 
 # Microsoft.Xrm.Sdk.Workflow.dll: the workflow SDK (Microsoft.CrmSdk.Workflow), installed by the customer with
 # `xrmd sdk install` like the three SDK assemblies (plan 2.14, ruling W18, issue #45).
-# Microsoft.SqlServer.Management.SqlParser.dll: a proprietary dependency of Meziantou.Framework.TdsServer, restored with
-# ExcludeAssets="all" so that it never ships (plan 3.3, ruling T11, issue #46).
+# Microsoft.SqlServer.Management.SqlParser.dll: a proprietary library; no package of ours brings it since S.2r2; kept as a
+# guard (issue #46).
 # Microsoft.Data.SqlClient.SNI.dll: the native Windows SNI library of SqlClient, under Microsoft's proprietary terms;
 # excluded in Directory.Build.props, SqlClient uses its managed networking on Windows too (issue #15).
 sdk_assemblies=(Microsoft.Xrm.Sdk.dll Microsoft.Crm.Sdk.Proxy.dll Microsoft.PowerPlatform.Dataverse.Client.dll

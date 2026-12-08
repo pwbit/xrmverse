@@ -15,8 +15,9 @@ using Xrmd.TestSupport;
 namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
-/// Plan S.2a, Task 4: an SDK-free server refuses SDK plug-in registration and migration from Dataverse, where a standard server
-/// accepts them; both answer the SOAP route with the same refusal (S.2r1, Decision 1).
+/// Plan S.2a, Task 4: an organization on the xrmverse SDK refuses SDK plug-in registration and migration from Dataverse, where an
+/// organization on the Microsoft SDK accepts them; both answer the SOAP route with the same refusal (S.2r1, Decision 1; S.2m1,
+/// Decision 8).
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeRefusalTests(XrmdFixture fx)

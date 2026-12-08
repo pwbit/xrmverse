@@ -197,5 +197,4 @@ The token's `oid` is the user's `systemuser.azureactivedirectoryobjectid`. In Lo
 
 - [Installing xrmverse](install.md)
 - [Security](security.md)
-- [SQL endpoint](sql-endpoint.md): available with Local mode only
 - [CLI xrmd](cli.md)

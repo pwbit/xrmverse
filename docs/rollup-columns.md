@@ -8,8 +8,7 @@ A rollup column holds an aggregate (a sum, a count, a minimum, a maximum or an a
 rows below it in its hierarchy. Unlike a [calculated column](calculated-columns.md), which is computed each time it is read, a
 rollup column is **stored**: background jobs recalculate it and write the result into the row, together with the time of the
 calculation and its state. Between two calculations the value is the one last written, so it can be behind the related rows.
-Because it is stored, it filters, sorts and aggregates like any column, in FetchXML, QueryExpression, OData and the
-[SQL endpoint](sql-endpoint.md).
+Because it is stored, it filters, sorts and aggregates like any column, in FetchXML, QueryExpression and OData.
 
 The Microsoft documentation describes the feature in
 [Define rollup columns that aggregate values](https://learn.microsoft.com/power-apps/maker/data-platform/define-rollup-fields)

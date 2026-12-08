@@ -82,13 +82,6 @@ Settings marked "(not in `.env`)" have no `.env` variable of their own.
 |---|---|---|
 | (not in `.env`) | `Admin:BackupDirectory`, `Admin:FilesBackupDirectory` | backup directory as SQL Server sees it (default `/var/opt/mssql/backup`); the `.files.tar` directory as xrmd sees it (default: the former) |
 
-### SQL endpoint
-
-| `.env` variable | Configuration key | Notes |
-|---|---|---|
-| (rendered from `.env`, see [SQL endpoint](sql-endpoint.md)) | `Tds:Port`, `Tds:CertificatePath`, `Tds:PrivateKeyPath` | the read-only SQL (TDS) endpoint, off while `Tds:Port` is not set; `Auth:Mode=Local` only. The certificate and the key are PEM files, set together, required outside Development; the files are checked every 10 s and the listener restarts when they change. The generated compose file sets `Tds__Port` to 5558 inside the container and publishes `ORG_<ORG>_TDS_PORT` on it |
-| (not in `.env`) | `Tds:MaxRows`, `Tds:Timeout` | the most rows one query returns (default `50000`; a larger result fails, never partial) and the time limit of one batch (default `00:05:00`) |
-
 ### Background jobs
 
 | `.env` variable | Configuration key | Notes |
@@ -141,8 +134,6 @@ naming the key. See [Installing xrmverse](install.md) for the whole procedure.
 | `EXPOSE_PORTS` | `init --expose-ports` | `caddy` only: `true` keeps publishing each organization's port on `XRMD_BIND` for diagnostics; otherwise the organizations publish no host port. With `external` the ports are always published |
 | `PROXY_BIND` | (add it by hand) | `caddy` only: the address the proxy publishes ports 80 and 443 on, default `0.0.0.0` |
 | `XRMD_BIND` | (add it by hand) | the address of the organizations' published ports, default `127.0.0.1` |
-| `ORG_<ORG>_TDS_PORT` | `init --tds-port`, `org add --tds-port` | the host port of the organization's read-only SQL endpoint (`1`-`65535`); empty or absent: none. Needs `AUTH_MODE=Local` and a host for the organization; not 80 or 443 with the generated proxy; distinct from every other port of the installation. See [SQL endpoint](sql-endpoint.md) |
-| `XRMD_TDS_BIND` | (add it by hand) | the address the SQL endpoints' ports are published on, default `0.0.0.0` |
 
 Each organization with a host gets `Proxy__AllowedHosts=<its host>`, so a forwarded host of another organization is
 ignored.
@@ -153,7 +144,7 @@ Feature pages document their own keys: [Webhooks](webhooks.md#configuration) (`P
 (`Mail:*`: `Mail:AllowInsecureSmtp`, `Mail:AllowInsecureImap`, `Mail:GraphBaseUrl`, and for incoming email
 `Mail:IncomingSyncInterval`, default `00:01:00`, at least `00:00:10`, and `Mail:IncomingBatchSize`, default 50, from 1 to
 500; the server refuses to start with a value out of range), [Observability](observability.md)
-(`Observability:*`), [Files and images](files-and-images.md), [SQL endpoint](sql-endpoint.md) and
+(`Observability:*`), [Files and images](files-and-images.md) and
 [Rollup columns](rollup-columns.md#jobs).
 
 ## See also

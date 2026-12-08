@@ -4,13 +4,17 @@ using System.Runtime.Loader;
 
 namespace Xrmd.Abstractions.Sdk;
 
-/// <summary>An SDK assembly an SDK-free server refused to load, and the xrmd method that asked for it (null when none is on the stack).</summary>
+/// <summary>
+/// A Microsoft SDK assembly the process of an organization on the xrmverse SDK refused to load, and the xrmd method that asked for
+/// it (null when none is on the stack).
+/// </summary>
 public sealed record SdkFreeRefusal(string Assembly, string? RequestedBy);
 
 /// <summary>
-/// The default context's <see cref="AssemblyLoadContext.Resolving"/> handler of an SDK-free server (<c>Sdk:Mode</c> <c>none</c>,
-/// plan S.2a): it never loads an SDK assembly (<see cref="SdkModes.AssemblyNames"/>), records who asked for one and says so on
-/// stderr, once for each assembly and requester. Names no SDK type.
+/// The default context's <see cref="AssemblyLoadContext.Resolving"/> handler of the process of an organization on the xrmverse SDK
+/// (<c>Sdk:Mode</c> <c>none</c>, plan S.2a; S.2m1, Decision 10): it never loads an SDK assembly
+/// (<see cref="SdkModes.AssemblyNames"/>), records who asked for one and says so on stderr, once for each assembly and requester.
+/// Names no SDK type.
 /// </summary>
 public static class SdkFreeResolver
 {
@@ -43,8 +47,8 @@ public static class SdkFreeResolver
     /// The message of a host that stops because <paramref name="requestedBy"/> still needs the SDK.
     /// </summary>
     public static string NotYetMessage(string? requestedBy) =>
-        $"This build cannot run as an SDK-free server yet: {requestedBy ?? "a component of the host"} still needs the Microsoft SDK " +
-        $"(SDK-free servers are experimental, see {SdkFreeMessages.DocsLink}).";
+        $"This build cannot run an organization on the xrmverse SDK yet: {requestedBy ?? "a component of the host"} still needs the Microsoft SDK " +
+        $"(organizations on the xrmverse SDK are experimental, see {SdkFreeMessages.DocsLink}).";
 
     /// <summary>
     /// The SDK assembly (one of <see cref="SdkModes.AssemblyNames"/>) whose absence caused <paramref name="exception"/>: a

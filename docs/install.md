@@ -25,7 +25,7 @@ flowchart LR
 | [3. Microsoft SDK](#3-microsoft-sdk) | Accept the license terms and install the SDK |
 | [4. Entra app registrations](#4-entra-app-registrations) | Register one API per organization, or choose `--auth local` |
 | [5. Initialize](#5-initialize) | Run `xrmd server init`: organizations, hosts, TLS, proxy, SQL Server or PostgreSQL |
-| [6. Certificates](#6-certificates) | ACME, your own certificate or an internal CA; optional [SQL endpoint](#sql-endpoint) |
+| [6. Certificates](#6-certificates) | ACME, your own certificate or an internal CA |
 | [7. Your own reverse proxy](#7-your-own-reverse-proxy) | Only when you do not use the generated Caddy proxy |
 | [8. Start and verify](#8-start-and-verify) | `server up`, `status`, `doctor`, signature check |
 | [9. Offline install](#9-offline-install) | Install without Internet access |
@@ -143,7 +143,7 @@ xrmd server init --dir /srv/xrmd --org acme --org zenith \
   [License terms](sql-server-editions.md#license-terms-accept_eula)).
 - **PostgreSQL**. `--database postgresql` runs the organizations on a bundled `postgres` service
   (`postgres:16-alpine`), or on your own PostgreSQL 16 or later server with `--sql-connection "Host=…;Username=…;Password=…"`.
-  No SQL Server license terms apply. Every feature works as on SQL Server, `--auth local` and `--tds-port` included; the
+  No SQL Server license terms apply. Every feature works as on SQL Server, `--auth local` included; the
   engine cannot be changed later: see [PostgreSQL organizations](postgresql.md) before you choose it.
 - **Hosts.** `--domain <domain>` gives every organization the host `<org>.<domain>`; `--public-host <org>=<host>`
   (repeatable) gives one organization another host. A host is a lower-case DNS name with at least two labels, unique
@@ -158,8 +158,6 @@ xrmd server init --dir /srv/xrmd --org acme --org zenith \
   proxy's address, `.10` of that subnet, and only for its own host. The other containers get addresses from the upper
   half of the subnet only (`172.31.250.128/25` by default), so no organization can take the proxy's address. `--no-proxy` is for your own proxy, see
   [Your own reverse proxy](#7-your-own-reverse-proxy).
-- **SQL endpoint** (optional, `--tds-port`, with `--auth local`). Gives each organization a read-only SQL endpoint, see
-  [SQL endpoint](#sql-endpoint).
 - **DNS.** `init` prints the records to create: one `A`/`AAAA` record per host, or one wildcard `*.<domain>` record
   with `--domain`, pointing at this server (or at your proxy with `--no-proxy`). For the CLI the names must also resolve
   on the machine that runs it: `server doctor` reports a host that does not.
@@ -215,25 +213,6 @@ Every other client (browsers, Web API clients and tools) must trust `caddy-root.
 
 Firefox and some runtimes keep their own trust store. Remove the root from the clients when you retire the
 installation.
-
-### SQL endpoint
-
-`--tds-port <port>` (with `--auth local` and a public host) gives the organizations a read-only SQL endpoint for SSMS,
-Power BI and SqlClient: the first organization listens on `<port>`, the next ones on the next ports, and
-`server org add <name> --tds-port <port>` adds one later. The port is published on every address (`XRMD_TDS_BIND` in
-`.env` chooses another); open it in your firewall. It must differ from 80 and 443 with the generated proxy, and from the
-ports of the other organizations. The endpoint requires TLS and serves the organization's host certificate:
-
-- With the generated proxy, the `tds-certs` service copies each certificate into `<dir>/tds/<org>/` every 12 hours
-  (ACME), every hour (`--tls internal`) or every 5 minutes (`--tls files`, the pair `certs/server.crt` and
-  `server.key`). The server picks up a changed pair within about 10 seconds, and opens the endpoint once the files
-  exist (with ACME this takes up to a few minutes, until the certificate is issued and copied).
-- With `--no-proxy`, `--tds-cert <pem>` and `--tds-key <pem>` are required: one certificate covering every host,
-  copied to `certs/tds.crt` and `certs/tds.key` (mode 600). Replace both files to renew; the copy follows within
-  5 minutes. The endpoint does not go through your proxy: clients connect to the published port.
-
-`server status` shows each organization's TDS port and certificate expiry, and `server doctor` checks the certificate.
-Connecting, supported SQL, limits and troubleshooting are in [SQL endpoint](sql-endpoint.md).
 
 ## 7. Your own reverse proxy
 
@@ -460,6 +439,8 @@ offline, set `XRMD_IMAGE` to `ghcr.io/pwbit/xrmd:<version>` yourself.
 
 After an upgrade to the release that removed the SOAP endpoint, SOAP clients (`ServiceClient`, `CrmServiceClient`, the Plugin Registration Tool,
 `pac`) no longer connect: see [SOAP organization service](microsoft-sdk.md#soap-organization-service).
+After an upgrade to the release that removed the SQL endpoint, SQL Server Management Studio, sqlcmd, Power BI through TDS
+and other TDS clients no longer connect: see [SQL endpoint](sql-endpoint.md).
 
 ### Uninstall
 

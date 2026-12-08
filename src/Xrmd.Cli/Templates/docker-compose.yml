@@ -76,36 +76,6 @@ services:
     restart: "no"
 
 #{{IDP_END}}
-#{{TDS_BEGIN}}
-  # The SQL (TDS) endpoint certificates (ORG_<ORG>_TDS_PORT). The server runs as uid 1654 and cannot read the certificates where
-  # they are kept (Caddy's storage is root's, mode 0600; certs/ is the host user's, mode 0600). This service copies each
-  # organization's pair into tds/<org>/<host>.crt|.key with group 1654 and mode 0640 (tds/<org>: group 1654, mode 0750), at
-  # start and then every TDS_INTERVAL seconds; only regular, unlinked files are read and no symbolic link is followed.
-  # TDS_ORGS: <org>=<host> pairs; TDS_PAIR: empty for Caddy's storage, else the pair certs/<name>.crt|.key.
-  tds-certs:
-    image: ${XRMD_IMAGE:?set XRMD_IMAGE in .env}
-    user: "0:0"
-    restart: unless-stopped
-    network_mode: none
-    environment:
-      TDS_ORGS: "{{TDS_ORGS}}"
-      TDS_PAIR: "{{TDS_PAIR}}"
-      TDS_INTERVAL: "{{TDS_INTERVAL}}"
-    entrypoint:
-      - bash
-      - -c
-      - |
-{{TDS_SCRIPT}}
-    volumes:
-#{{TDSCADDY_BEGIN}}
-      - caddy-data:/data:ro
-#{{TDSCADDY_END}}
-#{{TDSFILES_BEGIN}}
-      - ./certs:/certs:ro
-#{{TDSFILES_END}}
-      - ./tds:/out
-
-#{{TDS_END}}
 #{{ORGS}}
 
 volumes:

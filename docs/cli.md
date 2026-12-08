@@ -100,10 +100,11 @@ xrmd server status --dir ./xrmd                 # http://localhost:5001/
 (one per `--org`, in the same order), `--sql-connection`, `--sql-edition` (default `Express`, see
 [SQL Server editions](sql-server-editions.md)), `--accept-sql-server-eula` (you accept the bundled SQL Server's license
 terms, written as `ACCEPT_EULA=Y`; without it init asks at a terminal, see
-[License terms](sql-server-editions.md#license-terms-accept_eula)), `--accept-microsoft-license` (installs the SDK into `<dir>/sdk` now), `--sdk-free` (experimental: an SDK-free server, which never installs the SDK; it excludes `--accept-microsoft-license`, see [SDK-free servers](microsoft-sdk.md#sdk-free-servers)); `--force` overwrites, keeping the `SA_PASSWORD` and dev signing
-key of an existing `.env`) generates the SQL Server password and,
+[License terms](sql-server-editions.md#license-terms-accept_eula)), `--accept-microsoft-license` (installs the SDK into `<dir>/sdk` now), `--sdk-free` (experimental: the organizations this init creates use the xrmverse SDK and never load the Microsoft SDK; without it they use the Microsoft SDK; it excludes `--accept-microsoft-license`, see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)); `--force` overwrites, keeping the `SA_PASSWORD`, the dev signing
+key and each `ORG_<ORG>_SDK_MODE` of an existing `.env`) generates the SQL Server password and,
 in dev mode, the signing key, and creates one dev profile per organization. `server org add|remove` change the set of
-organizations; see [Multiple organizations](multiple-organizations.md) for the `.env` keys, ports, profiles, the
+organizations (`server org add --sdk-free` adds an organization on the xrmverse SDK; without it the organization uses the
+Microsoft SDK); see [Multiple organizations](multiple-organizations.md) for the `.env` keys, ports, profiles, the
 external SQL Server and the single-instance guard. Notes about the generated files:
 
 - The compose file has a `backups` named volume (a Docker volume, not a host folder) mounted at
@@ -128,25 +129,39 @@ external SQL Server and the single-instance guard. Notes about the generated fil
 - Each organization's audience is `http://localhost:<port>/` unless `ORG_<ORG>_AUDIENCE` is set. With Entra the
   audience **must** equal the API's Application ID URI (the audience of the tokens): set `ORG_<ORG>_AUDIENCE` when
   that is not the organization's URL, and `AUTH_TENANT_ID` to the tenant GUID (see [Development token](getting-started.md#development-token-auth_modedevelopment)).
-- With `--sdk-free` the `.env` has `XRMD_SDK_MODE=none`, the compose file sets `Sdk__Mode` and has no `./sdk` mount, and `server up`, `server upgrade` and `server org add` skip the SDK check. `--force` keeps the mode of an existing server and refuses to switch a standard server to SDK-free. `server status` shows `SDK: not used (SDK-free server)` (`sdkMode` in JSON). The server does not start yet in this release.
+- The SDK is chosen per organization and fixed at creation (see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
+  An organization on the xrmverse SDK has `ORG_<ORG>_SDK_MODE=none` in `.env`, and its compose service gets `Sdk__Mode`
+  resolving to `none` and no `./sdk` mount; an organization on the Microsoft SDK has no such key. `server up`,
+  `server upgrade` and `server org add` require the SDK folder only for the organizations they start that use the
+  Microsoft SDK, and name them. `init --force` keeps the SDK of each existing organization and refuses `--sdk-free` (exit 2,
+  before anything is written) when an existing organization uses the Microsoft SDK; `--accept-microsoft-license` is exit 2
+  when every organization uses the xrmverse SDK. `server status` gains an `sdk` column (`Microsoft` or `xrmverse`) when
+  some organization uses the xrmverse SDK (`sdkMode`, `standard` or `none`, in each JSON row). An organization on the
+  xrmverse SDK does not start yet in this release.
+- An installation of an earlier release has one line `XRMD_SDK_MODE` in `.env` for every organization. The first command
+  that saves `.env` (`server init --force`, `server org add`, `server org remove`, `server up`, `server upgrade`) replaces
+  it with `ORG_<ORG>_SDK_MODE=none` for each organization on the xrmverse SDK (no key for `XRMD_SDK_MODE=standard`) and says
+  so once on stderr; no container is recreated for it (see
+  [Installations created before the SDK was chosen per organization](microsoft-sdk.md#installations-created-before-the-sdk-was-chosen-per-organization)).
 - The ports are bound to `127.0.0.1`; set `XRMD_BIND=0.0.0.0` in `.env` to expose them.
 - `--domain`, `--public-host`, `--tls`, `--acme-email`, `--tls-cert`, `--tls-key`, `--no-proxy`, `--trusted-proxy`,
   `--expose-ports` and `--edge-subnet` give the organizations public host names on 443 behind a generated Caddy proxy
   or your own: see [Installing xrmverse](install.md) and [Multiple organizations](multiple-organizations.md#host-names).
-- `--tds-port`, `--tds-cert` and `--tds-key` give the organizations a read-only SQL endpoint (see [SQL endpoint](sql-endpoint.md)):
-  - `init --tds-port <port>` (with `--auth local`, and a public host for each organization) gives the first organization
-    that host port and the next ones the next ports (`ORG_<ORG>_TDS_PORT`, published on `XRMD_TDS_BIND`, default every
-    address); `org add <name> --tds-port <port>` gives one organization its own. Other authentication modes, an
-    organization without a host, ports 80 and 443 behind the generated proxy, and a port another organization uses are
-    refused (exit 2).
-  - An organization name is 1 to 32 lowercase letters or digits, starting with a letter (`^[a-z][a-z0-9]{0,31}$`): no
-    hyphens or underscores, and not the name of a SQL Server system database. Another name is refused with exit 2.
-  - With `--no-proxy`, `--tds-cert` and `--tds-key` are required (a PEM certificate covering every host and its
-    unencrypted key, copied to `<dir>/certs/tds.crt` and `tds.key`); without `--no-proxy` or `--tds-port` they are refused. Behind your own proxy, `server up` and `server upgrade` exit 5 when `certs/tds.crt` or `certs/tds.key` is missing.
-  - A long-running `tds-certs` service in the compose file copies each organization's certificate into `<dir>/tds/<org>/`
-    at start, then sleeps and copies again every 12 hours (ACME), every hour (`--tls internal`) or every 5 minutes (a pair in `certs/`).
-  - `server status` adds the TDS port and the certificate expiry of each organization (`tdsPort`,
-    `tdsCertificateExpires` in JSON), and `server doctor` the `tds-certificate` check.
+- An organization name is 1 to 32 lowercase letters or digits, starting with a letter (`^[a-z][a-z0-9]{0,31}$`): no
+  hyphens or underscores, and not the name of a SQL Server system database. Another name is refused with exit 2.
+- The SQL (TDS) endpoint was removed (see [SQL endpoint](sql-endpoint.md)): `init --tds-port`, `--tds-cert`, `--tds-key`
+  and `org add --tds-port` are refused (exit 2) with the reason before anything is written; the JSON of `init` and
+  `org add` no longer has `sqlServer`, `server status` no longer has `tdsPort`, `tdsCertificate` or
+  `tdsCertificateExpires`, and `server doctor` no longer has `tdsPort` or the `tds-certificate` check.
+- `server up` and `server upgrade` remove what an earlier release left of the SQL endpoint: the `ORG_<ORG>_TDS_PORT` and
+  `XRMD_TDS_BIND` keys of `.env`, the `tds-certs` service and the published SQL ports, then the folder `<dir>/tds`, and
+  print what they removed once, with the former ports: close them in your firewall yourself (a run that follows a failed
+  one no longer names them; see [SQL endpoint](sql-endpoint.md#upgrading-an-installation-that-had-it)). `certs/tds.crt`
+  and `certs/tds.key`, behind your own proxy, are named and kept. When `<dir>/tds` cannot be deleted, every `up` and
+  `upgrade` says so on stderr: it holds copies of the certificates and their private keys, so delete it yourself. Until
+  then `server status` prints a line on stderr and `server doctor` has the warning `sql-endpoint-removed` (for the
+  settings left in `.env`, else for the folder `<dir>/tds`), and `org add` and `org remove` exit 5 while the settings
+  are left, before changing anything.
 
 `server status` and `server doctor` call `/admin/health` and `/admin/doctor`, which are admin-only: they need a
 profile like any other command. In an installation directory (`--dir`, default `.`) they query every organization

@@ -20,7 +20,7 @@ detection (rules, their publishing, the Create and Update check, `RetrieveDuplic
 tables (partitions, time to live, JSON column filters and `ExecuteCosmosSqlQuery`), file and image columns with note
 attachments (uploads and downloads in blocks, the Web API file routes, `DeleteFile`, `documentbody`, and the blob cleanup), classic
 workflows (real-time and background workflows, business rules, custom process actions, `ExecuteWorkflow` and workflow as code),
-webhooks (service endpoints and their delivery), the local identity provider (`--auth local`), the SQL endpoint (TDS), backup
+webhooks (service endpoints and their delivery), the local identity provider (`--auth local`), backup
 and restore, and the migration from Dataverse (package upload, import runs, verification, `xrmd migrate run` and the
 `migrate_*` MCP tools). The one thing a PostgreSQL organization refuses is a `like` pattern with a character range: see
 [What PostgreSQL organizations refuse](#what-postgresql-organizations-refuse).
@@ -109,9 +109,8 @@ xrmd server status --dir ./xrmd-pg      # acme on http://localhost:5001/
 - `.env` has `STORAGE_PROVIDER=PostgreSql` and a generated `POSTGRES_PASSWORD` (32 letters and digits); it has no
   `SA_PASSWORD`, `MSSQL_PID` or `ACCEPT_EULA`. No SQL Server license terms are asked for.
 - `--accept-sql-server-eula` and `--sql-edition` are refused (exit 2): they apply only to SQL Server.
-- `--auth local` and `--tds-port` work as with SQL Server: the organizations get the local identity provider (see
-  [Local identity provider](local-idp.md)) and, with `--tds-port`, the SQL endpoint, which speaks T-SQL to its clients as on
-  SQL Server whatever the engine behind it.
+- `--auth local` works as with SQL Server: the organizations get the local identity provider (see
+  [Local identity provider](local-idp.md)).
 
 Host names, TLS, the generated proxy and the other options of `server init` work as with SQL Server (see
 [Installing xrmverse](install.md)).
@@ -148,8 +147,7 @@ xrmd server init --dir ./xrmd-pg --org acme --database postgresql \
 ## Adding organizations
 
 `xrmd server org add <name>` and `xrmd server org remove <name>` work as described in
-[Multiple organizations](multiple-organizations.md); a new organization uses the installation's engine, and `--tds-port`
-gives it the SQL endpoint as on SQL Server.
+[Multiple organizations](multiple-organizations.md); a new organization uses the installation's engine.
 
 `xrmd org create`, `org list`, `org delete`, `org backup` and `org restore` (Admin API) also work on PostgreSQL (see
 [Backup and restore](#backup-and-restore)).
@@ -165,8 +163,7 @@ docker compose -f docker/docker-compose.postgres.yml --env-file docker/.env up -
 
 It runs `postgres:16-alpine` and an `xrmd` service built from `docker/Dockerfile`, with `Storage__Provider: PostgreSql` and
 the database `xrmverse`, with the volumes `files` (file and image columns) and `backups`. `SA_PASSWORD`, `MSSQL_PID` and
-`ACCEPT_EULA` are not read. `AUTH_MODE` can be `Development`, `Entra` or `Local`; the SQL endpoint lines are commented out,
-as in `docker/docker-compose.yml`. See [Getting started](getting-started.md) for the rest of `docker/.env`.
+`ACCEPT_EULA` are not read. `AUTH_MODE` can be `Development`, `Entra` or `Local`. See [Getting started](getting-started.md) for the rest of `docker/.env`.
 
 ## Configuring a server by hand
 
@@ -178,7 +175,7 @@ A server you run yourself, outside the generated compose file, needs two setting
 | `ConnectionStrings:Org` | `ConnectionStrings__Org` | An Npgsql connection string: `Host=…;Database=<org>;Username=…;Password=…` |
 
 Any other value of `Storage:Provider` stops the server at startup with `Storage:Provider must be SqlServer or PostgreSql.`
-`Auth:Mode=Local` and `Tds:Port` work on PostgreSQL as on SQL Server.
+`Auth:Mode=Local` works on PostgreSQL as on SQL Server.
 
 ## What PostgreSQL organizations refuse
 
@@ -229,7 +226,7 @@ Differences from a SQL Server organization:
   the collation that equality uses; this may change when xrmverse needs PostgreSQL 18 or later.
 - **Punctuation and symbols** may sort in another order than on SQL Server. Letters, digits, case and accents sort the
   same. This stays: no PostgreSQL collation reproduces SQL Server's order of punctuation.
-- **Empty values in an order**: every `ORDER BY` the server writes (`$orderby`, FetchXML and QueryExpression `order`, aggregate orders, the SQL endpoint) carries no `NULLS FIRST` or `NULLS LAST`, so PostgreSQL's default applies: empty values come last in ascending order and first in descending order, the other way round from SQL Server. This holds for every column type.
+- **Empty values in an order**: every `ORDER BY` the server writes (`$orderby`, FetchXML and QueryExpression `order`, aggregate orders) carries no `NULLS FIRST` or `NULLS LAST`, so PostgreSQL's default applies: empty values come last in ascending order and first in descending order, the other way round from SQL Server. This holds for every column type.
 - **`like` with a character range** (`[a-c]`, `[^0-9]`) is refused with 501 and
   `'Like patterns with character ranges' is not available on PostgreSQL organizations yet.` On SQL Server a range follows
   the collation's order (`[a-c]` matches `á` and `B`); a PostgreSQL range follows code points, and no PostgreSQL operator

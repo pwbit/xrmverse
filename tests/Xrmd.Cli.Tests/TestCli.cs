@@ -77,6 +77,8 @@ internal sealed class TestCli : IDisposable
     public string? CliVersion { get; set; }
     /// <summary>The source token of <c>migrate export</c>; null = MSAL.</summary>
     public Func<Uri, CancellationToken, Task<string>>? SourceToken { get; set; }
+    /// <summary>The delete of the folder <c>tds</c> by <c>server up</c>; null = the real delete.</summary>
+    public Action<string>? DeleteLegacyTdsFolder { get; set; }
 
     public TestCli(Func<HttpRequestMessage, HttpResponseMessage>? respond = null)
     {
@@ -94,6 +96,7 @@ internal sealed class TestCli : IDisposable
             TlsCheckPort = TlsCheckPort,
             CaddyRootTimeout = CaddyRootTimeout,
             SourceToken = SourceToken,
+            DeleteLegacyTdsFolder = DeleteLegacyTdsFolder,
         };
 
     public async Task<int> RunAsync(params string[] args)

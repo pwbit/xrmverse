@@ -104,8 +104,7 @@ Where this page says *confirmed*, it is one of those runs. Everything else follo
 
   A function with the wrong number or kind of arguments, and any other function, is refused when the column is defined.
 - **Where the value shows.** In `Retrieve` and `RetrieveMultiple` (FetchXML, QueryExpression, OData), `$select`, conditions,
-  orders, plug-in post-images and the [SQL endpoint](sql-endpoint.md), like any column. FetchXML, OData and the SQL endpoint filter and
-  sort a formula column the same way.
+  orders and plug-in post-images, like any column. FetchXML and OData filter and sort a formula column the same way.
 - **`SourceTypeMask`.** Returned on every metadata read, computed from the formula as for calculated columns: 1 reads a column of
   its own row, 2 reads a column of a related row, 8 reads another formula or calculated column, 16 reads a rollup column; the
   bits are combined. A formula that reads no column (`Mod(-7, 3)`) has 1. A value a client sends for it is ignored. Confirmed
@@ -317,7 +316,7 @@ a secured value hidden, do not read it in a formula column.
 ## Sorting
 
 Learn says that sorting is not available for some formula columns in Dataverse. xrmverse sorts every formula column, in `order` of
-FetchXML and QueryExpression, in `$orderby` and on the SQL endpoint, as it does for calculated columns; this is a documented
+FetchXML and QueryExpression and in `$orderby`, as it does for calculated columns; this is a documented
 difference in [xrmverse compared with Dataverse](dataverse-comparison.md).
 
 ## Solution files

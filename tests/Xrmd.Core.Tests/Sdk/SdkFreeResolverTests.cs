@@ -6,7 +6,7 @@ using Xrmd.Abstractions.Sdk;
 
 namespace Xrmd.Core.Tests.Sdk;
 
-/// <summary>S.2a: the resolver of an SDK-free server refuses the SDK assemblies and names who asked for them.</summary>
+/// <summary>S.2a: the resolver of an organization on the xrmverse SDK refuses the SDK assemblies and names who asked for them.</summary>
 public class SdkFreeResolverTests
 {
     public SdkFreeResolverTests() => SdkFreeResolver.Reset();
@@ -86,7 +86,7 @@ public class SdkFreeResolverTests
     public void Not_yet_message_names_the_requester_and_the_docs()
     {
         SdkFreeResolver.NotYetMessage("Xrmd.Host.XrmdHost.AddXrmd").Should().Be(
-            "This build cannot run as an SDK-free server yet: Xrmd.Host.XrmdHost.AddXrmd still needs the Microsoft SDK " +
-            "(SDK-free servers are experimental, see https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers).");
+            "This build cannot run an organization on the xrmverse SDK yet: Xrmd.Host.XrmdHost.AddXrmd still needs the Microsoft SDK " +
+            "(organizations on the xrmverse SDK are experimental, see https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk).");
     }
 }

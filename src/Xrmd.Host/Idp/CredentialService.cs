@@ -59,19 +59,7 @@ public sealed class CredentialService(AuthDbContext db, IDbConnectionFactory dat
     /// hasher runs; a failure that reaches the limit locks the credential; a success gives the attempts back only while the
     /// credential is not locked, so it never clears a lock that a parallel failure set.
     /// </summary>
-    public Task<SignInResult> SignInAsync(string userName, string password, string? totp, CancellationToken ct) =>
-        SignInCoreAsync(userName, password, totp, sqlLogin: false, ct);
-
-    /// <summary>
-    /// Checks the password of a SQL endpoint login (plan 3.3, ruling T4), with the same attempts and lockout as
-    /// <see cref="SignInAsync"/>. TDS carries no second factor, so a user with TOTP is refused once its password is checked, and
-    /// that refusal counts as a failure toward the lockout: a SQL login can never bypass the second factor, nor probe passwords
-    /// without limit. Never returns <see cref="SignInResult.TotpRequired"/>.
-    /// </summary>
-    public Task<SignInResult> SignInForSqlLoginAsync(string userName, string password, CancellationToken ct) =>
-        SignInCoreAsync(userName, password, totp: null, sqlLogin: true, ct);
-
-    private async Task<SignInResult> SignInCoreAsync(string userName, string password, string? totp, bool sqlLogin, CancellationToken ct)
+    public async Task<SignInResult> SignInAsync(string userName, string password, string? totp, CancellationToken ct)
     {
         var name = Normalize(userName);
         var credential = await FindCredentialAsync(name, ct);
@@ -99,8 +87,6 @@ public sealed class CredentialService(AuthDbContext db, IDbConnectionFactory dat
 
         if (credential.TotpKey is { } key)
         {
-            // A SQL login has no second factor: refused, and the attempt taken stays counted.
-            if (sqlLogin) return await FailAsync(id, now, ct);
             if (string.IsNullOrWhiteSpace(totp))
             {
                 // The password was right: this step is not a failure, its attempt is given back.

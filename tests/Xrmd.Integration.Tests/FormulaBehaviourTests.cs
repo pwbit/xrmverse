@@ -5,7 +5,6 @@ using System.Text;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
@@ -15,7 +14,6 @@ using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Integration.Tests.Tds;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
@@ -106,10 +104,10 @@ internal static class FormulaOrders
 
 /// <summary>
 /// Formula columns on the read and write sides (plan 2.12c, Task 4; ruling F9, the 2.12a rules K5, K10, K11): filtered and sorted
-/// alike by FetchXML, QueryExpression and the Web API (the SQL endpoint in <see cref="FormulaTdsQueryTests"/>; Review Focus 5),
-/// values sent for them ignored, the post-image of a plug-in step carrying the computed value, the sources' field security not
-/// masking the result, a formula column itself not securable (final review I2), no audit entry, duplicate rules refused, and a
-/// 2.12b rollup summing a formula column. Each test builds its own table (<c>new_fb*</c>); the rollup test has a database of its own.
+/// alike by FetchXML, QueryExpression and the Web API; values sent for them ignored, the post-image of a plug-in step carrying
+/// the computed value, the sources' field security not masking the result, a formula column itself not securable (final
+/// review I2), no audit entry, duplicate rules refused, and a 2.12b rollup summing a formula column. Each test builds its own
+/// table (<c>new_fb*</c>); the rollup test has a database of its own.
 /// </summary>
 [Collection("xrmd")]
 public sealed class FormulaBehaviourTests(XrmdFixture fx) : IAsyncLifetime
@@ -464,36 +462,5 @@ public sealed class FormulaBehaviourTests(XrmdFixture fx) : IAsyncLifetime
         var calculated = (Entity)response.Results["Entity"];
         calculated.GetAttributeValue<decimal>("xrmv_ordertotal").Should().Be(40m);
         calculated.GetAttributeValue<int>("xrmv_ordertotal_state").Should().Be(1, "Calculated");
-    }
-}
-
-/// <summary>Formula columns over the SQL endpoint (plan 2.12c, Task 4; Review Focus 5): the same rows as FetchXML.</summary>
-[Collection("tds-query")]
-public sealed class FormulaTdsQueryTests(TdsQueryFixture fx)
-{
-    [Fact]
-    public async Task Tds_select_where_order_by_formula()
-    {
-        var service = TestServices.NewOrganizationService(fx.Host.App.Services, fx.AdminObjectId);
-        var table = await FormulaOrders.TableAsync(service, "new_fbt" + Guid.NewGuid().ToString("N")[..8]);
-        await FormulaOrders.CreateRowsAsync(service, table);
-
-        await using var connection = new SqlConnection(fx.Host.SqlLoginConnectionString().ConnectionString);
-        await connection.OpenAsync();
-        await using var command = new SqlCommand(
-            $"SELECT new_code, new_fxtotal, new_fxlabel FROM {table} WHERE new_fxtotal > 20 ORDER BY new_fxtotal DESC", connection);
-        await using var reader = await command.ExecuteReaderAsync();
-        var rows = new List<(string, decimal)>();
-        var labels = new List<string>();
-        while (await reader.ReadAsync())
-        {
-            rows.Add((reader.GetString(0), reader.GetDecimal(1)));
-            labels.Add(reader.GetString(2));
-        }
-
-        rows.Should().Equal(FormulaOrders.AboveTwenty);
-        labels.Should().Equal("B2-4", "A1-3");
-        // The same rows as FetchXML on the same host.
-        FormulaOrders.Pairs(await service.RetrieveMultipleAsync(new FetchExpression(FormulaOrders.Fetch(table)))).Should().Equal(rows);
     }
 }

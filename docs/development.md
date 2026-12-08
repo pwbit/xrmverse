@@ -103,17 +103,23 @@ request body limits) and `WorkflowAuthoringParityTests` (the workflow parity sce
 `KestrelHostFixture`, which starts the host on a real Kestrel at `127.0.0.1:80`: they need permission to open port 80 (root, or
 `CAP_NET_BIND_SERVICE` / `net.ipv4.ip_unprivileged_port_start=80` on Linux) and the port must be free. The others start
 containers or a host of their own (`HostRoutingAcceptanceTests`, `MultiOrgAcceptanceTests`, `SqlEditionAcceptanceTests`,
-`Tds/TdsAcceptanceTests`, …). Where that is not possible, exclude them with the filter above.
+…). Where that is not possible, exclude them with the filter above.
 
 ## SDK-free probe
 
-`tests/Xrmd.Integration.Tests/SdkFree/SdkFreeProbeTests.cs` starts a host in `Sdk:Mode` `none` and runs a fixed tour. Its results
-are compared with `tests/fixtures/sdk-free-baseline.json` (the steps that still need the SDK) and
-`tests/fixtures/sdk-free-assemblies.json`. A step that fails and is not in the baseline is a regression; a step in the baseline
-that now passes must be removed from it, so the lists only shrink. See [SDK-free servers](microsoft-sdk.md#sdk-free-servers).
+`tests/Xrmd.Integration.Tests/SdkFree/SdkFreeProbeTests.cs` starts a published host process in `Sdk:Mode` `none`, the process of
+an organization on the xrmverse SDK, and runs a fixed tour; the same tour passes on a process in `Sdk:Mode` `standard`, the
+process of an organization on the Microsoft SDK. Its results are compared with `tests/fixtures/sdk-free-baseline.json` (the steps
+that still need the Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. A step that fails and is not in the baseline is
+a regression; a step in the baseline that now passes must be removed from it, so the lists only shrink. Since each organization
+runs in its own process, the probe holds for every organization on the xrmverse SDK of an installation, mixed or not (see
+[The SDK chosen per organization](#the-sdk-chosen-per-organization-s2m1)). See
+[Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk).
 
 The step sections below record each step as it was merged. Those before S.2r1 name the SOAP organization service among the
 doors of the time; S.2r1 removed it (see [The SOAP organization service removed](#the-soap-organization-service-removed-s2r1)).
+Those before S.2r2 also name the SQL (TDS) endpoint, its tests and its packages; S.2r2 removed it (see
+[The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
 
 ### SDK usage counter
 
@@ -177,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, and S.2f6d, then the TDS endpoint (S.2f7).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, and S.2f6d. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -4103,6 +4109,71 @@ ones alike (see [SOAP organization service](microsoft-sdk.md#soap-organization-s
   its client. The budget is the CI integration shards within 10% of the S.2f6c5b1 pull request run (#456), sum and slowest
   shard; the shard timings in `eng/test-timings/` are refreshed only if the slowest shard misses its budget while the sum
   holds (S.2r1, Decision 8).
+
+### The SQL (TDS) endpoint removed (S.2r2)
+
+S.2r2 removes the read-only SQL (TDS) endpoint in every organization, in organizations that use the Microsoft SDK and in
+SDK-free ones alike (see [SQL endpoint](sql-endpoint.md)).
+
+- **What went.** `src/Xrmd.Tds` and `tests/Xrmd.Tds.Tests` with their entries in `xrmverse.sln` and the `Dockerfile`;
+  `src/Xrmd.Host/Tds/TdsAuthenticator.cs` and the host's TDS registrations; `CredentialService.SignInForSqlLoginAsync`, whose
+  only caller was the authenticator; `QueryModel.OrderByStoredValues`, set only by the SQL translator, with its branches in
+  `SqlQueryCompiler` and `ElasticQueryRules`; the CLI's TDS options, `.env` keys, compose blocks and the `tds-certs` service
+  and script; the integration test classes under `Tds/`, `CalculatedTdsQueryTests`, `FormulaTdsQueryTests` and the probe's
+  `tds` step.
+- **Nothing listens on the former port** (S.2r2, Decision 1). An explicit answer would need the TDS server library this step
+  removes, and a port kept open for a removed feature. A TDS client gets its own network error; the refusal is documented on
+  [SQL endpoint](sql-endpoint.md), in [Known issues](known-issues.md) and in every CLI and host message below, each with the
+  link `https://xrmverse.com/docs/sql-endpoint`.
+- **Existing installations** (S.2r2, Decision 4). `Installation.Load` accepts `ORG_<ORG>_TDS_PORT` and `XRMD_TDS_BIND` with any
+  value and lists them in `RemovedTdsSettings`. `server up` and `server upgrade` drop them, render the compose file without
+  TDS, run `up -d --remove-orphans`, then delete `<dir>/tds` whenever it exists (so a failed `up` is finished by the next
+  one) and print one notice; `certs/tds.*`, the customer's files, are named and kept. `server status` prints a line,
+  `server doctor` has the warning `sql-endpoint-removed`, and `org add` and `org remove` exit 5 until the keys are gone. The
+  old options of `init` and `org add` are hidden and refuse with exit 2 (S.2r2, Decision 3).
+- **Host** (S.2r2, Decision 5). Leftover `Tds:*` settings are ignored: `UseXrmdAsync` logs `TdsRemoval.SettingsIgnored` once at
+  Warning and the host starts as usual (`TdsRemovalTests`).
+- **Packages** (S.2r2, Decision 6). `Meziantou.Framework.TdsServer`, `Microsoft.SqlServer.TransactSql.ScriptDom` and, with them,
+  `Meziantou.Framework.JsonPath` and `System.CodeDom` go; `THIRD_PARTY_NOTICES.md` loses those four sections and nothing else.
+  No project references `Microsoft.SqlServer.Management.SqlParser` any more; `eng/check-no-sdk.sh` keeps refusing its DLL as
+  a guard.
+- **Counts and cost.** SDK usage counter: the `Xrmd.Tds` key goes (176 to 172 files); `sdk-free-assemblies.json` loses
+  `Xrmd.Tds` (14 to 13); `sdk-free-baseline.json` loses the `tds` step (21 to 20). Integration test time only shrinks: the
+  deleted TDS classes took about 30 s plus their fixture's start, and `TdsRemovalTests` adds two hosts of their own (about 10 s in all). The
+  budget is the CI integration shards within 10% of the S.2r1 pull request run (#459), sum and slowest shard; the shard
+  timings in `eng/test-timings/` are refreshed only if the slowest shard misses its budget while the sum holds.
+
+### The SDK chosen per organization (S.2m1)
+
+S.2m1 moves the choice of SDK from the installation to the organization: an organization uses the Microsoft SDK (the default)
+or, created with `--sdk-free` (`xrmd server init` or `xrmd server org add`), the xrmverse SDK, fixed at creation (see
+[Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)). Pull request #465.
+
+- **One organization, one process** (S.2m1, Decision 1). Each organization already runs in its own `xrmd-<org>` service and
+  process, and the host reads `Sdk:Mode` once per process (`SdkBootstrap`, `SdkModeInfo`). So an organization on the xrmverse SDK
+  is a process in mode `none`, which `SdkFreeResolver` keeps free of every Microsoft SDK assembly. No server code path changes:
+  `Sdk:Mode`, its values `standard` and `none`, the host's fallback to the environment variable of earlier releases and exit
+  code 3 stay; only the texts of the refusals, the health and doctor answers and the About page name the organization's SDK.
+- **Where the choice is stored** (S.2m1, Decision 2). `.env` has `ORG_<ORG>_SDK_MODE=none` for an organization on the xrmverse
+  SDK and no key for one on the Microsoft SDK, so the `.env` of an installation on the Microsoft SDK is unchanged. The key is
+  one of the organization keys of `Installation` (parsed case-insensitively; another value is exit 5 naming the key). The
+  compose template sets `Sdk__Mode: ${ORG_<ORG>_SDK_MODE:-standard}` per service, and `ComposeRenderer` adds the `./sdk` mount
+  only to the services of organizations on the Microsoft SDK. The two compose goldens changed by hand on those five lines.
+  The choice is not stored in the database yet.
+- **Existing installations** (S.2m1, Decision 3). `Installation.Load` applies the installation-wide line of earlier releases to
+  every organization without a key of its own (an organization key wins) and exposes it as `LegacySdkMode`; `Save` drops it
+  and writes the organization keys. Every command that saves prints one notice on stderr after the save, and `server up` and
+  `server upgrade` save when the line is there. The resolved `Sdk__Mode` of every service is the same before and after, so
+  Docker Compose recreates no container (`ComposeRendererTests.Migrating_the_server_wide_key_resolves_to_the_same_mode_per_service`).
+- **The probe** (S.2m1, Decision 7). `SdkFreeProbeTests` runs and checks the same as before; what makes it hold per organization
+  is `ComposeRendererTests.An_installation_of_both_kinds_gives_each_service_its_own_sdk` (the service of an organization on the
+  xrmverse SDK resolves `Sdk__Mode` to `none` and has no `./sdk` mount, which is the probe's process) and the integration test
+  `SdkFreeAdminTests.Two_organizations_report_each_its_own_sdk` (two organizations, one in each kind, each reporting its own SDK
+  in health and doctor).
+- **Counts and cost.** The SDK usage counter, `sdk-free-baseline.json` (20 steps) and `sdk-free-assemblies.json` (13
+  assemblies) are unchanged. Tests: the CLI tests of S.2a move to `ServerSdkModeTests`, and about 20 CLI unit tests, one
+  Core test and one integration test (one host with its own database, a few seconds) are added; one Vitest case changes its
+  text. The budget is the CI integration shards within 10% of the S.2r2 pull request run (#464), sum and slowest shard.
 
 ## Tests on PostgreSQL
 

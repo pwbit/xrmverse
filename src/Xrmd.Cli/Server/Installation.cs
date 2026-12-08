@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 
 namespace Xrmd.Cli.Server;
@@ -11,14 +12,13 @@ namespace Xrmd.Cli.Server;
 /// <summary>
 /// One organization of an installation: its database (and service, Seed:OrgName, profile) name, host port, initial
 /// administrator and, optionally, the token audience (ruling M10; null = the default of <see cref="EffectiveAudience"/>) and
-/// the public host name (ruling H1, resolved by <see cref="Installation"/>; null = no public host) and the host port of its SQL
-/// (TDS) endpoint (plan 3.3, ruling T2; null = no endpoint).
+/// the public host name (ruling H1, resolved by <see cref="Installation"/>; null = no public host); and its SDK (S.2m1, Decision 2):
+/// <see cref="SdkMode.Standard"/> for an organization that uses the Microsoft SDK, <see cref="SdkMode.None"/> for one that uses
+/// the xrmverse SDK.
 /// </summary>
-public sealed record OrgEntry(string Name, int Port, string AdminObjectId, string? Audience = null, string? Host = null, int? TdsPort = null)
+public sealed record OrgEntry(string Name, int Port, string AdminObjectId, string? Audience = null, string? Host = null,
+    SdkMode SdkMode = SdkMode.Standard)
 {
-    /// <summary>What SQL clients connect to, <c>&lt;host&gt;,&lt;port&gt;</c> (SQL Server's form); null without an endpoint or a host.</summary>
-    public string? TdsServer => TdsPort is { } port && Host is { } host ? $"{host},{port.ToString(CultureInfo.InvariantCulture)}" : null;
-
     /// <summary>The URL of the organization's server on this host.</summary>
     public string Url => $"http://localhost:{Port.ToString(CultureInfo.InvariantCulture)}/";
 
@@ -50,7 +50,8 @@ public enum ProxyMode
 /// <remarks>
 /// Keys owned by the model: <c>XRMD_ORGS</c> (org names in creation order), <c>ORG_&lt;ORG&gt;_PORT</c>,
 /// <c>ORG_&lt;ORG&gt;_ADMIN_OBJECT_ID</c> and the optional <c>ORG_&lt;ORG&gt;_AUDIENCE</c>, <c>ORG_&lt;ORG&gt;_HOST</c> and
-/// <c>ORG_&lt;ORG&gt;_TDS_PORT</c> (plan 3.3) per org, <c>SQL_CONNECTION</c> (empty, or an external SQL Server without a
+/// <c>ORG_&lt;ORG&gt;_SDK_MODE</c> per org,
+/// <c>SQL_CONNECTION</c> (empty, or an external SQL Server without a
 /// database) and <c>MSSQL_PID</c> (the bundled SQL Server's edition, ruling P5 of Plan 10). The public hosts (H1, H2, H5, H6)
 /// are read from <c>XRMD_DOMAIN</c>, <c>PROXY_MODE</c>, <c>TLS_MODE</c>, <c>TLS_ACME_EMAIL</c>, <c>TRUSTED_PROXIES</c>,
 /// <c>EDGE_SUBNET</c> and <c>EXPOSE_PORTS</c>, which <c>server init</c> writes. Every other line of <c>.env</c> (secrets, auth, files, user additions and comments) is kept as it is.
@@ -76,8 +77,11 @@ public sealed partial class Installation
     public const string SqlEditionKey = "MSSQL_PID";
     public const string ImageKey = "XRMD_IMAGE";
 
-    /// <summary>The SDK mode of the server (<c>standard</c> or <c>none</c>, see <c>SdkModes</c>); absent is standard.</summary>
-    public const string SdkModeKey = Xrmd.Abstractions.Sdk.SdkModes.EnvironmentVariable;
+    /// <summary>
+    /// The server-wide SDK mode that <c>.env</c> files of S.2a to S.2r2 have (<c>standard</c> or <c>none</c>): read as the mode of
+    /// every organization without its own <c>ORG_&lt;ORG&gt;_SDK_MODE</c>, and dropped by the next save (S.2m1, Decision 3).
+    /// </summary>
+    public const string LegacySdkModeKey = SdkModes.EnvironmentVariable;
     /// <summary>
     /// <c>ACCEPT_EULA</c> (issue #16, option 1): <c>Y</c> once the user has accepted the SQL Server license terms, with
     /// <c>--accept-sql-server-eula</c> or at the prompt; only the bundled SQL Server has it. xrmd never writes it otherwise.
@@ -121,14 +125,6 @@ public sealed partial class Installation
 
     public const string OrgNameRule = "^[a-z][a-z0-9]{0,31}$";
 
-    /// <summary>The port the SQL (TDS) endpoint listens on inside every organization's container (<c>Tds:Port</c>, ruling T2).</summary>
-    public const int TdsContainerPort = 5558;
-    /// <summary>The TDS host port of the first organization when <c>server init --tds-port</c> is not given a value (ruling T2).</summary>
-    public const int DefaultFirstTdsPort = 5558;
-    /// <summary>Plan 3.3 (ruling T5): SQL logins exist only with the server's own identity provider; the endpoint is refused otherwise.</summary>
-    public const string TdsNeedsLocalAuth = "The SQL endpoint needs the local identity provider (--auth local)";
-    /// <summary>The certificate pair of the SQL endpoint behind the customer's own proxy, <c>certs/tds.crt</c> and <c>certs/tds.key</c>.</summary>
-    public const string TdsPairName = "tds";
     /// <summary>The certificate pair of <c>TLS_MODE=files</c> (<c>certs/server.crt</c>, <c>certs/server.key</c>).</summary>
     public const string FilesPairName = "server";
 
@@ -140,12 +136,14 @@ public sealed partial class Installation
     private readonly List<string> _lines;
     private readonly List<OrgEntry> _orgs;
 
-    private Installation(string directory, List<string> lines, List<OrgEntry> orgs, string sqlConnection)
+    private Installation(string directory, List<string> lines, List<OrgEntry> orgs, string sqlConnection,
+        IReadOnlyList<KeyValuePair<string, string>>? removedTdsSettings = null)
     {
         Directory = directory;
         _lines = lines;
         _orgs = orgs;
         SqlConnection = sqlConnection;
+        RemovedTdsSettings = removedTdsSettings ?? [];
     }
 
     /// <summary>The full path of the installation directory.</summary>
@@ -164,11 +162,18 @@ public sealed partial class Installation
     /// <summary>True when <see cref="SdkPath"/> holds a valid <c>sdk.json</c>.</summary>
     public bool HasSdk => Xrmd.Abstractions.Sdk.SdkFolder.TryRead(SdkPath) is not null;
 
-    /// <summary>True when <c>.env</c> has <c>XRMD_SDK_MODE=none</c> (an SDK-free server); an absent key is standard.</summary>
-    public bool IsSdkFree => IsSdkFreeValue(TryGetValue(SdkModeKey));
+    /// <summary>
+    /// The value of the server-wide <c>XRMD_SDK_MODE</c> line of <c>.env</c>, unquoted; null when there is none, and after a
+    /// <see cref="Save"/>, which drops it (S.2m1, Decision 3).
+    /// </summary>
+    public string? LegacySdkMode { get; private set; }
 
+    /// <summary>True when some organization uses the Microsoft SDK, and so needs the SDK folder (S.2m1, Decision 2).</summary>
+    public bool UsesMicrosoftSdk => Orgs.Any(o => o.SdkMode == SdkMode.Standard);
+
+    /// <summary>True when <paramref name="value"/> is <c>none</c>: the <c>XRMD_SDK_MODE</c> of a legacy single-service layout.</summary>
     internal static bool IsSdkFreeValue(string? value) =>
-        Xrmd.Abstractions.Sdk.SdkModes.TryParse(value?.Trim('\'', '"'), out var mode) && mode == Xrmd.Abstractions.Sdk.SdkMode.None;
+        SdkModes.TryParse(value?.Trim('\'', '"'), out var mode) && mode == SdkMode.None;
 
     public IReadOnlyList<OrgEntry> Orgs => _orgs;
 
@@ -372,89 +377,27 @@ public sealed partial class Installation
     public string OrgSecretsPath(string org) => Path.Combine(SecretsPath, org);
 
     /// <summary>
-    /// The folder of the SQL endpoint certificates, <c>&lt;dir&gt;/tds</c> (plan 3.3): <c>tds-certs</c> copies each organization's
-    /// pair into <c>tds/&lt;org&gt;/</c>, which only that organization mounts (read-only, at <c>/run/xrmd/tds</c>).
+    /// The certificate folder of the removed SQL (TDS) endpoint, <c>&lt;dir&gt;/tds</c>, which an earlier release created
+    /// (S.2r2, Decision 4); this release creates nothing there.
     /// </summary>
-    public string TdsPath => Path.Combine(Directory, "tds");
-
-    /// <summary>The SQL endpoint certificate folder of <paramref name="org"/>, <c>&lt;dir&gt;/tds/&lt;org&gt;</c>.</summary>
-    public string OrgTdsPath(string org) => Path.Combine(TdsPath, org);
-
-    /// <summary>The certificate the SQL endpoint of <paramref name="org"/> serves, <c>tds/&lt;org&gt;/&lt;host&gt;.crt</c>; null without a host.</summary>
-    public string? TdsCertificatePath(OrgEntry org) => org.Host is { } host ? Path.Combine(OrgTdsPath(org.Name), host + ".crt") : null;
-
-    /// <summary>True when an organization has a SQL endpoint (the <c>tds-certs</c> service is rendered).</summary>
-    public bool HasTds => _orgs.Any(o => o.TdsPort is not null);
+    public string LegacyTdsPath => Path.Combine(Directory, "tds");
 
     /// <summary>
-    /// Where <c>tds-certs</c> takes the pair from (ruling T12): empty for Caddy's storage (<c>TLS_MODE=acme|internal</c>, by host),
-    /// <see cref="FilesPairName"/> for <c>TLS_MODE=files</c> (the given files), <see cref="TdsPairName"/> behind the customer's proxy.
+    /// The <c>.env</c> settings of the removed SQL (TDS) endpoint, in <c>.env</c> order: <c>ORG_&lt;ORG&gt;_TDS_PORT</c> of any
+    /// organization and <c>XRMD_TDS_BIND</c>, with any value (S.2r2, Decision 4). They are never validated nor interpreted, and
+    /// <see cref="Save"/> keeps their lines as they are until <see cref="DropRemovedTdsSettings"/>.
     /// </summary>
-    public string TdsPairSource => Proxy switch
-    {
-        ProxyMode.Caddy when TlsMode == "files" => FilesPairName,
-        ProxyMode.Caddy => "",
-        _ => TdsPairName,
-    };
+    public IReadOnlyList<KeyValuePair<string, string>> RemovedTdsSettings { get; private set; }
 
     /// <summary>
-    /// Exit 2 when <paramref name="org"/> cannot have a SQL endpoint on <paramref name="tdsPort"/>: the installation is not in
-    /// Local mode (ruling T5), the organization has no public host (its certificate names it), or the port is not free.
+    /// Drops the lines of <see cref="RemovedTdsSettings"/>, which becomes empty: the next <see cref="Save"/> writes <c>.env</c>
+    /// without them (S.2r2, Decision 4).
     /// </summary>
-    internal void RequireTdsPort(string org, int tdsPort)
+    public void DropRemovedTdsSettings()
     {
-        if (!IsLocalAuth) throw new CliException(ExitCodes.Usage, $"{TdsNeedsLocalAuth}: SQL logins are checked by it, and this installation uses {AuthMode} authentication.");
-        if (tdsPort is < 1 or > 65535) throw new CliException(ExitCodes.Usage, $"--tds-port must be between 1 and 65535: {tdsPort}.");
-        if (Proxy == ProxyMode.Caddy && tdsPort is 80 or 443)
-            throw new CliException(ExitCodes.Usage, $"TDS port {tdsPort} is the proxy's port (80 and 443 are published by the proxy service): choose another one, such as {DefaultFirstTdsPort}.");
-        if (_orgs.FirstOrDefault(o => o.Name == org) is { Host: null })
-            throw new CliException(ExitCodes.Usage, $"The SQL endpoint of '{org}' needs a public host: its certificate names the host.");
-        if (PortOwner(tdsPort, org) is { } owner)
-            throw new CliException(ExitCodes.Usage, $"TDS port {tdsPort} is already used by {owner.Name}{(owner.Port == tdsPort ? " (its HTTP port)" : "")}.");
+        _lines.RemoveAll(line => ParseLine(line) is { } kv && IsRemovedTdsKey(kv.Key));
+        RemovedTdsSettings = [];
     }
-
-    /// <summary>Gives <paramref name="org"/> its SQL endpoint on <paramref name="tdsPort"/> (checked by <see cref="RequireTdsPort"/>).</summary>
-    internal OrgEntry SetTdsPort(string org, int tdsPort)
-    {
-        RequireTdsPort(org, tdsPort);
-        var index = _orgs.FindIndex(o => o.Name == org);
-        _orgs[index] = _orgs[index] with { TdsPort = tdsPort };
-        return _orgs[index];
-    }
-
-    /// <summary>The organization whose HTTP host port, or another organization whose TDS host port, is <paramref name="port"/>; null when it is free.</summary>
-    private OrgEntry? PortOwner(int port, string except) =>
-        _orgs.FirstOrDefault(o => o.Port == port || (o.Name != except && o.TdsPort == port));
-
-    /// <summary>
-    /// Creates <c>tds/&lt;org&gt;</c> (0750, the host user's) for every organization with a SQL endpoint; <c>tds-certs</c> gives it
-    /// the server's group. An existing folder is left as it is.
-    /// </summary>
-    internal void EnsureTdsFolders()
-    {
-        foreach (var org in _orgs.Where(o => o.TdsPort is not null))
-        {
-            var path = OrgTdsPath(org.Name);
-            if (System.IO.Directory.Exists(path)) continue;
-            if (OperatingSystem.IsWindows())
-            {
-                System.IO.Directory.CreateDirectory(path);
-                continue;
-            }
-            if (!System.IO.Directory.Exists(TdsPath))
-                System.IO.Directory.CreateDirectory(TdsPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute);
-            System.IO.Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute);
-        }
-    }
-
-    /// <summary>
-    /// The files the SQL endpoints need that are missing behind the customer's proxy (<c>certs/tds.crt</c>, <c>certs/tds.key</c>,
-    /// ruling T12); empty otherwise. Paths relative to the installation.
-    /// </summary>
-    public IReadOnlyList<string> MissingTdsPair() =>
-        HasTds && TdsPairSource == TdsPairName
-            ? new[] { TdsPairName + ".crt", TdsPairName + ".key" }.Where(n => !File.Exists(Path.Combine(CertsPath, n))).Select(n => "certs/" + n).ToList()
-            : [];
 
     /// <summary>The initial administrator password file of <paramref name="org"/> (<c>admin-password</c> in its secrets folder), deleted by the server once used.</summary>
     public string AdminPasswordPath(string org) => Path.Combine(OrgSecretsPath(org), "admin-password");
@@ -533,6 +476,11 @@ public sealed partial class Installation
         var domain = values.TryGetValue(DomainKey, out var domainText) && domainText.Length > 0 ? domainText : null;
         if (domain is not null && ValidateHost(domain) is { } domainProblem)
             throw Inconsistent(envPath, DomainKey, $"is invalid: {domainProblem}");
+        // The keys of the removed SQL (TDS) endpoint are listed, whatever their value or organization (S.2r2, Decision 4).
+        var removedTds = lines.Select(ParseLine).OfType<KeyValuePair<string, string>>().Where(kv => IsRemovedTdsKey(kv.Key)).ToList();
+        // The server-wide mode of S.2a to S.2r2 applies to every organization without its own key (S.2m1, Decision 3).
+        var legacySdkMode = values.GetValueOrDefault(LegacySdkModeKey);
+        var serverWideSdkMode = ParseSdkMode(envPath, LegacySdkModeKey, legacySdkMode);
         var names = orgList.Split(',');
         var orgs = new List<OrgEntry>();
         foreach (var name in names)
@@ -593,28 +541,11 @@ public sealed partial class Installation
                 audience = audienceText;
             }
 
-            // Plan 3.3: ORG_<ORG>_TDS_PORT, the host port of the organization's SQL endpoint (absent or empty: none).
-            var tdsKey = TdsPortKey(name);
-            int? tdsPort = null;
-            if (values.TryGetValue(tdsKey, out var tdsText) && tdsText.Length > 0)
-            {
-                if (!int.TryParse(tdsText, NumberStyles.None, CultureInfo.InvariantCulture, out var tds) || tds is < 1 or > 65535)
-                    throw Inconsistent(envPath, tdsKey, $"must be empty or a port number between 1 and 65535: '{tdsText}'");
-                if (!values.TryGetValue(AuthModeKey, out var mode) || mode != LocalAuthMode)
-                    throw Inconsistent(envPath, tdsKey, $"must be empty unless {AuthModeKey}={LocalAuthMode}: {TdsNeedsLocalAuth}");
-                if (host is null)
-                    throw Inconsistent(envPath, tdsKey, $"must be empty: '{name}' has no public host, which the SQL endpoint's certificate names");
-                if (tds is 80 or 443 && values.GetValueOrDefault(ProxyModeKey) != ExternalProxyMode)
-                    throw Inconsistent(envPath, tdsKey, $"is {tds}, a port of the proxy service");
-                tdsPort = tds;
-            }
+            var sdkModeKey = OrgSdkModeKey(name);
+            var sdkMode = values.TryGetValue(sdkModeKey, out var sdkModeText) ? ParseSdkMode(envPath, sdkModeKey, sdkModeText) : serverWideSdkMode;
 
-            orgs.Add(new OrgEntry(name, port, adminGuid.ToString("D"), audience, host, tdsPort));
+            orgs.Add(new OrgEntry(name, port, adminGuid.ToString("D"), audience, host, sdkMode));
         }
-
-        foreach (var org in orgs.Where(o => o.TdsPort is not null))
-            if (orgs.FirstOrDefault(o => o.Port == org.TdsPort || (o.Name != org.Name && o.TdsPort == org.TdsPort)) is { } other)
-                throw Inconsistent(envPath, TdsPortKey(org.Name), $"is {org.TdsPort}, a port of '{other.Name}' too");
 
         foreach (var key in values.Keys)
         {
@@ -663,29 +594,31 @@ public sealed partial class Installation
         if (ProxySettingsProblem(key => values.GetValueOrDefault(key), orgs.Any(o => o.Host is not null)) is { } proxyProblem)
             throw Inconsistent(envPath, proxyProblem.Key, proxyProblem.Problem);
 
-        return new Installation(full, lines, orgs, sql);
+        return new Installation(full, lines, orgs, sql, removedTds) { LegacySdkMode = legacySdkMode };
     }
+
+    /// <summary>An SDK mode key of <c>.env</c>: <c>standard</c> or <c>none</c>, any case; absent or empty is standard (S.2m1, Decision 2).</summary>
+    private static SdkMode ParseSdkMode(string envPath, string key, string? value) =>
+        SdkModes.TryParse(value, out var mode) ? mode : throw Inconsistent(envPath, key, $"must be standard or none: '{value}'");
 
     /// <summary>
     /// Adds an organization: <paramref name="port"/> null takes the next free port above the highest one in use
     /// (<see cref="DefaultFirstPort"/> for the first); <paramref name="host"/> null takes <c>&lt;name&gt;.XRMD_DOMAIN</c> when the
     /// installation has a domain (H1). Exit 2 on an invalid or duplicate name, a used port, a non-GUID admin, or an invalid or
-    /// taken host.
+    /// taken host. <paramref name="sdkMode"/> is the organization's SDK, fixed at creation (S.2m1, Decision 2).
     /// </summary>
-    public OrgEntry Add(string name, int? port, string adminObjectId, string? host = null)
+    public OrgEntry Add(string name, int? port, string adminObjectId, string? host = null, SdkMode sdkMode = SdkMode.Standard)
     {
         ValidateOrgName(name);
         if (_orgs.Any(o => o.Name == name))
             throw new CliException(ExitCodes.Usage, $"The organization '{name}' already exists in {EnvPath}.");
 
         var chosen = port ?? (_orgs.Count == 0 ? DefaultFirstPort : _orgs.Max(o => o.Port) + 1);
-        // An automatic port skips the SQL endpoints' ports (plan 3.3); a given one is refused below.
-        while (port is null && chosen <= 65535 && _orgs.Any(o => o.TdsPort == chosen)) chosen++;
         if (chosen is < 1 or > 65535)
             throw new CliException(ExitCodes.Usage, port is null
                 ? $"No free port above {_orgs.Max(o => o.Port)} for '{name}': pass --port."
                 : $"--port must be between 1 and 65535: {chosen}.");
-        if (_orgs.FirstOrDefault(o => o.Port == chosen || o.TdsPort == chosen) is { } other)
+        if (_orgs.FirstOrDefault(o => o.Port == chosen) is { } other)
             throw new CliException(ExitCodes.Usage, $"Port {chosen} is already used by the organization '{other.Name}'.");
 
         if (!Guid.TryParse(adminObjectId.Trim(), out var admin))
@@ -703,7 +636,7 @@ public sealed partial class Installation
                     $"The host {resolvedHost} is already the host of the organization '{sameHost.Name}': hosts are unique across organizations.");
         }
 
-        var entry = new OrgEntry(name, chosen, admin.ToString("D"), Host: resolvedHost);
+        var entry = new OrgEntry(name, chosen, admin.ToString("D"), Host: resolvedHost, SdkMode: sdkMode);
         _orgs.Add(entry);
         return entry;
     }
@@ -744,6 +677,10 @@ public sealed partial class Installation
         }
         File.Move(envTemp, EnvPath, overwrite: true);
         File.Move(composeTemp, ComposePath, overwrite: true);
+        // RenderEnv wrote the mode per organization instead of the server-wide key and its comment (S.2m1, Decision 3).
+        var legacy = Enumerable.Range(0, _lines.Count).Where(i => ParseLine(_lines[i])?.Key == LegacySdkModeKey || IsLegacySdkModeComment(i)).ToList();
+        for (var i = legacy.Count - 1; i >= 0; i--) _lines.RemoveAt(legacy[i]);
+        LegacySdkMode = null;
         return ApplyCaddyfile(caddy);
     }
 
@@ -946,7 +883,16 @@ public sealed partial class Installation
 
     internal static string HostKey(string org) => $"ORG_{org.ToUpperInvariant()}_HOST";
 
+    /// <summary>The <c>.env</c> key of an organization's SDK, written only for one on the xrmverse SDK (S.2m1, Decision 2).</summary>
+    internal static string OrgSdkModeKey(string org) => $"ORG_{org.ToUpperInvariant()}_SDK_MODE";
+
+    /// <summary>The <c>.env</c> key of an organization's port of the removed SQL (TDS) endpoint (S.2r2, Decision 4).</summary>
     internal static string TdsPortKey(string org) => $"ORG_{org.ToUpperInvariant()}_TDS_PORT";
+
+    /// <summary>The <c>.env</c> key of the address the removed SQL (TDS) endpoint was published on (S.2r2, Decision 4).</summary>
+    internal const string TdsBindKey = "XRMD_TDS_BIND";
+
+    private static bool IsRemovedTdsKey(string key) => key == TdsBindKey || TdsPortKeyPattern().IsMatch(key);
 
     /// <summary>H1: the host an organization takes from <c>XRMD_DOMAIN</c>.</summary>
     internal static string DerivedHost(string org, string domain) => org + "." + domain;
@@ -1069,17 +1015,41 @@ public sealed partial class Installation
 
     /// <summary>
     /// The values of an existing <c>.env</c> as written (quotes included), first occurrence of each key: <c>server init --force</c>
-    /// keeps its secrets. Empty when the file does not exist.
+    /// keeps its secrets. Empty when the file does not exist. A key with an empty value is left out unless
+    /// <paramref name="withEmpty"/>, as <see cref="Load"/> keeps it (an empty <c>ORG_&lt;ORG&gt;_SDK_MODE</c> is the Microsoft SDK, S.2m1, Decision 2).
     /// </summary>
-    internal static Dictionary<string, string> ReadRawValues(string envPath)
+    internal static Dictionary<string, string> ReadRawValues(string envPath, bool withEmpty = false)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         if (!File.Exists(envPath)) return values;
         foreach (var line in File.ReadAllText(envPath).Replace("\r\n", "\n").Split('\n'))
-            if (ParseLine(line) is { } kv && kv.Value.Length > 0)
+            if (ParseLine(line) is { } kv && (withEmpty || kv.Value.Length > 0))
                 values.TryAdd(kv.Key, line[(line.IndexOf('=') + 1)..].Trim());
         return values;
     }
+
+    /// <summary>
+    /// The value of the server-wide <c>XRMD_SDK_MODE</c> line of an existing <c>.env</c>, unquoted (empty when the line has no
+    /// value); null when there is no such line or no file (S.2m1, Decision 3).
+    /// </summary>
+    internal static string? ReadLegacySdkMode(string envPath)
+    {
+        if (!File.Exists(envPath)) return null;
+        foreach (var line in File.ReadAllText(envPath).Replace("\r\n", "\n").Split('\n'))
+            if (ParseLine(line) is { Key: LegacySdkModeKey } kv) return kv.Value;
+        return null;
+    }
+
+    /// <summary>
+    /// The start of the comment that <c>xrmd server init</c> of S.2a to S.2r2 wrote right above <c>XRMD_SDK_MODE</c>; it goes
+    /// with the key (S.2m1, Decision 3).
+    /// </summary>
+    private const string LegacySdkModeCommentStart = "# standard: the server loads the Microsoft SDK (xrmd sdk install). none: ";
+
+    /// <summary>True when the line at <paramref name="index"/> of <see cref="_lines"/> is the comment of the <c>XRMD_SDK_MODE</c> line that follows it.</summary>
+    private bool IsLegacySdkModeComment(int index) =>
+        _lines[index].StartsWith(LegacySdkModeCommentStart, StringComparison.Ordinal)
+        && index + 1 < _lines.Count && ParseLine(_lines[index + 1])?.Key == LegacySdkModeKey;
 
     /// <summary>True when <paramref name="name"/> can be an organization of an installation; otherwise <paramref name="reason"/> says why.</summary>
     public static bool IsValidOrgName(string name, out string reason)
@@ -1099,17 +1069,22 @@ public sealed partial class Installation
         return true;
     }
 
-    private static CliException Inconsistent(string envPath, string key, string problem) =>
+    internal static CliException Inconsistent(string envPath, string key, string problem) =>
         new(ExitCodes.Rejected, $"{envPath} is inconsistent: {key} {problem}. Fix .env by hand; docker-compose.yml was not rendered.");
 
-    /// <summary>The .env text: the kept lines, with XRMD_ORGS followed by every org's keys in order.</summary>
+    /// <summary>
+    /// The .env text: the kept lines, with XRMD_ORGS followed by every org's keys in order; the server-wide XRMD_SDK_MODE and
+    /// its comment are dropped, each organization's mode being its own key (S.2m1, Decision 3).
+    /// </summary>
     private string RenderEnv()
     {
         var builder = new StringBuilder();
-        foreach (var line in _lines)
+        for (var i = 0; i < _lines.Count; i++)
         {
+            var line = _lines[i];
             var key = ParseLine(line)?.Key;
             if (key is not null && OrgKeyPattern().IsMatch(key)) continue; // re-emitted after XRMD_ORGS
+            if (key == LegacySdkModeKey || IsLegacySdkModeComment(i)) continue;
             if (key != OrgsKey)
             {
                 builder.Append(line).Append('\n');
@@ -1124,9 +1099,9 @@ public sealed partial class Installation
                 // Only a host that XRMD_DOMAIN does not give already (H1): an installation without hosts keeps its .env unchanged.
                 if (org.Host is not null && (Domain is not { } domain || org.Host != DerivedHost(org.Name, domain)))
                     builder.Append(HostKey(org.Name)).Append('=').Append(org.Host).Append('\n');
-                // Only with a SQL endpoint (plan 3.3): an installation without one keeps its .env unchanged.
-                if (org.TdsPort is { } tdsPort)
-                    builder.Append(TdsPortKey(org.Name)).Append('=').Append(tdsPort.ToString(CultureInfo.InvariantCulture)).Append('\n');
+                // Only for an organization on the xrmverse SDK: a .env of Microsoft-SDK organizations stays unchanged (S.2m1, Decision 2).
+                if (org.SdkMode == SdkMode.None)
+                    builder.Append(OrgSdkModeKey(org.Name)).Append('=').Append(SdkModes.ToSetting(org.SdkMode)).Append('\n');
             }
         }
         return builder.ToString();
@@ -1158,8 +1133,11 @@ public sealed partial class Installation
     [GeneratedRegex(@"^[A-Za-z0-9]{5}(-[A-Za-z0-9]{5}){4}\z")]
     private static partial Regex ProductKeyPattern();
 
-    [GeneratedRegex("^ORG_([A-Z0-9]+)_(PORT|ADMIN_OBJECT_ID|AUDIENCE|HOST|TDS_PORT)$")]
+    [GeneratedRegex("^ORG_([A-Z0-9]+)_(PORT|ADMIN_OBJECT_ID|AUDIENCE|HOST|SDK_MODE)$")]
     private static partial Regex OrgKeyPattern();
+
+    [GeneratedRegex("^ORG_[A-Z0-9]+_TDS_PORT$")]
+    private static partial Regex TdsPortKeyPattern();
 
     [GeneratedRegex(@"^(?=.{1,253}\z)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\z")] // HostRule; \z so that a trailing line break never matches
     private static partial Regex HostPattern();

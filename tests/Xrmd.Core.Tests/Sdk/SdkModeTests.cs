@@ -57,9 +57,25 @@ public class SdkModeTests
     [Fact]
     public void Refusals_carry_the_docs_link()
     {
-        const string link = "https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers";
+        const string link = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
+        SdkFreeMessages.DocsLink.Should().Be(link);
         SdkFreeMessages.PluginAssembly.Should().Contain(link);
         SdkFreeMessages.Migration.Should().Contain(link);
+    }
+
+    [Fact]
+    public void Texts_name_the_organization_on_the_xrmverse_sdk()
+    {
+        // (S.2m1, Decision 8): the texts name the kind of organization, never an "SDK-free" server.
+        const string link = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
+        SdkFreeMessages.PluginAssembly.Should().Be(
+            "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; " +
+            "use webhooks or service endpoints instead. See " + link);
+        SdkFreeMessages.Migration.Should().Be(
+            "Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See " + link);
+        SdkFreeMessages.NotUsed.Should().Be("Not used (this organization uses the xrmverse SDK).");
+        foreach (var text in new[] { SdkFreeMessages.DocsLink, SdkFreeMessages.PluginAssembly, SdkFreeMessages.Migration, SdkFreeMessages.NotUsed })
+            text.Should().NotContain("SDK-free");
     }
 
     [Fact]

@@ -233,8 +233,7 @@ Each of these is either refused with an error or stated here; none is a silent d
   table the create check when it inserts, and the update check (including the columns it clears) when it replaces the row.
   See [Bulk operations](bulk-operations.md) and [Elastic tables](elastic-tables.md).
 - **Not implemented**: the `applicationuserprofile` relationship; `RetrieveAttributePrivileges`.
-  `RetrieveUserPrivileges` and `RetrievePrincipalAccess` exist but say nothing about secured columns. The [SQL endpoint](sql-endpoint.md#columns) applies field
-  security: a secured column the user cannot read is `NULL`, and filtering on it is refused.
+  `RetrieveUserPrivileges` and `RetrievePrincipalAccess` exist but say nothing about secured columns.
 - **Calculated and rollup columns** that read secured columns: see the Security sections of
   [Calculated columns](calculated-columns.md#security) and [Rollup columns](rollup-columns.md#security). **Formula columns**
   cannot be secured, as in Dataverse; see [Formula columns](formula-columns.md#security).

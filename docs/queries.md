@@ -169,7 +169,7 @@ Each point below is a stated difference from Dataverse or an xrmverse-only limit
 
 ## Calculated and formula columns
 
-A [calculated column](calculated-columns.md) is computed inside the query that reads it, so it can be selected, filtered, sorted, aggregated and read through a link entity like a stored column. A [formula column](formula-columns.md) (Power Fx) is computed the same way and is selected, filtered and sorted in FetchXML, QueryExpression, OData and on the [SQL endpoint](sql-endpoint.md). A query reads at most 50 distinct calculated and formula columns together (a 400 beyond that); a chain of calculated columns is at most 5 deep, a chain that holds a formula column at most 10. Sorting by one is applied even where Dataverse disables it. A formula column compares text with the database collation (case-insensitive by default), as a stored column does.
+A [calculated column](calculated-columns.md) is computed inside the query that reads it, so it can be selected, filtered, sorted, aggregated and read through a link entity like a stored column. A [formula column](formula-columns.md) (Power Fx) is computed the same way and is selected, filtered and sorted in FetchXML, QueryExpression and OData. A query reads at most 50 distinct calculated and formula columns together (a 400 beyond that); a chain of calculated columns is at most 5 deep, a chain that holds a formula column at most 10. Sorting by one is applied even where Dataverse disables it. A formula column compares text with the database collation (case-insensitive by default), as a stored column does.
 
 ## Elastic tables
 
@@ -181,4 +181,3 @@ On an elastic table, `ExecuteCosmosSqlQuery` adds filters and projections over t
 
 - [Bulk operations](bulk-operations.md), [Elastic tables](elastic-tables.md), [Calculated columns](calculated-columns.md)
 - [Security](security.md): how read security filters every query
-- [SQL endpoint](sql-endpoint.md): the same engine over T-SQL

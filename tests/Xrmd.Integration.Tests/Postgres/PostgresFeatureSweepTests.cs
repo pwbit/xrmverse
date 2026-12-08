@@ -208,16 +208,15 @@ public sealed class PostgresFeatureSweepTests(PostgresFixture fx) : IClassFixtur
 
     // ---- the host's startup ---------------------------------------------------------------------------------------------------
 
-    /// <summary>Plan 2.7b, Task 8: the local identity provider and the SQL endpoint run on PostgreSQL, so the host builds with them.</summary>
+    /// <summary>Plan 2.7b, Task 8: the local identity provider runs on PostgreSQL, so the host builds with it.</summary>
     [Theory]
     [InlineData("SqlServer")]
     [InlineData("PostgreSql")]
-    public void The_host_starts_with_the_local_identity_provider_and_the_sql_endpoint_on(string provider)
+    public void The_host_starts_with_the_local_identity_provider_on(string provider)
     {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration[StorageSettings.ProviderKey] = provider;
         builder.Configuration["Auth:Mode"] = "Local";
-        builder.Configuration["Tds:Port"] = "5558";
 
         var act = () => builder.AddXrmd();
 

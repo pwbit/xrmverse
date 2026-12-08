@@ -254,7 +254,7 @@ observed on the code before S.2f5c with a model request built in a scratch test 
 **No public door produces any of the three.** The organization service and a plug-in's own service cross an SDK
 request through a mirror, which kept a top-level `PagingInfo` as its own twin before S.2f5c (since S.2f5c it
 crosses as its `QueryPaging` twin, and the caller keeps its own instance) and twins `QueryExpression`, `QueryByAttribute` and `FetchExpression` into model definitions; the Web API,
-MCP and the CLI build SDK requests for these messages; the Web API and TDS queries reach the core as a model query
+MCP and the CLI build SDK requests for these messages; Web API queries reach the core as a model query
 definition (`OrganizationService.QueryRequest`); the model XML readers read a `QueryPaging` only inside a query; the
 organization service's model run is private to it; an SDK answer is the typed SDK response, whose `EntityChanges` an SDK
 caller keeps; and no `QueryBase` subclass outside the SDK can exist.

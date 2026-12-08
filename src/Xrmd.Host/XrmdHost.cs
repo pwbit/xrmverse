@@ -25,7 +25,6 @@ using Xrmd.Query.Sql;
 using Xrmd.Security;
 using Xrmd.Solution;
 using Xrmd.Storage.PostgreSql;
-using Xrmd.Tds;
 using Xrmd.WebApi;
 using Xrmd.WebApi.Connector;
 
@@ -327,11 +326,6 @@ public static class XrmdHost
                 : (o, connectionString) => o.UseSqlServer(connectionString));
         builder.AddXrmdAdmin();
         services.AddXrmdMcp();
-        // The SQL (TDS) endpoint (plan 3.3): idle without Tds:Port. Queries run as the caller through the query executor. The
-        // authenticator is registered in every mode and refuses every login outside Auth:Mode=Local (rulings T4, T5).
-        services.AddScoped<ITdsAuthenticator, Xrmd.Host.Tds.TdsAuthenticator>();
-        services.AddScoped<ITdsQueryHandler, Xrmd.Tds.Execution.TdsQueryHandler>();
-        services.AddXrmdTds(builder.Configuration);
         // Files:Store is validated here, so a bad value fails startup.
         services.AddXrmdFiles(builder.Configuration);
         // File columns: the upload/delete logic, the cascades of a dropped column or table (resolved lazily: the service
@@ -381,6 +375,10 @@ public static class XrmdHost
         var storageProvider = StorageSettings.ParseProvider(app.Configuration[StorageSettings.ProviderKey]);
         // Read before any database work, so an invalid Proxy entry fails before anything is touched.
         var proxy = app.Services.GetRequiredService<ProxyOptions>();
+        // The SQL (TDS) endpoint was removed: leftover Tds settings (a compose file of an earlier CLI) are ignored, said once, and
+        // never stop the organization's Web API (S.2r2, Decision 5).
+        if (app.Configuration.GetSection(TdsRemoval.Section).GetChildren().Any())
+            app.Logger.LogWarning(TdsRemoval.SettingsIgnored);
 
         // The SDK's known-types initialization, before any plug-in assembly can load (see PluginAssemblyLoader).
         PluginAssemblyLoader.Initialize();

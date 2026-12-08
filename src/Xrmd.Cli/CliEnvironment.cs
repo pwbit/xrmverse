@@ -57,6 +57,12 @@ public sealed record CliEnvironment(
     /// <summary>Test seam: runs before the RESTORE of <c>org restore --direct</c>, with the open master connection it runs on.</summary>
     public Func<System.Data.Common.DbConnection, CancellationToken, Task>? BeforeDirectRestore { get; init; }
 
+    /// <summary>
+    /// Test seam: deletes the folder <c>tds</c> an earlier release left (copies of the SQL endpoint certificates and keys), quietly
+    /// as <c>up</c> does; null = the real delete (S.2r2, Decision 4).
+    /// </summary>
+    public Action<string>? DeleteLegacyTdsFolder { get; init; }
+
     /// <summary>The real console, network, processes and clock; config dir from <c>XRMD_CONFIG_DIR</c> or <c>~/.xrmd</c>.</summary>
     public static CliEnvironment CreateDefault()
     {

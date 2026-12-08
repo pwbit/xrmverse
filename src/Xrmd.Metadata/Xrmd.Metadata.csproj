@@ -19,7 +19,6 @@
     <InternalsVisibleTo Include="Xrmd.Core.Tests" />
     <InternalsVisibleTo Include="Xrmd.Query.Tests" />
     <InternalsVisibleTo Include="Xrmd.Security.Tests" />
-    <InternalsVisibleTo Include="Xrmd.Tds.Tests" />
     <InternalsVisibleTo Include="Xrmd.WebApi.Tests" />
     <InternalsVisibleTo Include="Xrmd.Workflows.Tests" /><!-- links Xrmd.Query.Tests/TestMetadata.cs -->
   </ItemGroup>

@@ -47,33 +47,6 @@ public class ServerOrgCommandsTests : IDisposable
         Profiles(cli).Profiles.Should().ContainKey("orbit");
     }
 
-    [Fact]
-    public async Task Org_add_skips_the_sdk_check_on_an_sdk_free_server()
-    {
-        using var cli = new TestCli();
-        await InitWithoutSdkAsync(cli, "--org", "acme", "--sdk-free");
-        var runner = new FakeProcessRunner();
-        cli.Process = runner;
-
-        (await cli.RunAsync("server", "org", "add", "orbit", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
-
-        runner.Calls.Should().NotBeEmpty();
-        File.ReadAllText(ComposePath).Should().NotContain("/var/lib/xrmd/sdk");
-    }
-
-    [Fact]
-    public async Task Org_add_on_an_env_without_sdk_mode_renders_the_standard_compose()
-    {
-        using var cli = new TestCli();
-        await InitAsync(cli, "--org", "acme");
-        File.WriteAllLines(EnvPath, File.ReadAllLines(EnvPath).Where(l => !l.StartsWith("XRMD_SDK_MODE=")));
-        cli.Process = new FakeProcessRunner();
-
-        (await cli.RunAsync("server", "org", "add", "orbit", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
-
-        File.ReadAllText(ComposePath).Should().Contain("./sdk:/var/lib/xrmd/sdk:ro");
-    }
-
     private static CliConfig Profiles(TestCli cli) => new ProfileStore(cli.ConfigDir).Load();
 
     private List<string> ComposeTail(ProcessSpec call) => call.Arguments.Skip(5).ToList();
@@ -434,7 +407,7 @@ public class ServerOrgCommandsTests : IDisposable
         using var cli = new TestCli(_ => FakeHandler.Json(HttpStatusCode.Created, """{"database":"orbit","organizationId":"x"}"""));
         (await cli.LoginDevAsync()).Should().Be(0);
         const string hintStart = "The database 'orbit' has no xrmd process serving it. To serve it, run: ";
-        var hint = $"{hintStart}xrmd server org add orbit --admin-object-id {oid}";
+        var hint = $"{hintStart}xrmd server org add orbit --admin-object-id {oid} (add --sdk-free for an organization on the xrmverse SDK)";
 
         (await cli.RunAsync("org", "create", "orbit", "--admin-object-id", oid.ToString().ToUpperInvariant())).Should().Be(0, cli.Err.ToString());
         cli.Out.ToString().Should().Contain("orbit");
@@ -446,92 +419,16 @@ public class ServerOrgCommandsTests : IDisposable
         json.RootElement.GetProperty("hint").GetString().Should().Be(hint);
     }
 
-    // ---- Plan 3.3, Task 5: TDS port per organization ----
-
-    private static readonly string[] LocalTds = ["--auth", "local", "--org", "acme", "--domain", "xrm.test", "--tls", "internal", "--tds-port", "5558"];
-
     [Fact]
-    public async Task Org_add_tds_port_must_be_free()
+    public async Task Org_add_starts_only_its_service()
     {
         using var cli = new TestCli();
-        await InitAsync(cli, LocalTds);
-        var runner = new FakeProcessRunner();
-        cli.Process = runner;
-        var envBefore = File.ReadAllText(EnvPath);
-
-        (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5558")).Should().Be(2);
-        cli.Err.ToString().Should().Contain("TDS port 5558 is already used by acme");
-        (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5001")).Should().Be(2, "acme's HTTP port");
-        cli.Err.ToString().Should().Contain("TDS port 5001 is already used by acme");
-        File.ReadAllText(EnvPath).Should().Be(envBefore);
-        runner.Calls.Should().BeEmpty();
-        Directory.Exists(Path.Combine(_dir, "tds", "zenith")).Should().BeFalse();
-
-        (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5559")).Should().Be(0, cli.Err.ToString());
-
-        File.ReadAllText(EnvPath).Should().Contain("ORG_ZENITH_TDS_PORT=5559\n");
-        // the first call starts the organization (the next ones apply its host to the proxy)
-        ComposeTail(runner.Calls[0]).Should().Equal("up", "-d", "tds-certs", "xrmd-zenith");
-        Directory.Exists(Path.Combine(_dir, "tds", "zenith")).Should().BeTrue();
-        var services = ComposeYaml.Resolve(_dir);
-        services["xrmd-zenith"].Ports.Should().Equal("0.0.0.0:5559:5558");
-        services["tds-certs"].Environment["TDS_ORGS"].Should().Be("acme=acme.xrm.test zenith=zenith.xrm.test");
-        cli.Out.ToString().Should().Contain("zenith.xrm.test,5559");
-    }
-
-    [Fact]
-    public async Task Org_add_without_tds_port_starts_only_its_service()
-    {
-        using var cli = new TestCli();
-        await InitAsync(cli, LocalTds);
+        await InitAsync(cli, "--auth", "local", "--org", "acme", "--domain", "xrm.test", "--tls", "internal");
         var runner = new FakeProcessRunner();
         cli.Process = runner;
 
         (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
 
         ComposeTail(runner.Calls[0]).Should().Equal("up", "-d", "xrmd-zenith");
-        File.ReadAllText(EnvPath).Should().NotContain("ORG_ZENITH_TDS_PORT");
-        Directory.Exists(Path.Combine(_dir, "tds", "zenith")).Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Org_add_tds_port_needs_the_local_identity_provider()
-    {
-        using var cli = new TestCli();
-        await InitAsync(cli, "--org", "acme", "--domain", "xrm.test", "--tls", "internal");
-        cli.Process = new FakeProcessRunner();
-
-        (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5558")).Should().Be(2);
-
-        cli.Err.ToString().Should().Contain("The SQL endpoint needs the local identity provider (--auth local)");
-        File.ReadAllText(EnvPath).Should().NotContain("zenith");
-    }
-
-    [Fact]
-    public async Task Org_add_tds_port_behind_your_own_proxy_needs_the_tds_pair()
-    {
-        using var cli = new TestCli();
-        var pairDir = _dir + "-pair";
-        var (cert, key) = ServerInitTests.WriteTdsPair(pairDir, DateTimeOffset.UtcNow.AddDays(90), "acme.xrm.test", "zenith.xrm.test");
-        try
-        {
-            await InitAsync(cli, "--auth", "local", "--org", "acme", "--domain", "xrm.test", "--no-proxy", "--trusted-proxy", "10.0.0.5");
-            var runner = new FakeProcessRunner();
-            cli.Process = runner;
-
-            (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5558")).Should().Be(2);
-            cli.Err.ToString().Should().Contain(Path.Combine("certs", "tds.crt"));
-            File.ReadAllText(EnvPath).Should().NotContain("zenith");
-
-            Directory.CreateDirectory(Path.Combine(_dir, "certs"));
-            File.Copy(cert, Path.Combine(_dir, "certs", "tds.crt"));
-            File.Copy(key, Path.Combine(_dir, "certs", "tds.key"));
-            (await cli.RunAsync("server", "org", "add", "zenith", "--dir", _dir, "--tds-port", "5558")).Should().Be(0, cli.Err.ToString());
-            ComposeYaml.Resolve(_dir)["tds-certs"].Environment["TDS_PAIR"].Should().Be("tds");
-        }
-        finally
-        {
-            Directory.Delete(pairDir, recursive: true);
-        }
     }
 }

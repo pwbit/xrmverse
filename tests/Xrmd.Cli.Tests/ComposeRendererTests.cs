@@ -93,6 +93,61 @@ public class ComposeRendererTests : IDisposable
     }
 
     [Fact]
+    public async Task An_installation_of_both_kinds_gives_each_service_its_own_sdk()
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        EditEnv(text => text.Replace("ORG_ZENITH_AUDIENCE=\n", "ORG_ZENITH_AUDIENCE=\nORG_ZENITH_SDK_MODE=none\n"));
+        var installation = Installation.Load(_dir);
+        installation.Orgs.Select(o => o.SdkMode).Should().Equal(Xrmd.Abstractions.Sdk.SdkMode.Standard, Xrmd.Abstractions.Sdk.SdkMode.None);
+
+        var compose = ComposeRenderer.Render(installation);
+
+        var acme = ServiceBlock(compose, "xrmd-acme");
+        acme.Should().Contain("Sdk__Mode: ${ORG_ACME_SDK_MODE:-standard}").And.Contain("./sdk:/var/lib/xrmd/sdk:ro");
+        var zenith = ServiceBlock(compose, "xrmd-zenith");
+        zenith.Should().Contain("Sdk__Mode: ${ORG_ZENITH_SDK_MODE:-standard}").And.NotContain("/var/lib/xrmd/sdk");
+        compose.Should().NotContain("XRMD_SDK_MODE");
+        var env = ComposeYaml.ReadEnv(_dir);
+        ServerSdkModeTests.Resolve(compose, "zenith", env).Should().Be("none");
+        ServerSdkModeTests.Resolve(compose, "acme", env).Should().Be("standard");
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("standard")]
+    public async Task Migrating_the_server_wide_key_resolves_to_the_same_mode_per_service(string value)
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        // A .env and compose file of S.2a to S.2r2: the server-wide key after XRMD_IMAGE, read by every service.
+        EditEnv(text => Regex.Replace(text, "^(XRMD_IMAGE=.*)$", "$1\nXRMD_SDK_MODE=" + value, RegexOptions.Multiline));
+        var legacyCompose = Regex.Replace(File.ReadAllText(ComposePath), @"\$\{ORG_[A-Z0-9]+_SDK_MODE:-standard\}", "${XRMD_SDK_MODE:-standard}");
+        legacyCompose.Should().Contain("Sdk__Mode: ${XRMD_SDK_MODE:-standard}");
+        var legacyEnv = ComposeYaml.ReadEnv(_dir);
+        foreach (var org in new[] { "acme", "zenith" })
+            ServerSdkModeTests.Resolve(legacyCompose, org, legacyEnv).Should().Be(value, org);
+
+        Installation.Load(_dir).Save();
+
+        var compose = File.ReadAllText(ComposePath);
+        var env = ComposeYaml.ReadEnv(_dir);
+        env.Keys.Should().NotContain("XRMD_SDK_MODE");
+        foreach (var org in new[] { "acme", "zenith" })
+            ServerSdkModeTests.Resolve(compose, org, env).Should().Be(value, org);
+    }
+
+    /// <summary>The lines of one service of a rendered compose file, from its name to the next service.</summary>
+    private static string ServiceBlock(string compose, string service)
+    {
+        var lines = compose.Split('\n');
+        var start = Array.IndexOf(lines, $"  {service}:");
+        start.Should().BeGreaterThanOrEqualTo(0, service);
+        var end = start + 1;
+        while (end < lines.Length && !(lines[end].StartsWith("  ", StringComparison.Ordinal) && lines[end].Length > 2 && lines[end][2] != ' ') && !(lines[end].Length > 0 && lines[end][0] != ' ' && lines[end][0] != '#'))
+            end++;
+        return string.Join('\n', lines[start..end]);
+    }
+
+    [Fact]
     public async Task Long_running_services_come_back_after_a_reboot()
     {
         await InitAsync("--org", "acme");
@@ -642,146 +697,6 @@ public class ComposeRendererTests : IDisposable
             .And.NotContain("localhost");
     }
 
-    /// <summary>The shell script of the <c>tds-certs</c> service, as bash runs it (Compose's <c>$$</c> unescaped).</summary>
-    private string TdsCertsScript()
-    {
-        var service = (Dictionary<object, object>)((Dictionary<object, object>)ComposeYaml.Raw(_dir)["services"])["tds-certs"];
-        var entrypoint = ((List<object>)service["entrypoint"]).Cast<string>().ToList();
-        entrypoint.Take(2).Should().Equal("bash", "-c");
-        return entrypoint[2].Replace("$$", "$", StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    /// Runs the <c>tds-certs</c> script once with bash, its paths moved into <paramref name="root"/> (<c>caddy/</c>, <c>certs/</c>,
-    /// <c>out/</c>) and, unless the test runs as root, the server's group replaced by the test user's.
-    /// </summary>
-    private static async Task<(int ExitCode, string Output)> RunTdsCertsAsync(string script, string root, string orgs, string pair)
-    {
-        var gid = IsRoot ? "1654" : (await RunAsync("id", "-g")).Trim();
-        script = script
-            .Replace("caddy=/data/caddy/certificates\n", $"caddy={root}/caddy\n", StringComparison.Ordinal)
-            .Replace("certs=/certs\n", $"certs={root}/certs\n", StringComparison.Ordinal)
-            .Replace("out=/out\n", $"out={root}/out\n", StringComparison.Ordinal)
-            .Replace("gid=1654\n", $"gid={gid}\n", StringComparison.Ordinal);
-        var start = new ProcessStartInfo("bash") { RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add("-c");
-        start.ArgumentList.Add(script);
-        start.Environment["TDS_ORGS"] = orgs;
-        start.Environment["TDS_PAIR"] = pair;
-        start.Environment["TDS_INTERVAL"] = "43200";
-        start.Environment["TDS_ONCE"] = "1";
-        using var process = Process.Start(start)!;
-        var stdout = process.StandardOutput.ReadToEndAsync();
-        var stderr = process.StandardError.ReadToEndAsync();
-        await process.WaitForExitAsync();
-        return (process.ExitCode, await stdout + await stderr);
-    }
-
-    private static bool IsRoot => !OperatingSystem.IsWindows() && Environment.UserName == "root";
-
-    private static async Task<string> RunAsync(string file, params string[] args)
-    {
-        var start = new ProcessStartInfo(file) { RedirectStandardOutput = true };
-        foreach (var arg in args) start.ArgumentList.Add(arg);
-        using var process = Process.Start(start)!;
-        var output = await process.StandardOutput.ReadToEndAsync();
-        await process.WaitForExitAsync();
-        return output;
-    }
-
-    private static readonly UnixFileMode Mode0640 = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead;
-
-    [Fact]
-    public async Task Tds_certs_service_copies_only_regular_files()
-    {
-        if (OperatingSystem.IsWindows()) return; // bash, symbolic links and POSIX modes
-        await InitAsync("--auth", "local", "--org", "acme", "--org", "zenith", "--domain", "xrm.test", "--tls", "internal", "--tds-port", "5558");
-        var script = TdsCertsScript();
-        var root = Path.Combine(_dir, "tree");
-        const string host = "acme.xrm.test";
-        // Caddy's storage: a regular pair under one issuer, and under a newer issuer a pair whose files are symbolic links to a
-        // secret elsewhere; an issuer folder that is itself a symbolic link to another tree.
-        var regular = Path.Combine(root, "caddy", "acme-v02.api.letsencrypt.org-directory", host);
-        Directory.CreateDirectory(regular);
-        File.WriteAllText(Path.Combine(regular, host + ".crt"), "regular certificate\n");
-        File.WriteAllText(Path.Combine(regular, host + ".key"), "regular key\n");
-        File.SetLastWriteTimeUtc(Path.Combine(regular, host + ".crt"), DateTime.UtcNow.AddDays(-10));
-        var secret = Path.Combine(root, "secret");
-        File.WriteAllText(secret, "not a certificate\n");
-        var linked = Path.Combine(root, "caddy", "local", host);
-        Directory.CreateDirectory(linked);
-        File.CreateSymbolicLink(Path.Combine(linked, host + ".crt"), secret);
-        File.CreateSymbolicLink(Path.Combine(linked, host + ".key"), secret);
-        var elsewhere = Path.Combine(root, "elsewhere", host);
-        Directory.CreateDirectory(elsewhere);
-        File.WriteAllText(Path.Combine(elsewhere, host + ".crt"), "linked folder certificate\n");
-        File.WriteAllText(Path.Combine(elsewhere, host + ".key"), "linked folder key\n");
-        Directory.CreateSymbolicLink(Path.Combine(root, "caddy", "zz-linked"), Path.Combine(root, "elsewhere"));
-        // ./tds: acme's folder as `xrmd server init` creates it; zenith's is a symbolic link to a folder outside ./tds.
-        var outAcme = Path.Combine(root, "out", "acme");
-        Directory.CreateDirectory(outAcme, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute);
-        var outside = Path.Combine(root, "outside");
-        Directory.CreateDirectory(outside);
-        Directory.CreateSymbolicLink(Path.Combine(root, "out", "zenith"), outside);
-        var zenithStore = Path.Combine(root, "caddy", "acme-v02.api.letsencrypt.org-directory", "zenith.xrm.test");
-        Directory.CreateDirectory(zenithStore);
-        File.WriteAllText(Path.Combine(zenithStore, "zenith.xrm.test.crt"), "zenith certificate\n");
-        File.WriteAllText(Path.Combine(zenithStore, "zenith.xrm.test.key"), "zenith key\n");
-
-        var (code, output) = await RunTdsCertsAsync(script, root, "acme=acme.xrm.test zenith=zenith.xrm.test", "");
-
-        code.Should().Be(0, output);
-        File.ReadAllText(Path.Combine(outAcme, host + ".crt")).Should().Be("regular certificate\n", output);
-        File.ReadAllText(Path.Combine(outAcme, host + ".key")).Should().Be("regular key\n");
-        foreach (var name in new[] { host + ".crt", host + ".key" })
-        {
-            var copy = Path.Combine(outAcme, name);
-            new FileInfo(copy).LinkTarget.Should().BeNull();
-            File.GetUnixFileMode(copy).Should().Be(Mode0640);
-            if (IsRoot) (await RunAsync("stat", "-c", "%g", copy)).Trim().Should().Be("1654");
-        }
-        if (IsRoot) (await RunAsync("stat", "-c", "%g", outAcme)).Trim().Should().Be("1654");
-        Directory.EnumerateFileSystemEntries(outAcme).Select(Path.GetFileName).Should().BeEquivalentTo([host + ".crt", host + ".key"], "no temporary file is left");
-        Directory.EnumerateFileSystemEntries(outside).Should().BeEmpty("a symbolic link in ./tds is never followed");
-        output.Should().Contain("zenith");
-
-        // A second run with nothing new changes nothing; a renewal (a newer regular pair) replaces the copy.
-        var before = File.GetLastWriteTimeUtc(Path.Combine(outAcme, host + ".crt"));
-        (await RunTdsCertsAsync(script, root, "acme=acme.xrm.test", "")).ExitCode.Should().Be(0);
-        File.GetLastWriteTimeUtc(Path.Combine(outAcme, host + ".crt")).Should().Be(before);
-        var renewed = Path.Combine(root, "caddy", "acme-v02-staging", host);
-        Directory.CreateDirectory(renewed);
-        File.WriteAllText(Path.Combine(renewed, host + ".crt"), "renewed certificate\n");
-        File.WriteAllText(Path.Combine(renewed, host + ".key"), "renewed key\n");
-        (await RunTdsCertsAsync(script, root, "acme=acme.xrm.test", "")).ExitCode.Should().Be(0);
-        File.ReadAllText(Path.Combine(outAcme, host + ".crt")).Should().Be("renewed certificate\n");
-        File.ReadAllText(Path.Combine(outAcme, host + ".key")).Should().Be("renewed key\n");
-    }
-
-    [Fact]
-    public async Task Tds_certs_service_copies_the_given_pair_and_refuses_a_linked_one()
-    {
-        if (OperatingSystem.IsWindows()) return;
-        await InitAsync("--auth", "local", "--org", "acme", "--domain", "xrm.test", "--tls", "internal", "--tds-port", "5558");
-        var script = TdsCertsScript();
-        var root = Path.Combine(_dir, "tree");
-        Directory.CreateDirectory(Path.Combine(root, "certs"));
-        Directory.CreateDirectory(Path.Combine(root, "out", "acme"));
-        File.WriteAllText(Path.Combine(root, "certs", "server.crt"), "given certificate\n");
-        File.WriteAllText(Path.Combine(root, "secret"), "secret\n");
-        File.CreateSymbolicLink(Path.Combine(root, "certs", "server.key"), Path.Combine(root, "secret"));
-
-        (await RunTdsCertsAsync(script, root, "acme=acme.xrm.test", "server")).ExitCode.Should().Be(0);
-        Directory.EnumerateFileSystemEntries(Path.Combine(root, "out", "acme")).Should().BeEmpty("the key is a symbolic link");
-
-        File.Delete(Path.Combine(root, "certs", "server.key"));
-        File.WriteAllText(Path.Combine(root, "certs", "server.key"), "given key\n");
-        (await RunTdsCertsAsync(script, root, "acme=acme.xrm.test", "server")).ExitCode.Should().Be(0);
-        File.ReadAllText(Path.Combine(root, "out", "acme", "acme.xrm.test.crt")).Should().Be("given certificate\n");
-        File.ReadAllText(Path.Combine(root, "out", "acme", "acme.xrm.test.key")).Should().Be("given key\n");
-        File.GetUnixFileMode(Path.Combine(root, "out", "acme", "acme.xrm.test.key")).Should().Be(Mode0640);
-    }
-
     // ---- plan 2.7a, Task 8: PostgreSQL ----------------------------------------------------------------------------------------
 
     private async Task<TestCli> InitPostgresAsync(params string[] extra)
@@ -877,32 +792,27 @@ public class ComposeRendererTests : IDisposable
     }
 
     /// <summary>
-    /// Plan 2.7b, Task 8: the local identity provider and the SQL endpoint run on PostgreSQL organizations, so
-    /// <c>--database postgresql --auth local --tds-port</c> renders them as on SQL Server, beside the postgres service.
+    /// Plan 2.7b, Task 8: the local identity provider runs on PostgreSQL organizations, so <c>--database postgresql --auth
+    /// local</c> renders it as on SQL Server, beside the postgres service.
     /// </summary>
     [Fact]
-    public async Task Database_postgresql_renders_the_local_identity_provider_and_the_sql_endpoint()
+    public async Task Database_postgresql_renders_the_local_identity_provider()
     {
-        using var cli = await InitPostgresAsync("--auth", "local", "--org", "acme", "--domain", "xrm.test", "--tls", "internal", "--tds-port", "1433");
+        using var cli = await InitPostgresAsync("--auth", "local", "--org", "acme", "--domain", "xrm.test", "--tls", "internal");
 
         var env = Env();
         env["STORAGE_PROVIDER"].Should().Be("PostgreSql");
         env["AUTH_MODE"].Should().Be("Local");
-        env["ORG_ACME_TDS_PORT"].Should().Be("1433");
         File.Exists(Path.Combine(_dir, "secrets", "acme", "admin-password")).Should().BeTrue();
 
         var services = ComposeYaml.Resolve(_dir);
-        services.Keys.Should().Contain(["postgres", "secrets-init", "tds-certs", "xrmd-acme"]).And.NotContain("sqlserver");
+        services.Keys.Should().Contain(["postgres", "secrets-init", "xrmd-acme"]).And.NotContain("sqlserver");
         var acme = services["xrmd-acme"];
         acme.Environment["Storage__Provider"].Should().Be("PostgreSql");
         acme.Environment["Auth__Mode"].Should().Be("Local");
         acme.Environment["Idp__InitialAdminPasswordFile"].Should().Be("/run/xrmd/secrets/admin-password");
-        acme.Environment["Tds__Port"].Should().Be("5558");
-        acme.Environment["Tds__CertificatePath"].Should().Be("/run/xrmd/tds/acme.xrm.test.crt");
-        acme.Ports.Should().Equal("0.0.0.0:1433:5558");
-        acme.Volumes.Should().Contain(["./secrets/acme:/run/xrmd/secrets", "./tds/acme:/run/xrmd/tds:ro"]);
+        acme.Volumes.Should().Contain("./secrets/acme:/run/xrmd/secrets");
         acme.DependsOn.Should().Contain(["postgres", "secrets-init"]).And.NotContain("sqlserver");
-        services["tds-certs"].Environment["TDS_ORGS"].Should().Be("acme=acme.xrm.test");
         Installation.Load(_dir).IsLocalAuth.Should().BeTrue();
     }
 

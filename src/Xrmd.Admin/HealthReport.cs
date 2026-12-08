@@ -65,7 +65,8 @@ public sealed class AsyncQueueStats(IServiceProvider services, TimeProvider time
 }
 
 /// <summary>The body of <c>GET /admin/health</c>.</summary>
-/// <param name="SdkMode">The <c>Sdk:Mode</c> of the host: <c>standard</c> or <c>none</c> (plan S.2a).</param>
+/// <param name="SdkMode">The <c>Sdk:Mode</c> of the host, so of its organization: <c>standard</c> for an organization on the
+/// Microsoft SDK, <c>none</c> for an organization on the xrmverse SDK (plan S.2a; S.2m1, Decision 9).</param>
 /// <param name="SdkVersion">The file version of the loaded <c>Microsoft.Xrm.Sdk</c> (installed with <c>xrmd sdk install</c>); null
 /// in mode <c>none</c>, where no SDK is loaded.</param>
 /// <param name="WorkflowSdkVersion">The file version of the loaded <c>Microsoft.Xrm.Sdk.Workflow</c> (plan 2.14, W18); null when the

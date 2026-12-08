@@ -47,11 +47,40 @@ public sealed class SdkFreeAdminTests(XrmdFixture fx)
         health["sdkVersion"]!.GetValue<string>().Should().Be(SdkPackage.XrmSdkFileVersion);
     }
 
+    [Fact]
+    public async Task Two_organizations_report_each_its_own_sdk()
+    {
+        // (S.2m1, Decision 9): each organization's process reports its own SDK; here an organization on the xrmverse SDK and the
+        // fixture's organization on the Microsoft SDK run in the same test process.
+        await using var none = NewSdkFreeApp();
+
+        var noneHealth = await GetAsync(none, "/admin/health");
+        noneHealth["sdkMode"]!.GetValue<string>().Should().Be("none");
+        noneHealth["sdkVersion"].Should().BeNull();
+
+        var standardHealth = await GetAsync(fx.Client, "/admin/health");
+        standardHealth["sdkMode"]!.GetValue<string>().Should().Be("standard");
+        standardHealth["sdkVersion"].Should().NotBeNull();
+
+        SdkCheck(await GetAsync(none, "/admin/doctor"))["detail"]!.GetValue<string>().Should().Be(SdkFreeMessages.NotUsed);
+        var standardDetail = SdkCheck(await GetAsync(fx.Client, "/admin/doctor"))["detail"];
+        standardDetail.Should().NotBeNull();
+        standardDetail!.GetValue<string>().Should().NotBe(SdkFreeMessages.NotUsed);
+    }
+
+    private static JsonNode SdkCheck(JsonObject doctor) =>
+        doctor["checks"]!.AsArray().Single(c => c!["name"]!.GetValue<string>() == "sdk")!;
+
     private WebApplicationFactory<Program> NewSdkFreeApp() => fx.WithOwnDatabase(b => b.UseSetting("Sdk:Mode", "none"));
 
     private async Task<JsonObject> GetAsync(WebApplicationFactory<Program> app, string path)
     {
         using var client = app.CreateClient();
+        return await GetAsync(client, path);
+    }
+
+    private async Task<JsonObject> GetAsync(HttpClient client, string path)
+    {
         var res = await client.SendAsync(Authorized(client.BaseAddress!, path));
         res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
         return JsonNode.Parse(await res.Content.ReadAsStringAsync())!.AsObject();

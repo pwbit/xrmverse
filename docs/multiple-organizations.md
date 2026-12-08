@@ -7,7 +7,8 @@
 An installation of xrmverse can run several **organizations** (in Dataverse terms, several environments: dev, test, prod,
 or one per customer) side by side on one SQL Server, or on one PostgreSQL server (see [PostgreSQL organizations](postgresql.md)). The model is **1 organization = 1 database = 1 `xrmd` process**: each
 organization has its own database, its own `xrmd-<org>` compose service, host port, administrator, token audience and CLI
-profile.
+profile. An installation can mix organizations on the Microsoft SDK and on the xrmverse SDK: each organization's SDK is
+chosen when it is created (see [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 
 ### Compared with Dataverse
 
@@ -74,8 +75,8 @@ without that header is never overwritten (exit 5; `server init --force` replaces
 | `XRMD_ORGS` | the organizations, comma-separated, in creation order |
 | `ORG_<ORG>_PORT` | host port of the organization (`<ORG>` is the name in upper case), mapped to container port 5000 |
 | `ORG_<ORG>_ADMIN_OBJECT_ID` | object id (GUID) of the organization's initial System Administrator (`Seed:AdminObjectId`) |
+| `ORG_<ORG>_SDK_MODE` | `none` for an organization on the xrmverse SDK (written by `server init --sdk-free` and `server org add --sdk-free`); absent, empty or `standard` for an organization on the Microsoft SDK, the default. Another value is exit 5. See [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk) |
 | `ORG_<ORG>_AUDIENCE` | optional; empty = `http://localhost:<port>/`. With `AUTH_MODE=Entra`, the API's Application ID URI for that organization (`Auth:Audience`; several values may be listed, see [Several audiences](#several-audiences)). With `AUTH_MODE=Development` it must be empty or a list that includes the profile URL (dev tokens carry the profile URL as audience) |
-| `ORG_<ORG>_TDS_PORT` | optional; the host port of the organization's read-only SQL endpoint (`--tds-port`), `AUTH_MODE=Local` only. See [SQL endpoint](sql-endpoint.md) |
 | `SQL_CONNECTION` | empty for the bundled `sqlserver` service, or an external SQL Server (see below), single-quoted |
 | `SQL_BACKUP_DIRECTORY` | with an external SQL Server: its backup directory, as a path on the SQL Server host (empty = `/var/opt/mssql/backup`) |
 | `SA_PASSWORD` | the bundled SQL Server's `sa` password (generated; kept by `server init --force`; absent with an external SQL Server) |
@@ -95,10 +96,12 @@ message naming the key; nothing is rendered.
 
 ## Adding and removing
 
-- `server org add <name> [--admin-object-id <guid>] [--port <n>]` adds the organization to `.env`, re-renders the
+- `server org add <name> [--admin-object-id <guid>] [--port <n>] [--sdk-free]` adds the organization to `.env`, re-renders the
   compose file and runs `docker compose up -d xrmd-<name>`: only the new service starts, the others keep running. The
   database is created and seeded by the new process on its first start. `--admin-object-id` is required with Entra
-  (dev default `00000000-0000-0000-0000-000000000001`).
+  (dev default `00000000-0000-0000-0000-000000000001`). The new organization uses the Microsoft SDK, and needs the SDK
+  folder, unless `--sdk-free` makes it an organization on the xrmverse SDK (experimental, fixed at creation, see
+  [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)).
 - `server org remove <name>` runs `docker compose rm -s -f xrmd-<name>`, removes the organization from `.env` and its
   CLI profile (a current profile on it moves to the first remaining organization). The database is kept.
   `--drop-database` also drops it, through `DELETE /admin/orgs/<name>` sent with the profile of the first remaining
@@ -139,7 +142,9 @@ audience the server expects.
 
 With a multi-organization installation in `--dir` (default `.`), `server status` and
 `server doctor` query every organization through the profile named as it and print one row per organization (with
-`-o json`, an array of `{org, url, health|error}` or `{org, url, checks|error}`). Each probe gives up after 15 s; an
+`-o json`, an array of `{org, url, publicUrl, sdkMode, health|error}` or `{org, url, checks|error}`; `sdkMode` is `standard` for an
+organization on the Microsoft SDK and `none` for one on the xrmverse SDK, and the `status` table has an `sdk` column only when
+some organization uses the xrmverse SDK). Each probe gives up after 15 s; an
 organization without a profile, unreachable or timed out is reported in its row without stopping the others.
 `status` exits 1 unless every organization is `Healthy`, `doctor` exits 1 if any check is an error or an organization
 cannot be checked; stderr names them. An explicit `--profile` or `--url` queries that one server only.

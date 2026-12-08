@@ -1,16 +1,13 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
-using Xrmd.Integration.Tests.Tds;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
@@ -409,39 +406,5 @@ public sealed class CalculatedQueryTests(XrmdFixture fx) : IAsyncLifetime
                 <condition attribute="xrmv_square" operator="gt" value="0" /></filter></entity></fetch>
             """;
         (await _admin.RetrieveMultipleAsync(new FetchExpression(fetch))).Entities.Select(r => r.Id).Should().Equal(small);
-    }
-}
-
-/// <summary>Calculated columns over the SQL endpoint (plan 2.12a, Task 3): selected, filtered and sorted like any column.</summary>
-[Collection("tds-query")]
-public sealed class CalculatedTdsQueryTests(TdsQueryFixture fx)
-{
-    private readonly string _tag = "t" + Guid.NewGuid().ToString("N")[..8];
-
-    [Fact]
-    public async Task Tds_select_where_order_by_calculated()
-    {
-        await CalculatedOrders.EnsureAsync(fx.Host.App.Services.GetRequiredService<IMetadataStore>());
-        var service = TestServices.NewOrganizationService(fx.Host.App.Services, fx.AdminObjectId);
-        var account = await service.CreateAsync(new Entity("account") { ["name"] = _tag + " Fabrikam" });
-        var date = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc);
-        foreach (var (amount, quantity) in new[] { (10m, 1), (300m, 2), (20m, 3), (1m, 1) })
-            await service.CreateAsync(CalculatedOrders.Order($"{_tag} {amount.ToString(CultureInfo.InvariantCulture)}", amount, quantity, date, false,
-                100000000, account));
-
-        await using var connection = new SqlConnection(fx.Host.SqlLoginConnectionString().ConnectionString);
-        await connection.OpenAsync();
-        await using var command = new SqlCommand(
-            "SELECT xrmv_name, xrmv_total, xrmv_label FROM xrmv_calcorder WHERE xrmv_name LIKE @tag AND xrmv_total > 5 ORDER BY xrmv_total DESC",
-            connection);
-        command.Parameters.AddWithValue("@tag", _tag + "%");
-        await using var reader = await command.ExecuteReaderAsync();
-        var rows = new List<(string, decimal, string)>();
-        while (await reader.ReadAsync()) rows.Add((reader.GetString(0), reader.GetDecimal(1), reader.GetString(2)));
-
-        rows.Should().Equal(
-            ($"{_tag} 300", 600m, CalculatedOrders.Label($"{_tag} 300", _tag + " Fabrikam")),
-            ($"{_tag} 20", 60m, CalculatedOrders.Label($"{_tag} 20", _tag + " Fabrikam")),
-            ($"{_tag} 10", 10m, CalculatedOrders.Label($"{_tag} 10", _tag + " Fabrikam")));
     }
 }

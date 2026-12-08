@@ -173,7 +173,7 @@ case): the `pb_data` it stores.
   - The remote and webhook context writers: an audit detail is not in their value set; the context is written from its SDK
     view (plan S.2f2, Decision 3).
   - The workflow texts (`ExpressionEvaluator`, `WorkflowPipelineHook`, `CustomActivityRunner`, `WorkflowJobState`), the
-    TDS translator, the schema, solution, migration and admin tools: their values come from records, workflow definitions,
+    schema, solution, migration and admin tools: their values come from records, workflow definitions,
     SQL or files, never from an audit detail a caller sends.
 - **Which route carries DeleteRecordChangeHistory or DeleteAuditData in a change set to `RefuseOutsideChangeSet`.** None
   of the Web API: the audit routes are not change set endpoints, so the change set guard refuses them (400 "cannot run in a

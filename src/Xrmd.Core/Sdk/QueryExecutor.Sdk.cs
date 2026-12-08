@@ -8,7 +8,7 @@ namespace Xrmd.Core.Query;
 /// <summary>
 /// S.2e3b: the SDK twin of <see cref="QueryExecutor"/>, whose read path shapes model records
 /// (<see cref="QueryExecutor.ExecuteRecordsAsync(QueryModel, Caller, DataSession, CancellationToken)"/>). The twin keeps the old
-/// name and signature, so the callers still on the SDK (MCP, Host, Web API helpers, Admin, the TDS endpoint) are not edited; it differs
+/// name and signature, so the callers still on the SDK (MCP, Host, Web API helpers, Admin) are not edited; it differs
 /// from the model member only in its return type, so it is an extension class.
 /// <para>
 /// Decision 4 (the dual row sink, ruling 8b): the twin runs the same read path with the SDK row sink (<see cref="Rows"/>), so each

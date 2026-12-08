@@ -168,12 +168,6 @@ public sealed class QueryModel
     /// </summary>
     public bool UseRawOrderBy { get; set; }
 
-    /// <summary>
-    /// SQL semantics for the order (the TDS endpoint): every column, lookups and choices included, is ordered by its stored
-    /// value, as a SQL <c>ORDER BY</c> on that column does; its name or label is a column of its own there.
-    /// </summary>
-    public bool OrderByStoredValues { get; set; }
-
     /// <summary>A copy of this query with every setting kept and <paramref name="root"/> as its root.</summary>
     public QueryModel WithRoot(EntityNode root)
     {

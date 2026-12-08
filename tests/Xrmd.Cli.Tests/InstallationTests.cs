@@ -1,9 +1,11 @@
+using System.Text.RegularExpressions;
 using FluentAssertions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Server;
 
 namespace Xrmd.Cli.Tests;
 
-/// <summary>Public hosts in the installation model (rulings H1, H2, H6, I8).</summary>
+/// <summary>Public hosts in the installation model (rulings H1, H2, H6, I8); the SDK of each organization (S.2m1).</summary>
 public class InstallationTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "xrmd-installation-tests", Guid.NewGuid().ToString("N"));
@@ -165,6 +167,109 @@ public class InstallationTests : IDisposable
         var error = FluentActions.Invoking(() => Installation.Load(_dir)).Should().Throw<CliException>().Which;
         error.ExitCode.Should().Be(ExitCodes.Rejected);
         error.Message.Should().Contain(key);
+    }
+
+    /// <summary>The comment that S.2a to S.2r2 wrote right above <c>XRMD_SDK_MODE</c>.</summary>
+    private const string LegacySdkModeComment =
+        "# standard: the server loads the Microsoft SDK (xrmd sdk install). none: an SDK-free server (`xrmd server init --sdk-free`, experimental), which never loads it.";
+
+    /// <summary>Adds the server-wide key of S.2a to S.2r2, with its comment, after <c>XRMD_IMAGE</c>, where those releases wrote it.</summary>
+    private void AddServerWideSdkMode(string value) =>
+        EditEnv(text => Regex.Replace(text, "^(XRMD_IMAGE=.*)$", m => m.Value + "\n" + LegacySdkModeComment + "\nXRMD_SDK_MODE=" + value, RegexOptions.Multiline));
+
+    [Fact]
+    public async Task Sdk_mode_is_read_per_organization()
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        EditEnv(text => text.Replace("ORG_ZENITH_AUDIENCE=\n", "ORG_ZENITH_AUDIENCE=\nORG_ZENITH_SDK_MODE=none\n"));
+
+        var installation = Installation.Load(_dir);
+        installation.Orgs.Select(o => o.SdkMode).Should().Equal(SdkMode.Standard, SdkMode.None);
+        installation.LegacySdkMode.Should().BeNull();
+        installation.UsesMicrosoftSdk.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("standard")]
+    [InlineData("")]
+    public async Task Server_wide_key_applies_to_every_organization(string value)
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        AddServerWideSdkMode(value);
+
+        var installation = Installation.Load(_dir);
+        var expected = value == "none" ? SdkMode.None : SdkMode.Standard;
+        installation.Orgs.Select(o => o.SdkMode).Should().Equal(expected, expected);
+        installation.LegacySdkMode.Should().Be(value);
+        installation.UsesMicrosoftSdk.Should().Be(value != "none");
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("standard")]
+    public async Task Save_writes_the_mode_per_organization_and_drops_the_server_wide_key(string value)
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        AddServerWideSdkMode(value);
+        var before = File.ReadAllLines(EnvPath);
+
+        var installation = Installation.Load(_dir);
+        installation.Save();
+
+        installation.LegacySdkMode.Should().BeNull();
+        var after = File.ReadAllLines(EnvPath);
+        after.Should().NotContain(l => l.StartsWith("XRMD_SDK_MODE=")).And.NotContain(LegacySdkModeComment);
+        if (value == "none")
+        {
+            foreach (var org in new[] { "ACME", "ZENITH" })
+                Array.IndexOf(after, $"ORG_{org}_SDK_MODE=none").Should().Be(Array.IndexOf(after, $"ORG_{org}_AUDIENCE=") + 1, org);
+        }
+        else
+        {
+            after.Should().NotContain(l => !l.StartsWith('#') && l.Contains("_SDK_MODE="));
+        }
+        after.Where(l => !Regex.IsMatch(l, "^ORG_[A-Z0-9]+_SDK_MODE="))
+            .Should().Equal(before.Where(l => !l.StartsWith("XRMD_SDK_MODE=") && l != LegacySdkModeComment), "every other line is kept, in order");
+        Installation.Load(_dir).LegacySdkMode.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Organization_key_wins_over_the_server_wide_key()
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        AddServerWideSdkMode("none");
+        EditEnv(text => text.Replace("ORG_ACME_AUDIENCE=\n", "ORG_ACME_AUDIENCE=\nORG_ACME_SDK_MODE=standard\n"));
+
+        Installation.Load(_dir).Orgs.Select(o => o.SdkMode).Should().Equal(SdkMode.Standard, SdkMode.None);
+    }
+
+    [Theory]
+    [InlineData("ORG_ACME_SDK_MODE=None", SdkMode.None, "ORG_ACME_SDK_MODE=none", null)]
+    [InlineData("ORG_ACME_SDK_MODE=standard", SdkMode.Standard, null, null)]
+    [InlineData("ORG_ACME_SDK_MODE=", SdkMode.Standard, null, null)]
+    [InlineData("ORG_ACME_SDK_MODE=off", null, null, "ORG_ACME_SDK_MODE must be standard or none: 'off'")]
+    [InlineData("XRMD_SDK_MODE=off", null, null, "XRMD_SDK_MODE must be standard or none: 'off'")]
+    [InlineData("ORG_GHOST_SDK_MODE=none", null, null, "ORG_GHOST_SDK_MODE")]
+    public async Task Hand_written_sdk_modes(string line, SdkMode? mode, string? saved, string? error)
+    {
+        await InitAsync("--org", "acme", "--org", "zenith");
+        EditEnv(text => text.Replace("ORG_ACME_AUDIENCE=\n", "ORG_ACME_AUDIENCE=\n" + line + "\n"));
+
+        if (error is not null)
+        {
+            var exception = FluentActions.Invoking(() => Installation.Load(_dir)).Should().Throw<CliException>().Which;
+            exception.ExitCode.Should().Be(ExitCodes.Rejected);
+            exception.Message.Should().Contain(error);
+            return;
+        }
+        var installation = Installation.Load(_dir);
+        installation.Orgs[0].SdkMode.Should().Be(mode);
+        installation.Orgs[1].SdkMode.Should().Be(SdkMode.Standard);
+        installation.Save();
+        var lines = File.ReadAllLines(EnvPath).Where(l => !l.StartsWith('#') && l.Contains("_SDK_MODE=")).ToList();
+        if (saved is null) lines.Should().BeEmpty();
+        else lines.Should().Equal(saved);
     }
 
     [Theory]

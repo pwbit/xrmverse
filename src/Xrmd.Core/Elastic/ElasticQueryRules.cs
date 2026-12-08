@@ -125,7 +125,6 @@ public static class ElasticQueryRules
         Aggregate = q.Aggregate,
         ReturnTotalRecordCount = q.ReturnTotalRecordCount,
         UseRawOrderBy = q.UseRawOrderBy,
-        OrderByStoredValues = q.OrderByStoredValues,
     };
 
     private static bool IsAttribute(ColumnDefinition a, string name) => string.Equals(a.LogicalName, name, StringComparison.OrdinalIgnoreCase);

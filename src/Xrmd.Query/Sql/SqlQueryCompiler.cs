@@ -864,8 +864,7 @@ public sealed class SqlQueryCompiler(IMetadataStore store, ISqlDialect dialect, 
                     if (query.Distinct && !_selectAliases.ContainsKey(column))
                         throw new XrmdValidationException(
                             $"A distinct query cannot be ordered by '{order.Attribute}', which is not among the selected attributes.");
-                    if (query.OrderByStoredValues) AddOrder(items, ordered, column, order.Descending);
-                    else if (attribute is LookupColumn { AttributeType: not ColumnTypeCode.PartyList })
+                    if (attribute is LookupColumn { AttributeType: not ColumnTypeCode.PartyList })
                     {
                         // Learn ("Ordering lookup and choice columns"): a lookup is sorted by the related table's primary name.
                         if (query.Distinct)

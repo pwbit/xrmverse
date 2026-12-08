@@ -67,7 +67,6 @@ Choose the `server init` options from what the user needs:
 | External SQL Server | `--sql-connection "<conn string without Database>"` (no bundled SQL Server, no EULA flag) |
 | Another SQL Server edition | `--sql-edition Developer\|Standard\|Enterprise\|...` |
 | Public host names on 443 | `--domain example.com` (or `--public-host acme=crm.example.com`) with `--tls acme --acme-email ...`, `--tls files --tls-cert ... --tls-key ...`, or `--tls internal`; `--no-proxy --trusted-proxy <cidr>` behind your own proxy |
-| Read-only SQL (TDS) endpoint | `--tds-port 5558` (needs `--auth local` and a public host) |
 | Pinned image | `--image ghcr.io/pwbit/xrmd:<version>`; the default is the CLI's own version, never `latest` |
 
 `--force` rewrites existing files but keeps the SQL password and dev signing key of the old `.env`.
@@ -94,7 +93,7 @@ Things that surprise people:
 | List the releases | `xrmd server versions --dir <dir>` (marks the installed version and the CLI's) |
 | Stop | `xrmd server down --dir <dir>` |
 | Stop **and delete all data** | `xrmd server down --dir <dir> --volumes` (destroys the databases: confirm with the user first) |
-| Add an organization | `xrmd server org add <name> --dir <dir> [--admin-object-id <guid>] [--public-host <host>] [--tds-port <port>]` |
+| Add an organization | `xrmd server org add <name> --dir <dir> [--admin-object-id <guid>] [--public-host <host>]` |
 | Remove an organization | `xrmd server org remove <name> --dir <dir>` (database kept; `--drop-database` drops it, destructive) |
 
 Organization names match `^[a-z][a-z0-9]{0,31}$`. `server status`, `doctor` and `upgrade` run in a multi-organization

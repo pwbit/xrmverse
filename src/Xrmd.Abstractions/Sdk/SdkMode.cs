@@ -1,16 +1,22 @@
 namespace Xrmd.Abstractions.Sdk;
 
-/// <summary>Whether the server loads the Microsoft SDK (<see cref="Standard"/>) or runs without any SDK assembly (<see cref="None"/>).</summary>
+/// <summary>
+/// Whether the organization's process uses the Microsoft SDK (<see cref="Standard"/>) or the xrmverse SDK, loading no Microsoft SDK
+/// assembly (<see cref="None"/>) (S.2m1, Decision 10).
+/// </summary>
 public enum SdkMode
 {
     /// <summary>The default: the SDK folder is resolved and the SDK-bound features are available.</summary>
     Standard,
 
-    /// <summary>SDK-free: no SDK assembly is loaded; the features that need it are refused.</summary>
+    /// <summary>The organization uses the xrmverse SDK: no Microsoft SDK assembly is loaded; the features that need it are refused.</summary>
     None,
 }
 
-/// <summary>The <c>Sdk:Mode</c> setting: its keys, parsing and the names of the assemblies an SDK-free server must never load.</summary>
+/// <summary>
+/// The <c>Sdk:Mode</c> setting: its keys, parsing and the names of the assemblies the process of an organization on the xrmverse SDK
+/// must never load.
+/// </summary>
 public static class SdkModes
 {
     /// <summary>The configuration key of the setting.</summary>
@@ -62,20 +68,20 @@ public sealed record SdkModeInfo(SdkMode Mode)
     public bool IsSdkFree => Mode == SdkMode.None;
 }
 
-/// <summary>The refusal texts of an SDK-free server; each is one sentence plus the docs link.</summary>
+/// <summary>The refusal texts of an organization on the xrmverse SDK (S.2m1, Decision 8); each is one sentence plus the docs link.</summary>
 public static class SdkFreeMessages
 {
-    /// <summary>The documentation page of SDK-free servers.</summary>
-    public const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#sdk-free-servers";
+    /// <summary>The documentation section of organizations on the xrmverse SDK.</summary>
+    public const string DocsLink = "https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk";
 
     /// <summary>Registering a plug-in assembly is refused.</summary>
     public const string PluginAssembly =
-        "Plug-in assemblies built on the Microsoft SDK cannot be registered on an SDK-free server; use webhooks or service endpoints instead. See " + DocsLink;
+        "Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See " + DocsLink;
 
     /// <summary>Migration from Dataverse is refused.</summary>
     public const string Migration =
-        "Migration from Dataverse is not available on an SDK-free server. See " + DocsLink;
+        "Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See " + DocsLink;
 
-    /// <summary>The text of a setting or status that does not apply to an SDK-free server.</summary>
-    public const string NotUsed = "Not used (SDK-free server).";
+    /// <summary>The text of a setting or status that does not apply to an organization on the xrmverse SDK.</summary>
+    public const string NotUsed = "Not used (this organization uses the xrmverse SDK).";
 }

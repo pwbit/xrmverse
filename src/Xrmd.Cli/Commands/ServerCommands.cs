@@ -17,6 +17,7 @@ namespace Xrmd.Cli.Commands;
 /// <summary>
 /// <c>xrmd server init|up|down|status|doctor|upgrade|versions|logs|org add|org remove</c>: a Docker Compose deployment of xrmverse
 /// (<c>init</c> writes <c>docker-compose.yml</c> and <c>.env</c>; the rest drive <c>docker compose</c> and the Admin API).
+/// <c>up</c> and <c>upgrade</c> also remove what an earlier release left of the removed SQL (TDS) endpoint (S.2r2, Decision 4).
 /// </summary>
 public static partial class ServerCommands
 {
@@ -150,23 +151,11 @@ public static partial class ServerCommands
 
         var sdkFree = new Option<bool>("--sdk-free")
         {
-            Description = "Experimental: an SDK-free server, for apps born on xrmverse only (no Microsoft SDK plug-ins, no exchange with Dataverse). See docs/microsoft-sdk.md.",
+            Description = InitSdkFreeDescription,
         };
 
-        var tdsPort = new Option<int?>("--tds-port")
-        {
-            Description = "Give the organizations a SQL (TDS) endpoint, read-only: the host port of the first organization (e.g. 5558); the " +
-                          "others take the next ports (ORG_<ORG>_TDS_PORT, published on XRMD_TDS_BIND, default every address). Needs " +
-                          "--auth local (SQL logins) and a public host (the endpoint serves its certificate).",
-        };
-        var tdsCert = new Option<string?>("--tds-cert")
-        {
-            Description = "With --no-proxy and --tds-port (required): PEM certificate (chain) of the SQL endpoints, covering every host, copied to <dir>/certs/tds.crt.",
-        };
-        var tdsKey = new Option<string?>("--tds-key")
-        {
-            Description = "With --no-proxy and --tds-port (required): PEM private key of --tds-cert, copied to <dir>/certs/tds.key with mode 600.",
-        };
+        // The options of the removed SQL (TDS) endpoint, hidden and refused with the reason (S.2r2, Decision 3).
+        var removedTds = RemovedTdsOptions("--tds-port", "--tds-cert", "--tds-key");
 
         var acceptSqlEula = SqlEulaOption(
             "Accept the Microsoft license terms of the bundled SQL Server's edition and write ACCEPT_EULA=Y to .env. Without it, " +
@@ -175,13 +164,15 @@ public static partial class ServerCommands
         var command = new Command("init", "Write docker-compose.yml and .env with generated secrets for one or more organizations.")
         {
             dir, org, port, auth, tenant, admin, database, sqlConnection, sqlEdition, acceptSqlEula, image, force, accept, sdkFree,
-            domain, publicHost, tls, acmeEmail, tlsCert, tlsKey, noProxy, trustedProxy, exposePorts, edgeSubnet, tdsPort, tdsCert, tdsKey,
+            domain, publicHost, tls, acmeEmail, tlsCert, tlsKey, noProxy, trustedProxy, exposePorts, edgeSubnet,
         };
+        foreach (var option in removedTds) command.Options.Add(option);
         command.SetAction(async (parse, ct) =>
         {
+            RefuseRemovedTdsOptions(parse, removedTds);
             var sdkFreeFlag = parse.GetValue(sdkFree);
             if (sdkFreeFlag && parse.GetValue(accept))
-                throw new CliException(ExitCodes.Usage, "--sdk-free and --accept-microsoft-license exclude each other: an SDK-free server never installs the Microsoft SDK.");
+                throw new CliException(ExitCodes.Usage, SdkFreeExcludesLicense);
             var isEntra = parse.GetValue(auth) == "entra";
             var isLocal = parse.GetValue(auth) == "local";
             var tenantId = parse.GetValue(tenant);
@@ -207,7 +198,6 @@ public static partial class ServerCommands
             var provider = isPostgres ? StorageProvider.PostgreSql : StorageProvider.SqlServer;
 
             if (portNumber is < 1 or > 65535) throw new CliException(ExitCodes.Usage, $"--port must be between 1 and 65535: {portNumber}.");
-            var firstTdsPort = parse.GetValue(tdsPort);
             if (isPostgres)
             {
                 // Plan 2.7a: no SQL Server, so none of its options.
@@ -215,9 +205,6 @@ public static partial class ServerCommands
                     if (parse.GetResult(sqlServerOnly) is { Implicit: false })
                         throw new CliException(ExitCodes.Usage, $"{sqlServerOnly.Name} applies only to SQL Server: --database {Installation.PostgresDatabase} runs PostgreSQL.");
             }
-            if (firstTdsPort is not null && !isLocal)
-                throw new CliException(ExitCodes.Usage, $"{Installation.TdsNeedsLocalAuth}: SQL logins are checked by it. Pass --auth local, or leave out --tds-port.");
-            if (firstTdsPort is < 1 or > 65535) throw new CliException(ExitCodes.Usage, $"--tds-port must be between 1 and 65535: {firstTdsPort}.");
             foreach (var name in orgNames) Installation.ValidateOrgName(name); // verbatim: never lower-cased
             if (orgNames.GroupBy(n => n).FirstOrDefault(g => g.Count() > 1) is { } duplicate)
                 throw new CliException(ExitCodes.Usage, $"--org '{duplicate.Key}' is given more than once.");
@@ -247,8 +234,7 @@ public static partial class ServerCommands
             if (givenImage is not null && !ImagePattern().IsMatch(givenImage))
                 throw new CliException(ExitCodes.Usage, $"--image must be an image reference without spaces or quotes, such as {ServerImage.LocalImage}: '{givenImage}'.");
             var defaultImage = ServerImage.Default(ctx.Env.CliVersion); // before anything is written
-            var hosts = ParseHostOptions(parse, orgNames, domain, publicHost, tls, acmeEmail, tlsCert, tlsKey, noProxy, trustedProxy, exposePorts, edgeSubnet,
-                firstTdsPort is not null, tdsCert, tdsKey);
+            var hosts = ParseHostOptions(parse, orgNames, domain, publicHost, tls, acmeEmail, tlsCert, tlsKey, noProxy, trustedProxy, exposePorts, edgeSubnet);
 
             var target = Path.GetFullPath(parse.GetValue(dir)!);
             var composePath = Path.Combine(target, ComposeFileName);
@@ -265,14 +251,23 @@ public static partial class ServerCommands
             // volume is first set up, so a new password would lock the services out of the existing instance; and a kept
             // signing key keeps the existing dev tokens valid.
             var existing = forced ? Installation.ReadRawValues(envPath) : [];
-            // The SDK mode of an existing server never changes: --force keeps it, and --sdk-free over a standard one is refused.
-            var existingSdkFree = existing.TryGetValue(Installation.SdkModeKey, out var keptSdkMode) && Installation.IsSdkFreeValue(keptSdkMode);
-            if (sdkFreeFlag && forced && File.Exists(envPath) && !existingSdkFree)
-                throw new CliException(ExitCodes.Usage, "The SDK mode of an existing server cannot be changed: it was created as a standard server.");
-            var isSdkFree = sdkFreeFlag || existingSdkFree;
-            if (isSdkFree && parse.GetValue(accept))
-                throw new CliException(ExitCodes.Usage, "--accept-microsoft-license does not apply: the existing server is SDK-free and never installs the Microsoft SDK.");
+            // An organization of the existing .env keeps its SDK; a new one takes the flag's (S.2m1, Decision 4). Its server-wide
+            // key of S.2a to S.2r2, if any, is replaced by the organization keys, which the notice says after the save (Decision 3).
+            var existingSdkModes = forced ? ExistingSdkModes(envPath, orgNames) : [];
+            var legacySdkMode = forced ? Installation.ReadLegacySdkMode(envPath) : null;
+            var sdkModes = orgNames.ToDictionary(n => n, n => existingSdkModes.TryGetValue(n, out var keptMode) ? keptMode
+                : sdkFreeFlag ? SdkMode.None : SdkMode.Standard);
+            if (sdkFreeFlag && orgNames.FirstOrDefault(n => existingSdkModes.GetValueOrDefault(n, SdkMode.None) == SdkMode.Standard) is { } microsoftOrg)
+                throw new CliException(ExitCodes.Usage, SdkOfExistingOrganization(microsoftOrg));
+            var usesMicrosoftSdk = sdkModes.Values.Any(m => m == SdkMode.Standard);
+            if (!usesMicrosoftSdk && parse.GetValue(accept))
+                throw new CliException(ExitCodes.Usage, LicenseNotNeeded);
             var kept = new List<string>();
+            // The organization keys kept from the existing .env (only an organization on the xrmverse SDK has one, Decision 2); one
+            // that came from the server-wide key is not listed, the migration notice says it (Decision 3).
+            var keptSdkModes = orgNames.Where(n => existingSdkModes.GetValueOrDefault(n) == SdkMode.None).Select(Installation.OrgSdkModeKey)
+                .Where(existing.ContainsKey).ToList();
+            kept.AddRange(keptSdkModes);
             string Keep(string key, Func<string> generate)
             {
                 if (existing.TryGetValue(key, out var value)) { kept.Add(key); return value; }
@@ -326,7 +321,6 @@ public static partial class ServerCommands
             var values = new Dictionary<string, string>
             {
                 ["XRMD_IMAGE"] = imageValue,
-                [Installation.SdkModeKey] = Xrmd.Abstractions.Sdk.SdkModes.ToSetting(isSdkFree ? Xrmd.Abstractions.Sdk.SdkMode.None : Xrmd.Abstractions.Sdk.SdkMode.Standard),
                 [Installation.StorageProviderKey] = isPostgres ? nameof(StorageProvider.PostgreSql) : "",
                 [Installation.PostgresPasswordKey] = isPostgres && sql.Length == 0 ? Keep(Installation.PostgresPasswordKey, () => RandomNumberGenerator.GetString(Lower + Upper + Digits, PostgresPasswordLength)) : "",
                 ["SA_PASSWORD"] = sql.Length > 0 || isPostgres ? "" : Keep("SA_PASSWORD", GeneratePassword),
@@ -363,34 +357,22 @@ public static partial class ServerCommands
                     : DevTokenProvider.DefaultObjectId;
                 if (isLocal && !(Guid.TryParse(KeptAdmin(orgNames[i]), out var keptGuid) && Guid.TryParse(oid, out var givenGuid) && keptGuid == givenGuid))
                     newAdmins.Add(orgNames[i]);
-                installation.Add(orgNames[i], i == 0 ? portNumber : null, oid, hosts.Overrides.GetValueOrDefault(orgNames[i]));
+                installation.Add(orgNames[i], i == 0 ? portNumber : null, oid, hosts.Overrides.GetValueOrDefault(orgNames[i]), sdkModes[orgNames[i]]);
             }
             installation.RequireProxySettings();
             if (isLocal) RequireHttpsOrganizations(installation);
-            // Plan 3.3 (T2): the first organization's SQL endpoint on --tds-port, the next ones on the next ports.
-            if (firstTdsPort is { } firstTds)
-                for (var i = 0; i < orgNames.Length; i++)
-                {
-                    if (firstTds + i > 65535)
-                        throw new CliException(ExitCodes.Usage,
-                            $"--tds-port {firstTds}: the TDS port of '{orgNames[i]}' would be {firstTds + i}, above 65535. Choose a lower first port.");
-                    installation.SetTdsPort(orgNames[i], firstTds + i);
-                }
             installation.OverwriteForeignCompose = forced;
             // H5: the pair is written beside its targets first and moved into place only once the installation is saved.
             var staged = hosts.CertificatePair is { } pair ? StageCertificatePair(installation, pair.Cert, pair.Key) : [];
-            if (hosts.TdsPair is { } tdsPair) staged.AddRange(StageCertificatePair(installation, tdsPair.Cert, tdsPair.Key, Installation.TdsPairName));
             // Local: the initial administrator passwords reach the server through one-shot files, never through .env. Written
             // before anything is saved, so a folder that cannot be written changes nothing; removed again if the save fails.
             var adminPasswords = new Dictionary<string, string>();
             var createdSecrets = isLocal && !Directory.Exists(installation.SecretsPath);
-            var createdTds = installation.HasTds && !Directory.Exists(installation.TdsPath);
             try
             {
                 if (isLocal)
                     foreach (var o in installation.Orgs.Where(o => newAdmins.Contains(o.Name)))
                         adminPasswords[o.Name] = WriteAdminPassword(installation, o);
-                installation.EnsureTdsFolders();
                 installation.Save();
             }
             catch
@@ -398,14 +380,11 @@ public static partial class ServerCommands
                 DiscardCertificatePair(installation, staged);
                 foreach (var name in adminPasswords.Keys) DiscardOrgSecretsQuietly(installation, name);
                 if (createdSecrets) RemoveEmptyDirectoryQuietly(installation.SecretsPath);
-                if (createdTds) DeleteOrgFolderQuietly(installation.TdsPath); // only the empty folders it created
                 throw;
             }
             foreach (var (temp, certificate) in staged) File.Move(temp, certificate, overwrite: true);
 
-            var orgs = installation.HasTds
-                ? installation.Orgs.Select(o => (object)new { org = o.Name, url = OrgUrl(o), profile = isEntra || isLocal ? null : o.Name, sqlServer = o.TdsServer }).ToList()
-                : installation.Orgs.Select(o => (object)new { org = o.Name, url = OrgUrl(o), profile = isEntra || isLocal ? null : o.Name }).ToList();
+            var orgs = installation.Orgs.Select(o => new { org = o.Name, url = OrgUrl(o), profile = isEntra || isLocal ? null : o.Name }).ToList();
             var dns = DnsRecords(installation);
             var lines = new List<string>
             {
@@ -413,12 +392,15 @@ public static partial class ServerCommands
                     ? $"Wrote {composePath}, {installation.CaddyfilePath} and {envPath} (the latter holds generated secrets; keep it private)."
                     : $"Wrote {composePath} and {envPath} (the latter holds generated secrets; keep it private).",
             };
-            if (kept.Where(k => k != Installation.ImageKey).ToList() is { Count: > 0 } keptSecrets)
+            if (kept.Where(k => k != Installation.ImageKey && !keptSdkModes.Contains(k)).ToList() is { Count: > 0 } keptSecrets)
                 lines.Add($"Kept {string.Join(" and ", keptSecrets)} from the existing .env " + (isPostgres
                     ? "(the PostgreSQL data volume keeps its postgres password; existing dev tokens stay valid)."
                     : "(the SQL Server data volume keeps its sa password and edition; existing dev tokens stay valid)."));
             if (kept.Contains(Installation.ImageKey))
                 lines.Add($"Kept {Installation.ImageKey}={imageValue} from the existing .env; pass --image to change it.");
+            if (keptSdkModes.Count > 0)
+                lines.Add($"Kept {string.Join(", ", keptSdkModes.Select(k => k + "=" + SdkModes.ToSetting(SdkMode.None)))} from the existing .env: " +
+                          "these organizations keep the xrmverse SDK, fixed at creation.");
             if (imageValue == ServerImage.LocalImage)
                 lines.Add($"The server image is {ServerImage.LocalImage}: build it from the repository root before `xrmd server up`: {ServerImage.LocalBuildCommand}");
             if (eulaAccepted)
@@ -462,8 +444,6 @@ public static partial class ServerCommands
                           $"set it to AUTH_DEV_SIGNING_KEY from {envPath}.");
             }
 
-            if (installation.HasTds) lines.AddRange(TdsLines(installation, installation.Orgs));
-
             if (dns.Count > 0)
             {
                 lines.Add(installation.Proxy == ProxyMode.External
@@ -480,8 +460,9 @@ public static partial class ServerCommands
                 result = new { dir = target, compose = composePath, env = envPath, image = imageValue, orgs, kept, dns,
                                adminPasswords = adminPasswords.Select(kv => new { org = kv.Key, password = kv.Value }).ToList() };
             ctx.WriteResult(result, string.Join(Environment.NewLine, lines));
+            await WriteSdkModeMigratedAsync(ctx, installation, legacySdkMode);
             WarnIfDeveloperEdition(ctx, installation);
-            if (!isSdkFree) await OfferSdkAsync(ctx, installation, parse.GetValue(accept), ct);
+            if (usesMicrosoftSdk) await OfferSdkAsync(ctx, installation, parse.GetValue(accept), ct);
             return ExitCodes.Ok;
         });
         return command;
@@ -583,8 +564,7 @@ public static partial class ServerCommands
         (string Cert, string Key)? CertificatePair,
         IReadOnlyList<string> TrustedProxies,
         string? EdgeSubnet,
-        bool ExposePorts,
-        (string Cert, string Key)? TdsPair = null);
+        bool ExposePorts);
 
     /// <summary>
     /// Validates the public host options of <c>server init</c> before anything is written (Review Focus 5): exit 2 for an
@@ -594,18 +574,9 @@ public static partial class ServerCommands
     /// </summary>
     private static HostOptions ParseHostOptions(ParseResult parse, string[] orgNames, Option<string?> domainOption, Option<string[]> publicHostOption,
         Option<string?> tlsOption, Option<string?> acmeEmailOption, Option<string?> tlsCertOption, Option<string?> tlsKeyOption,
-        Option<bool> noProxyOption, Option<string[]> trustedProxyOption, Option<bool> exposePortsOption, Option<string?> edgeSubnetOption,
-        bool withTds, Option<string?> tdsCertOption, Option<string?> tdsKeyOption)
+        Option<bool> noProxyOption, Option<string[]> trustedProxyOption, Option<bool> exposePortsOption, Option<string?> edgeSubnetOption)
     {
         static CliException Usage(string message) => new(ExitCodes.Usage, message);
-
-        // Plan 3.3 (T12): behind your own proxy the SQL endpoints need their own pair; the generated proxy's certificates are used otherwise.
-        var tdsCert = parse.GetValue(tdsCertOption);
-        var tdsKey = parse.GetValue(tdsKeyOption);
-        if (!parse.GetValue(noProxyOption) && (tdsCert is not null || tdsKey is not null))
-            throw Usage($"{(tdsCert is not null ? "--tds-cert" : "--tds-key")} applies only with --no-proxy: with the generated proxy the SQL endpoints serve its certificates.");
-        if (!withTds && (tdsCert is not null || tdsKey is not null))
-            throw Usage($"{(tdsCert is not null ? "--tds-cert" : "--tds-key")} applies only with --tds-port.");
 
         var domain = parse.GetValue(domainOption)?.Trim();
         if (domain is not null && Installation.ValidateHost(domain) is { } domainProblem)
@@ -663,14 +634,7 @@ public static partial class ServerCommands
                             "give the organizations their public scheme and host.");
             foreach (var entry in trusted)
                 if (Installation.ValidateTrustedProxy(entry) is { } proxyProblem) throw Usage($"--trusted-proxy {proxyProblem}.");
-            (string, string)? tdsPair = null;
-            if (withTds)
-            {
-                if (tdsCert is null) throw Usage("--no-proxy with --tds-port requires --tds-cert (and --tds-key): the PEM certificate of the SQL endpoints, covering every host.");
-                if (tdsKey is null) throw Usage("--no-proxy with --tds-port requires --tds-key (and --tds-cert): the PEM private key of the certificate.");
-                tdsPair = CheckCertificatePair(Path.GetFullPath(tdsCert), Path.GetFullPath(tdsKey), "--tds-cert", "--tds-key");
-            }
-            return new HostOptions(domain, overrides, Installation.ExternalProxyMode, null, null, null, trusted, null, false, tdsPair);
+            return new HostOptions(domain, overrides, Installation.ExternalProxyMode, null, null, null, trusted, null, false);
         }
 
         if (trusted.Count > 0)
@@ -703,8 +667,9 @@ public static partial class ServerCommands
     }
 
     /// <summary>Exit 2 unless the files exist and hold a PEM certificate and its private key.</summary>
-    private static (string Cert, string Key) CheckCertificatePair(string cert, string key, string certOption = "--tls-cert", string keyOption = "--tls-key")
+    private static (string Cert, string Key) CheckCertificatePair(string cert, string key)
     {
+        const string certOption = "--tls-cert", keyOption = "--tls-key";
         foreach (var (path, option) in new[] { (cert, certOption), (key, keyOption) })
             if (!File.Exists(path)) throw new CliException(ExitCodes.Usage, $"{option}: {path} not found.");
         try
@@ -723,9 +688,9 @@ public static partial class ServerCommands
     /// H5: writes the certificate pair beside <c>&lt;dir&gt;/certs/server.crt</c> and <c>server.key</c> (mode 600, flushed),
     /// as (temporary file, target) pairs for the caller to move into place once the installation is saved.
     /// </summary>
-    private static List<(string Temp, string Target)> StageCertificatePair(Installation installation, string cert, string key,
-        string name = Installation.FilesPairName)
+    private static List<(string Temp, string Target)> StageCertificatePair(Installation installation, string cert, string key)
     {
+        const string name = Installation.FilesPairName;
         Directory.CreateDirectory(installation.CertsPath);
         var staged = new List<(string Temp, string Target)>();
         try
@@ -755,8 +720,6 @@ public static partial class ServerCommands
     /// <summary>Review Focus 6: exit 5 before anything is written or Docker runs when <c>TLS_MODE=files</c> lacks a certificate file, naming it.</summary>
     private static void RequireCertificates(Installation installation)
     {
-        if (installation.MissingTdsPair() is { Count: > 0 } tdsMissing)
-            throw new CliException(ExitCodes.Rejected, TdsPairMissingMessage(installation, tdsMissing));
         if (CaddyfileRenderer.MissingCertificates(installation) is not { Count: > 0 } missing) return;
         throw new CliException(ExitCodes.Rejected,
             $"{string.Join(" and ", missing)} not found in {installation.Directory}: {Installation.TlsModeKey}=files serves the certificate pair " +
@@ -870,7 +833,7 @@ public static partial class ServerCommands
     /// <summary>Deletes the organization's secrets folder (what is left of it); a symbolic link is unlinked, never followed.</summary>
     private static void DeleteOrgSecretsQuietly(Installation installation, string org) => DeleteOrgFolderQuietly(installation.OrgSecretsPath(org));
 
-    /// <summary>Deletes one organization's folder (secrets, SQL endpoint certificates); a symbolic link is unlinked, never followed.</summary>
+    /// <summary>Deletes a folder of the installation, such as an organization's secrets folder; a symbolic link is unlinked, never followed.</summary>
     private static void DeleteOrgFolderQuietly(string path)
     {
         try
@@ -932,19 +895,21 @@ public static partial class ServerCommands
         {
             Description = "Public host of the organization (ORG_<ORG>_HOST). Default: <name>.<XRMD_DOMAIN> when the installation has a domain, else none.",
         };
-        var tdsPort = new Option<int?>("--tds-port")
-        {
-            Description = "Give the organization a SQL (TDS) endpoint, read-only, on this host port (ORG_<ORG>_TDS_PORT); needs the local " +
-                          "identity provider (`server init --auth local`) and a public host. Behind your own proxy, <dir>/certs/tds.crt and tds.key must exist.",
-        };
+        var sdkFree = new Option<bool>("--sdk-free") { Description = OrgAddSdkFreeDescription };
+        // The option of the removed SQL (TDS) endpoint, hidden and refused with the reason (S.2r2, Decision 3).
+        var removedTds = RemovedTdsOptions("--tds-port");
         var command = new Command("add", "Add an organization to the installation and start only its service (docker compose up -d xrmd-<name>).")
         {
-            name, dir, admin, port, publicHost, tdsPort,
+            name, dir, admin, port, publicHost, sdkFree,
         };
+        foreach (var option in removedTds) command.Options.Add(option);
         command.SetAction(async (parse, ct) =>
         {
+            RefuseRemovedTdsOptions(parse, removedTds);
             var composeDir = parse.GetValue(dir)!;
             var installation = Installation.Load(composeDir);
+            var legacySdkMode = installation.LegacySdkMode; // (S.2m1, Decision 3)
+            RefuseRemovedTdsSettings(installation);
             var isDev = installation.AuthMode == Installation.DevAuthMode;
             var isLocal = installation.IsLocalAuth;
             var adminOid = parse.GetValue(admin) ?? (isLocal ? Guid.NewGuid().ToString("D") : null);
@@ -955,16 +920,11 @@ public static partial class ServerCommands
             if (givenHost is not null && Installation.ValidateHost(givenHost) is { } hostProblem)
                 throw new CliException(ExitCodes.Usage, $"--public-host {hostProblem}.");
             var proxyBefore = installation.Proxy == ProxyMode.Caddy;
-            var org = installation.Add(parse.GetValue(name)!, parse.GetValue(port), adminOid ?? DevTokenProvider.DefaultObjectId, givenHost);
+            // The Microsoft SDK unless --sdk-free, whatever the other organizations use (S.2m1, Decision 5).
+            var org = installation.Add(parse.GetValue(name)!, parse.GetValue(port), adminOid ?? DevTokenProvider.DefaultObjectId, givenHost,
+                parse.GetValue(sdkFree) ? SdkMode.None : SdkMode.Standard);
             installation.RequireProxySettings(); // a first host needs the proxy settings in .env (H2, H5)
             if (isLocal) RequireHttpsOrganizations(installation);
-            // Plan 3.3: its SQL endpoint (Local mode, a host, a free port; behind your own proxy, the pair certs/tds.*).
-            if (parse.GetValue(tdsPort) is { } tds)
-            {
-                org = installation.SetTdsPort(org.Name, tds);
-                if (installation.MissingTdsPair() is { Count: > 0 } tdsMissing)
-                    throw new CliException(ExitCodes.Usage, TdsPairMissingMessage(installation, tdsMissing));
-            }
             var proxyChanges = org.Host is not null && installation.Proxy == ProxyMode.Caddy; // a new site in the Caddyfile (H8)
             if (proxyChanges) RequireCertificates(installation);
             await RequireSqlEulaAsync(ctx, installation, flag: false); // #16: and ACCEPT_EULA, asked before anything changes
@@ -972,21 +932,19 @@ public static partial class ServerCommands
             AddImageIfMissing(ctx, installation); // and XRMD_IMAGE
             // Local: the password file first, so a folder that cannot be written changes nothing.
             var createdSecrets = isLocal && !Directory.Exists(installation.SecretsPath);
-            var createdTds = org.TdsPort is not null && !Directory.Exists(installation.OrgTdsPath(org.Name));
             string? adminPassword = null;
             try
             {
                 adminPassword = isLocal ? WriteAdminPassword(installation, org) : null;
-                installation.EnsureTdsFolders();
                 installation.Save();
             }
             catch
             {
                 if (isLocal) DiscardOrgSecretsQuietly(installation, org.Name);
                 if (createdSecrets) RemoveEmptyDirectoryQuietly(installation.SecretsPath);
-                if (createdTds) RemoveEmptyDirectoryQuietly(installation.OrgTdsPath(org.Name));
                 throw;
             }
+            await WriteSdkModeMigratedAsync(ctx, installation, legacySdkMode);
             WarnIfDeveloperEdition(ctx, installation);
 
             // The profile is created with the saved organization, before docker: if starting it fails, `server up` starts it
@@ -1003,11 +961,9 @@ public static partial class ServerCommands
 
             try
             {
-                RequireSdk(composeDir, installation);
-                // Only the new service: a bare `up -d` could recreate the organizations that are running (Review Focus 2). With a SQL
-                // endpoint tds-certs too, recreated with the new organization in TDS_ORGS (it copies the pair at start).
-                await ComposeAsync(ctx, composeDir,
-                    org.TdsPort is null ? ["up", "-d", ServiceName(org.Name)] : ["up", "-d", TdsCertsService, ServiceName(org.Name)], ct);
+                RequireSdk(composeDir, installation, [org]); // only the new organization starts (S.2m1, Decision 6)
+                // Only the new service: a bare `up -d` could recreate the organizations that are running (Review Focus 2).
+                await ComposeAsync(ctx, composeDir, ["up", "-d", ServiceName(org.Name)], ct);
             }
             catch (CliException ex)
             {
@@ -1033,7 +989,6 @@ public static partial class ServerCommands
             if (org.Host is not null && DnsRecord(installation, org) == org.Host)
                 lines.Add($"Create a DNS record for {org.Host}, pointing at " +
                           (installation.Proxy == ProxyMode.External ? "your proxy." : "this server's public address."));
-            if (org.TdsPort is not null) lines.AddRange(TdsLines(installation, [org]));
             if (profileName is not null)
                 lines.Add($"Profile '{org.Name}' (dev) created; use it with `--profile {org.Name}`.");
             else if (isLocal)
@@ -1047,9 +1002,7 @@ public static partial class ServerCommands
                 lines.AddRange(EntraLoginHint(installation, org));
             }
             ctx.WriteResult(isLocal
-                    ? org.TdsServer is { } sqlServer
-                        ? (object)new { org = org.Name, url = org.ClientUrl, service = ServiceName(org.Name), profile = profileName, adminPassword, sqlServer }
-                        : new { org = org.Name, url = org.ClientUrl, service = ServiceName(org.Name), profile = profileName, adminPassword }
+                    ? (object)new { org = org.Name, url = org.ClientUrl, service = ServiceName(org.Name), profile = profileName, adminPassword }
                     : new { org = org.Name, url = org.ClientUrl, service = ServiceName(org.Name), profile = profileName },
                 string.Join(Environment.NewLine, lines));
             return ExitCodes.Ok;
@@ -1075,6 +1028,8 @@ public static partial class ServerCommands
             var orgName = parse.GetValue(name)!;
             var dropDatabase = parse.GetValue(drop);
             var installation = Installation.Load(composeDir);
+            var legacySdkMode = installation.LegacySdkMode; // (S.2m1, Decision 3)
+            RefuseRemovedTdsSettings(installation);
 
             // Every refusal comes before anything changes.
             if (!installation.Orgs.Any(o => o.Name == orgName))
@@ -1101,8 +1056,6 @@ public static partial class ServerCommands
 
             var proxyBefore = installation.Proxy == ProxyMode.Caddy;
             var hadHost = installation.Orgs.Single(o => o.Name == orgName).Host is not null;
-            var hadTds = installation.Orgs.Single(o => o.Name == orgName).TdsPort is not null;
-            var tdsBefore = installation.HasTds;
             installation.Remove(orgName);
             var proxyAfter = installation.Proxy == ProxyMode.Caddy;
             installation.CheckWritable(); // a hand-edited Caddyfile is refused before any container is touched
@@ -1110,26 +1063,12 @@ public static partial class ServerCommands
             await ComposeAsync(ctx, composeDir, ["rm", "-s", "-f", ServiceName(orgName)], ct);
             // Review Focus 4: the last host gone, the proxy goes too (while the compose file still has it); its Caddyfile is deleted by Save.
             if (proxyBefore && !proxyAfter) await ComposeAsync(ctx, composeDir, ["rm", "-s", "-f", "proxy"], ct);
-            // Plan 3.3: the last SQL endpoint gone, tds-certs goes too (while the compose file still has it).
-            if (tdsBefore && !installation.HasTds) await ComposeAsync(ctx, composeDir, ["rm", "-s", "-f", TdsCertsService], ct);
             installation.EnsureSqlEdition(); // P5: the compose file it renders requires MSSQL_PID
             AddImageIfMissing(ctx, installation); // and XRMD_IMAGE
             installation.Save();
+            await WriteSdkModeMigratedAsync(ctx, installation, legacySdkMode);
             DeleteOrgSecretsQuietly(installation, orgName); // the removed organization's one-shot password folder, if it is still there
-            DeleteOrgFolderQuietly(installation.OrgTdsPath(orgName)); // and its SQL endpoint certificates
             WarnIfDeveloperEdition(ctx, installation);
-            // tds-certs is recreated without the removed organization in TDS_ORGS; a failure leaves it copying for nobody, harmlessly.
-            if (hadTds && installation.HasTds)
-            {
-                try
-                {
-                    await ComposeAsync(ctx, composeDir, ["up", "-d", "--no-deps", TdsCertsService], ct);
-                }
-                catch (CliException ex)
-                {
-                    await ctx.Env.Err.WriteLineAsync($"{TdsCertsService} was not recreated: {ex.Message} `xrmd server up --dir {composeDir}` recreates it.");
-                }
-            }
             // H8: one of several hosts gone, the proxy only reloads; the other organizations are not restarted.
             var proxy = proxyAfter && hadHost ? await ApplyCaddyfileAsync(ctx, composeDir, proxyWasThere: true, ct) : null;
             var proxyFailure = proxy?.Failure;
@@ -1198,16 +1137,23 @@ public static partial class ServerCommands
     /// <summary>
     /// <c>up</c>/<c>upgrade</c> of a multi-organization installation: re-renders the compose file and the <c>Caddyfile</c> from
     /// <c>.env</c> (the caller has run the certificate check of Review Focus 6). A <c>.env</c> without <c>MSSQL_PID</c> gets
-    /// <c>MSSQL_PID=Developer</c> first, the edition it ran (P5), and is saved. True when the <c>Caddyfile</c> changed.
+    /// <c>MSSQL_PID=Developer</c> first, the edition it ran (P5), and is saved; so is a <c>.env</c> that still holds settings of the
+    /// removed SQL (TDS) endpoint, without them (S.2r2, Decision 4), and a <c>.env</c> that still has the server-wide
+    /// <c>XRMD_SDK_MODE</c>, with the organization keys instead (S.2m1, Decision 3: the compose file it renders reads them).
+    /// Returns whether the <c>Caddyfile</c> changed and the removed settings.
     /// </summary>
-    private static bool Render(CliContext ctx, Installation installation, bool eulaWritten)
+    private static (bool CaddyfileChanged, IReadOnlyList<KeyValuePair<string, string>> RemovedTds) Render(
+        CliContext ctx, Installation installation, bool eulaWritten)
     {
+        var removedTds = installation.RemovedTdsSettings;
+        if (removedTds.Count > 0) installation.DropRemovedTdsSettings();
         var edition = installation.EnsureSqlEdition();
         var image = AddImageIfMissing(ctx, installation);
-        installation.EnsureTdsFolders(); // a SQL endpoint added by hand in .env gets its certificate folder
-        var caddyfileChanged = edition || image || eulaWritten ? installation.Save() : installation.WriteRenderedFiles();
+        var caddyfileChanged = edition || image || eulaWritten || removedTds.Count > 0 || installation.LegacySdkMode is not null
+            ? installation.Save()
+            : installation.WriteRenderedFiles();
         WarnIfDeveloperEdition(ctx, installation);
-        return caddyfileChanged;
+        return (caddyfileChanged, removedTds);
     }
 
     /// <summary>
@@ -1248,28 +1194,6 @@ public static partial class ServerCommands
     private static string[] UpArguments(Installation? installation) =>
         installation is null ? ["up", "-d"] : ["up", "-d", "--remove-orphans"];
 
-    /// <summary>
-    /// Ruling B7: no container starts without the SDK (the host exits 3 without it), for <c>up</c>, <c>upgrade</c> and <c>org add</c>.
-    /// A legacy single-service directory (<paramref name="installation"/> null) is refused even with an SDK folder: its compose
-    /// file never mounts it. Without compose file and .env there is nothing to start, and <c>ComposeAsync</c> reports that first (usage error).
-    /// </summary>
-    private static void RequireSdk(string composeDir, Installation? installation)
-    {
-        var fullDir = Path.GetFullPath(composeDir);
-        if (!File.Exists(Path.Combine(fullDir, ComposeFileName)) || !File.Exists(Path.Combine(fullDir, EnvFileName))) return;
-        // An SDK-free server (XRMD_SDK_MODE=none) never loads the SDK; an absent key is standard.
-        if (installation is not null ? installation.IsSdkFree
-            : Installation.ReadRawValues(Path.Combine(fullDir, EnvFileName)).TryGetValue(Installation.SdkModeKey, out var rawMode) && Installation.IsSdkFreeValue(rawMode)) return;
-        var sdkFolder = Path.Combine(fullDir, "sdk");
-        var installed = SdkFolder.TryRead(sdkFolder) is not null;
-        if (installation is not null && installed) return;
-        var message = $"{SdkPackage.MissingMessage(sdkFolder)} For this installation run: xrmd sdk install --dir {fullDir}";
-        if (installation is null)
-            message = SdkPackage.MissingMessage(sdkFolder) +
-                      $" This installation uses the old single-service layout, which does not mount the SDK folder. Run 'xrmd server init --force --dir {fullDir}' to migrate it, then 'xrmd sdk install --dir {fullDir}'.";
-        throw new CliException(ExitCodes.Unexpected, message);
-    }
-
     [GeneratedRegex(@"^[^\s'""#$]+\z")]
     private static partial Regex ImagePattern();
 
@@ -1285,11 +1209,15 @@ public static partial class ServerCommands
         {
             var composeDir = parse.GetValue(dir)!;
             var installation = Installation.LoadIfMultiOrg(composeDir);
+            var legacySdkMode = installation?.LegacySdkMode; // (S.2m1, Decision 3)
             if (installation is not null) RequireCertificates(installation); // Review Focus 6: before anything is written
             RequireSdk(composeDir, installation); // ruling B7
             var eulaWritten = installation is not null && await RequireSqlEulaAsync(ctx, installation, parse.GetValue(acceptSqlEula)); // #16
-            var caddyfileChanged = installation is not null && Render(ctx, installation, eulaWritten); // what runs is what .env says
+            // What runs is what .env says.
+            var (caddyfileChanged, removedTds) = installation is not null ? Render(ctx, installation, eulaWritten) : (false, []);
+            if (installation is not null) await WriteSdkModeMigratedAsync(ctx, installation, legacySdkMode);
             await ComposeAsync(ctx, composeDir, UpArguments(installation), ct);
+            if (installation is not null) await FinishTdsRemovalAsync(ctx, installation, removedTds, ct);
             await RestartProxyIfChangedAsync(ctx, composeDir, installation, caddyfileChanged, ct);
             if (installation is not { UsesInternalCa: true })
             {
@@ -1477,7 +1405,8 @@ public static partial class ServerCommands
         var command = new Command("status",
             "Show the server's health (GET /admin/health). When --dir holds a multi-organization installation (and neither --profile " +
             "nor --url is given): every organization through the profile named as it, one row per organization (a JSON array of " +
-            "{org, url, publicUrl, health|error}; the table has a publicUrl column when an organization has a public host); each " +
+            "{org, url, publicUrl, sdkMode, health|error}; the table has a publicUrl column when an organization has a public host, and " +
+            "an sdk column, Microsoft or xrmverse, when an organization uses the xrmverse SDK); each " +
             "probe gives up after 15 s; exit 1 unless all are Healthy. Otherwise: the current " +
             "profile's server (a JSON object).") { dir };
         command.SetAction(async (parse, ct) =>
@@ -1493,6 +1422,8 @@ public static partial class ServerCommands
             var installation = Installation.LoadIfMultiOrg(composeDir)!;
             var dev = installation.AuthMode == Installation.DevAuthMode;
             var hosts = installation.Orgs.Any(o => o.Host is not null);
+            // The sdk column appears only when some organization uses the xrmverse SDK, as publicUrl with a host (S.2m1, Decision 9).
+            var sdkColumn = installation.Orgs.Any(o => o.SdkMode == SdkMode.None);
             var rows = new List<(OrgTarget Target, JsonElement? Health, string? Error)>();
             foreach (var target in targets)
             {
@@ -1506,25 +1437,19 @@ public static partial class ServerCommands
             }
 
             // H9: each organization's public URL (null without a host); the table has the column only when some organization has a host.
-            // Plan 3.3: with a SQL endpoint in the installation, each organization's TDS port and its certificate's expiry too.
             var json = ctx.Format == OutputFormat.Json;
             ctx.Write(rows.Select(r =>
             {
                 var row = OrgRow(r.Target, json || hosts);
-                if (json) row["sdkMode"] = installation.IsSdkFree ? "none" : "standard";
-                if (installation.HasTds)
-                {
-                    row["tdsPort"] = r.Target.Org.TdsPort;
-                    if (json) row["tdsCertificateExpires"] = TdsCertificateExpiry(installation, r.Target.Org) is { } expiry ? Day(expiry) : null;
-                    else row["tdsCertificate"] = TdsCertificateCell(installation, r.Target.Org);
-                }
+                if (json) row["sdkMode"] = SdkModes.ToSetting(r.Target.Org.SdkMode);
+                else if (sdkColumn) row["sdk"] = r.Target.Org.SdkMode == SdkMode.None ? "xrmverse" : "Microsoft";
                 if (!json) row["status"] = r.Health is { } h ? HealthStatus(h) : "error: " + r.Error;
                 else if (r.Health is { } health) row["health"] = health;
                 else row["error"] = r.Error;
                 return row;
             }).ToList());
 
-            if (!json && installation.IsSdkFree) await ctx.Env.Out.WriteLineAsync("SDK: not used (SDK-free server)");
+            if (TdsLeftovers(installation) is { } tdsLeft) await ctx.Env.Err.WriteLineAsync(tdsLeft.AsMemory(), ct); // (S.2r2, Decision 4)
             var failing = rows.Where(r => r.Health is not { } h || HealthStatus(h) != "Healthy").Select(r => r.Target.Org.Name).ToList();
             if (failing.Count == 0) return ExitCodes.Ok;
             await ctx.Env.Err.WriteLineAsync($"Not healthy: {string.Join(", ", failing)}.");
@@ -1581,10 +1506,10 @@ public static partial class ServerCommands
                         error = ex.Message;
                     }
                 }
-                // H9: what this machine sees of the organization's public host, whether or not the server answered; plan 3.3:
-                // the certificate of its SQL endpoint.
+                // H9: what this machine sees of the organization's public host, whether or not the server answered.
                 var hostChecks = await HostChecksAsync(ctx, installation, target.Org, ct);
-                hostChecks.AddRange(TdsChecks(ctx, installation, target.Org));
+                if (TdsLeftovers(installation) is { } tdsLeft) // (S.2r2, Decision 4)
+                    hostChecks.Add(new HostCheck("sql-endpoint-removed", "warning", tdsLeft));
                 rows.Add((target, CombineChecks(serverChecks, hostChecks), error));
             }
 
@@ -1592,7 +1517,6 @@ public static partial class ServerCommands
             ctx.Write(rows.Select(r =>
             {
                 var row = OrgRow(r.Target, json || hosts);
-                if (installation.HasTds) row["tdsPort"] = r.Target.Org.TdsPort; // plan 3.3; the certificate is the tds-certificate check
                 if (!json) row["status"] = DoctorSummary(r.Checks, r.Error);
                 else
                 {
@@ -1680,6 +1604,7 @@ public static partial class ServerCommands
             if (parse.GetValue(allowCliMismatch) && !toLatest)
                 throw new CliException(ExitCodes.Usage, "--allow-cli-mismatch applies only with --to latest.");
             var installation = Installation.LoadIfMultiOrg(composeDir);
+            var legacySdkMode = installation?.LegacySdkMode; // (S.2m1, Decision 3)
             if (version is not null)
             {
                 // All of it before anything is written, pulled or restarted.
@@ -1701,6 +1626,7 @@ public static partial class ServerCommands
             var targets = installation is null ? null : OrgTargets(ctx, composeDir, explicitTargetWins: false)!;
             var client = targets is null ? ctx.CreateClient() : null; // fail on a missing profile before touching containers
             var caddyfileChanged = false;
+            IReadOnlyList<KeyValuePair<string, string>> removedTds = [];
             if (installation is not null)
             {
                 if (version is not null)
@@ -1712,10 +1638,13 @@ public static partial class ServerCommands
                         ctx.Env.Err.WriteLine($"Added {Installation.ImageKey}={installation.Image} to {installation.EnvPath}.");
                     caddyfileChanged = installation.Save(); // the tag is in .env before anything is pulled
                 }
-                caddyfileChanged |= Render(ctx, installation, eulaWritten); // what runs is what .env says
+                (var rendered, removedTds) = Render(ctx, installation, eulaWritten); // what runs is what .env says
+                caddyfileChanged |= rendered;
+                await WriteSdkModeMigratedAsync(ctx, installation, legacySdkMode);
             }
             await ComposeAsync(ctx, composeDir, ["pull"], ct);
             await ComposeAsync(ctx, composeDir, UpArguments(installation), ct);
+            if (installation is not null) await FinishTdsRemovalAsync(ctx, installation, removedTds, ct);
             await RestartProxyIfChangedAsync(ctx, composeDir, installation, caddyfileChanged, ct);
 
             var clock = ctx.Env.Clock;

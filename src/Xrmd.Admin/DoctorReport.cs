@@ -61,7 +61,8 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
             : new("asyncWorker", Warning, "Pipeline:AsyncWorkerEnabled is false: asynchronous steps are queued but never run."));
         if (status.SdkMode == SdkModes.ToSetting(SdkMode.None))
         {
-            // Plan S.2a: no SDK is loaded, so there is nothing to check, and nothing here may touch an SDK type.
+            // Plan S.2a; S.2m1, Decision 9: an organization on the xrmverse SDK loads no Microsoft SDK, so there is nothing to check,
+            // and nothing here may touch an SDK type.
             checks.Add(new("sdk", Ok, SdkFreeMessages.NotUsed));
             checks.Add(new("sdk-workflow", Ok, SdkFreeMessages.NotUsed));
         }

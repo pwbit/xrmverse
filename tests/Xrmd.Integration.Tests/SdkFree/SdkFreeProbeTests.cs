@@ -9,8 +9,9 @@ using Xunit.Abstractions;
 namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
-/// Plan S.2a, Task 6: the SDK-free probe. <see cref="SdkFreeTour"/> runs on a published host in mode <c>standard</c> (every step
-/// must pass, so the probe cannot pass on a broken tour) and in mode <c>none</c> with an empty SDK folder, whose failing steps must be
+/// Plan S.2a, Task 6: the SDK-free probe. <see cref="SdkFreeTour"/> runs on a published host in mode <c>standard</c>, the process of
+/// an organization on the Microsoft SDK (every step must pass, so the probe cannot pass on a broken tour), and in mode <c>none</c>
+/// with an empty SDK folder, the process of an organization on the xrmverse SDK (S.2m1, Decision 7), whose failing steps must be
 /// exactly <c>tests/fixtures/sdk-free-baseline.json</c>; the published <c>Xrmd.*</c> assemblies that reference an SDK assembly must be
 /// exactly <c>tests/fixtures/sdk-free-assemblies.json</c>. Both baselines only shrink: later plans remove names, never add them.
 /// </summary>
@@ -128,19 +129,15 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
     }
 
     /// <summary>
-    /// Starts the published host on a new database with the SDK folder <paramref name="sdk"/>, <c>Sdk:Mode</c> <paramref name="mode"/>,
-    /// the SQL endpoint on a free port and webhooks allowed on any port; does not wait for it (the tour's first step does).
+    /// Starts the published host on a new database with the SDK folder <paramref name="sdk"/>, <c>Sdk:Mode</c> <paramref name="mode"/>
+    /// and webhooks allowed on any port; does not wait for it (the tour's first step does).
     /// </summary>
     private async Task<TourContext> StartAsync(string sdk, string mode)
     {
         var database = "sdkprobe_" + Guid.NewGuid().ToString("N")[..10];
         _databases.Add(database);
         var url = $"http://127.0.0.1:{SdkFreeTour.FreePort()}/";
-        var tdsPort = SdkFreeTour.FreePort();
         var work = PublishedApps.NewFolder("sdk-probe");
-        var certificate = Path.Combine(work, "tds.crt");
-        var key = Path.Combine(work, "tds.key");
-        SdkFreeTour.WriteCertificate(certificate, key);
 
         var psi = await PublishedApps.HostStartInfoAsync(sdk);
         psi.Environment.Remove("XRMD_SDK_MODE");
@@ -157,14 +154,11 @@ public sealed class SdkFreeProbeTests(XrmdFixture fx, ITestOutputHelper output) 
         psi.Environment["Pipeline__AsyncWorkerEnabled"] = "false";
         psi.Environment["Pipeline__WebhookAllowAnyPort"] = "true";
         psi.Environment["Files__FileSystem__Root"] = PublishedApps.NewFolder("files");
-        psi.Environment["Tds__Port"] = tdsPort.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        psi.Environment["Tds__CertificatePath"] = certificate;
-        psi.Environment["Tds__PrivateKeyPath"] = key;
 
         var host = new RunningProcess(psi, Echo);
         _hosts.Add(host);
         var cliSdk = Path.Combine(work, "no-sdk");
-        return new TourContext(host, url, fx.AdminObjectId, tdsPort, await PublishedApps.SingleFileCliAsync(), cliSdk, work);
+        return new TourContext(host, url, fx.AdminObjectId, await PublishedApps.SingleFileCliAsync(), cliSdk, work);
     }
 
     private void Echo(string line)

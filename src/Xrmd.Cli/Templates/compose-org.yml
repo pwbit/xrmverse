@@ -46,10 +46,6 @@
       # `xrmd server init --auth local`; the server deletes it after use.
       - ./secrets/{{ORG}}:/run/xrmd/secrets
 #{{IDP_END}}
-#{{TDS_BEGIN}}
-      # This organization's own SQL endpoint certificate folder (never another's), filled by the tds-certs service.
-      - ./tds/{{ORG}}:/run/xrmd/tds:ro
-#{{TDS_END}}
 #{{SQL_BEGIN}}
       # Org backup/restore (Admin API): the files archive is written beside the SQL Server .bak, at the same path.
       - backups:/var/opt/mssql/backup
@@ -69,17 +65,13 @@
       # Loopback only by default. To expose: set XRMD_BIND=0.0.0.0 in .env.
       - "${XRMD_BIND:-127.0.0.1}:${ORG_{{ORG_KEY}}_PORT:?set ORG_{{ORG_KEY}}_PORT in .env}:5000"
 #{{PORTS_END}}
-#{{TDS_BEGIN}}
-      # The SQL (TDS) endpoint, on every address by default (XRMD_TDS_BIND in .env); clients connect to <host>,<port> with TLS.
-      - "${XRMD_TDS_BIND:-0.0.0.0}:${ORG_{{ORG_KEY}}_TDS_PORT:?set ORG_{{ORG_KEY}}_TDS_PORT in .env}:5558"
-#{{TDS_END}}
 #{{EDGE_BEGIN}}
     networks:
       - default   # the other services (SQL Server)
       - edge      # the proxy, whose address alone is trusted
 #{{EDGE_END}}
     environment:
-      Sdk__Mode: ${XRMD_SDK_MODE:-standard}
+      Sdk__Mode: ${ORG_{{ORG_KEY}}_SDK_MODE:-standard}
 #{{SQL_BEGIN}}
       ConnectionStrings__Org: "Server=sqlserver;Database={{ORG}};User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
 #{{SQL_END}}
@@ -113,13 +105,6 @@
 #{{IDP_BEGIN}}
       Idp__InitialAdminPasswordFile: /run/xrmd/secrets/admin-password
 #{{IDP_END}}
-#{{TDS_BEGIN}}
-      # The SQL (TDS) endpoint: SQL logins of the local identity provider, over TLS with the public host's certificate
-      # (copied by tds-certs; the server reloads it when it changes).
-      Tds__Port: 5558
-      Tds__CertificatePath: /run/xrmd/tds/{{HOST}}.crt
-      Tds__PrivateKeyPath: /run/xrmd/tds/{{HOST}}.key
-#{{TDS_END}}
       Auth__TenantId: ${AUTH_TENANT_ID:-}
       Auth__DevSigningKey: ${AUTH_DEV_SIGNING_KEY:-}
       # Web admin sign-in with Entra: the SPA app registration's client id and the API scope (see README, Web admin)

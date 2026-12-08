@@ -40,8 +40,9 @@ namespace Xrmd.Pipeline.Registration;
 /// every read that replaced a <c>GetAttributeValue</c> goes through <see cref="SdkTypeNames.SdkValue{T}"/>, so a wrong-typed value
 /// keeps the <see cref="InvalidCastException"/> text with the SDK type names. The SDK twin of <c>ValidateAsync</c>, for the solution
 /// import, is in <c>Sdk/StageChecks.Sdk.cs</c>.
-/// On an SDK-free server (plan S.2a) a Create or Update of a <c>pluginassembly</c> and a Create of a <c>plugintype</c> are refused
-/// (400 <c>FeatureNotAvailable</c>) before any other check: such a server cannot load a plug-in built on the Microsoft SDK.
+/// In an organization on the xrmverse SDK (plan S.2a; S.2m1, Decision 8) a Create or Update of a <c>pluginassembly</c> and a Create
+/// of a <c>plugintype</c> are refused (400 <c>FeatureNotAvailable</c>) before any other check: such an organization cannot load a
+/// plug-in built on the Microsoft SDK.
 /// </summary>
 public sealed partial class RegistrationValidator(IMetadataStore store, CustomApiRegistry customApis, PluginAssemblyLoader loader, SdkModeInfo? sdkMode = null)
 {

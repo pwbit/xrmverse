@@ -19,12 +19,9 @@ namespace Xrmd.Cli.Server;
 /// <c>PUBLIC</c> and <c>PROXY</c> with one (I8, H3), plus <c>EDGE</c> behind the Caddy proxy. With the Caddy proxy
 /// (<see cref="ProxyMode.Caddy"/>) the head keeps <c>CADDY</c> (the <c>edge</c> network and the <c>caddy-data</c> volume)
 /// and <c>Templates/compose-proxy.yml</c> follows the organizations, with <c>FILES</c> for <c>TLS_MODE=files</c> (H3, H5).
-/// An organization with a SQL endpoint (plan 3.3, <c>ORG_&lt;ORG&gt;_TDS_PORT</c>) keeps <c>TDS</c> (and <c>PORTKEY</c>, the
-/// <c>ports:</c> line it shares with <c>PORTS</c>); the head then keeps <c>TDS</c>, the <c>tds-certs</c> service, with
-/// <c>TDSCADDY</c> (Caddy's storage) or <c>TDSFILES</c> (a pair in <c>certs/</c>) as its source (ruling T12). With the local
-/// identity provider (<c>AUTH_MODE=Local</c>) an organization keeps <c>IDP</c> and its wait for <c>secrets-init</c>:
-/// <c>IDPSQL</c> beside the bundled SQL Server, <c>IDPPG</c> beside the bundled PostgreSQL (plan 2.7b), <c>IDPEXT</c> with an
-/// external server.
+/// <c>PORTKEY</c>, the <c>ports:</c> line, goes with <c>PORTS</c>. With the local identity provider (<c>AUTH_MODE=Local</c>) an
+/// organization keeps <c>IDP</c> and its wait for <c>secrets-init</c>: <c>IDPSQL</c> beside the bundled SQL Server, <c>IDPPG</c>
+/// beside the bundled PostgreSQL (plan 2.7b), <c>IDPEXT</c> with an external server.
 /// </remarks>
 public static partial class ComposeRenderer
 {
@@ -44,23 +41,6 @@ public static partial class ComposeRenderer
     public const string PostgresImage = "postgres:16-alpine";
 
     private const string OrgsMarker = "#{{ORGS}}";
-
-    private const string TdsScriptMarker = "{{TDS_SCRIPT}}";
-
-    /// <summary>How often <c>tds-certs</c> copies the pairs from Caddy's ACME storage (ruling T12): every 12 hours.</summary>
-    public const int TdsInterval = 12 * 60 * 60;
-
-    /// <summary>
-    /// With the pair in <c>certs/</c> (<c>TLS_MODE=files</c> or your own proxy) every 5 minutes: the operator replaces those files
-    /// by hand and expects the endpoint to follow soon; a check of two local files and a <c>cmp</c> costs nothing.
-    /// </summary>
-    public const int TdsLocalPairInterval = 5 * 60;
-
-    /// <summary>
-    /// With Caddy's internal CA every hour instead: it issues leaves valid for 12 hours and renews them after about 8, so a
-    /// 12-hour copy could leave the SQL endpoint serving an expired certificate.
-    /// </summary>
-    public const int TdsInternalInterval = 60 * 60;
 
     public static bool IsGenerated(string compose) =>
         compose.StartsWith(Header + " ", StringComparison.Ordinal) || compose.StartsWith(Header + "\n", StringComparison.Ordinal);
@@ -82,13 +62,13 @@ public static partial class ComposeRenderer
         {
             Installation.ValidateOrgName(org.Name); // the name is pasted into YAML verbatim
             var sections = new HashSet<string> { sql };
-            if (!installation.IsSdkFree) sections.Add("SDK"); // the SDK folder is mounted only on a standard server
+            // The SDK folder is mounted only for an organization that uses the Microsoft SDK (S.2m1, Decision 2).
+            if (org.SdkMode == Xrmd.Abstractions.Sdk.SdkMode.Standard) sections.Add("SDK");
             if (installation.IsPostgres) sections.Add("PG"); // Storage:Provider
             // The .bak directory on the external SQL Server's host; PostgreSQL's backups are pg_dump's, in /var/lib/xrmd/backups (Q8).
             if (installation.ExternalSql && !installation.IsPostgres) sections.Add("EXTSQL");
             if (localIdp) sections.UnionWith(["IDP", installation.ExternalSql ? "IDPEXT" : installation.IsPostgres ? "IDPPG" : "IDPSQL"]);
             var trusted = "";
-            if (org.TdsPort is not null) sections.UnionWith(["TDS", "PORTKEY"]);
             if (org.Host is null)
             {
                 sections.Add("LOCAL");
@@ -126,17 +106,10 @@ public static partial class ComposeRenderer
                 .Replace("{{PROXY_ADDRESS}}", proxyAddress, StringComparison.Ordinal)
                 .Replace("{{DEPENDS_ON}}", dependsOn, StringComparison.Ordinal));
         }
-        var pair = installation.TdsPairSource;
-        if (installation.HasTds) headSections.UnionWith(["TDS", pair.Length == 0 ? "TDSCADDY" : "TDSFILES"]);
-        var tdsOrgs = string.Join(' ', installation.Orgs.Where(o => o.TdsPort is not null).Select(o => o.Name + "=" + o.Host));
         var head = Sections(ReadTemplate("docker-compose.yml"), headSections)
             .Replace("{{EDGE_SUBNET}}", proxy == ProxyMode.Caddy ? installation.EdgeSubnet : "", StringComparison.Ordinal)
             .Replace("{{EDGE_IP_RANGE}}", proxy == ProxyMode.Caddy ? installation.EdgeIpRange : "", StringComparison.Ordinal)
-            .Replace("{{POSTGRES_IMAGE}}", PostgresImage, StringComparison.Ordinal)
-            .Replace("{{TDS_ORGS}}", tdsOrgs, StringComparison.Ordinal)
-            .Replace("{{TDS_PAIR}}", pair, StringComparison.Ordinal)
-            .Replace("{{TDS_INTERVAL}}", TdsCopyInterval(installation).ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            .Replace(TdsScriptMarker, TdsCertsScript(), StringComparison.Ordinal);
+            .Replace("{{POSTGRES_IMAGE}}", PostgresImage, StringComparison.Ordinal);
         if (!head.Contains(OrgsMarker + "\n", StringComparison.Ordinal))
             throw new InvalidOperationException($"The compose template has no {OrgsMarker} line.");
         var text = head.Replace(OrgsMarker + "\n", orgs.ToString(), StringComparison.Ordinal);
@@ -144,18 +117,6 @@ public static partial class ComposeRenderer
             throw new InvalidOperationException("The rendered compose file still holds a template placeholder.");
         return text;
     }
-
-    /// <summary>The seconds between two copies of <c>tds-certs</c>: 5 minutes for a pair in <c>certs/</c>, 1 hour with Caddy's internal CA, else 12 hours.</summary>
-    public static int TdsCopyInterval(Installation installation) =>
-        installation.TdsPairSource.Length > 0 ? TdsLocalPairInterval : installation.UsesInternalCa ? TdsInternalInterval : TdsInterval;
-
-    /// <summary>
-    /// The script of <c>tds-certs</c> (<c>Templates/tds-certs.sh</c>) as the body of a YAML literal block, eight spaces in, with
-    /// <c>$</c> doubled so that Compose interpolates nothing in it.
-    /// </summary>
-    private static string TdsCertsScript() =>
-        string.Join('\n', ReadTemplate("tds-certs.sh").Replace("\r\n", "\n").TrimEnd('\n').Split('\n')
-            .Select(line => line.Length == 0 ? "" : "        " + line.Replace("$", "$$", StringComparison.Ordinal)));
 
     /// <summary>Keeps the <paramref name="selected"/> sections, drops the others and removes every marker line.</summary>
     internal static string Sections(string template, IReadOnlySet<string> selected)

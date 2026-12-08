@@ -35,16 +35,9 @@ services:
       - ${XRMD_SDK_HOST_DIR:-${HOME}/.xrmd/sdk}:/var/lib/xrmd/sdk:ro
       # `xrmd org backup` writes the .dump of pg_dump and the .files.tar here (Admin:BackupDirectory's default).
       - backups:/var/lib/xrmd/backups
-      # SQL (TDS) endpoint, read-only (AUTH_MODE=Local: SQL logins of the local identity provider). Uncomment this line, the port
-      # below and the Tds__* settings: ./tds holds a PEM certificate and its unencrypted key, readable by uid 1654 (e.g. group 1654,
-      # mode 0640). TLS is required: inside the container the endpoint never runs without a certificate.
-      # `xrmd server init --database postgresql --auth local --tds-port 5558` generates this wiring (and the certificate copies) for you.
-      # - ./tds:/run/xrmd/tds:ro
     ports:
       # Loopback only by default. To expose: set XRMD_BIND=0.0.0.0 in docker/.env.
       - "${XRMD_BIND:-127.0.0.1}:5000:5000"
-      # SQL (TDS) endpoint: TDS_PORT on XRMD_TDS_BIND (every address by default); clients connect to <host>,<port>.
-      # - "${XRMD_TDS_BIND:-0.0.0.0}:${TDS_PORT:-5558}:5558"
     environment:
       # An Npgsql connection string; the database is created at startup if missing (see DatabaseBootstrapper).
       ConnectionStrings__Org: "Host=postgres;Database=xrmverse;Username=postgres;Password=${POSTGRES_PASSWORD}"
@@ -54,10 +47,6 @@ services:
       # AUTH_MODE=Local: path (inside the container, e.g. a mounted file) of a one-shot file with the initial administrator's password; the server deletes it after use.
       # This file mounts no secrets folder: add a volume for it yourself (e.g. `- ./secrets:/run/xrmd/secrets` and IDP_INITIAL_ADMIN_PASSWORD_FILE=/run/xrmd/secrets/admin-password), readable by uid 1654.
       Idp__InitialAdminPasswordFile: ${IDP_INITIAL_ADMIN_PASSWORD_FILE:-}
-      # SQL (TDS) endpoint (see the tds volume above): off while Tds__Port is not set.
-      # Tds__Port: 5558
-      # Tds__CertificatePath: /run/xrmd/tds/server.crt
-      # Tds__PrivateKeyPath: /run/xrmd/tds/server.key
       Auth__TenantId: ${AUTH_TENANT_ID:-}
       Auth__DevSigningKey: ${AUTH_DEV_SIGNING_KEY:-}  # required (>= 32 chars) when AUTH_MODE=Development; the host refuses to start without it
       # Web admin sign-in with Entra: the SPA app registration's client id and the API scope (see README, Web admin)

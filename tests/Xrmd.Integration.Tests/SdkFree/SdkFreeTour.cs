@@ -5,11 +5,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json.Nodes;
 using FluentAssertions;
-using Microsoft.Data.SqlClient;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Xrmd.Abstractions.Sdk;
@@ -22,10 +20,10 @@ namespace Xrmd.Integration.Tests.SdkFree;
 public sealed record TourStep(string Name, Func<TourContext, Task> Run);
 
 /// <summary>
-/// What every tour step works with: the published host (its process, base URL and SQL endpoint port), an admin <see cref="HttpClient"/>
+/// What every tour step works with: the published host (its process and base URL), an admin <see cref="HttpClient"/>
 /// with a dev token, a way to mint a dev token for another user, the published single-file CLI and the SDK folder it runs with.
 /// </summary>
-public sealed class TourContext(RunningProcess host, string baseUrl, Guid adminObjectId, int tdsPort, string cli, string cliSdkFolder, string workFolder)
+public sealed class TourContext(RunningProcess host, string baseUrl, Guid adminObjectId, string cli, string cliSdkFolder, string workFolder)
     : IDisposable
 {
     public const string Api = "api/data/v9.2/";
@@ -36,9 +34,6 @@ public sealed class TourContext(RunningProcess host, string baseUrl, Guid adminO
     public string BaseUrl { get; } = baseUrl;
 
     public Guid AdminObjectId { get; } = adminObjectId;
-
-    /// <summary>The port of the host's SQL (TDS) endpoint.</summary>
-    public int TdsPort { get; } = tdsPort;
 
     /// <summary>The published single-file <c>xrmd</c>.</summary>
     public string Cli { get; } = cli;
@@ -160,9 +155,10 @@ public sealed class TourContext(RunningProcess host, string baseUrl, Guid adminO
 
 /// <summary>
 /// Plan S.2a, Task 6: the fixed tour of the SDK-free probe. Each step does the smallest real thing of its area over the public
-/// surfaces of a published host (Web API, Admin API, authoring API, MCP, SQL endpoint, web shell, CLI), reusing the request shapes
+/// surfaces of a published host (Web API, Admin API, authoring API, MCP, web shell, CLI), reusing the request shapes
 /// of that area's tests. The names and their order are fixed: a later plan may only remove names from the baseline, never add a step
-/// without the owner's OK. None of the steps uses a feature an SDK-free server refuses by design (SDK plug-ins, migration).
+/// without the owner's OK. None of the steps uses a feature the process of an organization on the xrmverse SDK refuses by design
+/// (SDK plug-ins, migration; S.2m1, Decision 7).
 /// </summary>
 public static class SdkFreeTour
 {
@@ -183,7 +179,6 @@ public static class SdkFreeTour
         new("solution-export-import", SolutionExportImportAsync),
         new("audit", AuditAsync),
         new("files", FilesAsync),
-        new("tds", TdsAsync),
         new("mcp", McpAsync),
         new("web-admin", WebAdminAsync),
         new("apps", AppsAsync),
@@ -532,41 +527,7 @@ public static class SdkFreeTour
         (await download.Content.ReadAsByteArrayAsync()).Should().Equal(bytes);
     }
 
-    // ---- SQL endpoint, MCP ------------------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The SQL (TDS) endpoint: PRELOGIN, TLS with the host's certificate and LOGIN7 reach the server's authenticator. The tour host
-    /// runs in Development mode (dev tokens for every other step), where the endpoint has no local credentials, so the smallest real
-    /// check is the server's own refusal of a SQL login (<c>TdsAuthenticationTests</c>), not a query: query execution (translation,
-    /// the query handler) is not covered by this step. The listener maps any exception of the authenticator to the same 18456, so the
-    /// step also requires the authenticator's own refusal line in the host output and no "failed with &lt;exception&gt;" line.
-    /// </summary>
-    private static async Task TdsAsync(TourContext ctx)
-    {
-        var builder = new SqlConnectionStringBuilder
-        {
-            DataSource = $"127.0.0.1,{ctx.TdsPort}",
-            InitialCatalog = "acme",
-            Encrypt = SqlConnectionEncryptOption.Mandatory,
-            TrustServerCertificate = true,
-            ConnectTimeout = 15,
-            Pooling = false,
-            UserID = "probe-admin",
-            Password = "probe-password",
-        };
-        await using var connection = new SqlConnection(builder.ConnectionString);
-        var error = (await FluentActions.Awaiting(() => connection.OpenAsync()).Should().ThrowAsync<SqlException>()).Which;
-        error.Number.Should().Be(18456, error.Message);
-        error.Message.Should().Be("Login failed for the SQL endpoint.");
-
-        // The authenticator itself refused (TdsAuthenticator.Refused), not the listener's catch-all for an exception in it.
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
-        while (!ctx.Host.Output.Contains("SQL endpoint login of probe-admin from", StringComparison.Ordinal) && DateTime.UtcNow < deadline)
-            await Task.Delay(100);
-        var log = ctx.Host.Output;
-        log.Should().MatchRegex(@"SQL endpoint login of probe-admin from \S+ refused: ", "the authenticator refused the login itself");
-        log.Should().NotContain("A SQL endpoint login from", "no exception was thrown while authenticating");
-    }
+    // ---- MCP ------------------------------------------------------------------------------------------------------
 
     /// <summary>The MCP server on <c>/mcp</c> (streamable HTTP) with the admin token: its tools are listed and <c>query</c> runs.</summary>
     private static async Task McpAsync(TourContext ctx)
@@ -660,20 +621,6 @@ public static class SdkFreeTour
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------------
-
-    /// <summary>Writes a self-signed PEM certificate and key for 127.0.0.1 and localhost (the SQL endpoint's TLS).</summary>
-    public static void WriteCertificate(string certificatePath, string keyPath)
-    {
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256);
-        var san = new SubjectAlternativeNameBuilder();
-        san.AddDnsName("localhost");
-        san.AddIpAddress(IPAddress.Loopback);
-        request.CertificateExtensions.Add(san.Build());
-        using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow.AddDays(1));
-        File.WriteAllText(certificatePath, certificate.ExportCertificatePem());
-        File.WriteAllText(keyPath, key.ExportPkcs8PrivateKeyPem());
-    }
 
     /// <summary>A free TCP port on the loopback interface.</summary>
     public static int FreePort()

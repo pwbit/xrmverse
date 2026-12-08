@@ -49,7 +49,8 @@ public static class OrgCommands
             var db = json.ValueKind == JsonValueKind.Object && json.TryGetProperty("database", out var d) && d.GetString() is { } created ? created : parse.GetValue(name)!;
             // M11: never suggest a `server org add` that its own name rule would refuse.
             var hint = Server.Installation.IsValidOrgName(db, out _)
-                ? $"The database '{db}' has no xrmd process serving it. To serve it, run: xrmd server org add {db} --admin-object-id {oidValue:D}"
+                ? $"The database '{db}' has no xrmd process serving it. To serve it, run: xrmd server org add {db} --admin-object-id {oidValue:D}" +
+                  " (add --sdk-free for an organization on the xrmverse SDK)" // (S.2m1, Decision 5)
                 : $"The database '{db}' has no xrmd process serving it. `xrmd server org add` needs a name matching {Server.Installation.OrgNameRule}, " +
                   "so this database cannot be served under that name.";
             if (ctx.Format == Output.OutputFormat.Json && json.ValueKind == JsonValueKind.Object)

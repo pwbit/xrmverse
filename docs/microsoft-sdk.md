@@ -113,9 +113,9 @@ when there is none.
 
 ## SOAP organization service
 
-The SOAP organization service is **removed in every organization** (from the release that removed the SOAP endpoint), in organizations that use the Microsoft SDK
-and in SDK-free ones alike. Its route, `/XRMServices/2011/Organization.svc/web`, stays only to give SOAP clients an explicit
-answer instead of a silent failure:
+The SOAP organization service is **removed in every organization** (from the release that removed the SOAP endpoint), in
+organizations that use the Microsoft SDK and in organizations that use the xrmverse SDK alike. Its route,
+`/XRMServices/2011/Organization.svc/web`, stays only to give SOAP clients an explicit answer instead of a silent failure:
 
 - HTTP **501**, `text/xml; charset=utf-8`, with a SOAP 1.1 fault (`s:Client`);
 - its `OrganizationServiceFault` detail has the error code `0x80090900` (FeatureNotAvailable), the `HelpLink` of this section
@@ -156,78 +156,153 @@ not connect to any xrmverse organization.
 ### Plug-ins and custom workflow activities
 
 In an organization that uses the Microsoft SDK, SDK plug-ins and custom workflow activities still run: they get their
-organization service in process, from `IOrganizationServiceFactory`, not over SOAP. An SDK-free organization refuses them,
-as before (see [SDK-free servers](#sdk-free-servers)).
+organization service in process, from `IOrganizationServiceFactory`, not over SOAP. An organization that uses the xrmverse SDK refuses
+them, as before (see [Organizations on the xrmverse SDK](#organizations-on-the-xrmverse-sdk)).
 
 ### Upgrading
 
 After an upgrade to the release that removed the SOAP endpoint, SOAP clients no longer connect to any organization of the installation. Move them
 to the Web API, the CLI or MCP as above before you upgrade. Nothing in the database changes.
 
-## SDK-free servers
+## Organizations on the xrmverse SDK
 
-**Experimental.** An SDK-free server never loads the Microsoft SDK, so you install none. This release has the mode, the
-refusals and the tool that tracks what is left, but an SDK-free server does **not start yet**: the host exits with code 3
-and says which component still needs the SDK (see [Known limits](#known-limits)).
+**Experimental.** Each organization of an installation uses one of two SDKs, chosen when it is created and fixed:
+
+- an organization that uses the **Microsoft SDK** (the default) loads the Microsoft SDK that you install with
+  `xrmd sdk install`, as the sections above describe;
+- an organization that uses the **xrmverse SDK** (created with `--sdk-free`) never loads the Microsoft SDK, so it needs
+  none installed.
+
+One installation can mix the two kinds: each organization runs in its own `xrmd-<org>` process (see
+[Multiple organizations](multiple-organizations.md)), so an organization on the xrmverse SDK loads no Microsoft SDK
+assembly even when its neighbours do. This release has the choice, the refusals and the tool that tracks what is left, but
+an organization on the xrmverse SDK does **not start yet**: its process exits with code 3 and says which component still
+needs the Microsoft SDK (see [Known limits](#known-limits)). Organizations on the Microsoft SDK are not affected.
 
 ### Introduction
 
-An SDK-free server is meant for apps that are born on xrmverse: they use the Web API, webhooks, service endpoints and
-workflows, and they do not bring Microsoft SDK plug-ins or custom workflow activities. The mode is the setting `Sdk:Mode` (environment
-variable `XRMD_SDK_MODE`): `standard` (the default) or `none`. Any other value is refused at startup with exit code 3 and the
+An organization on the xrmverse SDK is meant for apps that are born on xrmverse: they use the Web API, webhooks, service
+endpoints and workflows, and they do not bring Microsoft SDK plug-ins or custom workflow activities.
+
+| | Organization on the Microsoft SDK | Organization on the xrmverse SDK |
+|---|---|---|
+| Microsoft SDK assemblies | Loaded from the SDK folder | Never loaded |
+| Microsoft SDK plug-ins | Registered and run | Refused; use webhooks, service endpoints and workflows |
+| Custom workflow activities | Registered and run | Refused |
+| Migration from Dataverse | Available, see [Migrating from Dataverse](migration.md) | Not available yet |
+| The `./sdk` mount of its compose service | Yes: `server up`, `server upgrade` and `server org add` require the SDK folder | No: nothing looks for the SDK folder |
+| `Sdk:Mode` of its process | `standard` | `none` |
+
+The process reads the setting `Sdk:Mode` (environment variable `Sdk__Mode`, which the generated compose file sets for each
+organization's service): `standard` (the default) or `none`. Any other value is refused at startup with exit code 3 and the
 message `Sdk:Mode '<value>' is not valid: use 'standard' or 'none'.`
 
 ### Compared with Dataverse
 
-Dataverse always has the SDK. An SDK-free xrmverse server is a smaller server, not a Dataverse replacement: it does not
-exchange data with Dataverse (see the table below).
+Dataverse always has the SDK. An organization on the xrmverse SDK is a smaller organization, not a Dataverse replacement:
+nothing comes into it from Dataverse yet (see the table below). An organization on the Microsoft SDK keeps the Dataverse
+client and plug-in shapes that the SDK brings.
 
 ### Tasks
 
-Create an SDK-free installation (experimental):
+Create an installation whose organizations use the xrmverse SDK (experimental):
 
 ```bash
 xrmd server init --dir ./xrmd --org acme --sdk-free
 ```
 
-`--sdk-free` writes `XRMD_SDK_MODE=none` to `.env` and `Sdk__Mode` to the compose file, which has no `./sdk` mount. It excludes
-`--accept-microsoft-license`. `server up`, `server upgrade` and `server org add` do not look for the SDK folder, and
-`server status` shows `SDK: not used (SDK-free server)` (`sdkMode` in JSON). See [CLI](cli.md#set-up-a-server).
+Add an organization on the xrmverse SDK to an installation, next to organizations on the Microsoft SDK or not:
 
-What an SDK-free server refuses, always with the error code `0x80090900` (FeatureNotAvailable) and a text that points to this
-section:
+```bash
+xrmd server org add nova --dir ./xrmd --sdk-free
+```
+
+- `server init --sdk-free` applies to every organization that `init` creates (one, or one per `--org`); it excludes
+  `--accept-microsoft-license` (exit 2), and `init` does not offer `xrmd sdk install` when no organization uses the
+  Microsoft SDK. Without the flag, the organizations use the Microsoft SDK. There is no installation-wide default: a later
+  `server org add` uses the Microsoft SDK unless it is given `--sdk-free`.
+- In `.env`, an organization on the xrmverse SDK has the key `ORG_<ORG>_SDK_MODE=none`; an organization on the Microsoft
+  SDK has no such key (an empty value or `standard` means the same; any case is accepted). Any other value makes every
+  `server` command that reads the installation exit 5 naming the key. The compose service of an organization on the
+  xrmverse SDK gets `Sdk__Mode` resolving to `none` and no `./sdk` mount.
+- `server status` shows an `sdk` column (`Microsoft` or `xrmverse`) when some organization uses the xrmverse SDK; its JSON
+  rows have `sdkMode` (`standard` or `none`) for each organization. An installation whose organizations all use the
+  Microsoft SDK shows the same table as before.
+- `server up`, `server upgrade` and `server org add` require the SDK folder only for the organizations they start that use
+  the Microsoft SDK, and the error names them.
+
+See [CLI](cli.md#set-up-a-server).
+
+#### Fixed at creation
+
+No command changes the SDK of an organization. `server init --force` keeps the SDK of each existing organization and gives
+the flag's choice only to the organizations it adds. `--sdk-free` when an existing organization uses the Microsoft SDK is
+exit 2 before anything is written:
+``The SDK of an existing organization cannot be changed: '<org>' uses the Microsoft SDK. Leave out --sdk-free, or add a new organization with `xrmd server org add <name> --sdk-free`.``
+`--accept-microsoft-license` when every organization of the result uses the xrmverse SDK is exit 2 too. A hand edit of the
+key is not detected (see the known issue "Changing the SDK of an organization" in
+[Known issues](known-issues.md#pipeline-workflows-and-integrations)).
+
+#### Installations created before the SDK was chosen per organization
+
+Earlier releases wrote one installation-wide line, `XRMD_SDK_MODE=standard` or `XRMD_SDK_MODE=none`, to `.env`. It still
+applies to every organization that has no `ORG_<ORG>_SDK_MODE` of its own (an organization key wins over it). The first
+command that saves `.env` (`server init --force`, `server org add`, `server org remove`, `server up`, `server upgrade`) drops
+the line, writes `ORG_<ORG>_SDK_MODE=none` for each organization on the xrmverse SDK, and says so once on stderr:
+
+- `<dir>/.env: the SDK is now chosen per organization. XRMD_SDK_MODE=none was replaced by ORG_ACME_SDK_MODE=none, ORG_ZENITH_SDK_MODE=none: these organizations use the xrmverse SDK. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk`
+- `<dir>/.env: the SDK is now chosen per organization. XRMD_SDK_MODE=standard was removed: every organization keeps the Microsoft SDK, the default. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk`
+
+Each organization's service resolves the same `Sdk:Mode` before and after, so Docker Compose recreates no container for it.
+`server init --force` over an old single-service directory with `XRMD_SDK_MODE=none` keeps the xrmverse SDK for the
+organizations it writes. `server status` and `server doctor` never write `.env`; they report the resolved SDK of each
+organization. A process started by hand, not from the generated compose file, still reads `XRMD_SDK_MODE` when `Sdk:Mode`
+is not set.
+
+#### What is refused
+
+What an organization on the xrmverse SDK refuses, always with the error code `0x80090900` (FeatureNotAvailable):
 
 | Feature | Answer |
 |---|---|
 | SOAP organization service (`/XRMServices/2011/Organization.svc/web`) | HTTP 501 with a SOAP fault, as in every organization: see [SOAP organization service](#soap-organization-service) |
-| Creating or updating a `pluginassembly`, creating a `plugintype` (Web API, CLI) | HTTP 400 |
-| `POST /admin/migrate/packages` and `/admin/migrate/runs`, and the MCP tool that starts a migration | HTTP 400: no migration from Dataverse (the MCP tool answers with a tool error carrying the same message, not an HTTP status) |
-| Importing a solution that carries plug-in assemblies | Refused, through the same check as the two rows above |
+| Creating or updating a `pluginassembly`, creating a `plugintype` (Web API, CLI), which covers custom workflow activities | HTTP 400: `Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` |
+| `POST /admin/migrate/packages` and `/admin/migrate/runs`, and the MCP tool that starts a migration | HTTP 400: `Migration from Dataverse is not available yet in an organization that uses the xrmverse SDK. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk` (the MCP tool answers with a tool error carrying the same message, not an HTTP status) |
+| Importing a solution that carries plug-in assemblies | Refused, through the same check as plug-in assemblies |
 
-The check on solutions is on content, not origin: a solution exported by a standard xrmverse server can be imported into an
-SDK-free one, as long as it has no plug-in assemblies. "Only apps born on xrmverse" is the support statement; it is not
-enforced. Exporting a solution works as on any server, and importing that file into Dataverse is unsupported.
+The check on solutions is on content, not origin: a solution exported by an organization on the Microsoft SDK can be
+imported into an organization on the xrmverse SDK, as long as it has no plug-in assemblies. "Only apps born on xrmverse" is
+the support statement; it is not enforced. Exporting a solution works as in any organization.
 
-Reporting: `GET /admin/health` has `sdkMode`, and `sdkVersion` is null; `xrmd server doctor` shows the `sdk` and
-`sdk-workflow` checks as ok with "Not used (SDK-free server)."; the About page says so.
+Reporting, for each organization: in an organization on the xrmverse SDK, `GET /admin/health` has `sdkMode` `none` and a
+null `sdkVersion`, `xrmd server doctor` shows the `sdk` and `sdk-workflow` checks as ok with
+`Not used (this organization uses the xrmverse SDK).`, and the About page of the web admin says
+`SDK: xrmverse SDK (the Microsoft SDK is not used)`. An organization on the Microsoft SDK reports `standard`, its SDK
+version and its usual checks.
 
 ### Known limits
 
-- The server does not start yet. With `Sdk:Mode` `none` the host refuses every load of a Microsoft SDK assembly, prints
-  `sdk-free: refused <assembly> requested by <component>` and `This build cannot run as an SDK-free server yet: …`, and exits
-  with code 3. Modules still use the SDK internally; later releases remove it step by step.
-- The probe, the integration test `SdkFreeProbeTests`, runs a fixed tour and compares it with the checked-in baselines
-  `tests/fixtures/sdk-free-baseline.json` (the steps that still need the SDK) and `tests/fixtures/sdk-free-assemblies.json`.
-  The lists only shrink: see [Development](development.md#sdk-free-probe).
-- Custom workflow activities and SDK plug-ins are not available; use webhooks, service endpoints and workflows.
-- `server init --force` keeps the mode of an existing server and refuses to switch a standard server to SDK-free.
+- An organization on the xrmverse SDK does not start yet. With `Sdk:Mode` `none` its process refuses every load of a
+  Microsoft SDK assembly, prints `sdk-free: refused <assembly> requested by <component>` and
+  `This build cannot run an organization on the xrmverse SDK yet: <component> still needs the Microsoft SDK (…)`, and exits
+  with code 3. Modules still use the Microsoft SDK internally; later releases remove it step by step. Organizations on the
+  Microsoft SDK, in the same installation or not, are not affected.
+- The probe, the integration test `SdkFreeProbeTests`, runs a fixed tour in the process of an organization on the xrmverse
+  SDK and compares it with the checked-in baselines `tests/fixtures/sdk-free-baseline.json` (the steps that still need the
+  Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. The lists only shrink: see
+  [Development](development.md#sdk-free-probe).
+- Microsoft SDK plug-ins and custom workflow activities are not available in an organization on the xrmverse SDK; use
+  webhooks, service endpoints and workflows. Migration from Dataverse into it is not available yet.
+- The SDK of an organization is kept by the commands, not yet recorded in its database: see
+  [Fixed at creation](#fixed-at-creation).
 
 ### See also
 
-- [Known issues](known-issues.md), [CLI](cli.md), [Admin API](admin-api.md#health-and-logs)
+- [Known issues](known-issues.md), [CLI](cli.md), [Multiple organizations](multiple-organizations.md),
+  [Admin API](admin-api.md#health-and-logs)
 
 ## See also
 
 - [Getting started (Docker)](getting-started.md), [Installing xrmverse](install.md)
 - [Plug-ins](plugins.md), [Classic workflows](workflows.md), [SOAP organization service](#soap-organization-service),
-  [SDK-free servers](#sdk-free-servers)
+  [Organizations on the xrmverse SDK](#organizations-on-the-xrmverse-sdk)

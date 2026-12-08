@@ -14,8 +14,6 @@
     <PackageReference Include="FluentAssertions" Version="6.12.2" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-    <!-- Plan 3.3, ruling T11: as in Xrmd.Host, so that the tests run the SQL endpoint without the proprietary SqlParser DLL. -->
-    <PackageReference Include="Microsoft.SqlServer.Management.SqlParser" Version="180.9.0" ExcludeAssets="all" />
     <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
     <PackageReference Include="Testcontainers.MsSql" Version="4.16.0" />
     <!-- Plan 2.7a, ruling R1: MetaSchemaParityTests start their own PostgreSQL container (MIT, tests only). -->

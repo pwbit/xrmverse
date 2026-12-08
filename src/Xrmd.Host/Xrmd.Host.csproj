@@ -8,7 +8,6 @@
     <ProjectReference Include="..\Xrmd.Admin\Xrmd.Admin.csproj" />
     <ProjectReference Include="..\Xrmd.Mcp\Xrmd.Mcp.csproj" />
     <ProjectReference Include="..\Xrmd.Files\Xrmd.Files.csproj" />
-    <ProjectReference Include="..\Xrmd.Tds\Xrmd.Tds.csproj" />
     <ProjectReference Include="..\Xrmd.Workflows\Xrmd.Workflows.csproj" />
   </ItemGroup>
 
@@ -17,10 +16,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <PackageReference Include="OpenIddict.AspNetCore" Version="7.8.0" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="7.8.0" />
-    <!-- Plan 3.3, ruling T11: the proprietary SqlParser reaches this project through Meziantou.Framework.TdsServer (Xrmd.Tds),
-         and ExcludeAssets does not flow through a project reference when another path brings the package: excluded here
-         too, so that its DLL is never in the output (eng/check-no-sdk.sh). -->
-    <PackageReference Include="Microsoft.SqlServer.Management.SqlParser" Version="180.9.0" ExcludeAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

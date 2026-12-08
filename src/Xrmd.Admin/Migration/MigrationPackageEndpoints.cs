@@ -60,8 +60,8 @@ public static class MigrationPackageEndpoints
     }
 
     /// <summary>
-    /// Refuses (400 <c>FeatureNotAvailable</c>) a migration from Dataverse on an SDK-free server (plan S.2a): a package's records are
-    /// read with the Microsoft SDK. Called before anything is written: at the creation of a package and at the start of a run.
+    /// Refuses (400 <c>FeatureNotAvailable</c>) a migration from Dataverse in an organization on the xrmverse SDK (plan S.2a; S.2m1,
+    /// Decision 8): a package's records are read with the Microsoft SDK. Called before anything is written: at the creation of a package and at the start of a run.
     /// </summary>
     internal static void DemandNotSdkFree(IServiceProvider services)
     {

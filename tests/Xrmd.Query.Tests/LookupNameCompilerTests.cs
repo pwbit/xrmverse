@@ -249,17 +249,6 @@ public class LookupNameCompilerTests
     }
 
     [Fact]
-    public void Stored_value_order_keeps_lookups_and_choices_by_value()
-    {
-        // The TDS endpoint: SQL ORDER BY semantics (the name and the label are columns of their own there).
-        var q = Project("pb_name");
-        q.OrderByStoredValues = true;
-        q.Root.Orders.Add(new OrderNode("pb_customerid", false));
-        q.Root.Orders.Add(new OrderNode("pb_stage", true));
-        Normalize(Compile(q).Sql).Should().EndWith("ORDER BY t0.[pb_customerid] ASC, t0.[pb_stage] DESC, t0.[pb_projectid] ASC");
-    }
-
-    [Fact]
     public void Fetchxml_reads_useraworderby()
     {
         FetchXmlParser.Parse("<fetch useraworderby='true'><entity name='pb_project'/></fetch>").UseRawOrderBy.Should().BeTrue();

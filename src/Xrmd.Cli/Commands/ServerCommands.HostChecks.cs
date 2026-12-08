@@ -225,8 +225,7 @@ public static partial class ServerCommands
         {
             // `caddy reload` skips an unchanged Caddyfile and `server up` leaves a running proxy as it is: force the reload.
             "files" => $"Replace certs/server.crt and certs/server.key, then in {installation.Directory} run " +
-                       "`docker compose exec proxy caddy reload --config /etc/caddy/Caddyfile --force` (or `docker compose restart proxy`)." +
-                       (installation.HasTds ? $" {TdsCertsService} copies them to the SQL endpoints within {Every(ComposeRenderer.TdsCopyInterval(installation))}." : ""),
+                       "`docker compose exec proxy caddy reload --config /etc/caddy/Caddyfile --force` (or `docker compose restart proxy`).",
             _ => "Caddy renews it on its own (ACME); if it does not, see `xrmd server logs`.",
         },
     };
