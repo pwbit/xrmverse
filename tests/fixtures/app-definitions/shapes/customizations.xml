@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml>
+  <Entities>
+    <Entity>
+      <Name>ac_project</Name>
+      <EntityInfo>
+        <entity Name="ac_project">
+          <LocalizedNames>
+            <LocalizedName description="Project" languagecode="1033" />
+          </LocalizedNames>
+          <LocalizedCollectionNames>
+            <LocalizedCollectionName description="Projects" languagecode="1033" />
+          </LocalizedCollectionNames>
+          <attributes>
+            <attribute PhysicalName="ac_name">
+              <Type>nvarchar</Type>
+              <Name>ac_name</Name>
+              <LogicalName>ac_name</LogicalName>
+              <RequiredLevel>required</RequiredLevel>
+              <DisplayMask>PrimaryName|ValidForAdvancedFind|ValidForForm|ValidForGrid|RequiredForForm</DisplayMask>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <Format>text</Format>
+              <MaxLength>200</MaxLength>
+              <displaynames>
+                <displayname description="Name" languagecode="1033" />
+              </displaynames>
+            </attribute>
+            <attribute PhysicalName="ac_budget">
+              <Type>money</Type>
+              <Name>ac_budget</Name>
+              <LogicalName>ac_budget</LogicalName>
+              <RequiredLevel>none</RequiredLevel>
+              <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <MinValue>-922337203685477</MinValue>
+              <MaxValue>922337203685477</MaxValue>
+              <Accuracy>2</Accuracy>
+              <AccuracySource>2</AccuracySource>
+              <displaynames>
+                <displayname description="Budget" languagecode="1033" />
+              </displaynames>
+            </attribute>
+            <attribute PhysicalName="ac_status">
+              <Type>picklist</Type>
+              <Name>ac_status</Name>
+              <LogicalName>ac_status</LogicalName>
+              <RequiredLevel>none</RequiredLevel>
+              <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <AppDefaultValue>-1</AppDefaultValue>
+              <optionset Name="ac_project_ac_status">
+                <OptionSetType>picklist</OptionSetType>
+                <displaynames>
+                  <displayname description="Status" languagecode="1033" />
+                </displaynames>
+                <options>
+                  <option value="12000000">
+                    <labels>
+                      <label description="Open" languagecode="1033" />
+                    </labels>
+                  </option>
+                  <option value="12000001">
+                    <labels>
+                      <label description="Closed" languagecode="1033" />
+                    </labels>
+                  </option>
+                </options>
+              </optionset>
+              <displaynames>
+                <displayname description="Status" languagecode="1033" />
+              </displaynames>
+            </attribute>
+            <attribute PhysicalName="ac_contactid">
+              <Type>lookup</Type>
+              <Name>ac_contactid</Name>
+              <LogicalName>ac_contactid</LogicalName>
+              <RequiredLevel>none</RequiredLevel>
+              <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <displaynames>
+                <displayname description="Contact" languagecode="1033" />
+              </displaynames>
+            </attribute>
+          </attributes>
+          <OwnershipTypeMask>UserOwned</OwnershipTypeMask>
+        </entity>
+      </EntityInfo>
+      <FormXml>
+        <forms type="main">
+          <systemform>
+            <formid>{5c1e7a01-3b4d-5f60-8a71-92b3c4d5e601}</formid>
+            <form>
+              <tabs>
+                <tab id="{5c1e7a11-3b4d-5f60-8a71-92b3c4d5e601}" verticallayout="true">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <columns>
+                    <column width="100%">
+                      <sections>
+                        <section id="{5c1e7a12-3b4d-5f60-8a71-92b3c4d5e601}" showlabel="false" showbar="false">
+                          <labels>
+                            <label description="General" languagecode="1033" />
+                          </labels>
+                          <rows>
+                            <row>
+                              <cell id="{5c1e7a13-3b4d-5f60-8a71-92b3c4d5e601}">
+                                <labels>
+                                  <label description="Name" languagecode="1033" />
+                                </labels>
+                                <control id="ac_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ac_name" />
+                              </cell>
+                            </row>
+                            <row>
+                              <cell id="{5c1e7a14-3b4d-5f60-8a71-92b3c4d5e601}">
+                                <labels>
+                                  <label description="Status" languagecode="1033" />
+                                </labels>
+                                <control id="ac_status" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="ac_status" />
+                              </cell>
+                            </row>
+                            <row>
+                              <cell id="{5c1e7a15-3b4d-5f60-8a71-92b3c4d5e601}">
+                                <labels>
+                                  <label description="Contact" languagecode="1033" />
+                                </labels>
+                                <control id="ac_contactid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ac_contactid" />
+                              </cell>
+                            </row>
+                          </rows>
+                        </section>
+                      </sections>
+                    </column>
+                  </columns>
+                </tab>
+              </tabs>
+            </form>
+            <LocalizedNames>
+              <LocalizedName description="Project" languagecode="1033" />
+            </LocalizedNames>
+          </systemform>
+        </forms>
+      </FormXml>
+      <SavedQueries>
+        <savedqueries>
+          <savedquery>
+            <isquickfindquery>0</isquickfindquery>
+            <isdefault>1</isdefault>
+            <savedqueryid>{5c1e7a21-3b4d-5f60-8a71-92b3c4d5e601}</savedqueryid>
+            <layoutxml>
+              <grid name="resultset" jump="ac_name" select="1" icon="1" preview="1">
+                <row name="result" id="ac_projectid">
+                  <cell name="ac_name" width="300" />
+                  <cell name="ac_status" width="100" />
+                </row>
+              </grid>
+            </layoutxml>
+            <querytype>0</querytype>
+            <fetchxml>
+              <fetch version="1.0" mapping="logical">
+                <entity name="ac_project">
+                  <attribute name="ac_projectid" />
+                  <attribute name="ac_name" />
+                  <attribute name="ac_status" />
+                  <order attribute="ac_name" descending="false" />
+                </entity>
+              </fetch>
+            </fetchxml>
+            <LocalizedNames>
+              <LocalizedName description="Active Projects" languagecode="1033" />
+            </LocalizedNames>
+          </savedquery>
+          <savedquery>
+            <isquickfindquery>1</isquickfindquery>
+            <isdefault>1</isdefault>
+            <savedqueryid>{5c1e7a22-3b4d-5f60-8a71-92b3c4d5e601}</savedqueryid>
+            <layoutxml>
+              <grid name="resultset" jump="ac_name" select="1" icon="1" preview="1">
+                <row name="result" id="ac_projectid">
+                  <cell name="ac_name" width="300" />
+                </row>
+              </grid>
+            </layoutxml>
+            <querytype>4</querytype>
+            <fetchxml>
+              <fetch version="1.0" mapping="logical">
+                <entity name="ac_project">
+                  <attribute name="ac_projectid" />
+                  <attribute name="ac_name" />
+                  <filter type="and">
+                    <filter type="or">
+                      <condition attribute="ac_name" operator="like" value="{0}" />
+                    </filter>
+                  </filter>
+                </entity>
+              </fetch>
+            </fetchxml>
+            <LocalizedNames>
+              <LocalizedName description="Quick Find Active Projects" languagecode="1033" />
+            </LocalizedNames>
+          </savedquery>
+        </savedqueries>
+      </SavedQueries>
+    </Entity>
+  </Entities>
+  <Roles>
+    <Role id="{5c1e7a31-3b4d-5f60-8a71-92b3c4d5e601}" name="Acme Project User">
+      <RolePrivileges>
+        <RolePrivilege name="prvCreateac_project" level="Global" />
+        <RolePrivilege name="prvReadac_project" level="Global" />
+        <RolePrivilege name="prvWriteac_project" level="Global" />
+        <RolePrivilege name="prvReadContact" level="Global" />
+      </RolePrivileges>
+    </Role>
+  </Roles>
+  <EntityRelationships>
+    <EntityRelationship Name="ac_contact_ac_project">
+      <EntityRelationshipType>OneToMany</EntityRelationshipType>
+      <ReferencingEntityName>ac_project</ReferencingEntityName>
+      <ReferencedEntityName>contact</ReferencedEntityName>
+      <ReferencingAttributeName>ac_contactid</ReferencingAttributeName>
+      <CascadeAssign>NoCascade</CascadeAssign>
+      <CascadeDelete>RemoveLink</CascadeDelete>
+      <CascadeReparent>NoCascade</CascadeReparent>
+      <CascadeShare>NoCascade</CascadeShare>
+      <CascadeUnshare>NoCascade</CascadeUnshare>
+    </EntityRelationship>
+  </EntityRelationships>
+  <AppModuleSiteMaps>
+    <AppModuleSiteMap>
+      <SiteMapUniqueName>ac_AcmeShapes</SiteMapUniqueName>
+      <SiteMap>
+        <Area Id="ac_area">
+          <Titles>
+            <Title LCID="1033" Title="Projects" />
+          </Titles>
+          <Group Id="ac_group">
+            <Titles>
+              <Title LCID="1033" Title="Work" />
+            </Titles>
+            <SubArea Id="ac_projects" Entity="ac_project">
+              <Titles>
+                <Title LCID="1033" Title="Projects" />
+              </Titles>
+            </SubArea>
+          </Group>
+        </Area>
+      </SiteMap>
+    </AppModuleSiteMap>
+  </AppModuleSiteMaps>
+  <AppModules>
+    <AppModule>
+      <UniqueName>ac_AcmeShapes</UniqueName>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+      <FormFactor>1</FormFactor>
+      <ClientType>4</ClientType>
+      <NavigationType>0</NavigationType>
+      <AppModuleComponents>
+        <AppModuleComponent type="1" schemaName="ac_project" />
+        <AppModuleComponent type="62" schemaName="ac_AcmeShapes" />
+      </AppModuleComponents>
+      <AppModuleRoleMaps>
+        <Role id="{5c1e7a31-3b4d-5f60-8a71-92b3c4d5e601}" />
+      </AppModuleRoleMaps>
+      <LocalizedNames>
+        <LocalizedName description="Acme Shapes" languagecode="1033" />
+      </LocalizedNames>
+    </AppModule>
+  </AppModules>
+</ImportExportXml>

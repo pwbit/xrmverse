@@ -77,16 +77,15 @@ public static partial class SchemaYaml
         var root = new YamlMappingNode { { "publisher", Scalar(document.Publisher) } };
         if (document.Solution is { } solution) root.Add("solution", Scalar(solution));
         if (document.Choices.Count > 0)
-            root.Add("choices", new YamlSequenceNode(document.Choices.Select(c =>
-            {
-                var choice = new YamlMappingNode { { "name", Scalar(c.Name) } };
-                AddOptional(choice, "label", c.Label);
-                AddOptional(choice, "description", c.Description);
-                choice.Add("options", Options(c.Options));
-                return (YamlNode)choice;
-            })));
+            root.Add("choices", new YamlSequenceNode(document.Choices.Select(ChoiceNode)));
         if (document.Tables.Count > 0)
             root.Add("tables", new YamlSequenceNode(document.Tables.Select(t => (YamlNode)Table(t))));
+        return Save(root);
+    }
+
+    /// <summary>The YAML text of <paramref name="root"/>, in the form every writer of this format uses.</summary>
+    internal static string Save(YamlNode root)
+    {
         using var writer = new StringWriter(CultureInfo.InvariantCulture);
         new YamlStream(new YamlDocument(root)).Save(writer, assignAnchors: false);
         // A byte order mark is not allowed inside a YAML document: every scalar holding one is double-quoted (Scalar, Column),
@@ -94,6 +93,25 @@ public static partial class SchemaYaml
         var text = writer.ToString().ReplaceLineEndings("\n").Replace("\uFEFF", "\\uFEFF", StringComparison.Ordinal);
         return text.EndsWith("...\n", StringComparison.Ordinal) ? text[..^4] : text;
     }
+
+    /// <summary>A choice as a node (also written by the app definition writer).</summary>
+    internal static YamlNode ChoiceNode(SchemaChoice c)
+    {
+        var choice = new YamlMappingNode { { "name", Scalar(c.Name) } };
+        AddOptional(choice, "label", c.Label);
+        AddOptional(choice, "description", c.Description);
+        choice.Add("options", Options(c.Options));
+        return choice;
+    }
+
+    /// <summary>A table with its primary name and columns as a node (also written by the app definition writer).</summary>
+    internal static YamlMappingNode TableNode(SchemaTable t) => Table(t);
+
+    /// <summary>A column as a node (flow style when simple).</summary>
+    internal static YamlMappingNode ColumnNode(SchemaColumn c) => Column(c);
+
+    /// <summary>A text scalar, quoted only when YAML needs it.</summary>
+    internal static YamlScalarNode TextNode(string value) => Scalar(value);
 
     private static YamlMappingNode Table(SchemaTable t)
     {
@@ -203,18 +221,56 @@ public static partial class SchemaYaml
 
     private static Exception Inner(YamlException ex) => ex.InnerException is YamlException inner ? Inner(inner) : ex.InnerException ?? ex;
 
-    private static SchemaFormatException Error(YamlNode node, string message) => new(message, node.Start.Line, node.Start.Column);
+    internal static SchemaFormatException Error(YamlNode node, string message) => new(message, node.Start.Line, node.Start.Column);
+
+    /// <summary>What an embedding format (the app definitions) adds to the table reader.</summary>
+    internal sealed class ReaderHooks
+    {
+        /// <summary>Further keys a table takes (the embedding reader reads them itself).</summary>
+        public string[]? ExtraTableKeys { get; init; }
+
+        /// <summary>Called with a table's mapping and name before its keys are checked.</summary>
+        public Action<YamlMappingNode, string>? BeforeTable { get; init; }
+
+        /// <summary>Called with a column's mapping, its table and its name before its keys are checked.</summary>
+        public Action<YamlMappingNode, string, string>? BeforeColumn { get; init; }
+
+        /// <summary>Called with each table read and its node.</summary>
+        public Action<SchemaTable, YamlNode>? AfterTable { get; init; }
+
+        /// <summary>
+        /// Reads <c>existing: true</c> on a table (X.15b, app definitions): the table is one the organization holds. Its name needs no
+        /// publisher prefix, and <c>label</c> and <c>primaryName</c> are not read (<see cref="BeforeTable"/> refuses what it must not hold);
+        /// its columns still need the prefix. The embedding reader lists <c>existing</c> in <see cref="ExtraTableKeys"/>.
+        /// </summary>
+        public bool AllowExistingTables { get; init; }
+    }
 
     [GeneratedRegex(@"\A[a-z][a-z0-9_]{0,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex LogicalNamePattern();
 
     [GeneratedRegex(@"\A[a-z][a-z0-9]{1,7}\z", RegexOptions.CultureInvariant)]
-    private static partial Regex PrefixPattern();
+    internal static partial Regex PrefixPattern();
 
     /// <summary>Reads one document, checking every node (the prefix is known once <c>publisher</c> is read).</summary>
-    private sealed class DocumentReader
+    internal sealed class DocumentReader
     {
         private string _prefix = "";
+        private readonly ReaderHooks? _hooks;
+
+        public DocumentReader(ReaderHooks? hooks = null) => _hooks = hooks;
+
+        /// <summary>
+        /// Reads the <c>choices</c> and <c>tables</c> of <paramref name="map"/> into a document (the app definitions, X.15a, embed
+        /// them in a larger file): <paramref name="prefix"/> is the publisher prefix, <paramref name="solution"/> the solution name.
+        /// </summary>
+        public SchemaDocument ReadBody(YamlMappingNode map, string prefix, string? solution)
+        {
+            _prefix = prefix + "_";
+            var document = new SchemaDocument { Publisher = prefix, Solution = solution };
+            Fill(map, document);
+            return document;
+        }
 
         public SchemaDocument Read(YamlNode root)
         {
@@ -226,7 +282,12 @@ public static partial class SchemaYaml
                 throw Error(publisherNode, $"The publisher prefix '{publisher}' is not valid: 2 to 8 lowercase letters or digits, starting with a letter.");
             _prefix = publisher + "_";
             var document = new SchemaDocument { Publisher = publisher, Solution = OptionalText(map, "solution") };
+            Fill(map, document);
+            return document;
+        }
 
+        private void Fill(YamlMappingNode map, SchemaDocument document)
+        {
             var choiceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var node in Sequence(map, "choices"))
             {
@@ -242,8 +303,8 @@ public static partial class SchemaYaml
                 var table = Table(node, relationshipNames);
                 if (!tableNames.Add(table.Name)) throw Error(node, $"The table '{table.Name}' is defined more than once.");
                 document.Tables.Add(table);
+                _hooks?.AfterTable?.Invoke(table, node);
             }
-            return document;
         }
 
         private SchemaChoice Choice(YamlNode node)
@@ -279,8 +340,11 @@ public static partial class SchemaYaml
         private SchemaTable Table(YamlNode node, HashSet<string> relationshipNames)
         {
             var map = Mapping(node, "A table");
-            var name = Name(map, "A table");
-            Keys(map, TableKeys, $"table '{name}'");
+            var existing = _hooks?.AllowExistingTables == true && OptionalBool(map, "existing") == true;
+            var name = Name(map, "A table", requirePrefix: !existing);
+            _hooks?.BeforeTable?.Invoke(map, name);
+            Keys(map, _hooks?.ExtraTableKeys is { } extra ? [.. TableKeys, .. extra] : TableKeys, $"table '{name}'");
+            if (existing) return ExistingTable(map, name);
             var table = new SchemaTable
             {
                 Name = name,
@@ -370,10 +434,26 @@ public static partial class SchemaYaml
             return table;
         }
 
+        /// <summary>An existing table: its name and the new columns the definition adds (primary name and labels are the organization's).</summary>
+        private SchemaTable ExistingTable(YamlMappingNode map, string name)
+        {
+            var table = new SchemaTable { Name = name };
+            var columnNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var columnNode in Sequence(map, "columns"))
+            {
+                var column = Column(columnNode, name);
+                if (!columnNames.Add(column.Name))
+                    throw Error(columnNode, $"The column '{name}.{column.Name}' is defined more than once.");
+                table.Columns.Add(column);
+            }
+            return table;
+        }
+
         private SchemaColumn Column(YamlNode node, string table)
         {
             var map = Mapping(node, $"A column of table '{table}'");
             var name = Name(map, $"A column of table '{table}'");
+            _hooks?.BeforeColumn?.Invoke(map, table, name);
             Keys(map, ColumnKeys, $"column '{table}.{name}'");
             var column = new SchemaColumn
             {
@@ -412,13 +492,13 @@ public static partial class SchemaYaml
         }
 
         /// <summary>The <c>name</c> of a component: a valid logical name with the publisher prefix.</summary>
-        private string Name(YamlMappingNode map, string what)
+        private string Name(YamlMappingNode map, string what, bool requirePrefix = true)
         {
             var node = Required(map, "name", what);
             var name = Text(node, "name")!;
             if (!LogicalNamePattern().IsMatch(name))
                 throw Error(node, $"The name '{name}' is not a valid logical name (lowercase letters, digits and '_', starting with a letter, at most 64).");
-            if (!name.StartsWith(_prefix, StringComparison.Ordinal) || name.Length == _prefix.Length)
+            if (requirePrefix && (!name.StartsWith(_prefix, StringComparison.Ordinal) || name.Length == _prefix.Length))
                 throw Error(node, $"The name '{name}' does not start with the publisher prefix '{_prefix}'.");
             return name;
         }
@@ -433,10 +513,10 @@ public static partial class SchemaYaml
             return schemaName;
         }
 
-        private static YamlMappingNode Mapping(YamlNode node, string what) =>
+        internal static YamlMappingNode Mapping(YamlNode node, string what) =>
             node as YamlMappingNode ?? throw Error(node, $"{what} must be a mapping (key: value).");
 
-        private static void Keys(YamlMappingNode map, string[] allowed, string where)
+        internal static void Keys(YamlMappingNode map, string[] allowed, string where)
         {
             foreach (var key in map.Children.Keys)
             {
@@ -445,34 +525,34 @@ public static partial class SchemaYaml
             }
         }
 
-        private static YamlNode Required(YamlMappingNode map, string key, string what) =>
+        internal static YamlNode Required(YamlMappingNode map, string key, string what) =>
             map.Children.TryGetValue(new YamlScalarNode(key), out var node) && !IsNull(node)
                 ? node
                 : throw Error(map, $"{what} needs the key '{key}'.");
 
-        private static IEnumerable<YamlNode> Sequence(YamlMappingNode map, string key)
+        internal static IEnumerable<YamlNode> Sequence(YamlMappingNode map, string key)
         {
             if (!map.Children.TryGetValue(new YamlScalarNode(key), out var node) || IsNull(node)) return [];
             return node as YamlSequenceNode ?? throw Error(node, $"'{key}' must be a list.");
         }
 
-        private static string? OptionalText(YamlMappingNode map, string key) =>
+        internal static string? OptionalText(YamlMappingNode map, string key) =>
             map.Children.TryGetValue(new YamlScalarNode(key), out var node) ? Text(node, key) : null;
 
-        private static int? OptionalInt(YamlMappingNode map, string key) =>
+        internal static int? OptionalInt(YamlMappingNode map, string key) =>
             map.Children.TryGetValue(new YamlScalarNode(key), out var node) && !IsNull(node) ? Int(node, key) : null;
 
         /// <summary>The text of a scalar; null for a plain empty, <c>~</c> or <c>null</c>.</summary>
-        private static string? Text(YamlNode node, string key)
+        internal static string? Text(YamlNode node, string key)
         {
             if (node is not YamlScalarNode scalar) throw Error(node, $"'{key}' must be a single value.");
             return IsNull(scalar) ? null : scalar.Value ?? "";
         }
 
-        private static bool? OptionalBool(YamlMappingNode map, string key) =>
+        internal static bool? OptionalBool(YamlMappingNode map, string key) =>
             map.Children.TryGetValue(new YamlScalarNode(key), out var node) && !IsNull(node) ? Bool(node, key) : null;
 
-        private static bool Bool(YamlNode node, string key)
+        internal static bool Bool(YamlNode node, string key)
         {
             var text = Text(node, key);
             return text switch
@@ -483,7 +563,7 @@ public static partial class SchemaYaml
             };
         }
 
-        private static int Int(YamlNode node, string key)
+        internal static int Int(YamlNode node, string key)
         {
             var text = Text(node, key);
             return int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
@@ -491,7 +571,7 @@ public static partial class SchemaYaml
                 : throw Error(node, $"'{key}' must be an integer, not '{text}'.");
         }
 
-        private static bool IsNull(YamlNode node) =>
+        internal static bool IsNull(YamlNode node) =>
             node is YamlScalarNode { Style: ScalarStyle.Plain or ScalarStyle.Any } scalar && (scalar.Value is null || IsNullText(scalar.Value));
     }
 }

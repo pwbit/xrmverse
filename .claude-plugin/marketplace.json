@@ -5,7 +5,7 @@
     {
       "name": "xrmd",
       "source": "./",
-      "description": "Skills for the xrmd CLI: server, security, schema, solutions, extensions, data and migration from Dataverse."
+      "description": "Skills for the xrmd CLI: server, security, schema, solutions, apps from a definition, extensions, data and migration from Dataverse."
     }
   ]
 }

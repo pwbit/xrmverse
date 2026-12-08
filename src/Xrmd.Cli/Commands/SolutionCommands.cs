@@ -1,10 +1,15 @@
 using System.CommandLine;
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
+using Xrmd.Cli.Apps;
 using Xrmd.Cli.Http;
+using Xrmd.Cli.Output;
 using Xrmd.Core.Errors;
+using Xrmd.Schema;
+using Xrmd.Schema.Apps;
 using Xrmd.Solution.SourceLayout;
 
 namespace Xrmd.Cli.Commands;
@@ -59,6 +64,8 @@ public static class SolutionCommands
         Layers(ctx),
         Unpack(ctx),
         Pack(ctx),
+        BuildApp(ctx),
+        SolutionDescribe.Build(ctx),
         Diff(ctx),
         Sync(ctx),
     };
@@ -136,12 +143,7 @@ public static class SolutionCommands
             if (minutes <= 0) throw new CliException(ExitCodes.Usage, "--timeout must be a positive number of minutes.");
             if (!isAsync && parse.GetResult(timeout) is { Implicit: false }) throw new CliException(ExitCodes.Usage, "--timeout applies only with --async.");
             if (!info.Exists) throw new CliException(ExitCodes.Usage, $"File '{info.FullName}' not found.");
-            var body = new Dictionary<string, object?>
-            {
-                ["CustomizationFile"] = Convert.ToBase64String(await File.ReadAllBytesAsync(info.FullName, ct)),
-                ["OverwriteUnmanagedCustomizations"] = parse.GetValue(overwrite),
-                ["PublishWorkflows"] = false,
-            };
+            var body = ImportBody(await File.ReadAllBytesAsync(info.FullName, ct), parse.GetValue(overwrite));
             var importMode = parse.GetValue(mode)!;
             if (importMode == "stage") body["HoldingSolution"] = true;
             var messageName = (importMode == "upgrade" ? "StageAndUpgrade" : "ImportSolution") + (isAsync ? "Async" : "");
@@ -186,7 +188,23 @@ public static class SolutionCommands
         }
     }
 
+    /// <summary>The <c>ImportSolution</c> body of <c>solution import</c> and <c>solution build --import</c> for a solution zip.</summary>
+    private static Dictionary<string, object?> ImportBody(byte[] zip, bool overwriteUnmanaged) => new()
+    {
+        ["CustomizationFile"] = Convert.ToBase64String(zip),
+        ["OverwriteUnmanagedCustomizations"] = overwriteUnmanaged,
+        ["PublishWorkflows"] = false,
+    };
+
     private static async Task ImportSyncAsync(CliContext ctx, XrmdClient client, string messageName, string done, Dictionary<string, object?> body,
+        CancellationToken ct)
+    {
+        var jobId = await ImportSyncCoreAsync(ctx, client, messageName, body, ct);
+        ctx.WriteResult(new { importJobId = jobId, status = "completed" }, $"{done} (import job {jobId}).");
+    }
+
+    /// <summary>Sends the import and waits for it (the job log goes to stderr when it fails); returns the import job id. Reports nothing on success.</summary>
+    private static async Task<Guid> ImportSyncCoreAsync(CliContext ctx, XrmdClient client, string messageName, Dictionary<string, object?> body,
         CancellationToken ct)
     {
         var jobId = Guid.NewGuid();
@@ -201,7 +219,7 @@ public static class SolutionCommands
             if (await PrintImportLogAsync(ctx, client, jobId, ct)) throw new CliException(ExitCodes.Rejected, $"Solution import failed: {ex.Message}", ex);
             throw;
         }
-        ctx.WriteResult(new { importJobId = jobId, status = "completed" }, $"{done} (import job {jobId}).");
+        return jobId;
     }
 
     /// <summary>
@@ -398,6 +416,341 @@ public static class SolutionCommands
         return command;
     }
 
+    private static Command BuildApp(CliContext ctx)
+    {
+        var file = new Argument<FileInfo>("file") { Description = "The app definition (app.yaml)." };
+        var check = new Option<bool>("--check") { Description = "Only read and validate the definition (against the organization with --profile); write nothing (not combined with --folder, --out or --diff)." };
+        var diff = new Option<bool>("--diff")
+        {
+            Description = "Show what importing the built solution would do to the organization's solution of the same name: + added, ~ changed, "
+                          + "- not defined (only in the organization; an import never deletes it), ! drift (changed in the organization since the last import recorded in app.lock, next to the definition; an import would overwrite it). Needs an explicit --profile; exit 9 when there are differences. "
+                          + "Components are compared as app.lock records them (the ids of a form's tabs, sections and cells and the order of a view's elements are no difference); those that are equal are not listed.",
+        };
+        var import = new Option<bool>("--import")
+        {
+            Description = "Build and import in one step: import the built solution into the organization (as `solution import`, synchronously), publish all customizations, then write app.lock next to the definition. "
+                          + "Needs an explicit --profile; not combined with --check or --diff. Refused with exit 9, importing nothing, when a component the build would change was changed in the organization since the last import (see --diff, status !).",
+        };
+        var overwrite = new Option<bool>("--overwrite") { Description = "With --import: import over components changed in the organization since the last import (drift)." };
+        var folder = new Option<DirectoryInfo?>("--folder") { Description = "Folder to write the solution source files to (same rules as `solution unpack`)." };
+        var output = new Option<FileInfo?>("--out") { Description = "Solution zip to write (replaced when it exists)." };
+        var command = new Command("build",
+            "Build the unmanaged solution of an app definition (tables, forms, views, roles and the model-driven app). Offline, unless --profile <org> is given (--url alone stays offline, it needs a profile to read the organization): "
+            + "then the definition is checked against the organization (tables, columns, relationships and roles it names that it does not define) and built with the organization's metadata; "
+            + "the organization is only read. Without --check or --diff, --folder and/or --out is required. "
+            + "Exit code 2 for an invalid or unresolved definition (or an app.lock of another organization), 3 for --diff or --import without --profile, 5 for a component the layout cannot carry, 9 for --diff with differences or an --import refused because of drift.")
+        { file, check, diff, import, overwrite, folder, output };
+        command.SetAction(async (parse, ct) =>
+        {
+            var source = parse.GetValue(file)!;
+            var importing = parse.GetValue(import);
+            var overwriting = parse.GetValue(overwrite);
+            var dir = parse.GetValue(folder)?.FullName;
+            var target = parse.GetValue(output);
+            var checkOnly = parse.GetValue(check);
+            var showDiff = parse.GetValue(diff);
+            if (checkOnly && showDiff)
+                throw new CliException(ExitCodes.Usage, "--check and --diff cannot be combined: --check validates, --diff compares with the organization.");
+            if (importing && (checkOnly || showDiff))
+                throw new CliException(ExitCodes.Usage, "--import cannot be combined with --check or --diff: --import changes the organization, --check and --diff only read it.");
+            if (overwriting && !importing)
+                throw new CliException(ExitCodes.Usage, "--overwrite applies only with --import.");
+            if (checkOnly && (dir is not null || target is not null))
+                throw new CliException(ExitCodes.Usage, "--check only validates and writes nothing: it cannot be combined with --folder or --out.");
+            if (!checkOnly && !showDiff && !importing && dir is null && target is null)
+                throw new CliException(ExitCodes.Usage, "There is nothing to write: give --folder and/or --out, or --check to only validate, or --diff to compare.");
+            // --diff compares with an organization and names it: without an explicit --profile it is exit 3 (never the current profile
+            // implicitly, as with --check and the build), before the file is read.
+            if (showDiff && ctx.ProfileName is null)
+                throw new CliException(ExitCodes.Auth, "--diff compares with an organization: give --profile <org> (the current profile is not used implicitly).");
+            if (importing && ctx.ProfileName is null)
+                throw new CliException(ExitCodes.Auth, "--import changes an organization: give --profile <org> (the current profile is not used implicitly).");
+            string? host = null;
+            if (showDiff || importing) host = HostOf(ctx.RequireProfile().Profile.Url);
+            var online = showDiff || importing || ctx.ProfileName is not null;
+            var yaml = await LocalSource(source.FullName, async () => await File.ReadAllTextAsync(source.FullName, ct));
+
+            ResolvedApp resolved;
+            OrgSnapshot? organization = null;
+            XrmdClient? client = null;
+            var organizationId = Guid.Empty;
+            try
+            {
+                var definition = AppYaml.Read(yaml);
+                if (online)
+                {
+                    client = ctx.CreateClient();
+                    // The organization's identity, which app.lock records: --diff and --import refuse the lock of another one.
+                    if (showDiff || importing) organizationId = await OrganizationIdAsync(client, ct);
+                    organization = await OrgSnapshotLoader.LoadAsync(client, definition, ct);
+                    resolved = AppResolver.Resolve(definition, organization);
+                }
+                else
+                    resolved = AppResolver.Offline(definition);
+            }
+            catch (AppDefinitionException ex)
+            {
+                if (ctx.Format == OutputFormat.Json)
+                {
+                    ctx.Write(new { errors = new[] { new { line = ex.Line, column = ex.Column, message = ex.Detail } } });
+                    return ExitCodes.Usage;
+                }
+                throw new CliException(ExitCodes.Usage, $"{source.FullName} line {ex.Line}, column {ex.Column}: {ex.Detail}", ex);
+            }
+            var definitionOk = resolved.Definition;
+
+            long? bytes = null;
+            SourceDiff? differences = null;
+            Guid? importedJob = null;
+            string? importedLock = null;
+            if (!checkOnly)
+            {
+                var uniqueName = definitionOk.Solution.Name;
+                var zip = await LocalSource(source.FullName, () => Task.FromResult(AppSolutionBuilder.Zip(resolved)));
+                var wanted = await LocalSource(source.FullName, () => Task.FromResult(SolutionUnpacker.Unpack(zip)));
+                // What an import would change: the built files against the organization's export of the solution (none yet: everything is new).
+                // The export has what the writers emit; AppExportNormalizer removes what cannot be known offline and what the database orders
+                // (privileges of a role, the missing dependencies, the parts of an existing table the build does not write; see its remarks).
+                if (showDiff || importing)
+                {
+                    var orgSide = AppExportNormalizer.Export(organization!.Solution?.Export ?? new SourceFiles(), wanted, resolved);
+                    var builtSide = AppExportNormalizer.Built(wanted);
+                    var lockFile = ReadLock(source, uniqueName, host!, organizationId);
+                    List<(string Key, string? Path)> drifted = lockFile is null ? [] : Drifted(orgSide, builtSide, lockFile);
+                    if (showDiff) differences = BuildDiff(orgSide, builtSide, drifted);
+                    if (importing)
+                    {
+                        if (drifted.Count > 0 && !overwriting)
+                            throw new CliException(ExitCodes.Differences,
+                                $"Nothing imported: {drifted.Count} component(s) changed in the organization since the last import and the build would overwrite them:\n"
+                                + string.Join("\n", drifted.Select(d => $"  ! {d.Key.Replace(':', ' ')}")) + "\nRun `solution build --diff` to see them; --overwrite imports anyway.");
+                        if (lockFile is null)
+                            await ctx.Env.Err.WriteLineAsync($"No app.lock next to {source.Name}: first import, there is no baseline to check changes made in the organization against; writing one after the import.");
+                        var jobId = await ImportSyncCoreAsync(ctx, client!, "ImportSolution", ImportBody(zip, false), ct);
+                        var lockPath = Path.Combine(source.DirectoryName ?? ".", AppLockFile);
+                        var written = new AppLock(uniqueName, host!, organizationId, ImportedLock(orgSide, builtSide, lockFile)).Write();
+                        await LocalSource(lockPath, async () => { await WriteAtomicAsync(lockPath, new UTF8Encoding(false).GetBytes(written), ct); return 0; });
+                        // The import is done: the lock records it before the publish, so a failed publish does not lose the baseline.
+                        await client!.SendJsonAsync(HttpMethod.Post, "PublishAllXml", cancellationToken: ct);
+                        importedJob = jobId;
+                        importedLock = lockPath;
+                    }
+                }
+                if (dir is not null)
+                {
+                    await LocalSource(dir, () =>
+                    {
+                        RefuseUnrelatedFolder(dir, uniqueName);
+                        SourceFolder.Apply(dir, SourceFolder.Plan(dir, wanted), wanted);
+                        return Task.FromResult(0);
+                    });
+                }
+                if (target is not null)
+                {
+                    await LocalSource(target.FullName, async () => { await File.WriteAllBytesAsync(target.FullName, zip, ct); return 0; });
+                    bytes = zip.LongLength;
+                }
+            }
+
+            if (differences is not null)
+            {
+                var items = differences.Items.Select(i => new { status = DiffStatus(i.Status), type = i.Type, name = i.Name, path = i.Path }).ToList();
+                if (ctx.Format == OutputFormat.Json) ctx.Write(items);
+                else WriteBuildDiff(ctx.Env.Out, items.Select(i => (i.status, i.type, i.name, i.path)).ToList(), definitionOk.Solution.Name);
+                return differences.Any ? ExitCodes.Differences : ExitCodes.Ok;
+            }
+
+            // Counted from the definition: forms = main + quick create forms; views = the user views + the three generated per table the definition creates.
+            var created = definitionOk.Schema.Tables.Count(t => !resolved.ExistingTables.ContainsKey(t.Name));
+            var components = new
+            {
+                tables = definitionOk.Schema.Tables.Count,
+                forms = definitionOk.Ui.Values.Sum(u => (u.Main is null ? 0 : 1) + (u.QuickCreate is null ? 0 : 1)),
+                views = definitionOk.Ui.Values.Sum(u => u.Views.Count) + 3 * created,
+                roles = definitionOk.Roles.Count,
+                apps = 1,
+            };
+            if (importedJob is not null)
+            {
+                ctx.WriteResult(new { file = source.FullName, solution = definitionOk.Solution.Name, version = definitionOk.Solution.Version, imported = true, importJobId = importedJob, published = true, @lock = importedLock, components },
+                    $"Built, imported and published '{definitionOk.Solution.Name}' {definitionOk.Solution.Version} (import job {importedJob}); wrote {importedLock}.");
+                return ExitCodes.Ok;
+            }
+            var against = organization is null ? "" : $" against the organization ({resolved.ExistingTables.Count} existing tables)";
+            var message = checkOnly
+                ? $"'{definitionOk.Solution.Name}' {definitionOk.Solution.Version} is valid{against}: {components.tables} tables, {components.forms} forms, {components.views} views, {components.roles} roles, {components.apps} app."
+                : $"Built '{definitionOk.Solution.Name}' {definitionOk.Solution.Version}{(dir is null ? "" : $" into {dir}")}{(target is null ? "" : $" and {target.FullName} ({bytes} bytes)")}: "
+                  + $"{components.tables} tables, {components.forms} forms, {components.views} views, {components.roles} roles, {components.apps} app.";
+            ctx.WriteResult(new
+            {
+                file = source.FullName,
+                solution = definitionOk.Solution.Name,
+                version = definitionOk.Solution.Version,
+                folder = dir,
+                zip = target?.FullName,
+                bytes,
+                components,
+            }, message);
+            return ExitCodes.Ok;
+        });
+        return command;
+    }
+
+    internal const string AppLockFile = "app.lock";
+    private const string DriftStatus = "drift";
+
+    /// <summary>The organization's host of a profile URL, lower case: what <c>app.lock</c> records as its organization.</summary>
+    internal static string HostOf(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            ? (uri.IsDefaultPort ? uri.IdnHost : $"{uri.IdnHost}:{uri.Port}").ToLowerInvariant()
+            : url.ToLowerInvariant();
+
+    /// <summary>The id of the organization the client talks to (<c>WhoAmI</c>'s <c>OrganizationId</c>): the identity <c>app.lock</c> records.</summary>
+    internal static async Task<Guid> OrganizationIdAsync(XrmdClient client, CancellationToken ct)
+    {
+        var who = await client.GetJsonAsync("WhoAmI", ct);
+        return Str(who, "OrganizationId") is { } text && Guid.TryParse(text, out var id) && id != Guid.Empty
+            ? id
+            : throw new CliException(ExitCodes.Unexpected, "WhoAmI returned no OrganizationId: the organization the app.lock records cannot be told.");
+    }
+
+    /// <summary>
+    /// <c>app.lock</c> next to the definition, or null when there is none. A lock that cannot be read, or that is for another solution or
+    /// organization (another <c>organizationId</c>; the host only names it), is exit 2: drift against the wrong baseline would be a wrong answer.
+    /// </summary>
+    internal static AppLock? ReadLock(FileInfo definition, string uniqueName, string host, Guid organizationId)
+    {
+        var path = Path.Combine(definition.DirectoryName ?? ".", AppLockFile);
+        if (!File.Exists(path)) return null;
+        AppLock lockFile;
+        try { lockFile = AppLock.Read(File.ReadAllText(path)); }
+        catch (AppDefinitionException ex) { throw new CliException(ExitCodes.Usage, $"{path} line {ex.Line}, column {ex.Column}: {ex.Detail}", ex); }
+        catch (IOException ex) { throw new CliException(ExitCodes.Usage, $"Cannot read '{path}': {ex.Message}", ex); }
+        if (lockFile.OrganizationId != organizationId)
+            throw new CliException(ExitCodes.Usage, $"app.lock is for {lockFile.Organization} (organization {lockFile.OrganizationId}), not {host} (organization {organizationId}): "
+                + "it records another organization's import. Delete it to start from this organization.");
+        if (!string.Equals(lockFile.Solution, uniqueName, StringComparison.OrdinalIgnoreCase))
+            throw new CliException(ExitCodes.Usage, $"app.lock is for the solution '{lockFile.Solution}', not '{uniqueName}'. Delete it to start over.");
+        return lockFile;
+    }
+
+    /// <summary>
+    /// The components the build would change (its digest differs from the organization's, or the organization has none) whose organization
+    /// digest is not the lock's: changed (or deleted) in the organization since the last import. A component the lock does not know is not drifted.
+    /// </summary>
+    private static List<(string Key, string? Path)> Drifted(SourceFiles organization, SourceFiles built, AppLock lockFile)
+    {
+        var o = AppComponents.Digests(organization);
+        var b = AppComponents.Digests(built);
+        var paths = AppComponents.Paths(built);
+        return b.Where(c => !o.TryGetValue(c.Key, out var digest) || digest != c.Value)
+            .Where(c => lockFile.Components.TryGetValue(c.Key, out var recorded) && (!o.TryGetValue(c.Key, out var current) || current != recorded))
+            .Select(c => (c.Key, paths.GetValueOrDefault(c.Key)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// What <c>build --diff</c> lists, decided from the component digests (<see cref="AppComponents"/>) of both normalized sides, so what the
+    /// digests ignore (the ids of a form's tabs, sections and cells, the order of a view's elements, a missing <c>isquickfindquery</c>) is no
+    /// difference. Each file holding a component whose digest differs is listed once, named as <see cref="SourceComparer"/> names it:
+    /// <c>missing</c> (only in the build), <c>new</c> (only in the organization) or <c>changed</c>. A drifted component is listed as
+    /// <c>drift</c> by its key in place of its file (the file is listed as well when another of its components differs). Files that hold no
+    /// component (<c>Other/</c>, a table's <c>RibbonDiff.xml</c>) are compared whole, as <see cref="SourceComparer"/> does.
+    /// </summary>
+    internal static SourceDiff BuildDiff(SourceFiles organization, SourceFiles built, IReadOnlyList<(string Key, string? Path)> drifted)
+    {
+        var o = AppComponents.Digests(organization);
+        var b = AppComponents.Digests(built);
+        var orgPaths = AppComponents.Paths(organization);
+        var builtPaths = AppComponents.Paths(built);
+        var driftedKeys = drifted.Select(d => d.Key).ToHashSet(StringComparer.Ordinal);
+        var covered = orgPaths.Values.Concat(builtPaths.Values).ToHashSet(StringComparer.Ordinal);
+        var differing = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var key in o.Keys.Union(b.Keys))
+        {
+            if (driftedKeys.Contains(key) || o.GetValueOrDefault(key) == b.GetValueOrDefault(key)) continue;
+            if (builtPaths.TryGetValue(key, out var builtPath)) differing.Add(builtPath);
+            if (orgPaths.TryGetValue(key, out var orgPath)) differing.Add(orgPath);
+        }
+        var items = new Dictionary<string, ComponentDifference>(StringComparer.Ordinal);
+        foreach (var file in differing)
+        {
+            var inOrganization = organization.ContainsKey(file);
+            var inBuild = built.ContainsKey(file);
+            var (type, name, path) = SourceComparer.ComponentOf(file, inOrganization ? organization : built);
+            var status = inOrganization && inBuild ? "changed" : inBuild ? "missing" : "new";
+            if (items.TryGetValue(path, out var seen))
+                items[path] = seen with { Status = seen.Status == status ? status : "changed", Files = [.. seen.Files, file] };
+            else
+                items[path] = new ComponentDifference(status, type, name, path, [file]);
+        }
+        var list = items.Values.ToList();
+        list.AddRange(SourceComparer.Compare(organization, built).Items.Where(i => !i.Files.Any(covered.Contains)));
+        foreach (var (key, path) in drifted)
+        {
+            var colon = key.IndexOf(':', StringComparison.Ordinal);
+            list.Add(new ComponentDifference(DriftStatus, key[..colon], key[(colon + 1)..], path ?? "", path is null ? [] : [path]));
+        }
+        return new SourceDiff(list.OrderBy(i => i.Path, StringComparer.Ordinal).ThenBy(i => i.Name, StringComparer.Ordinal).ToList());
+    }
+
+    /// <summary>
+    /// The components <c>build --import</c> records in app.lock: every component of the build, and the components the previous lock recorded
+    /// that the organization still has but the build no longer holds (deleted only in app.yaml, which an import never deletes), with the
+    /// previous lock's digest, so that <c>describe --sync</c> keeps reading them as a push and does not pull them back. A component the
+    /// organization has that neither the build nor the previous lock holds (one <c>describe</c> keeps) is not recorded.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, string> ImportedLock(SourceFiles organization, SourceFiles built, AppLock? previous)
+    {
+        var components = new SortedDictionary<string, string>(AppComponents.Digests(built).ToDictionary(c => c.Key, c => c.Value), StringComparer.Ordinal);
+        if (previous is null) return components;
+        foreach (var key in AppComponents.Digests(organization).Keys)
+            if (!components.ContainsKey(key) && previous.Components.TryGetValue(key, out var recorded)) components[key] = recorded;
+        return components;
+    }
+
+    /// <summary>Writes <paramref name="bytes"/> to a temporary file next to <paramref name="path"/>, then moves it over <paramref name="path"/>.</summary>
+    internal static async Task WriteAtomicAsync(string path, byte[] bytes, CancellationToken ct)
+    {
+        var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".", $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await File.WriteAllBytesAsync(temp, bytes, ct);
+            File.Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    /// <summary>The <c>--diff</c> status of a <see cref="BuildDiff"/> item: only in the build is added, only in the organization is notDefined.</summary>
+    private static string DiffStatus(string status) => status switch
+    {
+        DriftStatus => "drift",
+        "missing" => "added",
+        "new" => "notDefined",
+        _ => "changed",
+    };
+
+    private static void WriteBuildDiff(TextWriter writer, IReadOnlyList<(string Status, string Type, string Name, string Path)> items, string solution)
+    {
+        if (items.Count == 0)
+        {
+            writer.WriteLine($"No differences between the built '{solution}' and the organization.");
+            return;
+        }
+        var typeWidth = items.Max(i => i.Type.Length);
+        var nameWidth = items.Max(i => i.Name.Length);
+        foreach (var (status, type, name, path) in items)
+            writer.WriteLine($"{(status switch { "added" => "+", "notDefined" => "-", "drift" => "!", _ => "~" })}  {type.PadRight(typeWidth)}  {name.PadRight(nameWidth)}  {path}");
+        writer.WriteLine();
+        writer.WriteLine($"{items.Count} component(s) differ: {Count("added")} added (+), {Count("changed")} changed (~), {Count("notDefined")} not defined (-, an import never deletes them)"
+            + (Count("drift") > 0 ? $", {Count("drift")} drifted (!, changed in the organization since the last import; an import refuses them without --overwrite)." : "."));
+
+        int Count(string status) => items.Count(i => i.Status == status);
+    }
+
     // ---- diff / sync (organization against a source folder) -----------------------------------------------------------
 
     private static Command Diff(CliContext ctx)
@@ -424,7 +777,7 @@ public static class SolutionCommands
                     throw new CliException(ExitCodes.Usage, $"The zip '{file.FullName}' holds the solution '{inZip}', not '{uniqueName}'.");
             }
             else
-                organization = await OrganizationSourceAsync(ctx, uniqueName, ct);
+                organization = await SolutionExport.OrganizationSourceAsync(ctx.CreateClient(), uniqueName, ct);
 
             var diff = SourceComparer.Compare(organization, local);
             if (ctx.Format == Output.OutputFormat.Json)
@@ -476,7 +829,7 @@ public static class SolutionCommands
             var uniqueName = parse.GetValue(name)!;
             var dir = parse.GetValue(folder)!.FullName;
             var dry = parse.GetValue(dryRun);
-            var wanted = await OrganizationSourceAsync(ctx, uniqueName, ct);
+            var wanted = await SolutionExport.OrganizationSourceAsync(ctx.CreateClient(), uniqueName, ct);
             var plan = await LocalSource(dir, () =>
             {
                 RefuseUnrelatedFolder(dir, uniqueName);
@@ -502,21 +855,6 @@ public static class SolutionCommands
             return ExitCodes.Ok;
         });
         return command;
-    }
-
-    /// <summary>
-    /// The organization's solution as source files: exported unmanaged, unpacked in memory. A component unpack cannot place
-    /// exits 5 as for a zip; any other fault in the export is the server's, not the caller's, and exits 1.
-    /// </summary>
-    private static async Task<SourceFiles> OrganizationSourceAsync(CliContext ctx, string uniqueName, CancellationToken ct)
-    {
-        var zip = await ExportUnmanagedAsync(ctx, uniqueName, ct);
-        try { return SolutionUnpacker.Unpack(zip); }
-        catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.UnsupportedComponent) { throw new CliException(ExitCodes.Rejected, ex.Message, ex); }
-        catch (XrmdFaultException ex)
-        {
-            throw new CliException(ExitCodes.Unexpected, $"The export of '{uniqueName}' from the organization cannot be read: {ex.Message}", ex);
-        }
     }
 
     /// <summary>
@@ -558,7 +896,7 @@ public static class SolutionCommands
     }
 
     /// <summary>Runs a local file operation; maps solution faults and IO errors to the exit codes of the offline commands.</summary>
-    private static async Task<T> LocalSource<T>(string path, Func<Task<T>> action)
+    internal static async Task<T> LocalSource<T>(string path, Func<Task<T>> action)
     {
         try { return await action(); }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.UnsupportedComponent) { throw new CliException(ExitCodes.Rejected, ex.Message, ex); }
@@ -580,31 +918,13 @@ public static class SolutionCommands
         {
             var uniqueName = parse.GetValue(name)!;
             var target = parse.GetValue(output)!;
-            var file = await ExportUnmanagedAsync(ctx, uniqueName, ct);
+            var file = await SolutionExport.ExportUnmanagedAsync(ctx.CreateClient(), uniqueName, ct);
             await File.WriteAllBytesAsync(target.FullName, file, ct);
             ctx.WriteResult(new { solution = uniqueName, file = target.FullName, bytes = file.LongLength },
                 $"Exported '{uniqueName}' to {target.FullName} ({file.Length} bytes).");
             return ExitCodes.Ok;
         });
         return command;
-    }
-
-    /// <summary>The unmanaged zip of <paramref name="uniqueName"/> through <c>ExportSolution</c>; an unknown solution is exit 4.</summary>
-    private static async Task<byte[]> ExportUnmanagedAsync(CliContext ctx, string uniqueName, CancellationToken ct)
-    {
-        XrmdResponse response;
-        try
-        {
-            response = await ctx.CreateClient().SendJsonAsync(HttpMethod.Post, "ExportSolution",
-                new Dictionary<string, object?> { ["SolutionName"] = uniqueName, ["Managed"] = false }, cancellationToken: ct);
-        }
-        catch (CliException ex) when (ex.ExitCode == ExitCodes.NotFound)
-        {
-            throw new CliException(ExitCodes.NotFound, $"Solution '{uniqueName}' not found: {ex.Message}", ex) { HttpStatus = ex.HttpStatus, ResponseBody = ex.ResponseBody };
-        }
-        return response.Json is { } json && Str(json, "ExportSolutionFile") is { } base64
-            ? Convert.FromBase64String(base64)
-            : throw new CliException(ExitCodes.Unexpected, "The server returned no ExportSolutionFile.");
     }
 
     private static Command List(CliContext ctx)

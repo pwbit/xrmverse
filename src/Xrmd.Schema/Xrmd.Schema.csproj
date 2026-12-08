@@ -3,11 +3,16 @@
   <ItemGroup>
     <ProjectReference Include="..\Xrmd.Abstractions\Xrmd.Abstractions.csproj" />
     <ProjectReference Include="..\Xrmd.Metadata\Xrmd.Metadata.csproj" />
+    <ProjectReference Include="..\Xrmd.SolutionSource\Xrmd.SolutionSource.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.PowerPlatform.Dataverse.Client" Version="1.2.27" ExcludeAssets="runtime" />
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Xrmd.Schema.Tests" />
   </ItemGroup>
 
 </Project>

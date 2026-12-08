@@ -31,6 +31,9 @@
     <None Include="..\fixtures\rollup\real\*.xaml" LinkBase="fixtures\rollup\real" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\rollup\real\designer\*.xaml" LinkBase="fixtures\rollup\real\designer" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\workflows\yaml\*.yaml" LinkBase="fixtures\workflows\yaml" CopyToOutputDirectory="PreserveNewest" />
+    <!-- X.15a: the app definition examples. -->
+    <None Include="..\fixtures\app-definitions\*.yaml" LinkBase="fixtures\app-definitions" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\app-definitions\shapes-existing\*.xml" LinkBase="fixtures\app-definitions\shapes-existing" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

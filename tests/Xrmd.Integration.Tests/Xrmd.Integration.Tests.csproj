@@ -51,6 +51,7 @@
     <Compile Include="..\Shared\MappingTargetSolution.cs" Link="Shared\MappingTargetSolution.cs" />
     <None Include="..\..\fixtures\ui\*.json" LinkBase="fixtures\ui" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\solutions\**\*" LinkBase="fixtures\solutions" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\app-definitions\**\*" LinkBase="fixtures\app-definitions" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\workflows\*.xaml" LinkBase="fixtures\workflows" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\workflows\real\*.xaml" LinkBase="fixtures\workflows\real" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\calculated\*.xaml" LinkBase="fixtures\calculated" CopyToOutputDirectory="PreserveNewest" />

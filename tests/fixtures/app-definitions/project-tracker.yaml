@@ -1,0 +1,84 @@
+# The reference app definition of X.15a: a project tracker (publisher acme).
+solution:
+  name: ProjectTracker
+  displayName: Project Tracker
+  version: 1.0.0.0
+  publisher: { uniqueName: acme, displayName: Acme, prefix: ac, optionValuePrefix: 12000 }
+choices:
+  - name: ac_projectstatus
+    label: Project Status
+    options: [{ value: 120000000, label: Planned }, { value: 120000001, label: Running }, { value: 120000002, label: Done }]
+tables:
+  - name: ac_project
+    label: Project
+    pluralLabel: Projects
+    ownership: user
+    primaryName: { name: ac_name, label: Name, maxLength: 200 }
+    columns:
+      - { name: ac_status, type: choice, choice: ac_projectstatus, label: Status }
+      - { name: ac_startdate, type: datetime, label: Start date }
+      - { name: ac_budget, type: money, label: Budget }
+      - { name: ac_contactid, type: lookup, target: contact, label: Customer contact }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Details
+                columns: 2
+                fields: [ac_name, ac_status, ac_startdate, ac_budget, ac_contactid, ownerid]
+          - label: Tasks
+            sections:
+              - label: Tasks
+                subgrid: { table: ac_task, relationship: ac_task_ac_projectid_ac_project, view: Open Tasks }
+      quickCreate: { fields: [ac_name, ac_startdate] }
+    views:
+      - name: Active Projects
+        columns: [ac_name, ac_status, ac_startdate, ownerid]
+        filter: { statecode: active }
+        sort: [{ column: ac_startdate, descending: true }]
+      - name: All Projects
+        columns: [ac_name, ac_status, ac_budget]
+        sort: [{ column: ac_name }]
+  - name: ac_task
+    label: Task
+    pluralLabel: Tasks
+    ownership: user
+    primaryName: { name: ac_name, label: Name }
+    columns:
+      - { name: ac_projectid, type: lookup, target: ac_project, label: Project }
+      - { name: ac_duedate, type: datetime, label: Due date }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Details
+                fields: [ac_name, ac_projectid, ac_duedate, ownerid]
+      quickCreate: { fields: [ac_name, ac_projectid] }
+    views:
+      - name: Open Tasks
+        columns: [ac_name, ac_duedate, ownerid]
+        filter: { statecode: active, ac_duedate: { not-null: true } }
+        sort: [{ column: ac_duedate }]
+      - name: My Tasks
+        columns: [ac_name, ac_projectid, ac_duedate]
+        filter: { ownerid: { eq-userid: true } }
+roles:
+  - name: Project Manager
+    privileges:
+      ac_project: { all: organization }
+      ac_task: { all: organization }
+  - name: Project Member
+    privileges:
+      ac_project: { read: organization, appendTo: organization }
+      ac_task: { create: user, read: user, write: user, append: user, appendTo: organization }
+app:
+  name: ac_ProjectTracker
+  displayName: Project Tracker
+  roles: [Project Manager, Project Member]
+  navigation:
+    - area: Work
+      groups:
+        - group: Projects
+          items: [ac_project, ac_task]

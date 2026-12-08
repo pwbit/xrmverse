@@ -112,6 +112,7 @@ For a feature-by-feature view, see [xrmverse compared with Dataverse](docs/datav
 | **Cloud flow connector** (X.12) | xrmverse's own custom connector so cloud flows can read and write organization data: row actions and custom APIs with tables and columns picked from the organization (X.12a), and the trigger *When a row is created, updated or deleted* (X.12b); see [Cloud flow connector](docs/flow-connector.md) | ✅ |
 | **Session cookie on navigations from other sites** (X.14) | The web session cookie is `SameSite=Lax`, so a sign-in redirect or a link from another site to a web resource is signed in, as in Dataverse; cross-site writes, frames and scripts still carry no cookie; see [Security](docs/security.md#web-session-cookie) | ✅ |
 | **Solution source control** (X.13) | `xrmd solution unpack`, `pack`, `diff` and `sync`: a solution kept in git as unpacked XML files in the layout Dataverse's own tools write, compared with an organization (exit 9 on differences, for pipelines) and pulled back from it; see [Solutions](docs/solutions.md#keeping-a-solution-in-source-control) | ✅ |
+| **App definitions** (X.15) | `xrmd solution build app.yaml`: an agent or a person writes one YAML definition (tables, forms, views, roles, app) and gets a standard solution; it extends existing organizations, takes over apps made elsewhere (`solution describe`) and stays in step with changes made in the web admin (`describe --sync`, `app.lock`); see [Solutions](docs/solutions.md#build-a-solution-from-an-app-definition) | ✅ |
 
 ---
 

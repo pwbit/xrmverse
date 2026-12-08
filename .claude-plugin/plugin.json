@@ -1,6 +1,6 @@
 {
   "name": "xrmd",
-  "description": "Skills that teach Claude to install, administer and script an xrmverse server with the xrmd CLI.",
+  "description": "Skills that teach Claude to install, administer and script an xrmverse server, and to build model-driven apps from a definition, with the xrmd CLI.",
   "version": "0.1.0",
   "author": { "name": "Power Builders Italia S.r.l." },
   "homepage": "https://xrmverse.com",

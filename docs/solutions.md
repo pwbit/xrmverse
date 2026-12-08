@@ -748,6 +748,232 @@ them with their outlook.
 **See also:** [CLI](cli.md), [Export](#export), [Import](#import),
 [Known issues and limitations](known-issues.md#solutions-and-metadata).
 
+## Build a solution from an app definition
+
+### Introduction
+
+Forms, views, security roles and model-driven apps are solution components that are normally made in the web admin
+designers. `xrmd solution build` makes them from text instead: you describe the tables, columns, forms, views, roles and
+the app in one YAML file (an **app definition**, `app.yaml`), and the command writes the standard unmanaged solution that
+`xrmd solution import` brings into an organization. The command is offline by default: it needs no server and no profile
+(an organization is read only when you give `--profile`, see [Extend an organization that already has tables](#extend-an-organization-that-already-has-tables)). It is
+meant for people, and for coding agents (see [Skills for coding agents](agent-skills.md)), who want an app in git that can
+be rebuilt and deployed again.
+
+The file extends the schema YAML of `xrmd apply`: the same reader rules (every key known, strict types, nothing ignored)
+and the same table and column keys, with `forms`, `views`, `roles` and `app` added.
+
+### Compared with Dataverse
+
+| Topic | Dataverse | xrmverse |
+|---|---|---|
+| Making forms, views, roles and apps | The web designers, or solution XML written by hand | An app definition built into a solution, offline |
+| Output | A solution zip exported from an environment | The same solution zip and the unpacked folder of [source control](#keeping-a-solution-in-source-control) |
+| Ids of components | New ids for every created component | Derived from the publisher prefix and the component name, or the real id given by an `id:` key (`describe` writes them): a second import updates in place |
+| Taking over an app made in the designers | Export the solution and keep the XML | `xrmd solution describe` writes the definition, and lists what it cannot hold |
+| Edits made in the designers after an import | Overwritten or merged by the next import, per layer | `app.lock` records the last import: `describe --sync` pulls them, `build --diff` marks them `!`, `build --import` refuses to overwrite them |
+| Errors | Found when the solution is imported | Found by `--check`, with the line and column |
+
+### Tasks
+
+**Validate a definition** (exit 0 when valid, 2 when not; `-o json` gives `{ "errors": [ { line, column, message } ] }`):
+
+```bash
+xrmd solution build app.yaml --check
+```
+
+**Build the solution** as a folder, a zip or both (without `--check`, give `--folder` and/or `--out`; `--check` cannot be combined with them, exit 2):
+
+```bash
+xrmd solution build app.yaml --folder ./src/ProjectTracker --out ./ProjectTracker.zip
+```
+
+The result names the solution, its version, the folder and zip and how many tables, forms, views, roles and apps it holds.
+
+**Import it** into a new organization, then publish:
+
+```bash
+xrmd solution import ./ProjectTracker.zip
+xrmd solution publish
+```
+
+**Change the app:** edit `app.yaml`, build and import again. Every id is the same, so forms, views, roles and the app are
+updated in place.
+
+#### Extend an organization that already has tables
+
+A table the organization already has (`account`, or a table of another solution) is declared `existing: true`. The
+definition holds only what it adds to it: new columns (starting with the publisher prefix), forms and views. It cannot
+redefine the table's labels, ownership, flags or primary name ("An existing table cannot redefine '{key}'"). A table the
+organization has must carry the mark, and one that this solution created must not. Lookups may point to tables of the
+organization, subgrids may use its views, and an app may name its roles.
+
+`build` reads the organization only when `--profile <org>` is given explicitly; a current profile alone builds offline.
+With a profile it resolves the references online and stays read-only:
+
+```bash
+xrmd solution build app.yaml --profile acme-prod --check
+xrmd solution build app.yaml --profile acme-prod --diff
+```
+
+`--diff` compares the build with the organization and lists each component as `+` added, `~` changed or `-` not defined
+(only in the organization; `-o json` gives `added`, `changed`, `notDefined`). It exits 9 when there are differences and 0
+when there are none; it needs an explicit `--profile` (exit 3 without, the current profile is not used) and cannot be combined with `--check` (exit 2). Look at the diff, then
+build with `--folder` or `--out` and import. The import never deletes anything: a component the definition no longer
+defines stays in the organization, and a column removed from an existing table appears as a changed table in the diff.
+
+Privileges on an existing table follow its ownership: an organization-owned table has no `assign` and `share` and only the
+`organization` depth; a business-owned table has no `user` depth and no `assign` and `share`. An existing table is written
+into the folder as a shell, with empty labels (the organization's are never changed) and only the new columns, so after
+the import `build --diff` reports no differences. Plain `xrmd solution diff` or `sync` of the built folder still shows the
+extended existing tables (the organization's labels and settings) and the missing dependencies as changed (see
+[known issues](known-issues.md)).
+
+What a definition holds:
+
+- **Tables and columns**: string, memo, int, decimal, money, bool, datetime, choice and lookup columns, with the table keys of
+  the schema YAML that apply (`schemaName`, `description`, `hasNotes`, `hasActivities`, `isValidForQueue`); a key that is not
+  built is refused, never dropped. A lookup targets a table of the definition or `account`, `contact`, `systemuser`, `team` or
+  `businessunit`; its relationship is named `{table}_{column}_{target}` (at most 100 characters).
+- **Forms**: one main form per table (tabs, sections with fields or with a subgrid) and a quick create form.
+- **Views**: the views you write (the first is the default) and, for every table, a generated quick find, lookup and
+  associated view.
+- **Roles**: privileges per table and depth, as the privilege catalog allows them: an organization-owned table, `systemuser`,
+  `team` and `businessunit` have no `assign` and `share`; the last three take no `user` depth. Every role also gets Read on `systemuser` and on `appmodule`, always at
+  organization depth (a lower Read on `systemuser` in a role is raised to organization; `appmodule` cannot be named in a role).
+- **The app**: its roles and a navigation of areas, groups and tables (a table of the definition, or `account`, `contact`,
+  `systemuser`, `team` or `businessunit`).
+
+The skill `xrmd-apps` carries the complete key reference and a working example, `references/app-yaml.md`.
+
+#### Take over an app made elsewhere
+
+An app that was made in the web admin designers, or imported from a solution zip, has no definition. `xrmd solution describe`
+writes one from the organization, with the real id of every form, view and role as an `id:` key, so that the next build
+updates those components in place and makes no copies. It needs an explicit `--profile` (exit 3 without) and only reads the
+organization:
+
+```bash
+xrmd solution describe ProjectTracker --profile acme-prod --out app.yaml
+```
+
+Without `--out` the definition goes to stdout; an existing `--out` file is replaced only with `--force` (exit 2 without).
+The solution must be unmanaged (a managed one is exit 2, "describe the unmanaged solution that layers on it") and hold
+an app the definition can express.
+
+`describe` writes a component only when it **round-trips exactly**: building the written component gives the organization's
+component back. Anything else is not guessed. It is listed on stderr (`-o json`: `{ "kept": [ { component, reason } ],
+"rewritten": [ key ] }`) and left out of the file:
+
+| Listed as | Meaning |
+|---|---|
+| kept | Not in `app.yaml`, untouched in the organization (an import never deletes). For example a form with an event handler, a web resource control or a hidden field; a view made in the web admin with a default flag; the default view of a table described as `existing`; a second main form or a view whose name differs only by case (kept under a `#{id}` key); a role with a privilege the format cannot hold |
+| rewritten | A generated view (quick find, lookup, associated) that the build writes differently; it keeps its id in `ids:` and the next import replaces its content |
+
+A table of the solution that does not round-trip as a whole (typical for tables made in the web admin table designer) is
+described as `existing: true`: its root component behavior in the solution is kept, its columns that do not round-trip stay
+out, and forms and views refer to them in the organization. The build labels those organization columns in the forms with
+the organization's current display names. App modules and site maps are identified by their unique name and have no `id:`;
+an app module comes into an organization through a solution import.
+
+Check the result before the first import, with the user:
+
+```bash
+xrmd solution build app.yaml --profile acme-prod --diff
+xrmd solution build app.yaml --profile acme-prod --import
+```
+
+The diff should show nothing added (`+`) and nothing changed (`~`) other than the rewritten generated views; the kept
+components are listed as not defined (`-`), since they are in the organization and not in `app.yaml`. The first `--import` finds no `app.lock`,
+says so on stderr and writes one after the import. It also regenerates the layout ids inside forms (tabs, sections,
+cells), which `--diff` does not compare: `--diff` decides per component from the same digests as `app.lock`, which leave
+out those ids, the order of a view's own elements and a missing `isquickfindquery`.
+
+#### Keep app.yaml and the web admin in step
+
+After an import, `app.lock` (JSON, next to `app.yaml`) records one digest per component, the solution name and the
+organization: its id (`organizationId`, from `WhoAmI`) and the host (and port when not the default) it was reached at, and
+no data or secrets. It is written by `build --import` right after a successful import (before the publish, so a failed
+publish keeps it) and by `describe --sync`, each time through a temporary file moved into place. Commit it with `app.yaml`.
+A lock of another solution, or of an organization with another id (whatever host it is reached at), is exit 2
+("app.lock is for {host} (organization {id}) ..."). Besides the components of the build, `build --import` keeps the
+lock's entry of a component the organization still has but `app.yaml` no longer holds (an import never deletes it).
+
+```mermaid
+flowchart LR
+    A[app.yaml] -->|"build --import"| O[(Organization)]
+    O -->|"describe --sync: pull"| A
+    O -->|"edits in the web admin"| O
+    A -->|"build --diff: drift is !"| O
+    L[app.lock: last import] -.-> A
+    L -.-> O
+```
+
+`describe <solution> --profile <org> --sync app.yaml` decides per component, comparing the organization (O), the build of
+`app.yaml` (Y) and the lock (L):
+
+| O, Y and L | Result | What happens |
+|---|---|---|
+| O equals Y | in step | nothing; the lock records it |
+| O differs from L, Y equals L | pull | the organization's component replaces the definition's (a deletion removes it) |
+| Y differs from L, O equals L | push | left in `app.yaml` for the next `build --import` |
+| both differ from L and from each other | conflict | listed with its detail; neither side is written; exit 9 |
+
+Without a lock every difference is a conflict, and no lock is written while a conflict remains. `--dry-run` prints the plan
+and writes nothing; `-o json` gives `{ "items": [ { component, action: inStep|pull|push|conflict, detail } ], "written" }`.
+Resolve a conflict in `app.yaml` or in the organization, then sync again; to let the definition win, import with
+`--overwrite` (below).
+
+```bash
+xrmd solution describe ProjectTracker --profile acme-prod --sync app.yaml --dry-run
+xrmd solution describe ProjectTracker --profile acme-prod --sync app.yaml
+```
+
+`build --diff` compares component by component, from the digests the lock records (a file is listed with `+`, `~` or
+`-` when a component it holds differs; files that hold no component, such as `Other/Solution.xml` and `RibbonDiff.xml`, are
+compared whole), and also compares with the lock: a component the build would change, and that changed in the organization since
+the last import, is listed with `!` (`"drift"` in `-o json`) instead of `~`. `build --import` builds, checks for drift,
+imports (as `xrmd solution import`, synchronous), publishes and writes the lock. It refuses with exit 9, importing nothing,
+when a component it would change has drifted; `--overwrite` imports over them. It needs an explicit `--profile` (exit 3
+without) and cannot be combined with `--check` or `--diff` (exit 2).
+
+```bash
+xrmd solution build app.yaml --profile acme-prod --diff
+xrmd solution build app.yaml --profile acme-prod --import
+```
+
+Rules of the sync:
+
+- A conflict is per component: two changes to the same form are a conflict even when they touch different fields. A pull is
+  also held as a conflict when its table or app, or one of its parts, is a push or a conflict (a table label changed in the
+  organization together with a new column in `app.yaml` is a conflict).
+- `app.yaml` is rewritten in canonical form: **comments are not kept**, and keys are in the writer's order.
+- A component deleted only in `app.yaml` is reported as a push every time, also after `build --import` (the lock keeps its
+  entry), because an import never deletes it. Delete it in the organization to settle it.
+- Components that `describe` would keep (see above) are not part of the plan and stay as they are.
+- A pulled deletion that leaves a dangling reference (a form that still uses a deleted table, say) makes the whole sync fail
+  with exit 2, and nothing is written.
+
+### Known limits
+
+- **`describe` writes only what round-trips.** Everything else is listed as kept and stays as it is in the organization;
+  a definition does not hold forms with scripts, views made in the web admin with a default flag, or an app module made
+  by hand. See [known issues](known-issues.md#solutions-and-metadata).
+- **Sync is per component and conservative**: conflicts are listed, never merged, and `app.yaml` loses its comments when
+  it is rewritten.
+- **Not built:** many-to-many relationships, activity tables, calculated, rollup and formula columns, other column types,
+  business rules, business process flows, charts, dashboards, form scripts, web resources, plug-ins, workflows, labels in
+  several languages and several main forms per table. They are refused with "not supported in app definitions yet" or
+  listed here.
+- **A component the layout cannot carry** is exit 5; an invalid definition is exit 2.
+- **Renaming** a view, a role or a form key creates a new component on the next import; the old one stays until you delete
+  it, because an import never deletes a component. What an import does overwrite is what the definition defines: the privileges of
+  a role (the role keeps exactly those of the file), the site map, the forms and the views.
+- Microsoft publisher prefixes (`msdyn`, `msdynce`, `msdynmkt`, `mspp`, `adx`) are refused.
+
+**See also:** [CLI](cli.md), [Keeping a solution in source control](#keeping-a-solution-in-source-control),
+[Import](#import), [Known issues and limitations](known-issues.md#solutions-and-metadata).
+
 ## Deleting a solution
 
 By design (decision of 2026-11-08, option C), the Delete of a `solution` row (SDK `Delete`,

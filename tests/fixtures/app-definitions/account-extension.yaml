@@ -1,0 +1,64 @@
+# An app definition for an existing organization (X.15b): it adds a column to the standard account table, a table of its own
+# that points at account and at a table of another solution, a role and an app. Build it with --profile <org>.
+solution:
+  name: AccountVisits
+  displayName: Account Visits
+  version: 1.0.0.0
+  publisher: { uniqueName: acme, displayName: Acme, prefix: ac, optionValuePrefix: 12000 }
+choices:
+  - name: ac_segment
+    label: Segment
+    options: [{ value: 120000, label: Small }, { value: 120001, label: Medium }, { value: 120002, label: Large }]
+tables:
+  - name: account
+    existing: true
+    columns:
+      - { name: ac_segment, type: choice, choice: ac_segment, label: Segment }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Account
+                columns: 2
+                fields: [name, telephone1, ac_segment]
+    views:
+      - name: Acme Accounts
+        columns: [name, telephone1, ac_segment]
+        sort: [{ column: name }]
+  - name: ac_visit
+    label: Visit
+    pluralLabel: Visits
+    ownership: user
+    primaryName: { name: ac_name, label: Name, maxLength: 200 }
+    columns:
+      - { name: ac_accountid, type: lookup, target: account, label: Account }
+      - { name: ac_thingid, type: lookup, target: ot_thing, label: Thing }
+      - { name: ac_visitdate, type: datetime, label: Visit date }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Details
+                columns: 2
+                fields: [ac_name, ac_accountid, ac_thingid, ac_visitdate, ownerid]
+      quickCreate: { fields: [ac_name, ac_accountid] }
+    views:
+      - name: Upcoming Visits
+        columns: [ac_name, ac_accountid, ac_visitdate, ownerid]
+        sort: [{ column: ac_visitdate }]
+roles:
+  - name: Visit Planner
+    privileges:
+      account: { read: organization }
+      ac_visit: { all: businessUnit }
+app:
+  name: ac_Visits
+  displayName: Account Visits
+  roles: [Visit Planner, Salesperson]
+  navigation:
+    - area: Visits
+      groups:
+        - group: Customers
+          items: [account, ac_visit]

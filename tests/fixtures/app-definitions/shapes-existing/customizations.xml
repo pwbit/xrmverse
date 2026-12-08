@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml>
+  <Entities>
+    <Entity>
+      <Name>Account</Name>
+      <EntityInfo>
+        <entity Name="Account">
+          <LocalizedNames />
+          <LocalizedCollectionNames />
+          <Descriptions />
+          <attributes>
+            <attribute PhysicalName="ac_segment">
+              <Type>picklist</Type>
+              <Name>ac_segment</Name>
+              <LogicalName>ac_segment</LogicalName>
+              <RequiredLevel>none</RequiredLevel>
+              <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <AppDefaultValue>-1</AppDefaultValue>
+              <optionset Name="account_ac_segment">
+                <OptionSetType>picklist</OptionSetType>
+                <displaynames>
+                  <displayname description="Segment" languagecode="1033" />
+                </displaynames>
+                <options>
+                  <option value="12000000">
+                    <labels>
+                      <label description="Enterprise" languagecode="1033" />
+                    </labels>
+                  </option>
+                  <option value="12000001">
+                    <labels>
+                      <label description="Small business" languagecode="1033" />
+                    </labels>
+                  </option>
+                </options>
+              </optionset>
+              <displaynames>
+                <displayname description="Segment" languagecode="1033" />
+              </displaynames>
+            </attribute>
+          </attributes>
+          <OwnershipTypeMask>UserOwned</OwnershipTypeMask>
+        </entity>
+      </EntityInfo>
+      <FormXml>
+        <forms type="main">
+          <systemform>
+            <formid>{5c1e7b01-3b4d-5f60-8a71-92b3c4d5e601}</formid>
+            <form>
+              <tabs>
+                <tab id="{5c1e7b11-3b4d-5f60-8a71-92b3c4d5e601}" verticallayout="true">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <columns>
+                    <column width="100%">
+                      <sections>
+                        <section id="{5c1e7b12-3b4d-5f60-8a71-92b3c4d5e601}" showlabel="false" showbar="false">
+                          <labels>
+                            <label description="General" languagecode="1033" />
+                          </labels>
+                          <rows>
+                            <row>
+                              <cell id="{5c1e7b13-3b4d-5f60-8a71-92b3c4d5e601}">
+                                <labels>
+                                  <label description="Account Name" languagecode="1033" />
+                                </labels>
+                                <control id="name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="name" />
+                              </cell>
+                            </row>
+                            <row>
+                              <cell id="{5c1e7b14-3b4d-5f60-8a71-92b3c4d5e601}">
+                                <labels>
+                                  <label description="Segment" languagecode="1033" />
+                                </labels>
+                                <control id="ac_segment" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="ac_segment" />
+                              </cell>
+                            </row>
+                          </rows>
+                        </section>
+                      </sections>
+                    </column>
+                  </columns>
+                </tab>
+              </tabs>
+            </form>
+            <LocalizedNames>
+              <LocalizedName description="Acme Account" languagecode="1033" />
+            </LocalizedNames>
+          </systemform>
+        </forms>
+      </FormXml>
+      <SavedQueries>
+        <savedqueries>
+          <savedquery>
+            <isquickfindquery>0</isquickfindquery>
+            <isdefault>0</isdefault>
+            <savedqueryid>{5c1e7b21-3b4d-5f60-8a71-92b3c4d5e601}</savedqueryid>
+            <layoutxml>
+              <grid name="resultset" jump="name" select="1" icon="1" preview="1">
+                <row name="result" id="accountid">
+                  <cell name="name" width="300" />
+                  <cell name="ac_segment" width="100" />
+                </row>
+              </grid>
+            </layoutxml>
+            <querytype>0</querytype>
+            <fetchxml>
+              <fetch version="1.0" mapping="logical">
+                <entity name="account">
+                  <attribute name="accountid" />
+                  <attribute name="name" />
+                  <attribute name="ac_segment" />
+                  <order attribute="name" descending="false" />
+                </entity>
+              </fetch>
+            </fetchxml>
+            <LocalizedNames>
+              <LocalizedName description="Acme Accounts" languagecode="1033" />
+            </LocalizedNames>
+          </savedquery>
+        </savedqueries>
+      </SavedQueries>
+    </Entity>
+  </Entities>
+  <Roles>
+    <Role id="{5c1e7b31-3b4d-5f60-8a71-92b3c4d5e601}" name="Acme Account Reader">
+      <RolePrivileges>
+        <RolePrivilege name="prvReadAccount" level="Global" />
+      </RolePrivileges>
+    </Role>
+  </Roles>
+  <AppModuleSiteMaps>
+    <AppModuleSiteMap>
+      <SiteMapUniqueName>ac_AccountExt</SiteMapUniqueName>
+      <SiteMap>
+        <Area Id="ac_area">
+          <Titles>
+            <Title LCID="1033" Title="Accounts" />
+          </Titles>
+          <Group Id="ac_group">
+            <Titles>
+              <Title LCID="1033" Title="Customers" />
+            </Titles>
+            <SubArea Id="ac_accounts" Entity="account">
+              <Titles>
+                <Title LCID="1033" Title="Accounts" />
+              </Titles>
+            </SubArea>
+          </Group>
+        </Area>
+      </SiteMap>
+    </AppModuleSiteMap>
+  </AppModuleSiteMaps>
+  <AppModules>
+    <AppModule>
+      <UniqueName>ac_AccountExt</UniqueName>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+      <FormFactor>1</FormFactor>
+      <ClientType>4</ClientType>
+      <NavigationType>0</NavigationType>
+      <AppModuleComponents>
+        <AppModuleComponent type="1" schemaName="account" />
+        <AppModuleComponent type="62" schemaName="ac_AccountExt" />
+      </AppModuleComponents>
+      <AppModuleRoleMaps>
+        <Role id="{5c1e7b31-3b4d-5f60-8a71-92b3c4d5e601}" />
+        <Role id="{5c1e7b32-3b4d-5f60-8a71-92b3c4d5e601}" />
+      </AppModuleRoleMaps>
+      <LocalizedNames>
+        <LocalizedName description="Account Extension" languagecode="1033" />
+      </LocalizedNames>
+    </AppModule>
+  </AppModules>
+</ImportExportXml>

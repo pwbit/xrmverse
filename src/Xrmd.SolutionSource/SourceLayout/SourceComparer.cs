@@ -67,6 +67,18 @@ public static class SourceComparer
     }
 
     /// <summary>
+    /// The component the file <paramref name="path"/> belongs to as <see cref="Compare"/> lists it: its kind, its name (read from
+    /// <paramref name="files"/>) and its place in the folder.
+    /// </summary>
+    public static (string Type, string Name, string Path) ComponentOf(string path, SourceFiles files)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(files);
+        var component = Identify(path);
+        return (component.Type, NameOf(component, files), component.Path);
+    }
+
+    /// <summary>
     /// Whether two versions of the file <paramref name="path"/> carry the same content: byte for byte, or for an XML file
     /// the same meaning as <see cref="Compare"/> reads it (formatting, attribute order and the order of a table's columns do
     /// not count) with every value kept, the ones <see cref="Compare"/> leaves out included. Sync leaves such a file as it is.

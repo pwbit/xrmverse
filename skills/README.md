@@ -13,6 +13,7 @@ secrets never go on the command line.
 | [`xrmd-solutions`](xrmd-solutions/SKILL.md) | `solution`: create, add components, export, import, promote, uninstall, delete, layers |
 | [`xrmd-extensions`](xrmd-extensions/SKILL.md) | `plugin`, `webhook`, `customapi`, `workflow` (YAML) |
 | [`xrmd-data`](xrmd-data/SKILL.md) | `data`, `dev seed`, `org`: queries, CSV/JSON import and export, backups |
+| [`xrmd-apps`](xrmd-apps/SKILL.md) | `solution build`, `solution describe`: a model-driven app (tables, forms, views, roles, navigation) from one app definition file; take over an app made in the web admin and keep it in step |
 | [`xrmd-migrate`](xrmd-migrate/SKILL.md) | `migrate`: from Dataverse to xrmverse |
 
 ## Install
