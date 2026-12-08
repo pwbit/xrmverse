@@ -52,10 +52,6 @@ public class ActionRecordReaderTests
         ActionControllerType.GetMethod("ReadRecord", BindingFlags.NonPublic | BindingFlags.Static, null, Signature, null)
         ?? throw new InvalidOperationException("ActionController.ReadRecord not found");
 
-    private static readonly MethodInfo ReadEntityMethod =
-        ActionControllerType.GetMethod("ReadEntity", BindingFlags.NonPublic | BindingFlags.Static, null, Signature, null)
-        ?? throw new InvalidOperationException("ActionController.ReadEntity not found");
-
     private static object Invoke(MethodInfo method, JsonNode node, string? defaultTable)
     {
         try
@@ -71,7 +67,10 @@ public class ActionRecordReaderTests
 
     private static Record ReadRecord(JsonNode node, string? defaultTable) => (Record)Invoke(ReadRecordMethod, node, defaultTable);
 
-    private static Entity ReadEntity(JsonNode node, string? defaultTable) => (Entity)Invoke(ReadEntityMethod, node, defaultTable);
+    /// <summary>The body of the SDK shim <c>ActionController.ReadEntity</c> had: the record <see cref="ReadRecord"/> reads, as an SDK
+    /// <see cref="Entity"/> (the shim removed, S.2f6c5c, Decision 8).</summary>
+    private static Entity ReadEntity(JsonNode node, string? defaultTable) =>
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecord(node, defaultTable));
 
     /// <summary>
     /// The reading <c>ActionController.ReadEntity</c> did before S.2f6b2b (commit 89914c69), written out: the body read by

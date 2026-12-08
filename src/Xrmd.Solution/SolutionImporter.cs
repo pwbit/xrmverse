@@ -95,7 +95,7 @@ public sealed record ImportResult(Guid ImportJobId, Guid SolutionId, IReadOnlyLi
 /// <see cref="SystemTableRules"/> (reserved role ids, steps impersonating another user), which are checked in the
 /// preparation, before the transaction.</para>
 /// </remarks>
-public sealed class SolutionImporter(IMetadataStore store, IDbConnectionFactory factory, IPipelineCore core,
+public sealed partial class SolutionImporter(IMetadataStore store, IDbConnectionFactory factory, IPipelineCore core,
     SolutionComponentTracker tracker, SecurityAdministration security, SecurityCache securityCache, SecurityGuard guard,
     RegistrationValidator validator, StepRegistry registry, AsyncOperationQueue queue, PublisherPrefixRule prefixes,
     CustomApiRegistry customApis, PipelineExecutor executor, Layers.ManagedImport managed, WorkflowRegistry workflowRegistry,
@@ -384,7 +384,7 @@ public sealed class SolutionImporter(IMetadataStore store, IDbConnectionFactory 
     /// </summary>
     public const int MaxCustomizationFileBytes = 95 * 1024 * 1024;
 
-    /// <summary>The message of the 400 for a <c>SolutionParameters</c> with a value (see <see cref="ReadRequest"/>).</summary>
+    /// <summary>The message of the 400 for a <c>SolutionParameters</c> with a value (see <see cref="ReadRequest(OrganizationRequest)"/>).</summary>
     public const string SolutionParametersNotSupported =
         "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.";
 
@@ -397,7 +397,8 @@ public sealed class SolutionImporter(IMetadataStore store, IDbConnectionFactory 
     /// true, a non-empty <c>TemplateSuffix</c> or <c>TemplateDisplayNamePrefix</c>, any <c>LayerDesiredOrder</c>) are refused
     /// too (400 naming the option): xrmverse has no solution templates and places layers by install order only. <c>SkipProductUpdateDependencies</c>, <c>SkipQueueRibbonJob</c> and
     /// <c>AsyncRibbonProcessing</c> are accepted whatever their value: xrmverse has no product-update dependencies and queues
-    /// no ribbon job, so skipping either changes nothing.
+    /// no ribbon job, so skipping either changes nothing. Kept for the SDK edge, a copy of its model twin
+    /// <see cref="ReadRequest(Xrmd.Model.Messages.Request)"/> (S.2f6c5c, Decision 4): a change to one twin goes to both.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a missing file or a refused option; 400
     /// <see cref="ErrorCodes.ImportFileTooLargeToUpload"/> for a file over <see cref="MaxCustomizationFileBytes"/>.</exception>
@@ -432,7 +433,8 @@ public sealed class SolutionImporter(IMetadataStore store, IDbConnectionFactory 
 
     /// <summary>
     /// True when <paramref name="value"/> is set: any object but one whose public properties (other than
-    /// <c>ExtensionData</c>) all hold their default value, such as an empty <c>SolutionParameters</c>.
+    /// <c>ExtensionData</c>) all hold their default value, such as an empty <c>SolutionParameters</c>. Shared by the SDK reader and the
+    /// model reader, which reads a <see cref="Xrmd.Model.Messages.SolutionStagingValue"/> by the same rule (S.2f6c5c, Decision 4).
     /// </summary>
     private static bool HasValues(object? value)
     {

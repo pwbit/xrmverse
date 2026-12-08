@@ -169,7 +169,8 @@ public sealed partial class OrganizationService(
 
     /// <summary>
     /// The model door (S.2f6b1, Decisions 2 and 3; S.2f6b2a, Decision 2; S.2f6b2b, Decision 3; S.2f6c1, Decision 3; S.2f6c2, Decision 3;
-    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4; S.2f6c5b1, Decision 4): a model Create,
+    /// S.2f6c3a, Decision 3; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4; S.2f6c5b1, Decision 4; S.2f6c5c,
+    /// Decision 5): a model Create,
     /// Retrieve, Update, Upsert, Delete, Associate, Disassociate, RetrieveEntityChanges, CreateMultiple, UpdateMultiple, UpsertMultiple, DeleteMultiple,
     /// AddUserToRecordTeam, RemoveUserFromRecordTeam,
     /// AddPrivilegesRole, RemovePrivilegeRole, AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues,
@@ -179,9 +180,10 @@ public sealed partial class OrganizationService(
     /// DeleteAuditData, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess, WhoAmI,
     /// RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime, DeleteFile, GetTrackingTokenEmail,
     /// RetrieveExchangeRate, RetrieveFormattedImportJobResults, CloneAsPatch, CloneAsSolution, SetAutoNumberSeed, GetAutoNumberSeed,
-    /// GetNextAutoNumberValue, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue or
-    /// UpdateOptionValue (66 fixed names, the name compared ordinal; S.2f6c4a, Decision 3; S.2f6c4b, Decision 3; S.2f6c5a, Decision 4;
-    /// S.2f6c5b1, Decision 4; S.2f6c5b2, Decision 6), or any custom API or activated
+    /// GetNextAutoNumberValue, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue,
+    /// UpdateOptionValue, ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync, StageAndUpgrade,
+    /// StageAndUpgradeAsync, DeleteAndPromote or DeleteAndPromoteAsync (74 fixed names, the name compared ordinal; S.2f6c4a, Decision 3;
+    /// S.2f6c4b, Decision 3; S.2f6c5a, Decision 4; S.2f6c5b1, Decision 4; S.2f6c5b2, Decision 6; S.2f6c5c, Decision 5), or any custom API or activated
     /// action the catalog knows (the name compared ordinal), run as the SDK member's default branch runs it (S.2f6c3b, Decision 3), answered as
     /// <c>ExecuteAsync(OrganizationRequest)</c> answers the same request:
     /// the same checks, the request the pipeline runs built with its parameters in the same order, run through the pipeline's model entry
@@ -205,6 +207,15 @@ public sealed partial class OrganizationService(
     /// member's metadata arm runs them, through the model entry of <see cref="MetadataOperations"/> without a session, with the same checks
     /// and the same run as the SDK edge (InsertOptionValue and UpdateOptionValue take their <c>Label</c> and <c>Description</c> as
     /// <see cref="Xrmd.Model.Metadata.LabelSet"/>s).
+    /// The eight solution messages run as the SDK member's arms of the same names run them, outside the pipeline, with the same checks
+    /// and the same run as the SDK edge (S.2f6c5c, Decision 5): ImportSolution, ImportSolutionAsync, StageAndUpgrade and
+    /// StageAndUpgradeAsync read the file and the options with <see cref="SolutionImporter.ReadRequest(Request)"/> and hand them to the
+    /// importer or the promoter; ExportSolution runs <see cref="SolutionExporter.ExportAsync(Caller, Request, CancellationToken)"/>;
+    /// UninstallSolutionAsync reads <c>SolutionUniqueName</c> and queues the uninstall; DeleteAndPromote and DeleteAndPromoteAsync read
+    /// <c>UniqueName</c> and promote or queue the promotion. <c>ExecuteAsync</c> is not taken (the SDK member runs it). The solution
+    /// parameters with no simpler model value are a <see cref="SolutionStagingValue"/> (<c>SolutionParameters</c>), an
+    /// <see cref="OpaqueValue"/> (<c>LayerDesiredOrder</c>, <c>ExportComponentsParams</c>) and a <see cref="RecordCollection"/>
+    /// (<c>ComponentParameters</c>).
     /// CalculateRollupField runs the caller's request itself too, its <c>Target</c>, when it is a <see cref="RecordReference"/>,
     /// normalised in place first (a key resolved or refused), as the SDK member normalises the caller's reference. The four bulk messages
     /// take one of two paths: on a standard table CreateMultiple, UpdateMultiple and UpsertMultiple run as one pipeline execution of the
@@ -224,7 +235,10 @@ public sealed partial class OrganizationService(
     /// DeleteFile, GetTrackingTokenEmail and RetrieveExchangeRate: the model entry's response as it is (read in when it is an unread shell);
     /// RetrieveFormattedImportJobResults and the autonumber messages: the model response as it is; PublishXml, PublishAllXml,
     /// AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue (<c>NewOptionValue</c>, an <see cref="int"/>) and UpdateOptionValue:
-    /// the model response as it is; a
+    /// the model response as it is; ImportSolution: no result; ImportSolutionAsync and StageAndUpgradeAsync: <c>AsyncOperationId</c> (a
+    /// <see cref="Guid"/>) and <c>ImportJobKey</c> (the import job id as a string); ExportSolution: <c>ExportSolutionFile</c> (the
+    /// solution file's bytes); UninstallSolutionAsync and DeleteAndPromoteAsync: <c>AsyncOperationId</c>; StageAndUpgrade and
+    /// DeleteAndPromote: <c>SolutionId</c>; a
     /// custom API or an activated action: the model entry's response as it is (read
     /// in when it is an unread shell).</returns>
     /// <exception cref="NotSupportedException">Any other message.</exception>
@@ -344,7 +358,11 @@ public sealed partial class OrganizationService(
             // The publish and solution component messages, compared ordinal (S.2f6c5b1, Decision 4).
             || request.Name is "PublishXml" or "PublishAllXml" or "AddSolutionComponent" or "RemoveSolutionComponent"
             // The two option value messages, compared ordinal (S.2f6c5b2, Decision 6).
-            || request.Name is "InsertOptionValue" or "UpdateOptionValue";
+            || request.Name is "InsertOptionValue" or "UpdateOptionValue"
+            // The eight solution messages, compared ordinal as the SDK edge's arms compare them; ExecuteAsync stays refused (S.2f6c5c,
+            // Decision 5).
+            || request.Name is "ImportSolution" or "ImportSolutionAsync" or "ExportSolution" or "UninstallSolutionAsync" or "StageAndUpgrade"
+                or "StageAndUpgradeAsync" or "DeleteAndPromote" or "DeleteAndPromoteAsync";
         // A name outside the fixed set is looked up once in the custom API catalog (S.2f6c3b, Decision 3).
         var catalog = !fixedName && request.Name is { } candidate && await IsCatalogNameAsync(candidate, ct);
         if (!fixedName && !catalog)
@@ -481,6 +499,76 @@ public sealed partial class OrganizationService(
                 // and the same run as the SDK edge, the model response returned as it is (S.2f6c5b1, Decision 4; the two option value
                 // messages: S.2f6c5b2, Decision 6).
                 return await metadata.ExecuteAsync(request, await callerResolver.ResolveAsync(ct), null, ct);
+            case "ImportSolution":
+            {
+                // The SDK member's arm without the mirror, the request read by the importer's model reader: the import in a transaction of
+                // its own, with the same checks and the same run as the SDK edge (S.2f6c5c, Decision 5).
+                var (file, options) = SolutionImporter.ReadRequest(request);
+                await importer.ImportInOwnTransactionAsync(await callerResolver.ResolveAsync(ct), file, options, ct);
+                return new Response { Name = "ImportSolution" };
+            }
+            case "ExportSolution":
+            {
+                // The SDK member's arm without the mirror, through the exporter's model entry: the same checks and the same run as the SDK
+                // edge (S.2f6c5c, Decision 5).
+                var exported = await exporter.ExportAsync(await callerResolver.ResolveAsync(ct), request, ct);
+                return new Response { Name = "ExportSolution", Results = { ["ExportSolutionFile"] = exported } };
+            }
+            case "ImportSolutionAsync":
+            {
+                // As ImportSolution, queued (S.2f6c5c, Decision 5).
+                var (queuedFile, queuedOptions) = SolutionImporter.ReadRequest(request);
+                var (operationId, importJobId) = await importer.EnqueueAsync(await callerResolver.ResolveAsync(ct), queuedFile, queuedOptions, ct);
+                return new Response
+                {
+                    Name = "ImportSolutionAsync",
+                    Results = { ["AsyncOperationId"] = operationId, ["ImportJobKey"] = importJobId.ToString() },
+                };
+            }
+            case "UninstallSolutionAsync":
+            {
+                // The SDK member's arm without the mirror, the name read inline: the uninstall queued, with the same checks and the same run
+                // as the SDK edge (S.2f6c5c, Decision 5).
+                var uninstalled = request.Parameters.TryGetValue("SolutionUniqueName", out var uninstallName) && uninstallName is string { Length: > 0 } text
+                    ? text
+                    : throw XrmdFaultException.InvalidArgument("Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.");
+                var uninstallJob = await uninstaller.EnqueueAsync(await callerResolver.ResolveAsync(ct), uninstalled, ct);
+                return new Response { Name = "UninstallSolutionAsync", Results = { ["AsyncOperationId"] = uninstallJob } };
+            }
+            case "StageAndUpgrade":
+            {
+                // The SDK member's arm without the mirror, the request read by the importer's model reader: staged and promoted in one
+                // transaction, with the same checks and the same run as the SDK edge (S.2f6c5c, Decision 5).
+                var (upgradeFile, upgradeOptions) = SolutionImporter.ReadRequest(request);
+                var upgraded = await promoter.StageAndUpgradeAsync(await callerResolver.ResolveAsync(ct), upgradeFile, upgradeOptions, ct);
+                return new Response { Name = "StageAndUpgrade", Results = { ["SolutionId"] = upgraded.SolutionId } };
+            }
+            case "StageAndUpgradeAsync":
+            {
+                // As StageAndUpgrade, queued (S.2f6c5c, Decision 5).
+                var (queuedUpgradeFile, queuedUpgradeOptions) = SolutionImporter.ReadRequest(request);
+                var (upgradeJob, upgradeImportJob) = await promoter.EnqueueStageAndUpgradeAsync(await callerResolver.ResolveAsync(ct),
+                    queuedUpgradeFile, queuedUpgradeOptions, ct);
+                return new Response
+                {
+                    Name = "StageAndUpgradeAsync",
+                    Results = { ["AsyncOperationId"] = upgradeJob, ["ImportJobKey"] = upgradeImportJob.ToString() },
+                };
+            }
+            case "DeleteAndPromote":
+            {
+                // The SDK member's arm without the mirror, the name read by PromoteName(Request): the promotion in a transaction of its own,
+                // with the same checks and the same run as the SDK edge (S.2f6c5c, Decision 5).
+                var (promotedId, _) = await promoter.PromoteInOwnTransactionAsync(await callerResolver.ResolveAsync(ct), PromoteName(request),
+                    new PromoteOptions(DropData: false, DryRun: false, FromSdk: true), ct);
+                return new Response { Name = "DeleteAndPromote", Results = { ["SolutionId"] = promotedId } };
+            }
+            case "DeleteAndPromoteAsync":
+            {
+                // As DeleteAndPromote, queued (S.2f6c5c, Decision 5).
+                var promoteJob = await promoter.EnqueueAsync(await callerResolver.ResolveAsync(ct), PromoteName(request), ct);
+                return new Response { Name = "DeleteAndPromoteAsync", Results = { ["AsyncOperationId"] = promoteJob } };
+            }
             case var n when DefaultBranchMessages.Contains(n):
                 // The SDK member's default branch, the caller's request run as it is (S.2f6b2a, Decision 2; S.2f6c1, Decision 3; S.2f6c2,
                 // Decision 3; S.2f6c3a, Decision 3; S.2f6c5a, Decision 4).
@@ -630,6 +718,16 @@ public sealed partial class OrganizationService(
         ArgumentNullException.ThrowIfNull(target);
         return target.KeyAttributes is { Count: > 0 } || ElasticTables.IsElastic(table);
     }
+
+    /// <summary>
+    /// The <c>UniqueName</c> of a DeleteAndPromote or DeleteAndPromoteAsync model request: the model twin of the SDK edge's
+    /// <c>PromoteName(OrganizationRequest)</c>, the same text with <see cref="Request.Name"/> (S.2f6c5c, Decision 5).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">400 when it is missing or empty.</exception>
+    private static string PromoteName(Request request) =>
+        request.Parameters.TryGetValue("UniqueName", out var value) && value is string { Length: > 0 } name
+            ? name
+            : throw XrmdFaultException.InvalidArgument($"Required parameter 'UniqueName' of request '{request.Name}' is missing.");
 
     /// <summary>
     /// A message that commits in a transaction of its own (<see cref="OwnTransactionMessages"/>, the audit, autonumber and metadata

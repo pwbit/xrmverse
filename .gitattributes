@@ -34,3 +34,4 @@ tests/fixtures/webapi-function-golden/** -text
 tests/fixtures/webapi-unbound-golden/** -text
 tests/fixtures/webapi-component-golden/** -text
 tests/fixtures/webapi-optionvalue-golden/** -text
+tests/fixtures/webapi-solution-golden/** -text

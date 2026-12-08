@@ -1,0 +1,1733 @@
+==== ImportSolution ====
+--- CustomizationFile missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+--- CustomizationFile null
+> {"CustomizationFile":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolution' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolution' must not be null.
+--- CustomizationFile ""
+> {"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+--- CustomizationFile not base64
+> {"CustomizationFile":"@@"}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolution' must be an Edm.Binary (base64).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolution' must be an Edm.Binary (base64).
+--- CustomizationFile one byte
+> {"CustomizationFile":"AQ=="}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- CustomizationFile a real zip
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+  file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations true
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations false
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations null
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'ImportSolution' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'ImportSolution' must not be null.
+--- PublishWorkflows true
+> {"CustomizationFile":"AQ==","PublishWorkflows":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- PublishWorkflows false
+> {"CustomizationFile":"AQ==","PublishWorkflows":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- PublishWorkflows null
+> {"CustomizationFile":"AQ==","PublishWorkflows":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'ImportSolution' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'ImportSolution' must not be null.
+--- ConvertToManaged true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ConvertToManaged false
+> {"CustomizationFile":"AQ==","ConvertToManaged":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged null
+> {"CustomizationFile":"AQ==","ConvertToManaged":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies true
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies false
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies null
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- HoldingSolution true
+> {"CustomizationFile":"AQ==","HoldingSolution":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- HoldingSolution false
+> {"CustomizationFile":"AQ==","HoldingSolution":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- HoldingSolution null
+> {"CustomizationFile":"AQ==","HoldingSolution":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob true
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob false
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob null
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing true
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing false
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing null
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- IsTemplateMode true
+> {"CustomizationFile":"AQ==","IsTemplateMode":true}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- IsTemplateMode false
+> {"CustomizationFile":"AQ==","IsTemplateMode":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- IsTemplateMode null
+> {"CustomizationFile":"AQ==","IsTemplateMode":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade true
+> {"CustomizationFile":"AQ==","StageAndUpgrade":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+--- StageAndUpgrade false
+> {"CustomizationFile":"AQ==","StageAndUpgrade":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade null
+> {"CustomizationFile":"AQ==","StageAndUpgrade":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SchemaUpdatesOnly true
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":true}
+  request: XrmdFaultException|0x80040203|400|SchemaUpdatesOnly is not supported: xrmverse imports every component of the solution.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SchemaUpdatesOnly is not supported: xrmverse imports every component of the solution.
+--- SchemaUpdatesOnly false
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SchemaUpdatesOnly null
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateSuffix ""
+> {"CustomizationFile":"AQ==","TemplateSuffix":""}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateSuffix "x"
+> {"CustomizationFile":"AQ==","TemplateSuffix":"x"}
+  XrmdFaultException|0x80040203|400|TemplateSuffix is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TemplateSuffix is not supported: xrmverse has no solution templates.
+--- TemplateDisplayNamePrefix ""
+> {"CustomizationFile":"AQ==","TemplateDisplayNamePrefix":""}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateDisplayNamePrefix "x"
+> {"CustomizationFile":"AQ==","TemplateDisplayNamePrefix":"x"}
+  XrmdFaultException|0x80040203|400|TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates.
+--- LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- LayerDesiredOrder null
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters []
+> {"CustomizationFile":"AQ==","ComponentParameters":[]}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [1]
+> {"CustomizationFile":"AQ==","ComponentParameters":[1]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- ComponentParameters {}
+> {"CustomizationFile":"AQ==","ComponentParameters":{}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- SolutionParameters {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId the empty guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"00000000-0000-0000-0000-000000000000"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters StageSolutionUploadId null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId not a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'ImportSolution' must be an Edm.Guid.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'ImportSolution' must be an Edm.Guid.
+--- SolutionParameters SolutionComponentOptions []
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[]}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters SolutionComponentOptions [{}]
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}]}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters SolutionComponentOptions 5
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":5}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'ImportSolution' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+--- SolutionParameters SolutionComponentOptions null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport false
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":false}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport true
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":true}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport "x"
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'ImportSolution' must be an Edm.Boolean.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'ImportSolution' must be an Edm.Boolean.
+--- SolutionParameters PackageHistoryReference null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters PackageHistoryReference {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":{}}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an unknown property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"Foo":1}}
+  request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+--- SolutionParameters an @odata.type
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters every accepted property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters","StageSolutionUploadId":"00000000-0000-0000-0000-000000000000","SolutionComponentOptions":[],"DeployMissingPackagesBeforeSolutionImport":false,"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters a guid and options together
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}],"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an array
+> {"CustomizationFile":"AQ==","SolutionParameters":[{}]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolution' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolution' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- SolutionParameters 5
+> {"CustomizationFile":"AQ==","SolutionParameters":5}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolution' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolution' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- ImportJobId the empty guid
+> {"CustomizationFile":"AQ==","ImportJobId":"00000000-0000-0000-0000-000000000000"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportJobId set
+> {"CustomizationFile":"AQ==","ImportJobId":"d0d0d0d0-0000-4000-8000-000f6c5c1400"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged true, then ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ComponentParameters [{}], then ConvertToManaged true
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}],"ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- SolutionParameters a guid, then LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"},"LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- LayerDesiredOrder {}, then SolutionParameters a guid
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{},"SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- CustomizationFile "" and ConvertToManaged true
+> {"ConvertToManaged":true,"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+--- IsTemplateMode true, then TemplateSuffix "x"
+> {"CustomizationFile":"AQ==","IsTemplateMode":true,"TemplateSuffix":"x"}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- TemplateSuffix "x", then IsTemplateMode true
+> {"CustomizationFile":"AQ==","TemplateSuffix":"x","IsTemplateMode":true}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- StageAndUpgrade true, then ConvertToManaged true
+> {"CustomizationFile":"AQ==","StageAndUpgrade":true,"ConvertToManaged":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+--- ConvertToManaged true, then StageAndUpgrade true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"StageAndUpgrade":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+==== ImportSolutionAsync ====
+--- CustomizationFile missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- CustomizationFile null
+> {"CustomizationFile":null}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- CustomizationFile ""
+> {"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- CustomizationFile not base64
+> {"CustomizationFile":"@@"}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolutionAsync' must be an Edm.Binary (base64).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'ImportSolutionAsync' must be an Edm.Binary (base64).
+--- CustomizationFile one byte
+> {"CustomizationFile":"AQ=="}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- CustomizationFile a real zip
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+  file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations true
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations false
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations null
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'ImportSolutionAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'ImportSolutionAsync' must not be null.
+--- PublishWorkflows true
+> {"CustomizationFile":"AQ==","PublishWorkflows":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- PublishWorkflows false
+> {"CustomizationFile":"AQ==","PublishWorkflows":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- PublishWorkflows null
+> {"CustomizationFile":"AQ==","PublishWorkflows":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'ImportSolutionAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'ImportSolutionAsync' must not be null.
+--- ConvertToManaged true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ConvertToManaged false
+> {"CustomizationFile":"AQ==","ConvertToManaged":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged null
+> {"CustomizationFile":"AQ==","ConvertToManaged":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies true
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies false
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies null
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- HoldingSolution true
+> {"CustomizationFile":"AQ==","HoldingSolution":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- HoldingSolution false
+> {"CustomizationFile":"AQ==","HoldingSolution":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- HoldingSolution null
+> {"CustomizationFile":"AQ==","HoldingSolution":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob true
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob false
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob null
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing true
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing false
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing null
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- IsTemplateMode true
+> {"CustomizationFile":"AQ==","IsTemplateMode":true}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- IsTemplateMode false
+> {"CustomizationFile":"AQ==","IsTemplateMode":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- IsTemplateMode null
+> {"CustomizationFile":"AQ==","IsTemplateMode":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade true
+> {"CustomizationFile":"AQ==","StageAndUpgrade":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+--- StageAndUpgrade false
+> {"CustomizationFile":"AQ==","StageAndUpgrade":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade null
+> {"CustomizationFile":"AQ==","StageAndUpgrade":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SchemaUpdatesOnly true
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":true}
+  request: XrmdFaultException|0x80040203|400|SchemaUpdatesOnly is not supported: xrmverse imports every component of the solution.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SchemaUpdatesOnly is not supported: xrmverse imports every component of the solution.
+--- SchemaUpdatesOnly false
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SchemaUpdatesOnly null
+> {"CustomizationFile":"AQ==","SchemaUpdatesOnly":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateSuffix ""
+> {"CustomizationFile":"AQ==","TemplateSuffix":""}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateSuffix "x"
+> {"CustomizationFile":"AQ==","TemplateSuffix":"x"}
+  XrmdFaultException|0x80040203|400|TemplateSuffix is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TemplateSuffix is not supported: xrmverse has no solution templates.
+--- TemplateDisplayNamePrefix ""
+> {"CustomizationFile":"AQ==","TemplateDisplayNamePrefix":""}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- TemplateDisplayNamePrefix "x"
+> {"CustomizationFile":"AQ==","TemplateDisplayNamePrefix":"x"}
+  XrmdFaultException|0x80040203|400|TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TemplateDisplayNamePrefix is not supported: xrmverse has no solution templates.
+--- LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- LayerDesiredOrder null
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters []
+> {"CustomizationFile":"AQ==","ComponentParameters":[]}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [1]
+> {"CustomizationFile":"AQ==","ComponentParameters":[1]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- ComponentParameters {}
+> {"CustomizationFile":"AQ==","ComponentParameters":{}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- SolutionParameters {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId the empty guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"00000000-0000-0000-0000-000000000000"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters StageSolutionUploadId null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId not a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'ImportSolutionAsync' must be an Edm.Guid.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'ImportSolutionAsync' must be an Edm.Guid.
+--- SolutionParameters SolutionComponentOptions []
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[]}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters SolutionComponentOptions [{}]
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}]}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters SolutionComponentOptions 5
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":5}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'ImportSolutionAsync' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+--- SolutionParameters SolutionComponentOptions null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport false
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":false}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport true
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":true}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport "x"
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'ImportSolutionAsync' must be an Edm.Boolean.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'ImportSolutionAsync' must be an Edm.Boolean.
+--- SolutionParameters PackageHistoryReference null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters PackageHistoryReference {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":{}}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an unknown property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"Foo":1}}
+  request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+--- SolutionParameters an @odata.type
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters every accepted property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters","StageSolutionUploadId":"00000000-0000-0000-0000-000000000000","SolutionComponentOptions":[],"DeployMissingPackagesBeforeSolutionImport":false,"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters a guid and options together
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}],"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an array
+> {"CustomizationFile":"AQ==","SolutionParameters":[{}]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolutionAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolutionAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- SolutionParameters 5
+> {"CustomizationFile":"AQ==","SolutionParameters":5}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolutionAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'ImportSolutionAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- ImportJobId the empty guid
+> {"CustomizationFile":"AQ==","ImportJobId":"00000000-0000-0000-0000-000000000000"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportJobId set
+> {"CustomizationFile":"AQ==","ImportJobId":"d0d0d0d0-0000-4000-8000-000f6c5c1400"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged true, then ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ComponentParameters [{}], then ConvertToManaged true
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}],"ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- SolutionParameters a guid, then LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"},"LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- LayerDesiredOrder {}, then SolutionParameters a guid
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{},"SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- CustomizationFile "" and ConvertToManaged true
+> {"ConvertToManaged":true,"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- IsTemplateMode true, then TemplateSuffix "x"
+> {"CustomizationFile":"AQ==","IsTemplateMode":true,"TemplateSuffix":"x"}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- TemplateSuffix "x", then IsTemplateMode true
+> {"CustomizationFile":"AQ==","TemplateSuffix":"x","IsTemplateMode":true}
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- StageAndUpgrade true, then ConvertToManaged true
+> {"CustomizationFile":"AQ==","StageAndUpgrade":true,"ConvertToManaged":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+--- ConvertToManaged true, then StageAndUpgrade true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"StageAndUpgrade":true}
+  request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|StageAndUpgrade is not supported as a parameter of ImportSolution by xrmverse: call the StageAndUpgrade action instead.
+==== ExportSolution ====
+--- SolutionName set
+> {"SolutionName":"f6c5cnosuch"}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- SolutionName missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+--- SolutionName ""
+> {"SolutionName":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+--- SolutionName null
+> {"SolutionName":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionName' of operation 'ExportSolution' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionName' of operation 'ExportSolution' must not be null.
+--- Managed true
+> {"SolutionName":"f6c5cnosuch","Managed":true}
+  XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+--- Managed false
+> {"SolutionName":"f6c5cnosuch","Managed":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- Managed null
+> {"SolutionName":"f6c5cnosuch","Managed":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'Managed' of operation 'ExportSolution' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'Managed' of operation 'ExportSolution' must not be null.
+--- ExportAutoNumberingSettings true
+> {"SolutionName":"f6c5cnosuch","ExportAutoNumberingSettings":true}
+  XrmdFaultException|0x80040203|400|ExportAutoNumberingSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportAutoNumberingSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportAutoNumberingSettings false
+> {"SolutionName":"f6c5cnosuch","ExportAutoNumberingSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportAutoNumberingSettings null
+> {"SolutionName":"f6c5cnosuch","ExportAutoNumberingSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportCalendarSettings true
+> {"SolutionName":"f6c5cnosuch","ExportCalendarSettings":true}
+  XrmdFaultException|0x80040203|400|ExportCalendarSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportCalendarSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportCalendarSettings false
+> {"SolutionName":"f6c5cnosuch","ExportCalendarSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportCalendarSettings null
+> {"SolutionName":"f6c5cnosuch","ExportCalendarSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportCustomizationSettings true
+> {"SolutionName":"f6c5cnosuch","ExportCustomizationSettings":true}
+  XrmdFaultException|0x80040203|400|ExportCustomizationSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportCustomizationSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportCustomizationSettings false
+> {"SolutionName":"f6c5cnosuch","ExportCustomizationSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportCustomizationSettings null
+> {"SolutionName":"f6c5cnosuch","ExportCustomizationSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportEmailTrackingSettings true
+> {"SolutionName":"f6c5cnosuch","ExportEmailTrackingSettings":true}
+  XrmdFaultException|0x80040203|400|ExportEmailTrackingSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportEmailTrackingSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportEmailTrackingSettings false
+> {"SolutionName":"f6c5cnosuch","ExportEmailTrackingSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportEmailTrackingSettings null
+> {"SolutionName":"f6c5cnosuch","ExportEmailTrackingSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportGeneralSettings true
+> {"SolutionName":"f6c5cnosuch","ExportGeneralSettings":true}
+  XrmdFaultException|0x80040203|400|ExportGeneralSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportGeneralSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportGeneralSettings false
+> {"SolutionName":"f6c5cnosuch","ExportGeneralSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportGeneralSettings null
+> {"SolutionName":"f6c5cnosuch","ExportGeneralSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportMarketingSettings true
+> {"SolutionName":"f6c5cnosuch","ExportMarketingSettings":true}
+  XrmdFaultException|0x80040203|400|ExportMarketingSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportMarketingSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportMarketingSettings false
+> {"SolutionName":"f6c5cnosuch","ExportMarketingSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportMarketingSettings null
+> {"SolutionName":"f6c5cnosuch","ExportMarketingSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportOutlookSynchronizationSettings true
+> {"SolutionName":"f6c5cnosuch","ExportOutlookSynchronizationSettings":true}
+  XrmdFaultException|0x80040203|400|ExportOutlookSynchronizationSettings is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportOutlookSynchronizationSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportOutlookSynchronizationSettings false
+> {"SolutionName":"f6c5cnosuch","ExportOutlookSynchronizationSettings":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportOutlookSynchronizationSettings null
+> {"SolutionName":"f6c5cnosuch","ExportOutlookSynchronizationSettings":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportRelationshipRoles true
+> {"SolutionName":"f6c5cnosuch","ExportRelationshipRoles":true}
+  XrmdFaultException|0x80040203|400|ExportRelationshipRoles is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportRelationshipRoles is not supported: xrmverse has no such organization settings to export.
+--- ExportRelationshipRoles false
+> {"SolutionName":"f6c5cnosuch","ExportRelationshipRoles":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportRelationshipRoles null
+> {"SolutionName":"f6c5cnosuch","ExportRelationshipRoles":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportIsvConfig true
+> {"SolutionName":"f6c5cnosuch","ExportIsvConfig":true}
+  XrmdFaultException|0x80040203|400|ExportIsvConfig is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportIsvConfig is not supported: xrmverse has no such organization settings to export.
+--- ExportIsvConfig false
+> {"SolutionName":"f6c5cnosuch","ExportIsvConfig":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportIsvConfig null
+> {"SolutionName":"f6c5cnosuch","ExportIsvConfig":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportSales true
+> {"SolutionName":"f6c5cnosuch","ExportSales":true}
+  XrmdFaultException|0x80040203|400|ExportSales is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportSales is not supported: xrmverse has no such organization settings to export.
+--- ExportSales false
+> {"SolutionName":"f6c5cnosuch","ExportSales":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportSales null
+> {"SolutionName":"f6c5cnosuch","ExportSales":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportExternalApplications true
+> {"SolutionName":"f6c5cnosuch","ExportExternalApplications":true}
+  XrmdFaultException|0x80040203|400|ExportExternalApplications is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportExternalApplications is not supported: xrmverse has no such organization settings to export.
+--- ExportExternalApplications false
+> {"SolutionName":"f6c5cnosuch","ExportExternalApplications":false}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- ExportExternalApplications null
+> {"SolutionName":"f6c5cnosuch","ExportExternalApplications":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- TargetVersion ""
+> {"SolutionName":"f6c5cnosuch","TargetVersion":""}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- TargetVersion "9.2"
+> {"SolutionName":"f6c5cnosuch","TargetVersion":"9.2"}
+  XrmdFaultException|0x80040203|400|TargetVersion is not supported: xrmverse writes one solution format, not one for version '9.2'.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TargetVersion is not supported: xrmverse writes one solution format, not one for version '9.2'.
+--- ExportComponentsParams {}
+> {"SolutionName":"f6c5cnosuch","ExportComponentsParams":{}}
+  XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+--- ExportComponentsParams null
+> {"SolutionName":"f6c5cnosuch","ExportComponentsParams":null}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+--- Managed true, then TargetVersion "9.2"
+> {"SolutionName":"f6c5cnosuch","Managed":true,"TargetVersion":"9.2"}
+  XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+--- TargetVersion "9.2", then Managed true
+> {"SolutionName":"f6c5cnosuch","TargetVersion":"9.2","Managed":true}
+  XrmdFaultException|0x80040203|400|TargetVersion is not supported: xrmverse writes one solution format, not one for version '9.2'.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|TargetVersion is not supported: xrmverse writes one solution format, not one for version '9.2'.
+--- ExportSales true, then ExportComponentsParams {}
+> {"SolutionName":"f6c5cnosuch","ExportSales":true,"ExportComponentsParams":{}}
+  XrmdFaultException|0x80040203|400|ExportSales is not supported: xrmverse has no such organization settings to export.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportSales is not supported: xrmverse has no such organization settings to export.
+--- ExportComponentsParams {}, then ExportSales true
+> {"SolutionName":"f6c5cnosuch","ExportComponentsParams":{},"ExportSales":true}
+  XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+--- SolutionName missing and Managed true
+> {"Managed":true}
+  XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+==== UninstallSolutionAsync ====
+--- SolutionUniqueName missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- SolutionUniqueName null
+> {"SolutionUniqueName":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionUniqueName' of operation 'UninstallSolutionAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionUniqueName' of operation 'UninstallSolutionAsync' must not be null.
+--- SolutionUniqueName ""
+> {"SolutionUniqueName":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- SolutionUniqueName set
+> {"SolutionUniqueName":"f6c5cnosuch"}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+==== StageAndUpgrade ====
+--- CustomizationFile missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+--- CustomizationFile null
+> {"CustomizationFile":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgrade' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgrade' must not be null.
+--- CustomizationFile ""
+> {"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+--- CustomizationFile not base64
+> {"CustomizationFile":"@@"}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgrade' must be an Edm.Binary (base64).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgrade' must be an Edm.Binary (base64).
+--- CustomizationFile one byte
+> {"CustomizationFile":"AQ=="}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- CustomizationFile a real zip
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+  file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations true
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations false
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations null
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'StageAndUpgrade' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'StageAndUpgrade' must not be null.
+--- PublishWorkflows true
+> {"CustomizationFile":"AQ==","PublishWorkflows":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- PublishWorkflows false
+> {"CustomizationFile":"AQ==","PublishWorkflows":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- PublishWorkflows null
+> {"CustomizationFile":"AQ==","PublishWorkflows":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'StageAndUpgrade' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'StageAndUpgrade' must not be null.
+--- ConvertToManaged true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ConvertToManaged false
+> {"CustomizationFile":"AQ==","ConvertToManaged":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged null
+> {"CustomizationFile":"AQ==","ConvertToManaged":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies true
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies false
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies null
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob true
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob false
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob null
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing true
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing false
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing null
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- LayerDesiredOrder null
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters []
+> {"CustomizationFile":"AQ==","ComponentParameters":[]}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [1]
+> {"CustomizationFile":"AQ==","ComponentParameters":[1]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- ComponentParameters {}
+> {"CustomizationFile":"AQ==","ComponentParameters":{}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- SolutionParameters {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId the empty guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"00000000-0000-0000-0000-000000000000"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters StageSolutionUploadId null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId not a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'StageAndUpgrade' must be an Edm.Guid.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'StageAndUpgrade' must be an Edm.Guid.
+--- SolutionParameters SolutionComponentOptions []
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[]}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters SolutionComponentOptions [{}]
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}]}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters SolutionComponentOptions 5
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":5}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'StageAndUpgrade' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+--- SolutionParameters SolutionComponentOptions null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport false
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":false}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport true
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":true}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport "x"
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'StageAndUpgrade' must be an Edm.Boolean.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'StageAndUpgrade' must be an Edm.Boolean.
+--- SolutionParameters PackageHistoryReference null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters PackageHistoryReference {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":{}}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an unknown property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"Foo":1}}
+  request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+--- SolutionParameters an @odata.type
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters every accepted property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters","StageSolutionUploadId":"00000000-0000-0000-0000-000000000000","SolutionComponentOptions":[],"DeployMissingPackagesBeforeSolutionImport":false,"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters a guid and options together
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}],"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an array
+> {"CustomizationFile":"AQ==","SolutionParameters":[{}]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgrade' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgrade' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- SolutionParameters 5
+> {"CustomizationFile":"AQ==","SolutionParameters":5}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgrade' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgrade' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- ImportJobId the empty guid
+> {"CustomizationFile":"AQ==","ImportJobId":"00000000-0000-0000-0000-000000000000"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportJobId set
+> {"CustomizationFile":"AQ==","ImportJobId":"d0d0d0d0-0000-4000-8000-000f6c5c1400"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged true, then ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ComponentParameters [{}], then ConvertToManaged true
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}],"ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- SolutionParameters a guid, then LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"},"LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- LayerDesiredOrder {}, then SolutionParameters a guid
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{},"SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- CustomizationFile "" and ConvertToManaged true
+> {"ConvertToManaged":true,"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+==== StageAndUpgradeAsync ====
+--- CustomizationFile missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+--- CustomizationFile null
+> {"CustomizationFile":null}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+--- CustomizationFile ""
+> {"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+--- CustomizationFile not base64
+> {"CustomizationFile":"@@"}
+  request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgradeAsync' must be an Edm.Binary (base64).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'CustomizationFile' of operation 'StageAndUpgradeAsync' must be an Edm.Binary (base64).
+--- CustomizationFile one byte
+> {"CustomizationFile":"AQ=="}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- CustomizationFile a real zip
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+  file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations true
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations false
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- OverwriteUnmanagedCustomizations null
+> {"CustomizationFile":"AQ==","OverwriteUnmanagedCustomizations":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'StageAndUpgradeAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'OverwriteUnmanagedCustomizations' of operation 'StageAndUpgradeAsync' must not be null.
+--- PublishWorkflows true
+> {"CustomizationFile":"AQ==","PublishWorkflows":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- PublishWorkflows false
+> {"CustomizationFile":"AQ==","PublishWorkflows":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- PublishWorkflows null
+> {"CustomizationFile":"AQ==","PublishWorkflows":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'StageAndUpgradeAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'PublishWorkflows' of operation 'StageAndUpgradeAsync' must not be null.
+--- ConvertToManaged true
+> {"CustomizationFile":"AQ==","ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ConvertToManaged false
+> {"CustomizationFile":"AQ==","ConvertToManaged":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged null
+> {"CustomizationFile":"AQ==","ConvertToManaged":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies true
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies false
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipProductUpdateDependencies null
+> {"CustomizationFile":"AQ==","SkipProductUpdateDependencies":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob true
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob false
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SkipQueueRibbonJob null
+> {"CustomizationFile":"AQ==","SkipQueueRibbonJob":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing true
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":true}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing false
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":false}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- AsyncRibbonProcessing null
+> {"CustomizationFile":"AQ==","AsyncRibbonProcessing":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- LayerDesiredOrder null
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":null}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters []
+> {"CustomizationFile":"AQ==","ComponentParameters":[]}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]
+> {"CustomizationFile":"AQ==","ComponentParameters":[{"@odata.type":"Microsoft.Dynamics.CRM.connectionreference"}]}
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ComponentParameters [1]
+> {"CustomizationFile":"AQ==","ComponentParameters":[1]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- ComponentParameters {}
+> {"CustomizationFile":"AQ==","ComponentParameters":{}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'ComponentParameters' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.crmbaseentity).
+--- SolutionParameters {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId the empty guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"00000000-0000-0000-0000-000000000000"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters StageSolutionUploadId null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters StageSolutionUploadId not a guid
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'StageAndUpgradeAsync' must be an Edm.Guid.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/StageSolutionUploadId' of operation 'StageAndUpgradeAsync' must be an Edm.Guid.
+--- SolutionParameters SolutionComponentOptions []
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[]}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters SolutionComponentOptions [{}]
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}]}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters SolutionComponentOptions 5
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":5}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/SolutionComponentOptions' of operation 'StageAndUpgradeAsync' must be a Collection(Microsoft.Dynamics.CRM.SolutionComponentOption).
+--- SolutionParameters SolutionComponentOptions null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport false
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":false}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport true
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":true}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters DeployMissingPackagesBeforeSolutionImport "x"
+> {"CustomizationFile":"AQ==","SolutionParameters":{"DeployMissingPackagesBeforeSolutionImport":"x"}}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'StageAndUpgradeAsync' must be an Edm.Boolean.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters/DeployMissingPackagesBeforeSolutionImport' of operation 'StageAndUpgradeAsync' must be an Edm.Boolean.
+--- SolutionParameters PackageHistoryReference null
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters PackageHistoryReference {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"PackageHistoryReference":{}}}
+  request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an unknown property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"Foo":1}}
+  request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The property 'Foo' of parameter 'SolutionParameters' is not a property of Microsoft.Dynamics.CRM.SolutionParameters.
+--- SolutionParameters an @odata.type
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters"}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters every accepted property
+> {"CustomizationFile":"AQ==","SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters","StageSolutionUploadId":"00000000-0000-0000-0000-000000000000","SolutionComponentOptions":[],"DeployMissingPackagesBeforeSolutionImport":false,"PackageHistoryReference":null}}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- SolutionParameters a guid and options together
+> {"CustomizationFile":"AQ==","SolutionParameters":{"SolutionComponentOptions":[{}],"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- SolutionParameters an array
+> {"CustomizationFile":"AQ==","SolutionParameters":[{}]}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgradeAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgradeAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- SolutionParameters 5
+> {"CustomizationFile":"AQ==","SolutionParameters":5}
+  request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgradeAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'SolutionParameters' of operation 'StageAndUpgradeAsync' must be a Microsoft.Dynamics.CRM.SolutionParameters object.
+--- ImportJobId the empty guid
+> {"CustomizationFile":"AQ==","ImportJobId":"00000000-0000-0000-0000-000000000000"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportJobId set
+> {"CustomizationFile":"AQ==","ImportJobId":"d0d0d0d0-0000-4000-8000-000f6c5c1400"}
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+  IEEE754Compatible: file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1400, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ConvertToManaged true, then ComponentParameters [{}]
+> {"CustomizationFile":"AQ==","ConvertToManaged":true,"ComponentParameters":[{}]}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ComponentParameters [{}], then ConvertToManaged true
+> {"CustomizationFile":"AQ==","ComponentParameters":[{}],"ConvertToManaged":true}
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- SolutionParameters a guid, then LayerDesiredOrder {}
+> {"CustomizationFile":"AQ==","SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"},"LayerDesiredOrder":{}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- LayerDesiredOrder {}, then SolutionParameters a guid
+> {"CustomizationFile":"AQ==","LayerDesiredOrder":{},"SolutionParameters":{"StageSolutionUploadId":"d0d0d0d0-0000-4000-8000-000f6c5c1499"}}
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- CustomizationFile "" and ConvertToManaged true
+> {"ConvertToManaged":true,"CustomizationFile":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+==== DeleteAndPromote ====
+--- UniqueName missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+--- UniqueName null
+> {"UniqueName":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'UniqueName' of operation 'DeleteAndPromote' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'UniqueName' of operation 'DeleteAndPromote' must not be null.
+--- UniqueName ""
+> {"UniqueName":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+--- UniqueName set
+> {"UniqueName":"f6c5cnosuch"}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+==== DeleteAndPromoteAsync ====
+--- UniqueName missing
+> {}
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+--- UniqueName null
+> {"UniqueName":null}
+  request: XrmdFaultException|0x80040203|400|The parameter 'UniqueName' of operation 'DeleteAndPromoteAsync' must not be null.
+  IEEE754Compatible: request: XrmdFaultException|0x80040203|400|The parameter 'UniqueName' of operation 'DeleteAndPromoteAsync' must not be null.
+--- UniqueName ""
+> {"UniqueName":""}
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+  IEEE754Compatible: XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+--- UniqueName set
+> {"UniqueName":"f6c5cnosuch"}
+  solution "f6c5cnosuch"
+  IEEE754Compatible: solution "f6c5cnosuch"
+==== SDK requests ====
+--- ImportSolution, a file over 95 MB
+  XrmdFaultException|0x80040375|400|The import file is too large to upload.
+--- ImportSolution, a file of 95 MB
+  file 99614720 bytes, sha256 907246287DC7F85B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, CustomizationFile a string
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+--- ImportSolution, CustomizationFile empty
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolution' is missing or empty.
+--- ImportSolution, ImportJobId a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, OverwriteUnmanagedCustomizations a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, OverwriteUnmanagedCustomizations an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, OverwriteUnmanagedCustomizations true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, PublishWorkflows a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, PublishWorkflows an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, PublishWorkflows true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- ImportSolution, HoldingSolution a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, HoldingSolution an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, HoldingSolution true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- ImportSolution, ConvertToManaged a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, ConvertToManaged an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, ConvertToManaged true
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ImportSolution, IsTemplateMode a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, IsTemplateMode an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, IsTemplateMode true
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- ImportSolution, ComponentParameters an empty EntityCollection
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, ComponentParameters an EntityCollection of one
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ImportSolution, ComponentParameters a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, ComponentParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, SolutionParameters an empty SolutionParameters
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolution, SolutionParameters a SolutionParameters with no option
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolution, SolutionParameters a SolutionParameters with DeployMissingPackagesBeforeSolutionImport
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolution, SolutionParameters a string
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolution, SolutionParameters an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, SolutionParameters an Int32 0
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, SolutionParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, LayerDesiredOrder a LayerDesiredOrder
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- ImportSolution, LayerDesiredOrder a string
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- ImportSolution, LayerDesiredOrder null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, TemplateSuffix an Int32
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, TemplateSuffix an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, a file over 95 MB
+  XrmdFaultException|0x80040375|400|The import file is too large to upload.
+--- ImportSolutionAsync, a file of 95 MB
+  file 99614720 bytes, sha256 907246287DC7F85B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, CustomizationFile a string
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- ImportSolutionAsync, CustomizationFile empty
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'ImportSolutionAsync' is missing or empty.
+--- ImportSolutionAsync, ImportJobId a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, OverwriteUnmanagedCustomizations a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, OverwriteUnmanagedCustomizations an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, OverwriteUnmanagedCustomizations true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, PublishWorkflows a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, PublishWorkflows an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, PublishWorkflows true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, HoldingSolution a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, HoldingSolution an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, HoldingSolution true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- ImportSolutionAsync, ConvertToManaged a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, ConvertToManaged an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, ConvertToManaged true
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- ImportSolutionAsync, IsTemplateMode a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, IsTemplateMode an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, IsTemplateMode true
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- ImportSolutionAsync, ComponentParameters an empty EntityCollection
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, ComponentParameters an EntityCollection of one
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- ImportSolutionAsync, ComponentParameters a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, ComponentParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, SolutionParameters an empty SolutionParameters
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with no option
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolutionAsync, SolutionParameters a SolutionParameters with DeployMissingPackagesBeforeSolutionImport
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolutionAsync, SolutionParameters a string
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- ImportSolutionAsync, SolutionParameters an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, SolutionParameters an Int32 0
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, SolutionParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, LayerDesiredOrder a LayerDesiredOrder
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- ImportSolutionAsync, LayerDesiredOrder a string
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- ImportSolutionAsync, LayerDesiredOrder null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, TemplateSuffix an Int32
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolutionAsync, TemplateSuffix an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, a file over 95 MB
+  XrmdFaultException|0x80040375|400|The import file is too large to upload.
+--- StageAndUpgrade, a file of 95 MB
+  file 99614720 bytes, sha256 907246287DC7F85B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, CustomizationFile a string
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+--- StageAndUpgrade, CustomizationFile empty
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgrade' is missing or empty.
+--- StageAndUpgrade, ImportJobId a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, OverwriteUnmanagedCustomizations a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, OverwriteUnmanagedCustomizations an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, OverwriteUnmanagedCustomizations true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, PublishWorkflows a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, PublishWorkflows an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, PublishWorkflows true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, HoldingSolution a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, HoldingSolution an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, HoldingSolution true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- StageAndUpgrade, ConvertToManaged a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, ConvertToManaged an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, ConvertToManaged true
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- StageAndUpgrade, IsTemplateMode a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, IsTemplateMode an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, IsTemplateMode true
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- StageAndUpgrade, ComponentParameters an empty EntityCollection
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, ComponentParameters an EntityCollection of one
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- StageAndUpgrade, ComponentParameters a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, ComponentParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, SolutionParameters an empty SolutionParameters
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with no option
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgrade, SolutionParameters a SolutionParameters with DeployMissingPackagesBeforeSolutionImport
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgrade, SolutionParameters a string
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgrade, SolutionParameters an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, SolutionParameters an Int32 0
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, SolutionParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, LayerDesiredOrder a LayerDesiredOrder
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- StageAndUpgrade, LayerDesiredOrder a string
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- StageAndUpgrade, LayerDesiredOrder null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, TemplateSuffix an Int32
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, TemplateSuffix an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, a file over 95 MB
+  XrmdFaultException|0x80040375|400|The import file is too large to upload.
+--- StageAndUpgradeAsync, a file of 95 MB
+  file 99614720 bytes, sha256 907246287DC7F85B; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, CustomizationFile a string
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+--- StageAndUpgradeAsync, CustomizationFile empty
+  XrmdFaultException|0x80040203|400|Required parameter 'CustomizationFile' of request 'StageAndUpgradeAsync' is missing or empty.
+--- StageAndUpgradeAsync, ImportJobId a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, OverwriteUnmanagedCustomizations a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, OverwriteUnmanagedCustomizations an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, OverwriteUnmanagedCustomizations true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations true, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, PublishWorkflows a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, PublishWorkflows an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, PublishWorkflows true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, HoldingSolution a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, HoldingSolution an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, HoldingSolution true
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- StageAndUpgradeAsync, ConvertToManaged a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, ConvertToManaged an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, ConvertToManaged true
+  XrmdFaultException|0x80040203|400|ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.
+--- StageAndUpgradeAsync, IsTemplateMode a string "true"
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, IsTemplateMode an Int32 1
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, IsTemplateMode true
+  XrmdFaultException|0x80040203|400|IsTemplateMode is not supported: xrmverse has no solution templates.
+--- StageAndUpgradeAsync, ComponentParameters an empty EntityCollection
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, ComponentParameters an EntityCollection of one
+  XrmdFaultException|0x80040203|400|ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.
+--- StageAndUpgradeAsync, ComponentParameters a string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, ComponentParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, SolutionParameters an empty SolutionParameters
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with an upload id
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with no option
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with an option
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgradeAsync, SolutionParameters a SolutionParameters with DeployMissingPackagesBeforeSolutionImport
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgradeAsync, SolutionParameters a string
+  XrmdFaultException|0x80040203|400|SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.
+--- StageAndUpgradeAsync, SolutionParameters an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, SolutionParameters an Int32 0
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, SolutionParameters null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, LayerDesiredOrder a LayerDesiredOrder
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- StageAndUpgradeAsync, LayerDesiredOrder a string
+  XrmdFaultException|0x80040203|400|LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.
+--- StageAndUpgradeAsync, LayerDesiredOrder null
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, TemplateSuffix an Int32
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, TemplateSuffix an empty string
+  file 1 bytes, sha256 4BF5122F344554C5; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ImportSolution, the typed ImportSolutionRequest
+  file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1403, OverwriteUnmanagedCustomizations true, PublishWorkflows true, HoldingSolution false, Upgrade false
+--- ImportSolution, the typed ImportSolutionRequest with HoldingSolution
+  file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution true, Upgrade false
+--- ImportSolutionAsync, the typed ImportSolutionAsyncRequest
+  file 2697 bytes, sha256 877C68C562D1815B; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1404, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgrade, the typed StageAndUpgradeRequest
+  file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId d0d0d0d0-0000-4000-8000-000f6c5c1405, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- StageAndUpgradeAsync, the typed StageAndUpgradeAsyncRequest
+  file 2711 bytes, sha256 786EB14522AEDD59; ImportOptions ImportJobId null, OverwriteUnmanagedCustomizations false, PublishWorkflows false, HoldingSolution false, Upgrade false
+--- ExportSolution, the typed ExportSolutionRequest
+  solution "f6c5cunmanaged"
+--- ExportSolution, the typed ExportSolutionRequest with every setting false
+  solution "f6c5cunmanaged"
+--- ExportSolution, Managed a string "true"
+  XrmdFaultException|0x80040203|400|The parameter 'Managed' of ExportSolution must be a Boolean, not String ('true').
+--- ExportSolution, ExportCalendarSettings a string "true"
+  XrmdFaultException|0x80040203|400|The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not String ('true').
+--- ExportSolution, Managed an Int32 1
+  XrmdFaultException|0x80040203|400|The parameter 'Managed' of ExportSolution must be a Boolean, not Int32 ('1').
+--- ExportSolution, ExportCalendarSettings an Int32 1
+  XrmdFaultException|0x80040203|400|The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not Int32 ('1').
+--- ExportSolution, Managed an AttributeAuditDetail
+  XrmdFaultException|0x80040203|400|The parameter 'Managed' of ExportSolution must be a Boolean, not AttributeAuditDetail ('Microsoft.Crm.Sdk.Messages.AttributeAuditDetail').
+--- ExportSolution, ExportCalendarSettings an AttributeAuditDetail
+  XrmdFaultException|0x80040203|400|The parameter 'ExportCalendarSettings' of ExportSolution must be a Boolean, not AttributeAuditDetail ('Microsoft.Crm.Sdk.Messages.AttributeAuditDetail').
+--- ExportSolution, Managed null
+  solution "f6c5cunmanaged"
+--- ExportSolution, ExportCalendarSettings null
+  solution "f6c5cunmanaged"
+--- ExportSolution, Managed true
+  XrmdFaultException|0x80040203|400|Managed is not supported: xrmverse exports unmanaged solutions only.
+--- ExportSolution, ExportCalendarSettings true
+  XrmdFaultException|0x80040203|400|ExportCalendarSettings is not supported: xrmverse has no such organization settings to export.
+--- ExportSolution, TargetVersion an Int32
+  solution "f6c5cunmanaged"
+--- ExportSolution, ExportComponentsParams an Int32
+  XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+--- ExportSolution, TargetVersion an ExportComponentsParams
+  solution "f6c5cunmanaged"
+--- ExportSolution, ExportComponentsParams an ExportComponentsParams
+  XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+--- ExportSolution, TargetVersion a string
+  XrmdFaultException|0x80040203|400|TargetVersion is not supported: xrmverse writes one solution format, not one for version 'x'.
+--- ExportSolution, ExportComponentsParams a string
+  XrmdFaultException|0x80040203|400|ExportComponentsParams is not supported: xrmverse exports every component of the solution.
+--- ExportSolution, TargetVersion null
+  solution "f6c5cunmanaged"
+--- ExportSolution, ExportComponentsParams null
+  solution "f6c5cunmanaged"
+--- ExportSolution, SolutionName an Int32
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+--- UninstallSolutionAsync, SolutionUniqueName an Int32
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- DeleteAndPromote, UniqueName an Int32
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+--- DeleteAndPromoteAsync, UniqueName an Int32
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+--- ExportSolution, SolutionName null
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+--- UninstallSolutionAsync, SolutionUniqueName null
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- DeleteAndPromote, UniqueName null
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+--- DeleteAndPromoteAsync, UniqueName null
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+--- ExportSolution, SolutionName empty
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.
+--- UninstallSolutionAsync, SolutionUniqueName empty
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- DeleteAndPromote, UniqueName empty
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.
+--- DeleteAndPromoteAsync, UniqueName empty
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromoteAsync' is missing.
+--- ExportSolution, an unknown parameter
+  XrmdFaultException|0x80040203|400|The parameter 'Foo' of ExportSolution is not supported by xrmverse.
+--- ExportSolution, solutionname in another casing
+  XrmdFaultException|0x80040203|400|The parameter 'solutionname' of ExportSolution is not supported by xrmverse.
+--- UninstallSolutionAsync, the typed UninstallSolutionAsyncRequest
+  solution "f6c5cmanaged"
+--- DeleteAndPromote, the typed DeleteAndPromoteRequest
+  solution "f6c5cmanaged"
+--- DeleteAndPromoteAsync, the typed DeleteAndPromoteAsyncRequest
+  solution "f6c5cmanaged"
+--- UninstallSolutionAsync, solutionuniquename in another casing
+  XrmdFaultException|0x80040203|400|Required parameter 'SolutionUniqueName' of request 'UninstallSolutionAsync' is missing.
+--- DeleteAndPromote, uniquename in another casing
+  XrmdFaultException|0x80040203|400|Required parameter 'UniqueName' of request 'DeleteAndPromote' is missing.

@@ -184,14 +184,14 @@ public class FileRoutingTests
     public void Int64_strings_need_IEEE754Compatible()
     {
         var json = JsonNode.Parse("""{ "Offset": "5000000000", "BlockLength": "-1", "FileContinuationToken": "t" }""")!.AsObject();
-        var request = ActionController.ToRequest("DownloadBlock", json, new FakeStore(), ieee754Compatible: true);
+        var request = ActionController.ToDoorRequest("DownloadBlock", json, new FakeStore(), ieee754Compatible: true);
         request["Offset"].Should().Be(5000000000L);
         request["BlockLength"].Should().Be(-1L);
 
-        var act = () => ActionController.ToRequest("DownloadBlock", json, new FakeStore());
+        var act = () => ActionController.ToDoorRequest("DownloadBlock", json, new FakeStore());
         act.Should().Throw<XrmdFaultException>().Where(e => e.HttpStatus == 400 && e.Message.Contains("'Offset'") && e.Message.Contains("IEEE754Compatible"));
         var notNumber = JsonNode.Parse("""{ "Offset": "x", "BlockLength": 1, "FileContinuationToken": "t" }""")!.AsObject();
-        var bad = () => ActionController.ToRequest("DownloadBlock", notNumber, new FakeStore(), ieee754Compatible: true);
+        var bad = () => ActionController.ToDoorRequest("DownloadBlock", notNumber, new FakeStore(), ieee754Compatible: true);
         bad.Should().Throw<XrmdFaultException>().Where(e => e.Message.Contains("'Offset'"));
     }
 
@@ -224,12 +224,12 @@ public class FileRoutingTests
     {
         var store = new FakeStore(new EntityMetadata { LogicalName = "account", EntitySetName = "accounts" });
         var id = Guid.Parse("0b6c7f2e-91d4-4f0e-8a11-2b3c4d5e6f70");
-        OrganizationRequest Translate(string action, string json) => ActionController.ToRequest(action, JsonNode.Parse(json)!.AsObject(), store);
+        Xrmd.Model.Messages.Request Translate(string action, string json) => ActionController.ToDoorRequest(action, JsonNode.Parse(json)!.AsObject(), store);
 
         var init = Translate("InitializeFileBlocksUpload", $$"""
             { "Target": { "accountid": "{{id}}", "@odata.type": "Microsoft.Dynamics.CRM.account" }, "FileName": "a.pdf", "FileAttributeName": "new_doc" }
             """);
-        init["Target"].Should().BeEquivalentTo(new EntityReference("account", id));
+        init["Target"].Should().BeOfType<Xrmd.Model.Records.RecordReference>().Which.Should().BeEquivalentTo(new Xrmd.Model.Records.RecordReference { LogicalName = "account", Id = id });
         init["FileName"].Should().Be("a.pdf");
         init["FileAttributeName"].Should().Be("new_doc");
 

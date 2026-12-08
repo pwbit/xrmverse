@@ -13,14 +13,14 @@ using Xrmd.Model.Messages;
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// The fourteen operations of <c>ActionController</c> sent through the organization service's model door send the model twin of the
+/// The operations of <c>ActionController</c> sent through the organization service's model door send the model twin of the
 /// request today's routes sent (S.2f6c5a, Decision 6): for each input, the request a route builds (reached through the parsers the
 /// route calls: <see cref="ActionController.ToDoorRequest"/> for an action, <see cref="ActionController.ParseImportJobId"/>,
 /// <see cref="ActionController.ParseGuidParameter"/> and <c>ToStringFunctionParameters</c> for a function, each answered by
 /// <c>DoorRequest</c>, and <c>DoorRequest</c> with no parameter for a patch action) is <see cref="SdkMessages.ToModel(OrganizationRequest)"/>
-/// of today's SDK request (built by <see cref="ActionController.ToRequest"/>, or written here with today's SDK values for the functions
+/// of today's SDK request (built by the frozen <see cref="ActionRequestsAsBefore.ToRequest"/>, or written here with today's SDK values for the functions
 /// and the patch actions): the same name, the same keys in order, equal values of the same CLR types. A function input with two faults
-/// answers today's first text; a POST of a door action reaches the model door, a POST of any other action the SDK member. The private
+/// answers today's first text; a POST of every action reaches the model door. The private
 /// members are called by reflection. Fixed ids <c>d0d0d0d0-0000-4000-8000-000f6c5a{n:D4}</c>,
 /// n from 7200 to 7299.
 /// </summary>
@@ -202,7 +202,7 @@ public class UnboundDoorRequestTests
                 var label = $"{action} {json} ieee={ieee}";
                 OrganizationRequest? today = null;
                 Request? door = null;
-                var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                var todayFault = Thrown(() => today = ActionRequestsAsBefore.ToRequest(action, Body(json), Store, ieee));
                 var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
                 Describe(doorFault).Should().Be(Describe(todayFault), label);
                 if (today is null || door is null)
@@ -351,7 +351,7 @@ public class UnboundDoorRequestTests
     /// <summary>
     /// Each body of PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent (<see cref="ComponentBodies"/>) that builds
     /// a request builds through <see cref="ActionController.ToDoorRequest"/> the model twin of today's request
-    /// (<see cref="SdkMessages.ToModel(OrganizationRequest)"/> of <see cref="ActionController.ToRequest"/>): the same name, the same keys in
+    /// (<see cref="SdkMessages.ToModel(OrganizationRequest)"/> of <see cref="ActionRequestsAsBefore.ToRequest"/>): the same name, the same keys in
     /// order, equal values of the same CLR types; each body today refuses is refused alike, the same exception type and text
     /// (S.2f6c5b1, Decision 6).
     /// </summary>
@@ -368,7 +368,7 @@ public class UnboundDoorRequestTests
                 var label = $"{action} {json} ieee={ieee}";
                 OrganizationRequest? today = null;
                 Request? door = null;
-                var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                var todayFault = Thrown(() => today = ActionRequestsAsBefore.ToRequest(action, Body(json), Store, ieee));
                 var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
                 Describe(doorFault).Should().Be(Describe(todayFault), label);
                 if (today is null || door is null)
@@ -500,8 +500,8 @@ public class UnboundDoorRequestTests
     /// <summary>
     /// Each body of InsertOptionValue and UpdateOptionValue (<see cref="OptionBodies"/>) that builds a request builds through
     /// <see cref="ActionController.ToDoorRequest"/> the model twin of today's request (<see cref="SdkMessages.ToModel(OrganizationRequest)"/>
-    /// of <see cref="ActionController.ToRequest"/>, each SDK <see cref="Label"/> as its model <c>SdkTwin.Model(label)</c>, the conversion of
-    /// the SDK member's shim): the same name, the same keys in order, equal values of the same CLR types; each body today refuses is
+    /// of <see cref="ActionRequestsAsBefore.ToRequest"/>, each SDK <see cref="Label"/> as <see cref="ActionRequestsAsBefore.DoorValueOf"/>
+    /// maps it, its model <c>SdkTwin.Model(label)</c>, the conversion of the SDK member's shim): the same name, the same keys in order, equal values of the same CLR types; each body today refuses is
     /// refused alike, the same exception type and text (S.2f6c5b2, Decision 7).
     /// </summary>
     [Fact]
@@ -518,7 +518,7 @@ public class UnboundDoorRequestTests
                 var label = $"{action} {json} ieee={ieee}";
                 OrganizationRequest? today = null;
                 Request? door = null;
-                var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                var todayFault = Thrown(() => today = ActionRequestsAsBefore.ToRequest(action, Body(json), Store, ieee));
                 var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
                 Describe(doorFault).Should().Be(Describe(todayFault), label);
                 if (today is null || door is null)
@@ -530,9 +530,9 @@ public class UnboundDoorRequestTests
                 door.Name.Should().Be(expected.Name, label);
                 door.Name.Should().Be(today.RequestName, label);
                 door.Parameters.Keys.Should().Equal(expected.Parameters.Keys, label);
-                foreach (var (key, sdkValue) in expected.Parameters)
+                foreach (var (key, sdkValue) in today.Parameters)
                 {
-                    var value = sdkValue is Label sdkLabel ? Xrmd.Metadata.Sdk.SdkTwin.Model(sdkLabel) : sdkValue;
+                    var value = ActionRequestsAsBefore.DoorValueOf(sdkValue);
                     if (sdkValue is Label) labels++;
                     (door.Parameters[key]?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
                     door.Parameters[key].Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
@@ -545,6 +545,254 @@ public class UnboundDoorRequestTests
         compared.Should().BeGreaterThan(100);
         refused.Should().BeGreaterThan(100);
         labels.Should().BeGreaterThan(100);
+    }
+
+    // ---- the solution actions (S.2f6c5c) ---------------------------------------------------------------------------------------
+
+    /// <summary>A fixed id of the solution inputs: <c>d0d0d0d0-0000-4000-8000-000f6c5c{n:D4}</c>, 7200 to 7299.</summary>
+    private static Guid SolutionFixed(int n) =>
+        n is >= 7200 and <= 7299
+            ? Guid.Parse(string.Create(CultureInfo.InvariantCulture, $"d0d0d0d0-0000-4000-8000-000f6c5c{n:D4}"))
+            : throw new ArgumentOutOfRangeException(nameof(n), n, "The solution inputs take the ids 7200 to 7299.");
+
+    /// <summary>A small zip (an empty archive), in base64: a file the readers take as they take any file.</summary>
+    private const string Zip = "UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==";
+
+    /// <summary>One byte, in base64.</summary>
+    private const string OneByte = "AQ==";
+
+    /// <summary>The <c>SolutionParameters</c> bodies of Review Focus 1, each with a label.</summary>
+    private static IEnumerable<(string Label, JsonNode? Body)> StagingBodies(Guid upload) =>
+    [
+        ("{}", new JsonObject()),
+        ("StageSolutionUploadId the empty guid", new JsonObject { ["StageSolutionUploadId"] = Guid.Empty.ToString("D") }),
+        ("StageSolutionUploadId a guid", new JsonObject { ["StageSolutionUploadId"] = upload.ToString("D") }),
+        ("StageSolutionUploadId null", new JsonObject { ["StageSolutionUploadId"] = null }),
+        ("StageSolutionUploadId not a guid", new JsonObject { ["StageSolutionUploadId"] = "x" }),
+        ("SolutionComponentOptions []", new JsonObject { ["SolutionComponentOptions"] = new JsonArray() }),
+        ("SolutionComponentOptions [{}]", new JsonObject { ["SolutionComponentOptions"] = new JsonArray(new JsonObject()) }),
+        ("SolutionComponentOptions [{}, {}]", new JsonObject { ["SolutionComponentOptions"] = new JsonArray(new JsonObject(), new JsonObject()) }),
+        ("SolutionComponentOptions 5", new JsonObject { ["SolutionComponentOptions"] = 5 }),
+        ("SolutionComponentOptions null", new JsonObject { ["SolutionComponentOptions"] = null }),
+        ("DeployMissingPackagesBeforeSolutionImport false", new JsonObject { ["DeployMissingPackagesBeforeSolutionImport"] = false }),
+        ("DeployMissingPackagesBeforeSolutionImport true", new JsonObject { ["DeployMissingPackagesBeforeSolutionImport"] = true }),
+        ("DeployMissingPackagesBeforeSolutionImport \"x\"", new JsonObject { ["DeployMissingPackagesBeforeSolutionImport"] = "x" }),
+        ("DeployMissingPackagesBeforeSolutionImport null", new JsonObject { ["DeployMissingPackagesBeforeSolutionImport"] = null }),
+        ("PackageHistoryReference null", new JsonObject { ["PackageHistoryReference"] = null }),
+        ("PackageHistoryReference {}", new JsonObject { ["PackageHistoryReference"] = new JsonObject() }),
+        ("an unknown property", new JsonObject { ["Foo"] = 1 }),
+        ("an @odata.type", new JsonObject { ["@odata.type"] = $"#{Ns}.SolutionParameters" }),
+        ("every accepted property", new JsonObject
+        {
+            ["@odata.type"] = $"#{Ns}.SolutionParameters", ["StageSolutionUploadId"] = Guid.Empty.ToString("D"), ["SolutionComponentOptions"] = new JsonArray(),
+            ["DeployMissingPackagesBeforeSolutionImport"] = false, ["PackageHistoryReference"] = null,
+        }),
+        ("a guid and options together", new JsonObject { ["SolutionComponentOptions"] = new JsonArray(new JsonObject()), ["StageSolutionUploadId"] = upload.ToString("D") }),
+        ("an array", new JsonArray(new JsonObject())),
+        ("5", 5),
+    ];
+
+    /// <summary>The parameters of a file message (ImportSolution, StageAndUpgrade and their async forms), with a valid value of each.</summary>
+    private static ComponentParameter[] FileParameters(bool upgrade)
+    {
+        ComponentParameter Flag(string name) => new(name, () => false, () => "false", () => true, "Edm.Boolean");
+        return
+        [
+            Flag("OverwriteUnmanagedCustomizations"), Flag("PublishWorkflows"),
+            new("CustomizationFile", () => Zip, () => 1, () => OneByte, "Edm.Binary"),
+            new("ImportJobId", () => SolutionFixed(7200).ToString("D"), () => 5, () => SolutionFixed(7201).ToString("D"), "Edm.Guid"),
+            Flag("ConvertToManaged"), Flag("SkipProductUpdateDependencies"),
+            .. upgrade ? [] : (ComponentParameter[])[Flag("HoldingSolution")],
+            Flag("SkipQueueRibbonJob"), Flag("AsyncRibbonProcessing"),
+            new("ComponentParameters", () => new JsonArray(), () => "x", () => new JsonArray(new JsonObject()), $"Collection({Ns}.crmbaseentity)"),
+            new("SolutionParameters", () => new JsonObject(), () => 5, () => new JsonObject { ["StageSolutionUploadId"] = SolutionFixed(7202).ToString("D") }, $"#{Ns}.SolutionParameters"),
+            new("LayerDesiredOrder", () => new JsonObject(), () => 5, () => new JsonObject(), $"#{Ns}.LayerDesiredOrder"),
+            .. upgrade
+                ? []
+                : (ComponentParameter[])
+                [
+                    Flag("IsTemplateMode"), new("TemplateSuffix", () => "x", () => 1, () => "", "Edm.String"),
+                    new("TemplateDisplayNamePrefix", () => "x", () => 1, () => "", "Edm.String"), Flag("StageAndUpgrade"), Flag("SchemaUpdatesOnly"),
+                ],
+        ];
+    }
+
+    private static readonly string[] ExportSettings =
+    [
+        "ExportAutoNumberingSettings", "ExportCalendarSettings", "ExportCustomizationSettings", "ExportEmailTrackingSettings", "ExportGeneralSettings",
+        "ExportMarketingSettings", "ExportOutlookSynchronizationSettings", "ExportRelationshipRoles", "ExportIsvConfig", "ExportSales",
+        "ExportExternalApplications",
+    ];
+
+    /// <summary>
+    /// The POST bodies of the eight solution actions (Review Focus 1 and 2 of S.2f6c5c): for each, each parameter missing, <c>null</c>, of
+    /// another JSON type, with an annotation, in another casing and given twice, an unknown parameter, the parameters in reverse order;
+    /// for the four file messages <c>CustomizationFile</c> missing, <c>null</c>, <c>""</c>, not base64, one byte, a zip, each Boolean option
+    /// <c>true</c>, <c>false</c>, <c>null</c> (<c>StageAndUpgrade</c> and <c>SchemaUpdatesOnly</c> included), the template options
+    /// <c>""</c> and <c>"x"</c>, <c>LayerDesiredOrder</c> <c>{}</c> and <c>null</c>, the <c>ComponentParameters</c> and
+    /// <c>SolutionParameters</c> bodies, <c>ImportJobId</c> empty and set, two refused options together in both orders; for ExportSolution
+    /// each setting <c>true</c>, <c>false</c>, <c>null</c>, <c>TargetVersion</c> <c>""</c> and <c>"9.2"</c>, <c>ExportComponentsParams</c>
+    /// <c>{}</c> and <c>null</c>, <c>SolutionName</c> missing, <c>null</c> and <c>""</c>; the names of the promote and uninstall actions
+    /// missing, <c>null</c>, <c>""</c> and set; <c>{}</c>; with and without <c>IEEE754Compatible</c>.
+    /// </summary>
+    private static IEnumerable<(string Action, string Json, bool Ieee754)> SolutionBodies()
+    {
+        var bodies = new List<(string, string)>();
+        foreach (var action in new[] { "ImportSolution", "ImportSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync" })
+        {
+            var upgrade = action.StartsWith("StageAndUpgrade", StringComparison.Ordinal);
+            bodies.AddRange(ByOne(FileParameters(upgrade)).Select(b => (action, b)));
+            string B(params (string, JsonNode?)[] more) => Raw([("CustomizationFile", OneByte), .. more]);
+            bodies.Add((action, "{}"));
+            bodies.Add((action, Raw(("CustomizationFile", null))));
+            bodies.Add((action, Raw(("CustomizationFile", ""))));
+            bodies.Add((action, Raw(("CustomizationFile", "@@"))));
+            bodies.Add((action, B()));
+            bodies.Add((action, Raw(("CustomizationFile", Zip))));
+            string[] flags = upgrade
+                ? ["OverwriteUnmanagedCustomizations", "PublishWorkflows", "ConvertToManaged", "SkipProductUpdateDependencies", "SkipQueueRibbonJob", "AsyncRibbonProcessing"]
+                : ["OverwriteUnmanagedCustomizations", "PublishWorkflows", "ConvertToManaged", "SkipProductUpdateDependencies", "HoldingSolution", "SkipQueueRibbonJob",
+                   "AsyncRibbonProcessing", "IsTemplateMode", "StageAndUpgrade", "SchemaUpdatesOnly"];
+            foreach (var flag in flags)
+                foreach (var value in new JsonNode?[] { true, false, null })
+                    bodies.Add((action, B((flag, value))));
+            if (!upgrade)
+                foreach (var template in new[] { "TemplateSuffix", "TemplateDisplayNamePrefix" })
+                    foreach (var value in new[] { "", "x" })
+                        bodies.Add((action, B((template, value))));
+            bodies.Add((action, B(("LayerDesiredOrder", new JsonObject()))));
+            bodies.Add((action, B(("LayerDesiredOrder", null))));
+            foreach (var components in new JsonNode?[]
+                     {
+                         new JsonArray(), new JsonArray(new JsonObject()), new JsonArray(new JsonObject { ["@odata.type"] = $"{Ns}.connectionreference" }),
+                         new JsonArray(new JsonObject { ["@odata.type"] = $"#{Ns}.connectionreference" }, new JsonObject()),
+                         new JsonArray(new JsonObject { ["@odata.type"] = 5 }), new JsonArray(1), new JsonArray((JsonNode?)null), new JsonObject(), null,
+                     })
+                bodies.Add((action, B(("ComponentParameters", components))));
+            foreach (var (_, staging) in StagingBodies(SolutionFixed(7203))) bodies.Add((action, B(("SolutionParameters", staging))));
+            bodies.Add((action, B(("ImportJobId", Guid.Empty.ToString("D")))));
+            bodies.Add((action, B(("ImportJobId", SolutionFixed(7204).ToString("D")))));
+            bodies.Add((action, B(("ConvertToManaged", true), ("ComponentParameters", new JsonArray(new JsonObject())))));
+            bodies.Add((action, B(("ComponentParameters", new JsonArray(new JsonObject())), ("ConvertToManaged", true))));
+            bodies.Add((action, B(("SolutionParameters", new JsonObject { ["StageSolutionUploadId"] = SolutionFixed(7205).ToString("D") }), ("LayerDesiredOrder", new JsonObject()))));
+            bodies.Add((action, B(("LayerDesiredOrder", new JsonObject()), ("SolutionParameters", new JsonObject { ["StageSolutionUploadId"] = SolutionFixed(7205).ToString("D") }))));
+            bodies.Add((action, Raw(("ConvertToManaged", true), ("CustomizationFile", ""))));
+            if (!upgrade)
+            {
+                bodies.Add((action, B(("IsTemplateMode", true), ("TemplateSuffix", "x"))));
+                bodies.Add((action, B(("TemplateSuffix", "x"), ("IsTemplateMode", true))));
+                bodies.Add((action, B(("StageAndUpgrade", true), ("ConvertToManaged", true))));
+                bodies.Add((action, B(("ConvertToManaged", true), ("StageAndUpgrade", true))));
+            }
+        }
+
+        ComponentParameter ExportFlag(string name) => new(name, () => false, () => 0, () => true, "Edm.Boolean");
+        ComponentParameter[] export =
+        [
+            new("SolutionName", () => "f6c5cunmanaged", () => 1, () => "f6c5cother", "Edm.String"),
+            ExportFlag("Managed"),
+            new("TargetVersion", () => "9.2", () => 9.2, () => "", "Edm.String"),
+            .. ExportSettings.Select(ExportFlag),
+            new("ExportComponentsParams", () => new JsonObject(), () => 5, () => new JsonObject(), $"#{Ns}.ExportComponentsParams"),
+        ];
+        bodies.AddRange(ByOne(export).Select(b => ("ExportSolution", b)));
+        string E(params (string, JsonNode?)[] more) => Raw([("SolutionName", "f6c5cunmanaged"), .. more]);
+        bodies.Add(("ExportSolution", "{}"));
+        bodies.Add(("ExportSolution", Raw(("SolutionName", ""))));
+        bodies.Add(("ExportSolution", Raw(("SolutionName", null))));
+        foreach (var setting in ExportSettings.Prepend("Managed"))
+            foreach (var value in new JsonNode?[] { true, false, null })
+                bodies.Add(("ExportSolution", E((setting, value))));
+        bodies.Add(("ExportSolution", E(("TargetVersion", ""))));
+        bodies.Add(("ExportSolution", E(("TargetVersion", "9.2"))));
+        bodies.Add(("ExportSolution", E(("TargetVersion", null))));
+        bodies.Add(("ExportSolution", E(("ExportComponentsParams", new JsonObject()))));
+        bodies.Add(("ExportSolution", E(("ExportComponentsParams", new JsonObject { ["Foo"] = 1 }))));
+        bodies.Add(("ExportSolution", E(("ExportComponentsParams", null))));
+        bodies.Add(("ExportSolution", E(("ExportComponentsParams", new JsonArray()))));
+        bodies.Add(("ExportSolution", E(("Managed", true), ("TargetVersion", "9.2"))));
+        bodies.Add(("ExportSolution", E(("TargetVersion", "9.2"), ("Managed", true))));
+        bodies.Add(("ExportSolution", E(("ExportSales", true), ("ExportComponentsParams", new JsonObject()))));
+        bodies.Add(("ExportSolution", E(("ExportComponentsParams", new JsonObject()), ("ExportSales", true))));
+        bodies.Add(("ExportSolution", Raw(("Managed", true))));
+
+        foreach (var (action, parameter) in new[]
+                 {
+                     ("UninstallSolutionAsync", "SolutionUniqueName"), ("DeleteAndPromote", "UniqueName"), ("DeleteAndPromoteAsync", "UniqueName"),
+                 })
+        {
+            bodies.AddRange(ByOne([new(parameter, () => "f6c5cmanaged", () => 1, () => "f6c5cother", "Edm.String")]).Select(b => (action, b)));
+            bodies.Add((action, "{}"));
+            bodies.Add((action, Raw((parameter, ""))));
+            bodies.Add((action, Raw((parameter, "f6c5cnosuch"))));
+            bodies.Add((action, Raw(("@odata.context", "x"), (parameter, "f6c5cmanaged"))));
+        }
+        foreach (var (action, json) in bodies)
+            foreach (var ieee in new[] { false, true })
+                yield return (action, json, ieee);
+    }
+
+    /// <summary>
+    /// Each body of the eight solution actions (<see cref="SolutionBodies"/>) that builds a request builds through
+    /// <see cref="ActionController.ToDoorRequest"/> the model twin of the request the frozen builder
+    /// (<see cref="ActionRequestsAsBefore.ToRequest"/>) builds: <see cref="SdkMessages.ToModel(OrganizationRequest)"/> of it, each value as
+    /// <see cref="ActionRequestsAsBefore.DoorValueOf"/> maps it (the same name, the same keys in order, equal values of the same CLR types);
+    /// each body the frozen builder refuses is refused alike, the same exception type and text. Among them, a <c>SolutionParameters</c>
+    /// with <c>DeployMissingPackagesBeforeSolutionImport</c> <c>true</c> or with a <c>PackageHistoryReference</c>, which the model value
+    /// cannot carry, is refused by the Web API's reader before any request reaches the door (S.2f6c5c, Decision 6).
+    /// </summary>
+    [Fact]
+    public void Solution_requests_are_the_model_twins_of_todays()
+    {
+        var compared = 0;
+        var refused = 0;
+        var actions = new HashSet<string>();
+        var kinds = new HashSet<string>();
+        using (new AssertionScope())
+        {
+            foreach (var (action, json, ieee) in SolutionBodies())
+            {
+                var label = $"{action} {json} ieee={ieee}";
+                OrganizationRequest? today = null;
+                Request? door = null;
+                var todayFault = Thrown(() => today = ActionRequestsAsBefore.ToRequest(action, Body(json), Store, ieee));
+                var doorFault = Thrown(() => door = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
+                Describe(doorFault).Should().Be(Describe(todayFault), label);
+                if (today is null || door is null)
+                {
+                    refused++;
+                    continue;
+                }
+                var expected = today.ToModel();
+                door.Name.Should().Be(expected.Name, label);
+                door.Name.Should().Be(today.RequestName, label);
+                door.Parameters.Keys.Should().Equal(expected.Parameters.Keys, label);
+                foreach (var (key, sdkValue) in today.Parameters)
+                {
+                    var value = ActionRequestsAsBefore.DoorValueOf(sdkValue);
+                    var actual = ActionRequestsAsBefore.Compared(door.Parameters[key]);
+                    if (actual is SolutionStagingValue or OpaqueValue or Xrmd.Model.Records.RecordCollection) kinds.Add(actual.GetType().Name);
+                    (actual?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
+                    actual.Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
+                }
+                actions.Add(action);
+                compared++;
+            }
+
+            foreach (var action in new[] { "ImportSolution", "ImportSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync" })
+                foreach (var staging in new[] { """{ "DeployMissingPackagesBeforeSolutionImport": true }""", """{ "PackageHistoryReference": {} }""" })
+                {
+                    var fault = Thrown(() => ActionController.ToDoorRequest(action, Body($$"""{ "CustomizationFile": "{{OneByte}}", "SolutionParameters": {{staging}} }"""), Store));
+                    var x = fault.Should().BeOfType<XrmdFaultException>($"{action} {staging}").Which;
+                    x.HttpStatus.Should().Be(400, $"{action} {staging}");
+                    x.Message.Should().Be(Xrmd.Solution.SolutionImporter.SolutionParametersNotSupported, $"{action} {staging}");
+                }
+        }
+        actions.Should().BeEquivalentTo(["ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade",
+            "StageAndUpgradeAsync", "DeleteAndPromote", "DeleteAndPromoteAsync"]);
+        kinds.Should().BeEquivalentTo(["SolutionStagingValue", "OpaqueValue", "RecordCollection"]);
+        compared.Should().BeGreaterThan(300);
+        refused.Should().BeGreaterThan(300);
     }
 
     /// <summary>
@@ -590,12 +838,11 @@ public class UnboundDoorRequestTests
 
     /// <summary>
     /// <c>PostAsync</c> sends each of the door actions to the organization service's model door (<c>ExecuteAsync(Request)</c>,
-    /// never the SDK member), and <c>PatchAsync</c> each patch action; the actions not on the door yet still reach the SDK member
-    /// (<c>ExecuteAsync(OrganizationRequest)</c>). The service is an uninitialized <see cref="Xrmd.Core.OrganizationService"/>: its first
-    /// check fails on the missing collaborator, and the fault's stack shows which member was entered (S.2f6c5a, Decision 6). PublishXml,
-    /// PublishAllXml, AddSolutionComponent and RemoveSolutionComponent are door actions now (S.2f6c5b1, Decision 6), and InsertOptionValue
-    /// and UpdateOptionValue too (S.2f6c5b2, Decision 8), so fourteen actions reach the door; DeleteAndPromote remains the example of the
-    /// SDK member.
+    /// never the SDK member, <c>ExecuteAsync(OrganizationRequest)</c>), and <c>PatchAsync</c> each patch action. The service is an
+    /// uninitialized <see cref="Xrmd.Core.OrganizationService"/>: its first check fails on the missing collaborator, and the fault's stack
+    /// shows which member was entered (S.2f6c5a, Decision 6). PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
+    /// are door actions (S.2f6c5b1, Decision 6), InsertOptionValue and UpdateOptionValue too (S.2f6c5b2, Decision 8), and the eight
+    /// solution actions (S.2f6c5c, Decision 8): every action of the controller reaches the door, the twenty-two posted here.
     /// </summary>
     [Fact]
     public async Task Door_posts_reach_the_model_door()
@@ -614,7 +861,14 @@ public class UnboundDoorRequestTests
             ("GetTrackingTokenEmail", "{}", true),
             ("UpdateOptionValue", """{ "EntityLogicalName": "account", "AttributeLogicalName": "x", "Value": 1 }""", true),
             ("InsertOptionValue", """{ "OptionSetName": "x", "Label": { "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }] } }""", true),
-            ("DeleteAndPromote", """{ "UniqueName": "f6c5a" }""", false),
+            ("DeleteAndPromote", """{ "UniqueName": "f6c5a" }""", true),
+            ("ImportSolution", """{ "CustomizationFile": "AQID" }""", true),
+            ("ImportSolutionAsync", """{ "CustomizationFile": "AQID" }""", true),
+            ("ExportSolution", """{ "SolutionName": "f6c5a", "Managed": false }""", true),
+            ("UninstallSolutionAsync", """{ "SolutionUniqueName": "f6c5a" }""", true),
+            ("StageAndUpgrade", """{ "CustomizationFile": "AQID" }""", true),
+            ("StageAndUpgradeAsync", """{ "CustomizationFile": "AQID" }""", true),
+            ("DeleteAndPromoteAsync", """{ "UniqueName": "f6c5a" }""", true),
             ("PublishAllXml", "{}", true),
             ("PublishXml", """{ "ParameterXml": "<importexportxml/>" }""", true),
             ("AddSolutionComponent", $$"""{ "ComponentId": "{{Id}}", "ComponentType": 61, "SolutionUniqueName": "f6c5a" }""", true),
@@ -635,7 +889,7 @@ public class UnboundDoorRequestTests
                 Entered(fault, patch).Should().Be("model door", patch);
             }
         }
-        doors.Should().Be(14);
+        doors.Should().Be(22);
     }
 
     private static Microsoft.AspNetCore.Http.DefaultHttpContext Context(string json)

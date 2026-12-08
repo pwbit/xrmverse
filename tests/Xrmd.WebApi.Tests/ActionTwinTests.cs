@@ -16,11 +16,11 @@ using Xrmd.Model.Messages;
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// <c>ActionController</c> reads an action's parameters in one place (<c>ReadParameters</c>, with a
-/// <c>model</c> flag), from which the SDK <see cref="ActionController.ToRequest"/> and the model <see cref="ActionController.ToDoorRequest"/>
-/// are filled, and writes an operation's answer from the model response (<c>ResponseJson</c>), the SDK <c>Respond</c> reaching it through
-/// <see cref="SdkMessages.ToModel(OrganizationResponse)"/> (S.2f6c5a, Decisions 6 and 7). Each is compared with a written-out copy of today's code
-/// (<see cref="ToRequestAsBefore"/>, <see cref="RespondAsBefore"/>) over every operation of the file, the bodies of
+/// <c>ActionController</c> reads an action's parameters in one place (<c>ReadParameters</c>), from which the model
+/// <see cref="ActionController.ToDoorRequest"/> is filled, and writes an operation's answer from the model response (<c>ResponseJson</c>)
+/// (S.2f6c5a, Decisions 6 and 7; the SDK request and the SDK <c>Respond</c> gone, S.2f6c5c, Decision 7). Each is compared with a
+/// written-out copy of the SDK code it replaced (<see cref="ToRequestAsBefore"/>, <see cref="RespondAsBefore"/>, the latter fed the SDK
+/// response whose <see cref="SdkMessages.ToModel(OrganizationResponse)"/> the writer gets) over every operation of the file, the bodies of
 /// <c>ActionRoutingTests</c> and <c>FileRoutingTests</c> and a value, a <c>null</c>, a value of the wrong type and an annotation of each
 /// parameter, with <c>IEEE754Compatible</c> on and off; the answers over a value of each kind the writer takes. The private members are
 /// called by reflection.
@@ -36,7 +36,8 @@ public class ActionTwinTests
 
     /// <summary>
     /// The operations sent through the organization service's model door, in the enum's order: the fourteen of S.2f6c5a (Decision 6) and
-    /// the publish and solution component actions (S.2f6c5b1, Decision 6), then the option value actions (S.2f6c5b2, Decision 8).
+    /// the publish and solution component actions (S.2f6c5b1, Decision 6), then the option value actions (S.2f6c5b2, Decision 8), then the
+    /// eight solution actions (S.2f6c5c, Decision 8).
     /// </summary>
     private static readonly string[] DoorNames =
     [
@@ -45,10 +46,12 @@ public class ActionTwinTests
         "GetTrackingTokenEmail", "CloneAsPatch", "CloneAsSolution",
         "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent",
         "InsertOptionValue", "UpdateOptionValue",
+        "ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync",
+        "DeleteAndPromote", "DeleteAndPromoteAsync",
     ];
 
-    /// <summary>The parameter kinds the model reader has no value for yet (S.2f6c5a, Decision 6).</summary>
-    private static readonly string[] SdkOnlyKinds = ["EntityCollection", "SolutionParameters", "LayerDesiredOrder", "ExportComponentsParams"];
+    /// <summary>The parameter kinds whose model value is of a type of its own: read as <see cref="ActionRequestsAsBefore.DoorValueOf"/> maps the SDK value (S.2f6c5c, Decision 6).</summary>
+    private static readonly string[] SolutionKinds = ["EntityCollection", "SolutionParameters", "LayerDesiredOrder", "ExportComponentsParams"];
 
     /// <summary>The tables of <c>ActionRoutingTests</c> and <c>FileRoutingTests</c>: <c>account</c> and <c>solutioncomponent</c>.</summary>
     private static readonly FakeStore Store = new(
@@ -100,8 +103,8 @@ public class ActionTwinTests
         }
     }
 
-    private static List<KeyValuePair<string, object?>> ReadParameters(OperationView operation, JsonObject body, bool ieee754Compatible, bool model) =>
-        (List<KeyValuePair<string, object?>>)Call(Private("ReadParameters", 5), operation.Raw, body, Store, ieee754Compatible, model)!;
+    private static List<KeyValuePair<string, object?>> ReadParameters(OperationView operation, JsonObject body, bool ieee754Compatible) =>
+        (List<KeyValuePair<string, object?>>)Call(Private("ReadParameters", 4), operation.Raw, body, Store, ieee754Compatible)!;
 
     private static JsonObject? ResponseJson(string serviceRoot, string operationName, Response response) =>
         (JsonObject?)Call(Controller.GetMethod("ResponseJson", BindingFlags.NonPublic | BindingFlags.Static, [typeof(string), typeof(string), typeof(Response)])
@@ -110,43 +113,11 @@ public class ActionTwinTests
     // ---- the reader: today's loop, written out ---------------------------------------------------------------------------------
 
     /// <summary>
-    /// Today's <c>ToRequest(Operation, JsonObject, IMetadataStore, bool)</c>, its loop written out: the value of a parameter is read by
-    /// the controller's own readers (<c>SolutionComponentId</c>, <c>ReadEntityReference</c>, <c>ReadBoolean</c> and the SDK side of
-    /// <c>ReadValue</c>).
+    /// Today's <c>ToRequest(Operation, JsonObject, IMetadataStore, bool)</c>, its loop written out: the frozen builder
+    /// <see cref="ActionRequestsAsBefore.ToRequest"/> (S.2f6c5c, Decision 8).
     /// </summary>
-    private static OrganizationRequest ToRequestAsBefore(OperationView operation, JsonObject body, IMetadataStore store, bool ieee754Compatible)
-    {
-        ArgumentNullException.ThrowIfNull(store);
-        var request = new OrganizationRequest(operation.Name);
-        foreach (var (name, node) in body)
-        {
-            if (name.StartsWith('@')) continue; // instance annotations
-            var parameter = operation.Parameters.FirstOrDefault(p => p.Name == name)
-                            ?? throw XrmdFaultException.InvalidArgument(
-                                $"The parameter '{name}' in the request payload is not a valid parameter for the operation '{operation.Name}'.");
-            if (node is null)
-            {
-                if (!parameter.Nullable) throw Invalid(operation, parameter, "must not be null");
-                if (parameter.NullIsEmpty) request[name] = "";
-                continue;
-            }
-            if (parameter.WebApiOnly)
-            {
-                if ((bool)Call(Private("ReadBoolean", 3), operation.Raw, parameter.Raw, node)!) throw XrmdFaultException.InvalidArgument(parameter.Refusal!);
-                continue;
-            }
-            if (parameter.Kind == "SolutionComponent")
-                request["ComponentId"] = Call(Private("SolutionComponentId", 3), operation.Raw, parameter.Raw, node);
-            else if (parameter.Kind == "EntityReference")
-                request[name] = Call(Private("ReadEntityReference", 4), operation.Raw, parameter.Raw, node, store);
-            else
-                request[name] = Call(Private("ReadValue", 6), operation.Raw, parameter.Raw, node, store, ieee754Compatible, false);
-        }
-        return request;
-    }
-
-    private static XrmdFaultException Invalid(OperationView operation, ParameterView parameter, string problem) =>
-        XrmdFaultException.InvalidArgument($"The parameter '{parameter.Name}' of operation '{operation.Name}' {problem}.");
+    private static OrganizationRequest ToRequestAsBefore(OperationView operation, JsonObject body, IMetadataStore store, bool ieee754Compatible) =>
+        ActionRequestsAsBefore.ToRequest(operation.Name, body, store, ieee754Compatible);
 
     /// <summary>A value of each kind: (a value, a value of the wrong JSON type), as JSON text.</summary>
     private static (string[] Good, string[] Bad) Values(string kind) => kind switch
@@ -301,11 +272,11 @@ public class ActionTwinTests
     }
 
     /// <summary>
-    /// For every body of every action, with <c>IEEE754Compatible</c> on and off: <see cref="ActionController.ToRequest"/> answers the
-    /// request today's loop answers (name, keys in order, values by <see cref="ValueText"/>), or the same fault; for a door operation,
-    /// <see cref="ActionController.ToDoorRequest"/> answers <see cref="SdkMessages.ToModel(OrganizationRequest)"/> of it (name, keys in
-    /// order, equal values of the same CLR types), an SDK <see cref="Label"/> expected as its model <see cref="SdkTwin.Model(Label)"/>
-    /// (the conversion of the SDK member's shim, S.2f6c5b2, Decision 8), or throws the same exception type with the same text.
+    /// For every body of every action, with <c>IEEE754Compatible</c> on and off: <see cref="ActionController.ToDoorRequest"/> answers
+    /// <see cref="SdkMessages.ToModel(OrganizationRequest)"/> of the SDK request the frozen builder answers (<see cref="ToRequestAsBefore"/>;
+    /// name, keys in order, equal values of the same CLR types), each value expected as <see cref="ActionRequestsAsBefore.DoorValueOf"/> maps the SDK
+    /// value (an SDK <see cref="Label"/> as its model <see cref="SdkTwin.Model(Label)"/>, S.2f6c5b2, Decision 8; the four solution kinds as
+    /// their model values, S.2f6c5c, Decision 8), or throws the same exception type with the same text.
     /// </summary>
     [Fact]
     public void Request_reader_twins_agree()
@@ -320,33 +291,26 @@ public class ActionTwinTests
                 {
                     var label = $"{action} {json.ReplaceLineEndings(" ")} ieee={ieee}";
                     var operation = Operations.Single(o => o.Name == action && !o.IsFunction);
-                    OrganizationRequest? today = null, before = null;
-                    var todayFault = Thrown(() => today = ActionController.ToRequest(action, Body(json), Store, ieee));
+                    OrganizationRequest? before = null;
                     var beforeFault = Thrown(() => before = ToRequestAsBefore(operation, Body(json), Store, ieee));
-                    Describe(todayFault).Should().Be(Describe(beforeFault), label);
-                    if (today is not null && before is not null)
-                    {
-                        today.RequestName.Should().Be(before.RequestName, label);
-                        today.Parameters.Select(p => p.Key).Should().Equal(before.Parameters.Select(p => p.Key), label);
-                        today.Parameters.Select(p => ValueText(p.Value)).Should().Equal(before.Parameters.Select(p => ValueText(p.Value)), label);
-                    }
-                    if (todayFault is null) accepted++;
+                    if (beforeFault is null) accepted++;
                     else refused++;
 
-                    if (!DoorNames.Contains(action)) continue;
+                    DoorNames.Should().Contain(action, "every action is a door action (S.2f6c5c, Decision 7)");
                     door++;
                     Request? model = null;
                     var modelFault = Thrown(() => model = ActionController.ToDoorRequest(action, Body(json), Store, ieee));
-                    Describe(modelFault).Should().Be(Describe(todayFault), label);
-                    if (model is null || today is null) continue;
-                    var expected = today.ToModel();
+                    Describe(modelFault).Should().Be(Describe(beforeFault), label);
+                    if (model is null || before is null) continue;
+                    var expected = before.ToModel();
                     model.Name.Should().Be(expected.Name, label);
                     model.Parameters.Keys.Should().Equal(expected.Parameters.Keys, label);
-                    foreach (var (key, sdkValue) in expected.Parameters)
+                    foreach (var (key, sdkValue) in before.Parameters)
                     {
-                        var value = sdkValue is Label sdkLabel ? SdkTwin.Model(sdkLabel) : sdkValue;
-                        (model.Parameters[key]?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
-                        model.Parameters[key].Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
+                        var value = ActionRequestsAsBefore.DoorValueOf(sdkValue);
+                        var actual = ActionRequestsAsBefore.Compared(model.Parameters[key]);
+                        (actual?.GetType()).Should().Be(value?.GetType(), $"{label}: {key}");
+                        actual.Should().BeEquivalentTo(value, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{label}: {key}");
                     }
                 }
         }
@@ -381,12 +345,12 @@ public class ActionTwinTests
     // ---- the door operations ---------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The door operations are the twenty names of <see cref="DoorNames"/> (S.2f6c5a, Decision 6; S.2f6c5b1, Decision 6; S.2f6c5b2,
-    /// Decision 8), the
-    /// <c>SolutionComponent</c> of RemoveSolutionComponent read as <c>ComponentId</c>; each parameter of each is of a kind the model
-    /// reader answers; the model reader refuses the kinds without a model value yet with an
-    /// <see cref="InvalidOperationException"/>; <see cref="ActionController.ToDoorRequest"/> takes the door's actions only,
-    /// refusing every other operation of the file as <see cref="ActionController.ToRequest"/> refuses a name that is not an action.
+    /// The door operations are the twenty-eight names of <see cref="DoorNames"/> (S.2f6c5a, Decision 6; S.2f6c5b1, Decision 6; S.2f6c5b2,
+    /// Decision 8; S.2f6c5c, Decision 8), the
+    /// <c>SolutionComponent</c> of RemoveSolutionComponent read as <c>ComponentId</c>; every action of the file is a door operation; each
+    /// value of the four solution kinds reads in model mode to <see cref="ActionRequestsAsBefore.DoorValueOf"/> of its SDK read;
+    /// <see cref="ActionController.ToDoorRequest"/> refuses the functions, the patch actions and a name that is not an action with its
+    /// <see cref="ArgumentException"/>.
     /// </summary>
     [Fact]
     public void Door_operations_have_model_kinds()
@@ -397,27 +361,16 @@ public class ActionTwinTests
         DoorNames.Should().BeSubsetOf(Operations.Select(o => o.Name).Concat(PatchActions));
 
         var doorOperations = Operations.Where(o => DoorNames.Contains(o.Name)).ToList();
-        doorOperations.Should().HaveCount(18, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
-        foreach (var operation in doorOperations)
-            foreach (var parameter in operation.Parameters)
-                SdkOnlyKinds.Should().NotContain(parameter.Kind, $"{operation.Name}.{parameter.Name}");
+        doorOperations.Should().HaveCount(26, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
 
         foreach (var operation in Operations.Where(o => !o.IsFunction))
         {
+            DoorNames.Should().Contain(operation.Name, "every action of the file is sent through the model door");
             var body = "{ " + string.Join(", ", operation.Parameters.Where(p => !p.WebApiOnly).Select(p => $"\"{p.Name}\": {Values(p.Kind).Good[0]}")) + " }";
-            if (DoorNames.Contains(operation.Name))
-            {
-                var request = ActionController.ToDoorRequest(operation.Name, Body(body), Store);
-                request.Name.Should().Be(operation.Name);
-                request.Parameters.Keys.Should().Equal(operation.Parameters.Select(p => p.Kind == "SolutionComponent" ? "ComponentId" : p.Name));
-                ReadParameters(operation, Body(body), false, model: true).Select(p => p.Key).Should().Equal(request.Parameters.Keys);
-            }
-            else
-            {
-                var act = () => ActionController.ToDoorRequest(operation.Name, Body(body), Store);
-                act.Should().Throw<ArgumentException>().WithMessage(
-                    $"'{operation.Name}' is not an action of this controller sent through the organization service's model door. (Parameter 'action')");
-            }
+            var request = ActionController.ToDoorRequest(operation.Name, Body(body), Store);
+            request.Name.Should().Be(operation.Name);
+            request.Parameters.Keys.Should().Equal(operation.Parameters.Where(p => !p.WebApiOnly).Select(p => p.Kind == "SolutionComponent" ? "ComponentId" : p.Name));
+            ReadParameters(operation, Body(body), false).Select(p => p.Key).Should().Equal(request.Parameters.Keys);
         }
         foreach (var name in Operations.Where(o => o.IsFunction).Select(o => o.Name).Concat(PatchActions).Append("deleteFile").Append("Bogus"))
         {
@@ -426,18 +379,20 @@ public class ActionTwinTests
                 $"'{name}' is not an action of this controller sent through the organization service's model door. (Parameter 'action')");
         }
 
-        // The kinds without a model value yet: refused by the model reader, read as today by the SDK one.
-        var sdkOnly = Operations.Where(o => !o.IsFunction).SelectMany(o => o.Parameters.Select(p => (Operation: o, Parameter: p)))
-            .Where(c => SdkOnlyKinds.Contains(c.Parameter.Kind)).ToList();
-        sdkOnly.Select(c => c.Parameter.Kind).Distinct().Should().BeEquivalentTo(SdkOnlyKinds);
-        foreach (var (operation, parameter) in sdkOnly)
+        // The four solution kinds: each value reads in model mode to the model value of its SDK read (S.2f6c5c, Decision 6).
+        var solutionKinds = Operations.Where(o => !o.IsFunction).SelectMany(o => o.Parameters.Select(p => (Operation: o, Parameter: p)))
+            .Where(c => SolutionKinds.Contains(c.Parameter.Kind)).ToList();
+        solutionKinds.Select(c => c.Parameter.Kind).Distinct().Should().BeEquivalentTo(SolutionKinds);
+        foreach (var (operation, parameter) in solutionKinds)
             foreach (var value in Values(parameter.Kind).Good)
             {
                 var body = $"{{ \"{parameter.Name}\": {value} }}";
-                var act = () => ReadParameters(operation, Body(body), false, model: true);
-                act.Should().Throw<InvalidOperationException>()
-                    .WithMessage($"The parameter kind {parameter.Kind} has no model value yet (S.2f6c5a, Decision 6).");
-                ReadParameters(operation, Body(body), false, model: false).Should().ContainSingle();
+                var read = ReadParameters(operation, Body(body), false).Should().ContainSingle().Subject;
+                var sdk = ActionRequestsAsBefore.ToRequest(operation.Name, Body(body), Store).Parameters.Should().ContainSingle().Subject;
+                read.Key.Should().Be(sdk.Key, body);
+                var expected = ActionRequestsAsBefore.DoorValueOf(sdk.Value);
+                (read.Value?.GetType()).Should().Be(expected?.GetType(), $"{operation.Name} {body}");
+                read.Value.Should().BeEquivalentTo(expected, o => o.WithStrictOrdering().RespectingRuntimeTypes(), $"{operation.Name} {body}");
             }
     }
 

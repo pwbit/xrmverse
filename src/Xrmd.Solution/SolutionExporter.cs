@@ -35,7 +35,7 @@ namespace Xrmd.Solution;
 /// <c>TargetVersion</c>, <c>ExportComponentsParams</c>, any other parameter; the system solutions; a step on a message
 /// whose Dataverse id xrmverse does not know (<see cref="DataverseSdkMessages"/>); content the solution file cannot carry.</para>
 /// </remarks>
-public sealed class SolutionExporter(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard, SolutionComponentTracker tracker)
+public sealed partial class SolutionExporter(IMetadataStore store, IDbConnectionFactory factory, SecurityGuard guard, SolutionComponentTracker tracker)
 {
     /// <summary>The files of the custom controls (plan 3.5 UI-1d, R4), read in the export's session.</summary>
     private readonly ICustomControlFiles controlFiles = new CustomControlFiles(factory);
@@ -66,6 +66,8 @@ public sealed class SolutionExporter(IMetadataStore store, IDbConnectionFactory 
     /// (required), <c>Managed</c> (false only), each <c>Export*</c> setting (false only), <c>TargetVersion</c> (none),
     /// <c>ExportComponentsParams</c> (none); any other parameter is refused too.
     /// </summary>
+    /// <remarks>Kept for the SDK edge, a copy of its model twin <see cref="ReadRequest(Xrmd.Model.Messages.Request)"/> (S.2f6c5c,
+    /// Decision 4): a change to one twin goes to both.</remarks>
     /// <exception cref="XrmdFaultException">400 naming the option xrmverse cannot honor or the missing name.</exception>
     public static string ReadRequest(OrganizationRequest request)
     {
@@ -104,7 +106,8 @@ public sealed class SolutionExporter(IMetadataStore store, IDbConnectionFactory 
             : throw XrmdFaultException.InvalidArgument("Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.");
     }
 
-    /// <summary>The value of a boolean option (null: not set, false); 400 naming it for any other type.</summary>
+    /// <summary>The value of a boolean option (null: not set, false); 400 naming it for any other type. Shared by the SDK reader and the
+    /// model reader (S.2f6c5c, Decision 4).</summary>
     private static bool Flag(string name, object? value) => value switch
     {
         null => false,
@@ -114,12 +117,15 @@ public sealed class SolutionExporter(IMetadataStore store, IDbConnectionFactory 
     };
 
     /// <summary>
-    /// ExportSolution for <paramref name="caller"/>: reads the request (<see cref="ReadRequest"/>), demands
-    /// <c>prvExportCustomization</c> before opening any connection, then exports on a connection of its own with no
-    /// transaction (a plain data read).
+    /// ExportSolution for <paramref name="caller"/>: the checks and the run of an ExportSolution request, the request read by
+    /// <see cref="ReadRequest(OrganizationRequest)"/> and the solution exported on a connection of its own with no transaction (a plain
+    /// data read). Kept for the SDK edge, a copy of its model twin
+    /// <see cref="ExportAsync(Caller, Xrmd.Model.Messages.Request, CancellationToken)"/> (S.2f6c5c, Decision 4): a change to one twin goes
+    /// to both.
     /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a refused option; 403 without the privilege; the faults of
-    /// <see cref="ExportAsync(DataSession, string, CancellationToken)"/>.</exception>
+    /// <exception cref="XrmdFaultException">The faults of the SDK edge's checks for an ExportSolution request (those of
+    /// <see cref="ReadRequest(OrganizationRequest)"/> among them) and of <see cref="ExportAsync(DataSession, string, CancellationToken)"/>;
+    /// the list states no order.</exception>
     public async Task<byte[]> ExportAsync(Caller caller, OrganizationRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(caller);

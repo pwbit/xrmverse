@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.OData.Edm;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
@@ -44,16 +43,15 @@ namespace Xrmd.WebApi;
 /// <c>GET GetNextAutoNumberValue(…)</c> → <c>{ NextAutoNumberValue }</c>: 200.</item>
 /// </list>
 /// The file block actions, DeleteFile, the autonumber seed messages, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
-/// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue
-/// and UpdateOptionValue (<see cref="DoorMessage"/>; PublishXml to RemoveSolutionComponent joined them (S.2f6c5b1, Decision 5), the two
-/// option value messages after them (S.2f6c5b2, Decision 7)) are sent through the organization service's model door
+/// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue,
+/// UpdateOptionValue and the eight solution actions ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync,
+/// StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync (<see cref="DoorMessage"/>; PublishXml to
+/// RemoveSolutionComponent joined them (S.2f6c5b1, Decision 5), the two option value messages after them (S.2f6c5b2, Decision 7), the
+/// eight solution actions last (S.2f6c5c, Decision 6)) are sent through the organization service's model door
 /// (<see cref="ToDoorRequest"/>, <see cref="DoorRequest"/>), so the checks and the faults are the SDK path's, with its status and
-/// message; the body of every other operation becomes the SDK request of the same name
-/// (<see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>) executed by
-/// <see cref="OrganizationService.ExecuteAsync(OrganizationRequest, CancellationToken)"/>, whose checks and faults are the SDK path's too,
-/// until those operations move to the door (S.2f6c5a, Decision 7). A parameter the action does not have, a value
-/// of the wrong type and a <c>null</c> for a non-nullable parameter are 400 naming the parameter. Each operation is declared in
-/// <c>$metadata</c> (<see cref="AddOperations"/>).
+/// message. Every action of this controller is a door message, and the file builds no SDK request and names no SDK type (S.2f6c5c,
+/// Decision 7). A parameter the action does not have, a value of the wrong type and a <c>null</c> for a non-nullable parameter are 400
+/// naming the parameter. Each operation is declared in <c>$metadata</c> (<see cref="AddOperations"/>).
 /// </summary>
 public static partial class ActionController
 {
@@ -85,14 +83,16 @@ public static partial class ActionController
     /// The operations sent through the organization service's model door: messages the door takes. An operation is on the door when a
     /// member's name equals its <see cref="Operation.Name"/> (ordinal). A model request of this file is only ever made by
     /// <see cref="DoorRequest"/> (S.2f6c5a, Decision 6). PublishXml, PublishAllXml, AddSolutionComponent and RemoveSolutionComponent
-    /// joined them (S.2f6c5b1, Decision 5), then InsertOptionValue and UpdateOptionValue (S.2f6c5b2, Decision 7).
+    /// joined them (S.2f6c5b1, Decision 5), then InsertOptionValue and UpdateOptionValue (S.2f6c5b2, Decision 7), then the eight solution
+    /// actions ImportSolution to DeleteAndPromoteAsync (S.2f6c5c, Decision 6).
     /// </summary>
     private enum DoorMessage
     {
         InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload, DownloadBlock, DeleteFile,
         SetAutoNumberSeed, GetAutoNumberSeed, GetNextAutoNumberValue, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
         GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent,
-        InsertOptionValue, UpdateOptionValue,
+        InsertOptionValue, UpdateOptionValue, ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync, StageAndUpgrade,
+        StageAndUpgradeAsync, DeleteAndPromote, DeleteAndPromoteAsync,
     }
 
     /// <summary>The <see cref="DoorMessage"/> members by name (ordinal): the one test of whether an operation is on the door (S.2f6c5a, Decision 6).</summary>
@@ -317,19 +317,15 @@ public static partial class ActionController
     }
 
     /// <summary>
-    /// An action: its model request (<see cref="ToDoorRequest"/>) when the operation is sent through the organization service's model
-    /// door, else the SDK request of the same name (<see cref="ToRequest(Operation, JsonObject, IMetadataStore, bool)"/>), until the
-    /// remaining operations move (S.2f6c5a, Decision 6).
+    /// An action: its model request (<see cref="ToDoorRequest"/>) sent through the organization service's model door, as every action of
+    /// this controller is (S.2f6c5a, Decision 6; S.2f6c5c, Decision 7).
     /// </summary>
     private static async Task<IResult> PostAsync(HttpContext context, OrganizationService service, IMetadataStore store, Operation operation)
     {
         var body = await ODataJson.ReadBodyAsync(context.Request, allowEmpty: true);
         var ieee754Compatible = IsIeee754Compatible(context.Request.ContentType);
-        if (DoorMessages.ContainsKey(operation.Name))
-            return Respond(context, operation,
-                await service.ExecuteAsync(ToDoorRequest(operation.Name, body, store, ieee754Compatible), context.RequestAborted));
-        var response = await service.ExecuteAsync(ToRequest(operation, body, store, ieee754Compatible), context.RequestAborted);
-        return Respond(context, operation, response);
+        return Respond(context, operation,
+            await service.ExecuteAsync(ToDoorRequest(operation.Name, body, store, ieee754Compatible), context.RequestAborted));
     }
 
     /// <summary>A patch action: the body read, then the model request with no parameter, always refused (400) (S.2f6c5a, Decision 6).</summary>
@@ -414,10 +410,6 @@ public static partial class ActionController
         if (parameters[start..].Trim().Length > 0) yield return parameters[start..];
     }
 
-    /// <summary>The answer of the SDK response: the answer of its model twin (S.2f6c5a, Decision 7).</summary>
-    private static IResult Respond(HttpContext context, Operation operation, OrganizationResponse response) =>
-        Respond(context, operation, Xrmd.Abstractions.Sdk.SdkMessages.ToModel(response));
-
     /// <summary>
     /// The answer of <paramref name="operation"/>: 204 with <c>OData-Version: 4.0</c> for an operation without a response type, else
     /// the response type written by <see cref="ResponseJson"/> (S.2f6c5a, Decision 7).
@@ -472,36 +464,25 @@ public static partial class ActionController
     private static Operation Find(string name) => Operations.First(o => o.Name == name);
 
     /// <summary>
-    /// The SDK request of action <paramref name="action"/> for its JSON <paramref name="body"/>: each parameter under the
-    /// SDK's name with the SDK's type (<c>Edm.Binary</c> base64 → <c>byte[]</c>, <c>ComponentParameters</c> →
-    /// <see cref="EntityCollection"/>, <c>SolutionParameters</c> → <see cref="SolutionParameters"/>, the
-    /// <c>SolutionComponent</c> of RemoveSolutionComponent → its key as <c>ComponentId</c>). A <c>null</c> of a nullable
-    /// parameter leaves it unset.
+    /// The model request of action <paramref name="action"/> for its JSON <paramref name="body"/>, as the organization service's model
+    /// door takes it: the parameters <see cref="ReadParameters"/> reads, in the body's order, under the SDK message's parameter names,
+    /// each a model value (an entity reference the model's reference (S.2f6c5a, Decision 6), a label the model's label set (S.2f6c5b2,
+    /// Decision 7), the solution kinds their model values (S.2f6c5c, Decision 6)). It is the only request an action builds (S.2f6c5c,
+    /// Decision 7).
     /// </summary>
     /// <param name="store">The entities an entity reference parameter (<c>Target</c>) may name.</param>
-    /// <exception cref="XrmdFaultException">400 naming a parameter the action does not have, a value of the wrong type, a
-    /// <c>null</c> of a non-nullable parameter, or a Web API-only option set to a value xrmverse cannot honor.</exception>
     /// <param name="ieee754Compatible">The request's content type has <c>IEEE754Compatible=true</c> (OData JSON): an
     /// <c>Edm.Int64</c> may then be sent as a string.</param>
-    public static OrganizationRequest ToRequest(string action, JsonObject body, IMetadataStore store, bool ieee754Compatible = false) =>
-        ToRequest(Operations.FirstOrDefault(o => o.Name == action && !o.IsFunction)
-                  ?? throw new ArgumentException($"'{action}' is not an action of this controller.", nameof(action)), body, store, ieee754Compatible);
-
-    /// <summary>
-    /// The model request of action <paramref name="action"/> for its JSON <paramref name="body"/>, as the organization service's model
-    /// door takes it: the parameters <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/> reads, in the same order, with the
-    /// same checks and faults, each the model twin of the SDK value (an entity reference is the model's reference (S.2f6c5a, Decision 6),
-    /// a label the model's label set (S.2f6c5b2, Decision 7)).
-    /// </summary>
     /// <exception cref="ArgumentException"><paramref name="action"/> is not an action of this controller sent through the model door.</exception>
-    /// <exception cref="XrmdFaultException">400, as <see cref="ToRequest(string, JsonObject, IMetadataStore, bool)"/>.</exception>
+    /// <exception cref="XrmdFaultException">400 naming a parameter the action does not have, a value of the wrong type, a
+    /// <c>null</c> of a non-nullable parameter, or a Web API-only option set to a value xrmverse cannot honor.</exception>
     public static Request ToDoorRequest(string action, JsonObject body, IMetadataStore store, bool ieee754Compatible = false)
     {
         var operation = Operations.FirstOrDefault(o => o.Name == action && !o.IsFunction);
         if (operation is null || !DoorMessages.TryGetValue(operation.Name, out var message))
             throw new ArgumentException($"'{action}' is not an action of this controller sent through the organization service's model door.", nameof(action));
         var parameters = new ParameterBag();
-        foreach (var (name, value) in ReadParameters(operation, body, store, ieee754Compatible, model: true)) parameters[name] = value;
+        foreach (var (name, value) in ReadParameters(operation, body, store, ieee754Compatible)) parameters[name] = value;
         return DoorRequest(message, parameters);
     }
 
@@ -511,23 +492,15 @@ public static partial class ActionController
         && media.Parameters.Any(p => string.Equals(p.Name.Value, "IEEE754Compatible", StringComparison.OrdinalIgnoreCase)
                                      && string.Equals(p.Value.Value?.Trim('"'), "true", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The SDK request of <paramref name="operation"/>: the parameters <see cref="ReadParameters"/> reads (S.2f6c5a, Decision 6).</summary>
-    private static OrganizationRequest ToRequest(Operation operation, JsonObject body, IMetadataStore store, bool ieee754Compatible)
-    {
-        var request = new OrganizationRequest(operation.Name);
-        foreach (var (name, value) in ReadParameters(operation, body, store, ieee754Compatible, model: false)) request[name] = value;
-        return request;
-    }
-
     /// <summary>
     /// The parameters of <paramref name="operation"/> in <paramref name="body"/>, in the body's order: annotations skipped, a parameter the
     /// operation does not have refused, a <c>null</c> of a nullable parameter left unset (an empty string for
     /// <see cref="Parameter.NullIsEmpty"/>), a Web API-only option refused when set, the <c>SolutionComponent</c> of
-    /// RemoveSolutionComponent read as its key <c>ComponentId</c>. Each value is the SDK's, or for <paramref name="model"/> its model twin
-    /// (<see cref="ReadValue"/>). The one reader of both requests (S.2f6c5a, Decision 6).
+    /// RemoveSolutionComponent read as its key <c>ComponentId</c>. Each value is a model value (<see cref="ReadValue"/>) (S.2f6c5a,
+    /// Decision 6; model values only, S.2f6c5c, Decision 7).
     /// </summary>
     private static List<KeyValuePair<string, object?>> ReadParameters(Operation operation, JsonObject body, IMetadataStore store,
-        bool ieee754Compatible, bool model)
+        bool ieee754Compatible)
     {
         ArgumentNullException.ThrowIfNull(store);
         var parameters = new List<KeyValuePair<string, object?>>();
@@ -550,25 +523,21 @@ public static partial class ActionController
             }
             parameters.Add(parameter.Kind == Kind.SolutionComponent
                 ? new("ComponentId", SolutionComponentId(operation, parameter, node))
-                : new(name, ReadValue(operation, parameter, node, store, ieee754Compatible, model)));
+                : new(name, ReadValue(operation, parameter, node, store, ieee754Compatible)));
         }
         return parameters;
     }
 
     /// <summary>
-    /// The value of <paramref name="parameter"/>: the SDK's, or for <paramref name="model"/> its model twin, the same value for every
-    /// kind but the entity reference (the model's reference) and the label (the model's <see cref="LabelSet"/>, S.2f6c5b2, Decision 7).
-    /// The kinds without a model value yet are refused in model mode: no operation sent through the model door has them (S.2f6c5a,
-    /// Decision 6).
+    /// The model value of <paramref name="parameter"/>: the entity reference the model's reference, the label the model's
+    /// <see cref="LabelSet"/> (S.2f6c5b2, Decision 7), the entity collection the model's <see cref="Xrmd.Model.Records.RecordCollection"/>,
+    /// the solution parameters a <see cref="SolutionStagingValue"/> and the two open complex types an <see cref="OpaqueValue"/> (S.2f6c5c,
+    /// Decision 6), any other kind its CLR value (S.2f6c5c, Decision 7).
     /// </summary>
-    private static object ReadValue(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store, bool ieee754Compatible,
-        bool model) => parameter.Kind switch
+    private static object ReadValue(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store,
+        bool ieee754Compatible) => parameter.Kind switch
     {
-        Kind.EntityCollection or Kind.SolutionParameters or Kind.LayerDesiredOrder or Kind.ExportComponentsParams when model =>
-            throw new InvalidOperationException($"The parameter kind {parameter.Kind} has no model value yet (S.2f6c5a, Decision 6)."),
-        Kind.EntityReference => model
-            ? ReadRecordReference(operation, parameter, node, store)
-            : ReadEntityReference(operation, parameter, node, store),
+        Kind.EntityReference => ReadRecordReference(operation, parameter, node, store),
         Kind.Boolean => ReadBoolean(operation, parameter, node),
         Kind.Int32 => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : throw Invalid(operation, parameter, "must be an Edm.Int32"),
         Kind.Int64 => ReadInt64(operation, parameter, node, ieee754Compatible),
@@ -579,15 +548,15 @@ public static partial class ActionController
             ? strings.Select(s => s is JsonValue sv && sv.TryGetValue<string>(out var text) ? text
                 : throw Invalid(operation, parameter, "must be a Collection(Edm.String)")).ToArray()
             : throw Invalid(operation, parameter, "must be a Collection(Edm.String)"),
-        Kind.EntityCollection => ReadEntityCollection(operation, parameter, node),
-        Kind.SolutionParameters => ReadSolutionParameters(operation, parameter, node),
+        Kind.EntityCollection => ReadComponentRecords(operation, parameter, node),
+        Kind.SolutionParameters => ReadSolutionStaging(operation, parameter, node),
         Kind.LayerDesiredOrder => node is JsonObject
-            ? new LayerDesiredOrder()
+            ? new OpaqueValue("LayerDesiredOrder")
             : throw Invalid(operation, parameter, $"must be a {Ns}.LayerDesiredOrder object"),
         Kind.ExportComponentsParams => node is JsonObject
-            ? new ExportComponentsParams()
+            ? new OpaqueValue("ExportComponentsParams")
             : throw Invalid(operation, parameter, $"must be a {Ns}.ExportComponentsParams object"),
-        Kind.Label => model ? ReadLabelSet(operation, parameter, node) : ReadLabel(operation, parameter, node),
+        Kind.Label => ReadLabelSet(operation, parameter, node),
         Kind.Int32Collection => node is JsonArray numbers
             ? numbers.Select(n => n is JsonValue nv && nv.TryGetValue<int>(out var item) ? item
                 : throw Invalid(operation, parameter, "must be a Collection(Edm.Int32)")).ToArray()
@@ -596,31 +565,9 @@ public static partial class ActionController
     };
 
     /// <summary>
-    /// A <c>Microsoft.Dynamics.CRM.Label</c> (<c>{ "LocalizedLabels": [{ "Label": "x", "LanguageCode": 1033 }] }</c>), read as
-    /// the metadata endpoints read labels (<see cref="MetadataSerializer.Options"/>); every localized label needs its text and
-    /// language.
-    /// </summary>
-    private static Label ReadLabel(Operation operation, Parameter parameter, JsonNode node)
-    {
-        var expected = $"must be a {Ns}.Label object ({{ \"LocalizedLabels\": [{{ \"Label\": \"…\", \"LanguageCode\": 1033 }}] }})";
-        if (node is not JsonObject) throw Invalid(operation, parameter, expected);
-        Label? label;
-        try
-        {
-            label = System.Text.Json.JsonSerializer.Deserialize<Label>(node, MetadataSerializer.Options);
-        }
-        catch (System.Text.Json.JsonException)
-        {
-            throw Invalid(operation, parameter, expected);
-        }
-        if (label is null || label.LocalizedLabels.Any(l => l is null || l.Label is null || l.LanguageCode <= 0))
-            throw Invalid(operation, parameter, expected);
-        return label;
-    }
-
-    /// <summary>
-    /// The model twin of <see cref="ReadLabel"/>: the same <c>Microsoft.Dynamics.CRM.Label</c> read as the model's
-    /// <see cref="LabelSet"/> (<see cref="MetadataJson.Options"/>), with the same checks and fault text (S.2f6c5b2, Decision 7).
+    /// A <c>Microsoft.Dynamics.CRM.Label</c> (<c>{ "LocalizedLabels": [{ "Label": "x", "LanguageCode": 1033 }] }</c>), read as the model's
+    /// <see cref="LabelSet"/> (<see cref="MetadataJson.Options"/>); every localized label needs its text and language. The checks and
+    /// fault text of the SDK label reader it replaced (S.2f6c5b2, Decision 7).
     /// </summary>
     private static LabelSet ReadLabelSet(Operation operation, Parameter parameter, JsonNode node)
     {
@@ -681,32 +628,37 @@ public static partial class ActionController
     }
 
     /// <summary>
-    /// <c>Collection(crmbaseentity)</c>: one <see cref="Entity"/> per object, of the entity its <c>@odata.type</c> names. Its
-    /// columns are not read: the SDK path refuses any non-empty <c>ComponentParameters</c>.
+    /// <c>Collection(crmbaseentity)</c> as the model's <see cref="Xrmd.Model.Records.RecordCollection"/>, one
+    /// <see cref="Xrmd.Model.Records.Record"/> per object, of the entity its <c>@odata.type</c> names (no name without one), with the checks
+    /// and fault texts of the SDK reader it replaced. Its columns are not read: the import refuses any non-empty <c>ComponentParameters</c>
+    /// (S.2f6c5c, Decision 6).
     /// </summary>
-    private static EntityCollection ReadEntityCollection(Operation operation, Parameter parameter, JsonNode node)
+    private static Xrmd.Model.Records.RecordCollection ReadComponentRecords(Operation operation, Parameter parameter, JsonNode node)
     {
         if (node is not JsonArray items) throw Invalid(operation, parameter, $"must be a Collection({Ns}.crmbaseentity)");
-        var collection = new EntityCollection();
+        var collection = new Xrmd.Model.Records.RecordCollection();
         foreach (var item in items)
         {
             if (item is not JsonObject entity) throw Invalid(operation, parameter, $"must be a Collection({Ns}.crmbaseentity)");
             var type = entity[ODataType] is JsonValue t && t.TryGetValue<string>(out var typeName) ? TypeName(typeName) : null;
-            collection.Entities.Add(type is null ? new Entity() : new Entity(type));
+            // An object without a type is a record without a name, as the SDK value it stands for (S.2f6c5c, Decision 3).
+            collection.Records.Add(new Xrmd.Model.Records.Record { LogicalName = type ?? null! });
         }
         return collection;
     }
 
     /// <summary>
     /// <c>SolutionParameters</c> (Learn: <c>DeployMissingPackagesBeforeSolutionImport</c>, <c>SolutionComponentOptions</c>,
-    /// <c>StageSolutionUploadId</c>, <c>PackageHistoryReference</c>) as the SDK's <see cref="Microsoft.Xrm.Sdk.SolutionParameters"/>,
-    /// whose refusal of a set value is the SDK path's. The two properties the SDK type does not have are refused here with
-    /// the same message when set.
+    /// <c>StageSolutionUploadId</c>, <c>PackageHistoryReference</c>) as a <see cref="SolutionStagingValue"/>, read property for property in
+    /// the order and with the checks and fault texts of the SDK reader it replaced: <c>StageSolutionUploadId</c> its
+    /// <see cref="SolutionStagingValue.StagedUploadId"/>, <c>SolutionComponentOptions</c> one <see cref="OpaqueValue"/> per item (the items
+    /// not read), <c>DeployMissingPackagesBeforeSolutionImport</c> set to true and <c>PackageHistoryReference</c> refused here, since the
+    /// model value does not carry them (S.2f6c5c, Decision 6).
     /// </summary>
-    private static SolutionParameters ReadSolutionParameters(Operation operation, Parameter parameter, JsonNode node)
+    private static SolutionStagingValue ReadSolutionStaging(Operation operation, Parameter parameter, JsonNode node)
     {
         if (node is not JsonObject properties) throw Invalid(operation, parameter, $"must be a {Ns}.SolutionParameters object");
-        var result = new SolutionParameters();
+        var result = new SolutionStagingValue();
         foreach (var (name, value) in properties)
         {
             switch (name)
@@ -714,11 +666,11 @@ public static partial class ActionController
                 case ODataType:
                     break;
                 case "StageSolutionUploadId":
-                    if (value is not null) result.StageSolutionUploadId = ReadGuid(operation, parameter with { Name = $"{parameter.Name}/{name}" }, value);
+                    if (value is not null) result.StagedUploadId = ReadGuid(operation, parameter with { Name = $"{parameter.Name}/{name}" }, value);
                     break;
                 case "SolutionComponentOptions":
                     if (value is JsonArray options)
-                        result.SolutionComponentOptions = options.Select(_ => new SolutionComponentOption()).ToList();
+                        result.ComponentOptions = options.Select(_ => new OpaqueValue("SolutionComponentOption")).ToList();
                     else if (value is not null)
                         throw Invalid(operation, parameter with { Name = $"{parameter.Name}/{name}" }, $"must be a Collection({Ns}.SolutionComponentOption)");
                     break;
@@ -787,11 +739,6 @@ public static partial class ActionController
             : throw Invalid(operation, parameter, $"must carry its key '{key}'");
     }
 
-    /// <summary>The SDK twin of <see cref="ReadRecordReference(Operation, Parameter, JsonNode, IMetadataStore)"/>, with the same
-    /// refusals (S.2f6c4a, Decision 7).</summary>
-    private static EntityReference ReadEntityReference(Operation operation, Parameter parameter, JsonNode node, IMetadataStore store) =>
-        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operation, parameter, node, store));
-
     /// <summary>
     /// An entity reference parameter <paramref name="parameterName"/> of operation <paramref name="operationName"/> in the entity
     /// form, read as the actions of this controller read <c>Target</c> (for the operations of other controllers), as the model's
@@ -800,13 +747,6 @@ public static partial class ActionController
     internal static Xrmd.Model.Records.RecordReference ReadRecordReference(string operationName, string parameterName, JsonNode node,
         IMetadataStore store) =>
         ReadRecordReference(new Operation(operationName, false, [], null, []), new Parameter(parameterName, Kind.EntityReference, false), node, store);
-
-    /// <summary>
-    /// The SDK twin of <see cref="ReadRecordReference(string, string, JsonNode, IMetadataStore)"/>: the reference it reads as an SDK
-    /// <see cref="EntityReference"/>, with the same refusals (S.2f6c4a, Decision 7).
-    /// </summary>
-    internal static EntityReference ReadEntityReference(string operationName, string parameterName, JsonNode node, IMetadataStore store) =>
-        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(operationName, parameterName, node, store));
 
     /// <summary>
     /// An entity parameter (<c>crmbaseentity</c>) with its columns: <c>{ "@odata.type": "Microsoft.Dynamics.CRM.{table}",
@@ -840,14 +780,6 @@ public static partial class ActionController
     }
 
     /// <summary>
-    /// An entity parameter (<c>crmbaseentity</c>) with its columns, as an SDK <see cref="Entity"/>: the SDK twin of the record
-    /// <see cref="ReadRecord"/> reads, with the same refusals.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 naming the parameter, as <see cref="ReadRecord"/>.</exception>
-    internal static Entity ReadEntity(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable) =>
-        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecord(operationName, parameterName, node, store, defaultTable));
-
-    /// <summary>
     /// A <c>Collection(crmbaseentity)</c> parameter with the columns of each record, each read as <see cref="ReadRecord"/> reads
     /// one; <see cref="Xrmd.Model.Records.RecordCollection.EntityName"/> is the table of the records when they are all of one table,
     /// else <c>null</c> (S.2f6c3b, Decision 6).
@@ -870,14 +802,6 @@ public static partial class ActionController
             collection.EntityName = collection.Records[0].LogicalName;
         return collection;
     }
-
-    /// <summary>
-    /// A <c>Collection(crmbaseentity)</c> parameter as an SDK <see cref="EntityCollection"/>: the SDK twin of the collection
-    /// <see cref="ReadRecords"/> reads, with the same refusals (S.2f6c3b, Decision 6).
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 naming the parameter, as <see cref="ReadRecords"/>.</exception>
-    internal static EntityCollection ReadEntities(string operationName, string parameterName, JsonNode node, IMetadataStore store, string? defaultTable) =>
-        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecords(operationName, parameterName, node, store, defaultTable));
 
     /// <summary>The unqualified name of an <c>@odata.type</c> (with or without <c>#</c> and the namespace).</summary>
     private static string TypeName(string type)

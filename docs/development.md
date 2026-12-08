@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, and S.2f6d. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -2665,7 +2665,7 @@ every workflow run, every stored row and every golden of earlier steps stays as 
   | S.2f6c2 | `FileEndpoints`, `FileDownloads` | the file block messages on the default branch | 15 → 13 |
   | S.2f6c3 | `RollupActions`, `CosmosQueryFunction`, `DuplicateDetectionActions`, `CustomApiEndpoints`, `CustomApiJson` | the CalculateRollupField branch; the duplicate messages and ExecuteCosmosSqlQuery on the default branch; a rule for custom API names | 13 → 8 |
   | S.2f6c4 | `FunctionController`, `AuditEndpoints`, `AccessActions` | the read branches, the access reads and the audit branch; GrantAccess, ModifyAccess and RevokeAccess on the default branch; the time zone twin | 8 → 5 |
-  | S.2f6c5 | `ActionController` | the solution, autonumber and metadata-write branches on new model twins; may be split again | 5 → 4 |
+  | S.2f6c5 | `ActionController` | the solution, autonumber and metadata-write branches on new model twins; may be split again | 5 → 3 (S.2r1 removed one file; S.2f6c5c the other) |
 
   These five files come first because their thirteen messages all take the SDK edge's default branch (none is a bulk,
   rollup, time zone, access-read, audit, autonumber, metadata, solution or other named message, and none runs in a
@@ -3380,7 +3380,7 @@ goldens in `tests/fixtures/webapi-access-golden/` were captured on the code befo
   `AuditEndpoints` and `AccessActions` share readers and a writer and move together: S.2f6c4a moves them (`Xrmd.WebApi`
   8 → 6), and S.2f6c4b carries `FunctionController` (S.2f6c4a, Decision 1). Not in S.2f6c4a: the SDK members of
   `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other files keep calling them); `CoreResponses.TypedRequest`
-  (below); `ActionController.ReadEntityReference`, `ReadEntity` and `ReadEntities`, which stay as shims until S.2f6c5; the
+  (below); `ActionController.ReadEntityReference`, `ReadEntity` and `ReadEntities`, which stayed as shims until S.2f6c5c removed them; the
   `$metadata` declarations other than the `AccessRights` enumeration.
 - **The door's ten names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the ten names, compared ordinal, so
   it now takes 46 fixed names and then the custom API catalog (S.2f6c4a, Decision 3). Each runs as the SDK member runs it,
@@ -4213,6 +4213,172 @@ before the change. Pull request #466.
   Server) and one test each in `UnboundDoorRequestTests` and `WebApiOptionValueProbeTests`. The budget is the CI integration
   shards within 10% of the S.2m1 pull request run (#465), sum and slowest shard; the shard timings in `eng/test-timings/` are
   refreshed only if the slowest shard misses its budget while the sum holds (S.2f6c5b2, Decision 11).
+
+### The solution actions of `ActionController` on the organization service's model door, and the file SDK-free (S.2f6c5c)
+
+S.2f6c5c puts the last eight Web API actions of `ActionController` on the organization service's model door:
+`ImportSolution`, `ImportSolutionAsync`, `ExportSolution`, `UninstallSolutionAsync`, `StageAndUpgrade`,
+`StageAndUpgradeAsync`, `DeleteAndPromote` and `DeleteAndPromoteAsync`. With them every action and function of the file goes
+through the door, the file's SDK path is removed, and `ActionController.cs` no longer uses the Microsoft SDK. Nothing changes
+for a caller, in an organization that uses the Microsoft SDK and in one that uses the xrmverse SDK alike: every Web API answer
+(status, the headers a route sets, the body, `$batch` included), every fault (code, status and text), every stored row
+(`solution`, `solutioncomponent`, the layers, `importjob`, `asyncoperation` and its `data`), every queued job, every exported
+solution file (its entries and their content), every MCP answer, and every golden of earlier steps stays as it was. The new
+goldens in `tests/fixtures/webapi-solution-golden/` were captured on the code before the change. Pull request #469.
+
+- **The scope, measured; one step.** `ActionController.cs` had 1,031 lines. Its twenty other operations already went through
+  the door; `PostAsync` sent these eight as SDK requests to `OrganizationService.ExecuteAsync(OrganizationRequest)`, whose
+  SDK edge runs each in an arm of its own: the solution importer for the two import and the two upgrade forms, the exporter
+  for `ExportSolution`, the uninstaller for `UninstallSolutionAsync` and the promoter for the two promote forms. What kept
+  them off the door was only the reading of the request: the collaborators themselves take a file, import options, a unique
+  name or promote options, none of them an SDK type, but `SolutionImporter.ReadRequest` and `SolutionExporter.ReadRequest`
+  took SDK requests, and four parameter kinds (`ComponentParameters`, `SolutionParameters`, `LayerDesiredOrder`,
+  `ExportComponentsParams`) had no model value. Once the eight move, the SDK path of the file has no caller left, so its
+  removal is part of the same step. About nine source and fixture files change, inside the usual size of a step, so the step
+  is not split again: a split between the move and the removal would have left a dead SDK path in the file for one pull
+  request and touched the same tests twice.
+- **Not in this step.** `ExecuteAsync` (the message) is not a Web API operation of this file: the door keeps refusing it,
+  and the SDK edge keeps running it. The SDK edge's eight arms keep their SDK readers for their SDK callers: in-process
+  `ExecuteAsync(OrganizationRequest)` callers, MCP's solution export, and a plug-in's organization service in an
+  organization that uses the Microsoft SDK, which refuses these messages as before. Solution import and export on the model
+  (the importer's and the exporter's bodies) are S.2g.
+- **The model values.** The new SDK-free file `src/Xrmd.Model/Messages/SolutionValues.cs` holds two model types with names
+  of their own. `OpaqueValue` (with `WireType`, the Web API type's name) is the value of an open complex parameter whose
+  properties xrmverse does not read, so only its presence counts: `LayerDesiredOrder`, `ExportComponentsParams` and each item
+  of `SolutionComponentOptions`. `SolutionStagingValue` (with `StagedUploadId` and `ComponentOptions`) is the Web API's
+  `SolutionParameters` as far as the Web API reads it. `ComponentParameters` needs no new type: its model value is a
+  `RecordCollection` with one `Record` per item, of the type its `@odata.type` names (no type when it has none), which is
+  what `SdkMessages.ToModel` makes of the SDK collection. No `SdkMirror` twin is added, since no model request carrying them
+  crosses to the SDK.
+- **The model readers of the importer and the exporter.** `SolutionImporter` and `SolutionExporter` are now `sealed
+  partial`. The new SDK-free files `src/Xrmd.Solution/SolutionImporter.Model.cs` and `SolutionExporter.Model.cs` hold
+  `ReadRequest(Request)` for each, and `ExportAsync(Caller, Request, CancellationToken)` for the exporter: the old bodies on
+  the model request, every check in the same order with the same text. A non-empty `ComponentParameters` is a
+  `RecordCollection` with records; a `SolutionParameters` with a value is read by the importer's shared `HasValues`, which
+  gives the same answer for the model value as for the SDK one. The SDK members stay unchanged for the SDK edge. They are
+  copies, not shims, because the exporter names a value's CLR type in its fault (`must be a Boolean, not …`), and a shim
+  through `SdkMirror` could change the type it names; they go with their last caller.
+- **The door's eight names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the eight names, compared ordinal, so
+  it now takes 74 fixed names and then the custom API catalog. Each name has an arm of its own, before the default branch,
+  that copies the SDK edge's arm statement for statement without the mirror: the same checks and the same run as through the
+  SDK edge (the migration lock and the open change set are the door's shared checks already), the collaborators called with
+  the same arguments, and a model `Response` named as the message with the same results: none for `ImportSolution`,
+  `ExportSolutionFile` for `ExportSolution`, `SolutionId` for `StageAndUpgrade` and `DeleteAndPromote`, `AsyncOperationId` for
+  the queued forms, with `ImportJobKey` (the import job id as a string) for `ImportSolutionAsync` and
+  `StageAndUpgradeAsync`. Another casing (`importSolution`, `EXPORTSOLUTION`) keeps the door's `NotSupportedException` with
+  its text unchanged (the route sends the exact name), and so does `ExecuteAsync`. No public member is added and
+  `OrganizationService.cs` stays SDK-free.
+- **The four kinds' model readers.** In `ActionController`, `ReadComponentRecords` reads `ComponentParameters` with the
+  checks and texts of the SDK reader, one `Record` per object; `ReadSolutionStaging` reads `SolutionParameters` property by
+  property in the same order with the same texts, one `OpaqueValue` per component option (the options are not read, as
+  before); `LayerDesiredOrder` and `ExportComponentsParams` read as an `OpaqueValue` of that name for an object, with the
+  same refusal otherwise. `DeployMissingPackagesBeforeSolutionImport` set to `true` and a `PackageHistoryReference` are
+  refused by the Web API reader, as before. The `DoorMessage` enum gains the eight names after `UpdateOptionValue`.
+  `Respond` and `ResponseJson` do not change: the results are a `Guid`, a `string` or a `byte[]`, and `ImportSolution`
+  answers 204.
+- **The SDK path removed.** `PostAsync` now sends the door request only. Removed from the file: both `ToRequest` members,
+  the `model` parameter of `ReadParameters` and `ReadValue` (they read model values only), the SDK readers of the `Label`,
+  `EntityCollection` and `SolutionParameters` kinds, the SDK `ReadEntityReference`, `ReadEntity` and `ReadEntities` (which
+  had stayed as shims since S.2f6c4a), the SDK `Respond` and `using Microsoft.Xrm.Sdk;`. The `$metadata` declarations
+  (`AddOperations`) are untouched. The SDK usage counter goes from 4 to 3 for `Xrmd.WebApi` in the same change.
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; the model
+  readers are the old bodies on the model request; each request carries the same parameters in the same order, the four
+  kinds as model values whose reads hand the collaborators the same file, options and names (`reads.txt`, below, is read
+  through the door line for line); the answer is written by the old `ResponseJson`. An organization that uses the xrmverse
+  SDK refuses a solution that carries plug-in assemblies inside the importer, as before (see
+  [Organizations on the xrmverse SDK](microsoft-sdk.md#organizations-on-the-xrmverse-sdk)): the synchronous forms answer 400
+  `0x80090900`, the queued forms queue a job that ends failed with the same message; an organization that uses the
+  Microsoft SDK accepts it, as before. The door calls the importer with the same arguments, so both kinds of organization
+  answer as before. The Web API, `$batch`, the CLI (`xrmd solution import`, `export`, `upgrade`, `promote` and `uninstall`,
+  over HTTP) and the web admin answer the same in both kinds; MCP's export and every SDK caller keep the SDK edge. The eight
+  messages run outside the pipeline on both paths. At run time each request and answer of the eight operations is converted
+  once less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5c,
+  Decision 8):
+  - `ActionRequestsAsBefore` (new, `Xrmd.WebApi.Tests`): the old SDK request builder of the file, frozen, with the SDK value
+    readers written out, and `DoorValueOf`, the model value the Web API reads for each SDK value the frozen builder reads
+    (an SDK `Label` its model label set, an `EntityCollection` what `ToModel` makes of it, a `SolutionParameters` a
+    `SolutionStagingValue` whose empty upload id is no id, since the SDK's id is not nullable, the two open types an
+    `OpaqueValue`). The tests that called `ActionController.ToRequest` call it instead.
+  - `ActionTwinTests`: `DoorNames` gains the eight names; `Door_operations_have_model_kinds` counts 26 operations with
+    parameters instead of 18 (its expected keys leave out the two Web API-only parameters of the import actions, which no
+    request carries); the kinds without a model value are gone, replaced by a check that each good value of the four kinds
+    reads to `DoorValueOf` of the SDK read; every action is a door action; `Request_reader_twins_agree` compares the door with
+    the frozen builder only, and `ReadParameters` loses its `model` argument.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `DeleteAndPromote` now reaches the model door (a deliberate
+    change) and the seven other solution actions are added, so every action reaches the door; the three
+    `*_requests_are_the_model_twins_of_todays` tests take the frozen builder.
+  - `ActionRoutingTests` and `FileRoutingTests`: the requests are the door requests, and each value is asserted as its model
+    value (`RecordReference`, `LabelSet`, `RecordCollection`, `SolutionStagingValue`, `OpaqueValue`); every fault assertion
+    is unchanged.
+  - `ActionRecordReaderTests`, `CustomApiReaderTwinTests` and `AccessAuditTwinTests`: the calls of the removed shims become
+    `SdkRecords.ToSdk` of the model reader they wrapped.
+  - `WebApiUnboundModelTests.Unbound_routes_build_only_door_requests`: the file builds no SDK request and names no
+    `OrganizationRequest`, makes no SDK `ExecuteAsync` call, and `PostAsync` sends the door request only.
+  - `WebApiUnboundProbeTests`: `Unbound_routes_send_only_door_messages` expects the eight names as well, and its
+    `DeleteAndPromote` leg now compares the door's answer with the SDK member's; `Unbound_routes_name_no_sdk_type` walks every
+    member of `ActionController` and of the types the compiler made in it (235 members), not only the door path.
+    `WebApiComponentProbeTests` and `WebApiOptionValueProbeTests`: the summaries of their solution legs.
+  - `WebApiSolutionProbeTests.Reads_are_todays` reads the HTTP bodies through the door request, since the SDK builder is
+    gone; `reads.txt` is unchanged.
+  - `WebApiRelationModelTests.DoorNames`: the eight names.
+
+  New:
+  - `WebApiSolutionProbeTests` (integration): the four golden probes `Reads_are_todays`, `Rows_are_todays`,
+    `Answers_are_todays` and `Faults_are_todays`, captured before any change, each on an organization database of its own
+    with solutions of its own (an unmanaged solution with a global choice, a managed solution in two versions with another
+    one), so no shared component is touched; `Door_reads_are_todays`, which reads every body of `reads.txt` through the door
+    and compares the lines; and `Solution_routes_send_only_door_messages`, which checks that the eight names are door
+    messages that pass the door's filter and that a `DeleteAndPromote` over the Web API answers as the SDK member does.
+  - `SolutionRequestTwinTests` (`Xrmd.Solution.Tests`): about 250 SDK requests (the bodies of `reads.txt` as the builder
+    wrote them, a file over the size limit, values of other CLR types, typed requests) and their model twins hand the
+    importer, the exporter and the promoter the same file, options and name, or fail with the same fault; `HasValues`
+    reads the staging value as it reads the SDK value.
+  - `OrganizationSolutionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_solutions` runs each case from the
+    same arranged state through the SDK member and through the door, and compares the answer or the fault, the rows, and the
+    rows after the queued jobs run: 17 successes covering the eight operations, then the faults, in an open change set and
+    under the migration lock included; `Solution_names_pass_the_door_filter` checks the eight names on both paths, the other
+    casings and `ExecuteAsync` refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Solution_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation,
+    bodies that differ from a valid one by one input (each parameter missing, `null`, of another JSON type, annotated, in
+    another casing, given twice, an unknown parameter, the reverse order) and the file, option, `ComponentParameters`,
+    `SolutionParameters`, export and name bodies of the probes, each with `IEEE754Compatible` off and on: where the frozen
+    builder builds a request, the door's request is its model twin key by key in order; where it refuses, the door's reader
+    refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-solution-golden/` holds four files (its README lists every case):
+  - `reads.txt`: for each operation and body, what the importer, the exporter or the promoter is handed (the file's length
+    and digest and each import option, or the name), or the fault, then SDK requests (a file over the limit and at it,
+    values of other CLR types, typed requests, other casings);
+  - `rows.txt`: what each import, upgrade, promote, uninstall and export leaves (the solutions, their components, the
+    layers, the import jobs and the queued jobs, before and after the jobs run), and the exported files as their entries;
+  - `answers.txt`: each operation's answer over the Web API, as several callers, and through the organization service's SDK
+    member as typed and plain requests;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome of each; each operation in a `$batch` change set and
+    outside one; through the SDK member, the eight messages under the migration lock, in an open change set and with
+    parameters of other CLR types; the other names; and an organization that uses the xrmverse SDK.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text; a property
+  annotation or a parameter name in another casing is refused as an unknown parameter; the options xrmverse does not take
+  (`ConvertToManaged`, `IsTemplateMode`, `LayerDesiredOrder`, a non-empty `ComponentParameters` or `SolutionParameters`,
+  among others) answer 400 naming them; `ExportSolution` with `Managed` `null` answers 400 while an `Export…` setting `null`
+  is accepted; the export of a managed solution or of `Default` answers 400 and of an unknown solution 404;
+  `StageAndUpgrade` of a solution not installed installs it; `UninstallSolutionAsync` of an unmanaged solution answers 400;
+  in a `$batch` change set every operation but `ExportSolution` answers 400 and outside one each runs; the queued forms
+  write `asyncoperation` rows of operation types 203, 207, 208 and 211. The wrong answers and the behaviours not yet checked
+  against Dataverse are listed in [Known issues](known-issues.md); the supported options are in
+  [Solutions](solutions.md#request-options).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` goes from 4 to 3 (`ActionController.cs` leaves it; the three left
+  are `MetadataController.cs`, `Sdk/RecordJson.Sdk.cs` and `Sdk/DeltaQuery.Sdk.cs`); `Xrmd.Core` stays at 15 and
+  `Xrmd.Solution` at 20 (the two new files are SDK-free; the SDK members stay in their files); every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiSolutionProbeTests` (about 85 seconds of test time on SQL Server and about 47 on PostgreSQL, an organization
+  database of its own included; most of it is `Faults_are_todays`), `OrganizationSolutionDoorTests` (about 23 seconds on SQL
+  Server and 12 on PostgreSQL, also with a database of its own), `SolutionRequestTwinTests` (no database) and one test each
+  in `UnboundDoorRequestTests` and `WebApiSolutionProbeTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c5b2 pull request run (#466), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if
+  the slowest shard misses its budget while the sum holds (S.2f6c5c, Decision 11).
+
+S.2f6c5c is the last part of S.2f6c5: S.2f6c5, and with it S.2f6c, is done.
 
 ### The SOAP organization service removed (S.2r1)
 

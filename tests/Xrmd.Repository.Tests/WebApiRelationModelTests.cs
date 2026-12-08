@@ -34,7 +34,10 @@ public sealed class WebApiRelationModelTests
             // The four names of the publish and solution component actions (S.2f6c5b1, Decision 6).
             "PublishXml", "PublishAllXml", "AddSolutionComponent", "RemoveSolutionComponent",
             // The two names of the option value actions (S.2f6c5b2, Decision 8).
-            "InsertOptionValue", "UpdateOptionValue"];
+            "InsertOptionValue", "UpdateOptionValue",
+            // The eight names of the solution actions (S.2f6c5c, Decision 8).
+            "ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync",
+            "DeleteAndPromote", "DeleteAndPromoteAsync"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

@@ -1224,9 +1224,9 @@ public sealed class WebApiOptionValueProbeTests(XrmdFixture fx, Xunit.Abstractio
     /// <summary>
     /// The two messages are names of <see cref="Xrmd.WebApi.ActionController"/>'s <c>DoorMessage</c> (so their routes send the model
     /// request) and each passes the filter of the organization service's model door: a request of that name with no parameter is refused
-    /// with a fault, never answered with the door's <see cref="NotSupportedException"/>. A solution operation not on the door
-    /// (DeleteAndPromote, for an unknown solution) still reaches the SDK member: one POST answers the SDK member's fault (status, code and
-    /// message) for the same request (S.2f6c5b2, Decision 7).
+    /// with a fault, never answered with the door's <see cref="NotSupportedException"/>. A solution operation (DeleteAndPromote, for an
+    /// unknown solution), now on the door (S.2f6c5c, Decision 8): one POST answers the SDK member's fault (status, code and message) for
+    /// the same request (S.2f6c5b2, Decision 7).
     /// </summary>
     [Fact]
     public async Task Option_routes_send_only_door_messages()

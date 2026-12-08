@@ -61,17 +61,18 @@ public class CustomApiReaderTwinTests
     private static RecordCollection ReadRecords(JsonNode node, string? defaultTable) =>
         (RecordCollection)Internal(ActionControllerType, "ReadRecords", CollectionSignature, Operation, Parameter, node, Store, defaultTable)!;
 
-    private static EntityCollection ReadEntities(JsonNode node, string? defaultTable) =>
-        (EntityCollection)Internal(ActionControllerType, "ReadEntities", CollectionSignature, Operation, Parameter, node, Store, defaultTable)!;
+    // The bodies of the SDK shims ActionController.ReadEntities, ReadEntity and ReadEntityReference had: the model reader they wrapped,
+    // as its SDK value (the shims removed, S.2f6c5c, Decision 8).
+    private static EntityCollection ReadEntities(JsonNode node, string? defaultTable) => Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecords(node, defaultTable));
 
     private static Entity ReadEntity(JsonNode node, string? defaultTable) =>
-        (Entity)Internal(ActionControllerType, "ReadEntity", CollectionSignature, Operation, Parameter, node, Store, defaultTable)!;
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk((Xrmd.Model.Records.Record)Internal(ActionControllerType, "ReadRecord", CollectionSignature, Operation, Parameter, node, Store, defaultTable)!);
 
     private static RecordReference ReadRecordReference(JsonNode node) =>
         (RecordReference)Internal(typeof(AuditEndpoints), "ReadRecordReference", ReferenceSignature, Operation, RefParameter, node, Store)!;
 
     private static EntityReference ReadEntityReference(JsonNode node) =>
-        (EntityReference)Internal(ActionControllerType, "ReadEntityReference", ReferenceSignature, Operation, RefParameter, node, Store)!;
+        Xrmd.Abstractions.Sdk.SdkRecords.ToSdk((RecordReference)Internal(ActionControllerType, "ReadRecordReference", ReferenceSignature, Operation, RefParameter, node, Store)!);
 
     /// <summary>A function alias's text as <c>CustomApiJson</c> reads it to JSON (single-quoted strings allowed).</summary>
     private static JsonNode Alias(string text) =>

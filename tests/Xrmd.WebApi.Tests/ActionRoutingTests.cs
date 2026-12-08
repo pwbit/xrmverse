@@ -7,19 +7,24 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using LabelSet = Xrmd.Model.Metadata.LabelSet;
+using LocalizedText = Xrmd.Model.Metadata.LocalizedText;
+using RecordCollection = Xrmd.Model.Records.RecordCollection;
 
 namespace Xrmd.WebApi.Tests;
 
 /// <summary>
-/// The solution actions and functions of the Web API: the body translated into the SDK request with the SDK's parameter
-/// names, unknown or mistyped parameters refused by name, and the operations declared in <c>$metadata</c>.
+/// The solution actions and functions of the Web API: the body translated into the model request of the organization service's model
+/// door with the SDK's parameter names (S.2f6c5c, Decision 8), unknown or mistyped parameters refused by name, and the operations declared
+/// in <c>$metadata</c>.
 /// </summary>
 public class ActionRoutingTests
 {
     private static readonly Guid Id = Guid.Parse("0b6c7f2e-91d4-4f0e-8a11-2b3c4d5e6f70");
 
-    private static OrganizationRequest Translate(string action, string json) =>
-        ActionController.ToRequest(action, JsonNode.Parse(json)!.AsObject(), new FakeStore());
+    private static Request Translate(string action, string json) =>
+        ActionController.ToDoorRequest(action, JsonNode.Parse(json)!.AsObject(), new FakeStore());
 
     private static XrmdFaultException Refused(string action, string json)
     {
@@ -35,7 +40,7 @@ public class ActionRoutingTests
               "PublishWorkflows": false, "HoldingSolution": null }
             """);
 
-        request.RequestName.Should().Be("ImportSolution");
+        request.Name.Should().Be("ImportSolution");
         request["CustomizationFile"].Should().BeEquivalentTo(new byte[] { 1, 2, 3 });
         request["ImportJobId"].Should().Be(Id);
         request["OverwriteUnmanagedCustomizations"].Should().Be(true);
@@ -50,7 +55,7 @@ public class ActionRoutingTests
             .Should().BeEquivalentTo(new byte[] { 1, 2, 3 });
 
         var export = Translate("ExportSolution", """{ "SolutionName": "xrmverse", "Managed": false, "ExportCalendarSettings": true }""");
-        export.RequestName.Should().Be("ExportSolution");
+        export.Name.Should().Be("ExportSolution");
         export["SolutionName"].Should().Be("xrmverse");
         export["Managed"].Should().Be(false);
         export["ExportCalendarSettings"].Should().Be(true, "the SDK path decides whether an option can be honored");
@@ -82,7 +87,7 @@ public class ActionRoutingTests
             { "ComponentId": "{{Id}}", "ComponentType": 1, "SolutionUniqueName": "x", "AddRequiredComponents": false,
               "DoNotIncludeSubcomponents": true, "IncludedComponentSettingsValues": [] }
             """);
-        add.RequestName.Should().Be("AddSolutionComponent");
+        add.Name.Should().Be("AddSolutionComponent");
         add["ComponentId"].Should().Be(Id);
         add["ComponentType"].Should().Be(1);
         add["DoNotIncludeSubcomponents"].Should().Be(true);
@@ -93,7 +98,7 @@ public class ActionRoutingTests
             { "SolutionComponent": { "@odata.type": "Microsoft.Dynamics.CRM.solutioncomponent", "solutioncomponentid": "{{Id}}" },
               "ComponentType": 1, "SolutionUniqueName": "x" }
             """);
-        remove.RequestName.Should().Be("RemoveSolutionComponent");
+        remove.Name.Should().Be("RemoveSolutionComponent");
         remove["ComponentId"].Should().Be(Id);
         remove.Parameters.ContainsKey("SolutionComponent").Should().BeFalse();
     }
@@ -111,20 +116,20 @@ public class ActionRoutingTests
         var import = Translate("ImportSolution", """
             { "CustomizationFile": "AQID", "ComponentParameters": [ { "@odata.type": "Microsoft.Dynamics.CRM.connectionreference" } ] }
             """);
-        import["ComponentParameters"].Should().BeOfType<EntityCollection>().Which.Entities.Should().ContainSingle()
+        import["ComponentParameters"].Should().BeOfType<RecordCollection>().Which.Records.Should().ContainSingle()
             .Which.LogicalName.Should().Be("connectionreference");
 
         var empty = Translate("ImportSolution", """{ "CustomizationFile": "AQID", "ComponentParameters": [], "SolutionParameters": {} }""");
-        empty["ComponentParameters"].Should().BeOfType<EntityCollection>().Which.Entities.Should().BeEmpty();
-        empty["SolutionParameters"].Should().BeOfType<SolutionParameters>();
+        empty["ComponentParameters"].Should().BeOfType<RecordCollection>().Which.Records.Should().BeEmpty();
+        empty["SolutionParameters"].Should().BeOfType<SolutionStagingValue>();
 
         var staged = Translate("ImportSolution", $$"""{ "CustomizationFile": "AQID", "SolutionParameters": { "StageSolutionUploadId": "{{Id}}" } }""");
-        staged["SolutionParameters"].Should().BeOfType<SolutionParameters>().Which.StageSolutionUploadId.Should().Be(Id);
+        staged["SolutionParameters"].Should().BeOfType<SolutionStagingValue>().Which.StagedUploadId.Should().Be(Id);
 
         Translate("ExportSolution", """{ "SolutionName": "x", "ExportComponentsParams": {} }""")["ExportComponentsParams"]
-            .Should().NotBeNull();
+            .Should().BeOfType<OpaqueValue>().Which.WireType.Should().Be("ExportComponentsParams");
         Translate("ImportSolution", """{ "CustomizationFile": "AQID", "LayerDesiredOrder": {} }""")["LayerDesiredOrder"]
-            .Should().NotBeNull();
+            .Should().BeOfType<OpaqueValue>().Which.WireType.Should().Be("LayerDesiredOrder");
     }
 
     [Fact]
@@ -149,7 +154,7 @@ public class ActionRoutingTests
     public void Publish_actions_translate_with_their_parameters()
     {
         Translate("PublishXml", """{ "ParameterXml": "<importexportxml/>" }""")["ParameterXml"].Should().Be("<importexportxml/>");
-        Translate("PublishAllXml", "{}").RequestName.Should().Be("PublishAllXml");
+        Translate("PublishAllXml", "{}").Name.Should().Be("PublishAllXml");
     }
 
     [Fact]
@@ -172,10 +177,10 @@ public class ActionRoutingTests
               "Label": { "LocalizedLabels": [{ "Label": "L", "LanguageCode": 1033 }] } }
             """);
 
-        request.RequestName.Should().Be("UpdateOptionValue");
+        request.Name.Should().Be("UpdateOptionValue");
         (request["OptionSetName"], request["Value"], request["Color"], request["MergeLabels"]).Should().Be(("x", 1, "#FFFFFF", true));
-        var label = request["Label"].Should().BeOfType<Label>().Which;
-        label.LocalizedLabels.Should().ContainSingle().Which.Should().Match<LocalizedLabel>(l => l.Label == "L" && l.LanguageCode == 1033);
+        var label = request["Label"].Should().BeOfType<LabelSet>().Which;
+        label.LocalizedLabels.Should().ContainSingle().Which.Should().Match<LocalizedText>(l => l.Label == "L" && l.LanguageCode == 1033);
         request.Parameters.ContainsKey("Description").Should().BeFalse();
     }
 
@@ -198,10 +203,10 @@ public class ActionRoutingTests
               "Description": { "LocalizedLabels": [{ "Label": "Medium", "LanguageCode": 1033 }] } }
             """);
 
-        request.RequestName.Should().Be("InsertOptionValue");
+        request.Name.Should().Be("InsertOptionValue");
         request["Color"].Should().Be("#0078D4");
-        ((Label)request["Label"]).LocalizedLabels.Single().Label.Should().Be("M");
-        ((Label)request["Description"]).LocalizedLabels.Single().Label.Should().Be("Medium");
+        ((LabelSet)request["Label"]!).LocalizedLabels!.Single().Label.Should().Be("M");
+        ((LabelSet)request["Description"]!).LocalizedLabels!.Single().Label.Should().Be("Medium");
         request["ParentValues"].Should().BeEquivalentTo(Array.Empty<int>());
     }
 

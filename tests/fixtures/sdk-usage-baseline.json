@@ -12,7 +12,7 @@
     "Xrmd.Schema": 5,
     "Xrmd.Security": 4,
     "Xrmd.Solution": 20,
-    "Xrmd.WebApi": 4,
+    "Xrmd.WebApi": 3,
     "Xrmd.Workflows": 28
   }
 }

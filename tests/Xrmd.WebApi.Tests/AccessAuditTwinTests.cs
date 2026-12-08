@@ -90,8 +90,9 @@ public class AccessAuditTwinTests
     private static RecordReference ReadRecordReference(JsonNode node) =>
         (RecordReference)Internal(ActionControllerType, "ReadRecordReference", ReferenceSignature, Operation, Parameter, node, Store)!;
 
-    private static EntityReference ReadEntityReference(JsonNode node) =>
-        (EntityReference)Internal(ActionControllerType, "ReadEntityReference", ReferenceSignature, Operation, Parameter, node, Store)!;
+    /// <summary>The body of the SDK shim <c>ActionController.ReadEntityReference</c> had: the reference <see cref="ReadRecordReference"/>
+    /// reads, as an SDK <see cref="EntityReference"/> (the shim removed, S.2f6c5c, Decision 8).</summary>
+    private static EntityReference ReadEntityReference(JsonNode node) => Xrmd.Abstractions.Sdk.SdkRecords.ToSdk(ReadRecordReference(node));
 
     /// <summary>The reading of <c>AuditEndpoints.ReadRecordReference</c>, which reads the entity form through the model twin.</summary>
     private static RecordReference ReadAuditReference(JsonNode node) =>

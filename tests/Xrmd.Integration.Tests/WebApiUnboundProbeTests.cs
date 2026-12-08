@@ -1494,11 +1494,10 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
     // ==== the routes on the door ===================================================================================================
 
     /// <summary>
-    /// The door path of <see cref="Xrmd.WebApi.ActionController"/> (<c>DoorRequest</c>, <c>ToDoorRequest</c>, <c>ResponseJson</c>, the
-    /// model <c>Respond</c>, the three function handlers, <c>ToStringFunctionParameters</c> and the patch handler) and the types the
-    /// compiler made for those members (the async members' state machines, the lambdas' closures) name no SDK type in any member's
-    /// signature, field, property, event or local variable, by the walk of <c>WebApiFunctionProbeTests.Function_routes_name_no_sdk_type</c>
-    /// (S.2f6c5a, Decision 6).
+    /// <see cref="Xrmd.WebApi.ActionController"/>, every member it declares and every type the compiler made in it (the async members'
+    /// state machines, the lambdas' closures and shared lambdas), names no SDK type in any member's signature, field, property, event or
+    /// local variable, by the walk of <c>WebApiFunctionProbeTests.Function_routes_name_no_sdk_type</c>: every route of the file runs on
+    /// the model door and the model values (S.2f6c5a, Decision 6; the whole file, S.2f6c5c, Decision 8).
     /// </summary>
     [Fact]
     public void Unbound_routes_name_no_sdk_type()
@@ -1515,37 +1514,13 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
             new[] { type }.Concat(type.GetNestedTypes(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic).SelectMany(Nested));
 
         var route = typeof(Xrmd.WebApi.ActionController);
-        string[] doorPath =
-        [
-            "DoorRequest", "ToDoorRequest", "ResponseJson", "Respond", "RetrieveFormattedImportJobResultsAsync", "RetrieveExchangeRateAsync",
-            "StringFunctionAsync", "ToStringFunctionParameters", "PatchAsync",
-        ];
-        bool OfDoorPath(string name) => doorPath.Any(d => name.StartsWith("<" + d + ">", StringComparison.Ordinal));
         var walked = new List<(Type Type, System.Reflection.MemberInfo Member)>();
-        foreach (var name in doorPath)
-        {
-            var declared = route.GetMember(name, Declared)
-                .Where(m => name != "Respond" || ((System.Reflection.MethodInfo)m).GetParameters().Last().ParameterType == typeof(Xrmd.Model.Messages.Response))
-                .ToList();
-            declared.Should().NotBeEmpty("ActionController declares {0}", name);
-            walked.AddRange(declared.Select(m => (route, m)));
-        }
+        walked.AddRange(route.GetMembers(Declared).Select(m => (route, m)));
+        foreach (var name in new[] { "PostAsync", "ToDoorRequest", "ReadParameters", "ReadValue", "Respond", "AddOperations" })
+            walked.Should().Contain(w => w.Type == route && w.Member.Name == name, "every member of ActionController is walked, {0} too", name);
         var compilerTypes = Nested(route).Where(t => t != route && t.Name.StartsWith('<')).ToList();
         foreach (var type in compilerTypes)
-        {
-            var members = type.GetMembers(Declared);
-            if (type.Name == "<>c")
-            {
-                // The class's shared lambdas: those of a door path member, with their cached delegates (<>9__{n} for <{member}>b__{n}).
-                var lambdas = members.OfType<System.Reflection.MethodInfo>().Where(m => OfDoorPath(m.Name)).ToList();
-                var suffixes = lambdas.Select(m => m.Name[(m.Name.IndexOf(">b__", StringComparison.Ordinal) + 4)..]).ToHashSet(StringComparer.Ordinal);
-                walked.AddRange(lambdas.Select(m => (type, (System.Reflection.MemberInfo)m)));
-                walked.AddRange(members.OfType<System.Reflection.FieldInfo>()
-                    .Where(f => f.Name.StartsWith("<>9__", StringComparison.Ordinal) && suffixes.Contains(f.Name[5..])).Select(f => (type, (System.Reflection.MemberInfo)f)));
-            }
-            else if (OfDoorPath(type.Name) || members.Any(m => m is System.Reflection.MethodInfo && OfDoorPath(m.Name)))
-                walked.AddRange(members.Select(m => (type, m))); // a state machine or a closure of a door path member
-        }
+            walked.AddRange(type.GetMembers(Declared).Select(m => (type, m))); // a state machine, a closure or the shared lambdas
         walked.Should().Contain(w => w.Type.Name.Contains("d__", StringComparison.Ordinal), "the async members' state machines are walked too");
 
         var found = new List<string>();
@@ -1564,22 +1539,23 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
             found.AddRange(named.SelectMany(Named).Where(IsSdk).Select(t => $"{type.FullName}.{member.Name}: {t.FullName}"));
         }
         output.WriteLine($"members walked: {walked.Count}");
-        walked.Count.Should().BeGreaterThanOrEqualTo(UnboundMembersFloor, "every member of the door path is walked");
-        found.Distinct().Should().BeEmpty("the routes of the fourteen operations run on the model door and the model values");
+        walked.Count.Should().BeGreaterThanOrEqualTo(UnboundMembersFloor, "every member of ActionController is walked");
+        found.Distinct().Should().BeEmpty("every route of ActionController runs on the model door and the model values");
     }
 
-    /// <summary>The number of members <see cref="Unbound_routes_name_no_sdk_type"/> walks, as measured when the routes moved to the door.</summary>
-    private const int UnboundMembersFloor = 85;
+    /// <summary>The number of members <see cref="Unbound_routes_name_no_sdk_type"/> walks, as measured when the file became SDK-free (S.2f6c5c, Decision 8).</summary>
+    private const int UnboundMembersFloor = 235;
 
     /// <summary>
     /// The names of <see cref="Xrmd.WebApi.ActionController"/>'s <c>DoorMessage</c>, the only names its <c>DoorRequest</c> gives a model
     /// request (see <c>WebApiUnboundModelTests.Unbound_routes_build_only_door_requests</c>), are the fourteen operations of S.2f6c5a and
-    /// the four messages of <see cref="WebApiComponentProbeTests"/> (S.2f6c5b1, Decision 6) and the two of
-    /// <see cref="WebApiOptionValueProbeTests"/> (S.2f6c5b2, Decision 8). Each of the fourteen is a name the organization service's model
-    /// door takes: a request of that name with no parameter is refused with a fault, never answered with the door's
-    /// <see cref="NotSupportedException"/>; the door filter of the other six is checked by those classes. One POST of UpdateOptionValue,
-    /// now on the door, answers what the SDK member answers for the same request (S.2f6c5b2, Decision 8); one of a solution operation
-    /// (DeleteAndPromote), not on the door yet, still reaches the SDK member and answers its fault (S.2f6c5a, Decision 6).
+    /// the four messages of <see cref="WebApiComponentProbeTests"/> (S.2f6c5b1, Decision 6), the two of
+    /// <see cref="WebApiOptionValueProbeTests"/> (S.2f6c5b2, Decision 8) and the eight of <see cref="WebApiSolutionProbeTests"/> (S.2f6c5c,
+    /// Decision 8). Each of the fourteen is a name the organization service's model door takes: a request of that name with no parameter
+    /// is refused with a fault, never answered with the door's <see cref="NotSupportedException"/>; the door filter of the other fourteen
+    /// is checked by those classes. One POST of UpdateOptionValue, on the door, answers what the SDK member answers for the same request
+    /// (S.2f6c5b2, Decision 8); one of a solution operation (DeleteAndPromote), now on the door too, answers the SDK member's fault for
+    /// the same request (S.2f6c5c, Decision 8).
     /// </summary>
     [Fact]
     public async Task Unbound_routes_send_only_door_messages()
@@ -1587,7 +1563,8 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
         var enumType = typeof(Xrmd.WebApi.ActionController).GetNestedType("DoorMessage", System.Reflection.BindingFlags.NonPublic);
         enumType.Should().NotBeNull("ActionController names its door messages in one enum");
         enumType!.IsEnum.Should().BeTrue();
-        Enum.GetNames(enumType).Should().Equal(Messages.Concat(WebApiComponentProbeTests.Messages).Concat(WebApiOptionValueProbeTests.Messages), "ActionController sends these through ExecuteAsync(Request)");
+        Enum.GetNames(enumType).Should().Equal(Messages.Concat(WebApiComponentProbeTests.Messages).Concat(WebApiOptionValueProbeTests.Messages)
+            .Concat(WebApiSolutionProbeTests.Messages), "ActionController sends these through ExecuteAsync(Request)");
         var service = TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId);
         // PublishXml and PublishAllXml run with no parameter: the four names of WebApiComponentProbeTests are checked there (S.2f6c5b1, Decision 6).
         foreach (var name in Messages)

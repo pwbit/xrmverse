@@ -1023,7 +1023,7 @@ public sealed class WebApiComponentProbeTests(XrmdFixture fx, Xunit.Abstractions
     /// request) and each passes the filter of the organization service's model door: a request of that name with no parameter is never
     /// answered with the door's <see cref="NotSupportedException"/>. One POST of an option value operation (InsertOptionValue, for an
     /// unknown global choice), now on the door, answers what the SDK member answers for the same request (S.2f6c5b2, Decision 8); one of a
-    /// solution operation (ImportSolution with <c>{}</c>, refused before any import), not on the door, still reaches the SDK member: each
+    /// solution operation (ImportSolution with <c>{}</c>, refused before any import), on the door too (S.2f6c5c, Decision 8): each
     /// answers the SDK member's fault (status, code and message) for the same request (S.2f6c5b1, Decision 5).
     /// </summary>
     [Fact]

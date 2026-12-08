@@ -1,0 +1,1380 @@
+==== http ====
+=== as the administrator ===
+--- ImportSolution, the unmanaged solution
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- ImportSolution, IEEE754Compatible=true and an instance annotation
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json; IEEE754Compatible=true
+> {"@odata.context":"f6c5c","CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}","OverwriteUnmanagedCustomizations":false}
+< 204 NoContent
+< OData-Version: 4.0
+--- ImportSolution, every accepted option
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"OverwriteUnmanagedCustomizations":false,"PublishWorkflows":false,"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}","ImportJobId":"{a:import job 1}","ConvertToManaged":false,"SkipProductUpdateDependencies":true,"HoldingSolution":false,"SkipQueueRibbonJob":true,"LayerDesiredOrder":null,"AsyncRibbonProcessing":true,"ComponentParameters":[],"IsTemplateMode":false,"TemplateSuffix":"","SolutionParameters":{},"TemplateDisplayNamePrefix":"","StageAndUpgrade":false,"SchemaUpdatesOnly":false}
+< 204 NoContent
+< OData-Version: 4.0
+--- ImportSolution, the parameters in another order, a SolutionParameters with every accepted property
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"SolutionParameters":{"@odata.type":"#Microsoft.Dynamics.CRM.SolutionParameters","StageSolutionUploadId":"{empty}","SolutionComponentOptions":[],"DeployMissingPackagesBeforeSolutionImport":false,"PackageHistoryReference":null},"PublishWorkflows":true,"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}","OverwriteUnmanagedCustomizations":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- ImportSolutionAsync, the unmanaged solution (queued)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}","ImportJobId":"{a:import job 2}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ImportSolutionAsyncResponse","AsyncOperationId":"{a:job 203}","ImportJobKey":"{a:import job 2}"}
+--- ImportSolutionAsync, IEEE754Compatible=true, ImportJobId not given (queued)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json; IEEE754Compatible=true
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ImportSolutionAsyncResponse","AsyncOperationId":"{a:job 203 #2}","ImportJobKey":"{a:import job #6}"}
+--- ExportSolution, the unmanaged solution
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"SolutionName":"f6c5cunmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ExportSolutionResponse","ExportSolutionFile":"{exported file}"}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+--- ExportSolution, every setting false, TargetVersion empty, ExportComponentsParams null, IEEE754Compatible=true
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json; IEEE754Compatible=true
+> {"SolutionName":"f6c5cunmanaged","Managed":false,"TargetVersion":"","ExportAutoNumberingSettings":false,"ExportCalendarSettings":false,"ExportCustomizationSettings":false,"ExportEmailTrackingSettings":false,"ExportGeneralSettings":false,"ExportMarketingSettings":false,"ExportOutlookSynchronizationSettings":false,"ExportRelationshipRoles":false,"ExportIsvConfig":false,"ExportSales":false,"ExportExternalApplications":false,"ExportComponentsParams":null}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ExportSolutionResponse","ExportSolutionFile":"{exported file}"}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+--- ExportSolution, every setting null, an instance annotation
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"@odata.context":"f6c5c","ExportAutoNumberingSettings":null,"ExportCalendarSettings":null,"ExportCustomizationSettings":null,"ExportEmailTrackingSettings":null,"ExportGeneralSettings":null,"ExportMarketingSettings":null,"ExportOutlookSynchronizationSettings":null,"ExportRelationshipRoles":null,"ExportIsvConfig":null,"ExportSales":null,"ExportExternalApplications":null,"Managed":null,"SolutionName":"f6c5cunmanaged"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The parameter \u0027Managed\u0027 of operation \u0027ExportSolution\u0027 must not be null."}}
+--- StageAndUpgrade, a solution not installed (the managed 1.0)
+> POST /api/data/v9.2/StageAndUpgrade
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 1.0.0.0}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.StageAndUpgradeResponse","SolutionId":"{a:solution}"}
+--- StageAndUpgradeAsync, from 1.0 to 2.0, IEEE754Compatible=true (queued)
+> POST /api/data/v9.2/StageAndUpgradeAsync
+> Content-Type: application/json; IEEE754Compatible=true
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}","ImportJobId":"{a:import job 3}","ComponentParameters":[],"SolutionParameters":{}}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.StageAndUpgradeAsyncResponse","ImportJobKey":"{a:import job 3}","AsyncOperationId":"{a:job 211}"}
+--- ImportSolution, the managed 2.0 as a holding solution
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}","HoldingSolution":true}
+< 204 NoContent
+< OData-Version: 4.0
+--- DeleteAndPromoteAsync (queued)
+> POST /api/data/v9.2/DeleteAndPromoteAsync
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAndPromoteAsyncResponse","AsyncOperationId":"{a:job 207}"}
+--- DeleteAndPromote, IEEE754Compatible=true and an instance annotation
+> POST /api/data/v9.2/DeleteAndPromote
+> Content-Type: application/json; IEEE754Compatible=true
+> {"@odata.context":"f6c5c","UniqueName":"f6c5cmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAndPromoteResponse","SolutionId":"{a:solution f6c5cmanaged}"}
+--- UninstallSolutionAsync, the managed solution, an instance annotation (queued)
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"@odata.context":"f6c5c","SolutionUniqueName":"f6c5cmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.UninstallSolutionAsyncResponse","AsyncOperationId":"{a:job 208}"}
+--- UninstallSolutionAsync, an unknown solution
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5cnosuch"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The solution with unique name \u0027f6c5cnosuch\u0027 does not exist."}}
+  rows:
+  solutions:
+    solution f6c5cmanaged: uniquename "f6c5cmanaged", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged, component_type 9, layer_order 1024, a payload
+  importjob (written or changed since the last rows):
+    import job #2: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #3: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #4: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #5: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job 1: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 203 #2: name "ImportSolution", messagename "ImportSolution", statecode 0, statuscode 0, owner {user}, importjob import job #6, completedon null, errorcode null
+      data "" + {file f6c5cunmanaged 1.0.0.0}
+      message null
+    job 203: name "ImportSolution", messagename "ImportSolution", statecode 0, statuscode 0, owner {user}, importjob import job 2, completedon null, errorcode null
+      data "" + {file f6c5cunmanaged 1.0.0.0}
+      message null
+    job 207: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 0, statuscode 0, owner {user}, importjob null, completedon null, errorcode null
+      data "" + base64 of 9 bytes, sha256 49BCC2BF02227860
+      message null
+    job 208: name "UninstallSolution", messagename "UninstallSolution", statecode 0, statuscode 0, owner {user}, importjob null, completedon null, errorcode null
+      data "" + base64 of 9 bytes, sha256 49BCC2BF02227860
+      message null
+    job 211: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 0, statuscode 0, owner {user}, importjob import job 3, completedon null, errorcode null
+      data "" + {file f6c5cmanaged 2.0.0.0}
+      message null
+=== as f6c5c importer ===
+--- ImportSolution, the unmanaged solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- ImportSolutionAsync, the unmanaged solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ImportSolutionAsyncResponse","AsyncOperationId":"{a:job 203 #3}","ImportJobKey":"{a:import job #8}"}
+--- ExportSolution, the unmanaged solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"SolutionName":"f6c5cunmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c importer}, type=8) is missing prvExportCustomization privilege (Id={id1}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 (jobs run 6, imported 1.0.0.0)
+--- StageAndUpgrade, from 1.0 to 2.0
+> (as f6c5c importer)
+> POST /api/data/v9.2/StageAndUpgrade
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.StageAndUpgradeResponse","SolutionId":"{a:solution #3}"}
+  arranged: f6c5cmanaged 1.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0)
+--- StageAndUpgradeAsync, from 1.0 to 2.0
+> (as f6c5c importer)
+> POST /api/data/v9.2/StageAndUpgradeAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.StageAndUpgradeAsyncResponse","ImportJobKey":"{a:import job #12}","AsyncOperationId":"{a:job 211 #2}"}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (jobs run 1, uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+--- DeleteAndPromote, the managed solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/DeleteAndPromote
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAndPromoteResponse","SolutionId":"{a:solution #7}"}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+--- DeleteAndPromoteAsync, the managed solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/DeleteAndPromoteAsync
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.DeleteAndPromoteAsyncResponse","AsyncOperationId":"{a:job 207 #2}"}
+--- UninstallSolutionAsync, an unknown solution
+> (as f6c5c importer)
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5cnosuch"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The solution with unique name \u0027f6c5cnosuch\u0027 does not exist."}}
+  rows:
+  solutions:
+    solution f6c5cmanaged #2: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #2: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #2, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #10: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #3, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #11: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #4, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #12: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #5, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #13: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #6, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #14: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #7, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #15: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #2, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #16: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #6: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #7: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #8: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #9: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #2, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job 2: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job 3: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid null, progress 0, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="0" processed="false"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="false"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="failure" errorcode="0x80040203" errortext="StageAndUpgrade needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0." datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets /><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 203 #2: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {user}, importjob import job #6, completedon set, errorcode null
+      data null
+      message null
+    job 203 #3: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob import job #8, completedon set, errorcode null
+      data null
+      message null
+    job 203: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {user}, importjob import job 2, completedon set, errorcode null
+      data null
+      message null
+    job 207 #2: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 0, statuscode 0, owner {a:f6c5c importer}, importjob null, completedon null, errorcode null
+      data "" + base64 of 9 bytes, sha256 49BCC2BF02227860
+      message null
+    job 207: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 3, statuscode 31, owner {user}, importjob null, completedon set, errorcode -2147220989
+      data null
+      message "The solution 'f6c5cmanaged' has no pending upgrade 'f6c5cmanaged_Upgrade' to apply: import the new version with HoldingSolution first, or use StageAndUpgrade."
+    job 208 #2: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #3: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #4: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 211 #2: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob import job #12, completedon set, errorcode null
+      data null
+      message null
+    job 211: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 3, statuscode 31, owner {user}, importjob import job 3, completedon set, errorcode -2147220989
+      data null
+      message "StageAndUpgrade needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0."
+=== as f6c5c exporter ===
+--- ImportSolution, the unmanaged solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- ImportSolutionAsync, the unmanaged solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- ExportSolution, the unmanaged solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"SolutionName":"f6c5cunmanaged"}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.ExportSolutionResponse","ExportSolutionFile":"{exported file}"}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+  arranged: f6c5cmanaged 1.0.0.0 (jobs run 1, uninstalled (jobs run 1), imported 1.0.0.0)
+--- StageAndUpgrade, from 1.0 to 2.0
+> (as f6c5c exporter)
+> POST /api/data/v9.2/StageAndUpgrade
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+--- StageAndUpgradeAsync, from 1.0 to 2.0
+> (as f6c5c exporter)
+> POST /api/data/v9.2/StageAndUpgradeAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+--- DeleteAndPromote, the managed solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/DeleteAndPromote
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+--- DeleteAndPromoteAsync, the managed solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/DeleteAndPromoteAsync
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UninstallSolutionAsync, an unknown solution
+> (as f6c5c exporter)
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5cnosuch"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The solution with unique name \u0027f6c5cnosuch\u0027 does not exist."}}
+  rows:
+  solutions:
+    solution f6c5cmanaged #3: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #2: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #3: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #2: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #3, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #2, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #17: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #3, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #18: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #2, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 207 #2: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #5: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+=== as f6c5c reader ===
+--- ImportSolution, the unmanaged solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- ImportSolutionAsync, the unmanaged solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- ExportSolution, the unmanaged solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"SolutionName":"f6c5cunmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvExportCustomization privilege (Id={id1}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 (promoted, uninstalled (jobs run 1), imported 1.0.0.0)
+--- StageAndUpgrade, from 1.0 to 2.0
+> (as f6c5c reader)
+> POST /api/data/v9.2/StageAndUpgrade
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+--- StageAndUpgradeAsync, from 1.0 to 2.0
+> (as f6c5c reader)
+> POST /api/data/v9.2/StageAndUpgradeAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+--- DeleteAndPromote, the managed solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/DeleteAndPromote
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+--- DeleteAndPromoteAsync, the managed solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/DeleteAndPromoteAsync
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- UninstallSolutionAsync, an unknown solution
+> (as f6c5c reader)
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5cnosuch"}
+< 404 NotFound
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040217","message":"The solution with unique name \u0027f6c5cnosuch\u0027 does not exist."}}
+  rows:
+  solutions:
+    solution f6c5cmanaged #4: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #3: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #4: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #3: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #4, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #3, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #19: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #4, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #20: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #3, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 208 #6: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+=== as the non-member ===
+--- ImportSolution, the unmanaged solution
+> (as the non-member)
+> POST /api/data/v9.2/ImportSolution
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- ImportSolutionAsync, the unmanaged solution
+> (as the non-member)
+> POST /api/data/v9.2/ImportSolutionAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cunmanaged 1.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- ExportSolution, the unmanaged solution
+> (as the non-member)
+> POST /api/data/v9.2/ExportSolution
+> Content-Type: application/json
+> {"SolutionName":"f6c5cunmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  arranged: f6c5cmanaged 1.0.0.0 (promoted, uninstalled (jobs run 1), imported 1.0.0.0)
+--- StageAndUpgrade, from 1.0 to 2.0
+> (as the non-member)
+> POST /api/data/v9.2/StageAndUpgrade
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+--- StageAndUpgradeAsync, from 1.0 to 2.0
+> (as the non-member)
+> POST /api/data/v9.2/StageAndUpgradeAsync
+> Content-Type: application/json
+> {"CustomizationFile":"{file f6c5cmanaged 2.0.0.0}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+--- DeleteAndPromote, the managed solution
+> (as the non-member)
+> POST /api/data/v9.2/DeleteAndPromote
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+--- DeleteAndPromoteAsync, the managed solution
+> (as the non-member)
+> POST /api/data/v9.2/DeleteAndPromoteAsync
+> Content-Type: application/json
+> {"UniqueName":"f6c5cmanaged"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+--- UninstallSolutionAsync, an unknown solution
+> (as the non-member)
+> POST /api/data/v9.2/UninstallSolutionAsync
+> Content-Type: application/json
+> {"SolutionUniqueName":"f6c5cnosuch"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80072560","message":"The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found)."}}
+  rows:
+  solutions:
+    solution f6c5cmanaged #5: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #4: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #5: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #4: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #5, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #4, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #21: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #5, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #22: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #4, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 208 #7: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+==== organization service ====
+=== ExecuteAsync(OrganizationRequest), the administrator ===
+ImportSolution, the typed request: OK ImportSolutionResponse "ImportSolution"
+ImportSolution, a plain request: OK ImportSolutionResponse "ImportSolution"
+ImportSolutionAsync, the typed request: OK ImportSolutionAsyncResponse "ImportSolutionAsync" AsyncOperationId=Guid:{a:job 203 #4} ImportJobKey=String:"{a:import job 5}"
+ImportSolutionAsync, a plain request: OK ImportSolutionAsyncResponse "ImportSolutionAsync" AsyncOperationId=Guid:{a:job 203 #5} ImportJobKey=String:"{a:import job #24}"
+ExportSolution, the typed request: OK ExportSolutionResponse "ExportSolution" ExportSolutionFile=Byte[]:{exported file}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+ExportSolution, a plain request: OK ExportSolutionResponse "ExportSolution" ExportSolutionFile=Byte[]:{exported file}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+  arranged: f6c5cmanaged 1.0.0.0 (jobs run 2, promoted, uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgrade, the typed request (2.0 over 1.0): OK StageAndUpgradeResponse "StageAndUpgrade" SolutionId=Guid:{a:solution #9}
+StageAndUpgrade, the typed request (2.0 over 2.0): XrmdFaultException|0x80040203|400|StageAndUpgrade needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0.
+ImportSolution, the typed request, the managed 2.0 as a holding solution (2.0 installed): XrmdFaultException|0x80040203|400|HoldingSolution needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0.
+DeleteAndPromote, a plain request, no holding solution: XrmdFaultException|0x80040203|400|The solution 'f6c5cmanaged' has no pending upgrade 'f6c5cmanaged_Upgrade' to apply: import the new version with HoldingSolution first, or use StageAndUpgrade.
+  arranged: f6c5cmanaged 1.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgrade, a plain request (2.0 over 1.0): OK StageAndUpgradeResponse "StageAndUpgrade" SolutionId=Guid:{a:solution #11}
+  arranged: f6c5cmanaged 1.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgradeAsync, the typed request (2.0 over 1.0): OK StageAndUpgradeAsyncResponse "StageAndUpgradeAsync" AsyncOperationId=Guid:{a:job 211 #3} ImportJobKey=String:"{a:import job #32}"
+  arranged: f6c5cmanaged 1.0.0.0 (jobs run 1, uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgradeAsync, a plain request (2.0 over 1.0): OK StageAndUpgradeAsyncResponse "StageAndUpgradeAsync" AsyncOperationId=Guid:{a:job 211 #4} ImportJobKey=String:"{a:import job #34}"
+  jobs run: 1
+StageAndUpgradeAsync, the typed request (2.0 over 2.0): XrmdFaultException|0x80040203|400|StageAndUpgrade needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0.
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, the typed request: OK DeleteAndPromoteResponse "DeleteAndPromote" SolutionId=Guid:{a:solution #17}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, a plain request: OK DeleteAndPromoteResponse "DeleteAndPromote" SolutionId=Guid:{a:solution #19}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromoteAsync, the typed request: OK DeleteAndPromoteAsyncResponse "DeleteAndPromoteAsync" AsyncOperationId=Guid:{a:job 207 #3}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (jobs run 1, uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromoteAsync, a plain request: OK DeleteAndPromoteAsyncResponse "DeleteAndPromoteAsync" AsyncOperationId=Guid:{a:job 207 #4}
+  jobs run: 1
+UninstallSolutionAsync, the typed request: OK UninstallSolutionAsyncResponse "UninstallSolutionAsync" AsyncOperationId=Guid:{a:job 208 #16}
+UninstallSolutionAsync, a plain request: OK UninstallSolutionAsyncResponse "UninstallSolutionAsync" AsyncOperationId=Guid:{a:job 208 #17}
+  rows:
+  solutions:
+    solution f6c5cmanaged #6: uniquename "f6c5cmanaged", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #6: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #6, component_type 9, layer_order 1024, a payload
+  importjob (written or changed since the last rows):
+    import job #23: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #24: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #25: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #8, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #26: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #9, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #27: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid null, progress 0, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="0" processed="false"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="false"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="failure" errorcode="0x80040203" errortext="StageAndUpgrade needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0." datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets /><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #28: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid null, progress 0, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="0" processed="false"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="false"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="failure" errorcode="0x80040203" errortext="HoldingSolution needs a version higher than the installed 2.0.0.0 of 'f6c5cmanaged': the file has 2.0.0.0." datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets /><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #29: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #10, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #30: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #11, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #31: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #12, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #32: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #13, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #33: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #14, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #34: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #15, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #35: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #16, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #36: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #17, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #37: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #18, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #38: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #19, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #39: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #20, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #40: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #21, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #41: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #22, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #42: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #6, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job 4: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job 5: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 203 #4: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {user}, importjob import job 5, completedon set, errorcode null
+      data null
+      message null
+    job 203 #5: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {user}, importjob import job #24, completedon set, errorcode null
+      data null
+      message null
+    job 207 #3: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 207 #4: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #10: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #11: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #12: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #13: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #14: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #15: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #16: name "UninstallSolution", messagename "UninstallSolution", statecode 0, statuscode 0, owner {user}, importjob null, completedon null, errorcode null
+      data "" + base64 of 9 bytes, sha256 49BCC2BF02227860
+      message null
+    job 208 #17: name "UninstallSolution", messagename "UninstallSolution", statecode 0, statuscode 0, owner {user}, importjob null, completedon null, errorcode null
+      data "" + base64 of 9 bytes, sha256 49BCC2BF02227860
+      message null
+    job 208 #8: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #9: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 211 #3: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 3, statuscode 30, owner {user}, importjob import job #32, completedon set, errorcode null
+      data null
+      message null
+    job 211 #4: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 3, statuscode 30, owner {user}, importjob import job #34, completedon set, errorcode null
+      data null
+      message null
+=== ExecuteAsync(OrganizationRequest), f6c5c importer ===
+ImportSolution, the typed request: OK ImportSolutionResponse "ImportSolution"
+ImportSolutionAsync, the typed request: OK ImportSolutionAsyncResponse "ImportSolutionAsync" AsyncOperationId=Guid:{a:job 203 #6} ImportJobKey=String:"{a:import job #44}"
+ExportSolution, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c importer}, type=8) is missing prvExportCustomization privilege (Id={id1}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 (jobs run 3, imported 1.0.0.0)
+StageAndUpgrade, the typed request (2.0 over 1.0): OK StageAndUpgradeResponse "StageAndUpgrade" SolutionId=Guid:{a:solution #24}
+  arranged: f6c5cmanaged 1.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgradeAsync, the typed request (2.0 over 1.0): OK StageAndUpgradeAsyncResponse "StageAndUpgradeAsync" AsyncOperationId=Guid:{a:job 211 #5} ImportJobKey=String:"{a:import job #48}"
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (jobs run 1, uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, the typed request: OK DeleteAndPromoteResponse "DeleteAndPromote" SolutionId=Guid:{a:solution #28}
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0, imported 2.0.0.0 as a holding solution)
+DeleteAndPromoteAsync, the typed request: OK DeleteAndPromoteAsyncResponse "DeleteAndPromoteAsync" AsyncOperationId=Guid:{a:job 207 #5}
+  jobs run: 1
+UninstallSolutionAsync, the typed request: XrmdFaultException|0x80040217|404|The solution with unique name 'f6c5cnosuch' does not exist.
+  rows:
+  solutions:
+    solution f6c5cmanaged #7: uniquename "f6c5cmanaged", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #7: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #7, component_type 9, layer_order 1024, a payload
+  importjob (written or changed since the last rows):
+    import job #43: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #44: name "f6c5cunmanaged", solutionname "f6c5cunmanaged", solutionid solution f6c5cunmanaged, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cunmanaged" LocalizedName="f6c5cunmanaged" processed="true"><UniqueName>f6c5cunmanaged</UniqueName><Version>1.0.0.0</Version><Managed>0</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cchoice" LocalizedName="new_f6c5cchoice" OriginalName="new_f6c5cchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #45: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #23, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #46: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #24, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #47: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #25, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #48: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #26, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #49: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #27, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #50: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #28, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #51: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution #29, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #52: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #7, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 203 #6: name "ImportSolution", messagename "ImportSolution", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob import job #44, completedon set, errorcode null
+      data null
+      message null
+    job 207 #5: name "DeleteAndPromote", messagename "DeleteAndPromote", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #16: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #17: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 31, owner {user}, importjob null, completedon set, errorcode -2147220969
+      data null
+      message "The solution with unique name 'f6c5cmanaged' does not exist."
+    job 208 #18: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #19: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 208 #20: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+    job 211 #5: name "StageAndUpgrade", messagename "StageAndUpgrade", statecode 3, statuscode 30, owner {a:f6c5c importer}, importjob import job #48, completedon set, errorcode null
+      data null
+      message null
+=== ExecuteAsync(OrganizationRequest), f6c5c exporter ===
+ImportSolution, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+ImportSolutionAsync, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+ExportSolution, the typed request: OK ExportSolutionResponse "ExportSolution" ExportSolutionFile=Byte[]:{exported file}
+  exported file:
+    entry [Content_Types].xml: 265 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="xml" ContentType="application/octet-stream" />
+        <Default Extension="dll" ContentType="application/octet-stream" />
+      </Types>
+    entry customizations.xml: 1326 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <Entities />
+        <Roles />
+        <Workflows />
+        <FieldSecurityProfiles />
+        <Templates />
+        <EntityMaps />
+        <EntityRelationships />
+        <OrganizationSettings />
+        <optionsets>
+          <optionset Name="new_f6c5cchoice" localizedName="F6c5c choice" description="">
+            <OptionSetType>picklist</OptionSetType>
+            <IsGlobal>1</IsGlobal>
+            <IntroducedVersion>1.0.0.0</IntroducedVersion>
+            <IsCustomizable>1</IsCustomizable>
+            <displaynames>
+              <displayname description="F6c5c choice" languagecode="1033" />
+            </displaynames>
+            <Descriptions />
+            <options>
+              <option value="100010000" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="One" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="100010001" ExternalValue="" IsHidden="0">
+                <labels>
+                  <label description="Two" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </optionsets>
+        <CustomControls />
+        <SolutionPluginAssemblies />
+        <SdkMessageProcessingSteps />
+        <WebResources />
+        <AppModuleSiteMaps />
+        <AppModules />
+        <Languages>
+          <Language>1033</Language>
+        </Languages>
+      </ImportExportXml>
+    entry solution.xml: 1003 bytes
+      <?xml version="1.0" encoding="utf-8"?>
+      <ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <SolutionManifest>
+          <UniqueName>f6c5cunmanaged</UniqueName>
+          <LocalizedNames>
+            <LocalizedName description="f6c5cunmanaged" languagecode="1033" />
+          </LocalizedNames>
+          <Descriptions />
+          <Version>1.0.0.0</Version>
+          <Managed>0</Managed>
+          <Publisher>
+            <UniqueName>testpublisherpb</UniqueName>
+            <LocalizedNames>
+              <LocalizedName description="testpublisherpb" languagecode="1033" />
+            </LocalizedNames>
+            <Descriptions />
+            <CustomizationPrefix>pb</CustomizationPrefix>
+            <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+          </Publisher>
+          <RootComponents>
+            <RootComponent type="9" schemaName="new_f6c5cchoice" behavior="0" />
+          </RootComponents>
+          <MissingDependencies />
+        </SolutionManifest>
+      </ImportExportXml>
+  arranged: f6c5cmanaged 1.0.0.0 (uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgrade, the typed request (2.0 over 1.0): XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+StageAndUpgradeAsync, the typed request (2.0 over 1.0): XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+DeleteAndPromoteAsync, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c exporter}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  jobs run: 0
+UninstallSolutionAsync, the typed request: XrmdFaultException|0x80040217|404|The solution with unique name 'f6c5cnosuch' does not exist.
+  rows:
+  solutions:
+    solution f6c5cmanaged #8: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #5: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #8: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #5: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #8, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #5, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #53: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #8, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #54: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #5, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 208 #21: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+=== ExecuteAsync(OrganizationRequest), f6c5c reader ===
+ImportSolution, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+ImportSolutionAsync, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+ExportSolution, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvExportCustomization privilege (Id={id1}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 (promoted, uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgrade, the typed request (2.0 over 1.0): XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+StageAndUpgradeAsync, the typed request (2.0 over 1.0): XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+DeleteAndPromoteAsync, the typed request: XrmdFaultException|0x80040220|403|Principal user (Id={a:f6c5c reader}, type=8) is missing prvImportCustomization privilege (Id={id2}) on OTC=0 for entity 'solution'. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed.
+  jobs run: 0
+UninstallSolutionAsync, the typed request: XrmdFaultException|0x80040217|404|The solution with unique name 'f6c5cnosuch' does not exist.
+  rows:
+  solutions:
+    solution f6c5cmanaged #9: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #6: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #9: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #6: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #9, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #6, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #55: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #9, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #56: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #6, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 208 #22: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
+=== ExecuteAsync(OrganizationRequest), the non-member ===
+ImportSolution, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+ImportSolutionAsync, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+ExportSolution, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  arranged: f6c5cmanaged 1.0.0.0 (promoted, uninstalled (jobs run 1), imported 1.0.0.0)
+StageAndUpgrade, the typed request (2.0 over 1.0): XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  arranged: f6c5cmanaged 1.0.0.0 (already)
+StageAndUpgradeAsync, the typed request (2.0 over 1.0): XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (imported 2.0.0.0 as a holding solution)
+DeleteAndPromote, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  arranged: f6c5cmanaged 1.0.0.0 with the holding 2.0.0.0 (already)
+DeleteAndPromoteAsync, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  jobs run: 0
+UninstallSolutionAsync, the typed request: XrmdFaultException|0x80072560|403|The user with ObjectId = {a:non-member object id} is not a member of the organization (no systemuser found).
+  rows:
+  solutions:
+    solution f6c5cmanaged #10: uniquename "f6c5cmanaged", version "1.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/0
+    solution f6c5cmanaged_Upgrade #7: uniquename "f6c5cmanaged_Upgrade", version "2.0.0.0", ismanaged true, publisher "testpublisherpb", rank 1/1023
+    solution f6c5cunmanaged: uniquename "f6c5cunmanaged", version "1.0.0.0", ismanaged false, publisher "testpublisherpb", rank null/null
+  solutioncomponent:
+    solution f6c5cmanaged #10: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cmanaged_Upgrade #7: choice new_f6c5cmchoice, componenttype 9, rootcomponentbehavior 0
+    solution f6c5cunmanaged: choice new_f6c5cchoice, componenttype 9, rootcomponentbehavior 0
+  layers:
+    choice new_f6c5cmchoice: solution f6c5cmanaged #10, component_type 9, layer_order 1024, a payload
+    choice new_f6c5cmchoice: solution f6c5cmanaged_Upgrade #7, component_type 9, layer_order 2047, a payload
+  importjob (written or changed since the last rows):
+    import job #57: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged #10, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>1.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+    import job #58: name "f6c5cmanaged", solutionname "f6c5cmanaged", solutionid solution f6c5cmanaged_Upgrade #7, progress 100, startedon set, completedon set
+      data "<importexportxml start="{ticks}" stop="{ticks}" progress="100" processed="true"><solutionManifests><solutionManifest languagecode="1033" id="f6c5cmanaged" LocalizedName="f6c5cmanaged" processed="true"><UniqueName>f6c5cmanaged</UniqueName><Version>2.0.0.0</Version><Managed>1</Managed><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></solutionManifest></solutionManifests><optionSets><optionSet id="new_f6c5cmchoice" LocalizedName="new_f6c5cmchoice" OriginalName="new_f6c5cmchoice" processed="true"><result result="success" errorcode="0" errortext="" datetime="{time}" datetimeticks="{ticks}" /></optionSet></optionSets><entities /><entityRelationships /><roles /><fieldSecurityProfiles /><nodes /><webResources /><customControls /><SolutionPluginAssemblies /><customApis /><environmentVariables /><workflows /><SdkMessageProcessingSteps /></importexportxml>"
+  asyncoperation (written or changed since the last rows):
+    job 208 #23: name "UninstallSolution", messagename "UninstallSolution", statecode 3, statuscode 30, owner {user}, importjob null, completedon set, errorcode null
+      data null
+      message null
