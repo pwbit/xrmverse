@@ -309,7 +309,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mail_rows_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         // Per path p (0..2): 100 + 20p + k. k: 0 user, 1 queue, 2 team, 3 SMTP Auto Detect, 4 SMTP incoming, 5 Graph, 6 renamed, 7 no name,
         // 8 second user (the queue's new owner).
@@ -538,7 +538,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mail_faults_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         // Per path p: 200 + 10p + k. k: 0 user, 1 queue, 2 a profile id the refused Creates use.
         Guid Id(int path, int k) => Fixed(200 + 10 * path + k);
@@ -664,7 +664,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mail_values_reach_the_rules_as_today()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         // 300 + 10p + k. k: 0 queue, 1 user. p: 0 service, 1 boundary, 2 webapi.
         Guid Id(int path, int k) => Fixed(300 + 10 * path + k);
@@ -812,7 +812,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Attachment_rules_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         // 400 + 20p + k. k: 0 open email, 1 other open email, 2 sent email, 3 received email (import), 4 contact. p: 0 service, 1 webapi, 2 import.
         Guid Id(int path, int k) => Fixed(400 + 20 * path + k);
         var fixtures = (from p in Enumerable.Range(0, 3)
@@ -976,7 +976,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mail_connections_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         // 500 user; 501..505 profiles; 506 missing; 507 inactive; 508 refused; 509 Auto Detect stored by an Update.
         var user = Fixed(500);
@@ -1117,7 +1117,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mailbox_test_jobs_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         // 600 user, 601 profile, 602 extra mailbox (scheduled on Create), 603 mailbox without owner.
         var (user, profile, extra, orphan) = (Fixed(600), Fixed(601), Fixed(602), Fixed(603));
@@ -1229,7 +1229,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mail_steps_are_todays()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var businessUnit = await RootBusinessUnitAsync(fx);
         var (queue, user) = (Fixed(700), Fixed(701));
         var fixtures = new List<(string Table, Guid Id)> { (Queue, queue), (User, user) };
@@ -1424,7 +1424,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Profile_and_organization_writes_cross_no_bridge()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var id = Fixed(800);
         await ForgetAsync(kit, [(Profile, id)]);
         var rows = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), "tests", "fixtures", Golden, "rows.txt"));
@@ -1512,7 +1512,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mailbox_rules_are_on_the_model()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         var (queue, team) = (Fixed(820), Fixed(821));
         var businessUnit = await RootBusinessUnitAsync(fx);
         var faults = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), "tests", "fixtures", Golden, "faults.txt"));
@@ -1635,7 +1635,7 @@ public sealed class MailEdgeProbeTests(XrmdFixture fx)
     public async Task Mailbox_owner_writes_cross_no_bridge()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: false);
-        var run = Guid.NewGuid().ToString("N")[..8];
+        var run = "r" + Guid.NewGuid().ToString("N")[..7]; // a letter keeps {run} and {RUN} apart in the golden
         const string path = "service";
         var (user, queue, owner2) = (Fixed(810), Fixed(811), Fixed(812));
         var fixtures = new (string, Guid)[] { (Queue, queue), (User, user), (User, owner2) };

@@ -78,6 +78,11 @@ LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.vendor="Power Builders Italia S.r.l."
 LABEL org.opencontainers.image.description="xrmverse, a Dataverse-compatible server. xrmverse is an independent project and is not affiliated with, endorsed by or sponsored by Microsoft. Microsoft, Dataverse, Dynamics 365 and Power Apps are trademarks of the Microsoft group of companies."
 WORKDIR /app
+# The security updates of the base image's OS packages published since its last rebuild (the Azure Marketplace image build
+# scans the image with Trivy and stops on a fixed HIGH or CRITICAL finding, e.g. CVE-2026-136270 in libc6 for 0.1.12).
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 # The PostgreSQL client tools of the pgtools stage: pg_dump and pg_restore (Storage:PgToolsPath), libpq, and PostgreSQL's
 # COPYRIGHT. A client of a newer major dumps and restores every server from 16 up (PgTools tolerates the settings an older
 # server does not know). The compose healthcheck still uses bash's /dev/tcp instead of curl: nothing else is installed.
