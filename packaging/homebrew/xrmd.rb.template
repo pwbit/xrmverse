@@ -3,7 +3,7 @@
 # URL_* point at the xrmd-osx-arm64.tar.gz / xrmd-osx-x64.tar.gz assets of the GitHub release.
 class Xrmd < Formula
   desc "Command line for administering an xrmverse (Dataverse-compatible) server"
-  homepage "https://github.com/pwbit/XRMverse"
+  homepage "https://github.com/pwbit/xrmverse"
   license "Apache-2.0"
   version "{{VERSION}}"
 

@@ -6,7 +6,7 @@ using Xrmd.Workflows.Authoring;
 namespace Xrmd.Workflows.Tests.Authoring;
 
 /// <summary>
-/// The documentation of workflow authoring as code (plan 2.21, Task 9): the reference table of docs/workflow-authoring.md is generated
+/// The documentation of workflow authoring as code (plan 2.21, Task 9): the reference table of docs/manuals/developer/workflow-authoring.md is generated
 /// from <see cref="WorkflowYaml.Keys"/>, its examples compile, and they reach every assumed shape the compiler writes.
 /// </summary>
 public class WorkflowAuthoringDocTests
@@ -14,9 +14,9 @@ public class WorkflowAuthoringDocTests
     internal const string TableStart = "<!-- workflow-yaml:start -->";
     internal const string TableEnd = "<!-- workflow-yaml:end -->";
 
-    private const string Page = "docs/workflow-authoring.md";
+    private const string Page = "docs/manuals/developer/workflow-authoring.md";
 
-    /// <summary>The table row of a key, as docs/workflow-authoring.md holds it (a pipe stays in its cell, angle brackets are not markup).</summary>
+    /// <summary>The table row of a key, as docs/manuals/developer/workflow-authoring.md holds it (a pipe stays in its cell, angle brackets are not markup).</summary>
     internal static string DocRow((string Path, string Meaning) key) =>
         $"| `{key.Path}` | {key.Meaning.Replace("|", "\\|").Replace("<", "&lt;").Replace(">", "&gt;")} |";
 

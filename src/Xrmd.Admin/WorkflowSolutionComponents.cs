@@ -1,6 +1,6 @@
-using Microsoft.Crm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Core;
+using Xrmd.Model.Messages;
 using Xrmd.Workflows.Authoring;
 
 namespace Xrmd.Admin;
@@ -14,8 +14,18 @@ public sealed class WorkflowSolutionComponents(MetadataOperations operations) : 
     private const int Workflow = 29;
 
     public Task AddWorkflowAsync(Caller caller, string solution, Guid workflowId, DataSession s, CancellationToken ct) =>
-        operations.ExecuteAsync(new AddSolutionComponentRequest
+        operations.ExecuteAsync(AddWorkflowRequest(solution, workflowId), caller, s, ct);
+
+    /// <summary>
+    /// The model <c>AddSolutionComponent</c> request of the workflow <paramref name="workflowId"/>, keyed as the typed SDK request was,
+    /// keys in that request's order (S.2g1, Decision 6).
+    /// </summary>
+    internal static Request AddWorkflowRequest(string solution, Guid workflowId) => new()
+    {
+        Name = "AddSolutionComponent",
+        Parameters =
         {
-            ComponentType = Workflow, ComponentId = workflowId, SolutionUniqueName = solution, AddRequiredComponents = false,
-        }, caller, s, ct);
+            ["ComponentId"] = workflowId, ["ComponentType"] = Workflow, ["SolutionUniqueName"] = solution, ["AddRequiredComponents"] = false,
+        },
+    };
 }

@@ -66,6 +66,18 @@ public static class MetadataSerializer
         JsonSerializer.Deserialize<RelationshipMetadataBase>(json, Options)
         ?? throw new JsonException("JSON 'null' is not a RelationshipMetadataBase.");
 
+    /// <summary>The logical names of the tables a relationship joins (both sides, distinct); empty for null or another kind.</summary>
+    public static IReadOnlyList<string> RelationshipTables(RelationshipMetadataBase? relationship) =>
+        (relationship switch
+        {
+            OneToManyRelationshipMetadata oneToMany => new[] { oneToMany.ReferencedEntity, oneToMany.ReferencingEntity },
+            ManyToManyRelationshipMetadata manyToMany => [manyToMany.Entity1LogicalName, manyToMany.Entity2LogicalName],
+            _ => [],
+        }).OfType<string>().Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
+
+    /// <summary><see cref="RelationshipTables(RelationshipMetadataBase?)"/> of a stored relationship definition.</summary>
+    public static IReadOnlyList<string> RelationshipTables(string json) => RelationshipTables(DeserializeRelationship(json));
+
     /// <summary>Deep copy through JSON, keeping the runtime type of polymorphic members.</summary>
     public static T Clone<T>(T value) where T : class =>
         JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Options), Options)!;

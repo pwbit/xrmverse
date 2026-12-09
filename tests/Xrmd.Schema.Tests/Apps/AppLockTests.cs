@@ -72,4 +72,38 @@ public class AppLockTests
         ex.Message.Should().Contain("not a GUID");
         ex.Line.Should().Be(2);
     }
+
+    private const string Table =
+        "{ \"logicalName\": \"account\", \"schemaName\": \"Account\", \"displayName\": \"Account\", \"collectionName\": null, \"description\": null, " +
+        "\"ownershipType\": \"UserOwned\", \"primaryIdAttribute\": \"accountid\", \"primaryNameAttribute\": \"name\", \"entitySetName\": \"accounts\", " +
+        "\"isActivity\": false, \"columns\": {}, \"oneToMany\": [], \"views\": [] }";
+
+    private static string WithSnapshot(string snapshot) =>
+        "{\n  \"components\": {},\n  \"organization\": \"o\",\n  \"organizationId\": \"0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0\",\n  \"snapshot\": " + snapshot +
+        ",\n  \"solution\": \"S\",\n  \"version\": 1\n}\n";
+
+    [Fact]
+    public void Lock_with_a_valid_snapshot_reads()
+    {
+        var read = AppLock.Read(WithSnapshot("{ \"tables\": [" + Table + "], \"roles\": [] }"));
+        read.Snapshot!.Tables.Should().ContainKey("ACCOUNT");
+    }
+
+    [Theory]
+    [InlineData("null", "an object")]
+    [InlineData("[]", "an object")]
+    [InlineData("{ \"tables\": null, \"roles\": [] }", "'tables' is missing")]
+    [InlineData("{ \"tables\": [], \"roles\": null }", "'roles' is missing")]
+    [InlineData("{ \"tables\": [null], \"roles\": [] }", "a table is null")]
+    [InlineData("{ \"tables\": [{ \"logicalName\": \"account\" }], \"roles\": [] }", "the table 'account' lacks")]
+    [InlineData("{ \"tables\": [TABLE, TABLE], \"roles\": [] }", "the table 'account' is there twice")]
+    [InlineData("{ \"tables\": [], \"roles\": [null] }", "a role is incomplete")]
+    [InlineData("{ \"tables\": [], \"roles\": [], \"extra\": 1 }", "wrong shape")]
+    [InlineData("{ \"tables\": 3, \"roles\": [] }", "wrong shape")]
+    public void Lock_with_a_malformed_snapshot_is_an_app_definition_error(string snapshot, string message)
+    {
+        var ex = Assert.Throws<AppDefinitionException>(() => AppLock.Read(WithSnapshot(snapshot.Replace("TABLE", Table, StringComparison.Ordinal))));
+        ex.Message.Should().Contain(message);
+        ex.Line.Should().BeGreaterThan(1);
+    }
 }

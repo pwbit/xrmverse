@@ -1,0 +1,9 @@
+<customapirequestparameter uniquename="Text">
+  <displayname default="The text">
+    <label description="The text" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>Text</name>
+  <type>10</type>
+</customapirequestparameter>

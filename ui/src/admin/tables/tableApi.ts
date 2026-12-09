@@ -6,7 +6,7 @@ import { parseEntity, parseOptions, type EntityMeta, type OptionMeta, type RawEn
 /** `EntityDefinitions(LogicalName='x')`, quoted for a URL. */
 export const entityPath = (table: string): string => `EntityDefinitions(LogicalName=${encodeURIComponent(literal(table))})`;
 
-const ENTITY_SELECT = 'LogicalName,SchemaName,EntitySetName,DisplayName,PrimaryIdAttribute,PrimaryNameAttribute,OwnershipType,IsCustomEntity,IsAuditEnabled,AutoCreateAccessTeams,ChangeTrackingEnabled,CanChangeTrackingBeEnabled,IsActivity,HasNotes,HasActivities,IsValidForQueue,IsDuplicateDetectionEnabled';
+const ENTITY_SELECT = 'MetadataId,LogicalName,SchemaName,EntitySetName,DisplayName,PrimaryIdAttribute,PrimaryNameAttribute,OwnershipType,IsCustomEntity,IsAuditEnabled,AutoCreateAccessTeams,ChangeTrackingEnabled,CanChangeTrackingBeEnabled,IsActivity,HasNotes,HasActivities,IsValidForQueue,IsDuplicateDetectionEnabled';
 
 async function all<T>(api: XrmApi, path: string): Promise<T[]> {
   const items: T[] = [];

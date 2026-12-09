@@ -152,6 +152,87 @@ public sealed class AdminOrgTests(XrmdFixture fx) : IAsyncLifetime
         list.Any(o => o!["database"]!.GetValue<string>() == foreign).Should().BeFalse();
     }
 
+    /// <summary>
+    /// <c>GET /admin/orgs</c> returns the SDK each database records (S.2m2, Decision 8): the fixture's, a database made by
+    /// <c>POST /admin/orgs</c> (none until its own process serves it), and the database a host created at its own start, listed by
+    /// that host (on PostgreSQL its unpooled connections share a type cache loaded before <c>citext</c> existed).
+    /// </summary>
+    [Fact]
+    public async Task Admin_orgs_lists_the_recorded_sdk()
+    {
+        async Task<JsonNode> RowAsync(HttpClient client, string database)
+        {
+            var req = new HttpRequestMessage(HttpMethod.Get, "/admin/orgs");
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+            var list = (await JsonAsync(await client.SendAsync(req), HttpStatusCode.OK))!.AsArray();
+            return list.Single(o => o!["database"]!.GetValue<string>() == database)!;
+        }
+
+        (await RowAsync(fx.Client, ServedDatabase))["sdkMode"]!.GetValue<string>().Should().Be("standard");
+
+        var name = NewName();
+        await CreateOrgAsync(name);
+        var created = (await RowAsync(fx.Client, name)).AsObject();
+        created.ContainsKey("sdkMode").Should().BeTrue();
+        created["sdkMode"].Should().BeNull("the creating process records nothing");
+
+        await using (var host = fx.WithOwnDatabase(b =>
+                     {
+                         b.UseSetting("ConnectionStrings:Org", fx.ConnectionStringOf(name));
+                         b.UseSetting("Sdk:Mode", "none");
+                     }))
+        {
+            using var client = host.CreateClient();
+            (await client.GetAsync("/healthz")).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+        (await RowAsync(fx.Client, name))["sdkMode"]!.GetValue<string>().Should().Be("none");
+
+        await using (var own = fx.WithOwnDatabase(b => b.UseSetting("Sdk:Mode", "none")))
+        {
+            using var client = own.CreateClient();
+            var database = TestProvider.DatabaseOf(own.Services.GetRequiredService<IConfiguration>().GetConnectionString("Org")!);
+            var row = await RowAsync(client, database);
+            row["served"]!.GetValue<bool>().Should().BeTrue();
+            row["sdkMode"]!.GetValue<string>().Should().Be("none");
+        }
+    }
+
+    /// <summary>
+    /// The listing reads every database with <c>meta.schema_version</c>, whatever its name (a restored backup, one made by another
+    /// login): a database name with a quote is read as a name, and the record read runs nothing else (S.2m2, Decision 8).
+    /// </summary>
+    [SqlServerFact("the listing reads other databases with cross-database T-SQL on SQL Server; PostgreSQL connects to each database")]
+    public async Task Admin_orgs_reads_a_database_whose_name_has_a_quote()
+    {
+        var probe = "xrmd_probe_" + Guid.NewGuid().ToString("N")[..8];
+        var name = $"org_q') IS NOT NULL SELECT 1; CREATE TABLE dbo.{probe} (i int); --";
+        _created.Add(name);
+        await TestProvider.CreateDatabaseAsync(fx.ConnectionString, name);
+        await using (var conn = await TestProvider.OpenAsync(ConnectionStringOf(name)))
+        {
+            foreach (var sql in new[]
+                     {
+                         "CREATE SCHEMA meta",
+                         "CREATE TABLE meta.schema_version (version int NOT NULL)",
+                         "INSERT INTO meta.schema_version (version) VALUES (24)",
+                         "CREATE TABLE meta.organization_setting (name nvarchar(128) NOT NULL PRIMARY KEY, value nvarchar(400) NOT NULL, recorded_on datetime2 NOT NULL)",
+                         "INSERT INTO meta.organization_setting VALUES (N'sdk-mode', N'none', SYSUTCDATETIME())",
+                     })
+            {
+                await using var cmd = TestSql.Command(conn, sql);
+                await cmd.ExecuteNonQueryAsync();
+            }
+        }
+
+        var list = (await JsonAsync(await AsAdminAsync(HttpMethod.Get, "/admin/orgs"), HttpStatusCode.OK))!.AsArray();
+        var row = list.Single(o => o!["database"]!.GetValue<string>() == name)!;
+        // Nothing of the name ran: no such table in master, nor in the served database.
+        foreach (var database in new[] { "master", ServedDatabase })
+            (await ScalarAsync<int>(database, "SELECT COUNT(*) FROM sys.tables WHERE name = @t", ("@t", probe))).Should().Be(0, database);
+        row["schemaVersion"]!.GetValue<int>().Should().Be(24);
+        row["sdkMode"]!.GetValue<string>().Should().Be("none");
+    }
+
     [Fact]
     public async Task Delete_removes_the_database()
     {

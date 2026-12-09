@@ -169,8 +169,8 @@ public sealed class MetadataWriteTwinTests(XrmdFixture fx)
     /// <c>IncludedComponentSettingsValues</c>, an unknown solution and component, the managed solution, a removal from <c>Default</c>, an
     /// unsupported type, a member without the privileges and a session without a transaction: the SDK member and the model entry throw the
     /// same exception type, code, status and text and leave the same rows. The model entry refuses a name it does not take with its own
-    /// <see cref="NotSupportedException"/>; <see cref="MetadataOperations.IsModelMessage"/> takes the four names in any casing
-    /// (S.2f6c5b1, Decision 3).
+    /// <see cref="NotSupportedException"/> (a read, <c>WhoAmI</c>); <see cref="MetadataOperations.IsModelMessage"/> takes the four names in
+    /// any casing, as it takes every write message (S.2f6c5b1, Decision 3; S.2f6d1, Decision 3).
     /// </summary>
     [Fact]
     public async Task Component_twins_refuse_alike()
@@ -178,7 +178,7 @@ public sealed class MetadataWriteTwinTests(XrmdFixture fx)
         MetadataOperations.IsModelMessage("PublishXml").Should().BeTrue();
         foreach (var name in Probe.Messages.Concat(["publishxml", "PUBLISHALLXML", "addSolutionComponent", "REMOVESOLUTIONCOMPONENT", "removesolutioncomponent"]))
             MetadataOperations.IsModelMessage(name).Should().BeTrue(name);
-        foreach (var name in new[] { "UpdateOptionSet", "CreateEntity", "RetrieveAllEntities", null, "", "AddSolutionComponents" })
+        foreach (var name in new[] { "RetrieveEntity", "RetrieveAllEntities", "WhoAmI", null, "", "AddSolutionComponents" })
             MetadataOperations.IsModelMessage(name).Should().BeFalse(name ?? "null");
 
         await using var kit = await Probe.StartAsync(fx);
@@ -193,7 +193,7 @@ public sealed class MetadataWriteTwinTests(XrmdFixture fx)
             var readerOid = await world.UserAsync("member without the privileges", "f6c5b twin reader", Probe.ReaderPrivileges);
             var reader = await TestServices.CallerAsync(kit.Services, readerOid);
 
-            foreach (var name in new[] { "CreateEntity", "UpdateOptionSet", "RetrieveAllEntities", "WhoAmI" })
+            foreach (var name in new[] { "RetrieveEntity", "RetrieveOptionSet", "RetrieveAllEntities", "WhoAmI" })
             {
                 var call = () => metadata.ExecuteAsync(new ModelRequest { Name = name }, caller, null, CancellationToken.None);
                 (await call.Should().ThrowExactlyAsync<NotSupportedException>(name)).Which.Message.Should().Be(

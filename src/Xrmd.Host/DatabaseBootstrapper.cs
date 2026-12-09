@@ -28,20 +28,13 @@ public static class DatabaseBootstrapper
     public static async Task RunExclusiveAsync(IConfiguration config, ILogger logger, Func<Task> work, CancellationToken ct = default)
     {
         var connectionString = config.GetConnectionString("Org")!;
-        var retries = Math.Max(1, config.GetValue("Startup:SqlRetries", 30));
-        var delay = TimeSpan.FromSeconds(Math.Max(0, config.GetValue("Startup:SqlRetryDelaySeconds", 2.0)));
         var provider = StorageSettings.ParseProvider(config[StorageSettings.ProviderKey]);
 
         var database = StorageConnectionStrings.DatabaseName(connectionString);
         if (string.IsNullOrWhiteSpace(database))
             throw new InvalidOperationException("ConnectionStrings:Org must specify a Database (Initial Catalog).");
 
-        // The server-level connection: master on SQL Server, the maintenance database postgres on PostgreSQL (plan 2.7a, Task 5),
-        // whose advisory locks are those of that database, shared by every process starting on the server.
-        await using var conn = provider == StorageProvider.PostgreSql
-            ? await OpenWithRetryAsync(ct => PostgresDatabases.OpenMaintenanceAsync(connectionString, ct), "PostgreSQL", retries, delay, logger, ct)
-            : await OpenWithRetryAsync(ct => OpenSqlServerAsync(new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master" }.ConnectionString, ct),
-                "SQL Server", retries, delay, logger, ct);
+        await using var conn = await OpenServerAsync(config, logger, ct);
         var resource = LockResource(database);
 
         // Session-scoped applock on the server-level connection: released when the connection closes, even on a crash.
@@ -62,7 +55,7 @@ public static class DatabaseBootstrapper
             // populate path) runs before any other connection to it sends a string parameter (plan 2.7a, Task 4).
             if (provider == StorageProvider.PostgreSql)
             {
-                if (!await PostgresDatabases.ExistsAsync(conn, database, ct)) await PostgresDatabases.CreateDatabaseAsync(conn, database, ct);
+                if (!await DatabaseExistsAsync(conn, provider, database, ct)) await PostgresDatabases.CreateDatabaseAsync(conn, database, ct);
             }
             else
             {
@@ -84,6 +77,34 @@ public static class DatabaseBootstrapper
                 logger.LogWarning(ex, "Could not release the startup lock; it is dropped when the connection closes.");
             }
         }
+    }
+
+    /// <summary>
+    /// Opens the server-level connection of <c>ConnectionStrings:Org</c>: <c>master</c> on SQL Server, the maintenance database
+    /// <c>postgres</c> on PostgreSQL (plan 2.7a, Task 5), whose advisory locks are those of that database, shared by every process
+    /// starting on the server. Retries while the server is unreachable (<c>Startup:SqlRetries</c>, default 30;
+    /// <c>Startup:SqlRetryDelaySeconds</c>, default 2); a login failure stops at once.
+    /// </summary>
+    internal static async Task<DbConnection> OpenServerAsync(IConfiguration config, ILogger logger, CancellationToken ct)
+    {
+        var connectionString = config.GetConnectionString("Org")!;
+        var retries = Math.Max(1, config.GetValue("Startup:SqlRetries", 30));
+        var delay = TimeSpan.FromSeconds(Math.Max(0, config.GetValue("Startup:SqlRetryDelaySeconds", 2.0)));
+        var provider = StorageSettings.ParseProvider(config[StorageSettings.ProviderKey]);
+
+        return provider == StorageProvider.PostgreSql
+            ? await OpenWithRetryAsync(ct => PostgresDatabases.OpenMaintenanceAsync(connectionString, ct), "PostgreSQL", retries, delay, logger, ct)
+            : await OpenWithRetryAsync(ct => OpenSqlServerAsync(new SqlConnectionStringBuilder(connectionString) { InitialCatalog = "master" }.ConnectionString, ct),
+                "SQL Server", retries, delay, logger, ct);
+    }
+
+    /// <summary>True when the server of <paramref name="server"/> (<see cref="OpenServerAsync"/>) has the database <paramref name="database"/>.</summary>
+    internal static async Task<bool> DatabaseExistsAsync(DbConnection server, StorageProvider provider, string database, CancellationToken ct)
+    {
+        if (provider == StorageProvider.PostgreSql) return await PostgresDatabases.ExistsAsync(server, database, ct);
+        await using var cmd = new SqlCommand("SELECT CASE WHEN DB_ID(@db) IS NULL THEN 0 ELSE 1 END", (SqlConnection)server);
+        cmd.Parameters.AddWithValue("@db", database);
+        return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), System.Globalization.CultureInfo.InvariantCulture) == 1;
     }
 
     private static async Task<DbConnection> OpenSqlServerAsync(string connectionString, CancellationToken ct)

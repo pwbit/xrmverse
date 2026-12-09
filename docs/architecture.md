@@ -10,6 +10,7 @@ behaves as it does.
 
 | Topic | In one line |
 |---|---|
+| [Core and App Runtime](#core-and-app-runtime) | What this page describes (the Core) and where the App Runtime is meant to sit |
 | [Overview](#overview) | A modular monolith: one process, clear module boundaries |
 | [Platform and applications](#platform-and-applications) | Core features live in xrmverse; applications extend it only through solutions |
 | [Modules](#modules) | Web API, Core, Metadata, Query, Pipeline, Solution, Files, Security, Admin API/CLI/MCP |
@@ -29,6 +30,26 @@ behaves as it does.
 | Stages and transaction | Stages 20, 30 and 40 share one transaction | Same |
 | UI | xrmverse's own renderer of the same customizations | **Differs**: faithful for the supported Client API, not pixel-identical |
 | Direction | Solutions, data and clients come in from Dataverse; exporting back to Dataverse is not a goal | **Differs**: see [Dataverse is an input](philosophy.md#dataverse-is-an-input) |
+
+## Core and App Runtime
+
+This page describes **xrmverse Core**, the platform you can install today. The **xrmverse App Runtime** is being designed
+(see [Core and App Runtime](philosophy.md#core-and-app-runtime)): the picture below shows where it is meant to sit, and is
+a direction, not a description of a release.
+
+```mermaid
+flowchart TB
+  AG[Coding agents of your choice] -- CLI, MCP, skills --> CORE
+  AG -. publish, planned .-> RT
+  subgraph X[xrmverse on your infrastructure]
+    RT[App Runtime - being designed<br/>catalog, publishing, versions, rollback]
+    CORE[xrmverse Core - available<br/>data, metadata, security, Web API, pipeline, solutions, apps, audit]
+    RT -. identity, permissions, data, audit .-> CORE
+  end
+  DV[Dataverse solutions, data, clients] -- a way in --> CORE
+  U[Users] --> CORE
+  U -. planned .-> RT
+```
 
 ## Overview
 
@@ -109,7 +130,7 @@ flowchart LR
     O[1. Create the organization] --> D[2. Import the default solution, if the application has one] --> S[3. Import the application's solution]
 ```
 
-1. **Create the organization**: `xrmd server init --org <name>` or `xrmd server org add <name>` (see [CLI](cli.md)). It
+1. **Create the organization**: `xrmd server init --org <name>` or `xrmd server org add <name>` (see [CLI](manuals/administrator/cli.md)). It
    starts with the platform only.
 2. **Import the default solution, if there is one**: the shared base that the application's solution depends on.
 3. **Import the specific solution** of the application (`xrmd solution import`), then run its setup step if it has one.
@@ -144,7 +165,7 @@ Stages 20, 30 and 40 share the same transaction: if a plugin throws, everything 
 ## Plugins
 
 - A plugin receives the same context as in Dataverse: `InputParameters`, pre/post images, `Depth`, `SharedVariables`, `IOrganizationServiceFactory`, `ITracingService`.
-- Each assembly runs in an isolated `AssemblyLoadContext`; `Microsoft.Xrm.Sdk` is shared with the host so that types match. .NET plug-ins therefore need the Microsoft SDK, which you install yourself (see [Installing the Microsoft SDK](microsoft-sdk.md)).
+- Each assembly runs in an isolated `AssemblyLoadContext`; `Microsoft.Xrm.Sdk` is shared with the host so that types match. .NET plug-ins therefore need the Microsoft SDK, which you install yourself (see [Installing the Microsoft SDK](manuals/administrator/microsoft-sdk.md)).
 - Registration uses the standard tables (`pluginassembly`, `plugintype`, `sdkmessageprocessingstep`…): `xrmd plugin register`, the Web API and solution import work with no special API.
 
 ## Data and metadata
@@ -161,7 +182,7 @@ Every Dataverse table becomes a real SQL table in `data.*`, with faithfully mapp
 
 ## Environments and deployment
 
-**1 environment = 1 organization = 1 database = 1 `xrmd` process.** Several environments (dev, test, prod) are several `xrmd` containers that can share the same SQL Server instance, each with its own database. `xrmd server init --org dev --org test --org prod` generates exactly this layout; see [Multiple organizations](multiple-organizations.md).
+**1 environment = 1 organization = 1 database = 1 `xrmd` process.** Several environments (dev, test, prod) are several `xrmd` containers that can share the same SQL Server instance, each with its own database. `xrmd server init --org dev --org test --org prod` generates exactly this layout; see [Multiple organizations](manuals/administrator/multiple-organizations.md).
 
 ```mermaid
 flowchart TB
@@ -199,11 +220,11 @@ flowchart LR
 - **UI-1, porting**: existing Model-driven apps run with their forms, views, JavaScript (supported Client API) and PCF controls.
 - **UI-2, custom rendering**: a completely different look, chosen per environment, app or user, without touching the original customizations. The renderer travels in solutions like any other component.
 
-See [Model-driven apps](model-driven-apps.md).
+See [Model-driven apps](manuals/developer/model-driven-apps.md).
 
 ## See also
 
 - [Philosophy](philosophy.md)
-- [Solutions](solutions.md), [Plug-ins](plugins.md), [Model-driven apps](model-driven-apps.md): the components an application ships
-- [Plug-ins](plugins.md), [Supported queries](queries.md), [Security](security.md), [Solutions](solutions.md)
-- [Multiple organizations](multiple-organizations.md), [Local identity provider](local-idp.md)
+- [Solutions](manuals/developer/solutions.md), [Plug-ins](manuals/developer/plugins.md), [Model-driven apps](manuals/developer/model-driven-apps.md): the components an application ships
+- [Plug-ins](manuals/developer/plugins.md), [Supported queries](manuals/developer/queries.md), [Security](manuals/administrator/security.md), [Solutions](manuals/developer/solutions.md)
+- [Multiple organizations](manuals/administrator/multiple-organizations.md), [Local identity provider](manuals/administrator/local-idp.md)

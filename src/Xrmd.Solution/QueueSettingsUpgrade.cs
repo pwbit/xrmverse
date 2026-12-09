@@ -1,11 +1,10 @@
 using System.Data;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution;
 
@@ -28,6 +27,17 @@ public static class QueueSettingsUpgrade
 {
     private const string Element = "IsValidForQueue";
 
+    /// <summary>
+    /// Every table with whether it already has the setting on, whether it is an activity table, and the rule of the update
+    /// (<c>MetadataStore.QueueSettingRefusal</c>), in the store's order (S.2g2a, Decision 3).
+    /// </summary>
+    internal static IEnumerable<(TableDefinition Table, bool On, bool IsActivity, Func<string?> Refusal)> Candidates(IMetadataStore store)
+    {
+        var concrete = (MetadataStore)store;
+        return store.GetAllTables().Select<TableDefinition, (TableDefinition, bool, bool, Func<string?>)>(t =>
+            (t, t.IsValidForQueue?.Value == true, ActivitySchema.IsActivityTable(t), () => concrete.QueueSettingRefusal(t)));
+    }
+
     /// <summary>Runs the upgrade.</summary>
     /// <param name="store">The organization's metadata store (loaded, seeded).</param>
     /// <param name="factory">The organization's database (the signature of the other startup upgrades; the store writes through its own sessions).</param>
@@ -44,41 +54,40 @@ public static class QueueSettingsUpgrade
         var kept = new List<(int Type, string Key, string Xml)>();
         var enable = new List<string>();
         var disable = new List<string>();
-        foreach (var entity in store.GetAllEntities())
+        foreach (var (entity, on, isActivity, refuse) in Candidates(store))
         {
-            var on = entity.IsValidForQueue?.Value == true;
             var wanted = false;
             bool? keptOn = null;
-            var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName);
+            var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName!);
             if (SolutionExporter.Kept(store.GetUnmodelledXml(type, key), "entity", $"entity '{key}'") is { } element
                 && UnmodelledXml.TakeModelled(element, Element) is [var (_, value), ..])
             {
                 kept.Add((type, key, element.ToString(SaveOptions.DisableFormatting)));
-                keptOn = Flag(value, entity.LogicalName);
+                keptOn = Flag(value, entity.LogicalName!);
                 if (keptOn == false && on)
                     logger?.LogWarning("{Element} of '{Entity}' is 0 in its kept XML, but the table has the setting, which stays on.", Element, entity.LogicalName);
                 else if (keptOn == false && entity.IsValidForQueue is null)
-                    disable.Add(entity.LogicalName); // the imported solution said 0: an explicit value, so the activity default below never applies
+                    disable.Add(entity.LogicalName!); // the imported solution said 0: an explicit value, so the activity default below never applies
                 else if (keptOn == true && !on)
                 {
-                    if (concrete.QueueSettingRefusal(entity) is { } refusal)
+                    if (refuse() is { } refusal)
                         logger?.LogWarning("{Element} of '{Entity}' is 1 in its kept XML, but it is not applied: {Refusal}", Element, entity.LogicalName, refusal);
                     else wanted = true;
                 }
             }
             // An activity table of an older organization that its solution said nothing about: queue-enabled, as a new one is (Global
             // Constraints of plan 4.1a). A kept value, 0 included, wins over the default.
-            if (!on && keptOn is null && entity.IsValidForQueue is null && ActivitySchema.IsActivityTable(entity) && concrete.QueueSettingRefusal(entity) is null)
+            if (!on && keptOn is null && entity.IsValidForQueue is null && isActivity && refuse() is null)
                 wanted = true;
-            if (wanted) enable.Add(entity.LogicalName);
+            if (wanted) enable.Add(entity.LogicalName!);
         }
 
         await concrete.InUpgradeSessionAsync(async session =>
         {
             foreach (var name in enable)
-                await store.UpdateEntityAsync(session, new EntityMetadata { LogicalName = name, IsValidForQueue = QueueSchema.SettingFlag(true) }, ct);
+                await store.UpdateEntityAsync(session, new TableDefinition { LogicalName = name, IsValidForQueue = QueueSchema.SettingManagedFlag(true) }, ct);
             foreach (var name in disable)
-                await store.UpdateEntityAsync(session, new EntityMetadata { LogicalName = name, IsValidForQueue = QueueSchema.SettingFlag(false) }, ct);
+                await store.UpdateEntityAsync(session, new TableDefinition { LogicalName = name, IsValidForQueue = QueueSchema.SettingManagedFlag(false) }, ct);
             foreach (var (type, key, xml) in kept) await store.SetUnmodelledXmlAsync(session, type, key, xml, ct);
             await concrete.EnsureActivityLinksAsync(session, ct);
         }, ct);
@@ -100,9 +109,9 @@ public static class QueueSettingsUpgrade
     /// </remarks>
     internal static async Task BackfillDefaultQueuesAsync(IMetadataStore store, IDbConnectionFactory factory, CancellationToken ct)
     {
-        if (store.GetEntity(QueueSchema.Queue) is not { } queue) return;
-        var userType = store.GetEntity("systemuser")?.ObjectTypeCode ?? 8;
-        var teamType = store.GetEntity("team")?.ObjectTypeCode ?? 9;
+        if (store.GetTable(QueueSchema.Queue) is not { } queue) return;
+        var userType = store.GetTable("systemuser")?.ObjectTypeCode ?? 8;
+        var teamType = store.GetTable("team")?.ObjectTypeCode ?? 9;
         await using var conn = await factory.OpenAsync(ct);
         var d = SqlDialects.For(conn);
         await using var tx = await conn.BeginTransactionAsync(ct);
@@ -154,9 +163,9 @@ public static class QueueSettingsUpgrade
                     insert.AddParameter("@bu", DbType.Guid, businessUnit);
                     await insert.ExecuteNonQueryAsync(ct);
                 }
-                if (table != "systemuser" || store.GetEntity(QueueSchema.QueueMembership) is not { } membership) continue;
+                if (table != "systemuser" || store.GetTable(QueueSchema.QueueMembership) is not { } membership) continue;
                 await using var member = conn.Command($"""
-                    INSERT INTO {d.DataTable(membership.LogicalName)} ({d.Quote(SystemAttributes.PrimaryIdName(membership))}, {d.Quote(QueueSchema.QueueIdColumn)},
+                    INSERT INTO {d.DataTable(membership.LogicalName!)} ({d.Quote(SystemAttributes.PrimaryIdName(membership))}, {d.Quote(QueueSchema.QueueIdColumn)},
                         systemuserid, createdon, modifiedon, statecode, statuscode)
                     VALUES (@member, @queue, @id, {d.UtcNow}, {d.UtcNow}, 0, 1)
                     """, tx);

@@ -69,11 +69,13 @@ public sealed class SkillCommandLinesTests
         return _help[key] = (commands, options);
     }
 
-    [Fact]
-    public async Task Every_xrmd_line_of_the_apps_skill_exists_in_the_help()
+    [Theory]
+    [InlineData("xrmd-apps", "solution describe")]
+    [InlineData("xrmd-solutions", "solution session cancel")]
+    public async Task Every_xrmd_line_of_a_skill_exists_in_the_help(string skill, string expectedLine)
     {
-        var lines = CommandLines(File.ReadAllText(Path.Combine(Root(), "skills", "xrmd-apps", "SKILL.md")));
-        lines.Should().Contain(l => l.Contains("solution describe", StringComparison.Ordinal), "the skill shows its commands");
+        var lines = CommandLines(File.ReadAllText(Path.Combine(Root(), "skills", skill, "SKILL.md")));
+        lines.Should().Contain(l => l.Contains(expectedLine, StringComparison.Ordinal), "the skill shows its commands");
         using var cli = new TestCli();
         var problems = new List<string>();
         foreach (var line in lines)

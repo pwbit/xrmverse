@@ -5,7 +5,10 @@ using Xrmd.Core.Errors;
 namespace Xrmd.Admin;
 
 /// <summary>An organization database as <c>GET /admin/orgs</c> lists it.</summary>
-public sealed record OrganizationInfo(string Name, string Database, int SchemaVersion, bool Served);
+/// <param name="SdkMode">The SDK recorded in the database (S.2m2, Decision 8): <c>standard</c>, <c>none</c>, or null when it records
+/// none (a schema older than migration 0024, a database made by <c>POST /admin/orgs</c> and not served yet). A value this build does
+/// not know is returned as stored.</param>
+public sealed record OrganizationInfo(string Name, string Database, int SchemaVersion, bool Served, string? SdkMode = null);
 
 /// <summary>The answer of <c>POST /admin/orgs</c>.</summary>
 public sealed record CreatedOrganization(string Name, string Database, Guid RootBusinessUnitId, Guid AdminUserId);

@@ -179,8 +179,31 @@ internal static class AppFormXml
     {
         if (string.Equals(field, t.PrimaryName.Name, StringComparison.OrdinalIgnoreCase)) return t.PrimaryName.Label ?? t.PrimaryName.Name;
         var column = t.Columns.FirstOrDefault(c => string.Equals(c.Name, field, StringComparison.OrdinalIgnoreCase));
-        return column is null ? field : column.Label ?? column.Name;
+        if (column?.Label is { } label) return label;
+        // A system column (not in the definition, or an organization's column without a label): its display name, never its logical name.
+        return SystemLabels.TryGetValue(field, out var system) ? system : column?.Name ?? field;
     }
+
+    /// <summary>The display name of a system column (<c>ownerid</c>: Owner), or null for any other column.</summary>
+    internal static string? SystemLabel(string column) => SystemLabels.TryGetValue(column, out var label) ? label : null;
+
+    /// <summary>The display names of the system columns a form can show, as <see cref="SystemColumns"/> creates them.</summary>
+    private static readonly Dictionary<string, string> SystemLabels = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["createdby"] = "Created By",
+        ["createdon"] = "Created On",
+        ["exchangerate"] = "Exchange Rate",
+        ["modifiedby"] = "Modified By",
+        ["modifiedon"] = "Modified On",
+        ["overriddencreatedon"] = "Record Created On",
+        ["ownerid"] = "Owner",
+        ["owningbusinessunit"] = "Owning Business Unit",
+        ["owningteam"] = "Owning Team",
+        ["owninguser"] = "Owning User",
+        ["statecode"] = "Status",
+        ["statuscode"] = "Status Reason",
+        ["transactioncurrencyid"] = "Currency",
+    };
 
     private static string ClassId(SchemaTable t, string field)
     {

@@ -1,0 +1,12 @@
+<customapi uniquename="new_s2g2api">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <displayname default="new_s2g2api">
+    <label description="new_s2g2api" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>new_s2g2api</name>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

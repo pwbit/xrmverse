@@ -76,6 +76,13 @@ public sealed partial class Installation
     public const string LocalAuthMode = "Local";
     public const string SqlEditionKey = "MSSQL_PID";
     public const string ImageKey = "XRMD_IMAGE";
+    /// <summary>X.17a: the key that encrypts secrets at rest (base64 of 32 random bytes); written by <c>server init</c> and <c>upgrade</c>, never printed.</summary>
+    public const string SecretsKeyKey = "XRMD_SECRETS_KEY";
+    /// <summary>The comment line above <c>XRMD_SECRETS_KEY</c> in <c>.env</c> (template and <see cref="EnsureSecretsKey"/>).</summary>
+    public const string SecretsKeyComment =
+        "# Encrypts secrets at rest (the Git credential of a Git-connected solution): base64 of 32 random bytes. Back it up with the database; without it a stored secret cannot be read.";
+    /// <summary>A new installation secrets key: 32 random bytes, base64.</summary>
+    public static string NewSecretsKey() => Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 
     /// <summary>
     /// The server-wide SDK mode that <c>.env</c> files of S.2a to S.2r2 have (<c>standard</c> or <c>none</c>): read as the mode of
@@ -345,6 +352,26 @@ public sealed partial class Installation
         }
         var first = _lines.FindIndex(l => ParseLine(l) is not null);
         _lines.InsertRange(first < 0 ? _lines.Count : first, [ImageComment, ImageKey + "=" + defaultImage]);
+        return true;
+    }
+
+    /// <summary>
+    /// X.17a: a <c>.env</c> without <c>XRMD_SECRETS_KEY</c> (or with it empty) predates the key: writes a new one into the model
+    /// (after <c>AUTH_DEV_SIGNING_KEY</c>, else at the end) and returns true; <see cref="Save"/> writes it. An existing key is
+    /// never replaced, since every secret already stored is encrypted with it. False when the key already has a value.
+    /// </summary>
+    public bool EnsureSecretsKey()
+    {
+        if (TryGetValue(SecretsKeyKey) is { Length: > 0 }) return false;
+        var line = SecretsKeyKey + "=" + NewSecretsKey();
+        var existing = _lines.FindIndex(l => ParseLine(l)?.Key == SecretsKeyKey);
+        if (existing >= 0)
+        {
+            _lines[existing] = line;
+            return true;
+        }
+        var after = _lines.FindIndex(l => ParseLine(l)?.Key == "AUTH_DEV_SIGNING_KEY");
+        _lines.InsertRange(after < 0 ? _lines.Count : after + 1, [SecretsKeyComment, line]);
         return true;
     }
 

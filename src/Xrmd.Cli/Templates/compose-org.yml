@@ -107,6 +107,7 @@
 #{{IDP_END}}
       Auth__TenantId: ${AUTH_TENANT_ID:-}
       Auth__DevSigningKey: ${AUTH_DEV_SIGNING_KEY:-}
+      XRMD_SECRETS_KEY: ${XRMD_SECRETS_KEY:-}
       # Web admin sign-in with Entra: the SPA app registration's client id and the API scope (see README, Web admin)
       Ui__Entra__ClientId: ${UI_ENTRA_CLIENT_ID:-}
       Ui__Entra__Scope: ${UI_ENTRA_SCOPE:-}

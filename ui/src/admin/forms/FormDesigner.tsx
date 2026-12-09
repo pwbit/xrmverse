@@ -25,6 +25,9 @@ import { cellLabel, type FormDesignCardProps, type Selection } from './formDesig
 import { canBindPcf, pcfMissing } from './formPcf';
 import { FormPropertiesPanel } from './FormPropertiesPanel';
 import { FormLookEditor } from './FormLookEditor';
+import { LockBanner } from '../git/LockBanner';
+import { LOCK_TYPE } from '../git/gitApi';
+import { useLock } from '../git/useLock';
 import { EventsEditor } from './EventsEditor';
 import { HeaderEditor } from './HeaderEditor';
 import {
@@ -178,6 +181,8 @@ export function FormDesigner() {
   const { api } = useAuth();
   const navigate = useNavigate();
   const styles = useStyles();
+  /** The form's Git edit session lock (X.17c): another user's session makes the page read-only, with a banner. */
+  const lock = useLock(LOCK_TYPE.form, id === NEW ? undefined : id);
   const tablePath = `/manage/tables/${encodeURIComponent(table)}`;
 
   const entity = useLoad(table, (a) => loadEntity(a, table));
@@ -385,7 +390,8 @@ export function FormDesigner() {
 
   const back = () => (dirty ? setLeaving(true) : navigate(tablePath));
 
-  const editable = design !== undefined && DESIGNED.has(design.type);
+  const designable = design !== undefined && DESIGNED.has(design.type);
+  const editable = designable && !lock.readOnly;
   const readOnly = !editable;
   const nameMissing = !design || design.name.trim() === '';
   /** Custom controls whose required properties are not set (G5): Save waits for them. */
@@ -477,7 +483,8 @@ export function FormDesigner() {
           </MessageBarBody>
         </MessageBar>
       )}
-      {design && readOnly && (
+      <LockBanner lock={lock} />
+      {design && !designable && (
         <MessageBar intent="warning">
           <MessageBarBody>{t('forms.designer.notDesigned')}</MessageBarBody>
         </MessageBar>

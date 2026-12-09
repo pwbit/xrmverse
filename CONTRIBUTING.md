@@ -1,7 +1,7 @@
 # Contributing to xrmverse
 
 Thanks for your interest in xrmverse. This page explains the license of contributions and the basic rules for a pull
-request. How to build and test is in [Development](docs/development.md).
+request. How to build and test is in [Development](docs/manuals/developer/development.md).
 
 ## Where to ask, report and propose
 

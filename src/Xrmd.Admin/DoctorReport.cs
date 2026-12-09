@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -7,6 +8,11 @@ using Microsoft.Extensions.Options;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
+using Xrmd.Admin.Git;
+using Xrmd.Admin.Git.Hosts;
+using Xrmd.Core.Errors;
+using Xrmd.Core.Secrets;
+using Xrmd.Metadata;
 using Xrmd.Files;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
@@ -74,7 +80,220 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
 
         checks.Add(await FileStoreCheckAsync(ct));
         if (reachable) checks.AddRange(await PluginAssembliesAsync(ct));
+        if (reachable) checks.AddRange(await GitBindingCheckAsync(ct));
         return checks;
+    }
+
+    /// <summary>
+    /// The Git bindings (plan X.17a): for each binding <c>ok</c> when its credential decrypts with the installation's key, <c>error</c>
+    /// "credential cannot be decrypted (key changed?)" when it does not; a <c>warning</c> when its solution no longer exists; one <c>warning</c> when <c>XRMD_SECRETS_KEY</c> is not set and
+    /// bindings exist. No check at all without bindings. The credential is decrypted to prove it can be and dropped: no detail carries it.
+    /// </summary>
+    public async Task<IReadOnlyList<DoctorCheck>> GitBindingCheckAsync(CancellationToken ct)
+    {
+        var checks = new List<DoctorCheck>();
+        try
+        {
+            var store = services.GetRequiredService<GitBindingStore>();
+            await using var conn = await services.GetRequiredService<IDbConnectionFactory>().OpenAsync(ct);
+            var session = new DataSession(conn, null);
+            var bindings = await store.ListAsync(session, ct);
+            if (bindings.Count == 0) return checks;
+            var protector = services.GetRequiredService<SecretProtectorHolder>().Protector;
+            if (protector is null)
+            {
+                checks.Add(new("gitBindings", Warning,
+                    $"{SecretProtector.KeySetting} is not set but {bindings.Count.ToString(CultureInfo.InvariantCulture)} solution(s) are bound to a Git repository: their credentials cannot be used. Run 'xrmd server upgrade' to create the key."));
+                return checks;
+            }
+
+            var organization = await GitEndpoints.OrganizationIdAsync(session, ct);
+            foreach (var binding in bindings)
+            {
+                var name = "gitBinding:" + binding.Solution;
+                if (!await SolutionExistsAsync(session, binding.SolutionId, ct))
+                {
+                    checks.Add(new(name, Warning,
+                        $"The solution no longer exists: run 'xrmd solution git unbind {binding.Solution}' to remove its binding and credential."));
+                    continue;
+                }
+
+                var credential = await store.GetCredentialAsync(session, binding.SolutionId, ct);
+                if (credential is null)
+                {
+                    checks.Add(new(name, Error, "The binding has no credential."));
+                    continue;
+                }
+
+                try
+                {
+                    _ = protector.Unprotect(GitEndpoints.CredentialPurpose, organization, credential.ProtectedValue);
+                    checks.Add(new(name, Ok, $"credential decrypts (key {protector.KeyId})"));
+                }
+                catch (SecretProtectionException)
+                {
+                    // Not the exception's message: it names key ids, which is more than the report needs.
+                    checks.Add(new(name, Error, "credential cannot be decrypted (key changed?)"));
+                    await QueueCheckAsync(session, binding, checks, ct);
+                    continue;
+                }
+
+                if (await RemoteCheckAsync(session, binding, checks, ct))
+                {
+                    await ProtectionCheckAsync(session, binding, checks, ct);
+                    await ChecksCheckAsync(session, binding, checks, ct);
+                }
+                await QueueCheckAsync(session, binding, checks, ct);
+            }
+
+            await WorkerCheckAsync(session, bindings, checks, ct);
+        }
+        catch (DbException ex)
+        {
+            checks.Add(new("gitBindings", Error, "Cannot read the Git bindings: " + ex.Message));
+        }
+        catch (XrmdFaultException ex)
+        {
+            checks.Add(new("gitBindings", Error, ex.Message));
+        }
+
+        return checks;
+    }
+
+    /// <summary>How long one call to a Git host may take in the report.</summary>
+    private static readonly TimeSpan GitHostTimeout = TimeSpan.FromSeconds(15);
+
+    /// <summary>
+    /// <c>gitRemote:{solution}</c> (plan X.17b): the host answers for the bound branch with the stored credential (<c>BranchHeadAsync</c>). Ok with the
+    /// short head; a warning when the host cannot be reached or the branch does not exist; an error when the credential is refused. The details are
+    /// fixed texts: never the host's answer, never the credential. True when the remote answered with a head.
+    /// </summary>
+    private async Task<bool> RemoteCheckAsync(DataSession session, GitBinding binding, List<DoctorCheck> checks, CancellationToken ct)
+    {
+        var name = "gitRemote:" + binding.Solution;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(GitHostTimeout);
+        try
+        {
+            var client = await services.GetRequiredService<GitHostConnector>().CreateAsync(session, binding, timeout.Token);
+            var head = await client.BranchHeadAsync(binding.Branch, timeout.Token);
+            if (head is null)
+            {
+                checks.Add(new(name, Warning, $"The remote is reachable and accepts the credential, but the branch '{binding.Branch}' does not exist."));
+                return false;
+            }
+            checks.Add(new(name, Ok, $"remote reachable, credential accepted ('{binding.Branch}' at {(head.Length > 8 ? head[..8] : head)})"));
+            return true;
+        }
+        catch (GitHostAuthException)
+        {
+            checks.Add(new(name, Error, "The host refused the credential (expired, revoked or without access to the repository): run 'xrmd solution git credential " + binding.Solution + "'."));
+        }
+        catch (GitHostUnavailableException)
+        {
+            checks.Add(new(name, Warning, "The remote cannot be reached right now (network, host outage or rate limit)."));
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            checks.Add(new(name, Warning, $"The remote did not answer within {GitHostTimeout.TotalSeconds.ToString("0.##", CultureInfo.InvariantCulture)} seconds."));
+        }
+        catch (Exception ex) when (ex is GitHostConflictException or GitHostRequestException or XrmdFaultException)
+        {
+            checks.Add(new(name, Warning, "The remote check failed (" + ex.GetType().Name + ")."));
+        }
+        return false;
+    }
+
+    /// <summary><c>gitProtection:{solution}</c>: the bound branch is protected on the host (ok), is not (warning), or the host cannot tell (warning "cannot confirm").</summary>
+    private async Task ProtectionCheckAsync(DataSession session, GitBinding binding, List<DoctorCheck> checks, CancellationToken ct)
+    {
+        var name = "gitProtection:" + binding.Solution;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(GitHostTimeout);
+        try
+        {
+            var client = await services.GetRequiredService<GitHostConnector>().CreateAsync(session, binding, timeout.Token);
+            checks.Add(await client.IsProtectedAsync(binding.Branch, timeout.Token) switch
+            {
+                true => new(name, Ok, $"'{binding.Branch}' is protected."),
+                false => new(name, Warning, $"'{binding.Branch}' is not protected: an edit session cannot start until it is (protect it on the host)."),
+                null => new(name, Warning, $"Cannot confirm that '{binding.Branch}' is protected: the host does not tell, or the credential cannot read the protection. An edit session cannot start until it can be confirmed."),
+            });
+        }
+        catch (Exception ex) when (ex is GitHostAuthException or GitHostUnavailableException or GitHostConflictException or GitHostRequestException or XrmdFaultException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            checks.Add(new(name, Warning, $"Cannot confirm that '{binding.Branch}' is protected: the host did not answer ({ex.GetType().Name})."));
+        }
+    }
+
+    /// <summary>
+    /// <c>gitChecks:{solution}</c> (plan X.17c): ok when the host requires the check <c>xrmverse-solution-checks</c> on the bound branch; a warning when it does
+    /// not (with the command that proposes the file) or cannot tell (GitLab, or a credential that cannot read the protection).
+    /// </summary>
+    private async Task ChecksCheckAsync(DataSession session, GitBinding binding, List<DoctorCheck> checks, CancellationToken ct)
+    {
+        var name = "gitChecks:" + binding.Solution;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(GitHostTimeout);
+        try
+        {
+            var client = await services.GetRequiredService<GitHostConnector>().CreateAsync(session, binding, timeout.Token);
+            checks.Add(GitChecksService.Contains(await client.RequiredChecksAsync(binding.Branch, timeout.Token)) switch
+            {
+                true => new(name, Ok, $"'{GitChecksTemplates.CheckName}' is a required check of '{binding.Branch}'."),
+                false => new(name, Warning, $"'{GitChecksTemplates.CheckName}' is not a required check of '{binding.Branch}': run 'xrmd solution git checks {binding.Solution}' to propose the file, then require the check on the host."),
+                null => new(name, Warning, $"Cannot confirm that '{GitChecksTemplates.CheckName}' is a required check of '{binding.Branch}': the host does not tell, or the credential cannot read the protection."),
+            });
+        }
+        catch (Exception ex) when (ex is GitHostAuthException or GitHostUnavailableException or GitHostConflictException or GitHostRequestException or XrmdFaultException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            checks.Add(new(name, Warning, $"Cannot confirm that '{GitChecksTemplates.CheckName}' is a required check of '{binding.Branch}': the host did not answer ({ex.GetType().Name})."));
+        }
+    }
+
+    /// <summary>
+    /// <c>gitQueue:{solution}</c>: for the open session of the binding, warning with counts when rows are <c>held</c> (a secret was found) or
+    /// <c>failed</c>, and when a finish is retrying (with its last error, which is a fixed text); ok otherwise. No check without an open session.
+    /// </summary>
+    private async Task QueueCheckAsync(DataSession session, GitBinding binding, List<DoctorCheck> checks, CancellationToken ct)
+    {
+        var open = await services.GetRequiredService<GitSessionStore>().GetActiveAsync(session, binding.SolutionId, ct);
+        if (open is null) return;
+        var rows = await services.GetRequiredService<GitCommitQueueStore>().ListAsync(session, open.SessionId, ct);
+        int Count(string state) => rows.Count(r => r.State == state);
+        var (pending, running, held, failed) = (Count("pending"), Count("running"), Count("held"), Count("failed"));
+        var name = "gitQueue:" + binding.Solution;
+        var problems = new List<string>();
+        if (held > 0) problems.Add($"{held.ToString(CultureInfo.InvariantCulture)} held (a secret was found: remove it, the next snapshot commits)");
+        if (failed > 0)
+            problems.Add($"{failed.ToString(CultureInfo.InvariantCulture)} failed ({rows.Where(r => r.State == "failed").Select(r => r.LastError).FirstOrDefault(e => !string.IsNullOrEmpty(e)) ?? "see the status"}; fix the cause, then set the credential again or break the session)");
+        if (open.State == GitSessionStates.Finishing && open.FinishRetryOn is not null)
+            problems.Add($"the finish is retrying (attempt {open.FinishAttempts.ToString(CultureInfo.InvariantCulture)}: {open.LastError ?? "the host could not be reached"})");
+        var oldest = rows.Where(r => r.State is "pending" or "running").Select(r => (DateTime?)r.EnqueuedOn).Min();
+        var state = $"session {open.State}, {pending.ToString(CultureInfo.InvariantCulture)} pending, {running.ToString(CultureInfo.InvariantCulture)} running"
+            + (oldest is { } o ? $", oldest waiting since {o:u}" : "");
+        checks.Add(problems.Count == 0 ? new(name, Ok, state) : new(name, Warning, state + "; " + string.Join("; ", problems)));
+    }
+
+    /// <summary><c>gitWorker</c>: a warning when <c>Git:CommitWorkerEnabled</c> is false while a session is open (the commits are never pushed).</summary>
+    private async Task WorkerCheckAsync(DataSession session, IReadOnlyList<GitBinding> bindings, List<DoctorCheck> checks, CancellationToken ct)
+    {
+        var enabled = services.GetService<IConfiguration>()?.GetValue<bool?>("Git:CommitWorkerEnabled") ?? true;
+        if (enabled) return;
+        var sessionStore = services.GetRequiredService<GitSessionStore>();
+        foreach (var binding in bindings)
+        {
+            if (await sessionStore.GetActiveAsync(session, binding.SolutionId, ct) is null) continue;
+            checks.Add(new("gitWorker", Warning, "Git:CommitWorkerEnabled is false while an edit session is open: changes are queued but never committed to the repository."));
+            return;
+        }
+    }
+
+    private static async Task<bool> SolutionExistsAsync(DataSession session, Guid solutionId, CancellationToken ct)
+    {
+        await using var cmd = session.Command($"SELECT COUNT(*) FROM {session.DataTable("solution")} WHERE solutionid = @id");
+        cmd.AddParameter("@id", DbType.Guid, solutionId);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture) > 0;
     }
 
     /// <summary>The configured file store (<c>Files:Store</c>, local directory by default): reachable, without writing a blob.</summary>

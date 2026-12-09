@@ -66,8 +66,11 @@ public static class SolutionCommands
         Pack(ctx),
         BuildApp(ctx),
         SolutionDescribe.Build(ctx),
+        SolutionScan.Build(ctx),
         Diff(ctx),
         Sync(ctx),
+        SolutionGitCommands.Build(ctx),
+        SolutionSessionCommands.Build(ctx),
     };
 
     private static string SolutionPath(string uniqueName) => $"solutions?$select=solutionid,uniquename&$filter=uniquename eq {UserRoleLookup.Literal(uniqueName)}";
@@ -434,15 +437,27 @@ public static class SolutionCommands
         var overwrite = new Option<bool>("--overwrite") { Description = "With --import: import over components changed in the organization since the last import (drift)." };
         var folder = new Option<DirectoryInfo?>("--folder") { Description = "Folder to write the solution source files to (same rules as `solution unpack`)." };
         var output = new Option<FileInfo?>("--out") { Description = "Solution zip to write (replaced when it exists)." };
+        var verifyFolder = new Option<DirectoryInfo?>("--verify-folder")
+        {
+            Description = "Offline check of a Git-connected solution (X.17c): build the definition and compare its components (by digest, as --diff does) with this solution source folder "
+                          + "(or a .cdsproj folder holding src/). Exit 0 when they are equal, 9 listing the components that differ; nothing is written and no server is called. "
+                          + "Not combined with --check, --diff, --import, --folder or --out; the definition must not need the organization.",
+        };
         var command = new Command("build",
             "Build the unmanaged solution of an app definition (tables, forms, views, roles and the model-driven app). Offline, unless --profile <org> is given (--url alone stays offline, it needs a profile to read the organization): "
             + "then the definition is checked against the organization (tables, columns, relationships and roles it names that it does not define) and built with the organization's metadata; "
             + "the organization is only read. Without --check or --diff, --folder and/or --out is required. "
             + "Exit code 2 for an invalid or unresolved definition (or an app.lock of another organization), 3 for --diff or --import without --profile, 5 for a component the layout cannot carry, 9 for --diff with differences or an --import refused because of drift.")
-        { file, check, diff, import, overwrite, folder, output };
+        { file, check, diff, import, overwrite, folder, output, verifyFolder };
         command.SetAction(async (parse, ct) =>
         {
             var source = parse.GetValue(file)!;
+            if (parse.GetValue(verifyFolder) is { } verifyDir)
+            {
+                if (parse.GetValue(check) || parse.GetValue(diff) || parse.GetValue(import) || parse.GetValue(overwrite) || parse.GetValue(folder) is not null || parse.GetValue(output) is not null)
+                    throw new CliException(ExitCodes.Usage, "--verify-folder only reads and compares: it cannot be combined with --check, --diff, --import, --overwrite, --folder or --out.");
+                return await VerifyFolderAsync(ctx, source, verifyDir, ct);
+            }
             var importing = parse.GetValue(import);
             var overwriting = parse.GetValue(overwrite);
             var dir = parse.GetValue(folder)?.FullName;
@@ -604,6 +619,56 @@ public static class SolutionCommands
         Uri.TryCreate(url, UriKind.Absolute, out var uri)
             ? (uri.IsDefaultPort ? uri.IdnHost : $"{uri.IdnHost}:{uri.Port}").ToLowerInvariant()
             : url.ToLowerInvariant();
+
+    /// <summary><c>solution build --verify-folder</c>: rule R6 offline (<see cref="AppFolderVerifier"/>), exit 9 with the components that differ.</summary>
+    private static async Task<int> VerifyFolderAsync(CliContext ctx, FileInfo source, DirectoryInfo dir, CancellationToken ct)
+    {
+        var yaml = await LocalSource(source.FullName, async () => await File.ReadAllTextAsync(source.FullName, ct));
+        IReadOnlyList<string> differences;
+        string solution;
+        try
+        {
+            var definition = AppYaml.Read(yaml);
+            solution = definition.Solution.Name;
+            var files = await LocalSource(dir.FullName, () => Task.FromResult(SourceFolder.Read(dir.FullName)));
+            differences = AppFolderVerifier.Verify(definition, files, ReadLockOffline(source, definition.Solution.Name));
+        }
+        catch (AppDefinitionException ex)
+        {
+            if (ctx.Format == OutputFormat.Json)
+            {
+                ctx.Write(new { errors = new[] { new { line = ex.Line, column = ex.Column, message = ex.Detail } } });
+                return ExitCodes.Usage;
+            }
+            throw new CliException(ExitCodes.Usage, $"{source.FullName} line {ex.Line}, column {ex.Column}: {ex.Detail}", ex);
+        }
+        if (ctx.Format == OutputFormat.Json) ctx.Write(differences);
+        else if (differences.Count == 0) ctx.Env.Out.WriteLine($"The folder {dir.FullName} matches the build of '{solution}' ({source.Name}).");
+        else
+        {
+            foreach (var line in differences) ctx.Env.Out.WriteLine(line);
+            ctx.Env.Out.WriteLine();
+            ctx.Env.Out.WriteLine($"{differences.Count} component(s) of the folder differ from the build of '{solution}' ({source.Name}).");
+        }
+        return differences.Count == 0 ? ExitCodes.Ok : ExitCodes.Differences;
+    }
+
+    /// <summary>
+    /// <c>app.lock</c> next to the definition for the offline verify (it names what the server excused and the organization facts it resolved
+    /// against), or null when there is none. One that cannot be read or is for another solution is exit 2; the organization is not asked.
+    /// </summary>
+    private static AppLock? ReadLockOffline(FileInfo definition, string uniqueName)
+    {
+        var path = Path.Combine(definition.DirectoryName ?? ".", AppLockFile);
+        if (!File.Exists(path)) return null;
+        AppLock lockFile;
+        try { lockFile = AppLock.Read(File.ReadAllText(path)); }
+        catch (AppDefinitionException ex) { throw new CliException(ExitCodes.Usage, $"{path} line {ex.Line}, column {ex.Column}: {ex.Detail}", ex); }
+        catch (IOException ex) { throw new CliException(ExitCodes.Usage, $"Cannot read '{path}': {ex.Message}", ex); }
+        if (!string.Equals(lockFile.Solution, uniqueName, StringComparison.OrdinalIgnoreCase))
+            throw new CliException(ExitCodes.Usage, $"app.lock is for the solution '{lockFile.Solution}', not '{uniqueName}'.");
+        return lockFile;
+    }
 
     /// <summary>The id of the organization the client talks to (<c>WhoAmI</c>'s <c>OrganizationId</c>): the identity <c>app.lock</c> records.</summary>
     internal static async Task<Guid> OrganizationIdAsync(XrmdClient client, CancellationToken ct)
@@ -1079,16 +1144,21 @@ public static class SolutionCommands
     private static List<JsonElement> Items(JsonElement plan, string name) =>
         plan.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray().ToList() : [];
 
-    private static List<JsonElement> DataLoss(JsonElement plan) => Items(plan, "dataLoss");
+    internal static List<JsonElement> DataLoss(JsonElement plan) => Items(plan, "dataLoss");
 
-    /// <summary>The plan of an uninstall or promote (<c>{deleted, restored, kept, dataLoss}</c>) as text: a summary line and one table per list.</summary>
-    private static void WritePlan(CliContext ctx, TextWriter writer, JsonElement plan, string title)
+    /// <summary>
+    /// The plan of an uninstall or promote (<c>{deleted, restored, kept, dataLoss}</c>), or of the cancel of a Git edit session (with <c>changed</c>,
+    /// plan X.17c), as text: a summary line and one table per list.
+    /// </summary>
+    internal static void WritePlan(CliContext ctx, TextWriter writer, JsonElement plan, string title)
     {
         var deleted = Items(plan, "deleted");
         var restored = Items(plan, "restored");
         var kept = Items(plan, "kept");
         var loss = DataLoss(plan);
-        writer.WriteLine($"{title}: {deleted.Count} component(s) deleted, {restored.Count} restored, {kept.Count} kept.");
+        var hasChanged = plan.ValueKind == JsonValueKind.Object && plan.TryGetProperty("changed", out _);
+        var changed = Items(plan, "changed");
+        writer.WriteLine($"{title}: {deleted.Count} component(s) deleted, {restored.Count} restored, {(hasChanged ? $"{changed.Count} changed back, " : "")}{kept.Count} kept.");
         var renderer = new Output.Renderer(writer);
         void Section(string heading, IReadOnlyList<object> rows)
         {
@@ -1099,6 +1169,7 @@ public static class SolutionCommands
         }
         Section("Deleted", deleted.Select(c => (object)new { type = TypeText(c), name = Str(c, "name") }).ToList());
         Section("Restored", restored.Select(c => (object)new { name = c.ValueKind == JsonValueKind.String ? c.GetString() : Str(c, "name") }).ToList());
+        Section("Changed back", changed.Select(c => (object)new { type = TypeText(c), name = Str(c, "name") }).ToList());
         Section("Kept", kept.Select(c => (object)new { type = TypeText(c), name = Str(c, "name"), reason = Str(c, "reason") }).ToList());
         Section("Data loss", loss.Select(l => (object)new
         {

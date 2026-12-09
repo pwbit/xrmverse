@@ -29,7 +29,7 @@ server.
 The platform removes the subscription when the flow is turned off or deleted, with the hidden operation `DeleteSubscription`
 (`DELETE /api/connector/v1/subscriptions/{id}`, 204). `changes` is a comma-separated subset of `create`, `update` and `delete`.
 The server calls the flow with `{ change, table, id, row }` (no `row` for a delete); the columns of `row` come from `GetTableSchema`
-with `use=read`. See [Cloud flow connector](../../docs/flow-connector.md#the-trigger).
+with `use=read`. See [Cloud flow connector](../../docs/manuals/developer/flow-connector.md#the-trigger).
 
 The table and custom API pickers, and the columns and parameters shown for the one picked, come from four hidden operations
 under `/api/connector/v1`: `GetTables`, `GetTableSchema`, `GetCustomApis` and `GetCustomApiSchema`. They list only what the

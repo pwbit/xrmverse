@@ -1,0 +1,8 @@
+<customapiresponseproperty uniquename="TextOut">
+  <displayname default="The echo">
+    <label description="The echo" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>TextOut</name>
+  <type>10</type>
+</customapiresponseproperty>

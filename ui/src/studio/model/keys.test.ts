@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KIND_KEYS, REFERENCE_KEYS, STEP_KEYS, STEP_KINDS, TOP_KEYS } from './keys';
 
-const docs = readFileSync(join(__dirname, '../../../../docs/workflow-authoring.md'), 'utf8');
+const docs = readFileSync(join(__dirname, '../../../../docs/manuals/developer/workflow-authoring.md'), 'utf8');
 
-/** The first-column keys of the generated reference table of docs/workflow-authoring.md. */
+/** The first-column keys of the generated reference table of docs/manuals/developer/workflow-authoring.md. */
 function documentedKeys(): string[] {
   const start = docs.indexOf('<!-- workflow-yaml:start -->');
   const end = docs.indexOf('<!-- workflow-yaml:end -->');

@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Model.Metadata;
 
@@ -24,6 +25,12 @@ public sealed record SeedOptions(string OrgName, Guid RootBusinessUnitId, Guid A
     /// and only a given setting that names another code is warned about.
     /// </summary>
     public BaseCurrencySeed? BaseCurrency { get; init; }
+
+    /// <summary>
+    /// The SDK of the process that serves the organization, recorded in its database at its first start and checked at every start
+    /// (S.2m2, Decision 3); null when the caller is not the organization's own process (<c>POST /admin/orgs</c>), which records nothing.
+    /// </summary>
+    public SdkMode? SdkMode { get; init; }
 
     /// <summary>Stable id derived from the organization name, so a restart without explicit configuration reuses it.</summary>
     public static Guid DeriveRootBusinessUnitId(string orgName) =>

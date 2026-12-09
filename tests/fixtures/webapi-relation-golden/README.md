@@ -196,4 +196,4 @@ Per caller, the outcome on today's code:
   `/$count` answer 500 `0x80040216` ("An unexpected error occurred."); with `changes|nullitem` (an item with a null entity) a
   delta GET answers the same 500 and `/$count` answers 200 counting the item (`steps.txt`).
 - **A secured column the caller cannot read** in a delta answer is left out of the record, also with
-  `Prefer: odata.include-annotations="*"` (`pages.txt`); see [Field security](../../../docs/field-security.md).
+  `Prefer: odata.include-annotations="*"` (`pages.txt`); see [Field security](../../../docs/manuals/administrator/field-security.md).

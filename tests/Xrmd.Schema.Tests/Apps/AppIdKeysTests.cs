@@ -32,9 +32,10 @@ public class AppIdKeysTests
 
     private static string Sha256(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
-    // Pinned with the writers of X.15b (before any id: key existed): a definition without id: keys builds the same bytes.
-    private const string ProjectTrackerZipSha256 = "d6ddd56ccb42919dedeb372ffa0adca38333fadd96aeb2ec4190e302f952817e";
-    private const string AccountExtensionZipSha256 = "e00a344b1295d0f55d1f955641bb9de398edd466764b636105e5ab9734df5925";
+    // Pinned with the writers of X.15b (before any id: key existed): a definition without id: keys builds the same bytes. Re-pinned when
+    // the form cell of a system column got its display name (ownerid: Owner).
+    private const string ProjectTrackerZipSha256 = "a509de665feefda5b904259c2cd8ca56498010dcc8003ae6df40151a10c0d14c";
+    private const string AccountExtensionZipSha256 = "f85a47b1fec45a4e4b9f6ebd06a024472a8711b062c8a36930b1e79d8fb8f07d";
 
     [Fact]
     public void Definitions_without_ids_build_byte_identical_to_X15b()

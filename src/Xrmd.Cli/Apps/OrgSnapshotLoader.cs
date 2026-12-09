@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Xml.Linq;
 using Xrmd.Cli.Commands;
 using Xrmd.Cli.Http;
 using Xrmd.Schema.Apps;
@@ -70,48 +69,7 @@ internal static class OrgSnapshotLoader
     }
 
     /// <summary>The tables an export holds (its entities) or names (lookup targets and sources, subgrid tables, navigation items), lower case, sorted.</summary>
-    internal static IReadOnlyList<string> TablesOf(SourceFiles export)
-    {
-        var names = new SortedSet<string>(StringComparer.Ordinal);
-        void Add(string? name)
-        {
-            if (!string.IsNullOrWhiteSpace(name)) names.Add(name.Trim().ToLowerInvariant());
-        }
-        foreach (var (path, bytes) in export)
-        {
-            var parts = path.Split('/');
-            if (!path.EndsWith(".xml", StringComparison.Ordinal)) continue;
-            switch (parts)
-            {
-                case ["Entities", _, "Entity.xml"]:
-                {
-                    var root = Load(bytes).Root;
-                    Add((string?)root?.Element("EntityInfo")?.Element("entity")?.Attribute("Name") ?? (string?)root?.Element("Name") ?? parts[1]);
-                    break;
-                }
-                case ["Entities", _, "FormXml", _, _]:
-                    foreach (var target in Load(bytes).Descendants("TargetEntityType")) Add(target.Value);
-                    break;
-                case ["Other", "Relationships", _]:
-                    foreach (var relationship in Load(bytes).Descendants("EntityRelationship"))
-                    {
-                        Add((string?)relationship.Element("ReferencedEntityName"));
-                        Add((string?)relationship.Element("ReferencingEntityName"));
-                    }
-                    break;
-                case ["AppModuleSiteMaps", _, _]:
-                    foreach (var sub in Load(bytes).Descendants("SubArea")) Add((string?)sub.Attribute("Entity"));
-                    break;
-            }
-        }
-        return names.ToList();
-    }
-
-    private static XDocument Load(byte[] bytes)
-    {
-        using var stream = new MemoryStream(bytes);
-        return XDocument.Load(stream);
-    }
+    internal static IReadOnlyList<string> TablesOf(SourceFiles export) => AppExportTables.Of(export);
 
     private static string? Str(JsonElement row, string name) => UserRoleLookup.Str(row, name);
 

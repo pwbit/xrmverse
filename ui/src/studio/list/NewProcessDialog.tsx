@@ -36,7 +36,7 @@ export interface NewProcess {
 const MAX_NAME = 100;
 
 /**
- * The smallest document of each kind that the format accepts (ruling W4; docs/workflow-authoring.md "The format"): `kind`,
+ * The smallest document of each kind that the format accepts (ruling W4; docs/manuals/developer/workflow-authoring.md "The format"): `kind`,
  * `name`, `entity`, a workflow's `mode`, an action's `message`, and no steps.
  */
 export function newProcessYaml(p: NewProcess): string {

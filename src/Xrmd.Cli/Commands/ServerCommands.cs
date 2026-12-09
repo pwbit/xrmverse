@@ -329,6 +329,7 @@ public static partial class ServerCommands
                 ["AUTH_MODE"] = isEntra ? "Entra" : isLocal ? Installation.LocalAuthMode : "Development",
                 ["AUTH_TENANT_ID"] = isEntra ? tenantId!.Trim() : "",
                 ["AUTH_DEV_SIGNING_KEY"] = isEntra || isLocal ? "" : Keep("AUTH_DEV_SIGNING_KEY", () => RandomNumberGenerator.GetString(Lower + Upper + Digits, SigningKeyLength)),
+                [Installation.SecretsKeyKey] = Keep(Installation.SecretsKeyKey, Installation.NewSecretsKey),
                 [Installation.DomainKey] = hosts.Domain ?? "",
                 [Installation.ProxyModeKey] = hosts.ProxyMode,
                 [Installation.TlsModeKey] = hosts.TlsMode ?? "",
@@ -880,7 +881,30 @@ public static partial class ServerCommands
     {
         OrgAdd(ctx),
         OrgRemove(ctx),
+        OrgKind(ctx),
     };
+
+    /// <summary><c>server org kind [development|test|production|none]</c> (X.17a): shows or sets the kind of the organization of the profile.</summary>
+    private static Command OrgKind(CliContext ctx)
+    {
+        var kind = new Argument<string?>("kind") { Description = "development, test, production or none (clears it); without it, show the kind.", Arity = ArgumentArity.ZeroOrOne };
+        kind.AcceptOnlyFromAmong("development", "test", "production", "none");
+        var command = new Command("kind",
+            "Show or set the kind of the organization of the profile (GET|PUT /admin/organization/profile). A production organization cannot be bound to a Git repository: " +
+            "setting production while a solution is bound is refused (exit code 2).") { kind };
+        command.SetAction(async (parse, ct) =>
+        {
+            var given = parse.GetValue(kind);
+            var response = given is null
+                ? await SolutionGitCommands.CallAsync(ctx, HttpMethod.Get, "organization/profile", null, ct, admin: true)
+                : await SolutionGitCommands.CallAsync(ctx, HttpMethod.Put, "organization/profile", new Dictionary<string, object?> { ["kind"] = given == "none" ? null : given }, ct, admin: true);
+            var json = response.Json ?? throw new CliException(ExitCodes.Unexpected, "The server returned no JSON for the organization profile.");
+            var current = json.TryGetProperty("kind", out var k) && k.ValueKind == JsonValueKind.String ? k.GetString() : null;
+            ctx.WriteResult(new { kind = current }, $"Organization kind: {current ?? "not set"}.");
+            return ExitCodes.Ok;
+        });
+        return command;
+    }
 
     private static Command OrgAdd(CliContext ctx)
     {
@@ -927,6 +951,9 @@ public static partial class ServerCommands
             if (isLocal) RequireHttpsOrganizations(installation);
             var proxyChanges = org.Host is not null && installation.Proxy == ProxyMode.Caddy; // a new site in the Caddyfile (H8)
             if (proxyChanges) RequireCertificates(installation);
+            // A kept database records its SDK, fixed at creation: refused before anything is asked or written (S.2m2, Decision 9).
+            if (await RecordedSdkModesAsync(ctx, installation, ct) is { } recorded && recorded.TryGetValue(org.Name, out var kept) && kept != org.SdkMode)
+                throw new CliException(ExitCodes.Usage, KeptDatabaseSdk(org.Name, kept));
             await RequireSqlEulaAsync(ctx, installation, flag: false); // #16: and ACCEPT_EULA, asked before anything changes
             installation.EnsureSqlEdition(); // P5: the compose file it renders requires MSSQL_PID
             AddImageIfMissing(ctx, installation); // and XRMD_IMAGE
@@ -1149,7 +1176,8 @@ public static partial class ServerCommands
         if (removedTds.Count > 0) installation.DropRemovedTdsSettings();
         var edition = installation.EnsureSqlEdition();
         var image = AddImageIfMissing(ctx, installation);
-        var caddyfileChanged = edition || image || eulaWritten || removedTds.Count > 0 || installation.LegacySdkMode is not null
+        var secretsKey = installation.EnsureSecretsKey(); // X.17a: adds the secrets key to an older .env; the value is never printed
+        var caddyfileChanged = edition || image || secretsKey || eulaWritten || removedTds.Count > 0 || installation.LegacySdkMode is not null
             ? installation.Save()
             : installation.WriteRenderedFiles();
         WarnIfDeveloperEdition(ctx, installation);
@@ -1212,6 +1240,8 @@ public static partial class ServerCommands
             var legacySdkMode = installation?.LegacySdkMode; // (S.2m1, Decision 3)
             if (installation is not null) RequireCertificates(installation); // Review Focus 6: before anything is written
             RequireSdk(composeDir, installation); // ruling B7
+            // The SDK each organization records in its database (S.2m2, Decision 9): before anything is written or started.
+            if (installation is not null) await RequireRecordedSdkModesAsync(ctx, installation, UpNothingDone, ct);
             var eulaWritten = installation is not null && await RequireSqlEulaAsync(ctx, installation, parse.GetValue(acceptSqlEula)); // #16
             // What runs is what .env says.
             var (caddyfileChanged, removedTds) = installation is not null ? Render(ctx, installation, eulaWritten) : (false, []);
@@ -1407,7 +1437,8 @@ public static partial class ServerCommands
             "nor --url is given): every organization through the profile named as it, one row per organization (a JSON array of " +
             "{org, url, publicUrl, sdkMode, health|error}; the table has a publicUrl column when an organization has a public host, and " +
             "an sdk column, Microsoft or xrmverse, when an organization uses the xrmverse SDK); each " +
-            "probe gives up after 15 s; exit 1 unless all are Healthy. Otherwise: the current " +
+            "probe gives up after 15 s; exit 1 unless all are Healthy, or when an organization's database records another SDK than " +
+            ".env gives it (one line each on stderr). Otherwise: the current " +
             "profile's server (a JSON object).") { dir };
         command.SetAction(async (parse, ct) =>
         {
@@ -1450,8 +1481,13 @@ public static partial class ServerCommands
             }).ToList());
 
             if (TdsLeftovers(installation) is { } tdsLeft) await ctx.Env.Err.WriteLineAsync(tdsLeft.AsMemory(), ct); // (S.2r2, Decision 4)
+            // An organization whose process still runs with the SDK of before is Healthy until it restarts (S.2m2, Decision 9).
+            // Asked only of the organizations whose health probe answered, so that a hung one does not cost a second probe time.
+            var answered = rows.Where(r => r.Health is not null).Select(r => r.Target.Org.Name).ToHashSet(StringComparer.Ordinal);
+            var mismatches = await RecordedSdkModesAsync(ctx, installation, ct, answered) is { } recorded ? SdkRecordMismatches(installation, recorded) : [];
+            foreach (var line in mismatches) await ctx.Env.Err.WriteLineAsync(line.AsMemory(), ct);
             var failing = rows.Where(r => r.Health is not { } h || HealthStatus(h) != "Healthy").Select(r => r.Target.Org.Name).ToList();
-            if (failing.Count == 0) return ExitCodes.Ok;
+            if (failing.Count == 0) return mismatches.Count == 0 ? ExitCodes.Ok : ExitCodes.Unexpected;
             await ctx.Env.Err.WriteLineAsync($"Not healthy: {string.Join(", ", failing)}.");
             return ExitCodes.Unexpected;
         });
@@ -1466,7 +1502,8 @@ public static partial class ServerCommands
             "--profile nor --url is given): every organization through the profile named as it, one row per organization (a JSON array " +
             "of {org, url, publicUrl, checks, error}); each probe gives up after 15 s. An organization with a public host also gets " +
             "client-side checks: dns (the host resolves on this machine) and certificate (what is served on <host>:443: expired or " +
-            "not covering the host = error, under 14 days = warning). Otherwise: the current profile's server (a JSON array of " +
+            "not covering the host = error, under 14 days = warning). Every organization whose database record of its SDK a running " +
+            "organization can tell gets sdk-record (an SDK other than the one of .env = error). Otherwise: the current profile's server (a JSON array of " +
             "checks; the multi-organization rows replace it, with each organization's checks as an object property). " +
             "Exit 1 if any check is an error or an organization cannot be checked.") { dir };
         command.SetAction(async (parse, ct) =>
@@ -1486,7 +1523,8 @@ public static partial class ServerCommands
             var installation = Installation.LoadIfMultiOrg(composeDir)!;
             var dev = installation.AuthMode == Installation.DevAuthMode;
             var hosts = installation.Orgs.Any(o => o.Host is not null);
-            var rows = new List<(OrgTarget Target, JsonElement? Checks, string? Error)>();
+            var probed = new List<(OrgTarget Target, JsonElement? ServerChecks, List<HostCheck> HostChecks, string? Error)>();
+            var answered = new HashSet<string>(StringComparer.Ordinal);
             foreach (var target in targets)
             {
                 JsonElement? serverChecks = null;
@@ -1499,6 +1537,7 @@ public static partial class ServerCommands
                     {
                         var response = await WithProbeTimeout(ProbeTimeout(ctx), ct,
                             token => ctx.CreateClient(target.Profile).AdminAsync(HttpMethod.Get, "doctor", cancellationToken: token));
+                        answered.Add(target.Org.Name);
                         serverChecks = Checks(response.Json);
                     }
                     catch (CliException ex)
@@ -1507,7 +1546,16 @@ public static partial class ServerCommands
                     }
                 }
                 // H9: what this machine sees of the organization's public host, whether or not the server answered.
-                var hostChecks = await HostChecksAsync(ctx, installation, target.Org, ct);
+                probed.Add((target, serverChecks, await HostChecksAsync(ctx, installation, target.Org, ct), error));
+            }
+
+            // The SDK each organization records (S.2m2, Decision 9), asked only of the organizations that answered above, so that a
+            // hung one does not cost a second probe time.
+            var recorded = await RecordedSdkModesAsync(ctx, installation, ct, answered);
+            var rows = new List<(OrgTarget Target, JsonElement? Checks, string? Error)>();
+            foreach (var (target, serverChecks, hostChecks, error) in probed)
+            {
+                if (SdkRecordCheck(installation, target.Org, recorded) is { } sdkRecord) hostChecks.Add(sdkRecord);
                 if (TdsLeftovers(installation) is { } tdsLeft) // (S.2r2, Decision 4)
                     hostChecks.Add(new HostCheck("sql-endpoint-removed", "warning", tdsLeft));
                 rows.Add((target, CombineChecks(serverChecks, hostChecks), error));
@@ -1620,6 +1668,8 @@ public static partial class ServerCommands
                 ServerImage.WithTag(current, version);
             }
             if (installation is not null) RequireCertificates(installation); // Review Focus 6: before .env is written
+            // The SDK each organization records in its database (S.2m2, Decision 9): before anything is pulled or restarted.
+            if (installation is not null) await RequireRecordedSdkModesAsync(ctx, installation, UpgradeNothingDone, ct);
             RequireSdk(composeDir, installation); // ruling B7: before anything is pulled or restarted
             var eulaWritten = installation is not null && await RequireSqlEulaAsync(ctx, installation, parse.GetValue(acceptSqlEula)); // #16
             // Every organization restarts, so every organization is waited for, whatever --profile says.

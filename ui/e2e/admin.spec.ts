@@ -207,7 +207,7 @@ test.afterAll(async () => {
 
 // ---- scenarios ----------------------------------------------------------------------------------------------------
 
-/** #123: the product name, page titles and breadcrumbs are blocks, never one run-on line ("XRMverseSign in"). */
+/** #123: the product name, page titles and breadcrumbs are blocks, never one run-on line ("xrmverseSign in"). */
 test('headings_do_not_run_together', async ({ page }) => {
   const below = async (upper: Locator, lower: Locator) => {
     const a = (await upper.boundingBox())!;
@@ -215,7 +215,7 @@ test('headings_do_not_run_together', async ({ page }) => {
     expect(a.y + a.height).toBeLessThanOrEqual(b.y);
   };
   await page.goto('/manage/tables/account');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('XRMverse');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('xrmverse');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Sign in');
   await below(page.getByRole('heading', { level: 1 }), page.getByRole('heading', { level: 2 }));
 

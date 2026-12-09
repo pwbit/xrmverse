@@ -22,7 +22,7 @@ public sealed partial class SqlClientConfinementTests
         ["src/Xrmd.Admin/SqlServerOrgProvisioner.cs"] = "SQL Server database provisioning, backup and restore",
         // CREATE DATABASE on master, READ_COMMITTED_SNAPSHOT, the non-pooled SqlConnection of the instance lock, and the services
         // bound to a SqlConnectionFactory.
-        ["src/Xrmd.Admin/OrganizationDatabase.cs"] = "SQL Server database creation and instance lock connection",
+        ["src/Xrmd.Admin/OrganizationDatabase.cs"] = "SQL Server database creation, the instance lock connection and the SDK guard's connection",
         // Validates and rewrites the SQL Server connection string of the installation (--sql-connection, bundled SQL Server).
         ["src/Xrmd.Cli/Server/Installation.cs"] = "SQL Server installation settings",
         // 'xrmd org restore': RESTORE DATABASE through master with SINGLE_USER / MULTI_USER.

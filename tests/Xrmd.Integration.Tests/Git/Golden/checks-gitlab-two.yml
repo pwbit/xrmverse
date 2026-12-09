@@ -1,0 +1,25 @@
+# Written by xrmverse for the check xrmverse-solution-checks. It installs the xrmd CLI 0.1.11 from the public release and runs only xrmd.
+# Review it like any change; xrmverse never merges.
+xrmverse-solution-checks:
+  image: ubuntu:24.04
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  script:
+    - apt-get update -qq && apt-get install -y -qq curl ca-certificates > /dev/null
+    - |
+      set -euo pipefail
+      export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+      XRMD_VERSION=0.1.11
+      BASE=https://github.com/pwbit/xrmverse/releases/download/v$XRMD_VERSION
+      BIN="$(mktemp -d)"
+      curl -fsSL -o "$BIN/xrmd-linux-x64.tar.gz" "$BASE/xrmd-linux-x64.tar.gz"
+      curl -fsSL -o "$BIN/SHA256SUMS" "$BASE/SHA256SUMS"
+      (cd "$BIN" && sha256sum -c --ignore-missing SHA256SUMS)
+      tar -C "$BIN" -xzf "$BIN/xrmd-linux-x64.tar.gz" xrmd
+      export PATH="$BIN:$PATH"
+      xrmd --version
+      xrmd solution pack 'src/acme_sales' --out "$BIN/xrmverse-solution.zip"
+      xrmd solution scan 'src/acme_sales'
+      xrmd solution build 'apps/sales/app.yaml' --verify-folder 'src/acme_sales'
+      xrmd solution pack 'src/acme_service' --out "$BIN/xrmverse-solution.zip"
+      xrmd solution scan 'src/acme_service'

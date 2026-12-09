@@ -297,7 +297,7 @@ public sealed class OptionValueTwinTests(XrmdFixture fx)
     {
         foreach (var name in new[] { "InsertOptionValue", "insertoptionvalue", "UPDATEOPTIONVALUE", "UpdateOptionValue" })
             MetadataOperations.IsModelMessage(name).Should().BeTrue(name);
-        foreach (var name in new[] { "UpdateOptionSet", "DeleteOptionValue", "UpdateStateValue" })
+        foreach (var name in new[] { "RetrieveOptionSet", "DeleteOptionValue", "UpdateStateValue" })
             MetadataOperations.IsModelMessage(name).Should().BeFalse(name);
 
         await using var kit = await Probe.StartAsync(fx);
@@ -307,7 +307,7 @@ public sealed class OptionValueTwinTests(XrmdFixture fx)
         var metadata = kit.Services.GetRequiredService<MetadataOperations>();
         try
         {
-            foreach (var name in new[] { "UpdateOptionSet", "DeleteOptionValue", "UpdateStateValue" })
+            foreach (var name in new[] { "RetrieveOptionSet", "DeleteOptionValue", "UpdateStateValue" })
             {
                 var call = () => metadata.ExecuteAsync(new ModelRequest { Name = name }, Caller.Internal, null, CancellationToken.None);
                 (await call.Should().ThrowExactlyAsync<NotSupportedException>(name)).Which.Message.Should().Be(

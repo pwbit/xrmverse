@@ -43,22 +43,4 @@ public static partial class SystemAttributes
 
     /// <summary>The SDK twin of <see cref="CreateLabelSet"/>.</summary>
     public static Label CreateLabel(string text, int languageCode) => SdkTwin.Sdk(CreateLabelSet(text, languageCode));
-
-    /// <summary>
-    /// The SDK twin of <see cref="SetBaseMoneyMetadata(MoneyColumn)"/>; it changes <paramref name="baseMoney"/> in place, so it keeps its
-    /// SDK body (S.2b2 ruling R3).
-    /// </summary>
-    public static bool SetBaseMoneyMetadata(MoneyAttributeMetadata baseMoney)
-    {
-        ArgumentNullException.ThrowIfNull(baseMoney);
-        var changed = baseMoney.Precision != CurrencySchema.BaseMoneyPrecision
-                      || baseMoney.PrecisionSource != CurrencySchema.BaseMoneyPrecisionSource
-                      || baseMoney.MinValue != (double)CurrencySchema.MinBaseMoney
-                      || baseMoney.MaxValue != (double)CurrencySchema.MaxBaseMoney;
-        baseMoney.Precision = CurrencySchema.BaseMoneyPrecision;
-        baseMoney.PrecisionSource = CurrencySchema.BaseMoneyPrecisionSource;
-        baseMoney.MinValue = (double)CurrencySchema.MinBaseMoney;
-        baseMoney.MaxValue = (double)CurrencySchema.MaxBaseMoney;
-        return changed;
-    }
 }

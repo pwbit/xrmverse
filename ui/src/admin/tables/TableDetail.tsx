@@ -19,6 +19,9 @@ import { enableChangeTracking, enableTableSetting, loadEntity, loadRelationships
 import { useLoad } from './useLoad';
 import { PageHeader } from '../../shell/layout/PageHeader';
 import { NewIcon } from '../../shell/icons';
+import { LockBanner } from '../git/LockBanner';
+import { LOCK_TYPE } from '../git/gitApi';
+import { useLock } from '../git/useLock';
 
 type TabId = 'columns' | 'relationships' | 'views' | 'forms' | 'records';
 
@@ -57,6 +60,8 @@ export function TableDetail() {
   const meta = useLoad(table, (api) => loadEntity(api, table));
   const rels = useLoad(table, (api) => loadRelationships(api));
   const [tab, setTab] = useState<TabId>('columns');
+  /** The table's Git edit session lock (X.17c): another user's session makes the columns read-only. */
+  const lock = useLock(LOCK_TYPE.table, meta.data?.metadataId);
   const [adding, setAdding] = useState(false);
   const [colouring, setColouring] = useState<AttributeMeta>();
   const [confirmTracking, setConfirmTracking] = useState(false);
@@ -88,7 +93,7 @@ export function TableDetail() {
         <Switch
           aria-label={label}
           checked={setting.enabled}
-          disabled={setting.locked || settingBusy || !api}
+          disabled={setting.locked || settingBusy || !api || lock.readOnly}
           onChange={(_, d) => void writeSetting(() => write(d.checked))}
         />
       </span>
@@ -107,7 +112,7 @@ export function TableDetail() {
         <Switch
           aria-label={t(keys.label)}
           checked={on}
-          disabled={on || settingBusy || !api}
+          disabled={on || settingBusy || !api || lock.readOnly}
           onChange={(_, d) => d.checked && setConfirmSetting({ setting, open: true })}
         />
         <span>{t(keys.label)}</span>
@@ -126,6 +131,7 @@ export function TableDetail() {
         title={entity ? `${entity.displayName} (${entity.logicalName})` : table}
         breadcrumb={[{ label: t('nav.tables'), to: '/manage/tables' }]}
       />
+      <LockBanner lock={lock} />
       {(meta.error || rels.error) && (
         <MessageBar intent="error">
           <MessageBarBody>{t('table.loadFailed', { detail: meta.error ?? rels.error ?? '' })}</MessageBarBody>
@@ -154,7 +160,7 @@ export function TableDetail() {
                   <Switch
                     aria-label={t('accessTeams.enable')}
                     checked={entity.autoCreateAccessTeams}
-                    disabled={settingBusy || !api}
+                    disabled={settingBusy || !api || lock.readOnly}
                     onChange={(_, d) => void writeSetting(() => setAutoCreateAccessTeams(api!, table, d.checked))}
                   />
                   <span>{t('accessTeams.enable')}</span>
@@ -165,7 +171,7 @@ export function TableDetail() {
                   <Switch
                     aria-label={t('changeTracking.enable')}
                     checked={entity.changeTracking.enabled}
-                    disabled={entity.changeTracking.enabled || !entity.changeTracking.canEnable || settingBusy || !api}
+                    disabled={entity.changeTracking.enabled || !entity.changeTracking.canEnable || settingBusy || !api || lock.readOnly}
                     onChange={(_, d) => d.checked && setConfirmTracking(true)}
                   />
                   <span>{t('changeTracking.enable')}</span>
@@ -200,7 +206,7 @@ export function TableDetail() {
                   <Switch
                     aria-label={t('duplicates.table.switch')}
                     checked={entity.duplicateDetection.enabled}
-                    disabled={entity.duplicateDetection.locked || settingBusy || !api}
+                    disabled={entity.duplicateDetection.locked || settingBusy || !api || lock.readOnly}
                     onChange={(_, d) => void writeSetting(() => setDuplicateDetection(api!, table, d.checked))}
                   />
                   <span>{t('duplicates.table.switch')}</span>
@@ -219,9 +225,11 @@ export function TableDetail() {
                 }}
                 onCancel={() => setConfirmTracking(false)}
               />
-              <Button appearance="primary" icon={<NewIcon />} onClick={() => setAdding(true)}>
-                {t('column.add.open')}
-              </Button>
+              {!lock.readOnly && (
+                <Button appearance="primary" icon={<NewIcon />} onClick={() => setAdding(true)}>
+                  {t('column.add.open')}
+                </Button>
+              )}
               <Table aria-label={t('table.tab.columns')}>
                 <TableHeader>
                   <TableRow>
@@ -253,14 +261,14 @@ export function TableDetail() {
                             <Switch
                               aria-label={t('fieldSecurity.secured.switch', { column: a.logicalName })}
                               checked={a.secured}
-                              disabled={a.canBeSecured !== true || settingBusy || !api}
+                              disabled={a.canBeSecured !== true || settingBusy || !api || lock.readOnly}
                               onChange={(_, d) => void writeSetting(() => setColumnSecured(api!, table, a.logicalName, d.checked))}
                             />
                           </span>
                         </Tooltip>
                       </TableCell>
                       <TableCell>
-                        {hasColours(a) && (
+                        {hasColours(a) && !lock.readOnly && (
                           <Button size="small" aria-label={t('choiceColors.openFor', { column: a.logicalName })} onClick={() => setColouring(a)}>
                             {t('choiceColors.open')}
                           </Button>

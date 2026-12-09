@@ -39,7 +39,7 @@ namespace Xrmd.Pipeline.Sandbox;
 /// finishes the SDK's known-types initialization, keeps the SDK assemblies in static fields and compiles <c>Load</c>,
 /// which references no SDK type and takes no lock of ours.</para>
 /// </remarks>
-public sealed class PluginAssemblyLoader
+public sealed class PluginAssemblyLoader : Xrmd.Pipeline.Registration.IPluginAssemblyInspector
 {
     /// <summary>The host's <c>Microsoft.Xrm.Sdk</c>, handed to every plug-in context.</summary>
     private static readonly Assembly SdkAssembly;
@@ -517,7 +517,11 @@ public sealed class PluginAssemblyLoader
     }
 
     /// <summary>The base type of a custom workflow activity (plan 2.14, W17), matched by full name.</summary>
-    public const string CodeActivityTypeName = "System.Activities.CodeActivity";
+    public const string CodeActivityTypeName = Xrmd.Pipeline.Registration.IPluginAssemblyInspector.CodeActivityTypeName;
+
+    /// <summary>The interface form of <see cref="IsWorkflowActivityType(byte[], string)"/> (S.2g1, Decision 2); the static member stays for its other callers.</summary>
+    bool Xrmd.Pipeline.Registration.IPluginAssemblyInspector.IsWorkflowActivityType(byte[] content, string typeName) =>
+        IsWorkflowActivityType(content, typeName);
 
     /// <summary>
     /// True when <paramref name="content"/> has a concrete class <paramref name="typeName"/> one of whose base types is

@@ -2,11 +2,11 @@ import { setUiLanguage, t } from './t';
 
 describe('t', () => {
   it('returns the catalogue text', () => {
-    expect(t('app.name')).toBe('XRMverse');
+    expect(t('app.name')).toBe('xrmverse');
   });
 
   it('leaves text without placeholders untouched when args are given', () => {
-    expect(t('app.name', { name: 'x' })).toBe('XRMverse');
+    expect(t('app.name', { name: 'x' })).toBe('xrmverse');
   });
 });
 

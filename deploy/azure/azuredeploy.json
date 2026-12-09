@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "xrmverse server: one Linux VM from the xrmd image of the xrmverse community Compute Gallery (docs/deploy-to-azure.md). The image holds no Microsoft SDK and no SQL Server image: you accept their licences yourself at xrmd server init. xrmverse is an independent project and is not affiliated with, endorsed by or sponsored by Microsoft."
+    "description": "xrmverse server: one Linux VM from the xrmd image of the xrmverse community Compute Gallery (docs/manuals/administrator/deploy-to-azure.md). The image holds no Microsoft SDK and no SQL Server image: you accept their licences yourself at xrmd server init. xrmverse is an independent project and is not affiliated with, endorsed by or sponsored by Microsoft."
   },
   "parameters": {
     "vmName": {

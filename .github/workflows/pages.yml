@@ -1,6 +1,6 @@
 name: website
 
-# Builds the xrmverse website (site/) from docs/*.md and the README's documentation index, and deploys it to GitHub Pages.
+# Builds the xrmverse website (site/) from docs/*.md, the manuals (docs/manuals/) and the README's documentation index, and deploys it to GitHub Pages.
 # Path-filtered and short (one ~30 s build job plus the deploy job) to keep the Actions budget low.
 # Only the docs pages and images are published, so changes in other docs folders alone do not trigger a deploy.
 
@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - 'docs/*.md'
+      - 'docs/manuals/**'
       - 'docs/images/**'
       - 'README.md'
       - 'site/**'

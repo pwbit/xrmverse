@@ -1,5 +1,5 @@
 /**
- * The shapes of values and conditions of the 2.21 format (docs/workflow-authoring.md, "Values and conditions") as the value
+ * The shapes of values and conditions of the 2.21 format (docs/manuals/developer/workflow-authoring.md, "Values and conditions") as the value
  * editor and the condition builder read and build them. Values are plain JS as `valueAt` reads them: `null` is the empty
  * value `~`, a string a literal, a mapping a dynamic value.
  */

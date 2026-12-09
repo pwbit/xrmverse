@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="new_s2g2setting">
+  <defaultvalue>default</defaultvalue>
+  <description default="The s2g2 setting">
+    <label description="The s2g2 setting" languagecode="1033" />
+  </description>
+  <displayname default="S2g2 setting">
+    <label description="S2g2 setting" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

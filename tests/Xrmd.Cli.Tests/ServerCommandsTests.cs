@@ -150,6 +150,87 @@ public class ServerCommandsTests : IDisposable
         err.Should().Contain("Added XRMD_IMAGE=ghcr.io/pwbit/xrmd:1.5.0").And.NotContain("xrmd:1.4.2");
     }
 
+    private static void AssertSecretsKey(string value) => Convert.FromBase64String(value).Should().HaveCount(32);
+
+    [Fact]
+    public async Task Init_writes_a_secrets_key_and_compose_passes_it_to_the_container()
+    {
+        using var cli = new TestCli();
+        await InitAsync(cli);
+
+        var key = ReadEnv(_dir)["XRMD_SECRETS_KEY"];
+
+        AssertSecretsKey(key);
+        File.ReadAllText(Path.Combine(_dir, "docker-compose.yml")).Should().Contain("XRMD_SECRETS_KEY: ${XRMD_SECRETS_KEY:-}");
+        ComposeYaml.Resolve(_dir)["xrmd-xrmd"].Environment["XRMD_SECRETS_KEY"].Should().Be(key);
+    }
+
+    [Fact]
+    public async Task Init_force_keeps_the_existing_secrets_key()
+    {
+        using var cli = new TestCli();
+        await InitAsync(cli);
+        var before = ReadEnv(_dir)["XRMD_SECRETS_KEY"];
+
+        await InitWithoutSdkAsync(cli, "--force");
+
+        ReadEnv(_dir)["XRMD_SECRETS_KEY"].Should().Be(before);
+    }
+
+    [Fact]
+    public async Task Upgrade_writes_a_missing_secrets_key_and_keeps_an_existing_one()
+    {
+        using var cli = new TestCli(_ => FakeHandler.Json(HttpStatusCode.OK, """{"status":"Healthy"}"""));
+        (await cli.LoginDevAsync()).Should().Be(0);
+        await InitAsync(cli);
+        var envPath = Path.Combine(_dir, ".env");
+        var original = ReadEnv(_dir)["XRMD_SECRETS_KEY"];
+        File.WriteAllLines(envPath, File.ReadAllLines(envPath).Where(l => !l.StartsWith("XRMD_SECRETS_KEY=")));
+        cli.Process = new FakeProcessRunner();
+
+        (await cli.RunAsync("server", "upgrade", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
+
+        var created = ReadEnv(_dir)["XRMD_SECRETS_KEY"];
+        AssertSecretsKey(created);
+        created.Should().NotBe(original);
+        cli.Out.ToString().Should().NotContain(created);
+        cli.Err.ToString().Should().NotContain(created);
+
+        (await cli.RunAsync("server", "upgrade", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
+
+        ReadEnv(_dir)["XRMD_SECRETS_KEY"].Should().Be(created);
+    }
+
+    [Fact]
+    public async Task Upgrade_fills_an_empty_secrets_key()
+    {
+        using var cli = new TestCli(_ => FakeHandler.Json(HttpStatusCode.OK, """{"status":"Healthy"}"""));
+        (await cli.LoginDevAsync()).Should().Be(0);
+        await InitAsync(cli);
+        var envPath = Path.Combine(_dir, ".env");
+        File.WriteAllText(envPath, File.ReadAllText(envPath).Replace("XRMD_SECRETS_KEY=" + ReadEnv(_dir)["XRMD_SECRETS_KEY"], "XRMD_SECRETS_KEY="));
+        cli.Process = new FakeProcessRunner();
+
+        (await cli.RunAsync("server", "upgrade", "--dir", _dir)).Should().Be(0, cli.Err.ToString());
+
+        AssertSecretsKey(ReadEnv(_dir)["XRMD_SECRETS_KEY"]);
+    }
+
+    [Fact]
+    public async Task Secrets_key_is_never_printed()
+    {
+        using var cli = new TestCli(_ => FakeHandler.Json(HttpStatusCode.OK, """{"status":"Healthy"}"""));
+        (await cli.LoginDevAsync()).Should().Be(0);
+        await InitAsync(cli);
+        var key = ReadEnv(_dir)["XRMD_SECRETS_KEY"];
+        cli.Process = new FakeProcessRunner();
+        await cli.RunAsync("server", "upgrade", "--dir", _dir);
+        await InitWithoutSdkAsync(cli, "--force");
+
+        cli.Out.ToString().Should().NotContain(key);
+        cli.Err.ToString().Should().NotContain(key);
+    }
+
     [Fact]
     public async Task Up_keeps_an_image_that_is_there()
     {
@@ -930,8 +1011,10 @@ public class ServerCommandsTests : IDisposable
         rows.Select(r => r.GetProperty("org").GetString()).Should().Equal("acme", "zenith");
         rows.Select(r => r.GetProperty("url").GetString()).Should().Equal("http://localhost:5001/", "http://localhost:5002/");
         rows.Select(r => r.GetProperty("health").GetProperty("organization").GetString()).Should().Equal("acme", "zenith");
+        // GET /admin/orgs: the SDK each organization records (S.2m2, Decision 9); an answer that is not an array asks the next one.
         cli.Handler.Requests.Select(r => r.RequestUri!.ToString())
-            .Should().Equal("http://localhost:5001/admin/health", "http://localhost:5002/admin/health");
+            .Should().Equal("http://localhost:5001/admin/health", "http://localhost:5002/admin/health",
+                "http://localhost:5001/admin/orgs", "http://localhost:5002/admin/orgs");
         cli.Handler.Requests.Should().OnlyContain(r => r.Headers.Authorization != null);
 
         // Table: one row per org.
@@ -967,7 +1050,9 @@ public class ServerCommandsTests : IDisposable
         rows["adventure"].GetProperty("error").GetString().Should().Contain("no CLI profile 'adventure'").And.Contain("xrmd auth login --profile adventure");
         rows["adventure"].GetProperty("url").GetString().Should().Be("http://localhost:5004/");
         cli.Err.ToString().Should().Contain("zenith").And.Contain("orbit").And.Contain("adventure").And.NotContain("acme");
-        cli.Handler.Requests.Should().HaveCount(3, "an org without a profile is not called");
+        // GET /admin/orgs aside (S.2m2, Decision 9), which goes through the same profiles.
+        cli.Handler.Requests.Where(r => r.RequestUri!.AbsolutePath != "/admin/orgs").Should().HaveCount(3, "an org without a profile is not called");
+        cli.Handler.Requests.Should().NotContain(r => r.RequestUri!.Port == 5004, "an org without a profile is not called");
     }
 
     [Fact]
@@ -990,7 +1075,8 @@ public class ServerCommandsTests : IDisposable
         rows["acme"].GetProperty("checks").GetArrayLength().Should().Be(2);
         rows["zenith"].GetProperty("checks")[1].GetProperty("status").GetString().Should().Be("error");
         rows["orbit"].GetProperty("error").GetString().Should().Contain("Cannot reach");
-        cli.Handler.Requests.Should().OnlyContain(r => r.RequestUri!.AbsolutePath == "/admin/doctor");
+        // And GET /admin/orgs, the SDK each organization records (S.2m2, Decision 9).
+        cli.Handler.Requests.Should().OnlyContain(r => r.RequestUri!.AbsolutePath == "/admin/doctor" || r.RequestUri!.AbsolutePath == "/admin/orgs");
         var err = cli.Err.ToString();
         err.Should().Contain("zenith (worker)").And.Contain("orbit").And.NotContain("acme");
 
@@ -1060,7 +1146,8 @@ public class ServerCommandsTests : IDisposable
         (await cli.RunAsync("server", "upgrade", "--dir", _dir)).Should().Be(3);
 
         cli.Err.ToString().Should().Contain("zenith").And.Contain("The token audience is invalid.");
-        cli.Handler.Requests.Count(r => r.RequestUri!.Port == 5002).Should().Be(1, "an auth error is not retried until the deadline");
+        cli.Handler.Requests.Count(r => r.RequestUri!.Port == 5002 && r.RequestUri.AbsolutePath == "/admin/health")
+            .Should().Be(1, "an auth error is not retried until the deadline");
     }
 
     [Fact]
@@ -1116,7 +1203,7 @@ public class ServerCommandsTests : IDisposable
     public async Task Upgrade_waits_for_every_org_to_be_healthy()
     {
         var zenithCalls = 0;
-        using var cli = new TestCli(ByPort((port, _) => port == 5002 && ++zenithCalls < 3
+        using var cli = new TestCli(ByPort((port, r) => port == 5002 && r.RequestUri!.AbsolutePath == "/admin/health" && ++zenithCalls < 3
             ? FakeHandler.Json(HttpStatusCode.ServiceUnavailable, Health("zenith", "Unhealthy"))
             : FakeHandler.Json(HttpStatusCode.OK, Health("x"))));
         await InitAsync(cli, "--org", "acme", "--org", "zenith");
@@ -1128,7 +1215,8 @@ public class ServerCommandsTests : IDisposable
 
         runner.Calls.Select(c => string.Join(' ', c.Arguments.Skip(5))).Should().Equal("pull", "up -d --remove-orphans");
         zenithCalls.Should().Be(3);
-        cli.Handler.Requests.Count(r => r.RequestUri!.Port == 5001).Should().Be(1, "a healthy org is not polled again");
+        cli.Handler.Requests.Count(r => r.RequestUri!.Port == 5001 && r.RequestUri.AbsolutePath == "/admin/health")
+            .Should().Be(1, "a healthy org is not polled again");
     }
 
     [Fact]
@@ -1159,7 +1247,7 @@ public class ServerCommandsTests : IDisposable
             ? FakeHandler.Json(HttpStatusCode.ServiceUnavailable, Health("zenith", "Unhealthy"))
             : FakeHandler.Json(HttpStatusCode.OK, Health("acme"))))
         {
-            Hang = r => r.RequestUri!.Port == 5002 && ++zenithCalls > 1,
+            Hang = r => r.RequestUri!.Port == 5002 && r.RequestUri.AbsolutePath == "/admin/health" && ++zenithCalls > 1,
         };
         cli.OrgProbeTimeout = TimeSpan.FromMilliseconds(50);
         cli.Process = new FakeProcessRunner();
@@ -2235,8 +2323,10 @@ public class ServerCommandsTests : IDisposable
         lines[0].Should().MatchRegex(@"^org\s+url\s+publicUrl\s+status$");
         lines[1].Should().MatchRegex(@"^acme\s+https://acme\.xrm\.test/\s+https://acme\.xrm\.test/\s+Healthy$");
         lines[2].Should().MatchRegex(@"^zenith\s+http://localhost:5002/\s+Healthy$");
+        // GET /admin/orgs: the SDK each organization records (S.2m2, Decision 9); an answer that is not an array asks the next one.
         cli.Handler.Requests.Select(r => r.RequestUri!.ToString())
-            .Should().Equal("https://acme.xrm.test/admin/health", "http://localhost:5002/admin/health");
+            .Should().Equal("https://acme.xrm.test/admin/health", "http://localhost:5002/admin/health",
+                "https://acme.xrm.test/admin/orgs", "http://localhost:5002/admin/orgs");
 
         (await cli.RunAsync("server", "status", "--dir", _dir, "-o", "json")).Should().Be(0, cli.Err.ToString());
         using var json = System.Text.Json.JsonDocument.Parse(cli.Out.ToString());

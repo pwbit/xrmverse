@@ -12,7 +12,7 @@ const read = (step: StepNode) => ({ ...step, summary: phraseText(step.summary) }
 const repo = join(__dirname, '../../../..');
 const fixtures = join(repo, 'tests/fixtures/workflows/yaml');
 const fixtureFiles = readdirSync(fixtures).filter((name) => name.endsWith('.yaml'));
-const docExamples = [...readFileSync(join(repo, 'docs/workflow-authoring.md'), 'utf8').matchAll(/```yaml\n([\s\S]*?)```/g)].map(
+const docExamples = [...readFileSync(join(repo, 'docs/manuals/developer/workflow-authoring.md'), 'utf8').matchAll(/```yaml\n([\s\S]*?)```/g)].map(
   (match) => match[1],
 );
 

@@ -7,7 +7,7 @@ namespace Xrmd.Metadata;
 /// </summary>
 /// <remarks>
 /// The rows hold the user maps a solution imports. The lookup map that Dataverse creates with each one-to-many relationship is not
-/// stored: InitializeFrom derives it from the relationship (see <c>docs/model-driven-apps.md</c>, Known limits).
+/// stored: InitializeFrom derives it from the relationship (see <c>docs/manuals/developer/model-driven-apps.md</c>, Known limits).
 /// </remarks>
 public static class AttributeMapSchema
 {

@@ -96,12 +96,11 @@ public static class ComponentType
 
     /// <summary>
     /// True when a <c>workflow.type</c> value names a definition, the only process row that is a component: 1, or no value
-    /// (a row is a definition unless it says otherwise).
+    /// (a row is a definition unless it says otherwise). No arm for an SDK option set value (S.2g2a, Decision 4).
     /// </summary>
     public static bool IsWorkflowDefinition(object? type) => type switch
     {
         null or DBNull => true,
-        Microsoft.Xrm.Sdk.OptionSetValue option => option.Value == (int)Xrmd.Metadata.WorkflowSchema.Type.Definition,
         int value => value == (int)Xrmd.Metadata.WorkflowSchema.Type.Definition,
         _ => false,
     };

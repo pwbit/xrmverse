@@ -85,6 +85,8 @@ export interface AuditSetting {
 }
 
 export interface EntityMeta {
+  /** `MetadataId`: the object id of the table as a solution component (the Git lock query); absent when the server did not return it. */
+  metadataId?: string;
   logicalName: string;
   /** `SchemaName` (`prvCreate{SchemaName}`): absent when the server did not return it. */
   schemaName?: string;
@@ -186,6 +188,7 @@ export interface RawAttribute {
 }
 
 export interface RawEntity {
+  MetadataId?: string | null;
   LogicalName: string;
   SchemaName?: string | null;
   EntitySetName?: string | null;
@@ -314,6 +317,7 @@ const isNoteBody = (table: string, attribute: string): boolean => table === 'ann
 
 export function parseEntity(raw: RawEntity): EntityMeta {
   return {
+    metadataId: raw.MetadataId || undefined,
     logicalName: raw.LogicalName,
     schemaName: raw.SchemaName || undefined,
     entitySetName: raw.EntitySetName || undefined,

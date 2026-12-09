@@ -1,9 +1,8 @@
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Solution;
 
 namespace Xrmd.Core.Solutions;
@@ -34,7 +33,8 @@ public sealed class DataLossGuard(IMetadataStore store)
     /// The data the deletes of <paramref name="ordered"/> (as <see cref="ComponentRemover.ExecuteAsync"/> runs them) would drop,
     /// read on <paramref name="s"/> with the published metadata (before any write of the operation): the rows of each table
     /// deleted, the rows of the intersect table of each many-to-many relationship deleted, the values of each column deleted and
-    /// of the lookup of each one-to-many relationship deleted (except where its table is dropped as a whole).
+    /// of the lookup of each one-to-many relationship deleted (except where its table is dropped as a whole). Read on the model
+    /// (S.2g1, Decision 4).
     /// </summary>
     public async Task<IReadOnlyList<DataLoss>> FindAsync(DataSession s, IReadOnlyList<(int Type, Guid Id)> ordered, CancellationToken ct)
     {
@@ -42,22 +42,22 @@ public sealed class DataLossGuard(IMetadataStore store)
         ArgumentNullException.ThrowIfNull(ordered);
         var meta = new ComponentIndex(store);
         var tables = new List<string>();
-        var columns = new List<(EntityMetadata Entity, AttributeMetadata Attribute)>();
+        var columns = new List<(TableDefinition Entity, ColumnDefinition Attribute)>();
         foreach (var (rawType, id) in ordered)
         {
             switch (ComponentType.Normalize(rawType))
             {
                 case ComponentType.Entity when meta.Entities.TryGetValue(id, out var e):
-                    tables.Add(e.LogicalName);
+                    tables.Add(e.LogicalName!);
                     break;
                 case ComponentType.Attribute when meta.Attributes.TryGetValue(id, out var a):
                     columns.Add(a);
                     break;
                 case ComponentType.EntityRelationship when meta.ManyToMany.TryGetValue(id, out var m):
-                    tables.Add(m.IntersectEntityName);
+                    tables.Add(m.IntersectEntityName!);
                     break;
                 case ComponentType.EntityRelationship when meta.OneToMany.TryGetValue(id, out var r)
-                    && meta.EntitiesByName.GetValueOrDefault(r.ReferencingEntity) is { } referencing
+                    && meta.EntitiesByName.GetValueOrDefault(r.ReferencingEntity!) is { } referencing
                     && (referencing.Attributes ?? []).FirstOrDefault(x => x.LogicalName == r.ReferencingAttribute) is { } lookup:
                     columns.Add((referencing, lookup));
                     break;
@@ -71,17 +71,17 @@ public sealed class DataLossGuard(IMetadataStore store)
         var locked = s.Transaction is not null;
         foreach (var table in tables.Distinct(StringComparer.Ordinal))
         {
-            if (store.GetEntity(table) is null) continue;
+            if (store.GetTable(table) is null) continue;
             var rows = await CountAsync(s, table, CountSql(s.Dialect, table, null, locked), locked, ct);
             if (rows > 0) losses.Add(new DataLoss(table, null, rows));
         }
         foreach (var (e, a) in columns.DistinctBy(c => (c.Entity.LogicalName, c.Attribute.LogicalName)))
         {
-            if (dropped.Contains(e.LogicalName)) continue;
+            if (dropped.Contains(e.LogicalName!)) continue;
             var physical = PhysicalColumns(e, a);
             if (physical.Count == 0) continue;
-            var rows = await CountAsync(s, e.LogicalName, CountSql(s.Dialect, e.LogicalName, physical, locked), locked, ct);
-            if (rows > 0) losses.Add(new DataLoss(e.LogicalName, a.LogicalName, rows));
+            var rows = await CountAsync(s, e.LogicalName!, CountSql(s.Dialect, e.LogicalName!, physical, locked), locked, ct);
+            if (rows > 0) losses.Add(new DataLoss(e.LogicalName!, a.LogicalName, rows));
         }
         return losses;
     }
@@ -117,7 +117,7 @@ public sealed class DataLossGuard(IMetadataStore store)
     private static string Rows(long rows) => $"{rows} {(rows == 1 ? "row" : "rows")}";
 
     /// <summary>The physical columns of <paramref name="a"/> and of its companions that have a column of their own.</summary>
-    private static List<string> PhysicalColumns(EntityMetadata e, AttributeMetadata a)
+    private static List<string> PhysicalColumns(TableDefinition e, ColumnDefinition a)
     {
         var names = TypeMapping.ToColumns(a).Select(c => c.Name).ToList();
         // The companions found as the remover finds them (money _base, AttributeOf), plus the companions with a column of their own.

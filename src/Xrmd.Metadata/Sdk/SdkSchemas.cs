@@ -111,25 +111,11 @@ public static partial class PostSchema
 /// <summary>The SDK twins of <see cref="QueueSchema"/> (S.2b2; removed with the SDK view, S.2i).</summary>
 public static partial class QueueSchema
 {
-    /// <summary>The SDK twin of <see cref="SettingManagedFlag"/>.</summary>
-    public static BooleanManagedProperty SettingFlag(bool value) => SdkTwin.Sdk(SettingManagedFlag(value));
-
     /// <summary>The SDK twin of <see cref="ItemRelationship(TableDefinition)"/>.</summary>
     public static OneToManyRelationshipMetadata ItemRelationship(EntityMetadata target)
     {
         ArgumentNullException.ThrowIfNull(target);
         return SdkTwin.Sdk(ItemRelationship(SdkTwin.Model(target)));
-    }
-}
-
-/// <summary>The SDK twins of <see cref="PublisherPrefixRule"/> (S.2b2; removed with the SDK view, S.2i).</summary>
-public sealed partial class PublisherPrefixRule
-{
-    /// <summary>The SDK twin of <see cref="DemandEntity(TableDefinition, ColumnDefinition?, IEnumerable{string}?)"/>.</summary>
-    public void DemandEntity(EntityMetadata entity, AttributeMetadata? primaryName, IEnumerable<string>? extraPrefixes = null)
-    {
-        ArgumentNullException.ThrowIfNull(entity);
-        DemandEntity(SdkTwin.Model(entity), SdkTwin.ModelOrNull(primaryName), extraPrefixes);
     }
 }
 

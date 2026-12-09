@@ -93,6 +93,13 @@ public static partial class PrivilegeNames
     public const string OverrideCreatedOnCreatedBy = "prvOverrideCreatedOnCreatedBy";
 
     /// <summary>
+    /// Privilege to see the status of a Git-connected solution and, from X.17b, to open a Git session; not tied to an entity
+    /// (Global only). Granted to no standard role: System Administrator holds it by its template, any other role is given it
+    /// through the role privilege messages. Its id is derived as every xrmverse privilege id (<see cref="IdOf"/>).
+    /// </summary>
+    public const string GitSession = "prvXrmvGitSession";
+
+    /// <summary>
     /// The audit privileges (granted to System Administrator only, which holds every privilege by its template; any other role
     /// can be given them through the role privilege messages).
     /// </summary>
@@ -113,7 +120,7 @@ public static partial class PrivilegeNames
     public static readonly IReadOnlyList<string> NonEntity =
         [
             ActOnBehalfOfAnotherUser, .. Metadata, .. Solution, .. Audit, WorkflowExecution, ActivateSynchronousWorkflow, ActivateBusinessRule,
-            OverrideCreatedOnCreatedBy,
+            OverrideCreatedOnCreatedBy, GitSession,
         ];
 
     /// <summary>The verbs, in the order privileges are created; each has a single-bit <see cref="AccessMask"/> value.</summary>

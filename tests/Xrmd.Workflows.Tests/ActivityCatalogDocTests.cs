@@ -4,7 +4,7 @@ using Xrmd.Workflows.Xaml;
 namespace Xrmd.Workflows.Tests;
 
 /// <summary>
-/// The documentation of <see cref="ActivityCatalog"/> (plan 2.14, Task 10): the table of docs/workflows.md is generated from the
+/// The documentation of <see cref="ActivityCatalog"/> (plan 2.14, Task 10): the table of docs/manuals/developer/workflows.md is generated from the
 /// catalog, one row per entry in catalog order.
 /// </summary>
 public class ActivityCatalogDocTests
@@ -29,7 +29,7 @@ public class ActivityCatalogDocTests
         return e.Element;
     }
 
-    /// <summary>The table row of an entry, as docs/workflows.md holds it.</summary>
+    /// <summary>The table row of an entry, as docs/manuals/developer/workflows.md holds it.</summary>
     internal static string DocRow(CatalogEntry e)
     {
         // Text with markup characters goes in a code span; a pipe is escaped so that it stays in its cell.
@@ -48,16 +48,16 @@ public class ActivityCatalogDocTests
     [Fact]
     public void Workflows_page_lists_every_catalog_entry_as_generated()
     {
-        var page = File.ReadAllText(RepoFile("docs/workflows.md")).ReplaceLineEndings("\n");
+        var page = File.ReadAllText(RepoFile("docs/manuals/developer/workflows.md")).ReplaceLineEndings("\n");
         var start = page.IndexOf(TableStart, StringComparison.Ordinal);
         var end = page.IndexOf(TableEnd, StringComparison.Ordinal);
-        start.Should().BeGreaterThan(0, "docs/workflows.md marks the generated table with {0}", TableStart);
+        start.Should().BeGreaterThan(0, "docs/manuals/developer/workflows.md marks the generated table with {0}", TableStart);
         end.Should().BeGreaterThan(start);
 
         var rows = page[(start + TableStart.Length)..end].Split('\n')
             .Where(l => l.StartsWith("| `", StringComparison.Ordinal)).ToList();
 
         rows.Should().Equal(ActivityCatalog.Entries.Select(DocRow),
-            "the table of docs/workflows.md is generated from ActivityCatalog (ActivityCatalogDocTests.DocRow), one row per entry in catalog order");
+            "the table of docs/manuals/developer/workflows.md is generated from ActivityCatalog (ActivityCatalogDocTests.DocRow), one row per entry in catalog order");
     }
 }

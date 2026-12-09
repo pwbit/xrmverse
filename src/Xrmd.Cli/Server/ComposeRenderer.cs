@@ -30,7 +30,7 @@ public static partial class ComposeRenderer
 
     /// <summary>
     /// The image of the <c>proxy</c> service (H10): a pinned Caddy 2.x patch tag, never redistributed (I6). Upgrading it is a
-    /// CLI release; <c>docs/install.md</c> names the same tag.
+    /// CLI release; <c>docs/manuals/administrator/install.md</c> names the same tag.
     /// </summary>
     public const string CaddyImage = "caddy:2.11.9";
 

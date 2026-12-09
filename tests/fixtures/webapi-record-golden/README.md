@@ -122,7 +122,7 @@ context (`asyncoperation.data`, the XML indented); then the stored row.
 
 - **pre-operation**: `SetAttributePlugin` at 20 on Create (`new_text=f6b set at 20 on Create`) and on Update (`… on
   Update`); the line `registration at 20 on Upsert of new_f6bplain:` writes the outcome of registering the same step on
-  Upsert (refused: no Upsert filter exists for a standard table, see [Plug-ins](../../../docs/plugins.md)). Then, with
+  Upsert (refused: no Upsert filter exists for a standard table, see [Plug-ins](../../../docs/manuals/developer/plugins.md)). Then, with
   `Prefer: return=representation`, POST, PATCH as upsert creating and updating, PATCH with `If-Match: *` and with
   `If-None-Match: *`, each followed by the stored row. It separates the Target the core writes (the representation and the
   stored row both hold the value the step set, and which of the Create or Update step ran).
@@ -251,11 +251,11 @@ context (`asyncoperation.data`, the XML indented); then the stored row.
 Per caller, the outcome on today's code:
 
 - **Upsert steps on a standard table**: a step registration on `Upsert` that names a standard table is refused (404 on the
-  message filter); see [Plug-ins](../../../docs/plugins.md).
+  message filter); see [Plug-ins](../../../docs/manuals/developer/plugins.md).
 - **`UnMaskedData`**: `UnMaskedData=true` answers 400 on the Web API (a stored, a missing row and the collection) and on the
-  organization service's Retrieve; see [Field security](../../../docs/field-security.md).
+  organization service's Retrieve; see [Field security](../../../docs/manuals/administrator/field-security.md).
 - **Create-only PATCH on an elastic table**: `If-None-Match: *` answers 400 when the body's values are valid; see
-  [Elastic tables](../../../docs/elastic-tables.md).
+  [Elastic tables](../../../docs/manuals/developer/elastic-tables.md).
 - **An elastic write in a change set**: the change set answers 400 and none of its writes is kept.
 - **`If-Match` with `If-None-Match`**: the two headers on one PATCH answer 400.
 - **FetchXML records** carry no `@odata.etag`; records of `$select` queries do.

@@ -147,7 +147,7 @@ export interface Place {
 
 /**
  * Why the step `type` may not stand at `place`, or undefined when it may: which step is allowed for which kind and where
- * (docs/workflow-authoring.md, "What is refused and why"). The reader reports it; the step palette offers only the steps
+ * (docs/manuals/developer/workflow-authoring.md, "What is refused and why"). The reader reports it; the step palette offers only the steps
  * without one.
  */
 export function placeProblem(type: StepType, place: Place): string | undefined {

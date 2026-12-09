@@ -14,7 +14,7 @@ using Xrmd.Security.Sdk;
 
 namespace Xrmd.Security;
 
-// S.2e3c2a Decision 3: the SDK twins of the Security rules, for the callers still on the SDK (the solution import and delete, the workflows
+// S.2e3c2a Decision 3: the SDK twins of the Security rules, for the callers still on the SDK (the solution import, the workflows
 // until S.2e3c2b, the migration's SecurityPhase, and tests). Each converts its arguments in with a mirror of the call and
 // runs the model member. Transitional: a twin goes when nothing outside Security calls it with SDK types (Task 5 removed those only the
 // SDK SecurityGuard called). Decision 6: a record team mark a direct SDK caller of the core leaves on its SDK request is carried onto the
@@ -24,7 +24,7 @@ public static partial class SystemTableRules
 {
     /// <summary>
     /// The SDK twin of <see cref="EnforceAsync(Request, Caller, Guid, SecurityCache, IMetadataStore, DataSession, CancellationToken)"/>
-    /// (the solution import and delete, tests). The request is read in as a copy; the rules
+    /// (the solution import, tests). The request is read in as a copy; the rules
     /// change nothing in it. A message these rules do not know (the model member's own first check) is passed without being read in.
     /// </summary>
     /// <exception cref="XrmdFaultException">As the model member.</exception>

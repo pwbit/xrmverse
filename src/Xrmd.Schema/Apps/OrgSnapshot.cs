@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Xrmd.Solution.SourceLayout;
 
 namespace Xrmd.Schema.Apps;
@@ -41,6 +42,7 @@ public sealed record OrgView(string Name, Guid Id);
 public sealed record OrgColumn(string LogicalName, string SchemaName, string Type, IReadOnlyList<string> Targets, string? DisplayName = null)
 {
     /// <summary>The single lookup target when there is exactly one, otherwise <c>null</c> (no target, or polymorphic such as Customer).</summary>
+    [JsonIgnore]
     public string? Target => Targets.Count == 1 ? Targets[0] : null;
 }
 

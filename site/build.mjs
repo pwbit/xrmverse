@@ -1,10 +1,13 @@
 // Static generator for the xrmverse website (GitHub Pages).
 //
-// Input:  site/site.config.json, site/assets/*, deploy/azure/azuredeploy.json, README.md (the "Documentation" index) and docs/*.md.
-// Output: _site/ — index.html (home), docs/index.html (documentation index) and docs/<page>.html per docs page.
+// Input:  site/site.config.json, site/assets/*, deploy/azure/azuredeploy.json, README.md (the "Documentation" index),
+//         docs/*.md and the manuals, docs/manuals/**/*.md (each manual's README lists its pages in its "## Contents" section).
+// Output: _site/ — index.html (home), docs/index.html (documentation index), docs/<page>.html per docs page and
+//         docs/manuals/<manual>/<page>.html per manual page (a manual's README.md becomes its index.html). A manual page that
+//         used to be a docs page (docs/<page>.md, before the manuals) also gets a redirect page at its old address.
 //
-// Internal material is never published and never linked: everything under docs/ that is not a docs page or an image
-// (internal folders), the docs pages listed in `unpublished` (site.config.json), the Markdown between the lines
+// Internal material is never published and never linked: everything under docs/ that is not a docs page, a manual page or an
+// image (internal folders), the pages listed in `unpublished` (site.config.json, by their path under docs/ without .md), the Markdown between the lines
 // "<!-- private -->" and "<!-- /private -->", and, while `repositoryPublic` is false, every other repository file. A link
 // to any of them is rendered as its plain text, and the build fails if a generated page still links to one. All site
 // links are relative, so the site works under any base path (https://<org>.github.io/<repo>/ or a custom domain).
@@ -77,25 +80,49 @@ function blobUrl(repoPath, isDir) {
   return `${config.repositoryUrl}/${kind}/${config.defaultBranch}/${repoPath.replace(/^\/+/, '')}`;
 }
 
-/** The published pages: every docs/*.md file (not subfolders) that is not listed in `unpublished`. */
+/**
+ * The published pages, by id (their path under docs/ without .md): every docs/*.md file and every Markdown file under
+ * docs/manuals/ (images folders aside) that is not listed in `unpublished`.
+ */
 async function listDocPages() {
-  const entries = await readdir(docsDir, { withFileTypes: true });
-  return entries
-    .filter((e) => e.isFile() && e.name.endsWith('.md') && !unpublished.has(e.name.replace(/\.md$/, '')))
-    .map((e) => e.name.replace(/\.md$/, ''))
-    .sort();
+  const ids = (await readdir(docsDir, { withFileTypes: true }))
+    .filter((e) => e.isFile() && e.name.endsWith('.md'))
+    .map((e) => e.name.replace(/\.md$/, ''));
+  const manuals = path.join(docsDir, 'manuals');
+  if (existsSync(manuals)) {
+    for (const file of await readdir(manuals, { recursive: true })) {
+      const rel = file.split(path.sep).join('/');
+      if (rel.endsWith('.md') && !rel.split('/').includes('images')) ids.push(`manuals/${rel.replace(/\.md$/, '')}`);
+    }
+  }
+  return ids.filter((id) => !unpublished.has(id)).sort();
 }
 
+/** The site path of a page id: docs/<id>.html, a README being its folder's index.html. */
+const pageSitePath = (id) => `docs/${id.replace(/(^|\/)README$/, '$1index')}.html`;
+
+/** The relative URL from the site page at `fromSitePath` to the site path `to` (both relative to the site root). */
+function relativeUrl(fromSitePath, to) {
+  const fromDir = fromSitePath.endsWith('/') ? fromSitePath.replace(/\/$/, '') : path.posix.dirname(fromSitePath);
+  const [target, hash] = splitHash(to);
+  let rel = path.posix.relative(fromDir === '.' ? '' : fromDir, target) || path.posix.basename(target);
+  if (target.endsWith('/') && !rel.endsWith('/')) rel += '/';
+  return hash ? `${rel}#${hash}` : rel;
+}
+
+/** How a page at `sitePath` reaches the site root ('' for the home page, '../' for docs/x.html, ...). */
+const rootOf = (sitePath) => '../'.repeat(sitePath.replace(/[^/]+$/, '').split('/').filter(Boolean).length);
+
 /**
- * Rewrites a link found in a markdown file at `fromRepoPath` (relative to the repository root).
- * - docs/<page>.md          -> <page>.html (relative to the site's docs/ folder)
- * - docs/images/...         -> images/... (copied to the site)
- * - other paths under docs/ (internal folders), unpublished docs pages -> INTERNAL (rendered as plain text)
+ * Rewrites a link found in a markdown file at `fromRepoPath` (relative to the repository root), for the site page at
+ * `fromSitePath` (relative to the site root).
+ * - docs/<page>.md, docs/manuals/.../<page>.md -> the page's .html (a README is its folder's index.html)
+ * - docs/images/..., docs/manuals/<manual>/images/... -> the same path on the site (copied there)
+ * - other paths under docs/ (internal folders), unpublished pages -> INTERNAL (rendered as plain text)
  * - anything else in the repo (README, src, ...) -> the file on GitHub, or INTERNAL while the repository is private
  * - external URLs and in-page anchors are left as they are.
- * `siteDocsPrefix` is how the page reaches the site's docs/ folder ('' from docs pages, 'docs/' from the home page).
  */
-function rewriteHref(href, fromRepoPath, published, siteDocsPrefix = '') {
+function rewriteHref(href, fromRepoPath, published, fromSitePath) {
   // Absolute links into the private repository (issues, pull requests, files) would 404 for visitors.
   if (!config.repositoryPublic && href && isRepositoryUrl(href)) return INTERNAL;
   if (!href || /^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#') || href.startsWith('//')) return href;
@@ -103,18 +130,24 @@ function rewriteHref(href, fromRepoPath, published, siteDocsPrefix = '') {
   if (!target) return href;
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromRepoPath), decodeURI(target)));
   const anchor = hash ? `#${hash}` : '';
-  const pageMatch = /^docs\/([^/]+)\.md$/.exec(resolved);
-  if (pageMatch && published.has(pageMatch[1])) return `${siteDocsPrefix}${pageMatch[1]}.html${anchor}`;
+  const site = (to) => relativeUrl(fromSitePath, to);
+  const pageMatch = /^docs\/(.+)\.md$/.exec(resolved);
+  if (pageMatch && published.has(pageMatch[1])) return site(`${pageSitePath(pageMatch[1])}${anchor}`);
   if (pageMatch) return INTERNAL;
-  if (resolved === 'docs' || resolved === 'docs/') return `${siteDocsPrefix}index.html${anchor}`;
+  if (resolved === 'docs' || resolved === 'docs/') return site(`docs/index.html${anchor}`);
+  if (/^docs\/manuals\/(?:[^/]+\/)?$/.test(`${resolved}/`) && published.has(`${resolved.slice(5)}/README`))
+    return site(`${pageSitePath(`${resolved.slice(5)}/README`)}${anchor}`);
   // The README's documentation index is the site's docs index page.
-  if (resolved === 'README.md' && (!hash || hash === 'documentation')) return `${siteDocsPrefix}index.html`;
-  if (resolved.startsWith('docs/images/')) return `${siteDocsPrefix}${resolved.slice('docs/'.length)}${anchor}`;
+  if (resolved === 'README.md' && (!hash || hash === 'documentation')) return site('docs/index.html');
+  if (isImagePath(resolved)) return site(`${resolved}${anchor}`);
   if (resolved.startsWith('docs/')) return INTERNAL;
   const isDir = target.endsWith('/') || !path.posix.extname(resolved);
   const url = blobUrl(resolved, isDir);
   return url === INTERNAL ? INTERNAL : url + anchor;
 }
+
+/** Images that may be published: docs/images/** and docs/manuals/<manual>/images/**. */
+const isImagePath = (p) => /^docs\/(?:manuals\/[^/]+\/)?images\//.test(p);
 
 function isRepositoryUrl(url) {
   const repo = config.repositoryUrl.toLowerCase().replace(/\/+$/, '');
@@ -127,14 +160,22 @@ function splitHash(href) {
   return i < 0 ? [href, ''] : [href.slice(0, i), href.slice(i + 1)];
 }
 
-/** A Marked instance for one page: rewrites links, gives headings GitHub ids, collects the h2 outline. */
-function createRenderer(fromRepoPath, published) {
+/**
+ * A Marked instance for one page: rewrites links, gives headings GitHub ids, collects the h2 outline and the images the page
+ * shows or links to (by repository path).
+ */
+function createRenderer(fromRepoPath, published, fromSitePath) {
   const state = { headings: [], hasMermaid: false, title: null, slugs: new Map(), images: new Set() };
   const marked = new Marked({ gfm: true });
   marked.use({
     walkTokens(token) {
-      if (token.type === 'link' || token.type === 'image') token.href = rewriteHref(token.href, fromRepoPath, published);
-      if (typeof token.href === 'string' && token.href.startsWith('images/')) state.images.add(splitHash(token.href)[0]);
+      if (token.type !== 'link' && token.type !== 'image') return;
+      const original = token.href;
+      token.href = rewriteHref(token.href, fromRepoPath, published, fromSitePath);
+      if (typeof token.href === 'string' && original && !/^[a-z][a-z0-9+.-]*:/i.test(original) && !original.startsWith('#')) {
+        const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromRepoPath), decodeURI(splitHash(original)[0])));
+        if (isImagePath(resolved)) state.images.add(resolved);
+      }
     },
     renderer: {
       link({ href, tokens }) {
@@ -176,19 +217,18 @@ function createRenderer(fromRepoPath, published) {
   return { marked, state };
 }
 
-// ---------- the documentation index, read from README.md "## Documentation" ----------
+// ---------- the documentation index, read from README.md "## Documentation" and the manuals' "## Contents" ----------
 
 /**
- * Groups and order of the docs pages, from the README's Documentation section: each **bold** line starts a group, each
- * table row "| [Title](docs/page.md) | What it covers |" is a page. Pages not listed there go into a "More" group.
+ * The rows of a section of a Markdown file: each **bold** line starts a group, each table row "| [Title](page.md) | What it
+ * covers |" is a page, its link resolved from `fromRepoPath`. Returns [{ name, pages: [{ id, title, summary }] }].
  */
-function readDocIndex(readme, published) {
-  const start = readme.indexOf('\n## Documentation');
-  const end = start < 0 ? -1 : readme.indexOf('\n## ', start + 5);
-  const section = start < 0 ? '' : readme.slice(start, end < 0 ? undefined : end);
+function readIndexSection(markdown, heading, fromRepoPath) {
+  const start = markdown.indexOf(`\n## ${heading}`);
+  const end = start < 0 ? -1 : markdown.indexOf('\n## ', start + 5);
+  const section = start < 0 ? '' : markdown.slice(start, end < 0 ? undefined : end);
   const groups = [];
   let current = null;
-  const listed = new Set();
   for (const line of section.split('\n')) {
     const group = /^\*\*(.+)\*\*\s*$/.exec(line.trim());
     if (group) {
@@ -196,14 +236,54 @@ function readDocIndex(readme, published) {
       groups.push(current);
       continue;
     }
-    const row = /^\|\s*\[([^\]]+)\]\(docs\/([^/)#]+)\.md\)\s*\|\s*(.*?)\s*\|\s*$/.exec(line.trim());
-    if (row && current && published.has(row[2]) && !listed.has(row[2])) {
-      current.pages.push({ name: row[2], title: row[1], summary: row[3] });
-      listed.add(row[2]);
+    const row = /^\|\s*\[([^\]]+)\]\(([^)#\s]+\.md)(?:#[^)]*)?\)\s*\|\s*(.*?)\s*\|\s*$/.exec(line.trim());
+    if (!row || !current) continue;
+    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromRepoPath), row[2]));
+    const id = /^docs\/(.+)\.md$/.exec(resolved)?.[1];
+    if (id) current.pages.push({ id, title: row[1], summary: row[3] });
+  }
+  return groups;
+}
+
+/**
+ * Groups and order of the docs pages. The README's Documentation section gives the groups; a row that points to a manual
+ * (docs/manuals/<manual>/README.md) is replaced by the groups of that manual's "## Contents" section, each named
+ * "<manual title>: <group>", the manual's README first. Pages not listed anywhere go into a "More" group.
+ */
+async function readDocIndex(readme, published) {
+  const groups = [];
+  const listed = new Set();
+  const add = (group, page) => {
+    if (!published.has(page.id) || listed.has(page.id)) return;
+    group.pages.push(page);
+    listed.add(page.id);
+  };
+  for (const group of readIndexSection(readme, 'Documentation', 'README.md')) {
+    let current = { name: group.name, pages: [] };
+    groups.push(current);
+    for (const page of group.pages) {
+      const manual = /^manuals\/[^/]+\/README$/.test(page.id) ? page.id : null;
+      if (!manual || !published.has(manual)) {
+        add(current, page);
+        continue;
+      }
+      const source = `docs/${manual}.md`;
+      const markdown = withoutPrivate(await readFile(path.join(repoRoot, source), 'utf8'));
+      const title = page.title;
+      const own = { name: title, pages: [] };
+      groups.push(own);
+      add(own, { id: manual, title: 'Overview', summary: page.summary });
+      for (const sub of readIndexSection(markdown, 'Contents', source)) {
+        const g = { name: `${title}: ${sub.name}`, pages: [] };
+        groups.push(g);
+        for (const p of sub.pages) add(g, p);
+      }
+      current = { name: group.name, pages: [] };
+      groups.push(current);
     }
   }
   const rest = [...published].filter((p) => !listed.has(p));
-  if (rest.length) groups.push({ name: 'More', pages: rest.map((name) => ({ name, title: null, summary: '' })) });
+  if (rest.length) groups.push({ name: 'More', pages: rest.map((id) => ({ id, title: null, summary: '' })) });
   return groups.filter((g) => g.pages.length);
 }
 
@@ -301,9 +381,9 @@ function primaryButton() {
   }
   // A text button, not Microsoft's "Deploy to Azure" badge image (legal guardrails §7).
   // Next to it, "Deploy on your metal" opens the install guide for your own physical or virtual servers.
-  if (!unpublished.has('deploy-to-azure')) {
-    const metal = unpublished.has('install') ? '' : `\n    <a class="button" href="docs/install.html">Deploy on your metal</a>`;
-    return `<a class="button" href="docs/deploy-to-azure.html">Deploy to Azure</a>${metal}`;
+  if (!unpublished.has('manuals/administrator/deploy-to-azure')) {
+    const metal = unpublished.has('manuals/administrator/install') ? '' : `\n    <a class="button" href="docs/manuals/administrator/install.html">Deploy on your metal</a>`;
+    return `<a class="button" href="docs/manuals/administrator/deploy-to-azure.html">Deploy to Azure</a>${metal}`;
   }
   return `<a class="button is-pending" href="#" aria-disabled="true" data-placeholder="appsource">Coming soon on Microsoft AppSource</a>`;
 }
@@ -313,9 +393,9 @@ const GITHUB_MARK =
   '<svg class="button-icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>';
 
 /** The home page button to the public GitHub repository; left out while the repository is private. */
-function githubButton() {
+function githubButton(label = 'GitHub') {
   if (!config.repositoryPublic || !config.repositoryUrl) return '';
-  return `\n    <a class="button button-with-icon" href="${escapeHtml(config.repositoryUrl)}" rel="noopener">${GITHUB_MARK}<span>GitHub</span></a>`;
+  return `\n    <a class="button button-with-icon" href="${escapeHtml(config.repositoryUrl)}" rel="noopener">${GITHUB_MARK}<span>${escapeHtml(label)}</span></a>`;
 }
 
 const AZURE_PORTAL_DEPLOY_URL =
@@ -369,8 +449,8 @@ ${topNav({ root: '../', active: 'get-started' })}
 <h2>Thank you. Here are your links</h2>
 <ul class="card-list">
 <li><a href="${AZURE_PORTAL_DEPLOY_URL}" rel="noopener"><strong>Deploy to Azure</strong><span>Opens the Azure portal with the xrmverse server template. Read the guide below first.</span></a></li>
-<li><a href="../docs/deploy-to-azure.html"><strong>Deploy to Azure guide</strong><span>Prerequisites, parameters, first start and upgrades.</span></a></li>
-<li><a href="../docs/install.html"><strong>Install on your own servers</strong><span>Physical or virtual machines with Docker: the xrmd command-line tool does the rest.</span></a></li>
+<li><a href="../docs/manuals/administrator/deploy-to-azure.html"><strong>Deploy to Azure guide</strong><span>Prerequisites, parameters, first start and upgrades.</span></a></li>
+<li><a href="../docs/manuals/administrator/install.html"><strong>Install on your own servers</strong><span>Physical or virtual machines with Docker: the xrmd command-line tool does the rest.</span></a></li>
 <li><a href="${RELEASES_URL}" rel="noopener"><strong>Releases</strong><span>The xrmd command-line tool for Linux, macOS and Windows, with SHA-256 checksums.</span></a></li>
 </ul>
 </section>
@@ -383,6 +463,9 @@ ${footer('../')}
 }
 
 function homePage() {
+  // The calls to action of the positioning (manifesto of 2026-12-08): "Explore the vision" and "View xrmverse Core on
+  // GitHub"; the ways to install the Core follow as secondary links.
+  const vision = unpublished.has('philosophy') ? '' : `<a class="button" href="docs/philosophy.html#the-promise">Explore the vision</a>`;
   return `${head({ title: `${config.siteTitle} — ${config.tagline}`, description: config.description, root: '', sitePath: '' })}
 <body class="home">
 ${topNav({ root: '', active: 'home' })}
@@ -394,7 +477,10 @@ ${topNav({ root: '', active: 'home' })}
   <h1>${escapeHtml(config.tagline)}</h1>
   <p class="lead">${escapeHtml(config.description)}</p>
   <div class="actions">
-    ${primaryButton()}${githubButton()}
+    ${vision}${githubButton('View xrmverse Core on GitHub')}
+  </div>
+  <div class="actions secondary-actions">
+    ${primaryButton()}
   </div>
   <p class="secondary"><a href="docs/index.html">Read the docs →</a></p>
 </main>
@@ -404,15 +490,16 @@ ${footer()}
 `;
 }
 
-function sidebar(groups, activePage, titles) {
+function sidebar(groups, activePage, titles, sitePath) {
   const items = groups
     .map(
       (g) => `<div class="side-group">
   <p class="side-title">${escapeHtml(g.name)}</p>
   <ul>${g.pages
     .map((p) => {
-      const current = p.name === activePage ? ' aria-current="page"' : '';
-      return `<li><a href="${p.name}.html"${current}>${escapeHtml(p.title ?? titles.get(p.name) ?? p.name)}</a></li>`;
+      const current = p.id === activePage ? ' aria-current="page"' : '';
+      const href = relativeUrl(sitePath, pageSitePath(p.id));
+      return `<li><a href="${href}"${current}>${escapeHtml(p.title ?? titles.get(p.id) ?? p.id)}</a></li>`;
     })
     .join('')}</ul>
 </div>`,
@@ -420,7 +507,7 @@ function sidebar(groups, activePage, titles) {
     .join('\n');
   return `<details class="side-toggle"><summary>Documentation menu</summary></details>
 <aside class="sidebar" aria-label="Documentation">
-  <a class="side-home${activePage === null ? ' is-current' : ''}" href="index.html">Overview</a>
+  <a class="side-home${activePage === null ? ' is-current' : ''}" href="${relativeUrl(sitePath, 'docs/index.html')}">Overview</a>
   ${items}
 </aside>`;
 }
@@ -431,8 +518,9 @@ function docsShell({ title, description, body, groups, activePage, titles, outli
         .map((h) => `<li><a href="#${escapeHtml(h.slug)}">${escapeHtml(h.text)}</a></li>`)
         .join('')}</ul></nav>`
     : '';
+  const root = rootOf(sitePath);
   const mermaid = hasMermaid
-    ? `<script src="../assets/vendor/mermaid.min.js"></script>
+    ? `<script src="${root}assets/vendor/mermaid.min.js"></script>
 <script>
 const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict' });
@@ -441,11 +529,11 @@ mermaid.initialize({ startOnLoad: true, theme: dark ? 'dark' : 'neutral', securi
   const source = sourcePath && config.repositoryPublic
     ? `<p class="edit"><a href="${blobUrl(sourcePath)}" rel="noopener">View this page on GitHub</a></p>`
     : '';
-  return `${head({ title, description, root: '../', sitePath, type: activePage ? 'article' : 'website' })}
+  return `${head({ title, description, root, sitePath, type: activePage ? 'article' : 'website' })}
 <body class="docs">
-${topNav({ root: '../', active: 'docs' })}
+${topNav({ root, active: 'docs' })}
 <div class="docs-layout">
-${sidebar(groups, activePage, titles)}
+${sidebar(groups, activePage, titles, sitePath)}
 <main class="content">
 <article class="markdown">
 ${body}
@@ -454,7 +542,7 @@ ${source}
 </main>
 ${toc}
 </div>
-${footer('../')}
+${footer(root)}
 <script>
 // Narrow windows: the "Documentation menu" toggle shows or hides the sidebar.
 const t = document.querySelector('.side-toggle');
@@ -478,8 +566,8 @@ async function build() {
   await cp(MERMAID_SOURCE, path.join(outDir, 'assets', 'vendor', 'mermaid.min.js'));
 
   // The "Deploy to Azure" ARM template, served next to its docs page and only once that page is published
-  // (docs/deploy-to-azure.md). GitHub Pages sends Access-Control-Allow-Origin: *, which the Azure portal needs.
-  if (!unpublished.has('deploy-to-azure')) {
+  // (docs/manuals/administrator/deploy-to-azure.md). GitHub Pages sends Access-Control-Allow-Origin: *, which the Azure portal needs.
+  if (!unpublished.has('manuals/administrator/deploy-to-azure')) {
     await mkdir(path.join(outDir, 'deploy', 'azure'), { recursive: true });
     await cp(path.join(repoRoot, 'deploy', 'azure', 'azuredeploy.json'), path.join(outDir, 'deploy', 'azure', 'azuredeploy.json'));
   }
@@ -494,44 +582,57 @@ async function build() {
   const pages = await listDocPages();
   const published = new Set(pages);
   const readme = withoutPrivate(await readFile(path.join(repoRoot, 'README.md'), 'utf8'));
-  const groups = readDocIndex(readme, published);
+  const groups = await readDocIndex(readme, published);
 
   // First pass: render every page (titles are needed by the sidebar of every other page).
   const rendered = new Map();
   const titles = new Map();
-  for (const name of pages) {
-    const sourcePath = `docs/${name}.md`;
+  for (const id of pages) {
+    const sourcePath = `docs/${id}.md`;
+    const sitePath = pageSitePath(id);
     const markdown = withoutPrivate(await readFile(path.join(repoRoot, sourcePath), 'utf8'));
-    const { marked, state } = createRenderer(sourcePath, published);
+    const { marked, state } = createRenderer(sourcePath, published, sitePath);
     const body = marked.parse(markdown);
-    titles.set(name, state.title ?? name);
-    rendered.set(name, { body, state, sourcePath });
+    titles.set(id, state.title ?? id);
+    rendered.set(id, { body, state, sourcePath, sitePath });
   }
 
   // Only the images that published pages show or link to (an image used only by internal pages stays internal).
   const images = new Set([...rendered.values()].flatMap(({ state }) => [...state.images]));
   for (const image of images) {
-    const from = path.join(docsDir, image);
+    const from = path.join(repoRoot, image);
     if (!existsSync(from)) continue;
-    await mkdir(path.dirname(path.join(outDir, 'docs', image)), { recursive: true });
-    await cp(from, path.join(outDir, 'docs', image));
+    await mkdir(path.dirname(path.join(outDir, image)), { recursive: true });
+    await cp(from, path.join(outDir, image));
   }
 
-  for (const [name, { body, state, sourcePath }] of rendered) {
-    const entry = groups.flatMap((g) => g.pages).find((p) => p.name === name);
+  for (const [id, { body, state, sourcePath, sitePath }] of rendered) {
+    const entry = groups.flatMap((g) => g.pages).find((p) => p.id === id);
     const html = docsShell({
-      title: `${titles.get(name)} — xrmverse docs`,
+      title: `${titles.get(id)} — xrmverse docs`,
       description: entry?.summary ? stripTags(new Marked().parseInline(entry.summary)) : config.description,
       body,
       groups,
-      activePage: name,
+      activePage: id,
       titles,
       outline: state.headings,
       hasMermaid: state.hasMermaid,
       sourcePath,
-      sitePath: `docs/${name}.html`,
+      sitePath,
     });
-    await writeFile(path.join(outDir, 'docs', `${name}.html`), html);
+    await mkdir(path.dirname(path.join(outDir, sitePath)), { recursive: true });
+    await writeFile(path.join(outDir, sitePath), html);
+  }
+
+  // Redirects from the addresses the pages had before the manuals (docs/<page>.html, `movedToManuals` in site.config.json),
+  // for links in CLI messages, server logs and older documents. The redirect keeps the #anchor.
+  let redirects = 0;
+  for (const id of config.movedToManuals ?? []) {
+    if (!published.has(id)) throw new Error(`site.config.json: movedToManuals names ${id}, which is not a published page`);
+    const from = `docs/${path.posix.basename(id)}.html`;
+    if (existsSync(path.join(outDir, from))) throw new Error(`site.config.json: the old address ${from} of ${id} is taken by a page`);
+    await writeFile(path.join(outDir, from), redirectPage(from, pageSitePath(id), titles.get(id)));
+    redirects++;
   }
 
   // Documentation index: the README's groups with each page's summary.
@@ -540,19 +641,19 @@ async function build() {
     walkTokens(token) {
       // The summaries' links are removed anyway (stripLinks), internal ones included.
       if (token.type === 'link') {
-        const href = rewriteHref(token.href, 'README.md', published);
+        const href = rewriteHref(token.href, 'README.md', published, 'docs/index.html');
         token.href = href === INTERNAL ? '' : href;
       }
     },
   });
   const indexBody = `<h1 id="documentation">Documentation</h1>
-<p class="lead">How to install, run and build on xrmverse. Each page describes the exact behaviour of xrmverse, including its known deviations from Dataverse.</p>
+<p class="lead">How to use, run and build on xrmverse, in three manuals: one for the people who use the apps, one for the administrators who install and run the platform, one for the developers who build on it. Each page describes the exact behaviour of xrmverse Core, including its known deviations from Dataverse.</p>
 ${groups
   .map(
     (g) => `<h2 id="${slugify(g.name)}">${escapeHtml(g.name)}</h2>
 <ul class="card-list">${g.pages
       .map(
-        (p) => `<li><a href="${p.name}.html"><strong>${escapeHtml(p.title ?? titles.get(p.name))}</strong>${
+        (p) => `<li><a href="${relativeUrl('docs/index.html', pageSitePath(p.id))}"><strong>${escapeHtml(p.title === 'Overview' ? titles.get(p.id) : p.title ?? titles.get(p.id))}</strong>${
           p.summary ? `<span>${stripLinks(inline.parseInline(p.summary))}</span>` : ''
         }</a></li>`,
       )
@@ -577,7 +678,7 @@ ${groups
 
   for (const name of standalone) {
     const sourcePath = `site/pages/${name}.md`;
-    const { marked, state } = createRenderer(sourcePath, published);
+    const { marked, state } = createRenderer(sourcePath, published, `${name}/index.html`);
     const body = marked.parse(withoutPrivate(await readFile(path.join(repoRoot, sourcePath), 'utf8')));
     await mkdir(path.join(outDir, name), { recursive: true });
     await writeFile(
@@ -617,7 +718,7 @@ ${footer()}
   await writeFile(path.join(outDir, 'robots.txt'), robotsTxt());
 
   await assertNoInternalLinks();
-  console.log(`Built ${pages.length} docs pages into ${path.relative(repoRoot, outDir) || outDir}`);
+  console.log(`Built ${pages.length} docs pages and ${redirects} redirects into ${path.relative(repoRoot, outDir) || outDir}`);
 }
 
 /**
@@ -626,31 +727,56 @@ ${footer()}
  */
 async function assertNoInternalLinks() {
   const problems = [];
-  for (const file of await readdir(outDir, { recursive: true })) {
+  const unpublishedPaths = new Set([...unpublished].map((id) => pageSitePath(id)));
+  for (const entry of await readdir(outDir, { recursive: true })) {
+    const file = entry.split(path.sep).join('/');
     if (!file.endsWith('.html')) continue;
-    const name = path.basename(file, '.html');
-    if (path.dirname(file) === 'docs' && unpublished.has(name)) problems.push(`${file}: unpublished page was generated`);
+    if (unpublishedPaths.has(file)) problems.push(`${file}: unpublished page was generated`);
     const html = await readFile(path.join(outDir, file), 'utf8');
     for (const [, url] of html.matchAll(/\b(?:href|src|srcset)="([^"]*)"/gi)) {
       const u = url.toLowerCase();
-      const target = path.posix.basename(splitHash(u)[0], '.html');
-      if (!/^[a-z][a-z0-9+.-]*:/.test(u) && /(^|\/)docs\/[^#]*\//.test(u) && !/(^|\/)docs\/images\//.test(u))
+      if (/^[a-z][a-z0-9+.-]*:/.test(u) || u.startsWith('#')) {
+        if (!config.repositoryPublic && isRepositoryUrl(u)) problems.push(`${file}: links to the private repository (${url})`);
+        continue;
+      }
+      // The target relative to the site root.
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), splitHash(u)[0]));
+      // Allowed under docs/: the docs pages, the manuals' pages (docs/manuals/<manual>/<page>) and the published images.
+      if (target.startsWith('docs/') && !/^docs\/(?:manuals\/(?:[^/]+\/)?)?[^/]+$/.test(target) && !isImagePath(target))
         problems.push(`${file}: links to an internal docs folder (${url})`);
-      else if (!config.repositoryPublic && isRepositoryUrl(u))
-        problems.push(`${file}: links to the private repository (${url})`);
-      else if (!/^[a-z][a-z0-9+.-]*:/.test(u) && u.endsWith('.html') && unpublished.has(target))
-        problems.push(`${file}: links to unpublished page ${target} (${url})`);
-      else if (/\.md(#|$)/.test(u) && !/^[a-z][a-z0-9+.-]*:/.test(u)) problems.push(`${file}: unresolved markdown link (${url})`);
+      else if (unpublishedPaths.has(target)) problems.push(`${file}: links to unpublished page ${target} (${url})`);
+      else if (/\.md(#|$)/.test(u)) problems.push(`${file}: unresolved markdown link (${url})`);
     }
   }
   for (const p of sitemapPaths) {
-    const target = path.posix.basename(p, '.html');
-    if (p.startsWith('docs/') && unpublished.has(target)) problems.push(`sitemap.xml: lists unpublished page ${target}`);
+    if (unpublishedPaths.has(p)) problems.push(`sitemap.xml: lists unpublished page ${p}`);
   }
   if (problems.length) {
     console.error(`Internal links found in the generated site:\n  ${problems.join('\n  ')}`);
     process.exit(1);
   }
+}
+
+/**
+ * A redirect page at a page's old address (`from`, before the manuals) to its new one (`to`), both site paths: a script keeps
+ * the #anchor, the meta refresh covers browsers without scripts. Marked noindex, with the new address as canonical URL; never
+ * in sitemap.xml.
+ */
+function redirectPage(from, to, title) {
+  const rel = relativeUrl(from, to);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(title)} — xrmverse docs</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${escapeHtml(absoluteUrl(to))}">
+<meta http-equiv="refresh" content="0; url=${escapeHtml(rel)}">
+<script>location.replace(${JSON.stringify(rel)} + location.hash);</script>
+</head>
+<body><p>This page has moved to <a href="${escapeHtml(rel)}">${escapeHtml(title)}</a>.</p></body>
+</html>
+`;
 }
 
 /** The index cards are links themselves, so nested links in a summary become plain text. */

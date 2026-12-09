@@ -61,51 +61,6 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         [0] = "dashboard", [2] = "main", [5] = "mobile", [6] = "quick", [7] = "quickCreate", [11] = "card",
     };
 
-    /// <summary>
-    /// The solution's unique name of an <c>ExportSolution</c> request, after checking every option: <c>SolutionName</c>
-    /// (required), <c>Managed</c> (false only), each <c>Export*</c> setting (false only), <c>TargetVersion</c> (none),
-    /// <c>ExportComponentsParams</c> (none); any other parameter is refused too.
-    /// </summary>
-    /// <remarks>Kept for the SDK edge, a copy of its model twin <see cref="ReadRequest(Xrmd.Model.Messages.Request)"/> (S.2f6c5c,
-    /// Decision 4): a change to one twin goes to both.</remarks>
-    /// <exception cref="XrmdFaultException">400 naming the option xrmverse cannot honor or the missing name.</exception>
-    public static string ReadRequest(OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        foreach (var (name, value) in request.Parameters)
-        {
-            switch (name)
-            {
-                case "SolutionName":
-                    break;
-                case "Managed":
-                    if (Flag(name, value))
-                        throw XrmdFaultException.InvalidArgument("Managed is not supported: xrmverse exports unmanaged solutions only.");
-                    break;
-                case var setting when Settings.Contains(setting, StringComparer.Ordinal):
-                    if (Flag(setting, value))
-                        throw XrmdFaultException.InvalidArgument(
-                            $"{setting} is not supported: xrmverse has no such organization settings to export.");
-                    break;
-                case "TargetVersion":
-                    if (value is string { Length: > 0 } version)
-                        throw XrmdFaultException.InvalidArgument(
-                            $"TargetVersion is not supported: xrmverse writes one solution format, not one for version '{version}'.");
-                    break;
-                case "ExportComponentsParams":
-                    if (value is not null)
-                        throw XrmdFaultException.InvalidArgument(
-                            "ExportComponentsParams is not supported: xrmverse exports every component of the solution.");
-                    break;
-                default:
-                    throw XrmdFaultException.InvalidArgument($"The parameter '{name}' of ExportSolution is not supported by xrmverse.");
-            }
-        }
-        return request.Parameters.TryGetValue("SolutionName", out var solution) && solution is string { Length: > 0 } uniqueName
-            ? uniqueName
-            : throw XrmdFaultException.InvalidArgument("Required parameter 'SolutionName' of request 'ExportSolution' is missing or empty.");
-    }
-
     /// <summary>The value of a boolean option (null: not set, false); 400 naming it for any other type. Shared by the SDK reader and the
     /// model reader (S.2f6c5c, Decision 4).</summary>
     private static bool Flag(string name, object? value) => value switch
@@ -115,25 +70,6 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         _ => throw XrmdFaultException.InvalidArgument(
             $"The parameter '{name}' of ExportSolution must be a Boolean, not {value.GetType().Name} ('{value}')."),
     };
-
-    /// <summary>
-    /// ExportSolution for <paramref name="caller"/>: the checks and the run of an ExportSolution request, the request read by
-    /// <see cref="ReadRequest(OrganizationRequest)"/> and the solution exported on a connection of its own with no transaction (a plain
-    /// data read). Kept for the SDK edge, a copy of its model twin
-    /// <see cref="ExportAsync(Caller, Xrmd.Model.Messages.Request, CancellationToken)"/> (S.2f6c5c, Decision 4): a change to one twin goes
-    /// to both.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">The faults of the SDK edge's checks for an ExportSolution request (those of
-    /// <see cref="ReadRequest(OrganizationRequest)"/> among them) and of <see cref="ExportAsync(DataSession, string, CancellationToken)"/>;
-    /// the list states no order.</exception>
-    public async Task<byte[]> ExportAsync(Caller caller, OrganizationRequest request, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(caller);
-        var uniqueName = ReadRequest(request);
-        await guard.DemandPrivilegeAsync(caller, PrivilegeNames.ExportCustomization, "solution", ct);
-        await using var conn = await factory.OpenAsync(ct);
-        return await ExportAsync(new DataSession(conn, null), uniqueName, ct);
-    }
 
     /// <summary>The solution file (<c>solution.zip</c>) of the solution <paramref name="uniqueName"/>, read in <paramref name="s"/>.</summary>
     /// <exception cref="XrmdFaultException">404 for an unknown solution; 400 for a system solution, a managed solution (plan 2.6,

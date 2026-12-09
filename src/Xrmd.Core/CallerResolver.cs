@@ -42,7 +42,7 @@ public sealed class CallerResolver(IDbConnectionFactory factory, ICurrentUser cu
     /// or UserNotAssignedRoles for the impersonated user.</exception>
     public async Task<Caller> ResolveAsync(CancellationToken ct = default)
     {
-        if (_caller is not null) return _caller;
+        if (_caller is not null) return Resolved(_caller);
         await using var conn = await factory.OpenAsync(ct);
         return await ResolveAsync(conn, ct);
     }
@@ -51,9 +51,19 @@ public sealed class CallerResolver(IDbConnectionFactory factory, ICurrentUser cu
     /// <exception cref="XrmdFaultException">As <see cref="ResolveAsync(CancellationToken)"/>.</exception>
     public async Task<Caller> ResolveAsync(DbConnection conn, CancellationToken ct = default)
     {
-        if (_caller is not null) return _caller;
+        if (_caller is not null) return Resolved(_caller);
         var authenticated = await AuthenticatedAsync(conn, ct);
-        return _caller = await ImpersonateAsync(conn, authenticated, currentUser.CallerId, currentUser.CallerObjectId, ct);
+        return Resolved(_caller = await ImpersonateAsync(conn, authenticated, currentUser.CallerId, currentUser.CallerObjectId, ct));
+    }
+
+    /// <summary>
+    /// The caller of the request, also told to the Git edit session lock (plan X.17c): the request's <see cref="GitCallerScope"/>, opened by the
+    /// host before the endpoint, carries it to every component change the request makes.
+    /// </summary>
+    private static Caller Resolved(Caller caller)
+    {
+        GitCallerScope.CallerResolved(caller.UserId);
+        return caller;
     }
 
     private async Task<Caller> AuthenticatedAsync(DbConnection conn, CancellationToken ct)

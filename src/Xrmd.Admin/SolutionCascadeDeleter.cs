@@ -1,9 +1,6 @@
 using System.Data;
 using System.Data.Common;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
@@ -12,6 +9,7 @@ using Xrmd.Core.Solutions;
 using Xrmd.Metadata;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Registration;
@@ -179,6 +177,33 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
         return new CascadeResult(applied.Deleted, applied.Kept);
     }
 
+    /// <summary>
+    /// What deleting some components of a solution does (plan X.17c, the cancel of a Git edit session): the deletes in order (as
+    /// <see cref="ComponentRemover.ExecuteAsync"/> runs them), what they delete and what is kept, with the holder rules of the
+    /// cascade (a component another solution holds is kept, and with it every component whose delete would destroy it).
+    /// </summary>
+    internal sealed record ComponentDeletion(IReadOnlyList<(int Type, Guid Id)> Ordered, IReadOnlyList<CascadeDeleted> Deleted,
+        IReadOnlyList<CascadeKept> Kept);
+
+    /// <summary>
+    /// Plans the delete of <paramref name="components"/> of the solution <paramref name="solutionId"/> (not the solution itself) on
+    /// <paramref name="s"/>, with the cascade's holder rules. <paramref name="locked"/>: what other solutions hold is read with
+    /// UPDLOCK, HOLDLOCK (in the caller's transaction), so that it cannot change until the deletes are committed. No privilege is
+    /// checked here: the deletes check them as they run.
+    /// </summary>
+    internal async Task<ComponentDeletion> PlanComponentsAsync(DataSession s, Guid solutionId, string uniqueName,
+        IReadOnlyList<(int Type, Guid Id)> components, bool locked, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        ArgumentNullException.ThrowIfNull(components);
+        var normalized = components.Select(c => (ComponentType.Normalize(c.Type), c.Id)).Distinct().ToList();
+        var plan = await ClassifyAsync(s, solutionId, uniqueName, normalized, await OtherHoldersAsync(s, solutionId, locked, ct), ct);
+        // A custom API's message and filters, which the plan lists after it, are deleted by the remover with the API.
+        var ordered = plan.Rows.Where(r => ComponentType.OfTable(r.Table) is not null)
+            .Select(r => (ComponentType.OfTable(r.Table)!.Value, r.Id)).Concat(plan.Metadata).ToList();
+        return new ComponentDeletion(ordered, plan.Deleted, plan.Kept);
+    }
+
     // ---- plan -------------------------------------------------------------------------------------------------------
 
     /// <summary>The plan on a session without transaction, and the caller's privileges for it (before the transaction).</summary>
@@ -191,21 +216,22 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
 
         // Privileges, before the transaction (the checks in it then answer from the security cache).
         var systemUserId = await securityCache.SystemUserIdAsync(ct);
+        // The model requests and records (S.2g1, Decision 6).
         foreach (var (table, id) in plan.Rows)
         {
-            var record = new EntityReference(table, id);
+            var record = new RecordReference { LogicalName = table, Id = id };
             if (plan.ApiRows.TryGetValue((table, id), out var demandAccess))
             {
-                await SystemTableRules.EnforceAsync(new DeleteRequest { Target = record }, Caller.Internal, systemUserId, securityCache, store, s, ct);
-                if (demandAccess) await guard.DemandAccessAsync(caller, record, Microsoft.Crm.Sdk.Messages.AccessRights.DeleteAccess, s, ct);
+                await SystemTableRules.EnforceAsync(ComponentRemover.DeleteRequestOf(table, id), Caller.Internal, systemUserId, securityCache, store, s, ct);
+                if (demandAccess) await guard.DemandAccessAsync(caller, record, AccessMask.DeleteAccess, s, ct);
             }
             else if (plan.AccessOnly.Contains((table, id)))
-                await guard.DemandAccessAsync(caller, record, Microsoft.Crm.Sdk.Messages.AccessRights.DeleteAccess, s, ct);
-            else await guard.AuthorizeAsync(new DeleteRequest { Target = record }, caller, s, ct);
+                await guard.DemandAccessAsync(caller, record, AccessMask.DeleteAccess, s, ct);
+            else await guard.AuthorizeAsync(ComponentRemover.DeleteRequestOf(table, id), caller, s, ct);
         }
         foreach (var privilege in plan.Metadata.Select(m => MetadataPrivileges[m.Type]).Distinct())
             await guard.DemandPrivilegeAsync(caller, privilege.Privilege, privilege.Kind, ct);
-        await guard.AuthorizeAsync(new DeleteRequest { Target = new EntityReference(SolutionDeleter.Table, solutionId) }, caller, s, ct);
+        await guard.AuthorizeAsync(ComponentRemover.DeleteRequestOf(SolutionDeleter.Table, solutionId), caller, s, ct);
         return plan;
     }
 
@@ -263,10 +289,10 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
         foreach (var (_, id) in components.Where(c => c.Type == ComponentType.Entity))
         {
             if (!meta.Entities.TryGetValue(id, out var e)) continue;
-            if (KeptBecause(id) is { } reason) keptTables.Add(new(ComponentType.Entity, e.LogicalName, reason));
-            else if (MetadataStore.IsSystemEntity(e)) keptTables.Add(new(ComponentType.Entity, e.LogicalName, ComponentRemover.SystemTable));
-            else if (e.IsIntersect == true) intersects.Add(e.LogicalName); // goes with its many-to-many relationship only
-            else deletedTables.Add(e.LogicalName);
+            if (KeptBecause(id) is { } reason) keptTables.Add(new(ComponentType.Entity, e.LogicalName!, reason));
+            else if (MetadataStore.IsSystemEntity(e)) keptTables.Add(new(ComponentType.Entity, e.LogicalName!, ComponentRemover.SystemTable));
+            else if (e.IsIntersect == true) intersects.Add(e.LogicalName!); // goes with its many-to-many relationship only
+            else deletedTables.Add(e.LogicalName!);
         }
 
         // Calculated and rollup columns first (plans 2.12a, 2.12b), in the order they read one another, before the relationships,
@@ -287,11 +313,11 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
         foreach (var (type, id) in components.Where(c => c.Type == ComponentType.EntityRelationship))
         {
             string name;
-            if (meta.OneToMany.TryGetValue(id, out var r)) name = r.SchemaName;
-            else if (meta.ManyToMany.TryGetValue(id, out var m)) name = m.SchemaName;
+            if (meta.OneToMany.TryGetValue(id, out var r)) name = r.SchemaName!;
+            else if (meta.ManyToMany.TryGetValue(id, out var m)) name = m.SchemaName!;
             else continue;
             if (KeptBecause(id) is { } reason) { plan.Kept.Add(new(type, name, reason)); continue; }
-            if (r is not null) deletedLookups.Add((r.ReferencingEntity, r.ReferencingAttribute));
+            if (r is not null) deletedLookups.Add((r.ReferencingEntity!, r.ReferencingAttribute!));
             plan.Metadata.Add((ComponentType.EntityRelationship, id));
             plan.Deleted.Add(new(type, name));
         }
@@ -311,7 +337,7 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
             var name = $"{e.LogicalName}.{a.LogicalName}";
             if (KeptBecause(id) is { } reason)
                 plan.Kept.Add(new(type, name, reason));
-            else if (deletedTables.Contains(e.LogicalName) || deletedLookups.Contains((e.LogicalName, a.LogicalName))
+            else if (deletedTables.Contains(e.LogicalName!) || deletedLookups.Contains((e.LogicalName!, a.LogicalName!))
                      || ComponentRemover.OwnerDeleted(e, a, ownerId => components.Contains((ComponentType.Attribute, ownerId))
                          && meta.Attributes.ContainsKey(ownerId) && !reasons.ContainsKey(ownerId), deletedLookups))
                 plan.Deleted.Add(new(type, name));
@@ -449,7 +475,7 @@ public sealed class SolutionCascadeDeleter(IMetadataStore store, IDbConnectionFa
                     yield return (ComponentType.Attribute, ownerId);
                 break;
             case ComponentType.EntityRelationship when meta.OneToMany.TryGetValue(id, out var oneToMany):
-                if (meta.EntitiesByName.GetValueOrDefault(oneToMany.ReferencingEntity) is { } referencing
+                if (meta.EntitiesByName.GetValueOrDefault(oneToMany.ReferencingEntity!) is { } referencing
                     && (referencing.Attributes ?? []).FirstOrDefault(x => x.LogicalName == oneToMany.ReferencingAttribute)?.MetadataId is { } lookupId)
                     yield return (ComponentType.Attribute, lookupId);
                 foreach (var table in new[] { oneToMany.ReferencingEntity, oneToMany.ReferencedEntity })

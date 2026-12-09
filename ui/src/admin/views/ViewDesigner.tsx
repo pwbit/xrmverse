@@ -1,7 +1,10 @@
-import { Button, Field, Input, MessageBar, MessageBarBody, Spinner, Textarea } from '@fluentui/react-components';
+import { Button, Field, Input, makeStyles, MessageBar, MessageBarBody, Spinner, Textarea } from '@fluentui/react-components';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '../../shell/auth/AuthProvider';
+import { LockBanner } from '../git/LockBanner';
+import { LOCK_TYPE } from '../git/gitApi';
+import { useLock } from '../git/useLock';
 import { t } from '../../shell/i18n/t';
 import { SaveIcon } from '../../shell/icons';
 import { PageHeader } from '../../shell/layout/PageHeader';
@@ -22,6 +25,10 @@ import { ViewPreview } from './ViewPreview';
 
 const MAX_NAME = 200;
 const NEW = 'new';
+
+const useStyles = makeStyles({
+  frozen: { border: 'none', margin: 0, padding: 0, minWidth: 0 },
+});
 
 /** "{name} (copy)", the base name cut so the result fits {@link MAX_NAME}. */
 function copyName(name: string): string {
@@ -53,6 +60,10 @@ function Card({ id, title, children }: { id: string; title: string; children: Re
 export function ViewDesigner() {
   const { table = '', id = NEW } = useParams();
   const { api } = useAuth();
+  const styles = useStyles();
+  /** The view's Git edit session lock (X.17c): another user's session makes the page read-only, with a banner. */
+  const lock = useLock(LOCK_TYPE.view, id === NEW ? undefined : id);
+  const readOnly = lock.readOnly;
   const navigate = useNavigate();
   const tablePath = `/manage/tables/${encodeURIComponent(table)}`;
 
@@ -255,10 +266,12 @@ export function ViewDesigner() {
         ]}
         actions={
           <>
-            <Button appearance="primary" icon={<SaveIcon />} disabled={!api || !design || saving || nameMissing} onClick={() => void save()}>
-              {t('views.designer.save')}
-            </Button>
-            {design?.queryType === 0 && (
+            {!readOnly && (
+              <Button appearance="primary" icon={<SaveIcon />} disabled={!api || !design || saving || nameMissing} onClick={() => void save()}>
+                {t('views.designer.save')}
+              </Button>
+            )}
+            {!readOnly && design?.queryType === 0 && (
               <Button disabled={!api || saving || nameMissing || !target.current} onClick={() => void saveAs()}>
                 {t('views.designer.saveAs')}
               </Button>
@@ -277,6 +290,7 @@ export function ViewDesigner() {
           <MessageBarBody>{failure}</MessageBarBody>
         </MessageBar>
       )}
+      <LockBanner lock={lock} />
       {design?.isManaged && (
         <MessageBar intent="info">
           <MessageBarBody>{t('views.designer.managed')}</MessageBarBody>
@@ -286,6 +300,8 @@ export function ViewDesigner() {
       {design && meta && card && (
         <DesignerContext.Provider value={hooks}>
           <Fragment key={generation}>
+            {/* A locked view is shown read-only: a disabled fieldset disables every control below it. */}
+            <fieldset disabled={readOnly} className={styles.frozen}>
             <Card id="view-properties" title={t('views.designer.properties')}>
               <Field label={t('views.designer.name')} required validationMessage={design.name.trim() === '' ? t('views.designer.nameRequired') : undefined}>
                 <Input value={design.name} maxLength={MAX_NAME} onChange={(_, d) => change({ ...design, name: d.value })} />
@@ -325,6 +341,7 @@ export function ViewDesigner() {
             <Card id="view-preview" title={t('views.preview.title')}>
               <ViewPreview design={design} entitySet={meta.entitySetName} header={header} />
             </Card>
+            </fieldset>
           </Fragment>
         </DesignerContext.Provider>
       )}

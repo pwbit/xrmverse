@@ -5,7 +5,7 @@ import { t } from '../../shell/i18n/t';
 import { PageHeader } from '../../shell/layout/PageHeader';
 
 const LICENSE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
-const SECURITY_URL = 'https://github.com/pwbit/XRMverse/blob/main/SECURITY.md';
+const SECURITY_URL = 'https://github.com/pwbit/xrmverse/blob/main/SECURITY.md';
 
 /** The part of `GET /admin/health` this page reads: `sdkVersion` is null when `sdkMode` is `none`. */
 interface SdkHealth {

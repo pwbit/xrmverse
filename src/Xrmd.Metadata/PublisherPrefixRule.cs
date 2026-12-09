@@ -22,7 +22,7 @@ namespace Xrmd.Metadata;
 /// <c>publisher</c> row), and a name refused against the cache is checked once more against the table before it is refused, so
 /// a publisher created by a path that did not invalidate is usable at once all the same.
 /// </summary>
-public sealed partial class PublisherPrefixRule(IDbConnectionFactory factory)
+public sealed class PublisherPrefixRule(IDbConnectionFactory factory)
 {
     private const string Table = "publisher";
 

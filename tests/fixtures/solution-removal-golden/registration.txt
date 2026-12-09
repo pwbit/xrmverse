@@ -1,0 +1,561 @@
+==== an organization on the Microsoft SDK ====
+--- Create pluginassembly Xrmd.TestPlugins, no name
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins}","content":"{content Xrmd.TestPlugins}"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestPlugins})
+< OData-EntityId: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestPlugins})
+--- Create pluginassembly Xrmd.TestPlugins, no name
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins}","content":"{content Xrmd.TestPlugins}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly, an unreadable content
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly with an unreadable content}","content":"AQ==","name":"s2g1 broken"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The assembly content is not a valid plug-in assembly."}}
+--- Create pluginassembly, an unreadable content
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly with an unreadable content}","content":"AQ==","name":"s2g1 broken"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly Xrmd.TestWorkflowActivities
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestWorkflowActivities}","content":"{content Xrmd.TestWorkflowActivities}","name":"Xrmd.TestWorkflowActivities"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})
+< OData-EntityId: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})
+--- Create pluginassembly Xrmd.TestWorkflowActivities
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestWorkflowActivities}","content":"{content Xrmd.TestWorkflowActivities}","name":"Xrmd.TestWorkflowActivities"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly Xrmd.TestPlugins.EarlyBound
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins.EarlyBound}","content":"{content Xrmd.TestPlugins.EarlyBound}","name":"Xrmd.TestPlugins.EarlyBound"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})
+< OData-EntityId: {base}/api/data/v9.2/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})
+--- Create pluginassembly Xrmd.TestPlugins.EarlyBound
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins.EarlyBound}","content":"{content Xrmd.TestPlugins.EarlyBound}","name":"Xrmd.TestPlugins.EarlyBound"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in}","typename":"Xrmd.TestPlugins.ContextRecorderPlugin","name":"Xrmd.TestPlugins.ContextRecorderPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/plugintypes({a:type plug-in})
+< OData-EntityId: {base}/api/data/v9.2/plugintypes({a:type plug-in})
+--- Create plugintype, a plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in}","typename":"Xrmd.TestPlugins.ContextRecorderPlugin","name":"Xrmd.TestPlugins.ContextRecorderPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a class that is no plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type not a plug-in}","typename":"Xrmd.TestPlugins.NotAPlugin","name":"Xrmd.TestPlugins.NotAPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.NotAPlugin\u0027 was not found in assembly \u0027Xrmd.TestPlugins\u0027 or does not implement IPlugin."}}
+--- Create plugintype, a class that is no plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type not a plug-in}","typename":"Xrmd.TestPlugins.NotAPlugin","name":"Xrmd.TestPlugins.NotAPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a missing type
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type missing}","typename":"Xrmd.TestPlugins.NoSuchType","name":"Xrmd.TestPlugins.NoSuchType","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.NoSuchType\u0027 was not found in assembly \u0027Xrmd.TestPlugins\u0027 or does not implement IPlugin."}}
+--- Create plugintype, a missing type
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type missing}","typename":"Xrmd.TestPlugins.NoSuchType","name":"Xrmd.TestPlugins.NoSuchType","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a custom workflow activity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity}","typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","name":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/plugintypes({a:type activity})
+< OData-EntityId: {base}/api/data/v9.2/plugintypes({a:type activity})
+--- Create plugintype, a custom workflow activity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity}","typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","name":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a custom workflow activity with isworkflowactivity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity flagged}","typename":"Xrmd.TestWorkflowActivities.DerivedActivity","name":"Xrmd.TestWorkflowActivities.DerivedActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})","isworkflowactivity":true}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/plugintypes({a:type activity flagged})
+< OData-EntityId: {base}/api/data/v9.2/plugintypes({a:type activity flagged})
+--- Create plugintype, a custom workflow activity with isworkflowactivity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity flagged}","typename":"Xrmd.TestWorkflowActivities.DerivedActivity","name":"Xrmd.TestWorkflowActivities.DerivedActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})","isworkflowactivity":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a plug-in with isworkflowactivity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in flagged as an activity}","typename":"Xrmd.TestPlugins.ThrowPlugin","name":"Xrmd.TestPlugins.ThrowPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})","isworkflowactivity":true}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.ThrowPlugin\u0027 is marked as a workflow activity but does not derive from System.Activities.CodeActivity."}}
+--- Create plugintype, a plug-in with isworkflowactivity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in flagged as an activity}","typename":"Xrmd.TestPlugins.ThrowPlugin","name":"Xrmd.TestPlugins.ThrowPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})","isworkflowactivity":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, an early-bound plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type early-bound}","typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","name":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 204 NoContent
+< OData-Version: 4.0
+< Location: {base}/api/data/v9.2/plugintypes({a:type early-bound})
+< OData-EntityId: {base}/api/data/v9.2/plugintypes({a:type early-bound})
+--- Create plugintype, an early-bound plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type early-bound}","typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","name":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, a missing type
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.NoSuchType"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.NoSuchType\u0027 was not found in assembly \u0027Xrmd.TestPlugins\u0027 or does not implement IPlugin."}}
+--- Update plugintype, a missing type
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.NoSuchType"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, a class that is no plug-in
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.NotAPlugin"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.NotAPlugin\u0027 was not found in assembly \u0027Xrmd.TestPlugins\u0027 or does not implement IPlugin."}}
+--- Update plugintype, a class that is no plug-in
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.NotAPlugin"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, a custom workflow activity
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype, a custom workflow activity
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, a custom workflow activity with isworkflowactivity
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestWorkflowActivities.DerivedActivity","isworkflowactivity":true,"pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype, a custom workflow activity with isworkflowactivity
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestWorkflowActivities.DerivedActivity","isworkflowactivity":true,"pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, an early-bound plug-in
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","isworkflowactivity":false,"pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype, an early-bound plug-in
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","isworkflowactivity":false,"pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, back to a plug-in
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.SetAttributePlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype, back to a plug-in
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"typename":"Xrmd.TestPlugins.SetAttributePlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, isworkflowactivity true on a plug-in
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"isworkflowactivity":true}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"Plug-in type \u0027Xrmd.TestPlugins.SetAttributePlugin\u0027 is marked as a workflow activity but does not derive from System.Activities.CodeActivity."}}
+--- Update plugintype, isworkflowactivity true on a plug-in
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"isworkflowactivity":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype, its name only
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"name":"s2g1 renamed"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype, its name only
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type plug-in})
+> Content-Type: application/json
+> {"name":"s2g1 renamed"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    assembly Xrmd.TestPlugins.EarlyBound: name "Xrmd.TestPlugins.EarlyBound", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 10240 characters
+    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 82604 characters
+    assembly Xrmd.TestWorkflowActivities: name "Xrmd.TestWorkflowActivities", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 15020 characters
+    type activity flagged: typename "Xrmd.TestWorkflowActivities.DerivedActivity", name "Xrmd.TestWorkflowActivities.DerivedActivity", isworkflowactivity true, assembly assembly Xrmd.TestWorkflowActivities
+    type activity: typename "Xrmd.TestWorkflowActivities.CreateTaskActivity", name "Xrmd.TestWorkflowActivities.CreateTaskActivity", isworkflowactivity true, assembly assembly Xrmd.TestWorkflowActivities
+    type early-bound: typename "Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin", name "Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin", isworkflowactivity null, assembly assembly Xrmd.TestPlugins.EarlyBound
+    type plug-in: typename "Xrmd.TestPlugins.SetAttributePlugin", name "s2g1 renamed", isworkflowactivity false, assembly assembly Xrmd.TestPlugins
+==== an organization on the xrmverse SDK ====
+--- Create pluginassembly Xrmd.TestPlugins, no name
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins}","content":"{content Xrmd.TestPlugins}"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create pluginassembly Xrmd.TestPlugins, no name
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins}","content":"{content Xrmd.TestPlugins}"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly, an unreadable content
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly with an unreadable content}","content":"AQ==","name":"s2g1 broken"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create pluginassembly, an unreadable content
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly with an unreadable content}","content":"AQ==","name":"s2g1 broken"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly Xrmd.TestWorkflowActivities
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestWorkflowActivities}","content":"{content Xrmd.TestWorkflowActivities}","name":"Xrmd.TestWorkflowActivities"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create pluginassembly Xrmd.TestWorkflowActivities
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestWorkflowActivities}","content":"{content Xrmd.TestWorkflowActivities}","name":"Xrmd.TestWorkflowActivities"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create pluginassembly Xrmd.TestPlugins.EarlyBound
+> (as the administrator)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins.EarlyBound}","content":"{content Xrmd.TestPlugins.EarlyBound}","name":"Xrmd.TestPlugins.EarlyBound"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create pluginassembly Xrmd.TestPlugins.EarlyBound
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/pluginassemblies
+> Content-Type: application/json
+> {"pluginassemblyid":"{a:assembly Xrmd.TestPlugins.EarlyBound}","content":"{content Xrmd.TestPlugins.EarlyBound}","name":"Xrmd.TestPlugins.EarlyBound"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreatepluginassembly privilege (Id={id1}) on OTC=4605 for entity \u0027pluginassembly\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in}","typename":"Xrmd.TestPlugins.ContextRecorderPlugin","name":"Xrmd.TestPlugins.ContextRecorderPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in}","typename":"Xrmd.TestPlugins.ContextRecorderPlugin","name":"Xrmd.TestPlugins.ContextRecorderPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a class that is no plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type not a plug-in}","typename":"Xrmd.TestPlugins.NotAPlugin","name":"Xrmd.TestPlugins.NotAPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a class that is no plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type not a plug-in}","typename":"Xrmd.TestPlugins.NotAPlugin","name":"Xrmd.TestPlugins.NotAPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a missing type
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type missing}","typename":"Xrmd.TestPlugins.NoSuchType","name":"Xrmd.TestPlugins.NoSuchType","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a missing type
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type missing}","typename":"Xrmd.TestPlugins.NoSuchType","name":"Xrmd.TestPlugins.NoSuchType","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a custom workflow activity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity}","typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","name":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a custom workflow activity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity}","typename":"Xrmd.TestWorkflowActivities.CreateTaskActivity","name":"Xrmd.TestWorkflowActivities.CreateTaskActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a custom workflow activity with isworkflowactivity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity flagged}","typename":"Xrmd.TestWorkflowActivities.DerivedActivity","name":"Xrmd.TestWorkflowActivities.DerivedActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})","isworkflowactivity":true}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a custom workflow activity with isworkflowactivity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type activity flagged}","typename":"Xrmd.TestWorkflowActivities.DerivedActivity","name":"Xrmd.TestWorkflowActivities.DerivedActivity","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestWorkflowActivities})","isworkflowactivity":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, a plug-in with isworkflowactivity
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in flagged as an activity}","typename":"Xrmd.TestPlugins.ThrowPlugin","name":"Xrmd.TestPlugins.ThrowPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})","isworkflowactivity":true}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, a plug-in with isworkflowactivity
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type plug-in flagged as an activity}","typename":"Xrmd.TestPlugins.ThrowPlugin","name":"Xrmd.TestPlugins.ThrowPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins})","isworkflowactivity":true}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Create plugintype, an early-bound plug-in
+> (as the administrator)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type early-bound}","typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","name":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80090900","message":"Plug-in assemblies built on the Microsoft SDK cannot be registered in an organization that uses the xrmverse SDK; use webhooks or service endpoints instead. See https://xrmverse.com/docs/microsoft-sdk#organizations-on-the-xrmverse-sdk"}}
+--- Create plugintype, an early-bound plug-in
+> (as s2g1 registration reader)
+> POST /api/data/v9.2/plugintypes
+> Content-Type: application/json
+> {"plugintypeid":"{a:type early-bound}","typename":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","name":"Xrmd.TestPlugins.EarlyBound.EarlyBoundLogPlugin","pluginassemblyid@odata.bind":"/pluginassemblies({a:assembly Xrmd.TestPlugins.EarlyBound})"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvCreateplugintype privilege (Id={id2}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+--- Update plugintype written in SQL, its name only
+> (as the administrator)
+> PATCH /api/data/v9.2/plugintypes({a:type sql type})
+> Content-Type: application/json
+> {"name":"s2g1 renamed"}
+< 204 NoContent
+< OData-Version: 4.0
+--- Update plugintype written in SQL, its name only
+> (as s2g1 registration reader)
+> PATCH /api/data/v9.2/plugintypes({a:type sql type})
+> Content-Type: application/json
+> {"name":"s2g1 renamed"}
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  rows:
+    assembly Xrmd.TestPlugins.EarlyBound: name "Xrmd.TestPlugins.EarlyBound", version null, culture null, publickeytoken null, content 10240 characters
+    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version null, culture null, publickeytoken null, content 82604 characters
+    assembly Xrmd.TestWorkflowActivities: name "Xrmd.TestWorkflowActivities", version null, culture null, publickeytoken null, content 15020 characters
+    type sql type: typename "Xrmd.TestPlugins.ContextRecorderPlugin", name "s2g1 renamed", isworkflowactivity null, assembly assembly Xrmd.TestPlugins

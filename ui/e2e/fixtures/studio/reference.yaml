@@ -1,5 +1,5 @@
 # The process the canvas scenario of workflow-studio.spec.ts builds, written by hand in the 2.21 format
-# (docs/workflow-authoring.md). The spec applies it under a name of its own and compares both exports.
+# (docs/manuals/developer/workflow-authoring.md). The spec applies it under a name of its own and compares both exports.
 # new_revenue (money) and new_description (multiple lines of text) are columns the spec adds to account:
 # the seeded account table has no revenue and no description column.
 kind: workflow

@@ -7,7 +7,6 @@ using System.Xml.Linq;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
 using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
@@ -15,6 +14,8 @@ using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.CustomApis;
@@ -175,11 +176,54 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>
+    /// Imports <paramref name="customizationFile"/> as <see cref="ImportInOwnTransactionAsync"/> does, then runs
+    /// <paramref name="then"/> in the import's transaction once the file is applied, before the commit: what it writes commits
+    /// with the import, and its failure rolls the import back (plan X.17c: the cancel of a Git edit session imports the bound
+    /// branch's version and removes what that version lacks in one transaction).
+    /// </summary>
+    /// <exception cref="XrmdFaultException">As <see cref="ImportInOwnTransactionAsync"/>; what <paramref name="then"/> throws.</exception>
+    public async Task<ImportResult> ImportThenAsync(Caller caller, byte[] customizationFile, ImportOptions options,
+        Func<DataSession, CancellationToken, Task> then, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        ArgumentNullException.ThrowIfNull(customizationFile);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(then);
+        await guard.DemandPrivilegeAsync(caller, PrivilegeNames.ImportCustomization, "solution", ct);
+        return await ImportPrivilegedAsync(caller, customizationFile, options, null, ct, then);
+    }
+
+    /// <summary>
+    /// The checks an import of <paramref name="customizationFile"/> makes before it writes anything, without writing: <c>prvImportCustomization</c>,
+    /// the file and its plan, and the edit session lock (plan X.17c; under the caller scope of the flow, so the cancel of a session passes that
+    /// session's lock only). The cancel of a session runs it before it changes the session's state, so that a refusal changes nothing.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 without <c>prvImportCustomization</c>; 409 for a component locked by another session; the faults
+    /// of the import's plan.</exception>
+    public async Task DemandImportableAsync(Caller caller, byte[] customizationFile, ImportOptions options, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        ArgumentNullException.ThrowIfNull(customizationFile);
+        ArgumentNullException.ThrowIfNull(options);
+        await guard.DemandPrivilegeAsync(caller, PrivilegeNames.ImportCustomization, "solution", ct);
+        try
+        {
+            await using var conn = await factory.OpenAsync(ct);
+            var plan = await PrepareAsync(new DataSession(conn, null), caller, customizationFile, options, new ImportJobLog(DateTime.UtcNow), ct);
+            await DemandUnlockedAsync(new DataSession(conn, null), plan, ct);
+        }
+        catch (Exception ex) when (AsFault(ex) is { } fault && !ReferenceEquals(fault, ex))
+        {
+            throw fault;
+        }
+    }
+
+    /// <summary>
     /// <see cref="ImportInOwnTransactionAsync"/> once <c>prvImportCustomization</c> has been demanded; with
-    /// <paramref name="upgrade"/>, a stage is promoted in the same transaction.
+    /// <paramref name="upgrade"/>, a stage is promoted in the same transaction; <paramref name="then"/> runs last in it.
     /// </summary>
     private async Task<ImportResult> ImportPrivilegedAsync(Caller caller, byte[] customizationFile, ImportOptions options,
-        UpgradeStep? upgrade, CancellationToken ct)
+        UpgradeStep? upgrade, CancellationToken ct, Func<DataSession, CancellationToken, Task>? then = null)
     {
         var jobId = options.ImportJobId ?? Guid.NewGuid();
         var log = new ImportJobLog(DateTime.UtcNow);
@@ -189,6 +233,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             await using var conn = await factory.OpenAsync(ct);
             await EnsureNewImportJobAsync(new DataSession(conn, null), jobId, ct);
             var plan = await PrepareAsync(new DataSession(conn, null), caller, customizationFile, options, log, ct);
+            // Plan X.17c: an import that touches a solution locked by another user's edit session is refused before anything is written.
+            await DemandUnlockedAsync(new DataSession(conn, null), plan, ct);
 
             await using var tx = await conn.BeginTransactionAsync(ct);
             var session = new DataSession(conn, tx);
@@ -197,6 +243,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 result = await ApplyAsync(session, caller, plan, options, jobId, log, ct);
                 if (upgrade is not null && plan.Kind == Layers.ImportKind.Stage)
                     result = result with { SolutionId = await upgrade(session, caller, plan.Package.Solution.UniqueName, ct) };
+                if (then is not null) await then(session, ct);
                 // CancellationToken.None: once everything is written, a cancelled caller must not leave the commit half done.
                 await tx.CommitAsync(CancellationToken.None);
             }
@@ -389,49 +436,6 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.";
 
     /// <summary>
-    /// The file and options of an <c>ImportSolution</c> request: <c>CustomizationFile</c> (required), <c>ImportJobId</c>,
-    /// <c>OverwriteUnmanagedCustomizations</c>, <c>PublishWorkflows</c>, <c>HoldingSolution</c> (what the import does with it
-    /// is decided once the file is read, <see cref="Layers.ManagedImport.ClassifyAsync"/>). <c>ConvertToManaged</c> set to true
-    /// is refused (400: deprecated, Learn); so are a non-empty <c>ComponentParameters</c> or <c>SolutionParameters</c> (400
-    /// naming the parameter), which xrmverse cannot apply. The internal template and layering options (<c>IsTemplateMode</c>
-    /// true, a non-empty <c>TemplateSuffix</c> or <c>TemplateDisplayNamePrefix</c>, any <c>LayerDesiredOrder</c>) are refused
-    /// too (400 naming the option): xrmverse has no solution templates and places layers by install order only. <c>SkipProductUpdateDependencies</c>, <c>SkipQueueRibbonJob</c> and
-    /// <c>AsyncRibbonProcessing</c> are accepted whatever their value: xrmverse has no product-update dependencies and queues
-    /// no ribbon job, so skipping either changes nothing. Kept for the SDK edge, a copy of its model twin
-    /// <see cref="ReadRequest(Xrmd.Model.Messages.Request)"/> (S.2f6c5c, Decision 4): a change to one twin goes to both.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a missing file or a refused option; 400
-    /// <see cref="ErrorCodes.ImportFileTooLargeToUpload"/> for a file over <see cref="MaxCustomizationFileBytes"/>.</exception>
-    public static (byte[] File, ImportOptions Options) ReadRequest(OrganizationRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        bool Flag(string name) => request.Parameters.TryGetValue(name, out var value) && value is true;
-        var file = request.Parameters.TryGetValue("CustomizationFile", out var f) && f is byte[] { Length: > 0 } bytes
-            ? bytes
-            : throw XrmdFaultException.InvalidArgument(
-                $"Required parameter 'CustomizationFile' of request '{request.RequestName}' is missing or empty.");
-        if (file.Length > MaxCustomizationFileBytes)
-            throw new XrmdFaultException(ErrorCodes.ImportFileTooLargeToUpload, "The import file is too large to upload.", 400);
-        if (Flag("ConvertToManaged"))
-            throw XrmdFaultException.InvalidArgument(
-                "ConvertToManaged is not supported: the option is deprecated, and xrmverse does not convert unmanaged components to managed.");
-        if (request.Parameters.TryGetValue("ComponentParameters", out var components) && components is EntityCollection { Entities.Count: > 0 })
-            throw XrmdFaultException.InvalidArgument(
-                "ComponentParameters is not supported: xrmverse does not override component values (connection references, environment variables) on import.");
-        if (request.Parameters.TryGetValue("SolutionParameters", out var solution) && HasValues(solution))
-            throw XrmdFaultException.InvalidArgument(SolutionParametersNotSupported);
-        if (Flag("IsTemplateMode"))
-            throw XrmdFaultException.InvalidArgument("IsTemplateMode is not supported: xrmverse has no solution templates.");
-        foreach (var template in new[] { "TemplateSuffix", "TemplateDisplayNamePrefix" })
-            if (request.Parameters.TryGetValue(template, out var text) && text is string { Length: > 0 })
-                throw XrmdFaultException.InvalidArgument($"{template} is not supported: xrmverse has no solution templates.");
-        if (request.Parameters.TryGetValue("LayerDesiredOrder", out var layer) && layer is not null)
-            throw XrmdFaultException.InvalidArgument("LayerDesiredOrder is not supported: xrmverse places a managed solution's layers by install order only.");
-        Guid? jobId = request.Parameters.TryGetValue("ImportJobId", out var j) && j is Guid id && id != Guid.Empty ? id : null;
-        return (file, new ImportOptions(jobId, Flag("OverwriteUnmanagedCustomizations"), Flag("PublishWorkflows"), Flag("HoldingSolution")));
-    }
-
-    /// <summary>
     /// True when <paramref name="value"/> is set: any object but one whose public properties (other than
     /// <c>ExtensionData</c>) all hold their default value, such as an empty <c>SolutionParameters</c>. Shared by the SDK reader and the
     /// model reader, which reads a <see cref="Xrmd.Model.Messages.SolutionStagingValue"/> by the same rule (S.2f6c5c, Decision 4).
@@ -513,7 +517,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// with its triggers instead of <paramref name="Target"/> (which carries its name and kept XML only).</param>
     /// <param name="ControlFiles">For a custom control (plan 3.5 UI-1d, R3): the files of its manifest's folder, which replace its
     /// files once the row is written.</param>
-    private sealed record RowWrite(Entity Target, bool Create, string Group, string LogId, string? LogName, int ComponentType,
+    private sealed record RowWrite(Record Target, bool Create, string Group, string LogId, string? LogName, int ComponentType,
         string? RootKey, bool IsComponent = true, string? ApiFilterEntity = null, PackageWorkflow? Workflow = null,
         IReadOnlyDictionary<string, byte[]>? ControlFiles = null);
 
@@ -647,6 +651,24 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         return new Plan(package, root, publisherId ?? Guid.NewGuid(), publisherId is not null, solutionId ?? Guid.NewGuid(),
             solutionId is not null, rows, fieldPermissions, Kind: kind, SolutionState: state, PublishWorkflows: options.PublishWorkflows,
             Prefix: keptPrefix ?? package.Publisher.CustomizationPrefix);
+    }
+
+    /// <summary>
+    /// The edit session lock of the import (plan X.17c): the solution, the existing components its rows update, its root components named by id
+    /// and its tables (root components named by schema name, as logical names: their columns, forms and views go with them) must not be locked
+    /// by another user's edit session. A component the check does not see (a column held on its own by a locked solution) is refused by the
+    /// change hook when it is written, which rolls the whole import back.
+    /// </summary>
+    private Task DemandUnlockedAsync(DataSession s, Plan plan, CancellationToken ct)
+    {
+        var ids = plan.Rows.Where(r => r.IsComponent && !r.Create).Select(r => r.Target.Id).ToHashSet();
+        var tables = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (type, nameOrId, _) in plan.Package.RootComponents)
+        {
+            if (Guid.TryParse(nameOrId, out var id)) ids.Add(id);
+            else if (ComponentType.Normalize(type) == ComponentType.Entity && !string.IsNullOrEmpty(nameOrId)) tables.Add(nameOrId.ToLowerInvariant());
+        }
+        return tracker.DemandImportAllowedAsync(s, plan.Package.Solution.UniqueName, ids, tables, ct);
     }
 
     private static async Task<Guid> RootBusinessUnitAsync(DataSession s, CancellationToken ct) =>
@@ -785,9 +807,9 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             FlushApi();
             var owner = row.ComponentType switch
             {
-                ComponentType.PluginType => (ComponentType.PluginAssembly, row.Target.GetAttributeValue<EntityReference>("pluginassemblyid").Id),
+                ComponentType.PluginType => (ComponentType.PluginAssembly, row.Target.GetValue<RecordReference>("pluginassemblyid")!.Id),
                 ComponentType.SdkMessageProcessingStepImage =>
-                    (ComponentType.SdkMessageProcessingStep, row.Target.GetAttributeValue<EntityReference>("sdkmessageprocessingstepid").Id),
+                    (ComponentType.SdkMessageProcessingStep, row.Target.GetValue<RecordReference>("sdkmessageprocessingstepid")!.Id),
                 _ => (row.ComponentType, row.Target.Id),
             };
             if (Requested(owner.Item1, owner.Item2)) kept.Add(row);
@@ -1179,22 +1201,21 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             var key = (permission.Entity.ToLowerInvariant(), permission.Attribute.ToLowerInvariant());
             if (!wanted.Add(key)) continue; // the first permission of a column wins
             var target = existing.TryGetValue(key, out var id)
-                ? new Entity(FieldSecurityTables.Permission, id)
-                : new Entity(FieldSecurityTables.Permission)
+                ? new Record(FieldSecurityTables.Permission, id)
+                : new Record(FieldSecurityTables.Permission)
                 {
-                    [FieldSecurityTables.ProfileId] = new EntityReference(FieldSecurityTables.Profile, profileId),
+                    [FieldSecurityTables.ProfileId] = Reference(FieldSecurityTables.Profile, profileId),
                     [FieldSecurityTables.EntityName] = permission.Entity,
                     [FieldSecurityTables.AttributeLogicalName] = permission.Attribute,
                 };
-            target[FieldSecurityTables.CanRead] = new OptionSetValue(permission.CanRead);
-            target[FieldSecurityTables.CanCreate] = new OptionSetValue(permission.CanCreate);
-            target[FieldSecurityTables.CanUpdate] = new OptionSetValue(permission.CanUpdate);
-            target[FieldSecurityTables.CanReadUnmasked] = new OptionSetValue(0);
-            OrganizationRequest request = target.Id == Guid.Empty ? new CreateRequest { Target = target } : new UpdateRequest { Target = target };
-            await CoreSdkBoundary.ExecuteCoreAsync(core, request, caller, s, ct: ct);
+            target[FieldSecurityTables.CanRead] = new ChoiceValue(permission.CanRead);
+            target[FieldSecurityTables.CanCreate] = new ChoiceValue(permission.CanCreate);
+            target[FieldSecurityTables.CanUpdate] = new ChoiceValue(permission.CanUpdate);
+            target[FieldSecurityTables.CanReadUnmasked] = new ChoiceValue(0);
+            await CoreAsync(Write(target.Id == Guid.Empty ? "Create" : "Update", target), caller, s, ct);
         }
         foreach (var id in existing.Where(e => !wanted.Contains(e.Key)).Select(e => e.Value).Concat(stale))
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new DeleteRequest { Target = new EntityReference(FieldSecurityTables.Permission, id) }, caller, s, ct: ct);
+            await CoreAsync(Write("Delete", Reference(FieldSecurityTables.Permission, id)), caller, s, ct);
     }
 
     /// <summary>The attribute names the entity has after the import: the published ones (or the system attributes xrmverse
@@ -1268,15 +1289,15 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             var exists = await ExistsAsync(s, "role", role.Id, ct);
             if (exists && await ScalarAsync(s, $"SELECT roletemplateid FROM {s.DataTable("role")} WHERE roleid = @id", ct, ("@id", role.Id)) is Guid)
                 throw XrmdFaultException.InvalidArgument($"Role '{role.Name}': the role {role.Id} is a standard role and cannot be imported.");
-            var target = new Entity("role", role.Id) { ["name"] = role.Name };
-            if (!exists) target["businessunitid"] = new EntityReference("businessunit", rootBusinessUnitId);
+            var target = new Record("role", role.Id) { ["name"] = role.Name };
+            if (!exists) target["businessunitid"] = Reference("businessunit", rootBusinessUnitId);
             rows.Add(new(target, !exists, ImportJobLog.Roles, role.Id.ToString("D"), role.Name, ComponentType.Role, role.Id.ToString("D")));
         }
 
         // The System Administrator profile is never imported (PlanFieldPermissions logs it).
         foreach (var profile in (package.FieldSecurityProfiles ?? []).Where(p => p.Id != FieldSecurityTables.SystemAdministratorProfileId))
         {
-            var target = new Entity(FieldSecurityTables.Profile, profile.Id) { ["name"] = profile.Name, ["description"] = profile.Description };
+            var target = new Record(FieldSecurityTables.Profile, profile.Id) { ["name"] = profile.Name, ["description"] = profile.Description };
             rows.Add(new(target, !await ExistsAsync(s, FieldSecurityTables.Profile, profile.Id, ct), ImportJobLog.FieldSecurityProfiles,
                 profile.Id.ToString("D"), profile.Name, ComponentType.FieldSecurityProfile, profile.Id.ToString("D")));
         }
@@ -1287,11 +1308,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
         foreach (var resource in package.WebResources)
         {
-            var target = new Entity("webresource", resource.Id)
+            var target = new Record("webresource", resource.Id)
             {
                 ["name"] = resource.Name,
                 ["displayname"] = resource.DisplayName,
-                ["webresourcetype"] = new OptionSetValue(resource.WebResourceType),
+                ["webresourcetype"] = new ChoiceValue(resource.WebResourceType),
                 ["content"] = Convert.ToBase64String(resource.Content),
                 ["description"] = resource.Description,
                 ["xrmverse_componentxml"] = package.Unmodelled?.GetValueOrDefault(UnmodelledXml.WebResourceKey(resource.Id))
@@ -1317,12 +1338,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 throw new XrmdFaultException(ErrorCodes.DuplicateRecord,
                     $"The plug-in assembly '{assembly.Name}' of the solution ({assembly.Id:D}) cannot be imported: the organization already has a plug-in assembly with that name under another id ({other:D}). Delete or rename that assembly, or import a solution that carries it under its id.",
                     412);
-            var target = new Entity("pluginassembly", assembly.Id)
+            var target = new Record("pluginassembly", assembly.Id)
             {
                 ["name"] = assembly.Name,
                 ["content"] = Convert.ToBase64String(assembly.Content),
-                ["isolationmode"] = new OptionSetValue(assembly.IsolationMode),
-                ["sourcetype"] = new OptionSetValue(assembly.SourceType),
+                ["isolationmode"] = new ChoiceValue(assembly.IsolationMode),
+                ["sourcetype"] = new ChoiceValue(assembly.SourceType),
                 ["xrmverse_componentxml"] = package.Unmodelled?.GetValueOrDefault(UnmodelledXml.AssemblyKey(assembly.Id))
                     ?.ToString(SaveOptions.DisableFormatting),
             };
@@ -1333,13 +1354,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             foreach (var type in assembly.Types)
             {
-                var target = new Entity("plugintype", type.Id)
+                var target = new Record("plugintype", type.Id)
                 {
                     ["typename"] = type.TypeName,
                     ["name"] = type.TypeName,
                     ["friendlyname"] = type.FriendlyName,
                     ["assemblyname"] = assembly.Name,
-                    ["pluginassemblyid"] = new EntityReference("pluginassembly", assembly.Id),
+                    ["pluginassemblyid"] = Reference("pluginassembly", assembly.Id),
                 };
                 // Plan 2.14, W17: a type with a group name is a custom workflow activity (the validator checks its base type).
                 if (type.WorkflowActivityGroupName is { } group)
@@ -1359,13 +1380,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var apiMessages = customApiRows.Where(r => r.Target.LogicalName == ApiMessage)
             .ToDictionary(r => r.Target.Id, r => (string?)r.LogName);
         var apiFilters = customApiRows.Where(r => r.ApiFilterEntity is not null)
-            .ToDictionary(r => (r.Target.GetAttributeValue<EntityReference>("sdkmessageid").Id, r.ApiFilterEntity!), r => r.Target.Id);
+            .ToDictionary(r => (r.Target.GetValue<RecordReference>("sdkmessageid")!.Id, r.ApiFilterEntity!), r => r.Target.Id);
 
         // The processes (plan 2.14, ruling W22): after the plug-in types (a custom activity step names one) and the custom APIs (an
         // action call may name one), before the steps.
         foreach (var workflow in package.Workflows)
         {
-            var target = new Entity(WorkflowSchema.Table, workflow.Id)
+            var target = new Record(WorkflowSchema.Table, workflow.Id)
             {
                 [WorkflowSchema.Name] = workflow.Name,
                 [SystemTableRules.ComponentXml] = workflow.Source.ToString(SaveOptions.DisableFormatting),
@@ -1379,32 +1400,32 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             var action = actionMessages.GetValueOrDefault(step.SdkMessageId);
             var (messageId, messageName) = action is not null ? (action.Id, action.Name) : await ResolveMessageAsync(s, step, apiMessages, ct);
-            var target = new Entity("sdkmessageprocessingstep", step.Id)
+            var target = new Record("sdkmessageprocessingstep", step.Id)
             {
                 ["name"] = step.Name,
                 ["description"] = step.Description,
-                ["sdkmessageid"] = new EntityReference("sdkmessage", messageId),
+                ["sdkmessageid"] = Reference("sdkmessage", messageId),
                 ["sdkmessagefilterid"] = step.PrimaryEntity is { } entity
-                    ? new EntityReference("sdkmessagefilter", action is not null
+                    ? Reference("sdkmessagefilter", action is not null
                         ? await ActionFilterAsync(s, step, action, entity, ct)
                         : await ResolveFilterAsync(s, package, messageId, messageName, entity, apiFilters, ct))
                     // A step on a global custom API that names the API's own filter (primaryobjecttypecode none) keeps it.
                     : step.SdkMessageFilterId is { } fileFilter && apiFilters.TryGetValue((messageId, "none"), out var noneFilter) && noneFilter == fileFilter
-                        ? new EntityReference("sdkmessagefilter", noneFilter)
+                        ? Reference("sdkmessagefilter", noneFilter)
                         : null,
-                ["plugintypeid"] = new EntityReference("plugintype", step.PluginTypeId),
-                ["eventhandler"] = new EntityReference("plugintype", step.PluginTypeId),
-                ["stage"] = new OptionSetValue(step.Stage),
-                ["mode"] = new OptionSetValue(step.Mode),
+                ["plugintypeid"] = Reference("plugintype", step.PluginTypeId),
+                ["eventhandler"] = Reference("plugintype", step.PluginTypeId),
+                ["stage"] = new ChoiceValue(step.Stage),
+                ["mode"] = new ChoiceValue(step.Mode),
                 ["rank"] = step.Rank,
-                ["invocationsource"] = new OptionSetValue(step.InvocationSource),
-                ["supporteddeployment"] = new OptionSetValue(step.SupportedDeployment),
+                ["invocationsource"] = new ChoiceValue(step.InvocationSource),
+                ["supporteddeployment"] = new ChoiceValue(step.SupportedDeployment),
                 ["asyncautodelete"] = step.AsyncAutoDelete,
                 ["filteringattributes"] = step.FilteringAttributes,
                 ["configuration"] = step.Configuration,
-                ["impersonatinguserid"] = step.ImpersonatingUserId is { } user ? new EntityReference("systemuser", user) : null,
-                ["statecode"] = new OptionSetValue(step.Disabled ? 1 : 0),
-                ["statuscode"] = new OptionSetValue(step.Disabled ? 2 : 1),
+                ["impersonatinguserid"] = step.ImpersonatingUserId is { } user ? Reference("systemuser", user) : null,
+                ["statecode"] = new ChoiceValue(step.Disabled ? 1 : 0),
+                ["statuscode"] = new ChoiceValue(step.Disabled ? 2 : 1),
                 ["xrmverse_componentxml"] = package.Unmodelled?.GetValueOrDefault(UnmodelledXml.StepKey(step.Id))
                     ?.ToString(SaveOptions.DisableFormatting),
             };
@@ -1413,11 +1434,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 step.Id.ToString("D"), step.Name, ComponentType.SdkMessageProcessingStep, step.Id.ToString("D")));
             foreach (var image in step.Images)
             {
-                var imageTarget = new Entity("sdkmessageprocessingstepimage", image.Id)
+                var imageTarget = new Record("sdkmessageprocessingstepimage", image.Id)
                 {
                     ["name"] = image.Name,
-                    ["sdkmessageprocessingstepid"] = new EntityReference("sdkmessageprocessingstep", step.Id),
-                    ["imagetype"] = new OptionSetValue(image.ImageType),
+                    ["sdkmessageprocessingstepid"] = Reference("sdkmessageprocessingstep", step.Id),
+                    ["imagetype"] = new ChoiceValue(image.ImageType),
                     ["entityalias"] = image.EntityAlias,
                     ["messagepropertyname"] = image.MessagePropertyName,
                     ["attributes"] = image.Attributes,
@@ -1685,7 +1706,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
         var messageId = existing?.MessageId ?? SdkMessageCatalog.MessageId(name);
         var messageExists = await ExistsAsync(s, ApiMessage, messageId, ct);
-        var message = new Entity(ApiMessage, messageId) { ["isprivate"] = api.IsPrivate };
+        var message = new Record(ApiMessage, messageId) { ["isprivate"] = api.IsPrivate };
         if (!messageExists)
         {
             message["name"] = name;
@@ -1696,9 +1717,9 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var entity = (api.BoundEntity ?? "none").ToLowerInvariant();
         var filterId = await ScalarAsync(s, s.Dialect.Limit($"SELECT sdkmessagefilterid FROM {s.DataTable(ApiFilter)} WHERE sdkmessageid = @message", "1"), ct,
             ("@message", messageId)) as Guid?;
-        var filter = new Entity(ApiFilter, filterId ?? SdkMessageCatalog.FilterId(name, entity))
+        var filter = new Record(ApiFilter, filterId ?? SdkMessageCatalog.FilterId(name, entity))
         {
-            ["sdkmessageid"] = new EntityReference(ApiMessage, messageId),
+            ["sdkmessageid"] = Reference(ApiMessage, messageId),
             ["iscustomprocessingstepallowed"] = api.AllowedStepType != 0,
         };
         if (filterId is null)
@@ -1710,25 +1731,25 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         }
         rows.Add(new(filter, filterId is null, ImportJobLog.CustomApis, entity, name, 0, null, IsComponent: false, ApiFilterEntity: entity));
 
-        var row = new Entity(CustomApiTables.Api, apiId)
+        var row = new Record(CustomApiTables.Api, apiId)
         {
             [CustomApiTables.Name] = api.Name,
             [CustomApiTables.DisplayName] = Text(api.DisplayName),
             [CustomApiTables.Description] = Text(api.Description),
             [CustomApiTables.IsPrivate] = api.IsPrivate,
             [CustomApiTables.ExecutePrivilegeName] = api.ExecutePrivilegeName,
-            [CustomApiTables.PluginTypeId] = api.PluginTypeKey is { } key ? new EntityReference("plugintype", key) : null,
+            [CustomApiTables.PluginTypeId] = api.PluginTypeKey is { } key ? Reference("plugintype", key) : null,
             [SystemTableRules.ComponentXml] = Kept(api.Kept),
         };
         if (existing is null)
         {
             row[CustomApiTables.UniqueName] = name;
-            row[CustomApiTables.BindingType] = new OptionSetValue(api.BindingType);
+            row[CustomApiTables.BindingType] = new ChoiceValue(api.BindingType);
             row[CustomApiTables.BoundEntityLogicalName] = api.BoundEntity?.ToLowerInvariant();
-            row[CustomApiTables.AllowedCustomProcessingStepType] = new OptionSetValue(api.AllowedStepType);
+            row[CustomApiTables.AllowedCustomProcessingStepType] = new ChoiceValue(api.AllowedStepType);
             row[CustomApiTables.IsFunction] = api.IsFunction;
             row[CustomApiTables.WorkflowSdkStepEnabled] = api.WorkflowEnabled;
-            row[CustomApiTables.SdkMessageId] = new EntityReference(ApiMessage, messageId);
+            row[CustomApiTables.SdkMessageId] = Reference(ApiMessage, messageId);
         }
         rows.Add(new(row, existing is null, ImportJobLog.CustomApis, apiId.ToString("D"), name, ComponentType.CustomApi, null));
 
@@ -1736,7 +1757,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             var table = request ? CustomApiTables.RequestParameter : CustomApiTables.ResponseProperty;
             var stored = (request ? existing?.Parameters : existing?.Properties)?.GetValueOrDefault(field.UniqueName);
-            var target = new Entity(table, stored?.Id ?? DerivedId(table, $"{name}.{field.UniqueName}"))
+            var target = new Record(table, stored?.Id ?? DerivedId(table, $"{name}.{field.UniqueName}"))
             {
                 [CustomApiTables.Name] = field.Name,
                 [CustomApiTables.DisplayName] = Text(field.DisplayName),
@@ -1746,8 +1767,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             if (stored is null)
             {
                 target[CustomApiTables.UniqueName] = field.UniqueName;
-                target[CustomApiTables.ApiId] = new EntityReference(CustomApiTables.Api, apiId);
-                target[CustomApiTables.Type] = new OptionSetValue(field.Type);
+                target[CustomApiTables.ApiId] = Reference(CustomApiTables.Api, apiId);
+                target[CustomApiTables.Type] = new ChoiceValue(field.Type);
                 target[CustomApiTables.LogicalEntityName] = field.LogicalEntityName?.ToLowerInvariant();
                 if (request) target[CustomApiTables.IsOptional] = field.IsOptional == true;
             }
@@ -1763,7 +1784,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     private async Task LogCustomApiAsync(DataSession s, RowWrite row, ImportJobLog log, CancellationToken ct)
     {
         logger.LogInformation("Solution import: custom API {CustomApi} {Action}.", row.LogName, row.Create ? "created" : "updated");
-        if (row.Target.GetAttributeValue<string>(CustomApiTables.ExecutePrivilegeName) is not { Length: > 0 } privilege) return;
+        if (row.Target.GetValue<string>(CustomApiTables.ExecutePrivilegeName) is not { Length: > 0 } privilege) return;
         if (await ScalarAsync(s, s.Dialect.Limit($"SELECT 1 FROM {s.DataTable("privilege")} WHERE {s.Dialect.TextKey("name")} = {s.Dialect.TextKey("@name")}", "1"), ct, ("@name", privilege)) is not null) return;
         log.Warn(ImportJobLog.CustomApis, row.LogId, row.LogName,
             $"The executeprivilegename '{privilege}' of custom API '{row.LogName}' names no privilege of the organization: no user holds it, so only System Administrators can call the API.");
@@ -1796,7 +1817,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
             var name = storedName ?? control.Name;
             var id = existingId ?? DerivedId(CustomControlSchema.Table, control.Name);
-            var target = new Entity(CustomControlSchema.Table, id)
+            var target = new Record(CustomControlSchema.Table, id)
             {
                 [CustomControlSchema.Manifest] = control.Manifest,
                 [CustomControlSchema.Version] = control.Version,
@@ -1841,14 +1862,14 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
             var name = storedName ?? variable.SchemaName;
             var id = existingId ?? DerivedId(EnvironmentVariableSchema.Definition, variable.SchemaName);
-            var definition = new Entity(EnvironmentVariableSchema.Definition, id)
+            var definition = new Record(EnvironmentVariableSchema.Definition, id)
             {
                 [EnvironmentVariableSchema.DisplayName] = EnvironmentVariableReader.BaseLabel(variable, EnvironmentVariableSchema.DisplayName, language),
                 [EnvironmentVariableSchema.Description] = EnvironmentVariableReader.BaseLabel(variable, EnvironmentVariableSchema.Description, language),
                 [EnvironmentVariableSchema.DefaultValue] = variable.DefaultValue,
-                [EnvironmentVariableSchema.Type] = new OptionSetValue(variable.Type),
+                [EnvironmentVariableSchema.Type] = new ChoiceValue(variable.Type),
                 [EnvironmentVariableSchema.IsRequired] = variable.IsRequired,
-                [EnvironmentVariableSchema.SecretStore] = new OptionSetValue(variable.SecretStore),
+                [EnvironmentVariableSchema.SecretStore] = new ChoiceValue(variable.SecretStore),
                 [EnvironmentVariableSchema.ValueSchema] = variable.ValueSchema,
                 [EnvironmentVariableSchema.IntroducedVersion] = variable.IntroducedVersion,
                 [EnvironmentVariableSchema.Hint] = variable.Hint,
@@ -1865,14 +1886,14 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                       WHERE {s.Dialect.Quote(EnvironmentVariableSchema.DefinitionLookup)} = @definition
                       """, "1"), ct, ("@definition", definitionId)) as Guid?
                 : null;
-            var value = new Entity(EnvironmentVariableSchema.Value, valueId ?? DerivedId(EnvironmentVariableSchema.Value, variable.SchemaName))
+            var value = new Record(EnvironmentVariableSchema.Value, valueId ?? DerivedId(EnvironmentVariableSchema.Value, variable.SchemaName))
             {
                 [EnvironmentVariableSchema.ValueColumn] = variable.Value,
             };
             if (valueId is null)
             {
                 value[EnvironmentVariableSchema.SchemaName] = name;
-                value[EnvironmentVariableSchema.DefinitionLookup] = new EntityReference(EnvironmentVariableSchema.Definition, id);
+                value[EnvironmentVariableSchema.DefinitionLookup] = Reference(EnvironmentVariableSchema.Definition, id);
             }
             rows.Add(new(value, valueId is null, ImportJobLog.EnvironmentVariables, id.ToString("D"), name, 0, null, IsComponent: false));
         }
@@ -1927,7 +1948,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             case ComponentType.SavedQuery:
             {
                 var id = Guid.Parse(opaque.Id);
-                var target = new Entity("savedquery", id)
+                var target = new Record("savedquery", id)
                 {
                     ["name"] = name ?? opaque.Id,
                     ["returnedtypecode"] = opaque.EntityLogicalName,
@@ -1950,16 +1971,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 // A system dashboard (plan 3.5 UI-1f, ruling F1) is a root Dashboard element: a form of no table ("none"), its
                 // <form> under FormXml/forms, with its description.
                 var dashboard = opaque.EntityLogicalName is null;
-                var target = new Entity("systemform", id)
+                var target = new Record("systemform", id)
                 {
                     ["name"] = name ?? opaque.Id,
                     ["objecttypecode"] = opaque.EntityLogicalName ?? ComponentType.DashboardObjectTypeCode,
                     ["formxml"] = (dashboard ? xml.Element("FormXml")?.Element("forms")?.Element("form") : xml.Element("form"))
                         ?.ToString(SaveOptions.DisableFormatting),
-                    ["type"] = new OptionSetValue(type),
+                    ["type"] = new ChoiceValue(type),
                     // Learn's defaults (plan 3.5 UI-1b): not the default form, active, when the export has no element.
                     ["isdefault"] = FormFlag(xml, "IsDefault", opaque.Id) ?? false,
-                    ["formactivationstate"] = new OptionSetValue(FormFlag(xml, "FormActivationState", opaque.Id) is { } active ? (active ? 1 : 0) : 1),
+                    ["formactivationstate"] = new ChoiceValue(FormFlag(xml, "FormActivationState", opaque.Id) is { } active ? (active ? 1 : 0) : 1),
                     ["xrmverse_componentxml"] = xml.ToString(SaveOptions.DisableFormatting),
                 };
                 if (dashboard) target["description"] = LocalizedLabel(xml, "Descriptions", "Description", language);
@@ -1968,7 +1989,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             case ComponentType.SavedQueryVisualization:
             {
                 var id = Guid.Parse(opaque.Id);
-                var target = new Entity(ChartSchema.Table, id)
+                var target = new Record(ChartSchema.Table, id)
                 {
                     [ChartSchema.Name] = name ?? opaque.Id,
                     [ChartSchema.PrimaryEntityTypeCode] = opaque.EntityLogicalName,
@@ -1979,20 +2000,20 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                         xml.Element(ChartSchema.PresentationDescription)?.Elements().FirstOrDefault()?.ToString(SaveOptions.DisableFormatting),
                     [ChartSchema.IsDefault] = FormFlag(xml, ChartSchema.IsDefault, opaque.Id, "Chart") ?? false,
                     // Learn's defaults: an ASP.NET chart (0) for data and interaction centric dashboards (0), when the export has no element.
-                    [ChartSchema.ChartType] = new OptionSetValue(ChartChoice(xml, ChartSchema.ChartType, opaque.Id)),
-                    [ChartSchema.Type] = new OptionSetValue(ChartChoice(xml, ChartSchema.Type, opaque.Id)),
+                    [ChartSchema.ChartType] = new ChoiceValue(ChartChoice(xml, ChartSchema.ChartType, opaque.Id)),
+                    [ChartSchema.Type] = new ChoiceValue(ChartChoice(xml, ChartSchema.Type, opaque.Id)),
                     [ChartSchema.IntroducedVersion] = ((string?)xml.Element("IntroducedVersion"))?.Trim() is { Length: > 0 } version ? version : null,
                     ["xrmverse_componentxml"] = xml.ToString(SaveOptions.DisableFormatting),
                 };
                 if (Guid.TryParse((string?)xml.Element(ChartSchema.WebResourceId), out var webResource) && webResource != Guid.Empty)
-                    target[ChartSchema.WebResourceId] = new EntityReference("webresource", webResource);
+                    target[ChartSchema.WebResourceId] = Reference("webresource", webResource);
                 return new(target, !await ExistsAsync(s, ChartSchema.Table, id, ct), ImportJobLog.Nodes, opaque.Id, name, opaque.Type, opaque.Id);
             }
             case ComponentType.SiteMap:
             {
                 var existing = await ScalarAsync(s, s.Dialect.Limit($"SELECT sitemapid FROM {s.DataTable("sitemap")} WHERE {s.Dialect.TextKey("sitemapnameunique")} = {s.Dialect.TextKey("@name")}", "1"), ct,
                     ("@name", opaque.Id)) as Guid?;
-                var target = new Entity("sitemap", existing ?? DerivedId("sitemap", opaque.Id))
+                var target = new Record("sitemap", existing ?? DerivedId("sitemap", opaque.Id))
                 {
                     ["sitemapname"] = name ?? opaque.Id,
                     ["sitemapnameunique"] = opaque.Id,
@@ -2005,7 +2026,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             {
                 var existing = await ScalarAsync(s, s.Dialect.Limit($"SELECT appmoduleid FROM {s.DataTable("appmodule")} WHERE {s.Dialect.TextKey("uniquename")} = {s.Dialect.TextKey("@name")}", "1"), ct,
                     ("@name", opaque.Id)) as Guid?;
-                var target = new Entity("appmodule", existing ?? DerivedId("appmodule", opaque.Id))
+                var target = new Record("appmodule", existing ?? DerivedId("appmodule", opaque.Id))
                 {
                     ["name"] = name ?? opaque.Id,
                     ["uniquename"] = opaque.Id,
@@ -2014,7 +2035,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 target["appmoduleidunique"] = target.Id;
                 foreach (var (column, value) in AppModuleXml.Parse(xml).Columns)
                     // The choice columns are option set values; the rest (integers, booleans, ids, text) are plain.
-                    target[column] = column is "navigationtype" or "statecode" or "statuscode" ? new OptionSetValue((int)value!) : value;
+                    target[column] = column is "navigationtype" or "statecode" or "statuscode" ? new ChoiceValue((int)value!) : value;
                 return new(target, existing is null, ImportJobLog.Nodes, opaque.Id, name, opaque.Type, opaque.Id);
             }
             default:
@@ -2075,17 +2096,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>The request of a row write, without the import-only columns (no request may set them: <see cref="WriteRowAsync"/>).</summary>
-    private static OrganizationRequest Request(RowWrite row)
-    {
-        var target = WithoutImportOnlyColumns(row.Target);
-        return row.Create ? new CreateRequest { Target = target } : new UpdateRequest { Target = target };
-    }
+    private static Request Request(RowWrite row) => Write(row.Create ? "Create" : "Update", WithoutImportOnlyColumns(row.Target));
 
     /// <summary><paramref name="target"/> without its import-only columns (<see cref="SystemTableRules.IsImportOnly"/>).</summary>
-    private static Entity WithoutImportOnlyColumns(Entity target)
+    private static Record WithoutImportOnlyColumns(Record target)
     {
         if (!target.Attributes.Keys.Any(name => SystemTableRules.IsImportOnly(target.LogicalName, name))) return target;
-        var copy = new Entity(target.LogicalName, target.Id);
+        var copy = new Record(target.LogicalName, target.Id);
         foreach (var (name, value) in target.Attributes.Where(a => !SystemTableRules.IsImportOnly(target.LogicalName, a.Key))) copy[name] = value;
         return copy;
     }
@@ -2094,7 +2111,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// Writes the import-only columns of <paramref name="target"/> (the kept XML of a component, of the solution, an app
     /// module's descriptor) with SQL of its own, after the row's write: no request may set them (<see cref="SystemTableRules"/>).
     /// </summary>
-    private static async Task WriteImportOnlyColumnsAsync(DataSession s, Entity target, CancellationToken ct)
+    private static async Task WriteImportOnlyColumnsAsync(DataSession s, Record target, CancellationToken ct)
     {
         foreach (var (column, value) in target.Attributes.Where(a => SystemTableRules.IsImportOnly(target.LogicalName, a.Key)))
         {
@@ -2216,8 +2233,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         }
 
         var stopped = DateTime.UtcNow;
-        await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest { Target = ImportJob(jobId, package.Solution.UniqueName, plan.SolutionId, 100, log, stopped,
-            log.ToXml(100, stopped)) }, caller, s, ct: ct);
+        await CoreAsync(Write("Create", ImportJob(jobId, package.Solution.UniqueName, plan.SolutionId, 100, log, stopped,
+            log.ToXml(100, stopped))), caller, s, ct);
         return new ImportResult(jobId, plan.SolutionId, log.Warnings.ToList());
     }
 
@@ -2290,7 +2307,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             var keep = keptRows.Contains(row);
             // An app module belongs to the importing solution's publisher (known only after the rows are planned).
             if (row.ComponentType == ComponentType.AppModule && mode == ApplyMode.Import)
-                row.Target["publisherid"] = new EntityReference("publisher", plan.PublisherId);
+                row.Target["publisherid"] = Reference("publisher", plan.PublisherId);
             if (!keep && row.Workflow is { } workflow) await WriteWorkflowAsync(s, caller, row, workflow, plan.Prefix, log, ct);
             else if (!keep) await WriteRowAsync(s, caller, row, ct);
             if (!keep && row.ControlFiles is { } controlFiles) await _controlFiles.ReplaceAsync(s, row.Target.Id, controlFiles, ct);
@@ -2498,9 +2515,9 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     private static (int Type, string Key) RowSource(RowWrite row) => row.ComponentType switch
     {
         ComponentType.PluginType => Layers.LayerPayload.Key(ComponentType.PluginAssembly,
-            row.Target.GetAttributeValue<EntityReference>("pluginassemblyid").Id.ToString("D")),
+            row.Target.GetValue<RecordReference>("pluginassemblyid")!.Id.ToString("D")),
         ComponentType.SdkMessageProcessingStepImage => Layers.LayerPayload.Key(ComponentType.SdkMessageProcessingStep,
-            row.Target.GetAttributeValue<EntityReference>("sdkmessageprocessingstepid").Id.ToString("D")),
+            row.Target.GetValue<RecordReference>("sdkmessageprocessingstepid")!.Id.ToString("D")),
         ComponentType.CustomApi => Layers.LayerPayload.Key(ComponentType.CustomApi, row.LogName!),
         ComponentType.EnvironmentVariableDefinition => Layers.LayerPayload.Key(ComponentType.EnvironmentVariableDefinition, row.RootKey!),
         ComponentType.CustomControl => Layers.LayerPayload.Key(ComponentType.CustomControl, row.RootKey!),
@@ -3375,23 +3392,20 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     {
         var package = plan.Package;
         if (!plan.PublisherExists)
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest
+            await CoreAsync(Write("Create", new Record("publisher", plan.PublisherId)
             {
-                Target = new Entity("publisher", plan.PublisherId)
-                {
-                    ["uniquename"] = package.Publisher.UniqueName,
-                    ["friendlyname"] = Text(package.Publisher.FriendlyName) ?? package.Publisher.UniqueName,
-                    ["customizationprefix"] = package.Publisher.CustomizationPrefix,
-                    ["customizationoptionvalueprefix"] = package.Publisher.CustomizationOptionValuePrefix,
-                },
-            }, caller, s, ct: ct);
+                ["uniquename"] = package.Publisher.UniqueName,
+                ["friendlyname"] = Text(package.Publisher.FriendlyName) ?? package.Publisher.UniqueName,
+                ["customizationprefix"] = package.Publisher.CustomizationPrefix,
+                ["customizationoptionvalueprefix"] = package.Publisher.CustomizationOptionValuePrefix,
+            }), caller, s, ct);
 
-        var solution = new Entity("solution", plan.SolutionId)
+        var solution = new Record("solution", plan.SolutionId)
         {
             ["friendlyname"] = Text(package.Solution.FriendlyName) ?? package.Solution.UniqueName,
             ["version"] = package.Solution.Version,
             ["ismanaged"] = plan.IsManaged,
-            ["publisherid"] = new EntityReference("publisher", plan.PublisherId),
+            ["publisherid"] = Reference("publisher", plan.PublisherId),
             ["description"] = Text(package.Solution.Description),
         };
         // The solution row's ismanaged is written by the import alone, as a layer operation (final review I2): an unmanaged
@@ -3399,16 +3413,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         using var layerOperation = plan.IsManaged ? null : Layers.ManagedProperties.LayerOperation();
         if (plan.SolutionExists)
         {
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new UpdateRequest { Target = solution }, caller, s, ct: ct);
+            await CoreAsync(Write("Update", solution), caller, s, ct);
         }
         else
         {
             solution["uniquename"] = plan.SolutionName;
             solution["installedon"] = DateTime.UtcNow;
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest { Target = solution }, caller, s, ct: ct);
+            await CoreAsync(Write("Create", solution), caller, s, ct);
         }
         // What the import keeps for the export: an import-only column, written by the import alone.
-        await WriteImportOnlyColumnsAsync(s, new Entity("solution", plan.SolutionId) { [SystemTableRules.UnsupportedXml] = UnsupportedXml(package) }, ct);
+        await WriteImportOnlyColumnsAsync(s, new Record("solution", plan.SolutionId) { [SystemTableRules.UnsupportedXml] = UnsupportedXml(package) }, ct);
     }
 
     /// <summary>
@@ -3440,13 +3454,15 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     private async Task WriteRowAsync(DataSession s, Caller caller, RowWrite row, CancellationToken ct)
     {
         var request = Request(row);
-        var target = (Entity)request.Parameters["Target"];
+        var target = (Record)request.Parameters["Target"]!;
         if (StepRegistry.RegistrationEntities.Contains(target.LogicalName))
         {
-            var existing = row.Create ? null : await CoreSdkBoundary.RetrieveImageAsync(core, target.ToEntityReference(), null, s, ct);
+            // The model check fills the target in place (the assembly's identity columns, isworkflowactivity), which the core then
+            // writes; its answer is not needed (S.2g2a, Decision 6).
+            var existing = row.Create ? null : await core.RetrieveImageAsync(target.ToReference(), null, s, ct);
             await validator.ValidateAsync(target.LogicalName, target, existing, s, ct);
         }
-        await CoreSdkBoundary.ExecuteCoreAsync(core, request, caller, s, ct: ct);
+        await CoreAsync(request, caller, s, ct);
         await WriteImportOnlyColumnsAsync(s, row.Target, ct);
     }
 
@@ -3652,7 +3668,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// </summary>
     private async Task ApplyAppModuleLinksAsync(DataSession s, RowWrite row, ImportJobLog log, CancellationToken ct)
     {
-        var definition = AppModuleXml.Parse(XElement.Parse(row.Target.GetAttributeValue<string>("descriptor")));
+        var definition = AppModuleXml.Parse(XElement.Parse(row.Target.GetValue<string>("descriptor")!));
         var appId = row.Target.Id;
         void Warn(string text) => log.Warn(row.Group, row.LogId, row.LogName, text);
 
@@ -3691,16 +3707,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 && (store.GetEntity(s, componentTable) is null || !await ExistsAsync(s, componentTable, objectId.Value, ct)))
                 Warn($"Component {what} of type {component.Type} of app module '{row.LogId}' has no {componentTable} row in the " +
                      "organization; it is linked, but the app does not show it.");
-            var target = new Entity(AppModuleSchema.Component, DerivedId(AppModuleSchema.Component, $"{row.LogId}:{component.Type}:{objectId:D}"))
+            var target = new Record(AppModuleSchema.Component, DerivedId(AppModuleSchema.Component, $"{row.LogId}:{component.Type}:{objectId:D}"))
             {
-                ["appmoduleidunique"] = new EntityReference("appmodule", appId),
-                ["componenttype"] = new OptionSetValue(component.Type),
+                ["appmoduleidunique"] = Reference("appmodule", appId),
+                ["componenttype"] = new ChoiceValue(component.Type),
                 ["objectid"] = objectId.Value,
-                ["rootcomponentbehavior"] = new OptionSetValue(component.Behavior),
+                ["rootcomponentbehavior"] = new ChoiceValue(component.Behavior),
                 ["ismetadata"] = component.Type == AppModuleSchema.ComponentType.Entity,
                 ["exempt"] = false,
             };
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest { Target = target }, Caller.Internal, s, ct: ct);
+            await CoreAsync(Write("Create", target), Caller.Internal, s, ct);
         }
 
         foreach (var roleId in definition.RoleIds)
@@ -3731,13 +3747,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                      "and was skipped.");
                 continue;
             }
-            var target = new Entity(AppModuleSchema.AppSetting, DerivedId(AppModuleSchema.AppSetting, $"{row.LogId}:{definitionId:D}"))
+            var target = new Record(AppModuleSchema.AppSetting, DerivedId(AppModuleSchema.AppSetting, $"{row.LogId}:{definitionId:D}"))
             {
-                ["parentappmoduleid"] = new EntityReference("appmodule", appId),
-                ["settingdefinitionid"] = new EntityReference(AppModuleSchema.SettingDefinition, definitionId),
+                ["parentappmoduleid"] = Reference("appmodule", appId),
+                ["settingdefinitionid"] = Reference(AppModuleSchema.SettingDefinition, definitionId),
                 ["value"] = setting.Value,
             };
-            await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest { Target = target }, Caller.Internal, s, ct: ct);
+            await CoreAsync(Write("Create", target), Caller.Internal, s, ct);
         }
     }
 
@@ -3755,26 +3771,21 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             var mapId = DerivedId(AttributeMapSchema.EntityMap, $"{map.Source}:{map.Target}");
             if (!await ExistsAsync(s, AttributeMapSchema.EntityMap, mapId, ct))
-                await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest
+                await CoreAsync(Write("Create", new Record(AttributeMapSchema.EntityMap, mapId)
                 {
-                    Target = new Entity(AttributeMapSchema.EntityMap, mapId)
-                    {
-                        [AttributeMapSchema.SourceEntity] = map.Source, [AttributeMapSchema.TargetEntity] = map.Target,
-                    },
-                }, Caller.Internal, s, ct: ct);
+                    [AttributeMapSchema.SourceEntity] = map.Source, [AttributeMapSchema.TargetEntity] = map.Target,
+                }), Caller.Internal, s, ct);
             foreach (var attribute in map.Attributes)
             {
-                var row = new Entity(AttributeMapSchema.AttributeMap, DerivedId(AttributeMapSchema.AttributeMap, $"{map.Source}:{map.Target}:{attribute.Target}"))
+                var row = new Record(AttributeMapSchema.AttributeMap, DerivedId(AttributeMapSchema.AttributeMap, $"{map.Source}:{map.Target}:{attribute.Target}"))
                 {
-                    [AttributeMapSchema.EntityMapLookup] = new EntityReference(AttributeMapSchema.EntityMap, mapId),
+                    [AttributeMapSchema.EntityMapLookup] = Reference(AttributeMapSchema.EntityMap, mapId),
                     [AttributeMapSchema.SourceAttribute] = attribute.Source,
                     [AttributeMapSchema.TargetAttribute] = attribute.Target,
                     [AttributeMapSchema.IsSystem] = false,
                 };
-                OrganizationRequest write = await ExistsAsync(s, AttributeMapSchema.AttributeMap, row.Id, ct)
-                    ? new UpdateRequest { Target = row }
-                    : new CreateRequest { Target = row };
-                await CoreSdkBoundary.ExecuteCoreAsync(core, write, Caller.Internal, s, ct: ct);
+                await CoreAsync(Write(await ExistsAsync(s, AttributeMapSchema.AttributeMap, row.Id, ct) ? "Update" : "Create", row),
+                    Caller.Internal, s, ct);
             }
         }
     }
@@ -3895,7 +3906,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
     // ---- import job -------------------------------------------------------------------------------------------------
 
-    private static Entity ImportJob(Guid jobId, string? solutionName, Guid? solutionId, int progress, ImportJobLog log, DateTime stopped,
+    private static Record ImportJob(Guid jobId, string? solutionName, Guid? solutionId, int progress, ImportJobLog log, DateTime stopped,
         string data) => new("importjob", jobId)
     {
         ["name"] = solutionName ?? "Import Solution",
@@ -3922,10 +3933,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             var session = new DataSession(conn, tx);
             try
             {
-                await CoreSdkBoundary.ExecuteCoreAsync(core, new CreateRequest
-                {
-                    Target = ImportJob(jobId, log.Solution?.UniqueName, null, 0, log, stopped, log.ToXml(0, stopped, errorCode, error)),
-                }, caller, session, ct: CancellationToken.None);
+                await CoreAsync(Write("Create", ImportJob(jobId, log.Solution?.UniqueName, null, 0, log, stopped, log.ToXml(0, stopped, errorCode, error))),
+                    caller, session, CancellationToken.None);
                 await tx.CommitAsync(CancellationToken.None);
             }
             catch
@@ -3951,6 +3960,25 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     // ---- helpers ----------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The model request of a row write: the message <paramref name="name"/> (<c>Create</c>, <c>Update</c> or <c>Delete</c>) with its
+    /// <c>Target</c> (a <see cref="Record"/>, or the <see cref="RecordReference"/> of a Delete) as its only parameter (S.2g2a,
+    /// Decision 6).
+    /// </summary>
+    private static Request Write(string name, object target) => new() { Name = name, Parameters = { ["Target"] = target } };
+
+    /// <summary>A reference to the row <paramref name="id"/> of <paramref name="table"/>, with no name and no key (S.2g2a, Decision 6).</summary>
+    private static RecordReference Reference(string table, Guid id) => new() { LogicalName = table, Id = id };
+
+    /// <summary>
+    /// Runs a row write of the import through the core as <paramref name="caller"/> in <paramref name="s"/>: no nested delegate and no
+    /// server values (S.2g2a, Decision 6). The core may change the request's Target in place (its validation removes the values it
+    /// does not write), as the SDK boundary carried those removals onto the row before; what the import reads of a row afterwards (its
+    /// id, its owner's lookup, <c>executeprivilegename</c>, and its import-only columns, which the core never sees) is not changed.
+    /// </summary>
+    private Task CoreAsync(Request request, Caller caller, DataSession s, CancellationToken ct) =>
+        core.ExecuteCoreAsync(request, new CoreCall(caller, s), ct);
 
     /// <summary>The labels as <c>1033 'text', 1040 'testo'</c>; <c>(none)</c> without labels.</summary>
     private static string Labels(Label? label) => label?.LocalizedLabels is { Count: > 0 } labels

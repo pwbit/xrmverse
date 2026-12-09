@@ -16,7 +16,9 @@ namespace Xrmd.Solution;
 /// its layers (plan 2.6, rulings M1 and M4; <see cref="ComponentLayerStore"/>).
 /// </summary>
 /// <param name="layers">The layer store; a new one when not given (it holds no state).</param>
-public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
+/// <param name="gitSink">The Git edit session hook (plan X.17b): told of every add, remove and change of a component, in the caller's
+/// transaction; none when Git sessions are not registered.</param>
+public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null, IGitChangeSink? gitSink = null)
 {
     private const string SolutionTable = "solution";
 
@@ -52,8 +54,12 @@ public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
     /// </summary>
     /// <param name="rootComponentBehavior">0 include subcomponents, 1 do not include subcomponents, 2 include as shell only;
     /// null: 0 for a new row, unchanged for an existing one.</param>
-    public async Task<Guid> AddAsync(DataSession s, Guid solutionId, int componentType, Guid objectId, int? rootComponentBehavior,
-        CancellationToken ct, Guid? rootSolutionComponentId = null)
+    public Task<Guid> AddAsync(DataSession s, Guid solutionId, int componentType, Guid objectId, int? rootComponentBehavior,
+        CancellationToken ct, Guid? rootSolutionComponentId = null) =>
+        AddCoreAsync(s, solutionId, componentType, objectId, rootComponentBehavior, rootSolutionComponentId, notify: true, ct);
+
+    private async Task<Guid> AddCoreAsync(DataSession s, Guid solutionId, int componentType, Guid objectId, int? rootComponentBehavior,
+        Guid? rootSolutionComponentId, bool notify, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         componentType = ComponentType.Normalize(componentType);
@@ -79,6 +85,7 @@ public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
             insert.AddParameter("@root", DbType.Guid, (object?)rootSolutionComponentId ?? DBNull.Value);
             insert.AddParameter("@ismetadata", DbType.Boolean, ComponentType.IsMetadata(componentType));
             await insert.ExecuteNonQueryAsync(ct);
+            if (notify) await ChangedAsync(s, componentType, objectId, ct);
         }
         else if (rootComponentBehavior is { } requested)
         {
@@ -88,7 +95,7 @@ public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
                 """);
             update.AddParameter("@requested", DbType.Int32, requested);
             update.AddParameter("@existing", DbType.Guid, existing.Value);
-            await update.ExecuteNonQueryAsync(ct);
+            if (await update.ExecuteNonQueryAsync(ct) > 0 && notify) await ChangedAsync(s, componentType, objectId, ct);
         }
         return existing.Value;
     }
@@ -125,6 +132,8 @@ public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
         componentType = ComponentType.Normalize(componentType);
         var removed = await FindLockedAsync(s, solutionId, componentType, objectId, ct);
         if (removed is null) return null;
+        // Before the delete: the hook finds the solution through the row.
+        await ChangedAsync(s, componentType, objectId, ct);
         await using var cmd = s.Command($"""
             DELETE FROM {s.DataTable("solutioncomponent")}
             WHERE solutioncomponentid = @removed OR (solutionid = @solution AND rootsolutioncomponentid = @removed)
@@ -162,27 +171,49 @@ public sealed class SolutionComponentTracker(ComponentLayerStore? layers = null)
         bool markActive = true)
     {
         Guid? named = string.IsNullOrEmpty(solutionUniqueName) ? null : await SolutionIdAsync(s, solutionUniqueName, ct);
-        await AddAsync(s, SystemSeed.DefaultSolutionId, componentType, objectId, null, ct);
-        if (named is { } id && id != SystemSeed.DefaultSolutionId) await AddAsync(s, id, componentType, objectId, null, ct);
+        // The hook is told once, below, not by each of the inserts.
+        await AddCoreAsync(s, SystemSeed.DefaultSolutionId, componentType, objectId, null, null, notify: false, ct);
+        if (named is { } id && id != SystemSeed.DefaultSolutionId) await AddCoreAsync(s, id, componentType, objectId, null, null, notify: false, ct);
         if (markActive) await Layers.MarkActiveAsync(s, componentType, objectId, ct);
+        // A change of a component the solution holds already adds no row: the hook still hears of it.
+        await ChangedAsync(s, componentType, objectId, ct);
     }
 
     /// <summary>
     /// An unmanaged change of a component that is not tracked again (no solution named): its Active marker when it is
     /// layered (ruling M4); nothing otherwise.
     /// </summary>
-    public Task MarkChangedAsync(DataSession s, int componentType, Guid objectId, CancellationToken ct) =>
-        Layers.MarkActiveAsync(s, componentType, objectId, ct);
+    public async Task MarkChangedAsync(DataSession s, int componentType, Guid objectId, CancellationToken ct)
+    {
+        await Layers.MarkActiveAsync(s, componentType, objectId, ct);
+        await ChangedAsync(s, componentType, objectId, ct);
+    }
+
+    /// <summary>
+    /// The edit session lock before an import writes anything (plan X.17c, <see cref="IGitChangeSink.DemandImportAllowedAsync"/>); nothing when Git
+    /// sessions are not registered.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">409 when the import touches a solution or component that another user's edit session locks.</exception>
+    public Task DemandImportAllowedAsync(DataSession s, string solutionUniqueName, IReadOnlyCollection<Guid> objectIds, IReadOnlyCollection<string> tables,
+        CancellationToken ct) =>
+        gitSink is null ? Task.CompletedTask : gitSink.DemandImportAllowedAsync(s, solutionUniqueName, objectIds, tables, ct);
+
+    private Task ChangedAsync(DataSession s, int componentType, Guid objectId, CancellationToken ct) =>
+        gitSink is null ? Task.CompletedTask : gitSink.ComponentChangedAsync(s, ComponentType.Normalize(componentType), objectId, ct);
 
     /// <summary>
     /// Removes deleted components (by object id) from every solution, <c>Default</c> included, with their layers
     /// (<see cref="ComponentLayerStore.RemoveComponentAsync"/>).
     /// </summary>
-    public async Task RemoveDeletedAsync(DataSession s, IReadOnlyCollection<Guid> objectIds, CancellationToken ct)
+    /// <param name="parentTables">The logical names of the tables the deleted components belonged to (a column, relationship, view, form or
+    /// chart), read before the delete: the Git edit session hook also tells a solution that holds one of those tables (plan X.17b).</param>
+    public async Task RemoveDeletedAsync(DataSession s, IReadOnlyCollection<Guid> objectIds, CancellationToken ct,
+        IReadOnlyCollection<string>? parentTables = null)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(objectIds);
         if (objectIds.Count == 0) return;
+        if (gitSink is not null) await gitSink.ComponentsDeletedAsync(s, objectIds, ct, parentTables);
         await using var cmd = s.Command($"""
             DELETE FROM {s.DataTable("solutioncomponent")}
             WHERE objectid IN (SELECT j.id FROM {s.Dialect.JsonRecords("@ids", [new JsonColumn("id", SqlColumnKind.Guid, Path: "$")])} AS j)

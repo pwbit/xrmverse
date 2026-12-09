@@ -1,0 +1,807 @@
+==== a metadata store that is not the server's ====
+  AuditSettingsUpgrade: ! NotSupportedException: The audit settings upgrade needs the metadata store of the server.
+  AccessTeamSettingsUpgrade: ! NotSupportedException: The access team settings upgrade needs the metadata store of the server.
+  ChangeTrackingSettingsUpgrade: ! NotSupportedException: The change tracking settings upgrade needs the metadata store of the server.
+  DuplicateDetectionSettingsUpgrade: ! NotSupportedException: The duplicate detection settings upgrade needs the metadata store of the server.
+  CurrencyColumnsUpgrade: ! NotSupportedException: The currency columns upgrade needs the metadata store of the server.
+  ActivitySettingsUpgrade: ! NotSupportedException: The activity settings upgrade needs the metadata store of the server.
+  QueueSettingsUpgrade: ! NotSupportedException: The queue settings upgrade needs the metadata store of the server.
+==== AuditSettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsAuditEnabled>1</IsAuditEnabled><CanModifyAuditSettings>0</CanModifyAuditSettings></entity>"
+    column new_s2g2user.new_name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}"
+      unmodelled_xml null
+    column new_s2g2user.createdon
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Created On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Created On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"createdon","SchemaName":"CreatedOn","MetadataId":"{column new_s2g2user.createdon}"}"
+      unmodelled_xml "<attribute PhysicalName="createdon"><IsAuditEnabled>1</IsAuditEnabled></attribute>"
+    column new_s2g2user.modifiedon
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Modified On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Modified On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"modifiedon","SchemaName":"ModifiedOn","MetadataId":"{column new_s2g2user.modifiedon}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsAuditEnabled>1</IsAuditEnabled></entity>"
+    table account
+      definition "{"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml null
+    column account.name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","Format":"Text","MaxLength":160,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Account Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Account Name","LanguageCode":1033}},"EntityLogicalName":"account","IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"name","SchemaName":"Name","MetadataId":"{column account.name}"}"
+      unmodelled_xml "<attribute PhysicalName="name"><IsAuditEnabled>0</IsAuditEnabled></attribute>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{id1}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsAuditEnabled>1</IsAuditEnabled></entity>"
+  what the SDK reads answer for the arranged tables:
+    account: no setting
+    account.name: no setting
+    new_s2g2user: no setting
+    new_s2g2user.new_name: no setting
+    new_s2g2user.createdon: no setting
+    new_s2g2user.modifiedon: no setting
+    new_s2g2user_account: no setting, intersect
+    account: without a kept value, true, can be changed
+    account.name: without a kept value, true, can be changed
+    new_s2g2user: without a kept value, false, can be changed
+    new_s2g2user.new_name: without a kept value, true, can be changed
+    new_s2g2user.createdon: without a kept value, false, fixed
+    new_s2g2user.modifiedon: without a kept value, false, fixed
+    new_s2g2user_account: without a kept value, false, fixed
+--- a run with a kept value that is not a flag
+    column new_s2g2user.new_name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}"
+      unmodelled_xml "<attribute PhysicalName="new_name"><IsAuditEnabled></IsAuditEnabled></attribute>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2user.new_name' gives IsAuditEnabled the value '', which is not a flag (1 or 0).
+  rows:
+  (no change)
+--- a run with a kept value that is not a flag
+    column new_s2g2user.new_name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}"
+      unmodelled_xml "<attribute PhysicalName="new_name"><IsAuditEnabled>maybe</IsAuditEnabled></attribute>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2user.new_name' gives IsAuditEnabled the value 'maybe', which is not a flag (1 or 0).
+  rows:
+  (no change)
+--- the value replaced by a flag
+    column new_s2g2user.new_name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}"
+      unmodelled_xml "<attribute PhysicalName="new_name"><IsAuditEnabled>true</IsAuditEnabled></attribute>"
+--- the run
+  done
+  log Warning: IsAuditEnabled of 'new_s2g2user.createdon' is False in xrmverse and cannot change: the kept True is not applied.
+  rows:
+  meta.entity:
+    {table account}: table account
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}
+      unmodelled_xml null
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":true,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanModifyAuditSettings p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  meta.attribute:
+    {column account.name}: column account.name
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","Format":"Text","MaxLength":160,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Account Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Account Name","LanguageCode":1033}},"EntityLogicalName":"account","IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"name","SchemaName":"Name","MetadataId":"{column account.name}"}
+      unmodelled_xml "<attribute PhysicalName="name"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+    {column new_s2g2user.createdon}: column new_s2g2user.createdon
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Created On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Created On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"createdon","SchemaName":"CreatedOn","MetadataId":"{column new_s2g2user.createdon}"}
+      unmodelled_xml "<attribute PhysicalName="createdon"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+    {column new_s2g2user.modifiedon}: column new_s2g2user.modifiedon
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Modified On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Modified On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"modifiedon","SchemaName":"ModifiedOn","MetadataId":"{column new_s2g2user.modifiedon}"}
+      unmodelled_xml null
+    {column new_s2g2user.new_name}: column new_s2g2user.new_name
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}
+      unmodelled_xml "<attribute PhysicalName="new_name"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":true,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanModifyAuditSettings p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    column new_s2g2user.new_name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{column new_s2g2user.new_name}"}"
+      unmodelled_xml "<attribute PhysicalName="new_name"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+    column new_s2g2user.createdon
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Created On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Created On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"createdon","SchemaName":"CreatedOn","MetadataId":"{column new_s2g2user.createdon}"}"
+      unmodelled_xml "<attribute PhysicalName="createdon"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+    column new_s2g2user.modifiedon
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Modified On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Modified On","LanguageCode":1033}},"EntityLogicalName":"new_s2g2user","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"modifiedon","SchemaName":"ModifiedOn","MetadataId":"{column new_s2g2user.modifiedon}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml null
+    column account.name
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","Format":"Text","MaxLength":160,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Account Name","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Account Name","LanguageCode":1033}},"EntityLogicalName":"account","IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"name","SchemaName":"Name","MetadataId":"{column account.name}"}"
+      unmodelled_xml "<attribute PhysicalName="name"><IsAuditEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></attribute>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{id1}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsAuditEnabled>1</IsAuditEnabled></entity>"
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+==== AccessTeamSettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><AutoCreateAccessTeams>1</AutoCreateAccessTeams></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><AutoCreateAccessTeams>true</AutoCreateAccessTeams></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><AutoCreateAccessTeams>0</AutoCreateAccessTeams></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><AutoCreateAccessTeams></AutoCreateAccessTeams></entity>"
+  what the SDK reads answer for the arranged tables:
+    account: allowed
+    contact: allowed
+    new_s2g2org: not allowed
+    new_s2g2user: allowed
+    new_s2g2user_account: not allowed
+--- a run with a kept value that is not a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><AutoCreateAccessTeams>maybe</AutoCreateAccessTeams></entity>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2org' gives AutoCreateAccessTeams the value 'maybe', which is not a flag (1 or 0).
+  rows:
+  (no change)
+--- the value replaced by a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><AutoCreateAccessTeams>1</AutoCreateAccessTeams></entity>"
+--- the run
+  done
+  log Warning: AutoCreateAccessTeams of 'new_s2g2org' is 1 in its kept XML, but only a table owned by a user or a team has access teams: not applied.
+  log Warning: AutoCreateAccessTeams of 'new_s2g2user_account' is 1 in its kept XML, but only a table owned by a user or a team has access teams: not applied.
+  rows:
+  meta.entity:
+    {table account}: table account
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}
+      unmodelled_xml "<entity Name="account"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table contact}: table contact
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}
+      unmodelled_xml "<entity Name="contact"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2org}: table new_s2g2org
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}
+      unmodelled_xml "<entity Name="new_s2g2org"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"AutoCreateAccessTeams":true,"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  meta.attribute:
+    {column team.regardingobjectid}: column team.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding Object","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding Object","LanguageCode":1033}},"EntityLogicalName":"team","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column team.regardingobjectid}"}
+      unmodelled_xml null
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"AutoCreateAccessTeams":true,"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+--- 100 tables owned by a user or a team with access teams (71 made for the case, the setting written in SQL), contact keeps 1
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><AutoCreateAccessTeams>1</AutoCreateAccessTeams></entity>"
+  tables with access teams in the store: 100
+  done
+  log Warning: AutoCreateAccessTeams of 'contact' is 1 in its kept XML, but 100 tables already have it: not applied.
+  rows:
+  (no change)
+  after:
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><AutoCreateAccessTeams p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+==== ChangeTrackingSettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><ChangeTrackingEnabled>1</ChangeTrackingEnabled><CanChangeTrackingBeEnabled>1</CanChangeTrackingBeEnabled></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><ChangeTrackingEnabled>1</ChangeTrackingEnabled></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><ChangeTrackingEnabled></ChangeTrackingEnabled><CanChangeTrackingBeEnabled>1</CanChangeTrackingBeEnabled></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><ChangeTrackingEnabled>true</ChangeTrackingEnabled></entity>"
+    table new_s2g2tracked
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2trackeds","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2tracked","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"new_s2g2tracked","ObjectTypeCode":10003,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2trackedid","SchemaName":"new_s2g2tracked","EntitySetName":"new_s2g2trackeds","MetadataId":"{id1}"}"
+      unmodelled_xml null
+  rows:
+    new_s2g2user: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2org: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2user_account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    contact: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2tracked: meta.change_tracking_table 1 row(s), index on versionnumber no
+  what the SDK reads answer for the arranged tables:
+    account: allowed
+    contact: allowed
+    new_s2g2org: allowed
+    new_s2g2tracked: on
+    new_s2g2user: allowed
+    new_s2g2user_account: not allowed
+--- a run with a kept value that is not a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><ChangeTrackingEnabled>maybe</ChangeTrackingEnabled></entity>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2org' gives ChangeTrackingEnabled the value 'maybe', which is not a flag (1 or 0).
+  rows:
+  (no change)
+--- the value replaced by a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><ChangeTrackingEnabled>0</ChangeTrackingEnabled></entity>"
+--- the run
+  done
+  log Warning: ChangeTrackingEnabled of 'new_s2g2user_account' is 1 in its kept XML, but the table cannot be tracked: not applied.
+  rows:
+  meta.entity:
+    {table account}: table account
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}
+      unmodelled_xml "<entity Name="account"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanChangeTrackingBeEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table contact}: table contact
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}
+      unmodelled_xml "<entity Name="contact"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2org}: table new_s2g2org
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}
+      unmodelled_xml "<entity Name="new_s2g2org"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanChangeTrackingBeEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanChangeTrackingBeEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><CanChangeTrackingBeEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><ChangeTrackingEnabled p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2tracked
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2trackeds","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2tracked","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"ChangeTrackingEnabled":true,"LogicalName":"new_s2g2tracked","ObjectTypeCode":10003,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2trackedid","SchemaName":"new_s2g2tracked","EntitySetName":"new_s2g2trackeds","MetadataId":"{id1}"}"
+      unmodelled_xml null
+  rows:
+    new_s2g2user: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2org: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2user_account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    contact: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2tracked: meta.change_tracking_table 1 row(s), index on versionnumber yes
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    new_s2g2user: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2org: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2user_account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    contact: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2tracked: meta.change_tracking_table 1 row(s), index on versionnumber yes
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    new_s2g2user: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2org: meta.change_tracking_table 0 row(s), index on versionnumber no
+    new_s2g2user_account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    account: meta.change_tracking_table 0 row(s), index on versionnumber no
+    contact: meta.change_tracking_table 1 row(s), index on versionnumber yes
+    new_s2g2tracked: meta.change_tracking_table 1 row(s), index on versionnumber yes
+==== DuplicateDetectionSettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsDuplicateCheckSupported>1</IsDuplicateCheckSupported></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsDuplicateCheckSupported>true</IsDuplicateCheckSupported></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><IsDuplicateCheckSupported></IsDuplicateCheckSupported></entity>"
+  what the SDK reads answer for the arranged tables:
+    account: allowed
+    new_s2g2org: allowed
+    new_s2g2user: allowed
+    new_s2g2user_account: not allowed
+--- a run with a kept value that is not a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsDuplicateCheckSupported>maybe</IsDuplicateCheckSupported></entity>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2org' gives IsDuplicateCheckSupported the value 'maybe', which is not a flag (1 or 0).
+  rows:
+  (no change)
+--- the value replaced by a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsDuplicateCheckSupported>0</IsDuplicateCheckSupported></entity>"
+--- the run
+  done
+  log Warning: IsDuplicateCheckSupported of 'new_s2g2user_account' is 1 in its kept XML, but the table cannot have duplicate detection: not applied.
+  rows:
+  meta.entity:
+    {table account}: table account
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}
+      unmodelled_xml "<entity Name="account"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2org}: table new_s2g2org
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}
+      unmodelled_xml "<entity Name="new_s2g2org"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsDuplicateDetectionEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyduplicatedetectionsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  meta.attribute:
+    {column duplicaterecord.baserecordid}: column duplicaterecord.baserecordid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"EntityLogicalName":"duplicaterecord","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"baserecordid","SchemaName":"BaseRecordId","MetadataId":"{column duplicaterecord.baserecordid}"}
+      unmodelled_xml null
+    {column duplicaterecord.duplicaterecordid}: column duplicaterecord.duplicaterecordid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"EntityLogicalName":"duplicaterecord","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"duplicaterecordid","SchemaName":"DuplicateRecordId","MetadataId":"{column duplicaterecord.duplicaterecordid}"}
+      unmodelled_xml null
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsDuplicateDetectionEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyduplicatedetectionsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><IsDuplicateCheckSupported p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+==== CurrencyColumnsUpgrade ====
+--- the legacy state
+    table new_s2g2money
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2moneys","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2money","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2money","ObjectTypeCode":10003,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2moneyid","SchemaName":"new_s2g2money","EntitySetName":"new_s2g2moneys","MetadataId":"{id1}"}"
+      unmodelled_xml null
+    column new_s2g2money.new_s2g2amount_base
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","MaxValue":922337203685477,"MinValue":-922337203685477,"Precision":2,"IsBaseCurrency":true,"AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"EntityLogicalName":"new_s2g2money","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"new_s2g2amount_base","SchemaName":"new_s2g2amount_Base","MetadataId":"{column new_s2g2money.new_s2g2amount_base}"}"
+      unmodelled_xml null
+    table new_s2g2nav
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2navs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2nav","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2nav","ObjectTypeCode":10004,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2navid","SchemaName":"new_s2g2nav","EntitySetName":"new_s2g2navs","MetadataId":"{id2}"}"
+      unmodelled_xml null
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{id3}"}"
+      unmodelled_xml null
+  rows:
+    data.new_s2g2money has transactioncurrencyid: no, exchangerate: no
+    {money row One}: new_name "One", new_s2g2amount 10.5, new_s2g2amount_base 10.5, versionnumber read
+    {money row Two}: new_name "Two", new_s2g2amount null, new_s2g2amount_base null, versionnumber read
+  what the SDK reads answer for the arranged tables:
+    new_s2g2money: to upgrade
+    new_s2g2nav: up to date
+    new_s2g2org: no money column
+    tables to upgrade: new_s2g2money
+    legacy navigation properties: TransactionCurrency_new_s2g2nav
+--- the run
+  done
+  log Information: Currency columns of 'new_s2g2money' upgraded: 2 rows set to the base currency at rate 1.
+  log Information: Currency relationship 'TransactionCurrency_new_s2g2nav': navigation property renamed to 'transactioncurrencyid' as in Dataverse.
+  rows:
+  meta.attribute:
+    {column new_s2g2money.exchangerate}: column new_s2g2money.exchangerate
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.DecimalAttributeMetadata","MaxValue":100000000000,"MinValue":0.0000000001,"Precision":10,"AttributeType":"Decimal","AttributeTypeName":{"Value":"DecimalType"},"DisplayName":{"LocalizedLabels":[{"Label":"Exchange Rate","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Exchange Rate","LanguageCode":1033}},"EntityLogicalName":"new_s2g2money","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"exchangerate","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"ExchangeRate","MetadataId":"{column new_s2g2money.exchangerate}"}
+      unmodelled_xml null
+    {column new_s2g2money.new_s2g2amount_base}: column new_s2g2money.new_s2g2amount_base
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","MaxValue":922337203685477,"MinValue":-922337203685477,"Precision":4,"PrecisionSource":2,"IsBaseCurrency":true,"AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"EntityLogicalName":"new_s2g2money","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"new_s2g2amount_base","SchemaName":"new_s2g2amount_Base","MetadataId":"{column new_s2g2money.new_s2g2amount_base}"}
+      unmodelled_xml null
+    {column new_s2g2money.transactioncurrencyid}: column new_s2g2money.transactioncurrencyid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["transactioncurrency"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Currency","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Currency","LanguageCode":1033}},"EntityLogicalName":"new_s2g2money","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":true,"IsValidForUpdate":true,"IsSecured":false,"LogicalName":"transactioncurrencyid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"TransactionCurrencyId","MetadataId":"{column new_s2g2money.transactioncurrencyid}"}
+      unmodelled_xml null
+  meta.relationship:
+    {relationship TransactionCurrency_new_s2g2money}: relationship TransactionCurrency_new_s2g2money
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"Restrict","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"transactioncurrencyid","ReferencedEntity":"transactioncurrency","ReferencingAttribute":"transactioncurrencyid","ReferencingEntity":"new_s2g2money","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"TransactionCurrency_new_s2g2money","ReferencingEntityNavigationPropertyName":"transactioncurrencyid","IsCustomRelationship":false,"SchemaName":"TransactionCurrency_new_s2g2money","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship TransactionCurrency_new_s2g2money}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship TransactionCurrency_new_s2g2nav}: relationship TransactionCurrency_new_s2g2nav
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"Restrict","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"transactioncurrencyid","ReferencedEntity":"transactioncurrency","ReferencingAttribute":"transactioncurrencyid","ReferencingEntity":"new_s2g2nav","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"TransactionCurrency_new_s2g2nav","ReferencingEntityNavigationPropertyName":"transactioncurrencyid","IsCustomRelationship":false,"SchemaName":"TransactionCurrency_new_s2g2nav","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship TransactionCurrency_new_s2g2nav}"}
+      unmodelled_xml null
+      associated_menu_xml null
+  the arranged tables and columns:
+    table new_s2g2money
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2moneys","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2money","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2money","ObjectTypeCode":10003,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2moneyid","SchemaName":"new_s2g2money","EntitySetName":"new_s2g2moneys","MetadataId":"{id1}"}"
+      unmodelled_xml null
+    column new_s2g2money.new_s2g2amount_base
+      definition "{"@odata.type":"Microsoft.Dynamics.CRM.MoneyAttributeMetadata","MaxValue":922337203685477,"MinValue":-922337203685477,"Precision":4,"PrecisionSource":2,"IsBaseCurrency":true,"AttributeType":"Money","AttributeTypeName":{"Value":"MoneyType"},"EntityLogicalName":"new_s2g2money","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"new_s2g2amount_base","SchemaName":"new_s2g2amount_Base","MetadataId":"{column new_s2g2money.new_s2g2amount_base}"}"
+      unmodelled_xml null
+    table new_s2g2nav
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2navs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2nav","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2nav","ObjectTypeCode":10004,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2navid","SchemaName":"new_s2g2nav","EntitySetName":"new_s2g2navs","MetadataId":"{id2}"}"
+      unmodelled_xml null
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{id3}"}"
+      unmodelled_xml null
+  rows:
+    data.new_s2g2money has transactioncurrencyid: yes, exchangerate: yes
+    {money row One}: new_name "One", new_s2g2amount 10.5, new_s2g2amount_base 10.5, transactioncurrencyid {base currency}, exchangerate 1, versionnumber changed
+    {money row Two}: new_name "Two", new_s2g2amount null, new_s2g2amount_base null, transactioncurrencyid {base currency}, exchangerate 1, versionnumber changed
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    data.new_s2g2money has transactioncurrencyid: yes, exchangerate: yes
+    {money row One}: new_name "One", new_s2g2amount 10.5, new_s2g2amount_base 10.5, transactioncurrencyid {base currency}, exchangerate 1, versionnumber unchanged
+    {money row Two}: new_name "Two", new_s2g2amount null, new_s2g2amount_base null, transactioncurrencyid {base currency}, exchangerate 1, versionnumber unchanged
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    data.new_s2g2money has transactioncurrencyid: yes, exchangerate: yes
+    {money row One}: new_name "One", new_s2g2amount 10.5, new_s2g2amount_base 10.5, transactioncurrencyid {base currency}, exchangerate 1, versionnumber unchanged
+    {money row Two}: new_name "Two", new_s2g2amount null, new_s2g2amount_base null, transactioncurrencyid {base currency}, exchangerate 1, versionnumber unchanged
+==== ActivitySettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><HasRelatedActivities>1</HasRelatedActivities><HasRelatedNotes>true</HasRelatedNotes><ActivityTypeMask>4212</ActivityTypeMask></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml null
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><HasRelatedActivities>0</HasRelatedActivities></entity>"
+    table annotation
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}"
+      unmodelled_xml "<entity Name="annotation"><HasRelatedNotes>1</HasRelatedNotes></entity>"
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><HasRelatedActivities>1</HasRelatedActivities></entity>"
+    table email
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}"
+      unmodelled_xml "<entity Name="email"><ActivityTypeMask>1</ActivityTypeMask></entity>"
+    table task
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}"
+      unmodelled_xml "<entity Name="task"><ActivityTypeMask>99</ActivityTypeMask></entity>"
+  what the SDK reads answer for the arranged tables:
+    account: activities true, notes true, type mask none, activities refused: no, notes refused: no
+    annotation: activities false, notes false, type mask none, activities refused: HasActivities cannot be enabled on entity 'annotation': an activity, an activity party or a note cannot be the regarding record of activities., notes refused: HasNotes cannot be enabled on entity 'annotation': an activity party or a note cannot have notes.
+    email: activities false, notes true, type mask none, activities refused: HasActivities cannot be enabled on entity 'email': an activity, an activity party or a note cannot be the regarding record of activities., notes refused: no
+    new_s2g2org: activities false, notes false, type mask none, activities refused: no, notes refused: no
+    new_s2g2user: activities false, notes false, type mask none, activities refused: no, notes refused: no
+    new_s2g2user_account: activities false, notes false, type mask none, activities refused: HasActivities cannot be enabled on entity 'new_s2g2user_account': it is an intersect entity., notes refused: HasNotes cannot be enabled on entity 'new_s2g2user_account': it is an intersect entity.
+    task: activities false, notes true, type mask none, activities refused: HasActivities cannot be enabled on entity 'task': an activity, an activity party or a note cannot be the regarding record of activities., notes refused: no
+--- a run with a kept value that is not a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><HasRelatedActivities>0</HasRelatedActivities><HasRelatedNotes>maybe</HasRelatedNotes></entity>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2org' gives HasRelatedNotes the value 'maybe', which is not a flag (1 or 0).
+  log Warning: HasRelatedActivities of 'account' is 0 in its kept XML, but the table has the setting, which stays on.
+  log Warning: HasRelatedNotes of 'annotation' is 1 in its kept XML, but it is not applied: HasNotes cannot be enabled on entity 'annotation': an activity party or a note cannot have notes.
+  log Warning: ActivityTypeMask of 'email' is '1' in its kept XML; it is not kept: the export writes the table's own value ('(null)').
+  rows:
+  (no change)
+--- the value replaced by a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><HasRelatedActivities>0</HasRelatedActivities><HasRelatedNotes></HasRelatedNotes></entity>"
+--- the run
+  done
+  log Warning: HasRelatedActivities of 'account' is 0 in its kept XML, but the table has the setting, which stays on.
+  log Warning: HasRelatedNotes of 'annotation' is 1 in its kept XML, but it is not applied: HasNotes cannot be enabled on entity 'annotation': an activity party or a note cannot have notes.
+  log Warning: ActivityTypeMask of 'email' is '1' in its kept XML; it is not kept: the export writes the table's own value ('(null)').
+  log Warning: ActivityTypeMask of 'new_s2g2user' is '4212' in its kept XML; it is not kept: the export writes the table's own value ('').
+  log Warning: HasRelatedActivities of 'new_s2g2user_account' is 1 in its kept XML, but it is not applied: HasActivities cannot be enabled on entity 'new_s2g2user_account': it is an intersect entity.
+  log Warning: ActivityTypeMask of 'task' is '99' in its kept XML; it is not kept: the export writes the table's own value ('(null)').
+  rows:
+  meta.entity:
+    {table account}: table account
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}
+      unmodelled_xml "<entity Name="account"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table annotation}: table annotation
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}
+      unmodelled_xml "<entity Name="annotation"><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table email}: table email
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}
+      unmodelled_xml "<entity Name="email"><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2org}: table new_s2g2org
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}
+      unmodelled_xml "<entity Name="new_s2g2org"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","HasNotes":true,"HasActivities":true,"MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table task}: table task
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}
+      unmodelled_xml "<entity Name="task"><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  meta.attribute:
+    {column activitypointer.regardingobjectid}: column activitypointer.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"activitypointer","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column activitypointer.regardingobjectid}"}
+      unmodelled_xml null
+    {column annotation.objectid}: column annotation.objectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","appointment","contact","email","phonecall","task","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"annotation","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"objectid","SchemaName":"ObjectId","MetadataId":"{column annotation.objectid}"}
+      unmodelled_xml null
+    {column appointment.regardingobjectid}: column appointment.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"appointment","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column appointment.regardingobjectid}"}
+      unmodelled_xml null
+    {column email.regardingobjectid}: column email.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"email","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column email.regardingobjectid}"}
+      unmodelled_xml null
+    {column phonecall.regardingobjectid}: column phonecall.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"phonecall","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column phonecall.regardingobjectid}"}
+      unmodelled_xml null
+    {column post.regardingobjectid}: column post.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","appointment","contact","email","phonecall","task","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"post","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":false},"SchemaName":"RegardingObjectId","MetadataId":"{column post.regardingobjectid}"}
+      unmodelled_xml null
+    {column postregarding.regardingobjectid}: column postregarding.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","appointment","contact","email","phonecall","task","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"postregarding","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":false},"SchemaName":"RegardingObjectId","MetadataId":"{column postregarding.regardingobjectid}"}
+      unmodelled_xml null
+    {column task.regardingobjectid}: column task.regardingobjectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact","new_s2g2user"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Regarding","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Regarding","LanguageCode":1033}},"EntityLogicalName":"task","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"regardingobjectid","SchemaName":"RegardingObjectId","MetadataId":"{column task.regardingobjectid}"}
+      unmodelled_xml null
+  meta.relationship:
+    {relationship new_s2g2user_ActivityPointers}: relationship new_s2g2user_ActivityPointers
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"RemoveLink","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"activitypointer","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_ActivityPointers","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user","IsCustomRelationship":false,"SchemaName":"new_s2g2user_ActivityPointers","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_ActivityPointers}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_Annotations}: relationship new_s2g2user_Annotations
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"Cascade","Delete":"Cascade","Archive":"NoCascade","Merge":"NoCascade","Reparent":"Cascade","Share":"Cascade","Unshare":"Cascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"objectid","ReferencingEntity":"annotation","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_Annotations","ReferencingEntityNavigationPropertyName":"objectid_new_s2g2user","IsCustomRelationship":false,"SchemaName":"new_s2g2user_Annotations","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_Annotations}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_Appointments}: relationship new_s2g2user_Appointments
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"Cascade","Delete":"Cascade","Archive":"NoCascade","Merge":"Cascade","Reparent":"Cascade","Share":"Cascade","Unshare":"Cascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"appointment","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_Appointments","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user_appointment","IsCustomRelationship":false,"SchemaName":"new_s2g2user_Appointments","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_Appointments}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_Emails}: relationship new_s2g2user_Emails
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"Cascade","Delete":"Cascade","Archive":"NoCascade","Merge":"Cascade","Reparent":"Cascade","Share":"Cascade","Unshare":"Cascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"email","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_Emails","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user_email","IsCustomRelationship":false,"SchemaName":"new_s2g2user_Emails","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_Emails}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_Phonecalls}: relationship new_s2g2user_Phonecalls
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"Cascade","Delete":"Cascade","Archive":"NoCascade","Merge":"Cascade","Reparent":"Cascade","Share":"Cascade","Unshare":"Cascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"phonecall","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_Phonecalls","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user_phonecall","IsCustomRelationship":false,"SchemaName":"new_s2g2user_Phonecalls","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_Phonecalls}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_PostRegardings}: relationship new_s2g2user_PostRegardings
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"Cascade","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"postregarding","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_PostRegardings","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user","IsCustomRelationship":false,"SchemaName":"new_s2g2user_PostRegardings","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_PostRegardings}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_Tasks}: relationship new_s2g2user_Tasks
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"Cascade","Delete":"Cascade","Archive":"NoCascade","Merge":"Cascade","Reparent":"Cascade","Share":"Cascade","Unshare":"Cascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"regardingobjectid","ReferencingEntity":"task","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_Tasks","ReferencingEntityNavigationPropertyName":"regardingobjectid_new_s2g2user_task","IsCustomRelationship":false,"SchemaName":"new_s2g2user_Tasks","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_Tasks}"}
+      unmodelled_xml null
+      associated_menu_xml null
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","HasNotes":true,"HasActivities":true,"MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table account
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"account","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":1,"OwnershipType":"UserOwned","PrimaryNameAttribute":"name","PrimaryIdAttribute":"accountid","SchemaName":"Account","EntitySetName":"accounts","HasNotes":true,"HasActivities":true,"MetadataId":"{table account}"}"
+      unmodelled_xml "<entity Name="account"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table annotation
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}"
+      unmodelled_xml "<entity Name="annotation"><HasRelatedNotes p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><HasRelatedActivities p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table email
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}"
+      unmodelled_xml "<entity Name="email"><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table task
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}"
+      unmodelled_xml "<entity Name="task"><ActivityTypeMask p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+==== QueueSettingsUpgrade ====
+--- the legacy state
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsValidForQueue>1</IsValidForQueue></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml null
+    table email
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}"
+      unmodelled_xml "<entity Name="email"><IsValidForQueue>0</IsValidForQueue></entity>"
+    table task
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsValidForQueue>1</IsValidForQueue></entity>"
+    table annotation
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}"
+      unmodelled_xml "<entity Name="annotation"><IsValidForQueue>true</IsValidForQueue></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><IsValidForQueue></IsValidForQueue></entity>"
+  rows:
+    user without a queue: queueid null
+    owner team without a queue: queueid null
+    access team: queueid null
+  what the SDK reads answer for the arranged tables:
+    annotation: on false, value none, activity table false, refused: IsValidForQueue cannot be enabled on entity 'annotation': a queue, a queue item, the activity pointer, an activity party or a note cannot be put in a queue.
+    contact: on false, value none, activity table false, refused: no
+    email: on true, value set, activity table true, refused: no
+    new_s2g2org: on false, value none, activity table false, refused: no
+    new_s2g2user: on false, value none, activity table false, refused: no
+    new_s2g2user_account: on false, value none, activity table false, refused: IsValidForQueue cannot be enabled on entity 'new_s2g2user_account': it is an intersect entity.
+    task: on false, value none, activity table true, refused: no
+    the default queues read: queue queueid, user type 8, team type 9, membership queuemembership queuemembershipid
+--- a run with a kept value that is not a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsValidForQueue>maybe</IsValidForQueue></entity>"
+  ! InvalidOperationException: The kept XML of 'new_s2g2org' gives IsValidForQueue the value 'maybe', which is not a flag (1 or 0).
+  log Warning: IsValidForQueue of 'annotation' is 1 in its kept XML, but it is not applied: IsValidForQueue cannot be enabled on entity 'annotation': a queue, a queue item, the activity pointer, an activity party or a note cannot be put in a queue.
+  log Warning: IsValidForQueue of 'email' is 0 in its kept XML, but the table has the setting, which stays on.
+  rows:
+  (no change)
+--- the value replaced by a flag
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsValidForQueue>0</IsValidForQueue></entity>"
+--- the run
+  done
+  log Warning: IsValidForQueue of 'annotation' is 1 in its kept XML, but it is not applied: IsValidForQueue cannot be enabled on entity 'annotation': a queue, a queue item, the activity pointer, an activity party or a note cannot be put in a queue.
+  log Warning: IsValidForQueue of 'email' is 0 in its kept XML, but the table has the setting, which stays on.
+  log Warning: IsValidForQueue of 'new_s2g2user_account' is 1 in its kept XML, but it is not applied: IsValidForQueue cannot be enabled on entity 'new_s2g2user_account': it is an intersect entity.
+  rows:
+  meta.entity:
+    {table annotation}: table annotation
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}
+      unmodelled_xml "<entity Name="annotation"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table contact}: table contact
+      definition {"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}
+      unmodelled_xml "<entity Name="contact"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table email}: table email
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}
+      unmodelled_xml "<entity Name="email"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2org}: table new_s2g2org
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}
+      unmodelled_xml "<entity Name="new_s2g2org"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user_account}: table new_s2g2user_account
+      definition {"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table new_s2g2user}: table new_s2g2user
+      definition {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}
+      unmodelled_xml "<entity Name="new_s2g2user"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    {table task}: table task
+      definition {"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}
+      unmodelled_xml null
+  meta.attribute:
+    {column queueitem.objectid}: column queueitem.objectid
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["activitypointer","appointment","email","phonecall","new_s2g2user","task"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Object","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Object","LanguageCode":1033}},"EntityLogicalName":"queueitem","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"objectid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":false},"SchemaName":"ObjectId","MetadataId":"{column queueitem.objectid}"}
+      unmodelled_xml null
+  meta.relationship:
+    {relationship Task_QueueItem}: relationship Task_QueueItem
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"Cascade","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"activityid","ReferencedEntity":"task","ReferencingAttribute":"objectid","ReferencingEntity":"queueitem","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"Task_QueueItem","ReferencingEntityNavigationPropertyName":"objectid_task","IsCustomRelationship":false,"SchemaName":"Task_QueueItem","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship Task_QueueItem}"}
+      unmodelled_xml null
+      associated_menu_xml null
+    {relationship new_s2g2user_QueueItems}: relationship new_s2g2user_QueueItems
+      definition {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Assign":"NoCascade","Delete":"Cascade","Archive":"NoCascade","Merge":"NoCascade","Reparent":"NoCascade","Share":"NoCascade","Unshare":"NoCascade","RollupView":"NoCascade"},"ReferencedAttribute":"new_s2g2userid","ReferencedEntity":"new_s2g2user","ReferencingAttribute":"objectid","ReferencingEntity":"queueitem","IsHierarchical":false,"ReferencedEntityNavigationPropertyName":"new_s2g2user_QueueItems","ReferencingEntityNavigationPropertyName":"objectid_new_s2g2user","IsCustomRelationship":false,"SchemaName":"new_s2g2user_QueueItems","RelationshipType":"OneToManyRelationship","MetadataId":"{relationship new_s2g2user_QueueItems}"}
+      unmodelled_xml null
+      associated_menu_xml null
+  the arranged tables and columns:
+    table new_s2g2user
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2users","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2user","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"new_s2g2user","ObjectTypeCode":10000,"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2userid","SchemaName":"new_s2g2user","EntitySetName":"new_s2g2users","MetadataId":"{table new_s2g2user}"}"
+      unmodelled_xml "<entity Name="new_s2g2user"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table new_s2g2org
+      definition "{"DisplayCollectionName":{"LocalizedLabels":[{"Label":"new_s2g2orgs","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"new_s2g2org","LanguageCode":1033}]},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"new_s2g2org","ObjectTypeCode":10001,"OwnershipType":"OrganizationOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_s2g2orgid","SchemaName":"new_s2g2org","EntitySetName":"new_s2g2orgs","MetadataId":"{table new_s2g2org}"}"
+      unmodelled_xml "<entity Name="new_s2g2org"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table email
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Email","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Email","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"email","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4202,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Email","EntitySetName":"emails","HasNotes":true,"HasActivities":false,"MetadataId":"{table email}"}"
+      unmodelled_xml "<entity Name="email"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table task
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Task","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Task","LanguageCode":1033}},"IsActivity":true,"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"task","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":4212,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"activityid","SchemaName":"Task","EntitySetName":"tasks","HasNotes":true,"HasActivities":false,"MetadataId":"{table task}"}"
+      unmodelled_xml null
+    table new_s2g2user_account
+      definition "{"IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsIntersect":true,"LogicalName":"new_s2g2user_account","ObjectTypeCode":10002,"OwnershipType":"OrganizationOwned","PrimaryIdAttribute":"new_s2g2user_accountid","SchemaName":"new_s2g2user_account","EntitySetName":"new_s2g2user_accounts","MetadataId":"{table new_s2g2user_account}"}"
+      unmodelled_xml "<entity Name="new_s2g2user_account"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table annotation
+      definition "{"DisplayName":{"LocalizedLabels":[{"Label":"Note","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Note","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"annotation","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":5,"OwnershipType":"UserOwned","PrimaryNameAttribute":"subject","PrimaryIdAttribute":"annotationid","SchemaName":"Annotation","EntitySetName":"annotations","MetadataId":"{table annotation}"}"
+      unmodelled_xml "<entity Name="annotation"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+    table contact
+      definition "{"IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"LogicalName":"contact","ManyToManyRelationships":[],"ManyToOneRelationships":[],"OneToManyRelationships":[],"ObjectTypeCode":2,"OwnershipType":"UserOwned","PrimaryNameAttribute":"fullname","PrimaryIdAttribute":"contactid","SchemaName":"Contact","EntitySetName":"contacts","HasNotes":true,"HasActivities":true,"MetadataId":"{table contact}"}"
+      unmodelled_xml "<entity Name="contact"><IsValidForQueue p2:m="c" xmlns:p2="urn:xrmverse:unmodelled" /></entity>"
+  rows:
+    user without a queue: queueid {queue of user without a queue}
+      queue {queue of user without a queue}: name "<s2g2 user without a queue>", queueviewtype 1, queuetypecode 1, ownerid {user without a queue}, owneridtype 8, owninguser {user without a queue}, owningteam null, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+      member of {queue of user without a queue}, statecode 0, statuscode 1
+    owner team without a queue: queueid {queue of owner team without a queue}
+      queue {queue of owner team without a queue}: name "<s2g2 owner team>", queueviewtype 1, queuetypecode 1, ownerid {owner team without a queue}, owneridtype 9, owninguser null, owningteam {owner team without a queue}, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+    access team: queueid null
+--- a second run, on the same store
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    user without a queue: queueid {queue of user without a queue}
+      queue {queue of user without a queue}: name "<s2g2 user without a queue>", queueviewtype 1, queuetypecode 1, ownerid {user without a queue}, owneridtype 8, owninguser {user without a queue}, owningteam null, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+      member of {queue of user without a queue}, statecode 0, statuscode 1
+    owner team without a queue: queueid {queue of owner team without a queue}
+      queue {queue of owner team without a queue}: name "<s2g2 owner team>", queueviewtype 1, queuetypecode 1, ownerid {owner team without a queue}, owneridtype 9, owninguser null, owningteam {owner team without a queue}, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+    access team: queueid null
+--- a run on the store loaded again
+  done
+  rows:
+  (no change)
+  version stamp unchanged
+  rows:
+    user without a queue: queueid {queue of user without a queue}
+      queue {queue of user without a queue}: name "<s2g2 user without a queue>", queueviewtype 1, queuetypecode 1, ownerid {user without a queue}, owneridtype 8, owninguser {user without a queue}, owningteam null, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+      member of {queue of user without a queue}, statecode 0, statuscode 1
+    owner team without a queue: queueid {queue of owner team without a queue}
+      queue {queue of owner team without a queue}: name "<s2g2 owner team>", queueviewtype 1, queuetypecode 1, ownerid {owner team without a queue}, owneridtype 9, owninguser null, owningteam {owner team without a queue}, owningbusinessunit {businessunit}, statecode 0, statuscode 1
+    access team: queueid null

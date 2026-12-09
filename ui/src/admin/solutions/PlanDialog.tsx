@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { t } from '../../shell/i18n/t';
 import { useNotify } from '../../shell/notify/Notifications';
+import { cancelPlan, cancelSession, type CancelPlan } from '../git/gitApi';
 import { componentTypeLabel } from './componentTypes';
 
 /** The answer of `POST /admin/solutions/{name}/uninstall` and `/promote`. */
@@ -22,6 +23,10 @@ export interface SolutionPlan {
   deleted: { type: number; name: string }[];
   kept: { type: number; name: string; reason?: string }[];
   restored: string[];
+  /** What a Git session cancel changes back (X.17c): components both the organization and main have, whose definitions differ. Absent for uninstall and promote. */
+  changed?: { type: number; name: string }[];
+  /** The head of the bound branch a cancel plan was made from (X.17c); sent back with the cancel. */
+  mainCommit?: string;
   dataLoss: { table: string; column?: string | null; rows: number }[];
 }
 
@@ -40,6 +45,10 @@ export interface PlanDialogLabels {
  * plans again under its lock and answers 409 when that plan drops anything not in `expectedDataLoss` (and 400 when it drops
  * data with `dropData: false`); on either, the dialog shows the error and loads the plan again, so the user confirms what
  * is now lost.
+ *
+ * `action: 'cancel'` (X.17c) is the cancel of a Git edit session: the plan is `GET git/sessions/{solution}/cancel-plan` (with the
+ * components it `changed`), the confirm posts the data loss and the `mainCommit` of the plan shown, and a 409 that carries a fresh plan shows it again to be confirmed;
+ * any other failure (a 409 without a plan too) is shown as an error and the plan is read again.
  */
 export function PlanDialog({
   action,
@@ -47,14 +56,15 @@ export function PlanDialog({
   labels,
   onClose,
 }: {
-  action: 'uninstall' | 'promote';
+  action: 'uninstall' | 'promote' | 'cancel';
   solutionName: string;
   labels: PlanDialogLabels;
   onClose: (changed: boolean) => void;
 }) {
   const { api } = useAuth();
   const notify = useNotify();
-  const path = `solutions/${encodeURIComponent(solutionName)}/${action}`;
+  // The admin route of uninstall and promote; the cancel of a Git session has its own calls (git/gitApi.ts).
+  const path = action === 'cancel' ? undefined : `solutions/${encodeURIComponent(solutionName)}/${action}`;
   const [plan, setPlan] = useState<SolutionPlan>();
   const [error, setError] = useState<string>();
   const [acknowledged, setAcknowledged] = useState(false);
@@ -65,21 +75,35 @@ export function PlanDialog({
   useEffect(() => {
     if (!api) return;
     let live = true;
-    api
-      .admin<SolutionPlan>('POST', path, { dropData: false, dryRun: true })
+    (path === undefined ? cancelPlan(api, solutionName) : api.admin<SolutionPlan>('POST', path, { dropData: false, dryRun: true }))
       .then((p) => live && setPlan(p))
       .catch((e) => live && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       live = false;
     };
-  }, [api, path, revision]);
+  }, [api, path, revision, solutionName]);
 
   const loss = plan?.dataLoss ?? [];
   async function confirm() {
     if (!api || !plan) return;
     setBusy(true);
     try {
-      await api.admin<SolutionPlan>('POST', path, {
+      if (action === 'cancel') {
+        const again = await cancelSession(api, solutionName, plan as CancelPlan);
+        if (again) {
+          // Main moved, or the data loss changed, since the plan was shown: the fresh plan is shown, to be confirmed again.
+          setBusy(false);
+          setAcknowledged(false);
+          setError(undefined);
+          setPlan(again.plan);
+          notify.error(new Error(again.message));
+          return;
+        }
+        notify.success(labels.done);
+        onClose(true);
+        return;
+      }
+      await api.admin<SolutionPlan>('POST', path!, {
         dropData: loss.length > 0,
         dryRun: false,
         expectedDataLoss: loss.map((l) => ({ table: l.table, column: l.column ?? null })),
@@ -124,7 +148,21 @@ export function PlanDialog({
                     ))}
                   </ul>
                 )}
-                <h4>{t('solutions.plan.restored', { count: plan.restored.length })}</h4>
+                {plan.changed && (
+                  <>
+                    <h4>{t('solutions.plan.changed', { count: plan.changed.length })}</h4>
+                    {plan.changed.length === 0 ? (
+                      <p>{t('solutions.plan.none')}</p>
+                    ) : (
+                      <ul>
+                        {plan.changed.map((c, i) => (
+                          <li key={i}>{t('solutions.plan.item', { name: c.name, type: componentTypeLabel(c.type) })}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                )}
+                <h4>{t(action === 'cancel' ? 'git.cancel.restored' : 'solutions.plan.restored', { count: plan.restored.length })}</h4>
                 {plan.restored.length === 0 ? (
                   <p>{t('solutions.plan.none')}</p>
                 ) : (

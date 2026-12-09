@@ -712,5 +712,20 @@ describe('TableDetail choice colours', () => {
     await user.click(screen.getByRole('button', { name: en['common.cancel'] }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
+  it('shows the columns read-only with a banner when another user\'s Git edit session locks the table (X.17c)', async () => {
+    const TABLE_ID = 'cccccccc-0000-0000-0000-000000000009';
+    const asked: string[] = [];
+    server.use(
+      onPath('get', "EntityDefinitions(LogicalName='xv_project')", () => HttpResponse.json({ ...project, MetadataId: TABLE_ID })),
+      http.get('*/authoring/git/locks/1/:id', ({ params }) => {
+        asked.push(String(params.id));
+        return HttpResponse.json({ locked: true, solution: 'Orbit', owner: 'Grace Hopper', mine: false });
+      }),
+    );
+    render(<App initialEntries={['/manage/tables/xv_project']} />);
+    expect(await screen.findByText(/locked by the Git edit session of the solution "Orbit" started by Grace Hopper/)).toBeInTheDocument();
+    expect(asked).toEqual([TABLE_ID]);
+    expect(screen.queryByRole('button', { name: en['column.add.open'] })).not.toBeInTheDocument();
+  });
 });
 

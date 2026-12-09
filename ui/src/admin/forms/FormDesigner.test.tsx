@@ -1171,3 +1171,37 @@ describe('FormDesigner', () => {
     });
   });
 });
+
+describe('FormDesigner under a Git edit session lock (X.17c)', () => {
+  const lockAnswer = (mine: boolean) =>
+    server.use(
+      http.get('*/authoring/git/locks/60/:id', ({ params }) => {
+        lockedIds.push(String(params.id));
+        return HttpResponse.json({ locked: true, solution: 'Orbit', owner: 'Grace Hopper', mine });
+      }),
+    );
+  let lockedIds: string[];
+  beforeEach(() => {
+    lockedIds = [];
+  });
+
+  it('is read-only with a banner when another user locks the form: no Save, fields disabled', async () => {
+    lockAnswer(false);
+    open();
+    const banner = await screen.findByText(en['git.lock.banner'].replace('{solution}', 'Orbit').replace('{owner}', 'Grace Hopper'));
+    expect(banner).toBeInTheDocument();
+    expect(lockedIds).toEqual([ID]);
+    expect(await nameInput()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: en['forms.designer.save'] })).not.toBeInTheDocument();
+    expect(screen.queryByText(en['forms.designer.notDesigned'])).not.toBeInTheDocument();
+  }, 15_000);
+
+  it('stays editable, without a banner, when the session is the caller\'s own', async () => {
+    lockAnswer(true);
+    open();
+    expect(await nameInput()).toBeEnabled();
+    await waitFor(() => expect(lockedIds).toEqual([ID]));
+    expect(screen.queryByText(/Git edit session of the solution/)).not.toBeInTheDocument();
+    expect(saveButton()).toBeEnabled();
+  }, 15_000);
+});

@@ -1,6 +1,6 @@
 ---
 name: xrmd-solutions
-description: Package and move customizations between xrmverse organizations with xrmd solution commands - create unmanaged solutions, add components, export, import (update, upgrade, stage and promote), publish, uninstall managed solutions, delete solutions and inspect component layers. Use this whenever someone wants to import a Dataverse/Power Apps solution zip into xrmverse, export or deploy a solution from dev to test or prod, upgrade a managed solution, find out which solution owns a component or why a customization is not showing, or remove a solution, keep a solution in git as source files, check that a repository folder matches an organization, or pull an organization's changes into a folder (unpack, pack, diff, sync), even if they just say "deploy my solution" or "bring this zip over".
+description: Package and move customizations between xrmverse organizations with xrmd solution commands - create unmanaged solutions, add components, export, import (update, upgrade, stage and promote), publish, uninstall managed solutions, delete solutions and inspect component layers. Use this whenever someone wants to import a Dataverse/Power Apps solution zip into xrmverse, export or deploy a solution from dev to test or prod, upgrade a managed solution, find out which solution owns a component or why a customization is not showing, or remove a solution, keep a solution in git as source files, check that a repository folder matches an organization, or pull an organization's changes into a folder (unpack, pack, diff, sync), bind a solution to a Git repository and edit it in a session (start, finish, cancel, checks, scan), even if they just say "deploy my solution" or "bring this zip over".
 ---
 
 # xrmd: solutions
@@ -105,6 +105,54 @@ Exit codes here: 9 differences (`diff` only), 5 the solution has a component the
 business rules, business process flows, `.resx` and others; nothing is written), 2 a managed zip or
 a bad folder, 4 solution not found, 3 not allowed, 6 unreachable. A folder first written by Dataverse's tools shows
 differences until one `sync`; run it once after the first import and commit the result.
+
+## Git-connected solutions: bind, session, finish or cancel
+
+An unmanaged solution bound to a Git repository is edited in an **edit session**: every change goes to a session branch and
+the session ends with a pull request, or is cancelled back to the bound branch. xrmverse never writes the bound branch and
+never merges. Development and test organizations only; the bound branch must be protected on the host.
+
+```bash
+xrmd solution git bind AcmeCore --remote https://github.com/acme/core.git --token-file ./token.txt   # System Administrator
+xrmd solution git checks AcmeCore                      # propose the required checks file as a pull request (once per repository)
+xrmd solution session start AcmeCore                   # lock the solution for you, create the session branch
+# ... edit with the designers, apply, import, as usual: each change is committed to the session branch ...
+xrmd solution session status AcmeCore                  # queued, held and failed commits, last error, pull request
+xrmd solution session finish AcmeCore --wait 120       # open the pull request; exit 0 prints its URL
+xrmd solution session cancel AcmeCore --plan           # or: see what going back to the bound branch would do
+xrmd solution session cancel AcmeCore                  # restore the organization to the bound branch, release the lock
+xrmd solution session break AcmeCore                   # administrator: release a stuck session
+```
+
+| Situation | What to do |
+|---|---|
+| Work is done | `session finish --wait 120`; give the user the pull request URL; people merge it |
+| Work went wrong | `session cancel --plan`, show it to the user, then `session cancel`; add `--expect-data-loss <table>=<rows>` (or `<table>.<column>=<rows>`) for each data loss the plan lists only after the user agreed |
+| Finish exit 2 with conflicts | resolve on the host, or `session finish --with-conflicts` to open the pull request from the session branch |
+| A secret was found (held commit) | remove it from the component; the path and line are in `session status`, never the value |
+| Someone else's change is refused with 409 "in an edit session of ..." | the solution is locked by its owner; wait for the session, or an administrator runs `session break` |
+| Session stays `cancelling` (the server stopped during a cancel) or a push by someone else failed | `session break` (System Administrator only: a session owner who is not one asks an administrator), then start a new session |
+| Cancel failed or refused (409 naming another solution's session, 403) | Nothing changed and the session is `active` again: read `session status`, fix the cause (that other session ends, or the owner gets `prvImportCustomization`), cancel again |
+
+Rules for an agent: a cancel deletes what the bound branch lacks and can drop data, so always show `--plan` first and never add
+`--expect-data-loss` or `--yes` without the user's agreement. A `finishing` session cannot be cancelled. Do not edit components
+of a solution another user holds in a session: the server refuses it, System Administrators included.
+
+Required checks: `xrmd solution git checks <solution>` writes one CI file per repository and branch (covering every bound
+solution) to the branch `xrmverse/checks` and opens a pull request; merge it, then make the check `xrmverse-solution-checks`
+required on the host (Azure DevOps: a build validation whose display name is exactly that; GitLab: add the `include` line from
+the pull request body to the root `.gitlab-ci.yml`). `xrmd server doctor` (`gitChecks:`) and `session status` (`checksRequired`)
+tell whether it is required.
+
+Offline checks on a folder (no server, usable in CI):
+
+```bash
+xrmd solution scan ./src/AcmeCore                                       # exit 0 clean, 9 findings (path, line, rule), 2 no folder
+xrmd solution build apps/Core/app.yaml --verify-folder ./src/AcmeCore   # exit 0 the folder matches the definition, 9 drift
+```
+
+`--verify-folder` reads the `app.lock` beside `app.yaml`; `build --import` and `describe --sync` rewrite the lock without the
+keys the server added (`excused`, `snapshot`), so run the check on a lock a session wrote.
 
 ## Remove
 

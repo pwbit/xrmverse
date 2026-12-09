@@ -34,7 +34,7 @@ afterEach(() => sessionStorage.clear());
 describe('AboutPage', () => {
   it('shows_the_product_name_trademark_notice_license_third_party_line_and_security_link', async () => {
     render(<App initialEntries={['/manage/about']} />);
-    expect(await screen.findByRole('heading', { name: 'XRMverse' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'xrmverse' })).toBeInTheDocument();
     expect(screen.getByText(NOTICE)).toBeInTheDocument();
     expect(en['about.notice']).toBe(NOTICE);
     expect(

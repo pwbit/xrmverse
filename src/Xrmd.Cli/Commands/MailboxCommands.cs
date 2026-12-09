@@ -408,7 +408,7 @@ public static class MailboxCommands
             throw new CliException(ExitCodes.Usage, $"{given.Name} is not an option. {SecretNotAnArgument} The value given was not used.");
     }
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Command, object> SecretCommands = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Command, string> SecretCommands = [];
 
     /// <summary>
     /// The command takes a secret (<c>mailbox profile create|update</c>): its usage errors must not echo the tokens the parser did not
@@ -432,7 +432,7 @@ public static class MailboxCommands
                 }
             yield return message;
         }
-        if (redacted || unmatched.Count > 0) yield return SecretNotAnArgument;
+        if (redacted || unmatched.Count > 0) yield return SecretCommands.TryGetValue(parse.CommandResult.Command, out var hint) ? hint : SecretNotAnArgument;
     }
 
     private static void AddTo(Command command, ProfileOptions o)
@@ -446,8 +446,11 @@ public static class MailboxCommands
         command.Add(o.ClientId);
         command.Add(o.SecretStdin);
         foreach (var secret in o.SecretArguments) command.Add(secret);
-        SecretCommands.AddOrUpdate(command, true);
+        SecretCommands.AddOrUpdate(command, SecretNotAnArgument);
     }
+
+    /// <summary>Marks a command that takes a secret from a file or stdin: its usage errors never echo unmatched tokens, and end with <paramref name="hint"/>.</summary>
+    internal static void MarkTakesSecret(Command command, string hint) => SecretCommands.AddOrUpdate(command, hint);
 
     /// <summary>The columns the options given set (the server validates the profile as a whole).</summary>
     private static Dictionary<string, object?> Columns(ParseResult parse, ProfileOptions o)

@@ -73,6 +73,8 @@ public class XrmdFixture : IAsyncLifetime
         b.UseSetting("Seed:AdminName", AdminName);
         // Tests run async jobs with a worker of their own (AsyncOperationTests): the host's must not race with them.
         b.UseSetting("Pipeline:AsyncWorkerEnabled", "false");
+        // The Git commit tests run passes of the commit worker themselves (GitCommitWorkerTests): the host's must not race with them.
+        b.UseSetting("Git:CommitWorkerEnabled", "false");
         b.UseSetting("Admin:BackupDirectory", BackupDirectory);
         b.UseSetting("Files:FileSystem:Root", FilesRoot);
         b.UseSetting("Admin:FilesBackupDirectory", FilesBackupDirectory);

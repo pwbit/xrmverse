@@ -34,4 +34,9 @@ tests/fixtures/webapi-function-golden/** -text
 tests/fixtures/webapi-unbound-golden/** -text
 tests/fixtures/webapi-component-golden/** -text
 tests/fixtures/webapi-optionvalue-golden/** -text
+tests/fixtures/metadata-write-golden/** -text
 tests/fixtures/webapi-solution-golden/** -text
+tests/fixtures/metadata-route-golden/** -text
+tests/fixtures/solution-removal-golden/** -text
+tests/fixtures/solution-transfer-golden/** -text
+tests/fixtures/solutions/S2g2Probe/** -text

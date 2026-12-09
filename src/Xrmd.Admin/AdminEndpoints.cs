@@ -42,6 +42,27 @@ public static class AdminEndpoints
         builder.Services.AddScoped<SolutionLayerLister>();
         builder.Services.AddScoped<SchemaApplier>();
         builder.Services.AddScoped<HierarchySecuritySettings>();
+        builder.Services.AddSingleton<Git.GitBindingStore>();
+        builder.Services.AddSingleton<Git.OrgSnapshotStoreLoader>();
+        builder.Services.AddSingleton<Git.GitSnapshotBuilder>();
+        builder.Services.AddSingleton<Git.GitEventLog>();
+        builder.Services.AddSingleton<Git.GitSessionStore>();
+        builder.Services.AddSingleton<Git.GitCommitQueueStore>();
+        builder.Services.AddSingleton<Git.GitSessionService>();
+        builder.Services.AddSingleton<Git.GitChecksService>();
+        // The cancel of an edit session (plan X.17c): per request, as the import and the deletes it runs.
+        builder.Services.AddScoped<Git.GitCancelPlanner>();
+        builder.Services.AddScoped<Git.GitSessionCanceller>();
+        builder.Services.AddSingleton<Git.Hosts.GitHostConnector>();
+        builder.Services.AddSingleton(_ => new Git.Hosts.GitHostClientFactory(new HttpClient()));
+        builder.Services.AddSingleton<Git.Hosts.IGitHostClientProvider, Git.Hosts.GitHostClientProvider>();
+        // The host replaces the signal with its commit worker's (Xrmd.Host GitCommitWakeup); without a worker nobody listens.
+        builder.Services.AddSingleton<Git.IGitCommitSignal, Git.NoGitCommitSignal>();
+        // What completes a finishing session once its queue is drained: the pull request, or the reason it is refused (plan X.17b).
+        builder.Services.AddSingleton<Git.IGitSessionFinisher, Git.GitSessionFinisher>();
+        builder.Services.AddSingleton<Git.GitCommitProcessor>();
+        builder.Services.AddSingleton<Xrmd.Abstractions.IGitChangeSink, Git.GitChangeSink>();
+        builder.Services.AddSingleton<Git.OrganizationProfileStore>();
         builder.Services.AddScoped<Migration.MigrationRunStore>();
         builder.Services.AddXrmdTelemetry(builder.Configuration);
         return builder;
@@ -71,6 +92,7 @@ public static class AdminEndpoints
         admin.MapGet("/layers/{componenttype}/{objectid}", (Func<HttpContext, Task<IResult>>)ComponentLayersAsync);
         admin.MapGet("/hierarchy-security", (Func<HttpContext, Task<IResult>>)GetHierarchySecurityAsync);
         admin.MapPut("/hierarchy-security", (Func<HttpContext, Task<IResult>>)PutHierarchySecurityAsync);
+        Git.OrganizationProfileEndpoints.MapOrganizationProfileEndpoints(admin);
         admin.MapSchemaEndpoints();
         admin.MapMigrationPackageEndpoints();
         admin.MapMigrationRunEndpoints();

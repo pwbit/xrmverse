@@ -7,7 +7,7 @@ import { t } from '../../../shell/i18n/t';
 export interface NoteParent {
   entitySetName: string;
   id: string;
-  /** Its logical table name: the lookup `objectid_{table}` is bound on the Web API (docs/activities.md, "Notes and attachments"). */
+  /** Its logical table name: the lookup `objectid_{table}` is bound on the Web API (docs/manuals/developer/activities.md, "Notes and attachments"). */
   table: string;
 }
 
@@ -76,7 +76,7 @@ export async function deleteNote(api: XrmApi, id: string): Promise<void> {
 }
 
 /**
- * The note's attachment. A note's `documentbody` is no file column (its property route is refused, docs/activities.md), so
+ * The note's attachment. A note's `documentbody` is no file column (its property route is refused, docs/manuals/developer/activities.md), so
  * it is read as the base64 column with the name and type, and handed to the same `saveFile` the file columns use.
  */
 export async function downloadNote(api: XrmApi, id: string): Promise<DownloadedFile> {

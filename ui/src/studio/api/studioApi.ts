@@ -5,7 +5,7 @@ import { t } from '../../shell/i18n/t';
 import type { ProcessKind } from '../model/types';
 
 /**
- * The studio's calls: the authoring API (`/authoring/workflows`, docs/workflow-authoring.md "Commands, API and tools") for the
+ * The studio's calls: the authoring API (`/authoring/workflows`, docs/manuals/developer/workflow-authoring.md "Commands, API and tools") for the
  * list, export, apply and state, and the Web API for delete and the managed flag. Every process is addressed by its id.
  */
 
@@ -29,7 +29,7 @@ export interface ApplyError {
   at?: { line: number; column: number };
 }
 
-/** The result of an apply (docs/workflow-authoring.md "The apply result"). */
+/** The result of an apply (docs/manuals/developer/workflow-authoring.md "The apply result"). */
 export interface ApplyResult {
   id: string;
   name: string;

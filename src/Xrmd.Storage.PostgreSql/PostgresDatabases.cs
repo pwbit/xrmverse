@@ -9,7 +9,9 @@ namespace Xrmd.Storage.PostgreSql;
 /// <summary>What <see cref="PostgresDatabases.ReadOrganizationAsync"/> finds in a database.</summary>
 /// <param name="SchemaVersion">The highest <c>meta.schema_version</c>.</param>
 /// <param name="OrganizationName">The <c>data.organization</c> name, or null when the database is set up only in part.</param>
-public sealed record PostgresOrganizationState(int SchemaVersion, string? OrganizationName);
+/// <param name="SdkMode">The SDK recorded in <c>meta.organization_setting</c> (S.2m2, Decision 8), as stored; null without the table
+/// or the row.</param>
+public sealed record PostgresOrganizationState(int SchemaVersion, string? OrganizationName, string? SdkMode = null);
 
 /// <summary>
 /// The server-level SQL of PostgreSQL organization databases (plan 2.7a, Task 5): the maintenance connection (the database
@@ -71,11 +73,40 @@ public static class PostgresDatabases
 
     /// <summary>
     /// An open connection on <paramref name="connectionString"/> outside every pool (<c>Pooling=false</c>): closing it ends its
-    /// session, which releases the session's advisory locks (the instance lock), and it caches no type of a database that is
-    /// not migrated yet.
+    /// session, which releases the session's advisory locks (the instance lock).
     /// </summary>
+    /// <remarks>
+    /// Npgsql keeps one type cache per connection string even with pooling off: the unpooled connections of this process on the
+    /// same string share the types the first of them loaded. A connection opened before the first migration created <c>citext</c>
+    /// leaves a cache without it, so a later one on that string cannot send a <c>citext</c> parameter until it reloads the types
+    /// (<c>NpgsqlConnection.ReloadTypesAsync</c>). Send no <c>citext</c> parameter on such a connection: use literals or <c>text</c>
+    /// parameters (as <see cref="ReadOrganizationAsync"/> does), or reload the types first.
+    /// </remarks>
     public static Task<DbConnection> OpenUnpooledAsync(string connectionString, CancellationToken ct) =>
         OpenAsync(connectionString, pooling: false, ct);
+
+    /// <summary>
+    /// <see cref="OpenUnpooledAsync"/>, then the connection's types reloaded from the database (<c>ReloadTypesAsync</c>), so that it
+    /// can send <c>citext</c> parameters even when an earlier unpooled connection of this process on the same string loaded the types
+    /// before the first migration created <c>citext</c> (S.2m2, Decision 5: the SDK guard, in hosts that share a process).
+    /// </summary>
+    public static async Task<DbConnection> OpenUnpooledWithFreshTypesAsync(string connectionString, CancellationToken ct)
+    {
+        var connection = (NpgsqlConnection)await OpenUnpooledAsync(connectionString, ct);
+        try
+        {
+            // In a published process this is the first connection on its string, so the types load a second time here. The reload
+            // is for the hosts that share a process (in-process test hosts): an earlier host's instance lock may have filled the
+            // type cache of this string before migration 0001 created citext. Keep it while a caller sends citext parameters.
+            await connection.ReloadTypesAsync(ct);
+            return connection;
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
+    }
 
     private static async Task<DbConnection> OpenAsync(string connectionString, bool pooling, CancellationToken ct)
     {
@@ -156,6 +187,8 @@ public static class PostgresDatabases
     /// <summary>
     /// The xrmverse state of <paramref name="database"/> on the server of <paramref name="connectionString"/>, read on an unpooled
     /// connection to it; null when it is not an xrmverse database (no <c>meta.schema_version</c>) or this login cannot open it.
+    /// No statement sends a parameter: the connection may share a type cache loaded before <c>citext</c> existed
+    /// (<see cref="OpenUnpooledAsync"/>).
     /// </summary>
     public static async Task<PostgresOrganizationState?> ReadOrganizationAsync(string connectionString, string database, CancellationToken ct)
     {
@@ -172,22 +205,26 @@ public static class PostgresDatabases
         await using (conn)
         try
         {
-            bool hasVersion, hasOrganization;
-            await using (var exists = Command(conn, "SELECT to_regclass('meta.schema_version') IS NOT NULL, to_regclass('data.organization') IS NOT NULL"))
+            bool hasVersion, hasOrganization, hasSettings;
+            await using (var exists = Command(conn,
+                             "SELECT to_regclass('meta.schema_version') IS NOT NULL, to_regclass('data.organization') IS NOT NULL, " +
+                             "to_regclass('meta.organization_setting') IS NOT NULL"))
             await using (var rd = await exists.ExecuteReaderAsync(ct))
             {
                 await rd.ReadAsync(ct);
                 hasVersion = rd.GetBoolean(0);
                 hasOrganization = rd.GetBoolean(1);
+                hasSettings = rd.GetBoolean(2);
             }
 
             // Plan 2.7a, Task 6: the reader is closed before the next command (one command at a time on a connection).
             if (!hasVersion) return null;
-            if (!hasOrganization) return new PostgresOrganizationState(await VersionAsync(conn, ct), null);
-
             var version = await VersionAsync(conn, ct);
+            var sdkMode = hasSettings ? await SdkModeAsync(conn, ct) : null;
+            if (!hasOrganization) return new PostgresOrganizationState(version, null, sdkMode);
+
             await using var name = Command(conn, "SELECT name::text FROM data.organization LIMIT 1");
-            return new PostgresOrganizationState(version, await name.ExecuteScalarAsync(ct) as string);
+            return new PostgresOrganizationState(version, await name.ExecuteScalarAsync(ct) as string, sdkMode);
         }
         catch (NpgsqlException ex) when (IsGone(ex))
         {
@@ -201,6 +238,23 @@ public static class PostgresDatabases
     /// <c>57P01</c> (<c>admin_shutdown</c>, the session ended by a forced drop), or the connection broke.
     /// </summary>
     private static bool IsGone(NpgsqlException ex) => ex is PostgresException pg ? pg.SqlState is "3D000" or "57P01" : ex.IsTransient || ex.InnerException is IOException;
+
+    /// <summary>
+    /// The SDK recorded in the database (S.2m2, Decision 8), read with the setting's name as a literal (it is
+    /// <c>OrganizationSdkRecord.SettingName</c>, which this assembly cannot reference), so nothing depends on the connection's types.
+    /// </summary>
+    private static async Task<string?> SdkModeAsync(DbConnection conn, CancellationToken ct)
+    {
+        await using var cmd = Command(conn, "SELECT value::text FROM meta.organization_setting WHERE name = 'sdk-mode'");
+        try
+        {
+            return await cmd.ExecuteScalarAsync(ct) as string;
+        }
+        catch (PostgresException ex) when (!IsGone(ex))
+        {
+            return null; // not readable by this login: listed without it, as on SQL Server (no transaction is open here)
+        }
+    }
 
     private static async Task<int> VersionAsync(DbConnection conn, CancellationToken ct)
     {

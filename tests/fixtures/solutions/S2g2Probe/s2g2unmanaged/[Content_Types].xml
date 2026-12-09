@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="xml" ContentType="application/octet-stream" />
+  <Default Extension="dll" ContentType="application/octet-stream" />
+  <Override PartName="/Formulas/new_s2g2item-FormulaDefinitions.yaml" ContentType="application/octet-stream" />
+  <Override PartName="/Formulas/new_s2g2item-new_s2g2calc.xaml" ContentType="application/octet-stream" />
+  <Override PartName="/Formulas/new_s2g2item-new_s2g2total.xaml" ContentType="application/octet-stream" />
+  <Override PartName="/WebResources/new_/s2g2.jsD0D0D0D0-0000-4000-8000-000052C20913" ContentType="application/octet-stream" />
+  <Override PartName="/Workflows/s2g2action-D0D0D0D0-0000-4000-8000-000052C20920.xaml" ContentType="application/octet-stream" />
+  <Override PartName="/Workflows/s2g2process-D0D0D0D0-0000-4000-8000-000052C20919.xaml" ContentType="application/octet-stream" />
+</Types>

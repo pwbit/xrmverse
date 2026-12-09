@@ -48,6 +48,14 @@ public class SdkModeTests
             "Microsoft.Xrm.Sdk", "Microsoft.Crm.Sdk.Proxy", "Microsoft.PowerPlatform.Dataverse.Client", "Microsoft.Xrm.Sdk.Workflow");
 
     [Fact]
+    public void Kind_names()
+    {
+        // S.2m2, Decision 6: the words every text uses for the two kinds (S.2m1, Decision 10).
+        SdkModes.KindName(SdkMode.Standard).Should().Be("the Microsoft SDK");
+        SdkModes.KindName(SdkMode.None).Should().Be("the xrmverse SDK");
+    }
+
+    [Fact]
     public void SdkModeInfo_reports_sdk_free()
     {
         new SdkModeInfo(SdkMode.None).IsSdkFree.Should().BeTrue();

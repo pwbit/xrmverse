@@ -411,6 +411,27 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
         return await cmd.ExecuteScalarAsync(ct) as Guid?;
     }
 
+    /// <summary>The row components that belong to a table, with the column naming it: views, forms and system charts (plan X.17b).</summary>
+    private static readonly Dictionary<string, string> TableOfComponentColumns = new(StringComparer.Ordinal)
+    {
+        ["savedquery"] = "returnedtypecode",
+        ["systemform"] = "objecttypecode",
+        [ChartSchema.Table] = ChartSchema.PrimaryEntityTypeCode,
+    };
+
+    /// <summary>
+    /// The logical name of the table a view, form or system chart belongs to, read from its row (before a Delete); null for another row, a
+    /// dashboard or a row without one.
+    /// </summary>
+    private async Task<string?> ComponentTableAsync(DataSession s, string table, Guid id, CancellationToken ct)
+    {
+        if (!TableOfComponentColumns.TryGetValue(table, out var column) || store.GetEntity(table) is not { } m) return null;
+        await using var cmd = s.Command(
+            $"SELECT {s.Quote(column)} FROM {s.DataTable(table)} WHERE {s.Quote(SystemAttributes.PrimaryIdName(m))} = {IdParameter}");
+        cmd.AddParameter(IdParameter, DbType.Guid, id);
+        return await cmd.ExecuteScalarAsync(ct) is string { Length: > 0 } name && name != ComponentType.DashboardObjectTypeCode ? name : null;
+    }
+
     /// <summary><c>organization.maxuploadfilesize</c>, its default (5 MB) when not set.</summary>
     internal static async Task<int> MaxUploadFileSizeAsync(DataSession s, CancellationToken ct)
     {

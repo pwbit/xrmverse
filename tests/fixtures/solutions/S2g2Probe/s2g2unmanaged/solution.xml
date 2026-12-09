@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>s2g2unmanaged</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="s2g2unmanaged" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>testpublisherpb</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="testpublisherpb" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true" />
+      <SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>pb</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="new_s2g2item" behavior="0" />
+      <RootComponent type="1" schemaName="new_s2g2other" behavior="0" />
+      <RootComponent type="2" id="{d0d0d0d0-0000-4000-8000-000052c20909}" behavior="0" />
+      <RootComponent type="9" schemaName="new_s2g2choice" behavior="0" />
+      <RootComponent type="20" id="{d0d0d0d0-0000-4000-8000-000052c20910}" behavior="0" />
+      <RootComponent type="29" id="{d0d0d0d0-0000-4000-8000-000052c20919}" behavior="0" />
+      <RootComponent type="29" id="{d0d0d0d0-0000-4000-8000-000052c20920}" behavior="0" />
+      <RootComponent type="61" schemaName="new_/s2g2.js" behavior="0" />
+      <RootComponent type="62" schemaName="new_s2g2app" behavior="0" />
+      <RootComponent type="66" schemaName="new_s2g2.Control" behavior="0" />
+      <RootComponent type="70" id="{d0d0d0d0-0000-4000-8000-000052c20911}" behavior="0" />
+      <RootComponent type="80" schemaName="new_s2g2app" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.0.0" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="xrmverse" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>s2g2plugin</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="s2g2plugin" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0.0.0</Version>
+    <Managed>1</Managed>
+    <Publisher>
+      <UniqueName>testpublisherpb</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="testpublisherpb" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true" />
+      <SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>pb</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10001</CustomizationOptionValuePrefix>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="new_s2g2plugged" behavior="0" />
+      <RootComponent type="91" id="{d0d0d0d0-0000-4000-8000-000052c20930}" schemaName="Xrmd.TestPlugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf" behavior="0" />
+      <RootComponent type="91" id="{d0d0d0d0-0000-4000-8000-000052c20934}" schemaName="Xrmd.TestWorkflowActivities, Version=1.0.0.0, Culture=neutral, PublicKeyToken=a15f04ad73430aaf" behavior="0" />
+      <RootComponent type="92" id="{d0d0d0d0-0000-4000-8000-000052c20932}" behavior="0" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

@@ -175,6 +175,19 @@ public static class ManagedProperties
             (current?.LocalizedLabels ?? []).FirstOrDefault(c => c.LanguageCode == l.LanguageCode)?.Label ?? "", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// The model twin of <see cref="Renamed(Microsoft.Xrm.Sdk.Label?, Microsoft.Xrm.Sdk.Label?)"/> (S.2f6d1, Decision 6): true when
+    /// <paramref name="given"/> holds a label whose text differs from <paramref name="current"/>'s in its language; a label not given
+    /// is no change.
+    /// </summary>
+    public static bool Renamed(Xrmd.Model.Metadata.LabelSet? given, Xrmd.Model.Metadata.LabelSet? current)
+    {
+        if (given is null) return false;
+        var labels = (given.LocalizedLabels ?? []).Append(given.UserLocalizedLabel).OfType<Xrmd.Model.Metadata.LocalizedText>();
+        return labels.Any(l => !string.Equals(l.Label ?? "",
+            (current?.LocalizedLabels ?? []).FirstOrDefault(c => c.LanguageCode == l.LanguageCode)?.Label ?? "", StringComparison.Ordinal));
+    }
+
     private static bool Flag(XElement element, string name)
     {
         var child = element.Elements().FirstOrDefault(e => string.Equals(e.Name.LocalName, name, StringComparison.OrdinalIgnoreCase));

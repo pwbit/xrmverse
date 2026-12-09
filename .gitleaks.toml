@@ -6,4 +6,14 @@ useDefault = true
 [allowlist]
 description = "Fixed development-token test vectors (no real key)"
 regexes = ['''(test|vector)-signing-key-0123456789-abcdefghijklmnop''']
-paths = ['''fixtures/ui/dev-token-vector\.json$''']
+paths = [
+  '''fixtures/ui/dev-token-vector\.json$''',
+  # Fake tokens and PEM headers planted by the tests of the Git secret scanner and the Git-connected solutions (X.17).
+  '''tests/Xrmd\.Solution\.Tests/GitSecretScannerTests\.cs$''',
+  '''tests/Xrmd\.Integration\.Tests/Git/GitLabClientTests\.cs$''',
+  '''tests/Xrmd\.Integration\.Tests/Git/GitHubClientTests\.cs$''',
+  '''tests/Xrmd\.Integration\.Tests/GitBindingEndpointsTests\.cs$''',
+  '''tests/Xrmd\.Integration\.Tests/GitCommitWorkerTests\.cs$''',
+  '''tests/Xrmd\.Integration\.Tests/GitSessionFinishTests\.cs$''',
+  '''tests/Xrmd\.Cli\.Tests/SolutionGitCommandsTests\.cs$''',
+]

@@ -2,7 +2,13 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
+using Xrmd.Admin;
 using Xrmd.TestSupport;
 using Xunit.Abstractions;
 
@@ -10,7 +16,8 @@ namespace Xrmd.Integration.Tests.SdkFree;
 
 /// <summary>
 /// Plan S.2a, Task 2: the published host with <c>Sdk:Mode</c> <c>none</c> loads no SDK assembly; while the rest of the host still
-/// needs the SDK it stops at startup, naming the component that asked for it. Mode <c>standard</c> is unchanged.
+/// needs the SDK it stops at startup, naming the component that asked for it. Mode <c>standard</c> is unchanged. A process whose
+/// organization records the other SDK is refused before the SDK is loaded (S.2m2, Decision 5).
 /// </summary>
 [Collection("xrmd")]
 public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) : IAsyncLifetime
@@ -27,7 +34,7 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
     {
         foreach (var host in _hosts) host.Dispose();
         _http.Dispose();
-        foreach (var database in _databases) await TestProvider.DropDatabaseAsync(fx.ConnectionString, database);
+        foreach (var database in _databases) await fx.DropDatabaseAsync(database);
     }
 
     [Fact]
@@ -79,13 +86,66 @@ public sealed class SdkFreeHostTests(XrmdFixture fx, ITestOutputHelper output) :
         host.Output.Should().NotContain("sdk-free:").And.NotContain("   at ");
     }
 
+    [Fact]
+    public async Task A_process_on_the_xrmverse_sdk_is_refused_for_an_organization_on_the_microsoft_sdk()
+    {
+        var database = await RecordedDatabaseAsync("standard");
+        var (host, _) = await StartHostAsync(PublishedApps.NewFolder("sdk-free"), "none", database);
+
+        (await host.WaitForExitAsync(TimeSpan.FromMinutes(4))).Should().BeTrue("the host refuses to start\n" + host.Output);
+
+        host.Process.ExitCode.Should().Be(3, host.Output);
+        host.Output.Should().Contain(OrganizationSdkRecord.MismatchMessage(database, SdkMode.Standard, SdkMode.None));
+        host.Output.Should().NotContain("sdk-free: refused", "the guard runs before the resolver is installed")
+            .And.NotContain("This build cannot run", "the guard runs before the host is built")
+            .And.NotContain("   at ", "no stack trace is printed");
+    }
+
+    [Fact]
+    public async Task A_process_on_the_microsoft_sdk_is_refused_for_an_organization_on_the_xrmverse_sdk()
+    {
+        var database = await RecordedDatabaseAsync("none");
+        var empty = PublishedApps.NewFolder("no-sdk");
+        var (host, _) = await StartHostAsync(empty, "standard", database);
+
+        (await host.WaitForExitAsync(TimeSpan.FromMinutes(4))).Should().BeTrue("the host refuses to start\n" + host.Output);
+
+        host.Process.ExitCode.Should().Be(3, host.Output);
+        host.Output.Should().Contain(OrganizationSdkRecord.MismatchMessage(database, SdkMode.None, SdkMode.Standard));
+        host.Output.Should().NotContain(SdkPackage.MissingMessage(empty), "the guard runs before the SDK is loaded")
+            .And.NotContain("   at ", "no SDK type is loaded and no stack trace is printed");
+    }
+
     // ---- helpers ----------------------------------------------------------------------------------------------------
 
-    /// <summary>Starts the published host on a new database with the SDK folder <paramref name="sdk"/> and <c>Sdk:Mode</c> <paramref name="mode"/>.</summary>
-    private async Task<(RunningProcess Host, string Url)> StartHostAsync(string sdk, string mode)
+    /// <summary>
+    /// A database of its own, served once by an in-process host with <c>Sdk:Mode</c> <paramref name="mode"/>, so that it records that
+    /// SDK (S.2m2, Decision 3), and kept: dropped when the test is done.
+    /// </summary>
+    private async Task<string> RecordedDatabaseAsync(string mode)
     {
-        var database = "sdkfree_" + Guid.NewGuid().ToString("N")[..10];
-        _databases.Add(database);
+        string database;
+        await using (var host = fx.WithOwnDatabase(b => b.UseSetting("Sdk:Mode", mode), keepDatabase: true))
+        {
+            database = TestProvider.DatabaseOf(host.Services.GetRequiredService<IConfiguration>().GetConnectionString("Org")!);
+            _databases.Add(database);
+            using var client = host.CreateClient();
+            (await client.GetAsync("/healthz")).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+        return database;
+    }
+
+    /// <summary>
+    /// Starts the published host with the SDK folder <paramref name="sdk"/> and <c>Sdk:Mode</c> <paramref name="mode"/>, on
+    /// <paramref name="database"/> when given (the caller drops it), else on a new database.
+    /// </summary>
+    private async Task<(RunningProcess Host, string Url)> StartHostAsync(string sdk, string mode, string? database = null)
+    {
+        if (database is null)
+        {
+            database = "sdkfree_" + Guid.NewGuid().ToString("N")[..10];
+            _databases.Add(database);
+        }
         var url = $"http://127.0.0.1:{FreePort()}/";
         var psi = await PublishedApps.HostStartInfoAsync(sdk);
         psi.Environment.Remove("XRMD_SDK_MODE");

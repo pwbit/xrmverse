@@ -12,7 +12,7 @@ type MessageKey = keyof typeof en;
 
 export type PaletteEntry = { type: StepType; enabled: true } | { label: MessageKey; enabled: false; reason: MessageKey };
 
-/** What the step library lacks (docs/workflow-authoring.md, "What is refused and why"), listed disabled in every palette. */
+/** What the step library lacks (docs/manuals/developer/workflow-authoring.md, "What is refused and why"), listed disabled in every palette. */
 const MISSING: PaletteEntry[] = [
   { label: 'studio.palette.sendEmailFromTemplate', enabled: false, reason: 'studio.palette.sendEmailFromTemplate.reason' },
   { label: 'studio.palette.recommendation', enabled: false, reason: 'studio.palette.recommendation.reason' },

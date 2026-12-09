@@ -57,6 +57,12 @@ public static class SdkModes
     /// <summary>The setting value of <paramref name="mode"/>: <c>standard</c> or <c>none</c>.</summary>
     public static string ToSetting(SdkMode mode) => mode == SdkMode.None ? "none" : "standard";
 
+    /// <summary>
+    /// The name of the kind of SDK <paramref name="mode"/> stands for, in the texts that name it (S.2m1, Decision 10; S.2m2,
+    /// Decision 6): <c>the Microsoft SDK</c> or <c>the xrmverse SDK</c>.
+    /// </summary>
+    public static string KindName(SdkMode mode) => mode == SdkMode.None ? "the xrmverse SDK" : "the Microsoft SDK";
+
     /// <summary>The message for a setting value that <see cref="TryParse"/> rejects.</summary>
     public static string InvalidMessage(string value) => $"{ConfigKey} '{value}' is not valid: use 'standard' or 'none'.";
 }

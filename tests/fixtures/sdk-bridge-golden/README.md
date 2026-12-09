@@ -217,7 +217,7 @@ outside the pipeline for the audit read):
     only by a `QueryBase` subclass no reader knows, which cannot be declared (below).
 
   Not kept, as they read no model request's parameter: `src/Xrmd.Audit/ChangeData.cs` (an audit change),
-  `src/Xrmd.Core/InitializeFrom.cs` (a mapping's enum member), `src/Xrmd.Core/MetadataOperations.cs` (the SDK request of a
+  `src/Xrmd.Core/InitializeFrom.cs` (a mapping's enum member), `src/Xrmd.Core/Sdk/MetadataOperations.Sdk.cs` (the SDK request of a
   metadata write), `src/Xrmd.Pipeline/CustomApis/CustomApiValidator.cs` (the SDK request and outputs of a custom API),
   `src/Xrmd.Pipeline/Sdk/PluginRunner.cs`, `src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs` (the webhook log line) and
   `src/Xrmd.Pipeline/Webhooks/WebhookSender.cs` (exceptions), `src/Xrmd.Security/AccessTeamRules.cs` `InvalidTemplateMask`

@@ -86,8 +86,8 @@ public sealed class MetaSchemaParityTests(MetaSchemaContainers fx) : IClassFixtu
         sqlColumns.Should().HaveCountGreaterThan(190);
         pgColumns.Should().BeEquivalentTo(sqlColumns);
 
-        (await VersionsAsync(postgres)).Should().Equal(Enumerable.Range(1, 22));
-        (await VersionsAsync(sqlServer)).Should().Equal(Enumerable.Range(1, 22));
+        (await VersionsAsync(postgres)).Should().Equal(Enumerable.Range(1, 26));
+        (await VersionsAsync(sqlServer)).Should().Equal(Enumerable.Range(1, 26));
     }
 
     [Fact]
@@ -96,13 +96,13 @@ public sealed class MetaSchemaParityTests(MetaSchemaContainers fx) : IClassFixtu
         var factory = await fx.NewPostgresDatabaseAsync();
         var migrator = new SchemaMigrator(factory, factory.Dialect);
 
-        (await migrator.GetStatusAsync()).Should().Be(new SchemaStatus(0, 5), "an empty database has the baseline, 0019, 0020, 0021 and 0022 pending");
+        (await migrator.GetStatusAsync()).Should().Be(new SchemaStatus(0, 9), "an empty database has the baseline and 0019 to 0026 pending");
         await migrator.MigrateAsync();
         await migrator.MigrateAsync();
-        (await migrator.GetStatusAsync()).Should().Be(new SchemaStatus(22, 0));
+        (await migrator.GetStatusAsync()).Should().Be(new SchemaStatus(26, 0));
 
         await using var conn = await factory.OpenAsync();
-        (await ScalarAsync(conn, "SELECT COUNT(*) FROM meta.schema_version")).Should().Be(22);
+        (await ScalarAsync(conn, "SELECT COUNT(*) FROM meta.schema_version")).Should().Be(26);
         (await ScalarAsync(conn, "SELECT COUNT(*) FROM meta.version_stamp")).Should().Be(1);
         (await ScalarAsync(conn, "SELECT \"current\" FROM meta.version_stamp")).Should().Be(0);
         (await ScalarAsync(conn, "SELECT COUNT(*) FROM meta.filesecret WHERE octet_length(secret) = 32")).Should().Be(1);

@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, wri
 import { createServer } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { startGitHostStub } from './git-host-stub';
 import { stopRun } from './global-teardown';
 import { ADMIN_OBJECT_ID, readState, repoDir, SQL_IMAGE, uiDir, uniqueSuffix, writeState, type RunState } from './harness';
 
@@ -205,6 +206,19 @@ export default async function globalSetup(): Promise<void> {
     run('dotnet', ['build', 'src/Xrmd.Host', '-nologo', '-v', 'q']);
     state.solutionZip = buildSolutionZip(workDir);
 
+    // A Git host stand-in over https (e2e/git-host-stub.ts) for the Git edit session specs: the host trusts its throwaway
+    // certificate through SSL_CERT_FILE and needs a secrets key to store the binding's credential.
+    const gitDir = join(workDir, 'git-stub-tls');
+    mkdirSync(gitDir, { recursive: true });
+    const gitCert = join(gitDir, 'cert.pem');
+    const gitKey = join(gitDir, 'key.pem');
+    run('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', gitKey, '-out', gitCert, '-days', '2', '-subj', '/CN=localhost',
+      '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1']);
+    const gitStub = await startGitHostStub(gitCert, gitKey);
+    process.env.XRMD_E2E_GIT_REMOTE = gitStub.stub.remote;
+    const secretsKey = randomBytes(32).toString('base64');
+    secrets.push(secretsKey);
+
     const port = await freePort();
     state.baseURL = `http://127.0.0.1:${port}`;
     const log = openSync(hostLog, 'w');
@@ -216,6 +230,8 @@ export default async function globalSetup(): Promise<void> {
         ...process.env,
         ASPNETCORE_ENVIRONMENT: 'Development',
         XRMD_SDK_DIR: sdk,
+        XRMD_SECRETS_KEY: secretsKey,
+        SSL_CERT_FILE: gitCert,
         ASPNETCORE_URLS: state.baseURL,
         ConnectionStrings__Org: `Server=127.0.0.1,${sqlPort};Database=xrmverse_e2e;User Id=sa;Password=${saPassword};TrustServerCertificate=True`,
         Auth__Mode: 'Development',

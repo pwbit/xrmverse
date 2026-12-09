@@ -371,6 +371,8 @@ public sealed class AsyncOperationWorker(IServiceProvider services, AsyncOperati
         }
 
         if (string.IsNullOrEmpty(job.Data)) throw new SerializationException("The job has no execution context (data).");
+        // The job changes components as its owner (plan X.17c): the Git edit session lock does not refuse a session owner's own asynchronous work.
+        using var gitCaller = GitCallerScope.Begin(owner.UserId, GitCallerKind.User);
         var initiating = job.CreatedBy ?? owner.UserId;
         var objectIds = await ObjectIdsAsync(session, owner.UserId, initiating, ct);
         var mirror = new SdkMirror();
@@ -412,7 +414,10 @@ public sealed class AsyncOperationWorker(IServiceProvider services, AsyncOperati
             }
 
             var run = new AsyncOperationRun(job.Id, owner, job.CreatedBy ?? owner.UserId, job.Data) { Now = _time.GetUtcNow() };
-            await handler.RunAsync(run, ct);
+            // As the owner of the row (plan X.17c): the Git edit session lock does not refuse a session owner's own queued import or workflow. The
+            // scope ends with this job, so it never reaches the next job of the worker loop.
+            using (GitCallerScope.Begin(owner.UserId, GitCallerKind.User))
+                await handler.RunAsync(run, ct);
             if (run.Suspension is { } suspension)
                 return new Outcome(Suspended, Waiting, null, null, PostponeUntil: suspension.Until, NewData: suspension.Data);
             return new Outcome(Completed, Succeeded, run.CompletionMessage, null, Delete: run.DeleteOnSuccess);

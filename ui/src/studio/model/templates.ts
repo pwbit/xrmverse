@@ -12,7 +12,7 @@ const TEMPLATES: Record<StepType, Record<string, unknown>> = {
   setState: { record: 'primary', state: '', status: '' },
   sendEmail: { set: {} },
   if: { when: { all: [] }, then: [] },
-  // As the wait example of docs/workflow-authoring.md: a condition, no timeout (the format has no relative duration, and a
+  // As the wait example of docs/manuals/developer/workflow-authoring.md: a condition, no timeout (the format has no relative duration, and a
   // timeout of `{ now: true }` would fire at once). The properties panel sets a timeout; `addOnTimeout` needs one.
   wait: { until: { all: [] }, then: [] },
   stop: { status: 'succeeded' },

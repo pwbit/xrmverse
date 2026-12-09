@@ -1,0 +1,206 @@
+==== an existing definition ====
+--- to s2g1unmanaged
+> (as s2g1 author)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1unmanaged
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 existing}
+name: s2g1 existing
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 403 Forbidden
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 author}, type=8) is missing prvWriteSolution privilege (Id={id1}) on OTC=0 for entity \u0027solution\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
+  solutioncomponent (workflows): none
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+--- to the managed s2g1managed
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1managed
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 existing}
+name: s2g1 existing
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 400 BadRequest
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal
+< {"error":{"code":"0x80040203","message":"The solution \u0027s2g1managed\u0027 is managed: its components change only by importing, upgrading or uninstalling it, not through AddSolutionComponent."}}
+  solutioncomponent (workflows): none
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+--- to an unknown solution
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1nosuch
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 existing}
+name: s2g1 existing
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 400 BadRequest
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 existing}","name":"s2g1 existing","action":"unchanged","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[{"at":null,"message":"The solution \u0027s2g1nosuch\u0027 does not exist, so its version cannot be the workflow\u0027s introduced version."}]}
+  solutioncomponent (workflows): none
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+--- to s2g1unmanaged
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1unmanaged
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 existing}
+name: s2g1 existing
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 200 OK
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 existing}","name":"s2g1 existing","action":"unchanged","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[]}
+  solutioncomponent (workflows):
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+--- to s2g1unmanaged again
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1unmanaged
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 existing}
+name: s2g1 existing
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 200 OK
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 existing}","name":"s2g1 existing","action":"unchanged","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[]}
+  solutioncomponent (workflows):
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+==== a new definition ====
+--- to s2g1unmanaged
+> (as s2g1 author)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1unmanaged
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 new by the author}
+name: s2g1 new by the author
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 200 OK
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 new by the author}","name":"s2g1 new by the author","action":"created","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[]}
+  solutioncomponent (workflows):
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 new by the author, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+    workflow s2g1 new by the author: name "s2g1 new by the author", statecode 0, type 1, ismanaged false
+--- to the managed s2g1managed
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1managed
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 new to the managed solution}
+name: s2g1 new to the managed solution
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 200 OK
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 new to the managed solution}","name":"s2g1 new to the managed solution","action":"created","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[]}
+  solutioncomponent (workflows):
+    "s2g1managed": workflow s2g1 new to the managed solution, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 new by the author, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+    workflow s2g1 new by the author: name "s2g1 new by the author", statecode 0, type 1, ismanaged false
+    workflow s2g1 new to the managed solution: name "s2g1 new to the managed solution", statecode 0, type 1, ismanaged false
+--- to an unknown solution
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1nosuch
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 new to an unknown solution}
+name: s2g1 new to an unknown solution
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 400 BadRequest
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 new to an unknown solution}","name":"s2g1 new to an unknown solution","action":"created","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[{"at":null,"message":"The solution \u0027s2g1nosuch\u0027 does not exist, so its version cannot be the workflow\u0027s introduced version."}]}
+  solutioncomponent (workflows):
+    "s2g1managed": workflow s2g1 new to the managed solution, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 new by the author, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+    workflow s2g1 new by the author: name "s2g1 new by the author", statecode 0, type 1, ismanaged false
+    workflow s2g1 new to the managed solution: name "s2g1 new to the managed solution", statecode 0, type 1, ismanaged false
+--- to s2g1unmanaged
+> (as the administrator)
+> POST /authoring/workflows/apply?dryRun=false&solution=s2g1unmanaged
+> Content-Type: text/yaml
+> kind: workflow
+id: {a:workflow s2g1 new}
+name: s2g1 new
+entity: account
+mode: realtime
+trigger:
+  create: true
+steps:
+  - create: { entity: task, set: { subject: s2g1, regardingobjectid: { record: primary } } }
+
+< 200 OK
+< Content-Type: application/json; charset=utf-8
+< {"id":"{a:workflow s2g1 new}","name":"s2g1 new","action":"created","state":"draft","stateChanged":false,"assumedShapes":[],"errors":[]}
+  solutioncomponent (workflows):
+    "s2g1managed": workflow s2g1 new to the managed solution, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 existing, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 new by the author, componenttype 29, rootcomponentbehavior 0
+    "s2g1unmanaged": workflow s2g1 new, componenttype 29, rootcomponentbehavior 0
+  workflow rows:
+    workflow s2g1 existing: name "s2g1 existing", statecode 0, type 1, ismanaged false
+    workflow s2g1 new by the author: name "s2g1 new by the author", statecode 0, type 1, ismanaged false
+    workflow s2g1 new to the managed solution: name "s2g1 new to the managed solution", statecode 0, type 1, ismanaged false
+    workflow s2g1 new: name "s2g1 new", statecode 0, type 1, ismanaged false

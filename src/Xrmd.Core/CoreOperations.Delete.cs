@@ -68,6 +68,8 @@ public sealed partial class CoreOperations
             // A managed solution's row goes only as the last step of its uninstall (a layer operation, ruling R2).
             if (table == SolutionDeleter.Table) await _solutionDeleter.RemoveContainerAsync(s, id, ManagedProperties.Bypassed(caller), ct);
             var parentComponent = caller == Caller.Internal ? null : await ParentComponentAsync(s, table, id, ct);
+            // Plan X.17b: the table a view, form or chart belongs to, read before its row goes (a solution holding the table holds it too).
+            var parentTable = await ComponentTableAsync(s, table, id, ct);
             // Plan 2.11 (A1, A10): an activity's party rows and pointer row go first, then its own row, in this transaction.
             if (ActivitySchema.IsActivityTable(m))
             {
@@ -121,7 +123,7 @@ public sealed partial class CoreOperations
             // Plan 4.1c, task 9: a mailbox's sync state goes with it (its sync job ends at its next run).
             if (table == MailSchema.Mailbox) await MailboxSyncState.DeleteAsync(s, id, ct);
             var images = table == StepTable ? await DeleteStepImagesAsync(s, id, ct) : [];
-            if (ComponentType.OfTable(table) is not null) await tracker.RemoveDeletedAsync(s, [id, .. images], ct);
+            if (ComponentType.OfTable(table) is not null) await tracker.RemoveDeletedAsync(s, [id, .. images], ct, parentTable is null ? null : [parentTable]);
             if (parentComponent is not null) await MarkParentChangedAsync(s, caller, table, id, parentComponent, ct);
         }
         finally

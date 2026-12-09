@@ -40,7 +40,7 @@ public sealed partial class MetadataOperations
     /// <param name="TypeName">The CLR type name of the value the SDK member was given.</param>
     private sealed record NotAnSdkLabel(string TypeName);
 
-    /// <summary>One option value message on a session (S.2f6c5b2, Decision 3), as the SDK member's <c>Write</c> ran it.</summary>
+    /// <summary>One option value message on a session (S.2f6c5b2, Decision 3), beside the <c>Write</c> record of <c>MetadataOperations.Writes.cs</c> (S.2f6d1, Decision 4).</summary>
     /// <param name="Checked">Check existence against the published metadata first (404/412); false in a caller's session.</param>
     /// <param name="Unrestricted">The caller may change system components beyond their labels.</param>
     /// <param name="Internal">The caller is <see cref="Caller.Internal"/> (a layer operation): no Active marker (ruling M4).</param>
@@ -278,15 +278,15 @@ public sealed partial class MetadataOperations
         /// <summary>The CLR type name a fault names for <paramref name="value"/>: the one the SDK member was given (S.2f6c5b2, Decision 4).</summary>
         private static string TypeNameOf(object value) => value is NotAnSdkLabel mark ? mark.TypeName : value.GetType().Name;
 
-        /// <summary>The <c>SolutionUniqueName</c> parameter; null when absent or empty (a copy of the SDK <c>Write</c>'s, which keeps its own
-        /// for the other writes until they move to the model) (S.2f6c5b2, Decision 3).</summary>
+        /// <summary>The <c>SolutionUniqueName</c> parameter; null when absent or empty (a twin of the one in the <c>Write</c> record of
+        /// <c>MetadataOperations.Writes.cs</c>, which keeps its own copy) (S.2f6c5b2, Decision 3; S.2f6d1, Decision 4).</summary>
         private string? SolutionUniqueName =>
             Request.Parameters.TryGetValue("SolutionUniqueName", out var value) && value is string { Length: > 0 } name ? name : null;
 
         /// <summary>
         /// A changed component whose id is known: added to the <c>SolutionUniqueName</c> solution when one is given, and given its Active
-        /// marker when it is layered (plan 2.6, ruling M4), unless the caller is <see cref="Caller.Internal"/> (a copy of the SDK
-        /// <c>Write</c>'s) (S.2f6c5b2, Decision 3).
+        /// marker when it is layered (plan 2.6, ruling M4), unless the caller is <see cref="Caller.Internal"/> (a twin of the one in
+        /// the <c>Write</c> record of <c>MetadataOperations.Writes.cs</c>) (S.2f6c5b2, Decision 3).
         /// </summary>
         private async Task TrackChangedAsync(DataSession session, int type, Guid? objectId, CancellationToken ct)
         {
@@ -298,12 +298,12 @@ public sealed partial class MetadataOperations
         private static Guid? OptionSetIdOf(string? name) => name is null ? null : MetadataStore.OptionSetId(name);
 
         /// <summary>The managed state of a published component; null when the rules do not apply (<see cref="Bypass"/>), the id is unknown
-        /// or the component has no Managed layer (a copy of the SDK <c>Write</c>'s) (S.2f6c5b2, Decision 3).</summary>
+        /// or the component has no Managed layer (a twin of the one in the <c>Write</c> record of <c>MetadataOperations.Writes.cs</c>) (S.2f6c5b2, Decision 3).</summary>
         private async Task<ManagedState?> ManagedAsync(DataSession session, int type, Guid? id, CancellationToken ct) =>
             Bypass || id is not { } value ? null : await ManagedProperties.StateAsync(session, type, value, ct);
 
-        /// <summary>400 when a managed solution delivers the component with <c>IsCustomizable</c> false (ruling M13; a copy of the SDK
-        /// <c>Write</c>'s) (S.2f6c5b2, Decision 3).</summary>
+        /// <summary>400 when a managed solution delivers the component with <c>IsCustomizable</c> false (ruling M13; a twin of the one in the
+        /// <c>Write</c> record of <c>MetadataOperations.Writes.cs</c>) (S.2f6c5b2, Decision 3).</summary>
         private async Task DemandCustomizableAsync(DataSession session, int type, Guid? id, string what, CancellationToken ct)
         {
             if (await ManagedAsync(session, type, id, ct) is { Flags.IsCustomizable: false } state)

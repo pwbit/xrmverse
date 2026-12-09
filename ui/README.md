@@ -1,4 +1,4 @@
-# XRMverse web admin (`ui/`)
+# xrmverse web admin (`ui/`)
 
 Vite + React 18 + TypeScript (strict) + Fluent UI v9, tested with Vitest and Testing Library.
 All dependencies are pinned to exact versions; `pnpm-lock.yaml` is committed.

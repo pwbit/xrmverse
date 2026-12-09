@@ -244,7 +244,7 @@ Per caller, the outcome on today's code:
 - **`$orderby` of a lookup with null values**: SQL Server orders the null values first, PostgreSQL last. The probe's rows
   all hold an account, so the files are the same on both engines.
 - **Customer `$expand`**: `$expand` of a Customer navigation answers 400 `$expand of the polymorphic lookup '…' is not
-  supported yet.` (see [`docs/queries.md`](../../../docs/queries.md)).
+  supported yet.` (see [`docs/queries.md`](../../../docs/manuals/developer/queries.md)).
 - **Navigation property as a path segment**: `GET new_f6akindss(id)/new_accountid` (and with `/$value`, and PATCH) answers 400
   `The navigation property '…' is not supported as a path segment by this server: read related records with $expand.`
 - **PATCH of a party list column**: `{"to": …}` on an `email` answers 400 `'to' is a navigation property: set it with :

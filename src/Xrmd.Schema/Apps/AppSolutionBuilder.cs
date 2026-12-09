@@ -184,7 +184,7 @@ public static class AppSolutionBuilder
             foreach (var c in t.Columns) effective.Columns.Add(c);
             foreach (var c in org.Columns.Values)
                 if (AppAttributeTypes.Control(c.Type) is { } type && !effective.Columns.Any(x => x.Name.Equals(c.LogicalName, StringComparison.OrdinalIgnoreCase)))
-                    effective.Columns.Add(new SchemaColumn { Name = c.LogicalName, Type = type, Label = c.DisplayName ?? c.LogicalName });
+                    effective.Columns.Add(new SchemaColumn { Name = c.LogicalName, Type = type, Label = c.DisplayName ?? AppFormXml.SystemLabel(c.LogicalName) ?? c.LogicalName });
             tables.Tables.Add(effective);
         }
         return d with { Schema = tables };

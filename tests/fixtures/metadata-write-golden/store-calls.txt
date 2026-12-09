@@ -1,0 +1,498 @@
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id1} AttributeId=Guid:{id2}
+  CreateEntityAsync session table column
+    {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","EntitySetName":"new_f6d1mades","MetadataId":"{id1}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id2}"}
+--- CreateEntity, the table exists
+  XrmdFaultException|0x80040237|412|An entity with LogicalName 'new_f6d1made' or EntitySetName 'new_f6d1mades' already exists.
+--- CreateEntity, the table exists, an invalid LogicalName
+  XrmdValidationException|-|-|Invalid entity logical name 'new_f6d1 made': it must match ^[a-z][a-z0-9_]{0,63}$ (lowercase letter first, then lowercase letters, digits or '_', at most 64 characters).
+--- CreateEntity, a LogicalName without a publisher prefix
+  XrmdValidationException|-|-|The table name 'f6d1made' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'pb', 'xv', 'ya', 'zm', 'zq'. Create a publisher with 'xrmd publisher create' first.
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+  DeleteEntityAsync session "new_f6d1made"
+--- CreateEntity, server-owned values (MetadataId, IsManaged, IsCustomEntity) and labels with a UserLocalizedLabel
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id3} AttributeId=Guid:{id4}
+  CreateEntityAsync session table column
+    {"Description":{"LocalizedLabels":[{"Label":"Made by the probe","LanguageCode":1033},{"Label":"Fait par la sonde","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"Made by the probe","LanguageCode":1033}},"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033},{"Label":"F6d1 fait","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"F6d1 made","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","EntitySetName":"new_f6d1mades","MetadataId":"{id3}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033},{"Label":"Nom","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"Name","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id4}"}
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+  DeleteEntityAsync session "new_f6d1made"
+--- CreateEntity, Keys
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made': the property Keys is not modelled by xrmverse and cannot be set.
+--- DeleteEntity
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1made.
+--- CreateEntity, IsAuditEnabled with CanBeChanged false
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made': IsAuditEnabled cannot be created with CanBeChanged false.
+--- CreateEntity, OwnershipType TeamOwned
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made' has the ownership 'TeamOwned', which xrmverse does not support (only user and organization owned).
+--- CreateEntity, OwnershipType BusinessOwned | TeamOwned
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made' has the ownership 'TeamOwned, BusinessOwned', which xrmverse does not support (only user and organization owned).
+--- CreateEntity, Entity an OptionSetMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'CreateEntity' is missing or not a EntityMetadata.
+--- CreateEntity, Entity a TableDefinition
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'CreateEntity' is missing or not a EntityMetadata.
+--- CreateEntity, Entity a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'CreateEntity' is missing or not a EntityMetadata.
+--- CreateEntity, Entity null
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'CreateEntity' is missing or not a EntityMetadata.
+--- CreateEntity, Entity missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'CreateEntity' is missing or not a EntityMetadata.
+--- CreateEntity, PrimaryAttribute a MemoAttributeMetadata
+  XrmdFaultException|0x80040203|400|PrimaryAttribute must be a StringAttributeMetadata.
+--- CreateEntity, PrimaryAttribute a TextColumn
+  XrmdFaultException|0x80040203|400|Required parameter 'PrimaryAttribute' of request 'CreateEntity' is missing or not a AttributeMetadata.
+--- CreateEntity, PrimaryAttribute a string
+  XrmdFaultException|0x80040203|400|Required parameter 'PrimaryAttribute' of request 'CreateEntity' is missing or not a AttributeMetadata.
+--- CreateEntity, PrimaryAttribute null
+  XrmdFaultException|0x80040203|400|Required parameter 'PrimaryAttribute' of request 'CreateEntity' is missing or not a AttributeMetadata.
+--- CreateEntity, PrimaryAttribute missing
+  XrmdFaultException|0x80040203|400|Required parameter 'PrimaryAttribute' of request 'CreateEntity' is missing or not a AttributeMetadata.
+--- CreateEntity, SolutionUniqueName unknown
+  XrmdFaultException|0x80040217|404|The solution with unique name 'f6d1nosuch' does not exist.
+  CreateEntityAsync session table column
+    {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","EntitySetName":"new_f6d1mades","MetadataId":"{id5}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id6}"}
+--- CreateEntity, SolutionUniqueName f6d1solution
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id7} AttributeId=Guid:{id8}
+  CreateEntityAsync session table column
+    {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","EntitySetName":"new_f6d1mades","MetadataId":"{id7}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id8}"}
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+  DeleteEntityAsync session "new_f6d1made"
+--- createentity, the name in another casing
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id9} AttributeId=Guid:{id10}
+  CreateEntityAsync session table column
+    {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","EntitySetName":"new_f6d1mades","MetadataId":"{id9}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id10}"}
+--- DELETEENTITY, the name in another casing
+  OK DeleteEntityResponse "DeleteEntity"
+  DeleteEntityAsync session "new_f6d1made"
+--- CreateAttribute, a MemoAttributeMetadata
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id11}
+  AddAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo","MetadataId":"{id11}"}
+--- CreateAttribute, the column exists
+  XrmdFaultException|0x80040237|412|Attribute 'new_f6d1memo' already exists on entity 'new_f6d1base'.
+--- CreateAttribute, the column exists, an invalid LogicalName
+  XrmdValidationException|-|-|Invalid attribute logical name 'new_f6d1 memo': it must match ^[a-z][a-z0-9_]{0,63}$ (lowercase letter first, then lowercase letters, digits or '_', at most 64 characters).
+--- CreateAttribute, a LogicalName without a publisher prefix
+  XrmdValidationException|-|-|The column name 'f6d1memo' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'pb', 'xv', 'ya', 'zm', 'zq'. Create a publisher with 'xrmd publisher create' first.
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+  DeleteAttributeAsync session "new_f6d1base" "new_f6d1memo"
+--- CreateAttribute, server-owned values (MetadataId, IsManaged, IsCustomAttribute), labels with a UserLocalizedLabel, RequiredLevel, IsAuditEnabled
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id12}
+  AddAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033},{"Label":"M\u00E9mo","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"Memo","LanguageCode":1033}},"IsAuditEnabled":{"Value":true,"CanBeChanged":true},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":true},"SchemaName":"new_F6d1Memo","MetadataId":"{id12}"}
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+  DeleteAttributeAsync session "new_f6d1base" "new_f6d1memo"
+--- CreateAttribute, IsAuditEnabled with CanBeChanged false
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1memo': IsAuditEnabled cannot be created with CanBeChanged false.
+--- CreateAttribute, a Customer lookup
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1memo' is a Customer column: a Customer column is created only with the CreateCustomerRelationships message (it takes the lookup and its two relationships, one to account and one to contact).
+--- CreateAttribute, Attribute an EntityMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'CreateAttribute' is missing or not a AttributeMetadata.
+--- CreateAttribute, Attribute a TextColumn
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'CreateAttribute' is missing or not a AttributeMetadata.
+--- CreateAttribute, Attribute a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'CreateAttribute' is missing or not a AttributeMetadata.
+--- CreateAttribute, Attribute null
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'CreateAttribute' is missing or not a AttributeMetadata.
+--- CreateAttribute, Attribute missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'CreateAttribute' is missing or not a AttributeMetadata.
+--- CreateAttribute, EntityName missing
+  XrmdFaultException|0x80040203|400|Required parameter 'EntityName' of request 'CreateAttribute' is missing.
+--- CreateAttribute, EntityName empty
+  XrmdFaultException|0x80040203|400|Required parameter 'EntityName' of request 'CreateAttribute' is missing.
+--- CreateAttribute, an unknown table
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1nosuch.
+--- CreateAttribute, SolutionUniqueName f6d1solution
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id13}
+  AddAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo","MetadataId":"{id13}"}
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id14} AttributeId=Guid:{id15}
+  CreateOneToManyAsync session relationship column
+    {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship","MetadataId":"{id14}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId","MetadataId":"{id15}"}
+--- CreateOneToMany, the relationship exists
+  XrmdFaultException|0x80040237|412|A relationship with SchemaName 'new_f6d1other_new_f6d1base' already exists.
+--- CreateOneToMany, a system relationship's SchemaName
+  XrmdFaultException|0x80040203|400|SchemaName 'systemuserroles_association' is the name of a system relationship.
+--- CreateOneToMany, a SchemaName without a publisher prefix
+  XrmdValidationException|-|-|The relationship name 'f6d1other_new_f6d1base' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'pb', 'xv', 'ya', 'zm', 'zq'. Create a publisher with 'xrmd publisher create' first.
+--- CreateOneToMany, a lookup without a publisher prefix
+  XrmdValidationException|-|-|The column name 'f6d1lookupid' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'pb', 'xv', 'ya', 'zm', 'zq'. Create a publisher with 'xrmd publisher create' first.
+--- CreateOneToMany, OneToManyRelationship a ManyToManyRelationshipMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'OneToManyRelationship' of request 'CreateOneToMany' is missing or not a OneToManyRelationshipMetadata.
+--- CreateOneToMany, OneToManyRelationship a OneToManyRelationship
+  XrmdFaultException|0x80040203|400|Required parameter 'OneToManyRelationship' of request 'CreateOneToMany' is missing or not a OneToManyRelationshipMetadata.
+--- CreateOneToMany, OneToManyRelationship a string
+  XrmdFaultException|0x80040203|400|Required parameter 'OneToManyRelationship' of request 'CreateOneToMany' is missing or not a OneToManyRelationshipMetadata.
+--- CreateOneToMany, OneToManyRelationship null
+  XrmdFaultException|0x80040203|400|Required parameter 'OneToManyRelationship' of request 'CreateOneToMany' is missing or not a OneToManyRelationshipMetadata.
+--- CreateOneToMany, OneToManyRelationship missing
+  XrmdFaultException|0x80040203|400|Required parameter 'OneToManyRelationship' of request 'CreateOneToMany' is missing or not a OneToManyRelationshipMetadata.
+--- CreateOneToMany, Lookup a StringAttributeMetadata
+  XrmdFaultException|0x80040203|400|Lookup must be a LookupAttributeMetadata.
+--- CreateOneToMany, Lookup a LookupColumn
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateOneToMany' is missing or not a AttributeMetadata.
+--- CreateOneToMany, Lookup a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateOneToMany' is missing or not a AttributeMetadata.
+--- CreateOneToMany, Lookup null
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateOneToMany' is missing or not a AttributeMetadata.
+--- CreateOneToMany, Lookup missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateOneToMany' is missing or not a AttributeMetadata.
+--- CreateOneToMany, an unknown referenced table
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1nosuch.
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id16}
+  CreateManyToManyAsync session relationship
+    {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship","MetadataId":"{id16}"}
+--- CreateManyToMany, the relationship exists
+  XrmdFaultException|0x80040237|412|A relationship with SchemaName 'new_f6d1base_other' already exists.
+--- CreateManyToMany, a system relationship's SchemaName
+  XrmdFaultException|0x80040203|400|SchemaName 'systemuserroles_association' is the name of a system relationship.
+--- CreateManyToMany, ManyToManyRelationship an OneToManyRelationshipMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'ManyToManyRelationship' of request 'CreateManyToMany' is missing or not a ManyToManyRelationshipMetadata.
+--- CreateManyToMany, ManyToManyRelationship a ManyToManyRelationship
+  XrmdFaultException|0x80040203|400|Required parameter 'ManyToManyRelationship' of request 'CreateManyToMany' is missing or not a ManyToManyRelationshipMetadata.
+--- CreateManyToMany, ManyToManyRelationship a string
+  XrmdFaultException|0x80040203|400|Required parameter 'ManyToManyRelationship' of request 'CreateManyToMany' is missing or not a ManyToManyRelationshipMetadata.
+--- CreateManyToMany, ManyToManyRelationship null
+  XrmdFaultException|0x80040203|400|Required parameter 'ManyToManyRelationship' of request 'CreateManyToMany' is missing or not a ManyToManyRelationshipMetadata.
+--- CreateManyToMany, ManyToManyRelationship missing
+  XrmdFaultException|0x80040203|400|Required parameter 'ManyToManyRelationship' of request 'CreateManyToMany' is missing or not a ManyToManyRelationshipMetadata.
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id17} RelationshipIds=Guid[]:[{id18},{id19}]
+  CreateCustomerRelationshipsAsync session column relationships
+    {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId","MetadataId":"{id17}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship","MetadataId":"{id18}"}
+    {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship","MetadataId":"{id19}"}
+--- CreateCustomerRelationships, the column exists
+  XrmdFaultException|0x80040237|412|A relationship with SchemaName 'new_f6d1base_customer_account' already exists.
+--- CreateCustomerRelationships, OneToManyRelationships a OneToManyRelationshipMetadata[] of one
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must hold exactly two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a OneToManyRelationshipMetadata[] of two, one null
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must hold exactly two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a OneToManyRelationshipMetadata[] of three
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must hold exactly two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a RelationshipMetadataBase[] of two one-to-many
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a List<OneToManyRelationshipMetadata>
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a OneToManyRelationship[]
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships a string
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships null
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, OneToManyRelationships missing
+  XrmdFaultException|0x80040203|400|OneToManyRelationships must be an array of the two OneToManyRelationshipMetadata, one to account and one to contact.
+--- CreateCustomerRelationships, Lookup a StringAttributeMetadata
+  XrmdFaultException|0x80040203|400|Lookup must be a LookupAttributeMetadata.
+--- CreateCustomerRelationships, Lookup a LookupColumn
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateCustomerRelationships' is missing or not a AttributeMetadata.
+--- CreateCustomerRelationships, Lookup a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateCustomerRelationships' is missing or not a AttributeMetadata.
+--- CreateCustomerRelationships, Lookup null
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateCustomerRelationships' is missing or not a AttributeMetadata.
+--- CreateCustomerRelationships, Lookup missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Lookup' of request 'CreateCustomerRelationships' is missing or not a AttributeMetadata.
+--- CreateOptionSet, a state option and a status option
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id20}
+  CreateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":8,"Value":7,"Label":{"LocalizedLabels":[{"Label":"State","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"@odata.type":"Microsoft.Dynamics.CRM.StatusOptionMetadata","State":7,"Value":8,"Label":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  DeleteOptionSetAsync session "new_f6d1choice"
+--- CreateOptionSet, a BooleanOptionSetMetadata
+  XrmdValidationException|-|-|Global option set 'new_f6d1choice' is a BooleanOptionSetMetadata: only OptionSetMetadata global option sets are supported.
+  CreateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.BooleanOptionSetMetadata","TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"IsGlobal":true,"Name":"new_f6d1choice"}
+--- DeleteOptionSet
+  XrmdFaultException|0x80040217|404|Could not find optionset with Name 'new_f6d1choice'.
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id20}
+  CreateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+--- CreateOptionSet, the choice exists
+  XrmdFaultException|0x80040237|412|A global option set named 'new_f6d1choice' already exists.
+--- CreateOptionSet, a Name without a publisher prefix
+  XrmdValidationException|-|-|The choice name 'f6d1choice' does not start with the prefix of an existing publisher: a custom name is '<prefix>_<name>' (lowercase prefix, then '_' and a name). The existing prefixes are 'new', 'pb', 'xv', 'ya', 'zm', 'zq'. Create a publisher with 'xrmd publisher create' first.
+--- CreateOptionSet, OptionSet a StringAttributeMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'CreateOptionSet' is missing or not a OptionSetMetadataBase.
+--- CreateOptionSet, OptionSet a ChoiceSet
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'CreateOptionSet' is missing or not a OptionSetMetadataBase.
+--- CreateOptionSet, OptionSet a string
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'CreateOptionSet' is missing or not a OptionSetMetadataBase.
+--- CreateOptionSet, OptionSet null
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'CreateOptionSet' is missing or not a OptionSetMetadataBase.
+--- CreateOptionSet, OptionSet missing
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'CreateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateEntity, the definition read back
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"Attributes":[{"@odata.type":"Microsoft.Dynamics.CRM.UniqueIdentifierAttributeMetadata","AttributeType":"Uniqueidentifier","AttributeTypeName":{"Value":"UniqueidentifierType"},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsPrimaryId":true,"IsValidODataAttribute":false,"IsValidForCreate":true,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"new_f6d1baseid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":true},"SchemaName":"new_f6d1baseid","MetadataId":"{id21}"},{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id22}"},{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","SourceTypeMask":0,"AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Created On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Created On","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"createdon","SchemaName":"CreatedOn","MetadataId":"{id23}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["systemuser"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Created By","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Created By","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"createdby","SchemaName":"CreatedBy","MetadataId":"{id24}"},{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateAndTime","SourceTypeMask":0,"AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Modified On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Modified On","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"modifiedon","SchemaName":"ModifiedOn","MetadataId":"{id25}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["systemuser"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Modified By","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Modified By","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"modifiedby","SchemaName":"ModifiedBy","MetadataId":"{id26}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["systemuser"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Owning User","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Owning User","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"owninguser","SchemaName":"OwningUser","MetadataId":"{id27}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["team"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Owning Team","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Owning Team","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"owningteam","SchemaName":"OwningTeam","MetadataId":"{id28}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["businessunit"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Owning Business Unit","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Owning Business Unit","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"owningbusinessunit","SchemaName":"OwningBusinessUnit","MetadataId":"{id29}"},{"@odata.type":"Microsoft.Dynamics.CRM.StateAttributeMetadata","OptionSet":{"Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":1,"Value":0,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"@odata.type":"Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":2,"Value":1,"Label":{"LocalizedLabels":[{"Label":"Inactive","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Inactive","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"State"},"AttributeType":"State","AttributeTypeName":{"Value":"StateType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"statecode","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":true},"SchemaName":"StateCode","MetadataId":"{id30}"},{"@odata.type":"Microsoft.Dynamics.CRM.StatusAttributeMetadata","OptionSet":{"Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StatusOptionMetadata","State":0,"Value":1,"Label":{"LocalizedLabels":[{"Label":"Active","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Active","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"@odata.type":"Microsoft.Dynamics.CRM.StatusOptionMetadata","State":1,"Value":2,"Label":{"LocalizedLabels":[{"Label":"Inactive","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Inactive","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Status"},"AttributeType":"Status","AttributeTypeName":{"Value":"StatusType"},"DisplayName":{"LocalizedLabels":[{"Label":"Status Reason","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Status Reason","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"statuscode","SchemaName":"StatusCode","MetadataId":"{id31}"},{"@odata.type":"Microsoft.Dynamics.CRM.BigIntAttributeMetadata","AttributeType":"BigInt","AttributeTypeName":{"Value":"BigIntType"},"DisplayName":{"LocalizedLabels":[{"Label":"Version Number","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Version Number","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"versionnumber","SchemaName":"VersionNumber","MetadataId":"{id32}"},{"@odata.type":"Microsoft.Dynamics.CRM.DateTimeAttributeMetadata","Format":"DateOnly","SourceTypeMask":0,"DateTimeBehavior":{"Value":"UserLocal"},"AttributeType":"DateTime","AttributeTypeName":{"Value":"DateTimeType"},"DisplayName":{"LocalizedLabels":[{"Label":"Record Created On","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Record Created On","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":true,"IsValidForUpdate":false,"IsSecured":false,"LogicalName":"overriddencreatedon","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"OverriddenCreatedOn","MetadataId":"{id33}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["systemuser","team"],"AttributeType":"Owner","AttributeTypeName":{"Value":"OwnerType"},"DisplayName":{"LocalizedLabels":[{"Label":"Owner","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Owner","LanguageCode":1033}},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"ownerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"SystemRequired","CanBeChanged":true},"SchemaName":"OwnerId","MetadataId":"{id34}"},{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1text","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Text","MetadataId":"{id35}"},{"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Pick","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1pick","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Pick","MetadataId":"{id36}"},{"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"MaxHeight":144,"MaxWidth":144,"MaxSizeInKB":10240,"CanStoreFullImage":false,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Image","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1image","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Image","MetadataId":"{id37}"},{"@odata.type":"Microsoft.Dynamics.CRM.UniqueIdentifierAttributeMetadata","AttributeOf":"new_f6d1image","AttributeType":"Uniqueidentifier","AttributeTypeName":{"Value":"UniqueidentifierType"},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LinkedAttributeId":"{id37}","LogicalName":"new_f6d1imageid","SchemaName":"new_F6d1ImageId","MetadataId":"{id38}"},{"@odata.type":"Microsoft.Dynamics.CRM.BigIntAttributeMetadata","AttributeOf":"new_f6d1image","AttributeType":"BigInt","AttributeTypeName":{"Value":"BigIntType"},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LinkedAttributeId":"{id37}","LogicalName":"new_f6d1image_timestamp","SchemaName":"new_F6d1Image_Timestamp","MetadataId":"{id39}"},{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"SourceTypeMask":0,"AttributeOf":"new_f6d1image","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsValidForCreate":false,"IsValidForUpdate":false,"IsSecured":false,"LinkedAttributeId":"{id37}","LogicalName":"new_f6d1image_url","SchemaName":"new_F6d1Image_URL","MetadataId":"{id40}"},{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Secret","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":true,"LogicalName":"new_f6d1secret","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Secret","MetadataId":"{id41}"},{"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo","MetadataId":"{id13}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["new_f6d1other"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId","MetadataId":"{id15}"},{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact"],"AttributeType":"Customer","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId","MetadataId":"{id17}"}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F6d1 base","LanguageCode":1033}},"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"LogicalName":"new_f6d1base","ObjectTypeCode":{otc1},"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_f6d1baseid","SchemaName":"new_f6d1base","EntitySetName":"new_f6d1bases","MetadataId":"{a:table new_f6d1base}"}
+--- UpdateEntity, only LogicalName
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"LogicalName":"new_f6d1base"}
+--- UpdateEntity, DisplayName
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033},{"Label":"Base f6d1","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"F6d1 base","LanguageCode":1033}},"LogicalName":"new_f6d1base"}
+--- UpdateEntity, DisplayName and DisplayCollectionName
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 bases","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base (changed)","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}
+--- UpdateEntity, a property the store does not apply (IsQuickCreateEnabled)
+  XrmdFaultException|0x80040203|400|UpdateEntity cannot change IsQuickCreateEnabled of entity 'new_f6d1base': xrmverse does not apply this property.
+--- UpdateEntity, TableType in another casing (STANDARD)
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"LogicalName":"new_f6d1base","TableType":"Standard"}
+--- UpdateEntity, TableType Elastic
+  XrmdFaultException|0x80040203|400|UpdateEntity cannot change TableType of entity 'new_f6d1base': xrmverse does not apply this property.
+--- UpdateEntity, IsAuditEnabled with CanBeChanged false
+  XrmdFaultException|0x80040203|400|UpdateEntity cannot change IsAuditEnabled.CanBeChanged of entity 'new_f6d1base': xrmverse does not apply this property.
+--- UpdateEntity, Entity an OptionSetMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'UpdateEntity' is missing or not a EntityMetadata.
+--- UpdateEntity, Entity a TableDefinition
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'UpdateEntity' is missing or not a EntityMetadata.
+--- UpdateEntity, Entity a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'UpdateEntity' is missing or not a EntityMetadata.
+--- UpdateEntity, Entity null
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'UpdateEntity' is missing or not a EntityMetadata.
+--- UpdateEntity, Entity missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Entity' of request 'UpdateEntity' is missing or not a EntityMetadata.
+--- UpdateEntity, an unknown table
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1nosuch.
+--- UpdateEntity, SolutionUniqueName f6d1solution
+  OK UpdateEntityResponse "UpdateEntity"
+  UpdateEntityAsync session table
+    {"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}
+--- UpdateAttribute, new_name read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsPrimaryName":true,"IsSecured":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","MetadataId":"{id22}"}
+--- UpdateAttribute, new_f6d1text read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1text","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Text","MetadataId":"{id35}"}
+--- UpdateAttribute, new_f6d1memo read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo","MetadataId":"{id13}"}
+--- UpdateAttribute, new_f6d1pick read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","SourceTypeMask":0,"OptionSet":{"Options":[],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"DisplayName":{"LocalizedLabels":[{"Label":"Pick","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1pick","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Pick","MetadataId":"{id36}"}
+--- UpdateAttribute, new_f6d1image read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"MaxHeight":144,"MaxWidth":144,"MaxSizeInKB":10240,"CanStoreFullImage":false,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"DisplayName":{"LocalizedLabels":[{"Label":"Image","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":false,"CanBeChanged":false,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1image","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Image","MetadataId":"{id37}"}
+--- UpdateAttribute, new_f6d1secret read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Secret","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":true,"LogicalName":"new_f6d1secret","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Secret","MetadataId":"{id41}"}
+--- UpdateAttribute, new_f6d1lookupid read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["new_f6d1other"],"AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId","MetadataId":"{id15}"}
+--- UpdateAttribute, new_f6d1customerid read back
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","Targets":["account","contact"],"AttributeType":"Customer","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId","MetadataId":"{id17}"}
+--- UpdateAttribute, new_f6d1text only LogicalName
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1text DisplayName
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033},{"Label":"Texte","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"Text","LanguageCode":1033}},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1text MaxLength grown by 100
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":200,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1text MaxLength 50
+  XrmdValidationException|-|-|Attribute 'new_f6d1text': MaxLength can only grow (it is 200, 50 was requested).
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":50,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1text RequiredLevel ApplicationRequired
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"ApplicationRequired","CanBeChanged":true}}
+--- UpdateAttribute, new_f6d1text a property the store does not apply (IsValidForAdvancedFind)
+  XrmdFaultException|0x80040203|400|UpdateAttribute cannot change IsValidForAdvancedFind of attribute 'new_f6d1base.new_f6d1text': xrmverse does not apply this property.
+--- UpdateAttribute, new_f6d1text IsAuditEnabled true with CanBeChanged true
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsAuditEnabled":{"Value":true,"CanBeChanged":true},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1text sent as a MemoAttributeMetadata
+  XrmdValidationException|-|-|Attribute 'new_f6d1text' is a StringAttributeMetadata: its type cannot change to MemoAttributeMetadata.
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateAttribute, new_f6d1pick an option unchanged
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1pick"}
+--- UpdateAttribute, new_f6d1pick an option relabelled
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Uno","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1pick"}
+--- UpdateAttribute, new_f6d1pick a new option
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":3,"Label":{"LocalizedLabels":[{"Label":"Three","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1pick"}
+--- UpdateAttribute, new_f6d1pick an option's colour only
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.PicklistAttributeMetadata","OptionSet":{"Options":[{"Value":2,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Color":"#123456","ExternalValue":"","IsHidden":false}],"IsGlobal":false,"OptionSetType":"Picklist"},"AttributeType":"Picklist","AttributeTypeName":{"Value":"PicklistType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1pick"}
+--- UpdateAttribute, new_f6d1image IsPrimaryImage true
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.ImageAttributeMetadata","IsPrimaryImage":true,"AttributeType":"Virtual","AttributeTypeName":{"Value":"ImageType"},"IsValidODataAttribute":false,"LogicalName":"new_f6d1image"}
+--- UpdateAttribute, new_name a label
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name (changed)","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name"}
+--- UpdateAttribute, new_name MaxLength grown by 50
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":150,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"LogicalName":"new_name"}
+--- UpdateAttribute, new_f6d1secret IsSecured false
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"IsSecured":false,"LogicalName":"new_f6d1secret"}
+--- UpdateAttribute, new_f6d1secret IsSecured true
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"IsValidODataAttribute":false,"IsSecured":true,"LogicalName":"new_f6d1secret"}
+--- UpdateAttribute, Attribute an EntityMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'UpdateAttribute' is missing or not a AttributeMetadata.
+--- UpdateAttribute, Attribute a TextColumn
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'UpdateAttribute' is missing or not a AttributeMetadata.
+--- UpdateAttribute, Attribute a string
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'UpdateAttribute' is missing or not a AttributeMetadata.
+--- UpdateAttribute, Attribute null
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'UpdateAttribute' is missing or not a AttributeMetadata.
+--- UpdateAttribute, Attribute missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Attribute' of request 'UpdateAttribute' is missing or not a AttributeMetadata.
+--- UpdateAttribute, EntityName missing
+  XrmdFaultException|0x80040203|400|Required parameter 'EntityName' of request 'UpdateAttribute' is missing.
+--- UpdateAttribute, an unknown column
+  XrmdFaultException|0x80040217|404|Could not find attribute new_f6d1nosuch of entity new_f6d1base.
+--- UpdateAttribute, an unknown table
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1nosuch.
+--- UpdateAttribute, SolutionUniqueName f6d1solution
+  OK UpdateAttributeResponse "UpdateAttribute"
+  UpdateAttributeAsync session "new_f6d1base" column
+    {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text (changed)","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+--- UpdateOptionSet, the definition read back
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"ExternalValue":"","IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","ExternalValue":"","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist","MetadataId":"{id20}"}
+--- UpdateOptionSet, only Name
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"Name":"new_f6d1choice"}
+--- UpdateOptionSet, DisplayName
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033},{"Label":"Choix f6d1","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"F6d1 choice","LanguageCode":1033}},"Name":"new_f6d1choice"}
+--- UpdateOptionSet, an option unchanged
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice"}
+--- UpdateOptionSet, an option relabelled
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"Uno","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice"}
+--- UpdateOptionSet, a new option
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000002,"Label":{"LocalizedLabels":[{"Label":"Three","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice"}
+--- UpdateOptionSet, an option's colour only
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Color":"#654321","ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice"}
+--- UpdateOptionSet, a state option and a status option
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"@odata.type":"Microsoft.Dynamics.CRM.StateOptionMetadata","DefaultStatus":8,"Value":7,"Label":{"LocalizedLabels":[{"Label":"State","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},{"@odata.type":"Microsoft.Dynamics.CRM.StatusOptionMetadata","State":7,"Value":8,"Label":{"LocalizedLabels":[{"Label":"Status","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false}],"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+--- UpdateOptionSet, a property the store does not apply (IsCustomizable)
+  XrmdFaultException|0x80040203|400|UpdateOptionSet cannot change IsCustomizable of global option set 'new_f6d1choice': xrmverse does not apply this property.
+--- UpdateOptionSet, a BooleanOptionSetMetadata
+  XrmdValidationException|-|-|Global option set 'new_f6d1choice' is a BooleanOptionSetMetadata: only OptionSetMetadata global option sets are supported.
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.BooleanOptionSetMetadata","TrueOption":{"Value":1,"Label":{"LocalizedLabels":[{"Label":"Yes","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"FalseOption":{"Value":0,"Label":{"LocalizedLabels":[{"Label":"No","LanguageCode":1033}]},"ExternalValue":"","IsHidden":false},"IsGlobal":true,"Name":"new_f6d1choice"}
+--- UpdateOptionSet, OptionSet a StringAttributeMetadata
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'UpdateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateOptionSet, OptionSet a ChoiceSet
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'UpdateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateOptionSet, OptionSet a string
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'UpdateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateOptionSet, OptionSet null
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'UpdateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateOptionSet, OptionSet missing
+  XrmdFaultException|0x80040203|400|Required parameter 'OptionSet' of request 'UpdateOptionSet' is missing or not a OptionSetMetadataBase.
+--- UpdateOptionSet, an unknown choice
+  XrmdFaultException|0x80040217|404|Could not find optionset with Name 'new_f6d1nosuch'.
+--- UpdateOptionSet, SolutionUniqueName f6d1solution
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  UpdateOptionSetAsync session choice
+    {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice (changed)","LanguageCode":1033}]},"Name":"new_f6d1choice"}
+--- DeleteRelationship, a relationship of the Customer column
+  XrmdValidationException|-|-|Relationship 'new_f6d1base_customer_account' is one target of the polymorphic lookup 'new_f6d1base.new_f6d1customerid': delete the lookup attribute instead.
+  DeleteRelationshipAsync session "new_f6d1base_customer_account"
+--- DeleteAttribute, the Customer column
+  OK DeleteAttributeResponse "DeleteAttribute"
+  DeleteAttributeAsync session "new_f6d1base" "new_f6d1customerid"
+--- DeleteRelationship, the many-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  DeleteRelationshipAsync session "new_f6d1base_other"
+--- DeleteRelationship, the one-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  DeleteRelationshipAsync session "new_f6d1other_new_f6d1base"
+--- DeleteAttribute, new_f6d1memo
+  OK DeleteAttributeResponse "DeleteAttribute"
+  DeleteAttributeAsync session "new_f6d1base" "new_f6d1memo"
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  DeleteOptionSetAsync session "new_f6d1choice"
+--- DeleteEntity, an unknown table
+  XrmdFaultException|0x80040217|404|Could not find an entity with name new_f6d1nosuch.
+--- DeleteEntity, a system table (account)
+  XrmdFaultException|0x80040220|403|Entity 'account' is a system entity and cannot be deleted.
+  DeleteEntityAsync session "account"
+--- DeleteEntity, LogicalName missing
+  XrmdFaultException|0x80040203|400|Required parameter 'LogicalName' of request 'DeleteEntity' is missing.
+--- DeleteAttribute, a system column (createdon)
+  XrmdFaultException|0x80040220|403|Attribute 'createdon' of entity 'new_f6d1base' is a system attribute and cannot be deleted.
+  DeleteAttributeAsync session "new_f6d1base" "createdon"
+--- DeleteAttribute, the primary name column
+  XrmdFaultException|0x80040220|403|Attribute 'new_name' of entity 'new_f6d1base' is a system attribute and cannot be deleted.
+  DeleteAttributeAsync session "new_f6d1base" "new_name"
+--- DeleteAttribute, an unknown column
+  XrmdFaultException|0x80040217|404|Could not find attribute new_f6d1nosuch of entity new_f6d1base.
+--- DeleteAttribute, LogicalName missing
+  XrmdFaultException|0x80040203|400|Required parameter 'LogicalName' of request 'DeleteAttribute' is missing.
+--- DeleteAttribute, EntityLogicalName missing
+  XrmdFaultException|0x80040203|400|Required parameter 'EntityLogicalName' of request 'DeleteAttribute' is missing.
+--- DeleteRelationship, an unknown relationship
+  XrmdFaultException|0x80040217|404|Could not find relationship with SchemaName 'new_f6d1nosuch'.
+--- DeleteRelationship, Name missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Name' of request 'DeleteRelationship' is missing.
+--- DeleteOptionSet, an unknown choice
+  XrmdFaultException|0x80040217|404|Could not find optionset with Name 'new_f6d1nosuch'.
+--- DeleteOptionSet, Name missing
+  XrmdFaultException|0x80040203|400|Required parameter 'Name' of request 'DeleteOptionSet' is missing.
+--- deleteoptionset, the name in another casing
+  XrmdFaultException|0x80040217|404|Could not find optionset with Name 'new_f6d1nosuch'.

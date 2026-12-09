@@ -1,0 +1,1693 @@
+==== http ====
+=== as the administrator ===
+--- POST EntityDefinitions
+> POST /api/data/v9.2/EntityDefinitions
+> Content-Type: application/json
+> {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","Attributes":[{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","IsPrimaryName":true}]}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/EntityDefinitions({id1})
+--- POST EntityDefinitions(…)/Attributes
+> POST /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/EntityDefinitions({a:table new_f6d1base})/Attributes({id2})
+--- POST RelationshipDefinitions, a one-to-many
+> POST /api/data/v9.2/RelationshipDefinitions
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship","Lookup":{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId"}}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/RelationshipDefinitions({id3})
+--- POST RelationshipDefinitions, a many-to-many
+> POST /api/data/v9.2/RelationshipDefinitions
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/RelationshipDefinitions({id4})
+--- POST CreateCustomerRelationships
+> POST /api/data/v9.2/CreateCustomerRelationships
+> Content-Type: application/json
+> {"Lookup":{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId"},"OneToManyRelationships":[{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship"},{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateCustomerRelationshipsResponse","AttributeId":"{id5}","RelationshipIds":["{id6}","{id7}"]}
+--- POST GlobalOptionSetDefinitions
+> POST /api/data/v9.2/GlobalOptionSetDefinitions
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/GlobalOptionSetDefinitions({id8})
+--- PUT EntityDefinitions(…), the definition read back
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')
+> Content-Type: application/json
+> {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions/$entity","AutoRouteToOwnerQueue":false,"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F6d1 base","LanguageCode":1033}},"EntityHelpUrlEnabled":false,"IsDocumentManagementEnabled":false,"IsOneNoteIntegrationEnabled":false,"IsInteractionCentricEnabled":false,"IsKnowledgeManagementEnabled":false,"IsSLAEnabled":false,"IsBPFEntity":false,"IsDocumentRecommendationsEnabled":false,"IsMSTeamsIntegrationEnabled":false,"AutoCreateAccessTeams":false,"IsActivityParty":false,"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsRetrieveAuditEnabled":false,"IsRetrieveMultipleAuditEnabled":false,"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"IsConnectionsEnabled":{"Value":false,"CanBeChanged":true},"IsCustomEntity":true,"IsBusinessProcessEnabled":false,"IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"IsMappable":{"Value":true,"CanBeChanged":true},"IsDuplicateDetectionEnabled":{"Value":false,"CanBeChanged":true},"CanCreateAttributes":{"Value":true,"CanBeChanged":true},"CanCreateForms":{"Value":true,"CanBeChanged":true},"CanCreateViews":{"Value":true,"CanBeChanged":true},"CanCreateCharts":{"Value":true,"CanBeChanged":true},"CanEnableSyncToExternalSearchIndex":{"Value":true,"CanBeChanged":true},"SyncToExternalSearchIndex":false,"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"CanChangeHierarchicalRelationship":{"Value":true,"CanBeChanged":true},"ChangeTrackingEnabled":false,"CanChangeTrackingBeEnabled":{"Value":true,"CanBeChanged":true},"IsMailMergeEnabled":{"Value":false,"CanBeChanged":true},"IsVisibleInMobile":{"Value":false,"CanBeChanged":true},"IsVisibleInMobileClient":{"Value":false,"CanBeChanged":true},"IsReadOnlyInMobileClient":{"Value":false,"CanBeChanged":true},"IsOfflineInMobileClient":{"Value":false,"CanBeChanged":true},"DaysSinceRecordLastModified":0,"MobileOfflineFilters":"","IsReadingPaneEnabled":true,"IsQuickCreateEnabled":false,"LogicalName":"new_f6d1base","ObjectTypeCode":{otc1},"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_f6d1baseid","SchemaName":"new_f6d1base","IntroducedVersion":"1.0.0.0","EnforceStateTransitions":false,"EntityColor":"","EntitySetName":"new_f6d1bases","IsEnabledForExternalChannels":false,"HasNotes":false,"HasActivities":false,"IsSolutionAware":false,"TableType":"Standard","MetadataId":"{a:table new_f6d1base}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…), DisplayName
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')
+> Content-Type: application/json
+> {"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base (changed)","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…)/Attributes(…), the definition read back
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1text')
+> Content-Type: application/json
+> {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6d1base\u0027)/Attributes/$entity","@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","ImeMode":"Auto","MaxLength":100,"IsLocalizable":false,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6d1text","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6d1Text","IsDataSourceSecret":false,"MetadataId":"{id9}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…)/Attributes(…), DisplayName
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1text')
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text (changed)","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE RelationshipDefinitions(…), the many-to-many
+> DELETE /api/data/v9.2/RelationshipDefinitions(SchemaName='new_f6d1base_other')
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)/Attributes(…), the Customer column
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1customerid')
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE RelationshipDefinitions(…), the one-to-many
+> DELETE /api/data/v9.2/RelationshipDefinitions(SchemaName='new_f6d1other_new_f6d1base')
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)/Attributes(…)
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1memo')
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE GlobalOptionSetDefinitions(…)
+> DELETE /api/data/v9.2/GlobalOptionSetDefinitions(Name='new_f6d1choice')
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1made')
+< 204 NoContent
+< OData-Version: 4.0
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== as f6d1 customizer ===
+--- POST EntityDefinitions
+> (as f6d1 customizer)
+> POST /api/data/v9.2/EntityDefinitions
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made","Attributes":[{"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name","IsPrimaryName":true}]}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/EntityDefinitions({id10})
+--- POST EntityDefinitions(…)/Attributes
+> (as f6d1 customizer)
+> POST /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/EntityDefinitions({a:table new_f6d1base})/Attributes({id11})
+--- POST RelationshipDefinitions, a one-to-many
+> (as f6d1 customizer)
+> POST /api/data/v9.2/RelationshipDefinitions
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship","Lookup":{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId"}}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/RelationshipDefinitions({id12})
+--- POST RelationshipDefinitions, a many-to-many
+> (as f6d1 customizer)
+> POST /api/data/v9.2/RelationshipDefinitions
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/RelationshipDefinitions({id13})
+--- POST CreateCustomerRelationships
+> (as f6d1 customizer)
+> POST /api/data/v9.2/CreateCustomerRelationships
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"Lookup":{"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId"},"OneToManyRelationships":[{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship"},{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship"}]}
+< 200 OK
+< OData-Version: 4.0
+< Content-Type: application/json; odata.metadata=minimal; charset=utf-8
+< {"@odata.context":"{base}/api/data/v9.2/$metadata#Microsoft.Dynamics.CRM.CreateCustomerRelationshipsResponse","AttributeId":"{id14}","RelationshipIds":["{id15}","{id16}"]}
+--- POST GlobalOptionSetDefinitions
+> (as f6d1 customizer)
+> POST /api/data/v9.2/GlobalOptionSetDefinitions
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+< 204 NoContent
+< OData-Version: 4.0
+< OData-EntityId: {base}/api/data/v9.2/GlobalOptionSetDefinitions({id8})
+--- PUT EntityDefinitions(…), the definition read back
+> (as f6d1 customizer)
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions/$entity","AutoRouteToOwnerQueue":false,"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base (changed)","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"F6d1 base (changed)","LanguageCode":1033}},"EntityHelpUrlEnabled":false,"IsDocumentManagementEnabled":false,"IsOneNoteIntegrationEnabled":false,"IsInteractionCentricEnabled":false,"IsKnowledgeManagementEnabled":false,"IsSLAEnabled":false,"IsBPFEntity":false,"IsDocumentRecommendationsEnabled":false,"IsMSTeamsIntegrationEnabled":false,"AutoCreateAccessTeams":false,"IsActivityParty":false,"IsAuditEnabled":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsRetrieveAuditEnabled":false,"IsRetrieveMultipleAuditEnabled":false,"IsValidForQueue":{"Value":false,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyqueuesettings"},"IsConnectionsEnabled":{"Value":false,"CanBeChanged":true},"IsCustomEntity":true,"IsBusinessProcessEnabled":false,"IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"IsMappable":{"Value":true,"CanBeChanged":true},"IsDuplicateDetectionEnabled":{"Value":false,"CanBeChanged":true},"CanCreateAttributes":{"Value":true,"CanBeChanged":true},"CanCreateForms":{"Value":true,"CanBeChanged":true},"CanCreateViews":{"Value":true,"CanBeChanged":true},"CanCreateCharts":{"Value":true,"CanBeChanged":true},"CanEnableSyncToExternalSearchIndex":{"Value":true,"CanBeChanged":true},"SyncToExternalSearchIndex":false,"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"CanChangeHierarchicalRelationship":{"Value":true,"CanBeChanged":true},"ChangeTrackingEnabled":false,"CanChangeTrackingBeEnabled":{"Value":true,"CanBeChanged":true},"IsMailMergeEnabled":{"Value":false,"CanBeChanged":true},"IsVisibleInMobile":{"Value":false,"CanBeChanged":true},"IsVisibleInMobileClient":{"Value":false,"CanBeChanged":true},"IsReadOnlyInMobileClient":{"Value":false,"CanBeChanged":true},"IsOfflineInMobileClient":{"Value":false,"CanBeChanged":true},"DaysSinceRecordLastModified":0,"MobileOfflineFilters":"","IsReadingPaneEnabled":true,"IsQuickCreateEnabled":false,"LogicalName":"new_f6d1base","ObjectTypeCode":{otc1},"OwnershipType":"UserOwned","PrimaryNameAttribute":"new_name","PrimaryIdAttribute":"new_f6d1baseid","SchemaName":"new_f6d1base","IntroducedVersion":"1.0.0.0","EnforceStateTransitions":false,"EntityColor":"","EntitySetName":"new_f6d1bases","IsEnabledForExternalChannels":false,"HasNotes":false,"HasActivities":false,"IsSolutionAware":false,"TableType":"Standard","MetadataId":"{a:table new_f6d1base}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…), DisplayName
+> (as f6d1 customizer)
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…)/Attributes(…), the definition read back
+> (as f6d1 customizer)
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1text')
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.context":"{base}/api/data/v9.2/$metadata#EntityDefinitions(\u0027new_f6d1base\u0027)/Attributes/$entity","@odata.type":"#Microsoft.Dynamics.CRM.StringAttributeMetadata","ImeMode":"Auto","MaxLength":100,"IsLocalizable":false,"SourceTypeMask":0,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text (changed)","LanguageCode":1033}],"UserLocalizedLabel":{"Label":"Text (changed)","LanguageCode":1033}},"IntroducedVersion":"1.0.0.0","EntityLogicalName":"new_f6d1base","IsAuditEnabled":{"Value":true,"CanBeChanged":true,"ManagedPropertyLogicalName":"canmodifyauditsettings"},"IsCustomAttribute":true,"IsValidODataAttribute":false,"CanBeSecuredForRead":true,"CanBeSecuredForCreate":true,"CanBeSecuredForUpdate":true,"IsSecured":false,"IsRetrievable":false,"IsFilterable":false,"IsSearchable":false,"IsGlobalFilterEnabled":{"Value":false,"CanBeChanged":true},"IsSortableEnabled":{"Value":false,"CanBeChanged":true},"LogicalName":"new_f6d1text","IsCustomizable":{"Value":true,"CanBeChanged":true},"IsRenameable":{"Value":true,"CanBeChanged":true},"RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"CanModifyAdditionalSettings":{"Value":true,"CanBeChanged":true},"SchemaName":"new_F6d1Text","IsDataSourceSecret":false,"MetadataId":"{id9}"}
+< 204 NoContent
+< OData-Version: 4.0
+--- PUT EntityDefinitions(…)/Attributes(…), DisplayName
+> (as f6d1 customizer)
+> PUT /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1text')
+> MSCRM.SolutionUniqueName: f6d1solution
+> Content-Type: application/json
+> {"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE RelationshipDefinitions(…), the many-to-many
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/RelationshipDefinitions(SchemaName='new_f6d1base_other')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)/Attributes(…), the Customer column
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1customerid')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE RelationshipDefinitions(…), the one-to-many
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/RelationshipDefinitions(SchemaName='new_f6d1other_new_f6d1base')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)/Attributes(…)
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1base')/Attributes(LogicalName='new_f6d1memo')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE GlobalOptionSetDefinitions(…)
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/GlobalOptionSetDefinitions(Name='new_f6d1choice')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+--- DELETE EntityDefinitions(…)
+> (as f6d1 customizer)
+> DELETE /api/data/v9.2/EntityDefinitions(LogicalName='new_f6d1made')
+> MSCRM.SolutionUniqueName: f6d1solution
+< 204 NoContent
+< OData-Version: 4.0
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+==== organization service ====
+=== the typed requests ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id17} AttributeId=Guid:{id18}
+  input: Entity={"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made"}; HasActivities=false; HasFeedback=false; HasNotes=false; PrimaryAttribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name"}
+  input after: unchanged
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id19}
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo"}; EntityName="new_f6d1base"
+  input after: unchanged
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id20} AttributeId=Guid:{id21}
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId"}; OneToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship"}
+  input after: unchanged
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id22}
+  input: IntersectEntitySchemaName="new_f6d1base_other"; ManyToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship"}
+  input after: unchanged
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id23} RelationshipIds=Guid[]:[{id24},{id25}]
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId"}; OneToManyRelationships=OneToManyRelationshipMetadata[][{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship"}, {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship"}]
+  input after: unchanged
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+  input: OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+  input after: unchanged
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+  input: Entity={"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base (changed)","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}; MergeLabels=false
+  input after: unchanged
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text (changed)","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}; EntityName="new_f6d1base"; MergeLabels=false
+  input after: unchanged
+--- UpdateOptionSet
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  input: MergeLabels=false; OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice (changed)","LanguageCode":1033}]},"Name":"new_f6d1choice"}
+  input after: unchanged
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+  input: LogicalName="new_f6d1made"
+  input after: unchanged
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1memo"
+  input after: unchanged
+--- DeleteRelationship
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1base_other"
+  input after: unchanged
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  input: Name="new_f6d1choice"
+  input after: unchanged
+--- DeleteRelationship, the one-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1other_new_f6d1base"
+  input after: unchanged
+--- DeleteAttribute, the Customer column
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1customerid"
+  input after: unchanged
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== plain requests ===
+--- CreateEntity, a plain request
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id26} AttributeId=Guid:{id27}
+  input: Entity={"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made"}; HasActivities=false; HasFeedback=false; HasNotes=false; PrimaryAttribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name"}
+  input after: unchanged
+--- CreateAttribute, a plain request
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id28}
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo"}; EntityName="new_f6d1base"
+  input after: unchanged
+--- CreateOneToMany, a plain request
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id29} AttributeId=Guid:{id30}
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId"}; OneToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship"}
+  input after: unchanged
+--- CreateManyToMany, a plain request
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id31}
+  input: IntersectEntitySchemaName="new_f6d1base_other"; ManyToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship"}
+  input after: unchanged
+--- CreateCustomerRelationships, a plain request
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id32} RelationshipIds=Guid[]:[{id33},{id34}]
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId"}; OneToManyRelationships=OneToManyRelationshipMetadata[][{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship"}, {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship"}]
+  input after: unchanged
+--- CreateOptionSet, a plain request
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+  input: OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+  input after: unchanged
+--- UpdateEntity, a plain request
+  OK UpdateEntityResponse "UpdateEntity"
+  input: Entity={"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}; MergeLabels=false
+  input after: unchanged
+--- UpdateAttribute, a plain request
+  OK UpdateAttributeResponse "UpdateAttribute"
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}; EntityName="new_f6d1base"; MergeLabels=false
+  input after: unchanged
+--- UpdateOptionSet, a plain request
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  input: MergeLabels=false; OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice (changed)","LanguageCode":1033}]},"Name":"new_f6d1choice"}
+  input after: unchanged
+--- DeleteEntity, a plain request
+  OK DeleteEntityResponse "DeleteEntity"
+  input: LogicalName="new_f6d1made"
+  input after: unchanged
+--- DeleteAttribute, a plain request
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1memo"
+  input after: unchanged
+--- DeleteRelationship, a plain request
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1base_other"
+  input after: unchanged
+--- DeleteOptionSet, a plain request
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  input: Name="new_f6d1choice"
+  input after: unchanged
+--- DeleteRelationship, the one-to-many, a plain request
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1other_new_f6d1base"
+  input after: unchanged
+--- DeleteAttribute, the Customer column, a plain request
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1customerid"
+  input after: unchanged
+=== the names in other casings ===
+--- CreateEntity, createentity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id35} AttributeId=Guid:{id36}
+--- CreateAttribute, CREATEATTRIBUTE
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id37}
+--- CreateOneToMany, createOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id38} AttributeId=Guid:{id39}
+--- CreateManyToMany, createmanytomany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id40}
+--- CreateCustomerRelationships, CREATECUSTOMERRELATIONSHIPS
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id41} RelationshipIds=Guid[]:[{id42},{id43}]
+--- CreateOptionSet, createOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+--- UpdateEntity, updateentity
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, UPDATEATTRIBUTE
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, updateOptionSet
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- DeleteEntity, deleteentity
+  OK DeleteEntityResponse "DeleteEntity"
+--- DeleteAttribute, DELETEATTRIBUTE
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteRelationship, deleteRelationship
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteOptionSet, deleteoptionset
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+--- DeleteRelationship, the one-to-many, DELETERELATIONSHIP
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteAttribute, the Customer column, deleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+=== as f6d1 customizer ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id44} AttributeId=Guid:{id45}
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id46}
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id47} AttributeId=Guid:{id48}
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id49}
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id50} RelationshipIds=Guid[]:[{id51},{id52}]
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteRelationship
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+--- DeleteRelationship, the one-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteAttribute, the Customer column
+  OK DeleteAttributeResponse "DeleteAttribute"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+==== metadata operations ====
+=== no session ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id53} AttributeId=Guid:{id54}
+  input: Entity={"DisplayCollectionName":{"LocalizedLabels":[{"Label":"F6d1 mades","LanguageCode":1033}]},"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 made","LanguageCode":1033}]},"LogicalName":"new_f6d1made","OwnershipType":"UserOwned","SchemaName":"new_F6d1Made"}; HasActivities=false; HasFeedback=false; HasNotes=false; PrimaryAttribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","MaxLength":100,"AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Name","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_name","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_Name"}
+  input after: unchanged
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id55}
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.MemoAttributeMetadata","MaxLength":2000,"AttributeType":"Memo","AttributeTypeName":{"Value":"MemoType"},"DisplayName":{"LocalizedLabels":[{"Label":"Memo","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1memo","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1Memo"}; EntityName="new_f6d1base"
+  input after: unchanged
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id56} AttributeId=Guid:{id57}
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Lookup","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1lookupid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1LookupId"}; OneToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","ReferencedAttribute":"new_f6d1otherid","ReferencedEntity":"new_f6d1other","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1other_new_f6d1base","RelationshipType":"OneToManyRelationship"}
+  input after: unchanged
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id58}
+  input: IntersectEntitySchemaName="new_f6d1base_other"; ManyToManyRelationship={"@odata.type":"Microsoft.Dynamics.CRM.ManyToManyRelationshipMetadata","Entity1LogicalName":"new_f6d1base","Entity2LogicalName":"new_f6d1other","IntersectEntityName":"new_f6d1base_other","SchemaName":"new_f6d1base_other","RelationshipType":"ManyToManyRelationship"}
+  input after: unchanged
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id59} RelationshipIds=Guid[]:[{id60},{id61}]
+  input: Lookup={"@odata.type":"Microsoft.Dynamics.CRM.LookupAttributeMetadata","AttributeType":"Lookup","AttributeTypeName":{"Value":"LookupType"},"DisplayName":{"LocalizedLabels":[{"Label":"Customer","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1customerid","RequiredLevel":{"IsValueModified":true,"IsCanBeChangedPropertyModified":true,"Value":"None","CanBeChanged":true},"SchemaName":"new_F6d1CustomerId"}; OneToManyRelationships=OneToManyRelationshipMetadata[][{"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"account","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_account","RelationshipType":"OneToManyRelationship"}, {"@odata.type":"Microsoft.Dynamics.CRM.OneToManyRelationshipMetadata","CascadeConfiguration":{"Delete":"RemoveLink"},"ReferencedEntity":"contact","ReferencingEntity":"new_f6d1base","SchemaName":"new_f6d1base_customer_contact","RelationshipType":"OneToManyRelationship"}]
+  input after: unchanged
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+  input: OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[{"Value":100000000,"Label":{"LocalizedLabels":[{"Label":"One","LanguageCode":1033},{"Label":"Un","LanguageCode":1036}],"UserLocalizedLabel":{"Label":"One","LanguageCode":1033}},"IsHidden":false},{"Value":100000001,"Label":{"LocalizedLabels":[{"Label":"Two","LanguageCode":1033}]},"Description":{"LocalizedLabels":[{"Label":"Second","LanguageCode":1033}]},"Color":"#00FF00","IsHidden":false}],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice","LanguageCode":1033}]},"IsGlobal":true,"Name":"new_f6d1choice","OptionSetType":"Picklist"}
+  input after: unchanged
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+  input: Entity={"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 base (changed)","LanguageCode":1033}]},"LogicalName":"new_f6d1base"}; MergeLabels=false
+  input after: unchanged
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+  input: Attribute={"@odata.type":"Microsoft.Dynamics.CRM.StringAttributeMetadata","AttributeType":"String","AttributeTypeName":{"Value":"StringType"},"DisplayName":{"LocalizedLabels":[{"Label":"Text (changed)","LanguageCode":1033}]},"IsValidODataAttribute":false,"LogicalName":"new_f6d1text"}; EntityName="new_f6d1base"; MergeLabels=false
+  input after: unchanged
+--- UpdateOptionSet
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+  input: MergeLabels=false; OptionSet={"@odata.type":"Microsoft.Dynamics.CRM.OptionSetMetadata","Options":[],"DisplayName":{"LocalizedLabels":[{"Label":"F6d1 choice (changed)","LanguageCode":1033}]},"Name":"new_f6d1choice"}
+  input after: unchanged
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+  input: LogicalName="new_f6d1made"
+  input after: unchanged
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1memo"
+  input after: unchanged
+--- DeleteRelationship
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1base_other"
+  input after: unchanged
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  input: Name="new_f6d1choice"
+  input after: unchanged
+--- DeleteRelationship, the one-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+  input: Name="new_f6d1other_new_f6d1base"
+  input after: unchanged
+--- DeleteAttribute, the Customer column
+  OK DeleteAttributeResponse "DeleteAttribute"
+  input: EntityLogicalName="new_f6d1base"; LogicalName="new_f6d1customerid"
+  input after: unchanged
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== a caller's session rolled back ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id62} AttributeId=Guid:{id63}
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id64}
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id65} AttributeId=Guid:{id66}
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id67}
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id68} RelationshipIds=Guid[]:[{id69},{id70}]
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet
+  XrmdFaultException|0x80040203|400|Global option set 'new_f6d1choice' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- UpdateEntity of the table created in the session
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- UpdateAttribute of the column created in the session
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1memo' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- CreateAttribute of the image column
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id71}
+--- UpdateAttribute of the image column created in the session, IsPrimaryImage true
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute of the image column created in the session, DisplayName
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1image' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- DeleteEntity, in the session
+  OK DeleteEntityResponse "DeleteEntity"
+--- DeleteAttribute, in the session
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteRelationship, in the session
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteOptionSet, in the session
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+--- DeleteRelationship, the one-to-many, in the session
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteAttribute, the Customer column, in the session
+  OK DeleteAttributeResponse "DeleteAttribute"
+the session rolled back
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== a caller's session committed ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id72} AttributeId=Guid:{id73}
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id74}
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id75} AttributeId=Guid:{id76}
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id77}
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id78} RelationshipIds=Guid[]:[{id79},{id80}]
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet
+  XrmdFaultException|0x80040203|400|Global option set 'new_f6d1choice' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- UpdateEntity of the table created in the session
+  XrmdFaultException|0x80040203|400|Entity 'new_f6d1made' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- UpdateAttribute of the column created in the session
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1memo' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- CreateAttribute of the image column
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id81}
+--- UpdateAttribute of the image column created in the session, IsPrimaryImage true
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute of the image column created in the session, DisplayName
+  XrmdFaultException|0x80040203|400|Attribute 'new_f6d1base.new_f6d1image' was created in this transaction and cannot be updated before it commits; send the final definition in the create request.
+--- DeleteEntity, in the session
+  OK DeleteEntityResponse "DeleteEntity"
+--- DeleteAttribute, in the session
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteRelationship, in the session
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteOptionSet, in the session
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+--- DeleteRelationship, the one-to-many, in the session
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteAttribute, the Customer column, in the session
+  OK DeleteAttributeResponse "DeleteAttribute"
+the session committed
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== Caller.Internal ===
+--- CreateEntity
+  OK CreateEntityResponse "CreateEntity" EntityId=Guid:{id82} AttributeId=Guid:{id83}
+--- CreateAttribute
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id84}
+--- CreateOneToMany
+  OK CreateOneToManyResponse "CreateOneToMany" RelationshipId=Guid:{id85} AttributeId=Guid:{id86}
+--- CreateManyToMany
+  OK CreateManyToManyResponse "CreateManyToMany" ManyToManyRelationshipId=Guid:{id87}
+--- CreateCustomerRelationships
+  OK CreateCustomerRelationshipsResponse "CreateCustomerRelationships" AttributeId=Guid:{id88} RelationshipIds=Guid[]:[{id89},{id90}]
+--- CreateOptionSet
+  OK CreateOptionSetResponse "CreateOptionSet" OptionSetId=Guid:{id8}
+--- UpdateEntity
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- DeleteEntity
+  OK DeleteEntityResponse "DeleteEntity"
+--- DeleteAttribute
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteRelationship
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteOptionSet
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+--- DeleteRelationship, the one-to-many
+  OK DeleteRelationshipResponse "DeleteRelationship"
+--- DeleteAttribute, the Customer column
+  OK DeleteAttributeResponse "DeleteAttribute"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+=== a managed layer of the probe's own ===
+--- layers on the table, the text column and the choice (no flag false), as the administrator
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, the administrator
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, DisplayName, the administrator
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute, RequiredLevel ApplicationRequired, the administrator
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, DisplayName, the administrator
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- CreateAttribute on the table, the administrator
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id91}
+--- DeleteAttribute of the new column, the administrator
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteAttribute of the layered column, the administrator
+  XrmdFaultException|0x80040203|400|The attribute 'new_f6d1base.new_f6d1text' is managed (solution '{a:managed layer owner}'): it cannot be deleted directly; uninstall the managed solution instead.
+--- DeleteOptionSet, the administrator
+  XrmdFaultException|0x80040203|400|The global option set 'new_f6d1choice' is managed (solution '{a:managed layer owner}'): it cannot be deleted directly; uninstall the managed solution instead.
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: Active, component_type 2, no payload
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: Active, component_type 1, no payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: Active, component_type 9, no payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- layers on the table, the text column and the choice (no flag false), as Caller.Internal
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: f6d1solution, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, Caller.Internal
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, DisplayName, Caller.Internal
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute, RequiredLevel ApplicationRequired, Caller.Internal
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, DisplayName, Caller.Internal
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- CreateAttribute on the table, Caller.Internal
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id92}
+--- DeleteAttribute of the new column, Caller.Internal
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteAttribute of the layered column, Caller.Internal
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteOptionSet, Caller.Internal
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+--- layers on the table, the text column and the choice (no flag false), as the administrator inside LayerOperationScope
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute, RequiredLevel ApplicationRequired, the administrator inside LayerOperationScope
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- CreateAttribute on the table, the administrator inside LayerOperationScope
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id93}
+--- DeleteAttribute of the new column, the administrator inside LayerOperationScope
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteAttribute of the layered column, the administrator inside LayerOperationScope
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteOptionSet, the administrator inside LayerOperationScope
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.entity new_f6d1base: Active, component_type 1, no payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+--- layers on the table, the text column and the choice (IsCustomizable 0), as the administrator
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, the administrator
+  XrmdFaultException|0x80040203|400|The table 'new_f6d1base' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+--- UpdateAttribute, DisplayName, the administrator
+  XrmdFaultException|0x80040203|400|The attribute 'new_f6d1base.new_f6d1text' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+--- UpdateAttribute, RequiredLevel ApplicationRequired, the administrator
+  XrmdFaultException|0x80040203|400|The attribute 'new_f6d1base.new_f6d1text' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+--- UpdateOptionSet, DisplayName, the administrator
+  XrmdFaultException|0x80040203|400|The global option set 'new_f6d1choice' cannot be customized: the managed solution '{a:managed layer owner}' delivers it with IsCustomizable set to false.
+--- CreateAttribute on the table, the administrator
+  XrmdFaultException|0x80040203|400|The attribute 'new_f6d1memo' cannot be added to the table 'new_f6d1base': the managed solution '{a:managed layer owner}' delivers the table with IsCustomizable set to false.
+--- DeleteAttribute of the new column, the administrator
+  XrmdFaultException|0x80040217|404|Could not find attribute new_f6d1memo of entity new_f6d1base.
+--- DeleteAttribute of the layered column, the administrator
+  XrmdFaultException|0x80040203|400|The attribute 'new_f6d1base.new_f6d1text' is managed (solution '{a:managed layer owner}'): it cannot be deleted directly; uninstall the managed solution instead.
+--- DeleteOptionSet, the administrator
+  XrmdFaultException|0x80040203|400|The global option set 'new_f6d1choice' is managed (solution '{a:managed layer owner}'): it cannot be deleted directly; uninstall the managed solution instead.
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- layers on the table, the text column and the choice (IsCustomizable 0), as Caller.Internal
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, Caller.Internal
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, DisplayName, Caller.Internal
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute, RequiredLevel ApplicationRequired, Caller.Internal
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, DisplayName, Caller.Internal
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- CreateAttribute on the table, Caller.Internal
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id94}
+--- DeleteAttribute of the new column, Caller.Internal
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteAttribute of the layered column, Caller.Internal
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteOptionSet, Caller.Internal
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+--- layers on the table, the text column and the choice (IsCustomizable 0), as the administrator inside LayerOperationScope
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.optionset new_f6d1choice
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.attribute new_f6d1base.new_f6d1text: managed layer owner, component_type 2, a payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    layer meta.optionset new_f6d1choice: managed layer owner, component_type 9, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.optionset new_f6d1choice: Default, componenttype 9, rootcomponentbehavior 0
+--- UpdateEntity, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateEntityResponse "UpdateEntity"
+--- UpdateAttribute, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateAttribute, RequiredLevel ApplicationRequired, the administrator inside LayerOperationScope
+  OK UpdateAttributeResponse "UpdateAttribute"
+--- UpdateOptionSet, DisplayName, the administrator inside LayerOperationScope
+  OK UpdateOptionSetResponse "UpdateOptionSet"
+--- CreateAttribute on the table, the administrator inside LayerOperationScope
+  OK CreateAttributeResponse "CreateAttribute" AttributeId=Guid:{id95}
+--- DeleteAttribute of the new column, the administrator inside LayerOperationScope
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteAttribute of the layered column, the administrator inside LayerOperationScope
+  OK DeleteAttributeResponse "DeleteAttribute"
+--- DeleteOptionSet, the administrator inside LayerOperationScope
+  OK DeleteOptionSetResponse "DeleteOptionSet"
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    layer meta.entity new_f6d1base: Active, component_type 1, no payload
+    layer meta.entity new_f6d1base: managed layer owner, component_type 1, a payload
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0
+==== after the cases ====
+  rows:
+    meta.attribute new_f6d1base.createdby
+    meta.attribute new_f6d1base.createdon
+    meta.attribute new_f6d1base.modifiedby
+    meta.attribute new_f6d1base.modifiedon
+    meta.attribute new_f6d1base.new_f6d1baseid
+    meta.attribute new_f6d1base.new_f6d1image
+    meta.attribute new_f6d1base.new_f6d1image_timestamp
+    meta.attribute new_f6d1base.new_f6d1image_url
+    meta.attribute new_f6d1base.new_f6d1imageid
+    meta.attribute new_f6d1base.new_f6d1pick
+    meta.attribute new_f6d1base.new_f6d1secret
+    meta.attribute new_f6d1base.new_f6d1text
+    meta.attribute new_f6d1base.new_name
+    meta.attribute new_f6d1base.overriddencreatedon
+    meta.attribute new_f6d1base.ownerid
+    meta.attribute new_f6d1base.owningbusinessunit
+    meta.attribute new_f6d1base.owningteam
+    meta.attribute new_f6d1base.owninguser
+    meta.attribute new_f6d1base.statecode
+    meta.attribute new_f6d1base.statuscode
+    meta.attribute new_f6d1base.versionnumber
+    meta.attribute new_f6d1other.createdby
+    meta.attribute new_f6d1other.createdon
+    meta.attribute new_f6d1other.modifiedby
+    meta.attribute new_f6d1other.modifiedon
+    meta.attribute new_f6d1other.new_f6d1otherid
+    meta.attribute new_f6d1other.new_name
+    meta.attribute new_f6d1other.overriddencreatedon
+    meta.attribute new_f6d1other.ownerid
+    meta.attribute new_f6d1other.owningbusinessunit
+    meta.attribute new_f6d1other.owningteam
+    meta.attribute new_f6d1other.owninguser
+    meta.attribute new_f6d1other.statecode
+    meta.attribute new_f6d1other.statuscode
+    meta.attribute new_f6d1other.versionnumber
+    meta.entity new_f6d1base
+    meta.entity new_f6d1other
+    meta.relationship new_f6d1base_FileAttachments
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1image: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1pick: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1secret: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.attribute new_f6d1base.new_f6d1text: Default, componenttype 2, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: Default, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1base: f6d1solution, componenttype 1, rootcomponentbehavior 0
+    solutioncomponent meta.entity new_f6d1other: Default, componenttype 1, rootcomponentbehavior 0

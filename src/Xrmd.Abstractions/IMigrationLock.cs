@@ -36,7 +36,7 @@ public static class MigrationLocks
 {
     /// <summary>
     /// 503 with the generic code <c>0x80040216</c>: Dataverse has no state like this one, so no code of its own exists (xrmverse-only
-    /// behavior, documented in docs/migration.md).
+    /// behavior, documented in docs/manuals/administrator/migration.md).
     /// </summary>
     public static XrmdFaultException Locked(Guid runId) => new(ErrorCodes.Unexpected,
         $"The organization is being migrated (run {runId}): writes are refused until the run is finalized. Reads are allowed.", 503);

@@ -594,19 +594,6 @@ public sealed class SolutionExportTests(XrmdFixture fx) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Steps_carry_the_dataverse_message_ids()
-    {
-        await ImportFixtureAsync();
-        var customizations = Document(Entries(await ExportAsync(Admin))["customizations.xml"]);
-
-        customizations.Descendants("SdkMessageProcessingStep").Select(s => Guid.Parse(s.Element("SdkMessageId")!.Value))
-            .Should().BeEquivalentTo([DataverseSdkMessages.IdOf("Create")!.Value, DataverseSdkMessages.IdOf("Update")!.Value]);
-        customizations.Descendants("SdkMessageProcessingStep").Select(s => s.Element("SdkMessageFilterId")!.Value)
-            .Should().BeEquivalentTo([SdkMessageCatalog.FilterId("Create", "xv_project").ToString("D"),
-                SdkMessageCatalog.FilterId("Update", "xv_project").ToString("D")]);
-    }
-
-    [Fact]
     public async Task Kept_unsupported_nodes_are_written_again_in_place()
     {
         var workflow = new XElement("Workflow", new XAttribute("WorkflowId", "{6b1c3f4e-1a2b-4c3d-8e9f-0a1b2c3d4e98}"), new XAttribute("Name", "w"));

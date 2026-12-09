@@ -11,6 +11,13 @@ if (ProxyOptions.Validate(builder.Configuration) is { } proxyRefusal)
     return ProxyOptions.ExitCode;
 }
 
+// The SDK recorded in the organization's database is checked before any SDK is loaded (S.2m2, Decision 5).
+if (await SdkModeGuard.CheckAsync(builder.Configuration) is { } sdkRecordRefusal)
+{
+    await Console.Error.WriteLineAsync(sdkRecordRefusal);
+    return SdkBootstrap.ExitCode;
+}
+
 // The Microsoft SDK comes from the customer's SDK folder (Plan 12): load it before anything that uses it is compiled.
 if (SdkBootstrap.Ensure(builder.Configuration) is { } refusal)
 {
@@ -33,6 +40,8 @@ public partial class Program
     /// <remarks>
     /// Null once the host has run. In mode <c>none</c> (plan S.2a), a part of the host that still needs the SDK fails to load
     /// (the <see cref="SdkFreeResolver"/> refuses the assembly): the result is then the message naming it, without a stack trace.
+    /// A configured SDK that differs from the one recorded in the organization's database gives its text the same way (S.2m2,
+    /// Decision 6).
     /// </remarks>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static async Task<string?> RunAsync(WebApplicationBuilder builder)
@@ -48,6 +57,11 @@ public partial class Program
         catch (Exception ex) when (SdkBootstrap.Mode == SdkMode.None && SdkFreeResolver.RefusedAssembly(ex) is not null)
         {
             return SdkFreeResolver.NotYetMessage(SdkFreeResolver.Refusals.FirstOrDefault()?.RequestedBy);
+        }
+        catch (Xrmd.Admin.SdkModeMismatchException ex)
+        {
+            // The SDK recorded in the organization's database is not the configured one (S.2m2, Decision 6): the text, no stack trace.
+            return ex.Message;
         }
     }
 }

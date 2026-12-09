@@ -2,9 +2,35 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-Proposed copy for the Product Hunt launch on December 2, 2026. These are drafts for review, not posted announcements.
+Proposed copy for the community launches: the vision announcement of the positioning of December 8, 2026 first, then the
+Product Hunt copy of December 2, 2026. These are drafts for review, not posted announcements.
 Check the actual launch status and replace the Product Hunt link with the verified public launch URL before posting.
 Do not link the launch editor. Recheck downloads and compatibility against the version being demonstrated.
+
+## Vision announcement (LinkedIn)
+
+> AI can write your applications. But who controls where they run, what they can access, and what happens to your data?
+>
+> xrmverse started with a simple question: why should you pay a platform just to access your own data? Today, we are
+> taking that idea further. Our vision is an open-source, self-hosted enterprise application platform, independent of
+> any single AI coding tool.
+>
+> Build with any AI. Run on your own infrastructure. Own your applications and your data.
+>
+> xrmverse Core is the foundation. The App Runtime is our next step. Follow the project and help shape what comes next:
+> github.com/pwbit/xrmverse
+
+Rules for this copy and everything derived from it:
+
+| Claim | Use it only so |
+|---|---|
+| Open source and self-hosted | For the Core, refer to the actual license and release; for the App Runtime, a design goal |
+| Build with any AI | A claim of vision; name as supported only the agents we have tested |
+| No lock-in | Describe the concrete portability and the dependencies that remain; no absolute guarantee |
+| No royalties | Say that it is the open-source Core, and that infrastructure, AI inference and external services still cost |
+| Enterprise-grade security, compliance | Only after documented checks, tests and hardening |
+| Compatibility with Dataverse | Give the verified scope and its limits; never promise a universal migration, and never present licensed Dynamics 365 applications as migrated |
+| App Runtime | Being designed: no availability, no date, no demo unless it is real |
 
 ## Product Hunt maker comment
 

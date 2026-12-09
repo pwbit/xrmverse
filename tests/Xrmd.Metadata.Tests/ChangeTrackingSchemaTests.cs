@@ -176,7 +176,7 @@ public class ChangeTrackingSchemaTests
         }
 
         found.Should().Contain(["MetadataStore.cs: fieldpermission", "AuditReader.cs: audit", "FileColumnService.cs: fileattachment",
-                "MetadataOperations.cs: savedquery", "SdkMessageCatalog.cs: sdkmessageprocessingstep"],
+                "MetadataOperations.Writes.cs: savedquery", "SdkMessageCatalog.cs: sdkmessageprocessingstep"],
             "the scan finds the known raw deletes");
         offending.Should().BeEmpty("a raw delete outside CoreOperations bypasses the deletion log: add its table to " +
                                    "ChangeTrackingSchema.IneligibleTables or delete through CoreOperations");

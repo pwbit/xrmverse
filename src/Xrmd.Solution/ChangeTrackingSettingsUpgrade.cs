@@ -1,9 +1,8 @@
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution;
 
@@ -24,6 +23,13 @@ public static class ChangeTrackingSettingsUpgrade
     private const string Element = "ChangeTrackingEnabled";
     private const string Computed = "CanChangeTrackingBeEnabled";
 
+    /// <summary>
+    /// Every table with whether it is already tracked and whether it can be (<see cref="ChangeTrackingSchema.CanBeEnabled"/>), in
+    /// the store's order (S.2g2a, Decision 3).
+    /// </summary>
+    internal static IEnumerable<(TableDefinition Table, bool On, bool Allowed)> Candidates(IMetadataStore store) =>
+        store.GetAllTables().Select(t => (t, t.ChangeTrackingEnabled == true, t.ChangeTrackingEnabled != true && ChangeTrackingSchema.CanBeEnabled(t)));
+
     /// <summary>Runs the upgrade.</summary>
     /// <param name="store">The organization's metadata store (loaded, seeded).</param>
     /// <param name="logger">Receives a warning for each kept <c>1</c> that is not applied.</param>
@@ -37,16 +43,16 @@ public static class ChangeTrackingSettingsUpgrade
 
         var kept = new List<(int Type, string Key, string Xml)>();
         var enable = new List<string>();
-        foreach (var entity in store.GetAllEntities())
+        foreach (var (entity, on, allowed) in Candidates(store))
         {
-            var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName);
+            var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName!);
             if (SolutionExporter.Kept(store.GetUnmodelledXml(type, key), "entity", $"entity '{key}'") is not { } element) continue;
             var taken = UnmodelledXml.TakeModelled(element, Element, Computed);
             if (taken.Count == 0) continue;
             kept.Add((type, key, element.ToString(SaveOptions.DisableFormatting)));
             if (taken.FirstOrDefault(t => t.Name == Element) is not { Name: not null } flag
-                || !Flag(flag.Value, entity.LogicalName) || entity.ChangeTrackingEnabled == true) continue;
-            if (ChangeTrackingSchema.CanBeEnabled(entity)) enable.Add(entity.LogicalName);
+                || !Flag(flag.Value, entity.LogicalName!) || on) continue;
+            if (allowed) enable.Add(entity.LogicalName!);
             else
                 logger?.LogWarning("{Element} of '{Entity}' is 1 in its kept XML, but the table cannot be tracked: not applied.",
                     Element, entity.LogicalName);
@@ -56,7 +62,7 @@ public static class ChangeTrackingSettingsUpgrade
             await concrete.InUpgradeSessionAsync(async session =>
             {
                 foreach (var name in enable)
-                    await store.UpdateEntityAsync(session, new EntityMetadata { LogicalName = name, ChangeTrackingEnabled = true }, ct);
+                    await store.UpdateEntityAsync(session, new TableDefinition { LogicalName = name, ChangeTrackingEnabled = true }, ct);
                 foreach (var (type, key, xml) in kept) await store.SetUnmodelledXmlAsync(session, type, key, xml, ct);
             }, ct);
 

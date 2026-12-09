@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core;
@@ -152,10 +153,32 @@ public static class OrganizationDatabase
         }
     }
 
-    /// <summary>A connection on <paramref name="connectionString"/> outside every pool, of the engine of <paramref name="provider"/>.</summary>
-    private static async Task<DbConnection> OpenUnpooledAsync(string connectionString, StorageProvider provider, CancellationToken ct)
+    /// <summary>
+    /// The early check of the SDK recorded in the database of <paramref name="connectionString"/> (S.2m2, Decision 5): the text of
+    /// <see cref="OrganizationSdkRecord.CheckAsync"/>, read on a connection of its own outside every pool, so that no idle session is
+    /// left for the startup's database work to find. Read only: no write, no lock. The database must exist. On PostgreSQL the
+    /// connection's types are reloaded first (<see cref="PostgresDatabases.OpenUnpooledWithFreshTypesAsync"/>): the setting's name is
+    /// sent as a <c>citext</c> parameter.
+    /// </summary>
+    /// <param name="database">The database name, which the texts name.</param>
+    public static async Task<string?> CheckSdkRecordAsync(string connectionString, StorageProvider provider, string database, SdkMode configured,
+        CancellationToken ct)
     {
-        if (provider == StorageProvider.PostgreSql) return await PostgresDatabases.OpenUnpooledAsync(connectionString, ct);
+        await using var connection = await OpenUnpooledAsync(connectionString, provider, ct, freshTypes: true);
+        return await OrganizationSdkRecord.CheckAsync(new DataSession(connection, null), database, configured, ct);
+    }
+
+    /// <summary>
+    /// A connection on <paramref name="connectionString"/> outside every pool, of the engine of <paramref name="provider"/>; with
+    /// <paramref name="freshTypes"/>, on PostgreSQL, with its types reloaded.
+    /// </summary>
+    private static async Task<DbConnection> OpenUnpooledAsync(string connectionString, StorageProvider provider, CancellationToken ct,
+        bool freshTypes = false)
+    {
+        if (provider == StorageProvider.PostgreSql)
+            return freshTypes
+                ? await PostgresDatabases.OpenUnpooledWithFreshTypesAsync(connectionString, ct)
+                : await PostgresDatabases.OpenUnpooledAsync(connectionString, ct);
         var connection = new SqlConnection(new SqlConnectionStringBuilder(connectionString) { Pooling = false }.ConnectionString);
         try
         {
@@ -176,6 +199,16 @@ public static class OrganizationDatabase
     public static async Task<PopulatedOrganization> PopulateAsync(IServiceProvider services, SeedOptions seed, CancellationToken ct = default)
     {
         await services.GetRequiredService<SchemaMigrator>().MigrateAsync(ct);
+        // The organization's own process records its SDK at its first start and is refused at any start with the other one, before
+        // the metadata load (S.2m2, Decision 3); POST /admin/orgs passes no mode and records nothing.
+        if (seed.SdkMode is { } sdkMode)
+        {
+            var records = services.GetRequiredService<IDbConnectionFactory>();
+            string database;
+            // The factory hands out connections only: the database is the one its connection string names.
+            await using (var named = await records.OpenAsync(ct)) database = StorageConnectionStrings.DatabaseName(named.ConnectionString);
+            await OrganizationSdkRecord.EnsureAsync(records, database, sdkMode, ct);
+        }
         await services.GetRequiredService<IMetadataStore>().LoadAsync();
         await services.GetRequiredService<SystemSeed>().EnsureAsync(seed, ct);
         await AuditSettingsUpgrade.EnsureAsync(services.GetRequiredService<IMetadataStore>(), services.GetRequiredService<IDbConnectionFactory>(), ct,

@@ -92,6 +92,17 @@ public class AppFormXmlTests
     }
 
     [Fact]
+    public void System_columns_on_a_form_carry_their_display_names()
+    {
+        var d = WithMain(Form(Tab("General", Section("General", 1, "ac_name", "ownerid", "statuscode", "createdon", "modifiedby"))));
+
+        var cells = Forms(d).Descendants("cell").ToList();
+
+        cells.Select(c => c.Element("labels")!.Element("label")!.Attribute("description")!.Value).Should().Equal(
+            "Name", "Owner", "Status Reason", "Created On", "Modified By");
+    }
+
+    [Fact]
     public void Main_form_matches_the_pinned_shape_except_ids()
     {
         var d = WithMain(Form(Tab("General", Section("General", 1, "ac_name", "ac_status", "ac_contactid"))));

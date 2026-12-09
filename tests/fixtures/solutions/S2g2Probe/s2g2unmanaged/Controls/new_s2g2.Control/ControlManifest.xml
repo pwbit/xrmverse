@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="new_s2g2" constructor="Control" version="1.0.0" display-name-key="Name" control-type="standard">
+    <property name="value" display-name-key="Value" of-type="Decimal" usage="bound" required="true" />
+    <resources>
+      <code path="bundle.js" order="1" />
+      <resx path="strings/Control.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

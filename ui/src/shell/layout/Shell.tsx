@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { Outlet } from 'react-router';
 import { SessionCookieWarning } from '../auth/SessionCookieWarning';
 import { AdminTheme, AdminThemeNotice } from './AdminTheme';
+import { SessionBar } from '../../admin/git/SessionBar';
 import { Header } from './Header';
 import { Nav } from './Nav';
 
@@ -31,6 +32,7 @@ export function Shell() {
         <Header menu={{ navId, open: menuOpen, toggle: () => setMenuOpen((o) => !o) }} />
         <SessionCookieWarning />
         <AdminThemeNotice />
+        <SessionBar />
         <div className={styles.body}>
           <Nav id={navId} open={menuOpen} onNavigate={() => setMenuOpen(false)} />
           <main className={styles.main}>

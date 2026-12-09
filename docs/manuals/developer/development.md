@@ -1,0 +1,4938 @@
+# Development
+
+[← Developer manual](README.md)
+
+## Dev container
+
+The repository has a dev container in `.devcontainer/`. It has the .NET 10 SDK, Node 22, pnpm (through corepack) and
+Docker. You need nothing else on your machine.
+
+### Open it
+
+- **GitHub Codespaces (first choice).** On GitHub, choose Code, then Codespaces, then create a codespace on the
+  branch. Use a machine with 4 cores or more.
+- **VS Code.** Install the Dev Containers extension and Docker, open the folder, and run "Dev Containers: Reopen in
+  Container".
+
+On the first start, `.devcontainer/post-create.sh` runs once. It follows the CI order and stops at the first error:
+
+1. `corepack enable`
+2. `pnpm install --frozen-lockfile` in `ui/` (corepack uses the pnpm version pinned there)
+3. `pnpm build` in `ui/`
+4. `dotnet restore`
+5. `dotnet build --no-restore`
+
+### Tests
+
+`dotnet test` works inside the container. The container lets the `vscode` user open port 80, so the acceptance tests
+that start Kestrel on port 80 can run too. They run `server init --accept-sql-server-eula`, so run them only if you accept the SQL
+Server terms; otherwise use `--filter "Category!=Acceptance"`, as CI and the `devcontainer` workflow do.
+
+The integration tests start SQL Server containers with Testcontainers, which sets `ACCEPT_EULA` for those test
+containers. This is under review in issue #60.
+
+### Run the server
+
+The dev container does not set `ACCEPT_EULA`. Accepting the SQL Server terms is your decision.
+
+```bash
+cd docker
+cp .env.example .env
+```
+
+Read the SQL Server terms ([license terms](../administrator/sql-server-editions.md#license-terms-accept_eula)). If you accept them, set
+`ACCEPT_EULA=Y` in `docker/.env` yourself. Then start the server:
+
+```bash
+docker compose up -d
+```
+
+Without `ACCEPT_EULA`, `docker compose up` fails and names the terms. Ports 5000 and 5173 are forwarded.
+
+### Why it is built this way
+
+- **amd64 on every host.** SQL Server has no arm64 image, so the container runs as `linux/amd64`. On Apple Silicon
+  this is slower, because it runs under emulation.
+- **Docker inside the container.** Some tests reach the test process from other containers through
+  `host.docker.internal`. With the host Docker socket, "host" would be your machine, not the dev container.
+- **No C# Dev Kit.** C# Dev Kit has a proprietary Microsoft license. The container installs the C# extension
+  (`ms-dotnettools.csharp`), ESLint, Docker and EditorConfig. You can install C# Dev Kit yourself under its own
+  license.
+
+### CI check
+
+The `devcontainer` workflow builds the dev container and runs `dotnet test` inside it. It runs on pull requests that
+touch `.devcontainer/**` and by hand (Actions, then devcontainer, then Run workflow).
+
+## What the `ci` workflow runs
+
+The `ci` workflow is kept small, because Actions minutes are limited:
+
+| Event | Runs |
+|---|---|
+| Pull request | web admin, build and unit tests, integration tests in 4 parallel shards, vulnerability gate; license gate only when dependencies change |
+| Push to `main` | web admin and build and unit tests only (the pull request already ran the integration tests) |
+| Every night (02:30 UTC) | everything, when `main` changed in the last 25 hours; the license and vulnerability gates every night |
+| By hand (Actions, ci, Run workflow) | everything |
+
+The job `postgres` ("postgres integration tests (n/4)") runs the integration tests on PostgreSQL
+(`XRMD_TEST_PROVIDER=postgres`, filter `Category!=Acceptance`, the same tests as on SQL Server) in the same 4 shards, **only** on the
+nightly schedule and by hand, never on pull requests or pushes. Run the PostgreSQL tests of the area you change on your own
+machine before you open a pull request (see [Tests on PostgreSQL](#tests-on-postgresql)).
+
+- Changes to `docs/`, `site/` or `*.md` files only start no run; the nightly run covers them.
+- A new push to a pull request cancels the run of the previous push.
+- The web admin is built once per content of `ui/`: its `ui/dist` is cached and reused by the integration shards.
+- `eng/test-shard.sh <project> <shard> <count>` prints the test filter of one shard. Classes are spread by their
+  measured time in `eng/test-timings/<project>.tsv` (a class not listed there counts its test cases times the average
+  time per test case); the last shard takes every test the others do not, so no test is left out.
+- Each integration shard prints its seconds per test class at the end of its log (`test-timings: begin` ... `end`).
+  When the shards drift apart, save those lines of the four shards and run
+  `eng/test-timings.py --merge --serial xrmd --sources tests/Xrmd.Integration.Tests shard*.tsv > eng/test-timings/Xrmd.Integration.Tests.tsv`.
+  A class's time includes its fixtures; classes outside the `xrmd` collection run beside it and weigh less.
+
+## Tests on your own machine
+
+```bash
+dotnet test      # integration tests use Testcontainers (the Docker daemon is required)
+dotnet test --filter "Category!=Acceptance"   # excludes the acceptance tests
+```
+
+The acceptance tests (`[Trait("Category", "Acceptance")]`) never run in CI. Two classes, `SolutionAcceptanceTests` (Kestrel's
+request body limits) and `WorkflowAuthoringParityTests` (the workflow parity scenarios through the Web API), share
+`KestrelHostFixture`, which starts the host on a real Kestrel at `127.0.0.1:80`: they need permission to open port 80 (root, or
+`CAP_NET_BIND_SERVICE` / `net.ipv4.ip_unprivileged_port_start=80` on Linux) and the port must be free. The others start
+containers or a host of their own (`HostRoutingAcceptanceTests`, `MultiOrgAcceptanceTests`, `SqlEditionAcceptanceTests`,
+…). Where that is not possible, exclude them with the filter above.
+
+## SDK-free probe
+
+`tests/Xrmd.Integration.Tests/SdkFree/SdkFreeProbeTests.cs` starts a published host process in `Sdk:Mode` `none`, the process of
+an organization on the xrmverse SDK, and runs a fixed tour; the same tour passes on a process in `Sdk:Mode` `standard`, the
+process of an organization on the Microsoft SDK. Its results are compared with `tests/fixtures/sdk-free-baseline.json` (the steps
+that still need the Microsoft SDK) and `tests/fixtures/sdk-free-assemblies.json`. A step that fails and is not in the baseline is
+a regression; a step in the baseline that now passes must be removed from it, so the lists only shrink. Since each organization
+runs in its own process, the probe holds for every organization on the xrmverse SDK of an installation, mixed or not (see
+[The SDK chosen per organization](#the-sdk-chosen-per-organization-s2m1)). See
+[Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk).
+
+The step sections below record each step as it was merged. Those before S.2r1 name the SOAP organization service among the
+doors of the time; S.2r1 removed it (see [The SOAP organization service removed](#the-soap-organization-service-removed-s2r1)).
+Those before S.2r2 also name the SQL (TDS) endpoint, its tests and its packages; S.2r2 removed it (see
+[The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)).
+
+### SDK usage counter
+
+`tests/Xrmd.Repository.Tests/SdkUsageTests.cs` counts, per project, the `.cs` files under `src/` that use the
+`Microsoft.Xrm.Sdk*`, `Microsoft.Crm.Sdk*` or `Microsoft.PowerPlatform.Dataverse*` namespaces: a using directive (also `global`,
+alias and `static`) or a fully qualified name in code (`Microsoft.Xrm.Sdk.Entity`, also after `global::`). Comments and string
+literals do not count (strings hold wire-format names such as the package id or workflow XAML namespaces). It compares the
+counts with `tests/fixtures/sdk-usage-baseline.json`. The count of a project may only go down. When it goes down, lower its
+number in the baseline in the same pull request; when it goes up, the test fails. The test reads `git ls-files`, so a new file
+must be `git add`ed before the test sees it.
+
+### Xrmd.Model
+
+`src/Xrmd.Model` has no references. Its metadata types (namespace `Xrmd.Model.Metadata`: tables, columns, choice sets,
+relationships) have names of their own; their property and enum names are the Web API names, because they are the JSON
+contract. `[WireType]` holds the Web API type name of a type, as `@odata.type` carries it. For the same input JSON, including
+partial JSON with missing keys, empty objects or `null` values, `MetadataJson` writes the same JSON as `MetadataSerializer` of
+`Xrmd.Metadata` (the SDK serializer): the defaults of the model types are those of the SDK types. `Privileges` and
+`Keys[].AsyncJob.KeyAttributes` are the exception: the SDK serializer cannot read them at all.
+`tests/Xrmd.Metadata.Tests/Golden/ModelParityTests.cs` checks this on the raw seed tables, on every variant of the complete
+golden files with one key dropped, one object emptied or one value set to `null`, and on new instances of each type.
+
+Golden files in `tests/fixtures/metadata-golden/` pin that JSON: `tables` (the seed tables) and `full` (per type a `full`, an
+`.empty` and an `.omitted` file). They are regenerated only from the SDK serializer, never from `MetadataJson`. To regenerate
+them, run `XRMD_UPDATE_GOLDEN=1 dotnet test tests/Xrmd.Metadata.Tests --filter FullyQualifiedName~MetadataGoldenTests`. That
+run deletes the whole `tests/fixtures/metadata-golden/` folder, writes every file again, and then fails on purpose, so that the
+files are reviewed before they are committed. A change of a golden file is a change of the JSON contract: review it.
+
+`SdkMetadataBridge` (`src/Xrmd.Metadata`) converts between the SDK types and the model by a JSON round trip. It is the SDK edge
+that the server uses while the SDK is still in the process; a table with `Privileges` or `Keys[].AsyncJob` cannot be converted
+to the SDK side (stored metadata never has them).
+
+### SDK view of the metadata store
+
+The metadata store (`Xrmd.Metadata`, `IMetadataStore`) holds its tables, columns, choice sets and relationships as model types.
+Modules that have not moved to the model yet (Query, Security, Core, Pipeline, Web API, Solutions, Workflows and the rest) still
+read the SDK types (`EntityMetadata`, `AttributeMetadata`, `OptionSetMetadata`, `RelationshipMetadataBase`). They get them through
+the SDK view: extension methods with the same names in `src/Xrmd.Metadata/Sdk/SdkMetadataView.cs`, plus SDK twins of the helpers
+in `src/Xrmd.Metadata/Sdk/`. The view converts a model object to its SDK form by `SdkMetadataBridge` (a JSON round trip).
+
+The view is cached per model instance in `SdkViewCache` (a `ConditionalWeakTable`), so the same model gives the same SDK object
+for as long as the store holds it; a write replaces the model and so the view. A reverse map from view to model lets a twin find
+the model of a view without converting again; for an object that is not a view, the twin converts a fresh copy.
+
+Query (`Xrmd.Query`) is on the model since S.2c: its compilers and translators read `Xrmd.Model.Metadata` types and no longer
+touch the SDK metadata types. Its SDK edge is `src/Xrmd.Query/Sdk/`: the `QueryExpression` reader (SDK query to the model query),
+the SDK condition values, the callback interfaces that other modules implement (`IQuerySecurity`, `IHierarchyResolver`; model-typed since S.2d), and SDK twins of the public helpers that other modules still call.
+
+Security (`Xrmd.Security`) is on the model since S.2d: privilege and access evaluation, field security and the system-table rules
+read `Xrmd.Model.Metadata` types, and its own types (privileges, access rights, field permissions and so on) live in
+`Xrmd.Model.Security`. The query callbacks `IQuerySecurity` and `IHierarchyResolver` are now typed on the model, so the compilers pass
+model tables and columns, not SDK views. The SDK twins of the public security helpers sit in `src/Xrmd.Security/Sdk/`
+(`SdkSecurityTwins.cs`, `SdkSecurityTypes.cs`) and convert with `ToModel()` before they delegate. Records and messages
+(`Entity`, `EntityReference`, `OrganizationRequest`) stay SDK types in the rules and the guard until S.2e.
+
+The model types and converters for records and messages exist since S.2e1; the modules start using them in S.2e2 to S.2e4. `Xrmd.Model.Records` holds the record types (`Record`, `RecordReference`,
+`RecordCollection` and their values) and `Xrmd.Model.Messages` holds the request and response types. Primitive values keep their
+CLR types; only SDK classes have model counterparts. The converters `Xrmd.Abstractions.Sdk.SdkRecords` and
+`Xrmd.Abstractions.Sdk.SdkMessages` convert both ways and the round trip is lossless for records and values, nesting and nulls included (a typed request is not, see below). A value of an SDK
+type the converters do not know passes through unchanged, and a typed SDK request (for example `CreateRequest`) becomes the base
+`OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
+today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
+S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (the package and the export) and S.2g2c (the import's metadata).
+
+Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
+`FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
+names, `RecordQuery`, `AttributeQuery`, `FetchQuery` and so on), and the counterpart of `ColumnSet`, `ColumnSelection`, lives in
+`Xrmd.Model.Records`, and `Xrmd.Abstractions.Sdk.SdkQueries` converts them both ways. The converters carry every public settable member
+except `ExtensionData` and the five lazy-file members of `ColumnSet` (`HasLazyFileAttribute`, `LazyFileAttributeEntityName`,
+`LazyFileAttributeKey`, `LazyFileAttributeValue`, `LazyFileAttributeSizeLimit`), which are not part of the data contract; condition
+values convert like record values, and an undefined enum value survives the round trip. `QueryExpressionReader` now reads the model
+definitions and produces the same `QueryModel` as before, with the same refusals and fault messages for the known value types (money, choice and record references); the SDK overloads in `src/Xrmd.Query/Sdk/` convert and
+delegate, with a nesting guard. The remaining S.2e2 work is split in two: S.2e2b writes our own serializers whose output equals the
+golden files, and S.2e2c moves the pipeline onto the model and adds the SDK plug-in adapter.
+
+The remote context has its own serializers too (S.2e2b). `Xrmd.Model.Serialization` holds `ContextXml` (the XML of the remote execution context stored for async operations), `QueryXml` (the XML of a query kept in a message) and `ContextJson` (the webhook payload, UTF-8 JSON without a byte-order mark, plus `Trim` for the size rule). They use only the BCL (`System.Xml`, `System.Runtime.Serialization.Json`) and write the same bytes as the SDK serializers did: the golden files and differential tests against the SDK serializer pin this for every context and query the model can carry. The XML reader uses the same settings as before (`DtdProcessing.Prohibit`, no resolver) and never instantiates a type named in the payload; a type outside the model set is reported as unknown.
+
+`AsyncContextSerializer` and `WebhookPayload` keep their signatures and choose per call. Writing: if the model can carry every value of the context (checked on the SDK object, before conversion), the own writer runs, otherwise the private SDK serializer does. Reading: if the own reader recognises the whole payload, the result is converted to the SDK object; otherwise the private SDK reader runs, with the allowlist unchanged, so a type outside it is still refused with `Type '...' is not allowed.`. The fallback is decided only by these two checks, never by catching an exception. A broken payload (not well-formed XML, a DTD, a wrong root, a bad value) throws `SerializationException`, as before; where the XML parser or a value conversion failed, the `XmlException` is the inner exception, and the message text may differ. Nesting is bounded the same way on both sides: the own reader stops at 256 XML levels (its stack guard) and reports the payload as unknown, and the model refuses to carry values nested deeper than that, so over the limit the old SDK serializers are used, with no behaviour change against before. S.2i removes the private SDK fallbacks together with the twins and the bridge; some shapes the writer carries (for example a null value in `FormattedValues`) are still read through the fallback today, and S.2i has to teach the own reader those shapes first.
+
+One behaviour changes on purpose: query payloads that contain an `OptionSetValueCollection`, an `EntityReferenceCollection` or a `Relationship` value could not be read by the old reader (it failed with `SerializationException`); they are readable now.
+
+The pipeline runs on the model since S.2e2c. `StepContext` (`Xrmd.Model.Messages`) is the execution context of a step: the 30
+members of the remote context, with a `StepContext` as parent and `OwningExtension` never null, plus the members that only an
+in-process plug-in sees (the per-step image collections, the caller's identity details, the environment). `PipelineExecutor.cs`
+has no Microsoft SDK namespace (it still names the SDK view type `XrmdPluginExecutionContext`, which it lends to the workflow
+hooks, so S.2i touches it too): the stage loop (stages 10, 20 and 40), the transactions, the steps, the real-time workflows and the async
+enqueue work on `StepContext`, `Request` and `Record`.
+
+`SdkMirror` (`src/Xrmd.Abstractions/Sdk/`) connects the two sides. Where `SdkRecords` and `SdkMessages` copy, the mirror gives
+every SDK object one model twin and writes state into the existing twin at each crossing: `Out` writes a model object into its SDK
+twin, `In` the reverse. Object identity and CLR subtypes (typed requests and responses, early-bound entities) therefore survive
+any number of crossings. One mirror serves a whole execution chain, nested calls included. Its rules:
+
+- **In before Out.** An `Out` is authoritative: it overwrites any SDK change that was not read back first, an in-place
+  `OptionSetValue.Value` included. Every boundary therefore reads the SDK side in before it writes the model out.
+- **Identity follows the slot.** Sharing that came from the SDK survives: one SDK value held in several slots (the same
+  `OptionSetValue` in two attributes, or in every row of a CreateMultiple) is one model value and stays one SDK object, as long as
+  each slot still holds the paired SDK instance. A value the model creates, or places in a slot that did not hold its twin (for
+  example in an image), gets a fresh SDK instance, so the model never aliases objects that are separate on the SDK side.
+  Responses follow the SDK pipeline, where the response and the steps' `OutputParameters` hold the same objects: the executor
+  first places, in each result slot, the instance the steps' collection holds for that key, so the response keeps it. One case
+  stays a fresh instance: an immutable value that the core put in a response (an `OptionSetValue`, `Money`, `AliasedValue` or
+  `Relationship` result) is a new object in the view of the first post-operation step, and that object is the one the caller
+  gets. No step has seen the core's instance, so a plug-in could tell only if the core put the same immutable instance both at the
+  top level of a response and inside another result; no core message is known to do that. Keeping the core's instance there would
+  mean pairing the steps' collection before any view exists.
+- **Weak tables.** The pairs are held in `ConditionalWeakTable`s, so the objects of a finished nested call can be collected while
+  the mirror lives.
+
+The SDK plug-in adapter lives in `src/Xrmd.Pipeline/Sdk/`, together with the other files of the Pipeline that still use the SDK
+(the plug-in runner, its organization service and service provider, the tracing service, the assembly loader). Its
+`PluginContextAdapter` lends a step an SDK view of its `StepContext` (`XrmdPluginExecutionContext`, up to
+`IPluginExecutionContext7`) and reads the view back into the model when the step returns; around each service call of a running
+plug-in it reads the view in before the call and writes it out again after. A parent level that came from an async payload is
+lent as a real `RemoteExecutionContext`, as before.
+
+`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs` is the boundary file, a partial of `PipelineExecutor`. It holds the public entry
+on an `OrganizationRequest` and the work that still needs SDK values: the guard, the custom API and action validation, the primary
+entity, the stage-20 checks, stage 30 (core operations, bulk, upsert, actions, `ExecuteWorkflow`, custom APIs), the images the core
+reads, the workflow trigger, the webhook send and the response. The request crosses into the model after the guard and the
+validation, so the guard's own writes to the request are part of what crosses. At the boundary of stages 20 and 30 the model is
+written into the SDK request once, the core works on that request, and the request is read back once.
+
+What stays on the SDK, and the step that moves it:
+
+| Still on the SDK | Moves in |
+|---|---|
+| The held window of custom actions and APIs, XAML actions and `ExecuteWorkflow` | S.2h |
+| The read of the outer SDK request before a lend of an Upsert or bulk level, and its read-back after stage 30 | S.2i |
+| The organization service's SDK edge (`Sdk/OrganizationService.Sdk.cs`: the public SDK members and the branches whose collaborators are still SDK) | S.2f, S.2i (see [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)) |
+| `Xrmd.Core/Solutions` and `SolutionComponentMessages`, which work on `Xrmd.Solution` | S.2g1 (done) for the removal; S.2g2 for the import and export |
+| Workflows (`Xrmd.Workflows`), whose hooks the pipeline calls with a lent SDK view | S.2h |
+| The SDK plug-in adapter, which moves to `Xrmd.Sdk.Adapters`, and the SDK overloads, which are removed | S.2i |
+
+The cost of a message is linear in its size:
+
+- The request crosses once at entry (`In`), plus one `Out` and one `In` at the boundary of stages 20 and 30.
+- Each step or hook writes its own parameter bags and images when it is lent, and reads the bags back on return. Around each
+  service call of a running plug-in, the levels it has lent are read back and written again.
+- **Lazy parent lend.** A parent level is lent only when the plug-in first reads `ParentContext`, and then stays lent until the
+  view is lent again. A step that never reads its parent converts nothing of it.
+- **Linear bulk.** The inner executions of a CreateMultiple or UpdateMultiple do not convert the outer request, so a step on the
+  inner message costs the same per target whatever the number of targets.
+- The response is returned unconverted unless something observes it: a post-operation step, an async step, a workflow trigger or
+  a custom API. When it is observed, it crosses in once, its output parameters cross about twice per post-operation step, and
+  it crosses out once at the end.
+- **Residual.** In a bulk request, each inner step that reads `ParentContext` converts the whole outer request once, because the
+  parent level holds all the targets. A step on the inner message of a large bulk request should not read its parent unless it
+  needs to. An inner async step or webhook step of a bulk request also reads the whole registered outer request once, before its payload
+  is written. That payload already held the whole parent chain before S.2e2c, so the order of growth does not change.
+
+Async payloads and webhook bodies are written from the model context. The model path (`ContextXml`, `ContextJson`) is taken only
+when the model can carry every value and every value has a plain SDK twin: a twin of exactly the SDK type the mirror creates, with no
+`ExtensionData`. A context that holds an early-bound entity or a value read with extension data serializes the lent SDK view, as
+before, so its bytes do not change. `AsyncOperationQueue.EnqueueAsync` therefore keeps its `SdkMirror` parameter, which the
+twin check needs. It is internal: its caller must first read every level of the chain that the core holds, and the executor is
+its only caller. The async worker rebuilds the job context with `StepContext.FromRemote` and overrides the same members as before;
+it no longer uses the SDK itself: since S.2e3a it sends the core a model `Delete` request (see below). The SDK usage count of
+Pipeline is 30.
+
+The interface between the pipeline and the core is on the model since S.2e3a. S.2e3 is split in three: S.2e3a moves
+`IPipelineCore` (`src/Xrmd.Pipeline/IPipelineCore.cs`), S.2e3b the CRUD handlers and S.2e3c the other core messages. In S.2e3a no
+handler body changes, and every caller sees the same objects, CLR types and in-place changes as before. The response goldens in
+`tests/fixtures/core-response-golden/` and the request-mutation probe pin this, and so do the plug-in context goldens of S.2e2c.
+
+- **The interface.** `IPipelineCore` names no SDK type. `ExecuteCoreAsync(Request, CoreCall, CancellationToken)` replaces the three
+  SDK overloads. `CoreCall` is a record of the caller, the session, the nested delegate and the columns the server writes on a
+  Create. `NestedRequest` takes and returns model messages. `WrittenEntities` takes a `Request`, `LockExistsAsync` and
+  `RetrieveImageAsync` take a `RecordReference`, and `RetrieveImageAsync` returns a `Record`. `ExecuteCoreAsync` and
+  `ExecuteNonPipelineAsync` return a model `Response`.
+- **The core entry adapter (removed in S.2e3c3b1).** `src/Xrmd.Core/Sdk/CoreOperations.Sdk.cs` implements the model members over the SDK handlers of
+  `CoreOperations`. It converts with the request's chain mirror, so the handler gets the SDK twin of the request: the same instance
+  the caller or the pipeline holds, with its CLR type, its early-bound values and the marks keyed on it. A request with no chain
+  mirror gets a new mirror for that call, and both directions of the call use it. Such a caller has no mirror to read a shell
+  with, so it gets the response already read in (see the read rule below). S.2e3c3b1 removed the adapter (see [The core's SDK boundary](#the-cores-sdk-boundary-s2e3c3b1)).
+- **The SDK extension methods (removed in S.2e3c3b1).** The callers outside the pipeline (Workflows, Solution, Admin, Core.Solutions, the custom API
+  authoring, the plug-in organization service and the tests) still hold SDK objects. They call extension methods with the old names
+  and SDK signatures, in `src/Xrmd.Pipeline/Sdk/PipelineCoreSdk.cs` (namespace `Xrmd.Pipeline`, so no `using` changes).
+  `SdkNestedRequest` is the SDK form of the nested delegate. Each method crosses its arguments into the model with a mirror of the
+  call, registers that mirror for the model request, calls the model member and crosses the answer back with the same mirror. The
+  request a caller passes is therefore the twin the core works on, and the response it gets is the core's own typed instance (a
+  `CreateResponse` stays a `CreateResponse`). `RetrieveImageAsync` names the call's mirror for the image
+  (`CoreHandOff.ReadImagesWith`), so the caller gets the core's own `Entity`. `LockExistsAsync` converts only the reference, and
+  `WrittenEntities` only the message name and the `Relationship` parameter, because the answer depends on nothing else. S.2e3c3b1
+  moved the crossing into `CoreSdkBoundary`, plain static methods the callers name, and removed the extension methods (see
+  [The core's SDK boundary](#the-cores-sdk-boundary-s2e3c3b1)).
+
+`SdkMirror` gained a registry and response shells for this:
+
+- **The registry.** `SdkMirror.Register(Request, SdkMirror)` records the chain mirror of a model request, and `SdkMirror.For(Request)`
+  returns it, or null. The table is static and weak: an entry lives as long as its request. Registering the same mirror again does
+  nothing; registering another mirror for the same request throws `InvalidOperationException`. The pipeline registers its chain
+  mirror right after the request crosses into the model.
+- **Unread shells.** `mirror.Shell(OrganizationResponse)` pairs a new model `Response`, which carries only the name, with a typed SDK
+  response, without reading its results and without counting anything in `SyncCount`. `IsUnread` is true until the twin is read in.
+  While a shell is unread, its `Results` are empty and `Out` of it returns the twin unchanged. `In` of the twin fills the shell, and
+  from then on it is an ordinary twin.
+- **The read rule.** A model read of an unread shell cannot be detected; the shell simply reads as empty. Every model read or write
+  of a core response therefore calls `mirror.In(twin)` first. Only a caller that registered the request's mirror gets a shell: when
+  the core had to create the mirror, it returns the response already read in. A model write to an unread shell (a result added, the results replaced
+  by a non-empty bag, or the name changed) cannot reach the twin, so the next `Out` of the shell throws `InvalidOperationException`
+  rather than drop the write.
+
+`CoreHandOff` (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`) is `internal`. Only the core sees it, through
+`InternalsVisibleTo Include="Xrmd.Core"` in `Xrmd.Pipeline.csproj`. It held two weak tables (both are gone: the image mirror
+in S.2e3c3b1, the held request in S.2f4, when the last bridged message moved to the model; since then `CoreHandOff` holds only test
+seams):
+
+- **The held request (removed in S.2f4).** `HoldAtCoreAsync` records the run's model request with the SDK request the pipeline holds, and `ReleaseCore`
+  removes the entry (it runs in a `finally`, so no entry outlives a fault). While the entry exists, `TryGetHeld` gives the adapter that
+  SDK request: the handler runs on it directly, nothing is converted, and the pipeline reads it back once, as in S.2e2c.
+- **The image mirror.** `ReadImagesWith(RecordReference, SdkMirror)` names the mirror into which the adapter converts one image read.
+  The key is the reference instance created for that read, so two reads of the same record never collide. The pipeline passes its
+  chain mirror, so the record's twin there is the core's own `Entity`.
+
+Two `AsyncLocal` test seams, `ImageRead` and, until S.2f5a, `HandlerRequest`, follow the `AsyncOperationWorker.BeforeAutoDelete`
+precedent. In production each costs one null read per call. (`ImageRead` moved to `CoreSdkBoundary` in S.2e3c3b1; since S.2f4 nothing
+fired `HandlerRequest`, and S.2f5a removed it.)
+
+The pipeline calls the model members. Stage 30 calls `ExecuteCoreAsync` inside the held window (at this step; S.2e3b removed the
+window for the CRUD messages, S.2e3c2b for the messages the core answers on the model, and S.2e3c3a for standard Upsert and bulk)
+and takes the SDK twin of the returned shell, which is the core's typed instance. `ResponseToContext` reads it in only when the
+response is observed. The nested delegate gets the core's nested request as a model request, runs its SDK twin (the request the core
+built, with `CascadeHint` and the other marks), and answers with the model twin of the nested response, so the core gets the filled
+typed response back.
+`StandardUpsert` locks with a `RecordReference`. The async worker sends a model `Delete` request (`Target` is the `asyncoperation`
+reference) with `CoreCall(Caller.Internal, session)`, which has no nested delegate, so no step sees it, as before.
+
+The cost of a message through the core, measured against the code before S.2e3a (`PipelineModelBoundaryTests` pins the counts):
+
+- **Unobserved responses are free.** A response nobody observes stays an unread shell and is never converted. A RetrieveMultiple of
+  1,000 rows with no observer converts 21 objects, the same as for 1 row. With one post-operation step it converts 50 objects for
+  1 row and 4,046 for 1,000, as before.
+- **Images are converted once.** Each pre- or post-image is converted once, into the chain mirror. An Update with a pre-image and
+  a post-image converts 23 objects, as before.
+- **Core-issued nested requests cost one extra small conversion each.** The adapter reads each nested request in (a small Update or
+  Delete with its reference) before the pipeline's own read after the guard. A delete cascade of an email to 100 attachments converts
+  806 objects instead of 606, or 2 to 3 more per child. The time stays within noise.
+- **The stage-20 SDK image checks cost one conversion each.** The checks on writes of the custom API, plug-in registration, workflow
+  and service endpoint tables, and the owner lookup of real-time workflows, read their image through the model member into a mirror
+  of their own. Each read converts that one row in once, and the checks get the core's `Entity`. S.2e3c2b moves these
+  checks to `Record`: they read the stored image through `RetrieveImageAsync` with no mirror named and convert nothing.
+- **Direct SDK callers pay three conversions of the request.** An extension method converts the request in, and the adapter writes
+  it out and reads it back, so a caller outside a pipeline pays three times the size of its request. That is what a message pays
+  through the pipeline too (one read at entry, one write and one read at the core): an Associate of 5 objects converts 15 there, as
+  before. The response crosses back unconverted as the shell's twin. The same holds for the CRUD twins: an extension caller still
+  mirrors the typed response out (`mirror.Out`), which this step does not remove, so a CRUD read through an extension method pays
+  that conversion of the response on top of the three of the request.
+- **Direct SDK image reads convert the image once.** The `RetrieveImageAsync` extension method (used by the workflow store and
+  authoring, `ExecuteWorkflow` and the solution importer) converts the target and then the image once, into the call's mirror, and
+  returns the core's own `Entity`. Before S.2e3a these reads converted nothing; the cost is one conversion of one row.
+
+What moves next is S.2e3b, below, and then S.2e3c.
+
+### Core CRUD on the model (S.2e3b)
+
+S.2e3b moves the eight CRUD messages of the core (Create, Retrieve, Update, Delete, RetrieveMultiple, Assign, Associate,
+Disassociate) and the read path they use onto `Record`. External contracts do not change: the response goldens in
+`tests/fixtures/core-response-golden/`, the row goldens in `tests/fixtures/core-row-golden/` (stored rows, activity parties,
+audit rows, match codes and fault texts), the parameter goldens in `tests/fixtures/row-parameters-golden/` and the plug-in and
+remote context goldens are byte-identical to the code before S.2e3b. The handlers read `TableDefinition` and `ColumnDefinition`
+from the metadata store, and match model values (`ChoiceValue`, `MoneyValue`, `RecordReference`, `RecordCollection`, ...). Fault
+texts that name a value type keep the SDK name they show today.
+
+- **The moved files.** `EntityRowMapper`, `ActivityParties`, `ActivityPointerSync`, `CurrencyStamp`, `PostRules`,
+  `Validation/EntityValidator` and `Query/QueryExecutor` with `ActivityRead`, `NoteBodyRead` and `UserDateFormatRead` name no SDK
+  type any more. The handlers are partial files of `CoreOperations`: `CoreOperations.Read.cs`, `.Write.cs` (the shared write
+  rules), `.Create.cs`, `.Update.cs`, `.Delete.cs`, `.Associate.cs` and `.Messages.cs` (the dispatch).
+- **The model members and their SDK twins.** The members take and return model types. Each public member that other modules call
+  keeps an SDK twin with the old name and signature in `src/Xrmd.Core/Sdk/CoreOperations.Records.Sdk.cs`; the twin leaves the
+  caller's `Entity` as it did before.
+
+  | Model member | SDK twin |
+  |---|---|
+  | `RetrieveRecordAsync` | `RetrieveAsync` |
+  | `RetrieveRecordsAsync` | `RetrieveMultipleAsync` (the `DataSession` twin, called by tests only, was removed in S.2f5a) |
+  | `CreateRecordAsync` | `CreateAsync` |
+  | `UpdateRecordAsync` | `UpdateAsync` |
+  | `DeleteRecordAsync` | `DeleteAsync` |
+  | `AssignRecordAsync` | `AssignAsync` |
+  | `AssociateRecordsAsync` | `AssociateAsync` (`associate: false` disassociates) |
+  | `QueryExecutor.ExecuteRecordsAsync` | `QueryExecutorSdk.ExecuteAsync` |
+
+- **The bridges.** `src/Xrmd.Core/Sdk/CoreSdkBridges.cs` (internal) is the only place where the moved code reaches the SDK-typed
+  helpers of other steps: Security row rules, Mail, Elastic, Duplicates, Rollups, Files and Audit (when this list was written; since then the Security, Rollups, Duplicates, mail row rule, elastic, audit (S.2f1) and file (S.2f3) bridges have gone, and the Mail section is gone; since S.2f5c only `JobQueryData` is left, until S.2i). The guard rule: a bridge first
+  runs the helper's own guard (the table name, an elastic table, an image column, a rollup column, an audited table,
+  `detectDuplicates`), copied from the helper and commented with its name. If the guard says the helper does nothing, nothing is
+  converted. Otherwise the bridge converts the row with a mirror of the call, reads it in before writing it out, calls the helper
+  and reads the row back into the same `Record`. A Create, Update, Retrieve or Delete of a plain custom table therefore crosses no
+  bridge; `CountCrossings()` was the test seam that proved it, removed in S.2f5a (since S.2f3 no bridge converted a row, so it counted nothing). Each bridge goes away with the step
+  that moves its helper (S.2e3c2a for Security, S.2e4a for Rollups, S.2e4b for Duplicates, S.2e4c1 for Mail, S.2e4d1 for Elastic, S.2f1 for the audit writes, S.2f3 for Files).
+- **The mark copies.** `CascadeHint` and `AuditActionHint` have model keys (`Mark(Request)`, `IsMarked(Request)`, `Of(Request)`)
+  in SDK-free files; their SDK overloads are in `src/Xrmd.Abstractions/Sdk/RequestHints.Sdk.cs`. The pipeline copies the marks at its
+  crossings: an SDK `AuditActionHint` goes onto the model request after the request crosses in, and a model `CascadeHint` goes onto
+  the SDK twin of a core-issued nested request, because the stage-20 guard still reads it there. A query model that a front end
+  gives is attached to the model request with `QueryModelHint.Attach` and read with `QueryModelHint.Of`.
+- **Typed responses by name.** The handlers return model responses. For these eight messages the adapter pairs the model response
+  with `CoreResponses.Typed(name)` (`src/Xrmd.Core/Sdk/CoreResponses.cs`), a new `CreateResponse`, `RetrieveResponse`, ... with the
+  response name set, and fills it once. `CoreResponses.IsCrud` tells the adapter which names it applies to. (S.2e3c3b1 moved `CoreResponses` into `CoreSdkBoundary.cs` and removed the adapter.) The caller still gets the
+  same CLR type as before.
+- **No held window for CRUD.** The model request is current when the pipeline reaches the core. The model bodies do change the Target in
+  place (validation strips calculated values, a write by key fills key ids and `partitionid`), and `KeepCallerTarget` copies exactly
+  those changes onto the caller's `Entity`, so the SDK request is not written out for stage 30. The pipeline writes the request out and reads it back only for the tables in
+  `HoldChecksMayWrite` (the custom API, registration, workflow, service endpoint and mail-secret tables), whose stage-20 checks may
+  change it (until S.2e3c2b, which removed it: see Stage 20 on the model). The core no longer holds a plug-in's early-bound `Entity`: it works on the `Record`, and the stored row and the async
+  payload are unchanged.
+
+The read path shapes `Record`s, and that moves the cost of a read. A direct SDK caller (the TDS endpoint, MCP, Host and Admin
+helpers, the migration verification) would pay one conversion per row, so the row shaper writes through a row sink
+(`QueryRow`, `RowSink` and `QueryPage` in `src/Xrmd.Core/Query/QueryRow.cs`) with two implementations: one makes `Record` rows, the
+other (in `Sdk/QueryExecutor.Sdk.cs`) makes `Entity` rows directly, building no `Record`. The per-column
+logic is the same code for both. The responses of Retrieve and RetrieveMultiple copy their typed rows plainly, as the SDK handler
+did before; the mirror, which keeps instance identity, is used only when a caller reads the same instance back (an observed
+pipeline: a stage-40 step, a workflow or a plug-in that uses `OutputParameters`). The counts in `PipelineModelBoundaryTests` are:
+
+- An unobserved read converts no row. A RetrieveMultiple of 1,000 rows converts 7 objects, the request, the same as for 1 row.
+- An observed read (one post-operation step) converts 33 objects for 1 row and 3,030 for 1,000, at most the 50 and 4,046 of S.2e3a.
+
+Timing is measured by `tests/Xrmd.Integration.Tests/CoreCrudTimingTests.cs` (`Category=Timing`, excluded from the CI test filters; run
+it by name). The medians of 10 warm runs, main against this branch in one container, back to back, three rounds:
+
+| Scenario | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| 2,000 Creates through the pipeline | -0.6% | +3.9% | -6.8% |
+| 5,000-row RetrieveMultiple through the Web API | +2.7% | +8.0% | +4.1% |
+| 5,000-row `QueryExecutor` SDK twin read | +32.0% | +2.4% | -4.5% |
+| Migration import of 2,000 rows | +5.3% | +3.0% | -5.6% |
+
+The budget is +10%. The SDK twin read is over it in one round of three, and the Web API read is within it in all three, so the
+step meets the budget. Each caller that reads through the SDK twin stops paying it when its own step moves to the model (S.2f for
+the Web API, S.2h for MCP and Host).
+
+The SDK usage count of Core is 55 and that of Abstractions is 8; Pipeline stays 30. S.2e3c1 moves the other core messages, S.2e3c2a the guard and the Security row rules (S.2e3c2b the rest of stage 20, done), and
+S.2e3c3b the SDK edge of the core: S.2e3c3b1 removes the core entry adapter and the SDK extension methods and puts the SDK crossing in one
+explicit boundary, S.2e3c3b2a moves the organization service onto the model, S.2e3c3b2b the metadata reads.
+
+### The other core messages on the model (S.2e3c1)
+
+S.2e3c is split in three: S.2e3c1 moves the other core messages, S.2e3c2 moves Security (S.2e3c2a the stage-20 guard and the row rules, S.2e3c2b the rest of stage 20 and the
+marks), and S.2e3c3b moves the SDK edge of the core (S.2e3c3b1 the entry adapter, the extension methods and their callers, S.2e3c3b2a
+the organization service, S.2e3c3b2b `MetadataOperations` and the metadata reads). S.2e3c1 moves the core-owned messages onto `Request`, `Record` and `TableDefinition`. External contracts do not change:
+the response goldens (86 files and `mutation.txt`), the row, plug-in context, remote context, metadata and row parameter goldens are
+byte-identical to the code before S.2e3c1, and so are the fault texts and the CLR types a caller or a plug-in sees.
+
+| Group | Messages | Model body |
+|---|---|---|
+| Access and sharing | GrantAccess, ModifyAccess, RevokeAccess, RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess | `CoreOperations.Access.cs`, `AccessMessages` |
+| Record teams | AddUserToRecordTeam, RemoveUserFromRecordTeam | `RecordTeams` |
+| Role privileges | AddPrivilegesRole, ReplacePrivilegesRole, RemovePrivilegeRole, RetrieveUserPrivileges | `CoreOperations.Roles.cs`, `UserPrivileges` |
+| Currency, change tracking | RetrieveExchangeRate, RetrieveEntityChanges | `CurrencyMessages`, `ChangeTracker` |
+| Queues | AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue, RetrieveUserQueues | `QueueMessages` |
+| Non-pipeline reads | WhoAmI, RetrieveAppComponents, RetrieveUnpublished, InitializeFrom, RetrieveFormattedImportJobResults, and the refusals of the caller-only and metadata-write messages and of ImportSolution from a plug-in | `CoreOperations.NonPipeline.cs`, `InitializeFrom` |
+| Lookups | `WrittenEntities`, `RetrieveImageAsync`, `LockExistsAsync` | `CoreOperations.Messages.cs`, `CoreOperations.NonPipeline.cs` |
+
+- **One model dispatch.** Every core message enters `ExecuteMessageAsync` (pipeline messages) or `ExecuteNonPipelineMessageAsync`
+  (non-pipeline messages) in `src/Xrmd.Core/CoreOperations.Messages.cs`. The CRUD switch of S.2e3b is one branch of it. Each moved
+  branch first runs today's server-values check and then reads its parameters in the order of the SDK branch it replaces, with the
+  same texts (they still name the SDK types, for example "not a EntityReference" or "missing or not a RolePrivilege[]").
+  ExecuteWorkflow keeps its `InvalidOperationException`, and an unknown message keeps its `NotSupportedException` text.
+- **The bridged messages.** `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`, removed in S.2f5a) held the SDK switches for the messages whose
+  bodies belonged to later steps, and the `Enter`/`Leave` logic of the held window. `CoreSdkMessages.Bridged` held 20 names when S.2e3c3b2b2 left it (a test pins the list; S.2e4a removed CalculateRollupField and S.2e4b the four duplicate messages, S.2e4c2 the two mail messages, S.2e4d2 the elastic Upsert and ExecuteCosmosSqlQuery, S.2f2 the five audit messages and S.2f4 the six file messages, so it was empty since S.2f4 and the bridge is gone).
+  No message is bridged since S.2f4 (see [File messages on the model](#file-messages-on-the-model-s2f4)); S.2f5a removed
+  `CoreSdkMessages` and `CoreHandOff.HandlerRequest`, which no longer fired (see [The seams that see nothing, one predicate and the
+  test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)).
+- **Model values.** Values that crossed the mirror as opaque SDK objects have model twins now. `SdkRecords` and `SdkMirror` convert
+  them:
+
+  | SDK value | Model value |
+  |---|---|
+  | `PrincipalAccess`, `PrincipalAccess[]` | `Xrmd.Model.Security.PrincipalAccessValue(RecordReference Principal, AccessMask AccessMask)`, `PrincipalAccessValue[]` |
+  | `RolePrivilege`, `RolePrivilege[]` | `PrivilegeGrant`, `PrivilegeGrant[]` |
+  | `AccessRights` | `AccessMask` |
+  | `AttributeAuditDetail`, `RelationshipAuditDetail`, `ShareAuditDetail`, `RolePrivilegeAuditDetail`, `AuditDetailCollection` | `AttributeAuditEntry`, `RelationshipAuditEntry`, `ShareAuditEntry`, `RolePrivilegeAuditEntry`, `AuditEntryCollection` (`Xrmd.Model.Records`) |
+
+  Arrays convert for the exact array type only, as for `Entity[]`. The mirror pairs these values by instance, like any other value,
+  so a plug-in that reads or replaces a `PrincipalAccess` or a `RolePrivilege` sees the same CLR types, values and in-place semantics
+  as before. A `RolePrivilege` that goes back into the caller's own instance keeps its `RecordFilterId` and `RecordFilterUniqueName`,
+  which the model does not carry. Unlike `SdkRecords`, the mirror does not range-check the privilege depth and keeps a null element,
+  so a bad depth or a null privilege still reaches the core and gets today's 400.
+- **Async payloads (note for S.2i).** `SdkRemoteContext.ModelCanCarry` and the model writers (`ContextXml`, `ContextJson`) do not
+  know these value types: the three access values, nor the five audit twins of S.2f2. A context that holds one is serialized from the
+  SDK view, as before, so the `asyncoperation.data` of an async step on GrantAccess or AddPrivilegesRole and the body of a webhook on
+  those messages do not change. Before S.2i removes the SDK fallbacks, the own writer and reader must learn `PrincipalAccessValue`,
+  `PrivilegeGrant` and `AccessMask`, and `AttributeAuditEntry`, `RelationshipAuditEntry`, `ShareAuditEntry`,
+  `RolePrivilegeAuditEntry` and `AuditEntryCollection`, with the bytes the SDK serializer writes today.
+- **Typed responses and requests.** `CoreResponses.Typed(name)` covers every moved message (`GrantAccessResponse`,
+  `RetrieveUserQueuesResponse`, `WhoAmIResponse`, `InitializeFromResponse`, ...), with the class each SDK branch returned before. The
+  queue messages write `queueitem` and `queuemembership` rows through the nested delegate as model `Create`, `Update`, `Delete` and
+  `Associate` requests. `CoreResponses.TypedRequest(name)` pairs them with `CreateRequest`, `UpdateRequest`, `DeleteRequest` and
+  `AssociateRequest`, so the pipeline, the guard and the plug-ins on those writes get today's request classes.
+- **SDK twins.** A public member that another module calls keeps an SDK twin with the old name and signature in `src/Xrmd.Core/Sdk/`:
+  `ShareAsync` (the migration `SharingPhase`), `AccessMessages.ExecuteAsync` (the Web API and
+  `OrganizationService`), and `RetrieveUserPrivilegesAsync`, `InitializeFromAsync`, `RetrieveAppComponentsAsync`, `WhoAmI` and the
+  import job and unpublished helpers that `OrganizationService` calls. Each twin reads the request in through a mirror of the call and
+  answers with the typed response. A member that nothing outside the core called lost its SDK form: `CurrencyMessages.ExecuteAsync`,
+  `ChangeTracker.ReadRequest` and `QueueMessages.ExecuteAsync` exist on the model only.
+- **Security stays on the SDK.** The moved code calls `SecurityGuard` and the Security row rules through their model overloads where
+  S.2d made one, and through bridges in `CoreSdkBridges` otherwise (the access checks, the share rows, the record team checks, the role
+  grants, and the share and privilege audit rows). As in S.2e3b, a bridge runs the helper's guard first. S.2e3c2a removes these bridges.
+  `ChangeTracker` still answers with the SDK `BusinessEntityChanges`, built by a bridge, because it has no model twin yet (until
+  S.2f5c).
+- **The held window.** The model request is current when the core runs a moved message, so the core no longer uses the held SDK
+  request for them. The pipeline still holds a window for the moved messages that go through it, which costs one write and one read
+  of the request, as before; the core ignores it. S.2e3c2b removed it for the core's model messages (see below); since S.2f4 it
+  remains for custom actions and APIs, XAML actions and `ExecuteWorkflow` only.
+- **Images.** `RetrieveImageAsync` reads the image on the model (`ReadImageAsync`). When the pipeline named a mirror for the read
+  (`CoreHandOff.ReadImagesWith`, removed in S.2e3c3b1; its test seam is now `CoreSdkBoundary.ImageRead`), the record is written out into that mirror once, so its SDK twin there is the core's own `Entity`
+  and an image still costs one conversion.
+
+The SDK usage count of Core is 51 (55 before S.2e3c1): `RecordTeams.cs`, `AccessMessages.cs`, `CurrencyMessages.cs`,
+`ChangeTracker.cs`, `QueueMessages.cs` and `InitializeFrom.cs` name no SDK type any more, and the new `CoreOperations.Access.cs`,
+`CoreOperations.Roles.cs` and `CoreOperations.NonPipeline.cs` are SDK-free. Abstractions stays 8 and Pipeline 30.
+
+### The guard and the Security rules on the model (S.2e3c2a)
+
+S.2e3c2 is split in two. S.2e3c2a moves the stage-20 guard (`SecurityGuard`) and the Security row rules (`SystemTableRules`,
+`CurrencyRules`, `DuplicateRuleRules`, `EnvironmentVariableRules`, `OrganizationSettingRules`, `RollupJobRules`, `AccessTeamRules`
+and `SecurityAdministration`) onto `Request`, `Record`, `RecordReference` and `TableDefinition`, runs the guard on the pipeline's
+model request and removes the Security bridges of `CoreSdkBridges`. S.2e3c2b moved the rest of stage 20 (see below).
+External contracts do not change: the response, row, plug-in context, remote context, metadata and row parameter goldens are
+byte-identical to the code before S.2e3c2a, and so are the new guard fault goldens in `tests/fixtures/guard-fault-golden/` (45
+scenarios, written on the code before the move by `GuardFaultGoldenTests`: the fault, the request after the call and the rows written,
+on SQL Server and PostgreSQL).
+
+- **Model values.** The guard and the rules match model values, as the core does since S.2e3b: `Record`, `RecordReference`,
+  `RecordReferenceCollection`, `RelationshipName`, `RecordCollection`, `ChoiceValue`, `MoneyValue`, `PrincipalAccessValue`,
+  `PrivilegeGrant`, `AccessMask`, `ParameterBag` and the three model queries (a fetch query is parsed from `FetchQuery.Text`). They
+  read `TableDefinition` and `ColumnDefinition` from `IMetadataStore.GetTable`. The model members:
+
+  | Member | Model signature |
+  |---|---|
+  | `SecurityGuard.AuthorizeAsync` | `(Request, Caller, DataSession, ct) : Task<bool>`, `true` when the guard changed the request |
+  | `SecurityGuard.DemandAccessAsync` | `(Caller, RecordReference, AccessMask, DataSession, ct)` |
+  | `SecurityGuard.RetrievePrincipalAccessAsync` | `(RecordReference, RecordReference, DataSession, ct) : Task<AccessMask>` |
+  | `SecurityGuard.ShareRowsAsync` | `(TableDefinition, …) : Task<IReadOnlyList<(Guid, int, AccessMask)>>` |
+  | `SystemTableRules.EnforceAsync` | `(Request, Caller, Guid, SecurityCache, IMetadataStore, DataSession, ct)` |
+  | `SystemTableRules.EnforceFieldSharesAsync` | `(Request, …) : Task<bool>`, `true` only when a field share Create passes |
+  | `SystemTableRules.DemandValidProcessWrite` | `(string, Record, Caller)` |
+  | `CurrencyRules`, `DuplicateRuleRules`, `EnvironmentVariableRules`, `OrganizationSettingRules`, `RollupJobRules` | the same members on `Request` and `Record`; `DuplicateRuleRules.IdOf` matches `RecordReference` or `Guid` |
+  | `AccessTeamRules` | `DemandTemplateAsync(…, Record, …)`, `RecordTeamParameters(Request)`, `DemandRecordTeamAsync(…, RecordReference, …)`, `TeamShareMaskAsync(…) : Task<AccessMask?>`, `MarkChecked`, `DemandSameAsChecked` and `DemandTeamShareChecked` on `Request` |
+  | `SecurityAdministration` | `TryGetPairs(RecordReference, RecordReferenceCollection, …)`, `AddRoleAsync`, `RemoveRoleAsync`, `AddProfileAsync`, `RemoveProfileAsync` on `RecordReference`, `RoleGrantsAsync(DataSession, Guid, ct) : Task<IReadOnlyList<PrivilegeGrant>>` |
+
+- **SDK twins.** A public member that a caller outside Security still calls with SDK types keeps a twin with the old name and
+  signature, in `src/Xrmd.Security/Sdk/SecurityGuard.Sdk.cs` and `src/Xrmd.Security/Sdk/SecurityRules.Sdk.cs` (the classes are
+  `partial`). A twin reads its arguments in with a mirror of the call (`new SdkMirror()`), runs the model member and writes back into
+  the caller's objects only what the model member changed. Tests count as callers. A member that nothing outside Security calls with
+  SDK types lost its SDK form (`RetrievePrincipalAccessAsync`, `ShareRowsAsync`, `EnforceFieldSharesAsync`, `RecordTeamParameters`,
+  `DemandRecordTeamAsync`, `TryGetPairs`, `RemoveProfileAsync`, the duplicate rule, environment variable, organization setting and
+  rollup job members).
+
+  | SDK twin | Why it stays |
+  |---|---|
+  | `SecurityGuard.AuthorizeAsync(OrganizationRequest, …)` | Removed in S.2g1: its last callers, the solution uninstall and cascade delete, run the model member (the pipeline's create-only Upsert guards the model request since S.2e3c2b) |
+  | `SecurityGuard.AuthorizeAsync(Request, SdkMirror, …)` | The pipeline's crossing form (below) |
+  | `SecurityGuard.DemandAccessAsync(Caller, EntityReference, AccessRights, …)` | The workflows (`WorkflowActivation`, `ExecuteWorkflow`), `IncomingEmailImporter` (the solution uninstall and cascade delete run the model member since S.2g1) |
+  | `SystemTableRules.EnforceAsync(OrganizationRequest, …)` | Tests (the solution import runs the model member since S.2g2a; the solution cascade delete runs the model member since S.2g1; the `DemandValidProcessWrite` twin was removed in S.2e3c2b: its only caller, the pipeline, runs the model member) |
+  | `CurrencyRules.DemandRateInRange(Entity)` | Tests |
+  | `AccessTeamRules.MarkChecked(OrganizationRequest, …)`, `CopyMark`, the `RecordTeamTarget(EntityMetadata, …, AccessRights, …)` constructor | The handshake test of `RecordTeamTests`, which marks an SDK request |
+  | `SecurityAdministration.AddRoleAsync`, `RemoveRoleAsync`, `AddProfileAsync` (`EntityReference`), `RolePrivilegesAsync` (`RolePrivilege`), `FromSdk` | The migration `SecurityPhase`, tests. `RolePrivilegesAsync` keeps its SDK form because C# cannot overload on the return type; the model member is `RoleGrantsAsync` |
+
+  A twin converts only when the model member could act: `SystemTableRules.EnforceAsync` passes an unknown message
+  without converting anything.
+- **Texts keep the SDK names.** `src/Xrmd.Security/SdkTypeNames.cs` (internal, SDK-free: the SDK names are string literals) keeps
+  today's texts on model values:
+  - `SdkTypeNames.Of(Type)` gives the SDK simple name of a model type (`RecordReference` → "EntityReference", `ChoiceValue` →
+    "OptionSetValue", `MoneyValue` → "Money", arrays as `X[]`), and any other type its own `Name`: "not a EntityReference" and "got a
+    Money" read as before.
+  - `SdkTypeNames.Text(object)` prints what the SDK value's `ToString()` printed (the full SDK type name of a converted class, the
+    schema name of a relationship).
+  - `SdkValue<T>(this Record, string)` reads a column as `Record.GetValue<T>` does, and turns a wrong-typed value's
+    `InvalidCastException` into the runtime's text with the SDK type names (`CastText`), as `Entity.GetAttributeValue<T>` threw it.
+    That text reaches a plug-in through the sandbox gate (`0x80040216` with the exception's message). Every model read of the guard and
+    the rules that replaced a `GetAttributeValue` uses it; `SdkTypeNamesTests` compares it with the SDK read, and
+    `SecurityModelTests.Cast_errors_keep_todays_sdk_text` pins it through the pipeline.
+- **The crossing before the guard.** `PipelineExecutor.RunAsync` crosses the request into the model (`mirror.In`, the
+  `AuditActionHint` copy, `SdkMirror.Register`, the bag pairing) before the guard instead of after it, and runs the guard on the model
+  request through `AuthorizeAsync(Request, SdkMirror, …)`. The crossing moves; none is added. The custom API and action validators
+  that follow the guard still read the SDK request, so a custom action now crosses before its validators run; the order of the checks
+  does not change.
+- **The `Out` after a field share Create.** The guard changes the request only for a field share Create
+  (`SystemTableRules.ShareRules`: `objectid`, `objecttypecode`, `readaccess`, `updateaccess`). Then the crossing form writes the model
+  out once (`mirror.Out`), so the caller's `Entity` holds those values, with a new `objectid` instance, as before, and the validators
+  and steps read them. A field share Create refused after the fill is written out too, so the caller's `Target` keeps the filled values
+  as before. Nothing is written out for any other request.
+- **The record team mark.** `AccessTeamRules.RecordTeamTarget` is `(TableDefinition Table, Guid RecordId, Guid UserId, Guid TemplateId,
+  AccessMask Mask, Guid? OwningBusinessUnit)` and replaces the core's `RecordTeams.Target`. `MarkChecked`, `DemandSameAsChecked` and
+  `DemandTeamShareChecked` key a weak table on the model request. The guard marks the pipeline's model request, which is the one the
+  core gets, so `RecordTeams` finds the mark with no bridge. The SDK `MarkChecked(OrganizationRequest, …)` keeps its own table, and
+  `CoreSdkBoundary` (S.2e3c3b1; `PipelineCoreSdk` before) copies a mark from it onto the model request at its crossing (`AccessTeamRules.CopyMark`), as `RunAsync` copies
+  `AuditActionHint`.
+- **The cascade mark.** `PipelineExecutor.CoreNestedAsync` no longer copies `CascadeHint` onto the SDK twin of a core-issued nested
+  request: the guard and `IsCoreCascade` read the mark on the model request. The copy in `CoreOperations.CrudNested` and the SDK
+  `CascadeHint` overloads stay, for the SDK callers of the core's boundary (S.2e3c3b1: `CoreSdkBoundary`).
+- **The bridges removed.** From `CoreSdkBridges`: `EnforceCurrencyRulesAsync`, `DemandRateInRange`, `DemandAccessTeamTemplateAsync`,
+  `ApplyDuplicateRuleColumnsAsync`, `ApplyEnvironmentVariableRowAsync`, `ApplyOrganizationSettingRowAsync`, `SecurityPairs`,
+  `AddRoleAsync`, `RemoveRoleAsync`, `AddProfileAsync`, `RemoveProfileAsync`, `DemandAccessAsync`, `RetrievePrincipalAccessAsync`,
+  `ShareRowsAsync`, `DemandRecordTeamAsync`, `DemandSameAsChecked`, `TeamShareMaskAsync`, `DemandTeamShareChecked`, `CheckedRequest`,
+  `RoleGrantsAsync` and the private `Sdk(RecordTeams.Target)`. The core calls the model members directly. Their bridge tests in
+  `CoreSdkBridgeTests` became tests of the model members in `SecurityModelTests`, which also prove that the row rules on a plain table
+  cross no bridge. The change tracking answer and the Files bridges stay
+  (the share and role privilege audit bridges went in S.2f1, the Rollups bridges in S.2e4a, the Duplicates bridges in S.2e4b, the mail row rule bridges in S.2e4c1, the mail messages left the bridge in S.2e4c2, the elastic bridges went in S.2e4d1 and the file bridges in S.2f3).
+
+The pipeline path converts nothing more: the counts of `PipelineModelBoundaryTests` do not change. The SDK twins convert one small
+request (a Delete of one reference, a Create of one target) for the solution uninstall callers, and the
+workflow Target for `DemandValidProcessWrite` (until S.2e3c2b, which removed that twin). Three more twin conversions are new on callers that ran the SDK rules
+without one before: `SystemTableRules.EnforceAsync(OrganizationRequest, …)` reads in each request of a known message, once per imported
+row in `SolutionImporter` and, together with the `AuthorizeAsync` twin, twice per delete in `SolutionCascadeDeleter` (until S.2g1), and the
+`DemandAccessAsync` twin reads in one reference for Workflows and incoming mail.
+
+The SDK usage count of Security is 6 (13 before S.2e3c2a): `PrivilegeCatalog` and `SecurityCache` (the SDK-typed metadata hooks),
+`Sdk/SdkSecurityTwins.cs`, `Sdk/SdkSecurityTypes.cs`, `Sdk/SecurityRules.Sdk.cs` and `Sdk/SecurityGuard.Sdk.cs`. Core stays 51,
+Abstractions 8 and Pipeline 30.
+
+### Stage 20 on the model (S.2e3c2b)
+
+S.2e3c2b moves the rest of stage 20 onto the model request: the custom API authoring, the registration validation, the process
+writes, the service endpoint checks and the mail secrets run on `Request`, `Record`, `RecordReference` and `ChoiceValue`, as the
+guard has since S.2e3c2a, and the held window of the core's model messages is gone. External contracts do not change: the Web API,
+SOAP, webhook and `asyncoperation.data` bytes, the stored rows, the audit rows, the fault codes and texts and the in-place changes to
+the caller's request are the same as before. The response, row, plug-in context, remote context, metadata, row parameter and guard
+fault goldens are byte-identical, and 33 new goldens in `tests/fixtures/stage20-golden/` (`Stage20GoldenTests`, written on the code
+before the step) pin each check's request after, rows, secrets and fault. They cover the custom API, registration, process, service
+endpoint and mail scenarios and the real-time workflow owner.
+
+- **Model members.** Every check reads and sets model values. A read that replaced a `GetAttributeValue<T>` uses
+  `SdkValue<T>(this Record, string)` (see S.2e3c2a), so a wrong-typed value keeps the `InvalidCastException` text with the SDK type
+  names that reaches a plug-in through the sandbox gate. A member that answers `bool` answers true when it changed its Target.
+
+  | Check | Model member |
+  |---|---|
+  | Custom API authoring | `CustomApiAuthoring.BeforeCreateAsync(Request, Record, DataSession, …) : Task<bool>`, `BeforeUpdateAsync(Record, Record, …) : Task<bool>`, `BeforeDeleteAsync(RecordReference, …) : Task<Guid?>`; its own writes are model requests through `ExecuteCoreAsync` with `CoreCall(Caller.Internal, …)` |
+  | Registration validation | `RegistrationValidator.ValidateAsync(string, Record, Record?, DataSession, …) : Task<bool>`, `DemandNotEventHandlerAssociate(Request)` |
+  | Process writes | `SystemTableRules.DemandValidProcessWrite(string, Record, Caller)`, the workflow `type` default as `ChoiceValue(1)`, the Workflows hook (below) |
+  | Service endpoints | `ServiceEndpointRules.ValidateAsync(Record, Record?, bool, WebhookSecrets, DataSession, …)`, `EndpointProblem(Record, bool)`; `WebhookSecrets.TakeAsync(Record, DataSession, …) : Task<Guid?>` (a non-null answer means the Target changed) |
+  | Mail secrets | `PendingMailSecrets.Extract(Record, TableDefinition)`, `Strip(Record, TableDefinition) : bool`, `StripRequest(Request, TableDefinition) : bool`, `Claim(Record)`, `Carry(Record, Record)`, `Carries(Record)` |
+
+  The stored images the checks read, and the owner lookup of real-time workflows, come from `RetrieveImageAsync` with no mirror named
+  and convert nothing. `SdkImageAsync` is removed.
+- **SDK twins.** The classes are `partial` and their SDK twins are in `src/Xrmd.Pipeline/Sdk/StageChecks.Sdk.cs`. A twin keeps the
+  old name and signature, reads its arguments in with a mirror of its own, calls the model member and writes back into the caller's
+  objects what the member changed. Twins stay only for callers outside the pipeline:
+
+  | Twin | Callers |
+  |---|---|
+  | `RegistrationValidator.ValidateAsync(string, Entity, Entity?, …)` | Removed in S.2g2a: its last caller, the solution import, runs the model member |
+  | `ServiceEndpointRules.EndpointProblem(Entity, bool)` | `ServiceEndpointRulesTests` |
+  | `WebhookSecrets.TakeAsync(Entity, …)` | `UpsertInterleavingTests` (PostgreSQL) |
+
+  The twins only the pipeline called are removed, including the SDK `DemandValidProcessWrite` and the SDK forms of the custom API
+  `Before*` members. `CustomApiAuthoring.AfterDeleteAsync` sends model requests and has no twin.
+- **Write-back after the checks.** `HoldChecksMayWrite`, which wrote the request out before the checks of its tables and read it back
+  after them, is removed. The checks run on `run.Request`; when one answers true, the pipeline writes the model request out once
+  (`mirror.Out`), so the caller's Target holds what it held before: the custom API defaults and `sdkmessageid`, the registration
+  fills, a workflow's `type` 1, an endpoint's id and `isauthvalueset` without `authvalue`, and the Targets without their mail
+  secrets. When a check refuses, the model is written out if the table is one a check writes (the private `StageCheckTables`: the
+  custom API and registration tables, `workflow`, `processtrigger`, `serviceendpoint` and the tables with mail secret columns), so a
+  refusal after a partial change leaves the caller's Target as before. Nothing is written out for another table, and a check that
+  changed nothing crosses nothing, except on a Create or Update of `workflow`, whose Workflows hook is always
+  called through its lent view. The write-out keeps the caller's column order: `SdkRecords.Refill` of a `DataCollection` removes the
+  keys the model lacks and sets the others in the model's order, so kept columns stay where they were and a new column takes a freed
+  slot, as a direct write on the `Entity` did (`Checks_keep_the_caller_column_order` pins it).
+- **The Workflows hook behind its lent view.** `IWorkflowPipelineHook` keeps its SDK signatures (S.2h). The pipeline calls
+  `ValidateWriteAsync` through a lend of the context (`LentAsync`) with the view's `Target`: the caller's own `Entity`, written from
+  the model by the lend and read back on return, as for every other hook. `OnSetStateAsync` and `OnAssignedAsync` take ids and are
+  called directly. The lend is new on `workflow` writes only.
+- **Mail secrets keyed on the `Record`.** `PendingMailSecrets` keys its pending values on the model Target. The core claims them with
+  `PendingMailSecrets.Claim(Record)` in its model Create and Update (`CoreOperations.Messages.cs`); only the pipeline strips, and it
+  strips the model request (`StripRequest`) after the other checks of stage 20. `MailSecrets.Take` calls the model `Extract` without
+  crossing. The SDK twins `CoreOperations.CreateAsync` and `UpdateAsync` no longer claim. The secrets are carried at the crossing: a
+  bulk inner execution's Target is the same `Record` the outer Targets held, and an Upsert's inner Create or Update gets the outer
+  Target's values when its request crosses in (`PendingMailSecrets.Carry`), not in `StandardUpsert.Copy`. A write of a mail table
+  that carries no secret no longer crosses at all.
+- **Marks on the model request.** `InnerExecution.Mark(Request, InnerKind)` and `KindOf(Request)` and
+  `StandardUpsert.MarkCreateOnly(Request)` and `IsCreateOnly(Request)` key the model request; `InnerExecution.cs` names no SDK type.
+  `RunInnerAsync` passes an `InnerRun(Kind, SecretsFrom)` to a private `ExecuteAsync`, and `RunAsync` marks the model request right
+  after the crossing. The SDK form of the create-only mark was removed in S.2e3c3b2a (the organization service marks the model request, see
+  [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)). The create-only guard of an Upsert runs
+  `AuthorizeAsync(Request, …)` on the model Target after the stage-20 checks and writes that Target out when the guard changed it.
+- **`IsCoreMessage`.** `IPipelineCore.IsCoreMessage(string messageName)` is the predicate since S.2f5a: the core answers every
+  core message on the model (`CoreOperations`, case-insensitive). `AnswersOnModel` was its second name from S.2e3c2b to S.2f5a
+  (true for one not in `CoreSdkMessages.Bridged`, and for every core message since S.2f4).
+  `Run.CoreOnModel` is computed once in
+  `RunAsync`: it is false for a custom action or API, an Upsert, a bulk message and `ExecuteWorkflow`, whose stage 30 is not the core's
+  model dispatch. The checks run first, then the held window opens (one `Out`) only when `CoreOnModel` is false: the window carries
+  what the checks wrote, and a message the core answers on the model has no window at all, so the SDK request is no longer written and
+  read for it. This was the rule at S.2e3c2b. Since S.2e3c3a, standard Upsert and the bulk messages open no window either
+  (`Run.MergeOnModel`), and since S.2f4 no message is bridged, so the window remains for custom actions and APIs, XAML actions and
+  `ExecuteWorkflow` only (see the S.2e3c3a section below).
+- **Conversions removed.** A message the core answers on the model loses the window's `Out` and `In` of its request. A write of a
+  check table loses the `Out` before the checks and the `In` after them; one `Out` remains when a check wrote. Each stage-20 image and
+  the real-time owner lookup convert nothing. The counts of `PipelineModelBoundaryTests` do not change.
+- **Other changes.** `SecurityGuard.MayChange` is internal and shared with the create-only guard, which runs on the model Target after the
+  checks, as the SDK guard read the SDK Target after them before. `Xrmd.Security` gives `InternalsVisibleTo` to `Xrmd.Pipeline` for `SdkValue<T>`.
+
+The SDK usage counts are Core 51, Abstractions 8, Pipeline 25 (30 before S.2e3c2b: `InnerExecution.cs`, `CustomApiAuthoring.cs`,
+`RegistrationValidator.cs`, `ServiceEndpointRules.cs`, `WebhookSecrets.cs` and `PendingMailSecrets.cs` name no SDK type any more, and
+the twins are the new `Sdk/StageChecks.Sdk.cs`) and Security 6.
+
+The view is transitional. The other modules move to the model in S.2d to S.2h, and S.2i removes the view, the twins and the bridge.
+
+### Standard Upsert and bulk on the model (S.2e3c3a)
+
+S.2e3c3 is split in two. S.2e3c3a (this section) moves stage 30 of standard Upsert and of the bulk messages onto the model, which
+S.2e3c2b left on the held window. S.2e3c3b moves the SDK edge of the core and is split in two (see [The core's SDK boundary](#the-cores-sdk-boundary-s2e3c3b1)):
+S.2e3c3b1 the core entry adapter and the SDK extension methods (removed, their callers moved), S.2e3c3b2a `OrganizationService`
+(done), S.2e3c3b2b `MetadataOperations` and the metadata reads in `CoreSdkMessages.Bridged` (S.2e3c3b2b1, the bodies, and S.2e3c3b2b2, the edge, are done). S.2e3c3a and S.2e3c3b do not depend on each other. External contracts do not
+change: the responses (CLR types included), faults (codes, texts and order), stored rows, plug-in contexts, asynchronous payloads and the
+in-place changes to the caller's request (column order and shared instances included) are the same as before. The goldens of earlier
+steps are byte-identical, and 25 new goldens in `tests/fixtures/merge-golden/` (`MergeGoldenTests`, written on the code before the step)
+pin the Upsert, CreateMultiple, UpdateMultiple, UpsertMultiple and DeleteMultiple scenarios: the caller's request after the call, the
+stage-40 contexts and images, the stored rows, the async operations and the faults.
+
+- **What exists.** The standard-table bulk messages the pipeline runs are `CreateMultiple`, `UpdateMultiple` and `UpsertMultiple`
+  (`BulkStage.Handles`). `DeleteMultiple` never reaches the pipeline as a bulk message: on a standard table `OrganizationService`
+  refuses it with Dataverse's text, and on an elastic table it runs each target as a single Delete. The elastic Upsert and the elastic
+  bulk path moved in S.2e4d2.
+- **Model members.** `BulkTargets` and `StandardUpsert` are `partial`; `BulkStage` has no SDK half. The model half is SDK-free: no
+  `Microsoft.*` using and no SDK type name, also not in a cref. Every fault text is the text of the SDK member, through private
+  helpers that both halves share.
+
+  | Class | Model members |
+  |---|---|
+  | `BulkTargets` | the constants, `MessageOf`, `IsRepeated`; `RecordTargetList` and `Read(Request)` (the `Record` targets of the four bulk messages, the `RecordReference` targets of DeleteMultiple); `DemandOneTable(RecordTargetList, string?)`; `IdOf(TableDefinition, object?)`; `TargetIds(Request, TableDefinition, Guid[]?)` |
+  | `StandardUpsert` | `Applies(string?, TableDefinition?)`; `ExecuteAsync(Record, TableDefinition, IPipelineCore, DataSession, Func<Request, Task<Response>>, bool, ct) : Task<(bool Created, Guid Id)>`; `CarryParameters(Request, Request)`; `MarkCreateOnly(Request)`, `IsCreateOnly(Request)`; the private `Copy`, which copies `LogicalName`, the new `Id`, `RowVersion`, the attributes in source order (without the computed values: `ComputedColumnRules.IsComputed` and `RollupColumns.IsRollupValue` over `TableDefinition.Attributes`) and `KeyAttributes`, and nothing else |
+  | `BulkStage` | `Handles(string?)`, `FromPluginMessage(string)`; `Applies(string?, TableDefinition?)`; `ExecuteAsync(Request, TableDefinition, Func<Request, Task<Response>>, ct) : Task<Response?[]>`, the model response of each target in order, null for a repeated UpdateMultiple target that did not run |
+
+- **SDK halves.** One file, `src/Xrmd.Pipeline/Sdk/MergeStages.Sdk.cs`, holds what callers outside the pipeline still call with SDK types:
+
+  | SDK member | Callers |
+  |---|---|
+  | `BulkTargets.TargetList`, `Read(OrganizationRequest)`, `TableOf`, `DemandOneTable(TargetList, …)`, `TableNameOf`, `IdOf(EntityMetadata, …)`, `DemandDistinctIds`, `Prepare`, `Response` | the organization service's SDK edge (S.2f; it still reads and prepares the elastic bulk request, whose fan-out is on the model since S.2e4d2), and the pipeline's primary entity and bulk response |
+
+  The SDK members that only stage 30 called are removed: `StandardUpsert.ExecuteAsync`, `Applies` and `Copy` on SDK types,
+  `BulkStage.ExecuteAsync` and `Applies` on SDK types, and `BulkTargets.TargetIds(OrganizationRequest, …)`. One rule remains for the
+  parameters of an inner request, the model `StandardUpsert.CarryParameters(Request, Request)`, shared by the Upsert and bulk.
+- **Typed responses.** The pipeline's public entry still returns an `OrganizationResponse` until S.2i, so the response is the typed SDK
+  object of today. The Upsert branch builds the `UpsertResponse` (`ResponseName` "Upsert", `RecordCreated`, `Target` as a new
+  `EntityReference`) from the `(Created, Id)` of `StandardUpsert.ExecuteAsync`. The bulk branch (`BulkAsync`) builds the response with
+  the SDK `BulkTargets.Response` from the SDK twins of the model singles, so an `UpsertMultipleResponse` holds the inner runs' own
+  `UpsertResponse` instances. A single without its own SDK twin is a server bug and throws `InvalidOperationException`; it cannot
+  happen today, because `RunInnerAsync` always answers with the paired model response or a shell, which pairs. Both are built in
+  `PipelineExecutor.Sdk.cs`.
+- **Inner requests from twins.** `RunInnerAsync(Request, InnerKind, Run, ct)` pairs the model inner request with today's typed SDK
+  request (`CreateRequest`, `UpdateRequest` or `UpsertRequest`) and fills its `Parameters` by assignment, never by writing a `Record`
+  out: each model value takes its existing SDK twin from the chain mirror, and a value without one is written out. The only `Record`
+  without a twin is the Upsert's copy. `PairUpsertCopy` gives it a new `Entity` whose attributes and key attributes are, key by key in
+  the copy's order, the instances the outer Target's SDK twin holds. That twin holds every key of the copy, because the Target crossed
+  in from the caller's request and every change before stage 30 is written out, so a missing twin or key throws
+  `InvalidOperationException` (a server bug) instead of a silent written-out value. So an inner step sees the same instances in the
+  same order as before, the inner Create's or Update's Target is the caller's own `Entity` for a bulk row, and the inner crossing
+  pays the same one `In` as before. The answer is the model twin of the inner response, and the Upsert reads it in only when it is an
+  unread shell (the read rule of S.2e3a). The test seam `PipelineExecutor.InnerRequest` (`AsyncLocal`, internal) lets a test see each
+  inner SDK request.
+- **No window at the core.** `Run.MergeOnModel` is true when `UpsertTable` or `BulkTable` is set. It joins `CoreOnModel` in
+  `StageChecksAsync`, which writes the request out once when a check changed it. `HoldAtCoreAsync` of a merge run neither writes the
+  model out nor calls the `CoreHandOff.Held` seam: the SDK request is already current, because the guard, the checks and the create-only guard
+  write out what they change. The held window now opens for custom actions and APIs, XAML actions and `ExecuteWorkflow` (S.2h) only
+  (it also opened for the bridged messages until S.2f4 moved the last of them). Two reads of the outer SDK request stay until S.2i: the read before a lend of the
+  level (`HeldLevels`, `SyncBoundaries`), and the read-back in `ReleaseCore` after stage 30. The merge level is registered in `AtCore`
+  for them (`HeldAtCore`, `OwnsAtCore`). They keep today's semantics for SDK instances the caller shares: an inner step that changes in
+  place an `OptionSetValue` held by several rows (or by the caller's Upsert Target and the copy) changes the caller's objects as before,
+  the next inner crossing reads it, and the outer stage 40 sees what the inner runs did. A model-authoritative outer level would write
+  stale values over the caller's shared instances, so it is not an option without a recorded divergence.
+- **Images and ids on the model.** The pre and post image collections of a bulk run take their ids from the model request
+  (`BulkTargets.TargetIds(run.Request, run.BulkTable, created)`, with `created` the `Ids` of the SDK response of a CreateMultiple), and
+  `Run.UpsertTable` and `Run.BulkTable` are `TableDefinition`s read with `IMetadataStore.GetTable`. `Run.StandardTable` and
+  `CommitsPerStage` keep their `EntityMetadata`. A missing Upsert Target keeps its text: "Required parameter 'Target' of request
+  'Upsert' is missing or not a Entity." (`SdkTypeNames.Of(typeof(Record))`).
+- **Conversions removed.** A merge run loses the window's opening `Out` of its whole request, and an inner request costs what it cost
+  before (its Target is assigned, not written, and read in once at the inner crossing). The probes in `MergeGoldenTests` count
+  `SyncCount` of one run each on a fresh mirror:
+
+  | Probe | Before | Task 3 | Task 4 |
+  |---|---|---|---|
+  | Upsert that creates | 18 | 16 (−2, the `Out` of the Upsert request) | 16 |
+  | CreateMultiple of 10 | 156 | 156 | 144 (−12, the `Out` of the CreateMultiple request) |
+  | UpsertMultiple of 2, one existing | 39 | 35 (−4, the window `Out` of the two inner Upserts) | 31 (−4, the `Out` of the UpsertMultiple request) |
+
+  A bulk run of T targets of size S now pays about 2·T·S (each inner `In` and the closing `In`) instead of 3·T·S. `MergeModelTests`
+  asserts these counts and that no merge run fires `CoreHandOff.Held`. The counts of `PipelineModelBoundaryTests` only go down.
+
+The SDK usage counts are Core 51, Abstractions 8, Pipeline 23 (25 before S.2e3c3a: `StandardUpsert.cs` and `BulkStage.cs` name no SDK
+type any more, and `BulkTargets.cs` became SDK-free as its SDK half moved into `Sdk/MergeStages.Sdk.cs`, which counts) and Security 6.
+
+### The core's SDK boundary (S.2e3c3b1)
+
+S.2e3c3b is split in two. S.2e3c3b1 (this section) takes the SDK out of the core's entry and puts the crossing in one explicit class.
+S.2e3c3b2 moves what is left of the core's SDK edge, in two parts: S.2e3c3b2a (done, see [The organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a))
+`OrganizationService`, `RetrieveMultipleModelRequest` and the `StandardUpsert` SDK create-only mark, and S.2e3c3b2b the metadata reads
+(the six metadata reads; the bodies moved to the model in S.2e3c3b2b1 and the messages left the bridged list in S.2e3c3b2b2). S.2e3c3b2a builds on S.2e3c3b1. External contracts do not change: the responses (CLR types included), faults, stored rows, plug-in contexts and
+the in-place changes to the caller's request and its `Entity` are the same as before; the goldens are byte-identical.
+
+- **The split.** Before, the core's entry adapter (`src/Xrmd.Core/Sdk/CoreOperations.Sdk.cs`) and the `PipelineCoreSdk` extension methods
+  together did the crossing, half inside the core. Now the core has no entry adapter and the extension methods are gone. The crossing is
+  `CoreSdkBoundary` (`src/Xrmd.Pipeline/Sdk/CoreSdkBoundary.cs`, namespace `Xrmd.Pipeline`), and the pipeline and every SDK caller
+  name it. `SdkNestedRequest` (the SDK form of the nested delegate) and `CoreResponses` (the typed SDK response of a model response,
+  internal) moved into the same file; `src/Xrmd.Core/Sdk/CoreResponses.cs` is deleted.
+- **The core answers on the model only.** `CoreOperations.ExecuteCoreAsync`, `ExecuteNonPipelineAsync` and `RetrieveImageAsync`
+  (`CoreOperations.Messages.cs`) are plain calls of the model handlers after the canonical name lookup. They register no mirror, pair
+  nothing and write nothing out, so a model caller converts less than before: no registration, no pairing, no write-out. What still
+  crosses in the core is the bridge (`CoreSdkMessages`, unchanged: a bridged message crosses with the request's chain mirror, and a
+  caller without a mirror still gets the response read in; gone since S.2f4, the class removed in S.2f5a) and the SDK twins that `OrganizationService` and the Web API call
+  (`CoreOperations.Records.Sdk.cs`, `AccessMessages.Sdk.cs`; S.2f). The model contract tests
+  (`PipelineCoreModelTests.Model_path_*` and the model part of `Nested_request_from_the_core_keeps_the_cascade_mark`) were rewritten
+  to this contract; no SDK caller sees a difference.
+- **The boundary.** Two layers:
+
+  | Member | What it does |
+  |---|---|
+  | `internal CoreAsync(core, Request, SdkMirror, CoreCall, ct)` | For a message on the model (`IsCoreMessage`): the nested delegate through `CrudNested` (typed request, SDK cascade mark), the server values read in as model values, the caller's Target kept in step in `finally`, then the model response paired with today's typed SDK response (`CoreResponses.Typed`) in the mirror and either filled with plain copies of the rows of a Retrieve or RetrieveMultiple or written out once. Since S.2f4 every core message is on the model: a name the core does not answer on the model is no core message, and the core refuses it, with nothing paired. `CoreCall.ServerSetValues` holds SDK values here, as `InvocationContext.ServerSetValues` does. The pipeline's stage 30 calls it with its chain mirror |
+  | `internal NonPipelineAsync(core, Request, SdkMirror, Caller, DataSession, ct)` | For a message on the model: pair with the typed response and write out once |
+  | `internal ImageAsync(core, RecordReference, attributes, DataSession, SdkMirror, ct)` and `ImageRead` | The record from the core, written out into the mirror once, so the step's image and the SDK callers read the core's own `Entity`. `ImageRead` is the test seam `CoreHandOff.ImageRead` was (moved; `ReadImagesWith` and `ImageMirror` are removed) |
+  | `public ExecuteCoreAsync(core, OrganizationRequest, Caller, DataSession, SdkNestedRequest?, serverSetValues?, ct)` | New mirror, the request crossed in and registered for the model request (with the access team mark copied), `CoreAsync`, the response crossed back with the same mirror. The request a caller passes is the twin the core works on, and the response is the core's typed instance |
+  | `public ExecuteNonPipelineAsync(...)`, `RetrieveImageAsync(...)` | The same, with `NonPipelineAsync` and `ImageAsync`; `RetrieveImageAsync` returns the core's own `Entity` |
+  | `public LockExistsAsync(...)`, `WrittenEntities(core, OrganizationRequest)` | Unchanged bodies: only the reference or the message name and the `Relationship` parameter cross |
+  | `private ModelResponse(SdkMirror, OrganizationResponse)` | The model twin of a nested response, read by the boundary's nested delegate only (public until S.2f5a) |
+
+  The public members are plain static methods, not extensions: a caller names the boundary, so the SDK crossing is visible at the call.
+- **The elastic mark.** Keeping the caller's `Entity` in step needs one fact only the core has: whether the table is elastic. The core
+  records it on the model Target before the Create or Update body runs, with `CoreTargetMarks.MarkElastic(Record)`
+  (`src/Xrmd.Pipeline/CoreTargetMarks.cs`, SDK-free, a `ConditionalWeakTable` beside the record as `CascadeHint` is beside a request). The
+  boundary reads `CoreTargetMarks.IsElastic(Record)` after the call instead of the metadata store: an elastic table or a write by key
+  writes the model Target out into the caller's `Entity`, and otherwise the names the core dropped (calculated values) are removed. The
+  Assign-by-key rule stays in the boundary unchanged.
+- **The query model hint.** The adapter attached the Web API's query model when the RetrieveMultiple's SDK twin was a
+  `RetrieveMultipleModelRequest` still on its placeholder. That class is internal to the core, so the check moved next to it:
+  `RetrieveMultipleModelRequest.AttachHint(Request)`, called by the core's `ExecuteCoreAsync` for a canonical RetrieveMultiple. The class and `AttachHint`
+  were removed in S.2e3c3b2a: the Web API's query is a model request with `QueryModelHint` attached (see
+  [the organization service on the model](#the-organization-service-on-the-model-s2e3c3b2a)).
+- **The callers.** A caller that only issues a request it builds itself moved to the model; a caller whose request is made of SDK objects
+  it holds for other reasons calls the boundary (the converter at its module's edge, until its own step):
+
+  | Caller | After |
+  |---|---|
+  | `SolutionPromoter` (Delete, Update), `SolutionUninstaller.DeleteSolutionRowAsync`, `ComponentRemover` (Delete), `SolutionCascadeDeleter` (Delete), `ActionMessages` (two Creates, one Update, two Deletes), `ExecuteWorkflowMessage` (the existence image) | Model `Request`, `Record`, `RecordReference` and `new CoreCall(caller, s)` |
+  | `ArchiveSchema`, `WorkflowStore`, `WorkflowAuthoring`, `WorkflowActivityServices`, `PluginOrganizationService` | `CoreSdkBoundary.*` with the same arguments |
+  | The integration tests | Unchanged: `tests/Xrmd.Integration.Tests/PipelineCoreSdk.cs` is a test-side `internal static class PipelineCoreSdk` with the old extension names, each one line over `CoreSdkBoundary` |
+
+  A model value is the plain twin of the SDK value (`bool`, `string` and `Guid` stay; `EntityReference` becomes `RecordReference` with
+  the same logical name and id).
+- **Counts and cost.** The boundary runs the adapter's code in the same order with the same mirror, so no message converts more than
+  before. The SDK usage count of Core is 48 (from 51: the entry adapter, `CoreResponses` and `SolutionPromoter` left it, the
+  boundary file counts in Pipeline) and that of Pipeline stays 23, because the boundary file holds what the extension methods held;
+  Workflows is 28 (from 29: `ActionMessages` no longer names the SDK); Admin 20, Solution 20, Abstractions 8 and Security 6 do not change. The budget is the CI integration shards
+  within 10% of the nearest comparable green run on `main` (sum and slowest shard).
+
+### The organization service on the model (S.2e3c3b2a)
+
+S.2e3c3b2 is split in two. S.2e3c3b2a (this section) moves the organization service's pipeline edge, S.2e3c3b2b (next) the metadata reads.
+External contracts do not change: the responses (the same instances and CLR types), faults (codes, texts and order), stored rows,
+plug-in contexts, asynchronous payloads and the in-place changes to the caller's `Entity` and request are the same as before; the
+goldens are byte-identical.
+
+- **The split.** `OrganizationService` is a partial class in two parts, so that what is not SDK crosses once and no part both reads
+  and writes the SDK by accident:
+
+  | Part | Holds |
+  |---|---|
+  | `src/Xrmd.Core/OrganizationService.cs` (names no SDK type) | the migration lock rules (`LockFreeMessages`, `DemandNotLocked`, `OwnTransactionMessages`), `UnreadableColumnsAsync`, the caller and organization id, the change-set rule for elastic tables, `QueryRequest(QueryModel)` and the run of a model request: `RunAsync(Request, ct)` resolves the caller and runs the request: it takes the change-set session and calls `PipelineExecutor.ExecuteModelAsync` |
+  | `src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs` (`: IOrganizationService`) | every public SDK member with its signature; the SDK preparation in its old order (parameter reads and their texts, `ValidateWrite`, `EntityOf`, the rollup, unmasked-data and duplicate-detection rules, the elastic parameters, `BulkTargets.Prepare`, the elastic bulk fan-out); the branches whose collaborators are still SDK (solutions, audit, auto-numbers, metadata writes and reads, time zones, access, WhoAmI, InitializeFrom and others); the shaping of the response on the typed SDK response; and the private `RunAsync(OrganizationRequest, bool createOnly, ct)` |
+
+  The SDK request each branch builds is the one it built before (the caller's own request in the default branch), so the pipeline's
+  SDK request and every view's `InputParameters` are the same objects as before. The mirror's read of a request raises no fault (a
+  `RolePrivilege` depth is cast by value, not range checked, and a null element stays null; the core refuses them with today's
+  400), so the request crosses with no new fault. A request the pipeline refuses (an unknown message) has been read in once, with
+  no visible effect.
+- **The model entry.** `PipelineExecutor.ExecuteModelAsync(Request, InvocationContext, ct) : Task<Response>`
+  (`src/Xrmd.Pipeline/Sdk/PipelineExecutor.Sdk.cs`, its signature names no SDK type) takes a request that is already a model request. A
+  parent context is refused (`InvalidOperationException`: a call from a running plug-in or workflow uses the SDK entry until S.2i).
+  The mirror is the invocation's, else the one registered for the request, else a new one; the SDK request is the request's twin in
+  that mirror, or a typed request paired and written out once. The run continues with the crossed request (the private `ExecuteAsync`
+  takes it, so it is not read in twice and the marks on it survive). The answer is the model response paired with the typed SDK
+  response, or the pipeline's own shell of it. The SDK `ExecuteAsync` is unchanged for its other callers.
+- **Responses.** The SDK edge answers with the SDK twin of the model response, never a write-out: an unread shell gives the pipeline's
+  own typed response unconverted, and a paired model response is not written over its twin. A response without a twin is a server bug
+  (`InvalidOperationException`). The shaping (`(Guid)response.Results["id"]`, `(Entity)response.Results["Entity"]`, the session token)
+  stays on that typed response, so a Retrieve or RetrieveMultiple converts no row more than before. Shaping on the model would read
+  every row in and write it out again; it moves with the callers that read model records (S.2f).
+- **The create-only mark.** `UpsertAsync(target, createOnly, ...)` passes the flag as a parameter, and the SDK `RunAsync` marks the
+  crossed model request with `StandardUpsert.MarkCreateOnly(Request)`. The SDK members `MarkCreateOnly(OrganizationRequest)`,
+  `IsCreateOnly(OrganizationRequest)` and `CopyCreateOnly` and their table are removed. The elastic refusal in a change set now runs on
+  the model request (`RefuseElasticInChangeSet(Request)`, over its `Target` or `Targets`); an elastic bulk message fans out at the edge
+  first, so its `Targets` branch is defensive.
+- **The Web API's query.** `RetrieveMultipleAsync(QueryModel, ct)` keeps its signature. The SDK-free
+  `OrganizationService.QueryRequest(QueryModel)` (internal, so the integration tests build the same request) makes a model
+  RetrieveMultiple whose `Query` is a placeholder `RecordQuery` naming the entity (what a plug-in sees) and attaches the query model
+  beside it with `QueryModelHint.Attach(Request, QueryModel, RecordQuery)`; the SDK edge registers a mirror for it and runs it. The
+  core runs the model query only while `Query` is still that placeholder instance (`QueryModelHint.Of`, a reference check): a plug-in
+  that replaces `Query` wins, one that edits the placeholder in place is ignored, as before. `RetrieveMultipleModelRequest` and
+  `AttachHint` are removed.
+- **Counts and cost.** Each call reads the caller's request in once, as the pipeline did, and writes nothing more out; a Web API
+  query writes its placeholder out instead of reading it in. SetState is one read more than before: the edge reads the caller's
+  `SetStateRequest` in, and the pipeline then reads its rebuilt Update in, with no visible effect. No response is converted. The SDK
+  usage count of Core is 47 (from 48: `RetrieveMultipleModelRequest.cs` left it; `OrganizationService.cs` left it and `Sdk/OrganizationService.Sdk.cs` entered it) and that of
+  Pipeline stays 23; Admin 20, Solution 20, Workflows 28, Abstractions 8 and Security 6 do not change. The budget is the CI
+  integration shards within 10% of the S.2e3c3b1 run (sum 121:24, slowest shard 37:47). S.2e3c3b2b1 (the bodies of the metadata reads) and S.2e3c3b2b2 (their edge) are done.
+
+### The metadata reads on the model (S.2e3c3b2b1)
+
+S.2e3c3b2b is split in two. S.2e3c3b2b1 (this section) moves the bodies of the metadata reads onto the model, behind
+today's SDK edge; S.2e3c3b2b2 (done, [next section](#the-edge-of-the-metadata-reads-s2e3c3b2b2)) moved the edge: metadata twins in the mirror, the six messages leaving
+`CoreSdkMessages.Bridged`, the organization service's metadata branches. The edge
+needed a route for the nulls described below first. External contracts do not change: the outcome of every kept setting is pinned by
+`tests/fixtures/metadata-read-golden/exported-settings-outcomes.txt`.
+
+#### Round trip and the gap kept at the SDK edge: an emptied setting with a constructor default
+
+The probe `Published_metadata_round_trips_through_the_model` compares every stored definition (2778 definitions: tables with and
+without attributes, columns, global choices, many-to-many and one-to-many relationships) as the SDK copy a read hands out and as
+`SdkMetadataBridge.ToSdk(SdkMetadataBridge.ToModel(copy))`: 0 differences. That count is over stored definitions. The one gap, kept at
+the SDK edge (approved by the owner), is below: only the nulls a kept empty element produces on the copy a read hands out, which the
+stored-definition comparison does not cover.
+
+A kept empty element makes its property null on the copy a read hands out. `SdkMetadataBridge.ToSdk` writes no null, so for a
+property the SDK type's constructor sets, the bridged copy would get that default instead of null: `AttributeType` and
+`AttributeTypeName` of 19 column types (every concrete column type except the base `AttributeMetadata`; the 40 lines of the outcome
+golden are 19 x 2 plus these two on `FileAttributeMetadata`), `IsValidForCreate` and `IsValidForUpdate` of a file column. The model copy is
+right; the edge fix is in the SDK twins: the model body reports the properties a kept empty element made null (and that stay null),
+and the twin sets exactly those back to null on the bridged copy. No general "null means null" rule: a stored null comes back as
+the constructor default, as it always did. The SDK wrappers of the reads (RetrieveEntity, RetrieveAttribute, RetrieveAllEntities)
+carried the same fix: `MetadataReads` reported, for its SDK edge only (an internal overload of `Execute`), what the model body of
+`ExportedSettings` reported for each table or column it filled, and the wrapper (`MetadataOperations.ReadSdk`) set exactly those
+properties back to null on the bridged copies (`ExportedSettings.RestoreNulls`; `Xrmd.Solution` made its internals visible to
+`Xrmd.Core` for this). A model caller of `MetadataReads.Execute` gets the model copies, which hold the
+nulls themselves. This gap is closed in S.2e3c3b2b2 (`EmptiedSettings`, below), and the wrapper, `RestoreNulls` and the internals access are gone. **S.2e3c3b2b1 kept RetrieveEntity, RetrieveAttribute and RetrieveAllEntities on the bridged SDK path until S.2e3c3b2b2.**
+
+The six reads have one body, on the model: `MetadataReads.Execute(IMetadataStore, Request)` (`src/Xrmd.Core/MetadataReads.cs`,
+SDK-free) answers RetrieveEntity, RetrieveAttribute, RetrieveRelationship, RetrieveOptionSet, RetrieveAllOptionSets and
+RetrieveAllEntities with `TableDefinition`, `ColumnDefinition`, `RelationshipDefinition`, `ChoiceSetBase` and their arrays, and reads
+`EntityFilters` as the model's `MetadataFilters` (the SDK's values). In S.2e3c3b2b1 `CoreOperations.RetrieveEntity`/`RetrieveAttribute` and
+`MetadataOperations.Retrieve` kept their signatures and responses: they built the model request (an SDK filters value cast by value),
+ran the model body and converted its results with `SdkMetadataBridge.ToSdkResult` (the arrays keep the SDK element types); S.2e3c3b2b2
+removed them.
+
+- **`ExportedSettings` on the model.** One body on `TableDefinition`/`ColumnDefinition` (`Entity`, `Attribute`, `AttributeDefaults`),
+  filled on `MetadataJson.Options` with the server-owned steps on their model twins in today's order. A setting is shown when the
+  SDK type has the property: the names the SDK type has and the model type lacks are the fixed set `SdkOnlySettings`
+  (`ExtensionData`), and the fault text keeps the SDK type name (`BooleanManagedProperty`, `Label`, `Nullable`1`, ...) through a fixed
+  map. An empty kept element on a non-nullable property still surfaces as a raw `JsonException` (today's behaviour, pinned by the
+  outcome golden). The `JsonException` raised for a malformed kept setting keeps today's type, message and `Path`, but no longer
+  carries the reader's " | LineNumber: ... | BytePositionInLine: ..." suffix (that position was an offset into the SDK copy's JSON).
+- **`MetadataReads` and `MetadataFilters`.** `MetadataReads` (`src/Xrmd.Core/MetadataReads.cs`) holds the six bodies with today's
+  keys, fault texts and check order; `MetadataFilters` (`src/Xrmd.Model/Metadata/Enums.cs`) has the values of the SDK's
+  `EntityFilters`.
+- **Wrappers and `ToSdkResult`.** The SDK handlers became wrappers over `MetadataReads` (removed in S.2e3c3b2b2).
+  `SdkMetadataBridge.ToSdkResult` converts a model result to its SDK twin (`TableDefinition` to `EntityMetadata`, arrays with the exact
+  SDK element types); the mirror's metadata twins of S.2e3c3b2b2 call it. The SDK twins of `ExportedSettings` keep every public signature, so
+  `MetadataController`, `MetadataOperations`' updates and `MetadataRequestRules` do not change.
+- **Counts and cost.** The SDK usage count of Core stays 47 (`MetadataReads.cs` is SDK-free) and that of Solution 20
+  (`ExportedSettings.cs` left, `Sdk/ExportedSettings.Sdk.cs` entered); `MetadataFilters` is in `Xrmd.Model`. An SDK copy is now the
+  model copy plus one bridge (two more JSON passes per definition) on the Web API `EntityDefinitions`, RetrieveEntity and
+  RetrieveAllEntities; RetrieveRelationship and RetrieveOptionSet were one clone and become a clone and a bridge. The budget is the
+  CI integration shards within 10% of the nearest comparable green run on `main` (S.2e3c3b2a runs: sum 111:19, slowest 29:26 and sum
+  134:15, slowest 36:36). Pull request #387.
+
+### The edge of the metadata reads (S.2e3c3b2b2)
+
+S.2e3c3b2b2 moves the edge of the six metadata reads onto the model: the mirror carries the model metadata values, the six messages
+leave `CoreSdkMessages.Bridged`, and the organization service answers them on the model. External contracts do not change: the
+responses (the same typed CLR types, `EntityMetadata[]` and `OptionSetMetadataBase[]` included, `ResponseName` canonical), faults
+(codes, texts and order), a fresh copy per call, the request unchanged in place; the goldens are byte-identical. Pull request #389.
+
+- **`EmptiedSettings`.** `src/Xrmd.Model/Metadata/EmptiedSettings.cs` (BCL only) is a side channel on the model copy, a
+  `ConditionalWeakTable` of the properties a kept empty element made null. `ExportedSettings` marks the copies it hands out (the
+  table copy and each column copy, with what stays null after the server-owned steps), and `SdkMetadataBridge.ToSdk` reads the mark
+  and sets exactly those properties back to null on the SDK copy (the columns by index, in the order of the one JSON array). The mark
+  is not JSON and a clone (`MetadataJson.Clone`, a bridge, a JSON round trip) drops it, so a stored null still comes back as the SDK
+  constructor default (no general "null means null" rule). The mark survives where it must: `ExportedSettings` to `MetadataReads`
+  (which changes the instance in place) to the response, to the mirror's `Out`, to `ToSdkResult`, to `ToSdk`, and in the SDK twins of
+  `ExportedSettings` and `SchemaApplier`. `ExportedSettings.RestoreNulls`, `NulledSettings`, the `out` overloads, the
+  `MetadataReads.Execute` overload that reported them and the `InternalsVisibleTo Xrmd.Core` of `Xrmd.Solution` are removed; the
+  public signatures stay.
+- **The mirror's metadata twins.** `SdkMirror` (`src/Xrmd.Abstractions/Sdk/`) converts the model metadata values (`TableDefinition`,
+  `ColumnDefinition`, `RelationshipDefinition`, `ChoiceSetBase` and the arrays of exactly `TableDefinition[]` and `ChoiceSetBase[]`)
+  through a hook, `MetadataTwins.Install`, that a module initializer in `SdkMetadataBridge` (`Xrmd.Metadata`) installs.
+  `MetadataTwins` is an internal class of its own (visible to `Xrmd.Metadata`) that names no SDK type and holds only BCL statics, so
+  the initializer never runs `SdkMirror`'s static constructor and loading `Xrmd.Metadata` does not need the SDK (pinned by tests). The
+  by-name fallback also runs that initializer (pinned by a test), so a mirror that meets a metadata value before the assembly has
+  loaded still finds the hook. The mirror refuses (`InvalidOperationException`, "no metadata converter is installed") only when the
+  assembly is absent or the twins are suspended (the test seam `MetadataTwins.Suspend`); it never builds a twin of its own. A paired
+  value gives its paired SDK value as it is (one bridge per value); an SDK metadata value that is paired gives its model, and an
+  unpaired one stays its own twin, so the metadata write requests cross unchanged. `EntityFilters` and `MetadataFilters` cross by value.
+- **The six off the bridge.** `CoreSdkMessages.Bridged` goes from 26 names to 20: RetrieveEntity, RetrieveAttribute and the four other
+  metadata reads leave it. `ExecuteNonPipelineMessageAsync` answers them with `MetadataReads.Execute`, and `CoreResponses.Typed`
+  (`CoreSdkBoundary`) types their six responses. RetrieveEntity through the pipeline is no core message and keeps its
+  `NotSupportedException`.
+- **The organization service.** It resolves the caller first (the 403 of a non-member before any parameter fault) and then runs
+  `MetadataReads.Execute`; at the SDK edge a new `SdkMirror` reads the request in, the response is paired with
+  `CoreResponses.Typed` and written out once. The cases keep today's matching: the service still matches RetrieveEntity and
+  RetrieveAttribute by exact case (another casing still goes to the pipeline) and the four other reads in any casing, and the response
+  is named with the canonical name, as before. The
+  change-set rule is as it was: the four reads (`IsMetadataMessage`) are refused in a change set, RetrieveEntity and
+  RetrieveAttribute are allowed. The metadata writes stay on `MetadataOperations`.
+- **`SchemaApplier` and the removed wrappers.** `SchemaApplier.Published()` reads through `MetadataReads.Execute` and
+  `SdkMetadataBridge.ToSdkResult`. `CoreOperations.RetrieveEntity`/`RetrieveAttribute`, `MetadataOperations.Retrieve` and the generic
+  `ReadSdk<T>` are removed. `MetadataOperations.ExecuteAsync` is public and documented to answer the reads, so its read arm keeps one
+  private non-generic `ReadSdk` (mirror in, `MetadataReads.Execute`, `CoreResponses.Typed`, mirror out); no caller in the server sends
+  it a read.
+- **A difference that stays.** RetrieveEntity ignores `EntityFilters`: it always returns the table's attributes and relationships,
+  where Dataverse returns attributes only with `Attributes` or `All` and relationships only with `Relationships` or `All`. This is
+  older than this item, is kept as it was and is listed in [Known issues](../../known-issues.md).
+- **Counts and cost.** The SDK usage counts do not change: Core 47, Admin 20, Abstractions 8, Metadata 26, Solution 20 (Pipeline 23,
+  Workflows 28, Security 6 as before). A read through the organization service or a plug-in reads the request in once and writes
+  the response out once (one bridge per definition, as before); the bridged path's write-out and read-back of the request go away;
+  `ToSdk` adds one weak-table lookup per definition. The budget is the CI integration shards within 10% of the S.2e3c3b2b1 pull
+  request run 46283416947 (sum 122:03, slowest shard 33:56).
+
+### Rollups and the S.2d carry-overs on the model (S.2e4a)
+
+S.2e4a moves rollups onto the model and lands the carry-overs of S.2d. External contracts do not change: the responses
+(`CalculateRollupFieldResponse`, `ResponseName`, the `Entity`'s columns in order and their CLR types: `Money` for Currency and
+`_base`, UTC `DateTime`, `int` state), faults (codes, texts and order), stored rows, the `asyncoperation.data` of the rollup jobs
+and the access-denied text are the same as before; the goldens of earlier steps are byte-identical. Pull request #391.
+
+- **The split of S.2e4.** S.2e4 covered 26 SDK files of Core and 9 of the bridged messages, too much for one plan. It is four
+  sub-steps, each one subsystem with its own probes: S.2e4a (this section) Rollups and the carry-overs, S.2e4b Duplicates, S.2e4c Mail (done: S.2e4c1, the row rules, and S.2e4c2, the messages),
+  S.2e4d Elastic (done: S.2e4d1 and S.2e4d2; last, because the other bodies call elastic bridges, such as `NormalizeElasticReference` below). After S.2e4d
+  `CoreSdkMessages.Bridged` holds the S.2f names only (files, audit; empty since S.2f4).
+- **Where Solutions went.** `src/Xrmd.Core/Solutions/` (`ComponentRemover`, `DataLossGuard`, `SolutionUninstaller`) and
+  `SolutionComponentMessages.cs` work on `Xrmd.Solution` and are called by Admin; the organization service's solution branches were
+  already assigned to S.2g. They move with S.2g and are no longer part of S.2e4.
+- **Model entries in Xrmd.Metadata.** `RollupColumnRules.Definition(rollups, store, table, column)` gives the published
+  `RollupDefinition` through `TranslatePublished`, which passes the cached views, so the translator sees the same objects as
+  before and its cache by (entity, attribute, text) behaves as before. `RollupColumns.EmptySetValue(column, definition)` is null for
+  MIN and MAX and otherwise `0`, `0m` or `MoneyValue(0m)` by column type; the SDK twin delegates to it and gives `Money`.
+  `RollupJobData.Stamp` takes a `ColumnDefinition`; the `AttributeMetadata` overload is removed. `RollupJobScheduler`,
+  `CalculateRollupJob` and `MassCalculateRollupJob` read `store.GetTable` and are SDK-free.
+- **The calculator and its test-side twin.** `RollupCalculator` (`src/Xrmd.Core/Rollups/`) is SDK-free: `CalculateOneAsync` takes a
+  `RecordReference` and answers a `Record` (with an overload that takes the caller's `DataSession`) and `ApplyInitialValues` works on
+  the `Record` with the same removes and sets in the same order. The values are `int`, `decimal`, `MoneyValue` (value and `_base`)
+  and UTC `DateTime`, in the old column order (value, `_base`, `_date`, `_state`). A Create calls `ApplyInitialValues` directly
+  under the old guard (a calculator and a table with a rollup column), so a Create converts no row and crosses no bridge;
+  `CoreSdkBridges.ApplyRollupInitialValues` is removed and its two tests became tests of the model member. A row that already had
+  removed keys can order a new key into a freed slot instead of at the end; only a Create's INSERT column list shows it, which no
+  caller sees. The integration tests that call the SDK form use `RollupCalculatorSdk` (`tests/Xrmd.Integration.Tests`), a test-side
+  twin that reads the reference in and writes the record out with an `SdkMirror`, as `PipelineCoreSdk` does for the pipeline.
+- **`CalculateRollupField` leaves the bridge.** `CoreOperations.Rollups.cs` (SDK-free) answers it on the model, in today's order:
+  server values (`InvalidOperationException`), `Target`, `FieldName` (a model `StringParameter`, same text), `NormalizeRollupTarget`,
+  the calculator (without one, the same 500), masking with `AuditFieldSecurity.HiddenAsync` (the value is set to null in place, so
+  the key order is kept), and the `Entity`. `ExecuteMessageAsync` dispatches it before the CRUD fallback, `CoreResponses.Typed`
+  types the response, and the SDK body is removed. `NormalizeRollupTarget(RecordReference)` reads the table and calls the elastic
+  reference bridge `CoreSdkBridges.NormalizeElasticReference`, which does nothing for a standard table without key attributes and
+  otherwise counts one crossing, runs `ElasticRecordKey` on the SDK twin and copies the id back; S.2e4d1 removed it. The in-place id
+  fill of a Target by key keeps today's behaviour at the SDK boundary through the `KeepCallerTarget` rule: for
+  `CalculateRollupField` with a `Target` `RecordReference` that has key attributes and an SDK twin, `CoreSdkBoundary` writes the
+  model Target back to the caller's twin (`mirror.Out`), also when the core fails (it runs in `finally`). The organization service
+  kept its SDK `NormalizeRollupTarget(EntityReference)`; since S.2f5b it reads the request into the model and normalises the Target
+  with the model `NormalizeRollupTarget(RecordReference)` on its model twin, then the request runs as usual, and the SDK member is
+  removed.
+  `CoreSdkMessages.Bridged` goes from 20 names to 19.
+- **The path through `PipelineExecutor`.** The probes of Task 1 pin this as it is today, and it did not change: a
+  `CalculateRollupField` whose Target is given by key is not filled in place on that path, and a standard table by key answers 404
+  (`account With Id = {empty} Does Not Exist`) because the pipeline's security check reads the Target before the core's key refusal;
+  the service and the SDK boundary fill the id (elastic table) or refuse the key (standard table, 0x80040203). The Web API function
+  takes an id only (`accounts(<guid>)`) and the SOAP endpoint goes through the organization service, so neither shows the
+  difference; plug-ins (`PluginOrganizationService`) and custom workflow activities (`WorkflowActivityService`) send their requests
+  through `PipelineExecutor`, so they do. It is listed in [Known issues](../../known-issues.md#known-issues). The cases are in
+  `tests/fixtures/rollup-edge-golden/faults.txt`.
+- **The handlers and `AccessDenied`.** `IEntityCreatedHandler`, `IEntityDeletedHandler` and `IAttributeDeletedHandler` take
+  `TableDefinition` and `ColumnDefinition`; `MetadataStore` passes its models and builds no SDK view for them. The implementers
+  are `SdkMessageCatalog` (the two handler members moved from `Sdk/SdkSdkMessageCatalog.cs`), `PrivilegeCatalog`, `SecurityCache`,
+  `StepRegistry`, `FileColumnService` (which keeps an SDK twin of `OnAttributeDeletingAsync` over `ToModel()` for one test) and the two
+  lazy handlers of `OrganizationDatabase`. The only edited lines of existing tests are the parameter types of two test fakes
+  (`SystemSeedTests.CatalogHolder`, `MetadataTransactionTests.ReentrantHandler`). A test session that commits must call
+  `session.Committed()` or the store's lock is not released.
+  `XrmdFaultException.AccessDenied(…, AccessRights, …)` had no caller and is removed; its text moved into the `AccessMask`
+  overload (403 `ErrorCodes.AccessDenied`). `AccessMask` is `[Flags]` with the SDK's member names and values, so `ToString()` gives
+  the same text for any value, combinations and undefined bits included (pinned by `AccessDeniedTextTests`). `RecordTeamTarget`
+  was already a model record (S.2e3c2a), and `DemandOneRowId` moved with S.2e4d1.
+- **Counts and cost.** The SDK usage counts are Core 46 (from 47: `Rollups/RollupCalculator.cs`), Pipeline 21 (from 23: 22 after the
+  rollup jobs and scheduler, 21 after `StepRegistry`), Abstractions 6 (from 8: `IEntityCreatedHandler.cs`, `XrmdFaultException.cs`),
+  Security 4 (from 6: `PrivilegeCatalog.cs`, `SecurityCache.cs`) and Admin 19 (from 20: `OrganizationDatabase.cs`); Metadata 26,
+  Solution 20, Files 3 and Workflows 28 do not change. A `CalculateRollupField` writes its response out once (the bridge wrote the
+  request out and read it back), a Create on a table with rollups converts no row, and the handlers build no SDK view. The budget is
+  the CI integration shards within 10% of the S.2e3c3b2b2 pull request run (#389), sum and slowest shard.
+
+### Duplicates on the model (S.2e4b)
+
+S.2e4b moves duplicate detection onto the model. External contracts do not change: the responses
+(`PublishDuplicateRuleResponse`, `UnpublishDuplicateRuleResponse`, `RetrieveDuplicatesResponse`, `BulkDetectDuplicatesResponse`,
+`ResponseName`, `JobId` a `Guid`, `DuplicateCollection` an `EntityCollection` with its rows' CLR types, `EntityName`, `MoreRecords`),
+faults (codes, texts and order), the request after the call, stored rows (`duplicaterule`, `asyncoperation`, `duplicaterecord`),
+the stored match codes, `meta.matchcode_table` and the `asyncoperation.data` of a bulk job are the same as before; the goldens of
+earlier steps are byte-identical. Pull request #394.
+
+- **Scope.** The four messages leave `CoreSdkMessages.Bridged` (19 names to 15); `DuplicateFinder`, `DuplicateRulePublisher`,
+  `BulkDetectDuplicatesJob`, `MatchCode` and `MatchCodeStore` work on the model; the four duplicate bridges of `CoreSdkBridges`
+  (`DemandNoDuplicateAsync`, `RefreshMatchCodesAsync`, `RowsReferencingAsync`, `RefreshManyMatchCodesAsync`) are removed. What stays in
+  other steps, because it reaches duplicates only through the SDK request or a constant: the Web API actions and `EntitySetController`
+  (S.2f), the CLI commands (S.2h) and the settings upgrade of `Xrmd.Solution` (S.2g). `DuplicateRuleRules` was already on the model.
+- **Match codes.** `MatchCode` (`src/Xrmd.Core/Duplicates/`) is SDK-free: `Compute(rule, side, value, column)` and
+  `Normalize(value, column, condition, caseSensitive)` take model values (`RecordReference`, `ChoiceValue`, `MoneyValue`, `decimal`,
+  `DateTime`) and `ColumnDefinition`, and run the old switch in the same order. A single-target lookup still accepts a bare `Guid`, a
+  customer, owner or other polymorphic lookup refuses it with today's 400, and `RoundToStoredScale` takes the precision from the
+  column (`DecimalColumn.Precision`, else the default; Currency uses the money scale). The text, the separator, the blank token and
+  SHA-256 are unchanged, so a match code stored before the upgrade equals the code computed after it: no rule has to be republished.
+  The unit tests keep their SDK inputs through a test-side twin, `MatchCodeSdk` in `tests/Xrmd.Core.Tests`, and compare against the
+  golden `tests/fixtures/duplicate-edge-golden/normalize.txt`, which was captured on the SDK code and is never regenerated.
+- **The store and the lookups.** `MatchCodeStore` refreshes, reads and finds rows with a `TableDefinition` and model values (its
+  reader calls the model `EntityRowMapper.ReadValue`); `DuplicateRuleCache` reads `store.GetTable`; `DuplicateFinder.FindAsync`,
+  `HasDuplicateAsync`, `DemandNoDuplicateAsync` and `RetrieveAsync` take model records and read the matches with
+  `core.RetrieveRecordsAsync`. `DemandNoDuplicateAsync` checks the table's duplicate detection flag before anything else, which is the
+  guard the bridge had. `EntityOf` keeps its own text ("... was not found in the MetadataCache."). A Create, Update or Delete calls
+  the finder and the match code store directly, so a row of a table with duplicate detection crosses one bridge less and a match code
+  refresh builds no SDK view.
+- **The bridges removed and `EntityRowMapper.Sdk.cs`.** The four duplicate bridges are gone from `CoreSdkBridges` (the only counted
+  one was `DemandNoDuplicateAsync`, so a Create or Update on such a table converts no row). `src/Xrmd.Core/Sdk/EntityRowMapper.Sdk.cs`
+  is deleted: its `ReadValue` twin had one caller (`MatchCodeStore`) and its `IsReadable` twin none; its `ToParameters` twin moved
+  unchanged to `tests/Xrmd.Core.Tests/EntityRowMapperSdk.cs`, which the three tests that still need the SDK form call.
+- **The publisher and the job.** `DuplicateRulePublisher` reads the matching table's state options from `TableDefinition`
+  (`HasOtherStates`); `DuplicateRulePublishJob` is SDK-free too. `BulkDetectDuplicatesJob.RunAsync` reads its job data with the new
+  model entry `AsyncContextSerializer.DeserializeQueryDefinition` (the model reader first, the SDK deserializer as the fallback, the
+  same two branches and fallback count as `DeserializeQuery`), turns it into a query with `CoreOperations.ReadQuery(QueryDefinition)`
+  (`RecordQuery`, `AttributeQuery` and `FetchQuery`; a validation exception is today's 400), pages with `core.RetrieveRecordsAsync`
+  and writes each `duplicaterecord` with `core.CreateRecordAsync`, with the same values in the same order.
+- **The messages off the bridge.** `CoreOperations.Duplicates.cs` (SDK-free) answers the four messages in the order of the old SDK
+  cases: server values (`InvalidOperationException`), then `DuplicateRuleId`, or for RetrieveDuplicates `UnMaskedData`,
+  `BusinessEntity`, `MatchingEntityName` and the paging, or for BulkDetectDuplicates the query. The parameter faults still name the SDK
+  types ("missing or not a Entity"). `ExecuteMessageAsync` dispatches them before the CRUD fallback, `CoreResponses.Typed` types their
+  responses, and `ExecuteCoreSdkAsync` loses the four cases. The job data of a bulk job must stay byte-identical, including for the
+  queries the model writer cannot carry, which the SDK serializer writes today. `CoreSdkBridges.JobQueryData` therefore serializes the
+  caller's own SDK query when the request's mirror holds one, and otherwise a new model entry,
+  `AsyncContextSerializer.SerializeQuery(QueryDefinition)`. It passes the request's own twin and is not counted; S.2i removes it with the
+  SDK serializer fallback. The top-level `PagingInfo` of RetrieveDuplicates reaches the core as the caller's SDK object (the mirror
+  twins paging only inside a query), so the core reads it with `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted
+  bridge call stays until S.2f5c, when the mirror learned the top-level `PagingInfo` pair, as for the `PageInfo` of
+  RetrieveEntityChanges.
+- **The rows as plain copies.** `CoreSdkBoundary` treats RetrieveDuplicates as it treats Retrieve and RetrieveMultiple: the rows of
+  `DuplicateCollection` are copied once through `SdkRecords.ValueToSdk` (the same converter as `CopyReadResults`), so an SDK caller
+  gets plain `Entity` rows with their CLR types and the observed pipeline still gets mirror twins. None of the four messages changes its
+  request in place (`mutation.txt` says unchanged), so no `KeepCallerTarget` rule is needed.
+- **Behaviour per path.** The probes of Task 1 (`DuplicateEdgeProbeTests`, goldens in `tests/fixtures/duplicate-edge-golden/`) pin the
+  answers, faults, match codes, job data and publish rows on today's code, through the organization service, `PipelineExecutor`, the
+  core's SDK boundary and the Web API. They found no difference between paths. Four things are recorded as they are: steps on
+  RetrieveDuplicates and BulkDetectDuplicates cannot be registered (there is no `sdkmessage` row for them, and the refusal is in
+  `steps.txt`); a `Money[]` condition value in a bulk query is refused at enqueue by the job data serializer; publishing a rule for a
+  matching table without duplicate detection is refused earlier, when the rule is created; a table name in another case ("Contact")
+  is not found. No Dataverse-visible difference was recorded, so [Known issues](../../known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 40 (from 46: `Duplicates/MatchCode.cs`, `Duplicates/MatchCodeStore.cs`,
+  `Duplicates/DuplicateFinder.cs` and `Sdk/EntityRowMapper.Sdk.cs` in one step, then `Duplicates/DuplicateRulePublisher.cs` and
+  `Duplicates/BulkDetectDuplicatesJob.cs`); Pipeline 21 does not change; `CoreSdkMessages.Bridged` goes from 19 names to 15. A Create
+  or Update on a table with duplicate detection converts no row, a match code refresh builds no SDK view, a RetrieveDuplicates copies
+  its rows once at the boundary (before, the reader shaped them as SDK entities and the request was written out and read back), and
+  the other three write their response out once. The budget is the CI integration shards within 10% of the S.2e4a pull request run
+  (#391), sum and slowest shard.
+
+### Mail row rules on the model (S.2e4c1)
+
+S.2e4c1 moves the mail row rules onto the model. External contracts do not change: the fault codes, texts and order (the profile
+refusals "Email server profile '...': ...", Outlook and Forward Mailbox on mailboxes, queues and users, the mailbox server
+columns, the approval, the address and the owner, `trackingtokenidbase`, the attachment's email, the mail setup texts of a test
+job), the stored rows (`emailserverprofile`, `mailbox`, `systemuser`, `queue`, `organization`, `activitymimeattachment`,
+`email.attachmentcount`, the mailbox sync state), the values the rules settle on, the `asyncoperation` rows of a mailbox test and
+the resolved `MailConnection` are the same as before; the goldens of earlier steps are byte-identical. Pull request #397.
+
+- **The split of S.2e4c.** The mail code was 12 SDK files of Core, two messages and an importer that runs SDK requests through the
+  pipeline: too much for one plan. S.2e4c1 (this section) takes the row rules that the Create, Update, Write and Delete bodies reach
+  through the bridges: `ProfileRules`, `MailConnections`, `TrackingTokens`, `Mailboxes`, `EmailAttachments` and `MailboxTestJob`.
+  S.2e4c2 keeps the mail messages, the send job and incoming email: SendEmail and GetTrackingTokenEmail leave
+  `CoreSdkMessages.Bridged` (15 names to 13), and `EmailMessages`, `EmailSendJob`, `EmailSendPolicy`, `EmailCorrelator`,
+  `IncomingParties` and `IncomingEmailImporter` move to the model with the SDK files `ActivityParties.Sdk.cs` and the
+  `UpdateForMessageAsync` twin. The Web API actions (S.2f), the workflow step (S.2h) and the settings upgrade of `Xrmd.Solution`
+  (S.2g) reach mail only through the SDK request or a constant and stay in their steps.
+- **The profile rules and the connections.** `ProfileRules.Validate` takes the merged model `Record`; a choice is read as
+  `ChoiceValue`, and a row without a name names its id in the refusal (an empty id on a Create or Update; the profile's id when a connection is resolved). The new `ProfileRules.Apply(row,
+  stored)` is the body of the old bridge: it merges the stored values with the row's, validates, and writes the three settled
+  columns (`outgoingauthenticationprotocol`, `incomingauthenticationprotocol`, `incomingcredentialretrieval`) as `ChoiceValue`
+  only when they differ from the stored ones; nothing is written when the validation refuses. `MailConnections.LoadAsync` reads the
+  profile as a model record (the same 19 columns in the same order) after the validation, so an SMTP profile with Auto Detect still
+  connects with Basic. `TrackingTokens.DemandSupportedOrganizationColumns(row, table)` takes the validated row. The core calls
+  these directly.
+- **The mailbox rules.** `Mailboxes` has no SDK type: `InsertForAsync` and `ResolveSenderAsync` take a `RecordReference`, the delivery
+  method, address, incoming change and sync rules take the `Record` (`ChoiceValue` for a choice, `RecordReference` for a lookup; the
+  owner's object type code comes from `store.GetTable`, with the same fallback for a user or team). The new
+  `Mailboxes.DemandWritable(row, stored, caller)` is the old bridge `DemandMailboxWritable`. A client that sends a row back as
+  stored (an address in another case, an empty string for null, the stored approval or `regardingobjectid`) is still no write: no
+  fault, no approval reset, no overwrite of a mailbox delivery method. Each helper has the guard the bridge copied, so a Create or
+  Update of a user, queue, mailbox or organization row converts no row and crosses up to five bridges less.
+- **The attachments, the test job and the secrets.** `EmailAttachments` takes the `TableDefinition` of `email` or
+  `activitymimeattachment` and a `RecordReference` instead of SDK views; the faults (no email, another table, not open, 404, moved
+  or detached), `attachmentnumber` and `attachmentcount` are today's, and a reference without a table name still prints `''`.
+  `MailboxTestJob.EnqueueIfScheduledAsync` reads the scheduling flag from the `Record`, and `PrepareAsync` reads the mailbox with
+  `core.RetrieveRecordAsync`. `MailSecrets.Take(table, ref record, claimed)` replaces `CoreSdkBridges.TakeMailSecrets` (the body
+  moved without change, in an SDK-free file). `CoreSdkBridges` has no mail section any more. One call stayed for S.2e4c2: the
+  `EmailSendJob` (then still an SDK file) passed `sender.ToModel()` to `Mailboxes.ResolveSenderAsync`. S.2e4c2 removed it.
+- **The bridge tests became model tests.** The 20 mail tests of `CoreSdkBridgeTests` (TakeMailSecrets, EnqueueMailboxTest,
+  SyncMailbox, ApplyProfileRules, DemandSupportedDeliveryMethods, DemandSupportedOrganizationColumns, DemandMailboxWritable,
+  ApplyIncomingChange, ApplyAddressChange and ChangedDeliveryColumns) are tests of the model members in `MailEdgeProbeTests`. A
+  "skips" case runs the member on a session whose connection is closed, which proves it reads nothing. Further tests prove that the
+  profile, organization, mailbox, attachment and job writes cross no bridge, and that the six files are SDK-free.
+- **Behaviour per path.** The probes of Task 1 (`MailEdgeProbeTests`, goldens in `tests/fixtures/mail-edge-golden/`) pin the answers,
+  faults, rows, connections, attachments and test jobs on today's code, through the organization service, `PipelineExecutor`, the
+  core's SDK boundary and the Web API. They found: no SDK type reaches the core on any path (a choice is a `ChoiceValue`, a lookup
+  a `RecordReference`); an `int` in a choice column is refused by the entity validator before any mail rule; some option values
+  are refused by the option metadata before the mail rule (Outlook on a queue; Forward Mailbox on the outgoing side for a queue,
+  mailbox or user); and no difference between paths. One behaviour is recorded as it is: an Update that sends Auto Detect (0) to a
+  stored Basic SMTP profile keeps 0 stored, as today (issue #398). No Dataverse-visible difference was recorded, so
+  [Known issues](../../known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 34 (from 40: `Mail/ProfileRules.cs`, `Mail/MailConnections.cs` and
+  `Mail/TrackingTokens.cs` in the first step, 37; `Mail/Mailboxes.cs`, 36; `Mail/EmailAttachments.cs` and `Mail/MailboxTestJob.cs`,
+  34); Pipeline 21 does not change; `CoreSdkMessages.Bridged` stays at 15 names until S.2e4c2. A write of a profile, mailbox, user,
+  queue or organization row converts no row, an attachment write builds no SDK view, and a mail job reads its profile and mailbox as
+  model records. The budget is the CI integration shards within 10% of the S.2e4b pull request run (#394), sum and slowest shard.
+
+### The mail messages, the send job and incoming email on the model (S.2e4c2)
+
+S.2e4c2 moves the rest of the mail code onto the model, and S.2e4c is done with it. External contracts do not change: SendEmail and
+GetTrackingTokenEmail answer with the same fault codes, texts and order and the same response (`Subject`, `TrackingToken`), the send
+job keeps its messages and the rows it writes (`email` state, status and `senton`, `activityparty`, `asyncoperation`, `queueitem`,
+the `mailbox` outgoing status), and an incoming email writes the same email, parties, attachments, note and queue item. What steps
+and webhooks see is the same. The goldens of earlier steps are byte-identical, and the new goldens in
+`tests/fixtures/mail-message-golden/` were captured on the code before the move. Pull request #401.
+
+- **Scope, and one plan.** Seven SDK files of Core (`EmailMessages`, `EmailSendJob`, `EmailSendPolicy`, `EmailCorrelator`,
+  `IncomingParties`, `IncomingEmailImporter` and `ActivityParties.Sdk.cs`) and the `UpdateForMessageAsync` twin were about the size of
+  S.2e4c1, so one plan took them. No SDK value reaches the core on SendEmail or GetTrackingTokenEmail (`EmailId`, `IssueSend`,
+  `TrackingToken` and `Subject` are plain values on both sides of the mirror), so no bridge call stays. The Web API actions (S.2f),
+  the workflow step (S.2h) and the settings upgrade (S.2g) still reach mail only through the SDK request or a constant.
+- **Incoming email.** `Correlation.Regarding` and `AddressMatch.Records` are `RecordReference`s. `IncomingParties.Build` returns
+  `RecordCollection`s of `activityparty` records (`partyid`, `addressused`, `participationtypemask` as a `ChoiceValue`, in that
+  order) and a `RecordReference` for the sender. `IncomingEmailImporter` builds model `Request`s (Create for the email, each
+  attachment and the note, and AddToQueue) and runs them with `pipeline.ExecuteModelAsync`. Its access checks call the model
+  `guard.DemandAccessAsync(Caller, RecordReference, AccessMask, ...)`, and it cuts a value to the `MaxLength` of the `TextColumn` or
+  `MemoColumn` of the model table. A party the delivery user cannot read, a regarding record or parent email it cannot append to, an
+  ambiguous sender and a value that is too long are handled as before.
+- **Server values as model values.** `InvocationContext.ServerSetValues` takes SDK or model values: the importer passes `senton` as a
+  `DateTime`, `correlationmethod` as a `ChoiceValue` and `emailsender` as a `RecordReference`, and the core reads them as it did
+  the SDK ones. Only the documentation of `Xrmd.Pipeline` changed for this. The AddToQueue twin keeps its CLR type:
+  `CoreResponses.TypedRequest` answers `"AddToQueue"` with an `AddToQueueRequest`, so a step sees the same typed request.
+- **One mirror for a chain of requests.** `Xrmd.Pipeline` gained `ModelRequestChain` (on `InvocationContext.Chain`, an SDK-free public
+  type). Several model requests run on one chain share one SDK mirror at the edge, so the steps see one instance for a reference
+  that those requests share. The incoming email import runs all its requests on one chain: the attachment, the note and AddToQueue
+  still see the same target instance, as they did when the importer built SDK requests. A caller without a chain keeps the previous
+  mirror choice. Since S.2f5b, `ModelRequestChain.Over(SdkMirror)` (in `Sdk/ModelRequestChain.Sdk.cs`) builds a chain over a mirror
+  the edge already holds; the organization service's elastic bulk fan-out runs its singles on such a chain, over the mirror it read
+  the bulk request with.
+- **The sender policy and the send job.** `EmailSendPolicy.QueueOnlyRefusal(Guid, RecordReference?)` words the refusal as before
+  ("empty" for no sender). `EmailSendJob` reads the email table from `core.Store` and the parties as model records through
+  `core.Parties.ReadAsync`; the sender is a `RecordReference` that `Mailboxes.ResolveSenderAsync` takes directly, so the interim
+  `sender.ToModel()` of S.2e4c1 is gone. `EmailMessages.CompleteSendAsync` writes the outcome as a model `Record` with
+  `UpdateRecordForMessageAsync`: audited as an Update, and no Update step fires, as before.
+- **The two messages left the bridge.** `CoreOperations.Mail.cs` (new, SDK-free) answers SendEmail and GetTrackingTokenEmail on the
+  model: the server-values check first, then `EmailMessages.ExecuteAsync` or `GetTrackingTokenAsync`, with the parameter checks in
+  today's order and with today's texts. The subject limit is read from the model `TextColumn`. `CoreSdkMessages.Bridged` has 13
+  names now (Elastic, Files and Audit). `CoreResponses.Typed` writes the two answers out as `SendEmailResponse` and
+  `GetTrackingTokenEmailResponse`. `ActivityParties.Sdk.cs` and the `UpdateForMessageAsync` twin are removed.
+- **The tests moved to the model.** `IncomingPartiesTests` builds `AddressMatch` with `RecordReference`s and checks the lists as
+  `RecordCollection`s. The pinned lists of bridged messages say 13 (`CoreMessagesModelTests`, `RollupEdgeProbeTests`,
+  `MetadataEdgeProbeTests`, `DuplicateEdgeProbeTests`). `Stage20ModelTests` lists SendEmail among the moved messages and uses
+  `InitializeFileBlocksUpload` as its still-bridged control. New probes (`MailMessageProbeTests`) pin the messages, the send job and
+  the import, and check that the mail files are SDK-free.
+- **Behaviour per path.** SendEmail and GetTrackingTokenEmail were pinned through the organization service, `PipelineExecutor`, the
+  core's SDK boundary and the Web API; the send job through `EmailSendJob.RunAsync`; incoming email through
+  `IncomingEmailImporter.ImportAsync` as `MailboxSyncJob` calls it. The probes found no SDK type reaching the core on any path. No
+  Dataverse-visible difference was recorded, so [Known issues](../../known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 27 (from 34: the correlator, the parties and the importer, 31; the policy and
+  the send job, 29; `EmailMessages.cs` and `ActivityParties.Sdk.cs`, 27); Pipeline 21 and Security 4 do not change;
+  `CoreSdkMessages.Bridged` has 13 names. SendEmail and GetTrackingTokenEmail no longer cross the bridge, the send job and SendEmail
+  read the parties as model records, and an import builds model requests that are written out once for the steps. The budget is the
+  CI integration shards within 10% of the S.2e4c1 pull request run (#397), sum and slowest shard.
+
+### The elastic row rules on the model (S.2e4d1)
+
+S.2e4d1 moves the elastic keys, write rules, record steps, query rules, the time-to-live sweep and the per-stage commit onto the
+model. External contracts do not change: the same fault codes, texts and order, the same responses (the session token result and
+header, `RecordCreated`, retrieved rows), the same stored rows (`partitionid`, `ttlinseconds`, `{lookup}pid`, `versionnumber`), the
+same default page size 500, the same sweep deletions, audit and change tracking, and the same view for steps and webhooks. The goldens
+of earlier steps are byte-identical, and the new goldens in `tests/fixtures/elastic-edge-golden/` were captured on the code before the
+move. Pull request #403.
+
+- **Scope, and the split of S.2e4d.** The Elastic folder of Core (8 SDK files, 1,240 lines), 11 elastic members of `CoreSdkBridges`, the
+  two bridged messages, the elastic bulk fan-out, `ElasticStages` and a `DemandOneRowId` twin were too much for one plan (8 or 9 tasks,
+  about 700 lines; earlier items split above about 5 tasks or 500 lines). It splits as S.2e4c did, rules first, messages second.
+  S.2e4d1 (this section) takes `ElasticRecordKey`, `ElasticWriteRules`, `ElasticRecords`, `ElasticQueryRules`, `ElasticTtl` and
+  `ElasticStages`, and removes the 11 elastic bridge members and the `DemandOneRowId` SDK twin. S.2e4d2 takes `ElasticUpsert`,
+  `ElasticCosmosQuery` (off the bridge) and `ElasticBulkMessages`.
+- **Keys.** `ElasticRecordKey` is SDK-free: `From(TableDefinition, Guid, IDictionary<string, object?>?, Request?, Record?)`,
+  `Of(TableDefinition, RecordReference, Request?)`, `Normalize(TableDefinition, Record, bool, Func<string, TableDefinition?>)` and
+  `Normalize(TableDefinition, RecordReference)`. The order of checks and the texts are as before: the one-row-id rule, key attributes,
+  the `partitionId` parameter (matched ignoring case, the last non-null one wins), the Target's `partitionid` value, then the partition
+  rule. A lookup value that carries key attributes is normalised with the table the core reads from the store.
+- **Write rules.** `ElasticWriteRules` is SDK-free (`DemandWrite`, `DemandCreate`, `DemandUpdate`, `DemandNoRelatedEntities`,
+  `DemandShareable`, `DemandValidJsonColumns`), and `ValidateRecord` calls it directly, so a write no longer converts its Target out
+  and back for the keys, the write rules and the lookup partitions. The Web API deep-insert refusal builds a model `Record`. A JSON
+  check applies to a `TextColumn` with the Json format; a memo column is not checked, as before.
+- **Record steps.** `ElasticRecords` is SDK-free: `BeforeUpdateAsync`, `BeforeDeleteAsync`, `LockInPartitionAsync`, `FindAsync`,
+  `ApplyLookupPartitionsAsync`, `StoredPartitionAsync` and `SessionTokenAsync`. SQL, parameters, lock hints and the key lock order are
+  unchanged. The core's Update, Delete, Retrieve, Create and the session token of a write call them on the model.
+- **The SDK half kept for the edge.** `Sdk/Elastic.Sdk.cs` holds the members that still have an SDK caller, each one reading the SDK
+  values and calling the model member with no value conversion. They go with the step that removes the caller:
+  the callers `ElasticUpsert` and `ElasticBulkMessages` went in S.2e4d2 (the SDK `ElasticRecordKey.From`, `ElasticRecords.FindAsync`
+  and the `ElasticTables.UpsertClearedColumns` twin with them; `WithSessionTokenAsync` stayed for `CoreCrudModelTests`
+  until S.2f5a); `Sdk/OrganizationService.Sdk.cs` (`StoredPartitionAsync`, `CarryParameters`,
+  `CarrySessionToken`, `NeedsKey`), `CoreOperations.NormalizeRollupTarget(EntityReference)` (`ElasticRecordKey.Of` and
+  `Normalize` on an `EntityReference`) and the file messages' update (`FileUpdateAsync`) in S.2f. The SDK `WithSessionTokenAsync`,
+  which `CoreCrudModelTests` called, was removed in S.2f5a (its test calls the model `SessionTokenAsync`). The SDK
+  `Normalize(EntityMetadata, Entity, ...)` and the `DemandOneRowId` twin had no caller left and are removed. `Sdk/Elastic.Sdk.cs` was
+  removed in S.2f5b: the edge's helpers are private to `OrganizationService.Sdk.cs`, the rest called the model members.
+- **Queries, the sweep and the per-stage commit.** `ElasticQueryRules` is SDK-free: `Demand` and `WithDefaultPageSize` read the table
+  from the store, a sort on a lookup is refused, a distinct query is refused on a user-owned table, and
+  `ApplyRequest(QueryModel, Request, IMetadataStore)` replaces the SDK overload. `ElasticTtl.PurgeAsync` iterates
+  `CoreOperations.ElasticTableDefinitions()` (the order of the metadata store) and deletes an expired row with the core's model delete;
+  `ElasticStages.CommitPerStage` takes the model `TableDefinition`, so the pipeline passes the model table.
+- **The tests moved to the model.** The six elastic bridge tests of `CoreSdkBridgeTests` became model tests in `ElasticEdgeProbeTests`
+  (same inputs, same outcomes, no crossing). `RollupEdgeProbeTests` now expects no crossing for an elastic reference normalised by key,
+  and `ElasticTtlTests` passes the model table to `DeleteIfExpiredAsync`. New probes (`ElasticEdgeProbeTests`) pin keys, rows, lookups,
+  queries, the sweep and the steps, and check that the moved files are SDK-free.
+- **Behaviour per path.** The probes pinned each path as it answers today: the organization service, `PipelineExecutor`, the core's SDK
+  boundary, the Web API and the sweep. Some pre-existing per-path differences and divergences are pinned as they are, tracked as
+  follow-ups: issue #406 (elastic per-path differences) and #404 (the organization service Create drops `RelatedEntities` silently). No SDK type reaches the core on any path. The one
+  Dataverse-visible difference, the deep insert of #404, is now listed in [Known issues](../../known-issues.md#known-issues).
+- **Counts and cost.** The SDK usage counts are Core 23 (from 27: `ElasticRecordKey.cs` and `ElasticWriteRules.cs` out and
+  `Sdk/Elastic.Sdk.cs` in, 26; `ElasticRecords.cs`, 25; `ElasticQueryRules.cs` and `ElasticTtl.cs`, 23) and Pipeline 20 (from 21:
+  `ElasticStages.cs`); Metadata 26 and WebApi 28 do not change; `CoreSdkMessages.Bridged` still has 13 names. An elastic Create or Update
+  no longer writes its Target out and reads it back up to three times, a Retrieve, Update or Delete by key no longer converts its
+  reference and its `partitionId` request, a write's session token no longer builds an SDK response, and the sweep and the per-stage
+  commit read the model table. The budget is the CI integration shards within 10% of the S.2e4c2 pull request run (#401), sum and
+  slowest shard.
+
+### The elastic messages and the bulk fan-out on the model (S.2e4d2)
+
+S.2e4d2 moves ExecuteCosmosSqlQuery, the elastic Upsert and the elastic bulk fan-out onto the model; with it S.2e4d and S.2e4 are
+done. External contracts do not change: the same fault codes, texts and order (the six Cosmos parameters, the unknown and the
+standard table, the translator's refusals, an invalid paging cookie; the Upsert's missing Target, create-only on elastic, the write
+rules, the "partitionid value … differs" 400, the 412 in another partition, server values; the bulk texts), the same responses (the
+plain `OrganizationResponse` of the query with its `expando` `Result`: `HasMore`, the `Result` JSON and `PagingCookie`;
+`UpsertResponse` with `RecordCreated`, `Target` and the session token; `CreateMultipleResponse` and `UpsertMultipleResponse` with the
+session token of the last write), the same stored rows, the same caller's objects after the call and the same view for steps and
+webhooks. The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/elastic-message-golden/` were
+captured on the code before the move; afterwards two internal seam lines of `parameters.txt` were edited by hand (they print
+the boundary's throwaway model request, which now carries the id and partition after a fault; see The tests), and `cosmos.txt`
+gained cases captured on the code before the move as well. Pull request #409.
+
+- **Scope.** Three SDK files of Core (`Elastic/ElasticCosmosQuery.cs`, `Elastic/ElasticUpsert.cs`, `Elastic/ElasticBulkMessages.cs`,
+  436 lines), the last two cases of `CoreOperations.ExecuteCoreSdkAsync`, and the SDK members only they called: the SDK
+  `ElasticRecordKey.From`, `ElasticRecords.FindAsync` and `ElasticTables.UpsertClearedColumns(EntityMetadata, Entity)`, which are
+  removed. Four tasks of code and one of docs, so no further split. What stays, with its step: `Sdk/Elastic.Sdk.cs` for the
+  organization service's SDK edge, the rollup target and the file messages (S.2f; the file was removed in S.2f5b: the edge's
+  helpers are private to `OrganizationService.Sdk.cs`, the rest called the model members); the SDK `WithSessionTokenAsync`, whose only
+  caller was the test `CoreCrudModelTests` (S.2f; it was removed in S.2f5a, its test calls the model `SessionTokenAsync`); the SDK twins of `CosmosQueryTranslator.Translate` and `JsonPaths.IsJson` used by
+  the query tests (S.2i). The Web API endpoints that build SDK requests for the organization service (S.2f) and the pipeline's
+  primary entity of ExecuteCosmosSqlQuery (S.2i) are not in scope.
+- **The query.** `ElasticCosmosQuery` is SDK-free. `ExecuteAsync(CoreOperations, DataSession, Caller, Request, CancellationToken)`
+  runs the checks in the same order with the same texts, reads the table with `core.TableOf`, translates with the model
+  `CosmosQueryTranslator.Translate(…, TableDefinition, …)`, adds the partition (`ElasticQueryRules.WithPartition`) and reads the rows
+  as model records (`core.RetrieveRecordsAsync`). It answers a model `Response` whose `Result` is a `Record("expando")` with the same
+  keys in the same order. `WriteResult` writes a model row's values (`RecordReference` as its id, `ChoiceValue` and `MoneyValue` as
+  numbers, `ChoiceValues` as an array, the primitives as before), so the JSON is the same.
+  - `QueryParameters` is a `ParameterBag` on the model. The mirror's value set now converts a nested `ParameterCollection` (a
+    subclass included, as the handler accepted one before) to a `ParameterBag` and back, recursively and with the depth bound of the remote context, so the core sees
+    model values only. A plain dictionary is still refused with "QueryParameters must be a ParameterCollection.".
+  - The refusal of an unsupported value still names the SDK type the caller sent, never a model name: `SdkTypeNames.FullName`
+    (`src/Xrmd.Security/SdkTypeNames.cs`) gives the SDK full name of every value the mirror reads in (arrays by their element), and
+    the CLR name of anything else. An early-bound `Entity` subclass sent by an in-process caller is now named
+    `Microsoft.Xrm.Sdk.Entity`, which is the type a wire caller sends; the code, status and wording of the refusal do not change.
+  - `CoreOperations.Elastic.cs` (new, SDK-free) holds `ElasticMessages` and `ExecuteElasticAsync`: the server-values check first,
+    then `UnmaskedData.Refuse` and the query. `ExecuteMessageAsync` dispatches the elastic messages before the CRUD fallback, and
+    `CoreResponses.Typed` pairs the query with a plain `OrganizationResponse`.
+- **The Upsert and the caller's Target.** `ElasticUpsert` is SDK-free. `ExecuteAsync(DataSession, Caller, Record, Request,
+  CancellationToken)` reads the table, refuses a standard table with `NotSupportedException` ("Request 'Upsert' is not supported
+  yet.", reached only at the core's SDK boundary: the organization service and the pipeline answer a standard Upsert in the merge
+  stage), validates the Target in place (`ValidateRecord`), builds the key with the model `ElasticRecordKey.From`, locks the row with
+  the model `ElasticRecords.FindAsync`, then creates the row (the Target's columns in order, then `partitionid`) or replaces it (the
+  columns `ElasticTables.UpsertClearedColumns` names set to null first, then the Target's values except the id and `partitionid`).
+  It answers `RecordCreated` and `Target` with the session token of the write.
+  - The Upsert changes the caller's own Target as before: its id comes from the key, `partitionid` is appended, also when a later
+    check fails. On the model the core marks an elastic Target first (`MarkElastic`, as for a Create or an Update), and
+    `CoreSdkBoundary.KeepCallerTarget`, in a `finally`, applies to Upsert the rule it applies to Create and Update. The pipeline
+    reaches it through its core operation, the organization service fills the Target before the pipeline as before.
+  - `CoreResponses.Typed` pairs the Upsert with an `UpsertResponse`. `ExecuteCoreSdkAsync` has no elastic case left, and
+    `CoreSdkMessages.Bridged` holds the S.2f names only: the six file messages and the five audit messages.
+- **The bulk fan-out.** `ElasticBulkMessages` is SDK-free. `ExecuteAsync(Request, Func<Request, int, Task<Response>>,
+  IMetadataStore, CancellationToken)` reads the targets (`BulkTargets.Read`), the table (the new model `BulkTargets.TableOf`), keeps
+  the two standard-table outcomes, checks distinct ids for UpsertMultiple (the new model `BulkTargets.DemandDistinctIds`), and runs
+  each target in order: cancellation is checked between targets, a repeated UpdateMultiple id is skipped (its entry stays null), each
+  target runs with the bulk request's `partitionId` parameters only (the new model `ElasticRecords.CarryParameters`), a fault or a
+  validation failure is recorded, and the first fault is rethrown with `Plugin.BulkApiErrorDetails`. It answers the model response of
+  each target in order. The texts of `TableOf` and `DemandDistinctIds` live in private helpers of the model half of `BulkTargets`,
+  which the SDK half calls too, so each text has one source.
+  - The organization service's SDK edge (`ElasticBulkAsync`, S.2f) reads the bulk request into the model once and never writes it
+    out. Each single still runs as today's SDK single through the edge's own single-record branches (their validation, key and
+    parameter handling are S.2f), so a value shared by several rows stays one instance and a step's in-place change to it is seen by
+    the later rows, as before. The edge builds the typed bulk response from the singles' SDK responses and carries the session token
+    of the last write.
+  - No request chain is needed until the singles run as model requests through the model entry (S.2f); the probes pin the identity
+    across rows, so that step cannot change it silently.
+  - Since S.2f5b the edge keeps the one mirror it read the bulk request with, and each single runs as the model single
+    `ElasticBulkMessages` hands it, through the pipeline's model entry on one request chain over that mirror (see
+    [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)); the
+    identity across rows and the typed bulk response are as before.
+- **The tests.** New probes (`ElasticMessageProbeTests`) pin the Upsert, the query, the bulk fan-out, the parameters each path hands
+  the core and the steps and webhooks, each on the organization service, the pipeline, the core's SDK boundary and the Web API, and
+  check that the moved files are SDK-free and that the two messages hold no window and reach no SDK handler. Model tests replace the
+  SDK-input tests: `Cosmos_query_is_on_the_model`, `Upsert_keeps_the_callers_target`, `Bulk_fan_out_is_on_the_model`. The pinned
+  bridged lists and counts drop to 11, and the concurrent Upsert test of `ElasticRecordTests` calls the model `ExecuteAsync`. One
+  internal line pair of `parameters.txt` was edited by hand: it prints the boundary's own model request after a failed Upsert, which
+  now carries the id and `partitionid` from the key; the golden README explains it, and nothing a caller, step or webhook sees
+  changed.
+- **Behaviour per path.** The probes pin each path as it answers today, with its own guard order: the organization service (also
+  `UpsertAsync` with and without create-only), `PipelineExecutor`, the core's SDK boundary (also from a running plug-in) and the Web
+  API (`PATCH` upsert, `GET ExecuteCosmosSqlQuery(…)`, the bulk actions). Examples: an Upsert by the Web API is update-only and
+  ignores `?partitionId`; a bulk message on the pipeline at depth 1 is refused because the organization service routes it; server
+  values on Upsert or ExecuteCosmosSqlQuery are an `InvalidOperationException`; the pipeline answers a lookup by key on a standard
+  table with a 404 where the other paths give a 400 (issue #406, as in S.2e4d1). Every Dataverse-visible difference the probes met
+  was already documented, in [Elastic tables](elastic-tables.md) or the [Dataverse comparison](../../dataverse-comparison.md) (change sets
+  refuse elastic tables), so [Known issues](../../known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage counts are Core 20 (from 23: one per moved file); Pipeline 20 and Metadata 26 do not change;
+  `CoreSdkMessages.Bridged` has 11 names (from 13). The two messages no longer cross the bridge (no held window at the pipeline, no
+  write-out and read-back at the boundary); the Cosmos rows are read as model records, no longer converted to SDK entities; the
+  Upsert validates its Target once instead of twice through a mirror. The elastic bulk pays one more read of its targets (the read
+  of the bulk request into the model) and nothing else. The budget is the CI integration shards within 10% of the S.2e4d1 pull
+  request run (#403), sum and slowest shard.
+
+### Audit writes on the model (S.2f1)
+
+S.2f1 moves the audit writes onto the model: the change records, the change data codec, the audit policy and the audit writer
+work on the server's own types, and the core calls them with no bridge. It is the first part of S.2f. External contracts do not
+change: the same stored `changedata` text byte for byte (key order, tags, number and date formats, the 5,000-character cap and its
+surrogate pair rule, `"name":null`), the same audit rows (action, operation, object, type code, user and calling user), the same
+rules for when a row is written and when not, the same fault texts, and the same audit answers. The goldens of earlier steps are
+byte-identical, and the new goldens in `tests/fixtures/audit-write-golden/` were captured on the code before the move. Pull
+request #410.
+
+- **Scope, and the split of S.2f.** S.2f covers the Web API, files, audit and the TDS endpoint, too much for one step, so it is
+  split by subsystem, the smallest self-contained one first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes: the change records and `ChangeData` on model values; `AuditPolicy` and `AuditWriter` on `TableDefinition`, `Record` and `RecordReference`; the six audit bridges removed; `AuditReader` converts the model changes to its SDK answers at its edge |
+  | S.2f2 | The audit reads: the five audit messages leave the bridge; model twins of the audit answers; `AuditReader`, `AuditMessages` and `AuditFieldSecurity` on the model |
+  | S.2f3 | The file row helpers of `FileColumnService`, `AnnotationBodies` and `AttachmentBodies` on the model; the four file bridges removed |
+  | S.2f4 | The six file messages leave the bridge, so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge: the elastic bulk singles as model requests through the model entry, `Sdk/Elastic.Sdk.cs`, and the `CoreSdkBridges` members left after S.2f4 |
+  | Later parts | The Web API, then the TDS endpoint |
+
+  Each later part is measured again when it is planned and may split again. Not in S.2f1: `AuditReader` apart from its edge,
+  `AuditMessages`, `AuditFieldSecurity` (it works on `AuditChange` and `AttributeChange` without reading a value) and the Web API's
+  `AuditEndpoints`, which reads the organization service's SDK answers.
+- **The change records and the codec.** `AuditChange.cs` and `ChangeData.cs` are SDK-free. `RelationshipChange` holds its targets as
+  `RecordReference`s, `ShareChange` its principal as a `RecordReference` and its masks as `AccessMask`, `RolePrivilegesChange` its
+  grants as `PrivilegeGrant`s; `AttributeChange` keeps its shape and holds model values. `ChangeData.Serialize` writes a
+  `RecordReference` as `$lookup` (`id`, `logicalName`, `name` capped or null), `ChoiceValues` as `$options` in list order,
+  `ChoiceValue` as `$option` and `MoneyValue` as `$money`, the primitives as before and in the same order; share masks as numbers;
+  privileges with `id`, `depth` and `businessUnitId`. `Deserialize` gives the same model values back, reads the members in the same
+  order and throws the same `FormatException` texts. The refusal of a value it cannot store ("The value of '…' (…) cannot be stored
+  in the audit change data.") still names the SDK type a caller would have seen: a private `SdkName` maps each model twin to its SDK
+  short name (`RecordReference` to `EntityReference`, `MoneyValue` to `Money`, `Record` to `Entity`, arrays by their element), and
+  any other value keeps its CLR name (`Byte[]`).
+- **The reader's edge until S.2f2.** `AuditReader` stays an SDK file. It converts each model value of a change to its SDK value
+  (`SdkRecords.ValueToSdk`) before typing and formatting it, the relationship targets and the share principal to
+  `EntityReference`s, the masks to `AccessRights` and each grant to a `RolePrivilege` (with today's constructor, so a stored depth
+  that is not defined reads as before). The public `AttributeDetail` keeps its signature. `AuditFieldSecurity.WithoutColumns` keeps
+  its code; its round trip through the codec now runs on model values and gives the same text.
+- **The policy and the writer.** `AuditPolicy.cs` and `AuditWriter.cs` are SDK-free; their SDK overloads are removed.
+  `AuditPolicy.IsAudited(TableDefinition)` and `IsAudited(OrganizationAuditSettings, TableDefinition)` read the table's switch;
+  `AuditedAttributes(TableDefinition)` returns the audited `ColumnDefinition`s in the table's order with today's filter (the column's
+  switch on, not a companion column, not a file or image column, not a base currency column, not a rollup column, stored in at least
+  one database column); `SameValue` compares model values (a `RecordReference` by id and logical name, `ChoiceValues` as sorted
+  lists (duplicates count), `ChoiceValue`, a `MoneyValue` by value, so `1.0` equals `1.00`). `AuditWriter.IsAuditedAsync(DataSession, TableDefinition,
+  …)`, `WriteAsync(…, RecordReference record, AuditChange change, …)` and `AttributeChange(TableDefinition, Record?, Record?)` work on
+  the images as the core reads them, with no conversion.
+  - The core calls them directly. Create, Update and Delete use a private `WriteAttributeAuditAsync` in `CoreOperations.Write.cs`
+    (`AttributeChange` of the images, which gives none when the table is not audited or there is no image, then `WriteAsync`); Associate, the share messages and the role privilege
+    messages build the records above and call `WriteAsync`. A relationship target, a share's target and principal are written with
+    their table and id only, never the caller's name or keys, as before.
+  - Removed from `CoreSdkBridges`: `IsAuditedAsync`, `AuditedColumns`, both `WriteAuditAsync` overloads,
+    `WriteRelationshipAuditAsync`, `WriteShareAuditAsync` and `WriteRolePrivilegesAuditAsync`. What stays in it is the file, query,
+    nested response and change tracking members.
+- **The tests.** New probes (`AuditWriteProbeTests`, captured before the move) pin the stored audit rows of every audited column
+  type in a Create, an Update and a Delete, the no-change rules and the switches, Assign and SetState, Associate and Disassociate,
+  the share messages and the role privilege messages; the answers of `RetrieveAuditDetails`, `RetrieveRecordChangeHistory` and
+  `RetrieveAttributeChangeHistory` through the organization service and the Web API, a reader without the profile of a secured
+  column included; and the codec on stored text written in other ways. Model tests then check that model values give the same
+  bytes (`Attribute_change_is_on_the_model`, `Event_changes_are_on_the_model`, `Codec_is_on_the_model`), that the reader answers the
+  same from model changes (`Reader_answers_from_model_changes`), that the audited writes cross no bridge
+  (`Audit_writes_cross_no_bridge`) and that the moved files are SDK-free. `ChangeDataTests`, `AuditReaderTests` and
+  `AuditPolicyTests` take model inputs with the same expectations. The integration tests that decode stored change data read it
+  through a test-side twin with today's SDK shapes (`AuditChangeSdk`), with no assertion changed. The pinned crossing counts of an
+  audited Create, Update and Delete in `CoreCrudModelTests` drop to 0, and the two bridge tests of the audit write in
+  `CoreSdkBridgeTests` are removed with their bridge.
+- **What the probes pinned.** The organization service and the Web API store the same change data for the same values, since the
+  core reads the audit images from the database. A lookup stores its target's name as read from the database; relationship targets
+  and share principals are stored with `"name":null`. The Web API `audit` entity has no `changedata`, as
+  [Auditing](../administrator/auditing.md) documents. The grants of a role privilege change are stored in the order the database sorts privilege ids,
+  which differs between SQL Server and PostgreSQL (issue #411): this is a difference between the two engines of xrmverse, not one a
+  client of an organization sees, and the probes use privileges both engines sort alike. No difference from Dataverse was found
+  that is not documented already, so [Known issues](../../known-issues.md#known-issues) does not change.
+- **Counts and cost.** The SDK usage count of Audit is 1 (from 5: `AuditChange.cs`, `ChangeData.cs`, `AuditPolicy.cs` and
+  `AuditWriter.cs` are SDK-free; `AuditReader.cs` stays for S.2f2); Core stays 20, and every other project is unchanged;
+  `CoreSdkMessages.Bridged` still has 11 names. An audited write no longer writes its images out to SDK entities (one crossing per
+  audited Create, Update or Delete before, none now); the audit read path converts each stored value once more (model, then SDK)
+  until S.2f2 removes the SDK answer; nothing else changes. The budget is the CI integration shards within 10% of the S.2e4d2 pull
+  request run (#409), sum and slowest shard.
+
+### Audit reads on the model (S.2f2)
+
+S.2f2 moves the audit reads onto the model: the audit reader, field security on audit data and the five audit messages
+(RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and
+DeleteAuditData) work on the server's own types, and the messages no longer cross the bridge. It is the second part of S.2f.
+External contracts do not change: every door gives the same answers (the same detail classes, every public member, values,
+formatted values, `DeletedAttributes` positions, paging, cookie and total count), the same faults (type, code, status, text and
+which check comes first), the same deletes (counts, rows left, quarter rules, transactions and sessions) and the same response
+classes and `ResponseName`s. The doors are the organization service (and through it SOAP, the Web API, MCP and the CLI), the core
+boundary `CoreSdkBoundary.ExecuteNonPipelineAsync` (what the plug-in service and the custom workflow activity service call, in the
+caller's session), a real plug-in, and the model entry `IPipelineCore.ExecuteNonPipelineAsync`. The goldens of earlier steps are
+byte-identical, and the new goldens in `tests/fixtures/audit-read-golden/` were captured on the code before the move. Pull
+request #413.
+
+- **The model twins.** `src/Xrmd.Model/Records/AuditEntries.cs` holds the server's own audit answers, with our own class names and
+  the SDK's public member names: an abstract `AuditEntry` (`AuditRecord`, a `Record`), `AttributeAuditEntry` (`OldValue`,
+  `NewValue`, `DeletedAttributes`), `RelationshipAuditEntry` (`RelationshipName`, `TargetRecords` as `RecordReference`s),
+  `ShareAuditEntry` (`Principal`, `OldPrivileges` and `NewPrivileges` as `AccessMask`s), `RolePrivilegeAuditEntry`
+  (`OldRolePrivileges` and `NewRolePrivileges` as `PrivilegeGrant` arrays) and `AuditEntryCollection` (`AuditDetails`,
+  `MoreRecords`, `PagingCookie`, `TotalRecordCount`). Each carries exactly the members the reader sets; the collections are never
+  null and keep their order. The SDK members the reader never sets (`InvalidNewValueAttributes`, `LocLabelLanguageCode`,
+  `InvalidNewPrivileges`) are not carried.
+- **The SDK pairs.** `SdkRecords` (`ValueToSdk`, `ValueToModel`) and `SdkMirror` convert each twin to and from its SDK class
+  (`AttributeAuditDetail`, `RelationshipAuditDetail`, `ShareAuditDetail`, `RolePrivilegeAuditDetail`, `AuditDetailCollection`); the
+  mirror pairs them by instance, like a `Record`. A conversion writes only the members the twin carries: a new SDK object keeps its
+  constructor's values for the others (empty `InvalidNewValueAttributes` and `InvalidNewPrivileges`, `LocLabelLanguageCode` 0), and
+  a caller's own object keeps what it holds. The grants of a role privilege entry are written as the reader wrote them before:
+  each `PrivilegeGrant` becomes a `RolePrivilege` built with its depth, privilege id and business unit, and gets its
+  `PrivilegeName` only when the grant has one, so a fresh grant keeps the constructor's `""` for `PrivilegeName` and
+  `RecordFilterUniqueName`. When a caller's own role privilege detail is written back with grant arrays of the same length, its
+  `RolePrivilege` elements are updated in place and keep their record filter members. A grant is read back with its depth as stored,
+  unchecked, and a null element stays null. Every map that gives a model value its SDK name in a fault text (`SdkTypeNames.FullNames`,
+  `EntityValidator`, `ChangeData` and the query condition texts of `ConditionValues`) knows the five twins, so a caller who sends an
+  SDK audit answer as a column value, a condition value or a parameter gets the same text, naming the SDK type. An SDK audit detail
+  the converters cannot take (a relationship detail without a target, a collection holding a null or an unknown kind) stays its own
+  twin, as before. `SdkRemoteContext.ModelCanCarry` and the model context writers do not learn the twins (see the S.2i note on
+  [async payloads](#the-other-core-messages-on-the-model-s2e3c1)).
+- **The reader and field security on the model.** `AuditReader` (`src/Xrmd.Audit`) is SDK-free: `DetailAsync` answers an
+  `AuditEntry`, `HistoryAsync` takes a `RecordReference` and a `QueryPaging` and answers an `AuditEntryCollection`,
+  `DeleteRecordAsync` takes a `RecordReference`, and the public `AttributeDetail` takes a `TableDefinition` and answers an
+  `AttributeAuditEntry`. The values are the model values the change data codec reads, typed by the model column and formatted with
+  the model `FormattedValues.Format`; the `audit` record is a model `Record` with its choices, references (the user with its name)
+  and formatted values. The paging, cookie, unknown kind, unreadable change data and not-found texts do not change, and the deletes
+  (`DeleteUntilAsync`, the quarter rules, the batches) are untouched. `AuditFieldSecurity` (`src/Xrmd.Core`) is SDK-free: `Hide`
+  makes the same removals on an `AttributeAuditEntry` as before on the SDK detail, and `HiddenAsync` and `WithoutColumns` are
+  unchanged, so what is hidden, when and from whom does not change.
+- **The messages off the bridge.** `AuditMessages` (`src/Xrmd.Core`) is SDK-free. `ExecuteAsync(Request, Caller, DataSession?,
+  CancellationToken)` reads `AuditId`, `Target`, `AttributeLogicalName`, `PagingInfo` and `EndDate` from the model request in the
+  same order, with the same checks and texts (the wrong-type text still names `PagingInfo`), and answers a model `Response` with
+  today's result names (`AuditDetail`, `AuditDetailCollection`, `DeletedEntriesCount`, `PartitionsDeleted`). An SDK caller's
+  `PagingInfo` crosses the mirror as the caller's own object, as the top-level paging of RetrieveDuplicates does, so it is read with
+  `paging as QueryPaging ?? CoreSdkBridges.Paging(paging)`: one uncounted bridge call stays until S.2f5c, when the mirror learned the
+  top-level `PagingInfo` pair.
+  `ExecuteNonPipelineMessageAsync` answers the five messages in the caller's session and refuses any other name that is no
+  non-pipeline message with the same `NotSupportedException` as before. `CoreSdkMessages.Bridged` loses the five names, and
+  `CoreSdkMessages.ExecuteNonPipelineAsync` and `CoreOperations.ExecuteNonPipelineSdkAsync` are removed. `CoreResponses.Typed`
+  types the five responses (`RetrieveAuditDetailsResponse`, …, `DeleteAuditDataResponse`), and `CoreSdkBoundary.NonPipelineAsync`
+  no longer has a branch for a bridged response, since no non-pipeline message is bridged.
+- **The organization service's edge.** `Sdk/OrganizationService.Sdk.cs` answers the audit messages with a private
+  `ExecuteAuditSdkAsync`: it resolves the caller first, as before, then reads the SDK request into the model, runs `AuditMessages`,
+  pairs the response with its typed SDK class and writes it out. The refusal of an audit message inside a change set of the service is unchanged. A model
+  caller without a mirror got the SDK answer inside its model response before and gets the model twin now; this is in-process
+  only.
+- **The tests.** `AuditReadProbeTests` holds the probes captured before the move (`Audit_messages_are_todays`,
+  `Audit_doors_are_todays`) and the model tests: the twins written out as today's details and read in from SDK details
+  (`Audit_entries_write_out_as_todays_details`, `Audit_entries_read_in_from_sdk_details`,
+  `Audit_role_privileges_written_back_keep_the_callers_grants`), their SDK names in faults (`Audit_twins_keep_sdk_names`), the
+  reader and field security on the model (`Reader_answers_on_the_model`, `Field_security_hides_on_the_model`), the messages off the
+  bridge (`Audit_messages_left_the_bridge`, `Audit_parameters_are_read_on_the_model`, `Plugin_session_is_kept`,
+  `Model_caller_gets_model_entries`) and the SDK-free files (`Reader_files_are_sdk_free`, `Message_files_are_sdk_free`).
+  `AuditReaderTests` and `AuditWriteProbeTests.Reader_answers_from_model_changes` take model inputs and assert on the SDK twin of
+  the answer, with no assertion changed. The pinned bridged counts drop from 11 to 6 (`CoreMessagesModelTests` and the
+  `left_the_bridge` tests of the mail, rollup, elastic, metadata and duplicate probes), and `Xrmd.Audit` leaves
+  the list of assemblies that still reference the SDK (`referenceSdk` in `tests/fixtures/sdk-free-assemblies.json`).
+- **What the probes pinned.** The answers are the same through the organization service, SOAP, the core boundary in and out of a
+  transaction, the Web API and a real plug-in. From the boundary in a transaction, a history sees an uncommitted audited update and
+  a DeleteRecordChangeHistory rolls back with the transaction; without a session each delete commits on its own. A message name in
+  a fault is printed as the caller wrote it; a parameter name must be written as documented. In the Web API, DeleteRecordChangeHistory
+  and DeleteAuditData are refused inside a `$batch` change set with a 400, now listed in
+  [Known issues](../../known-issues.md#columns-queries-and-the-web-api). A role privilege row whose stored depth is not a defined
+  depth (only possible through SQL) is answered with that depth by the organization service, the boundary and the Web API, while
+  SOAP cannot serialize it and answers 500; no message can write such a row.
+- **Counts and cost.** The SDK usage count of Audit is 0 (from 1: `AuditReader.cs` is SDK-free, so the project leaves the baseline);
+  Core is 18 (from 20: `AuditFieldSecurity.cs` and `AuditMessages.cs`; `CoreOperations.cs`, `CoreSdkMessages.cs` and
+  `OrganizationService.Sdk.cs` stay for the file messages and the service's edge); every other project is unchanged.
+  `CoreSdkMessages.Bridged` has 6 names (from 11), the six file messages. An audit answer is built on the model and written out once
+  at the edge (one copy of each entry's records), in place of S.2f1's conversion of each value inside the reader; the organization
+  service reads the small audit request into the model once; the bridge's crossing of the request goes. The budget is the CI
+  integration shards within 10% of the S.2f1 pull request run (#410), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads: model twins of the audit answers with their SDK pairs; `AuditReader`, `AuditFieldSecurity` and `AuditMessages` on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 | The file row helpers on the model; the four file bridges removed |
+  | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0), so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge and the `CoreSdkBridges` members left after S.2f4 |
+  | Later parts | The Web API (its `AuditEndpoints` read the organization service's SDK answers until then), then the TDS endpoint |
+
+### File rows on the model (S.2f3)
+
+S.2f3 moves the file row helpers onto the model: the image and file values a Create or an Update writes, the files a Delete
+takes, and the note and email attachment bodies work on the server's own types, and the core calls them directly instead of
+through a bridge. It is the third part of S.2f. External contracts do not change: every door (the organization service and
+through it SOAP, the Web API, MCP and the CLI; the core boundary a plug-in calls, in the caller's transaction) gives the same
+rows (thumbnail, image id and timestamp, file id and `_name`), the same `fileattachment` rows (each column), the same blobs
+(written, kept or deleted after the commit, on rollback and by the deletion queue), the same note and attachment bodies (bytes,
+MIME type, file name, sizes, the read cap and its text) and the same faults (type, code, status, text and which check comes
+first). The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/file-row-golden/` were captured
+on the code before the move. Pull request #414.
+
+- **The table key and the bodies.** The helpers that the row members share with the file messages, `ColumnValueAsync` and
+  `InsertAttachmentAsync`, take a `RowTable` (`src/Xrmd.Files/FileColumnService.cs`): the table's logical name, primary id
+  name and object type code, built with `RowTable.Of(TableDefinition)` or, until S.2f4, `RowTable.Of(EntityMetadata)` for the
+  message members. The `fileattachment` columns come from the store's `TableDefinition`, with the same text when the table is
+  missing. `AnnotationBodies` and `AttachmentBodies` read the note and attachment tables with `GetTable` (same texts), and their
+  public signatures do not change; both files are SDK-free. The store's definition and its SDK view were checked to agree on
+  every member these helpers read, so the model read gives the values the SDK view gave.
+- **The row members and the direct calls.** `PendingCommit(DataSession, string logicalName, Guid id)`,
+  `ApplyOnUpdateAsync(DataSession, TableDefinition, Guid, Record, FileCommitGrant?, CancellationToken)`,
+  `ApplyImagesAsync(DataSession, TableDefinition, Guid, Record, bool isCreate, CancellationToken)` and
+  `DeleteRecordFilesAsync(DataSession, TableDefinition, Guid, CancellationToken)` keep their bodies on the model columns
+  (`FileColumn`, `ImageColumn`), with the same order of reads, releases, writes and faults, and model twins of `MaxBytes` and
+  `TooBig`. `ApplyImagesAsync` returns at once for a table with no image column, and `ApplyOnUpdateAsync` for a table with no
+  file or image column when there is no commit: in both cases nothing could apply. The SDK `OnAttributeDeletingAsync` overload
+  is removed (the model one handles a dropped column). The core's Create, Update and Delete (`CoreOperations.Create.cs`,
+  `Update.cs`, `Delete.cs`) call these members directly; the guards the bridges ran before them were the helpers' own, so
+  nothing changes.
+- **The crossing seam.** The four file bridges (`ApplyImagesAsync`, `ApplyFilesOnUpdateAsync`, `DeleteRecordFilesAsync`,
+  `PendingFileCommit`) were the last members of `CoreSdkBridges` that converted a row, so the crossing machinery goes with them
+  (`CrossAsync`, the counter and `Crossings`). `CountCrossings()` and `CrossingCount` stay as the seam of the "crosses no bridge"
+  assertions of other tests: since S.2f3 nothing counts, so a count is always 0. S.2f5 removes the seam with the class or rules on
+  it (removed in S.2f5a). The members left (`ReadQuery`, `JobQueryData`, `NestedResponse`, `Paging`, `EntityChanges`) stay for S.2f5 and S.2i.
+- **The tests.** `FileRowProbeTests` holds the probes captured before the move (`File_rows_are_todays`, `File_bodies_are_todays`,
+  `File_messages_are_todays`) and the model tests: the bodies (`Bodies_are_sdk_free`, `Bodies_read_the_model`), the row
+  members (`Image_helper_runs_on_the_model`, `File_helper_runs_on_the_model`), the bridges gone and the goldens unchanged
+  (`File_rows_cross_no_bridge`) and the core's call sites (`Row_call_sites_are_sdk_free`). The four bridge facts of
+  `CoreSdkBridgeTests` go with their bridges, replaced by the two row member tests with the same rows and assertions; the class
+  keeps its nested `Session`. `FileUploadTests` reads the table's definition from the store instead of its SDK view, with no
+  assertion changed.
+- **What the probes pinned.** The image checks come in this order: a non-primary image on Create, then the size, then the
+  format, on Create and on Update. A full image set with a byte[] is named after its column with the extension of its type; one
+  set by a commit keeps the commit's file name and MIME type. Released files lose their `fileattachment` row in the transaction
+  and their blob after the commit; a blob written in a transaction that rolls back is deleted. The service and the Web API leave
+  the same rows and blobs in every case both run; the Web API's texts for a string in an image column and an id in a file column
+  are its own conversion texts, with the same code and status. The image too-large fault gives both sizes in whole MB, rounded
+  down, now listed in [Known issues](../../known-issues.md#columns-queries-and-the-web-api). Renaming a body by file name alone keeps
+  its stored MIME type, and clearing a body keeps the note's `filename` and `mimetype`. The send reads the attachments in
+  `attachmentnumber` order.
+- **Counts and cost.** The SDK usage count of Files is 1 (from 3: `AnnotationBodies.cs` and `AttachmentBodies.cs` are SDK-free;
+  `FileColumnService.cs` keeps its message members for S.2f4); Core stays 18 (`CoreSdkBridges.cs` keeps its query, nested response
+  and change tracking members); every other project is unchanged. `CoreSdkMessages.Bridged` stays 6, the file messages. A Create
+  or Update that writes an image or a file column, or carries a file commit, no longer writes its row out to an SDK entity and
+  reads it back (one mirror `Out` and `In` of the whole row each); a Delete and the bodies read the same cached definitions as
+  before. The budget is the CI integration shards within 10% of the S.2f2 pull request run (#413), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 (done) | The file row helpers of `FileColumnService`, `AnnotationBodies` and `AttachmentBodies` on the model, on a table key; the four file bridges and the crossing machinery removed (Files 3 → 1) |
+  | S.2f4 | The six file messages leave the bridge (`Bridged` 6 → 0): `FileColumnService`'s message members, so no bridged message is left |
+  | S.2f5 | The organization service's SDK edge, the `CoreSdkBridges` members left and the `CountCrossings` seam |
+  | Later parts | The Web API, then the TDS endpoint |
+
+### File messages on the model (S.2f4)
+
+S.2f4 moves the six file messages onto the model: InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload, DeleteFile,
+InitializeFileBlocksDownload and DownloadBlock are answered by the core's model dispatch, `FileColumnService`'s message members
+work on the server's own types, and the message bridge and the held window of bridged messages are gone. It is the fourth part
+of S.2f. External contracts do not change: every door (the organization service and through it SOAP, the Web API's actions and
+its file endpoints, MCP and the CLI; `/Image/download.aspx`; the core boundary a plug-in or a custom workflow activity calls, in
+the caller's transaction; the Admin migration phases, which call the members directly) gives the same responses (CLR types,
+`ResponseName`, each result's name, value and type), the same upload and download sessions, the same `fileattachment` rows, the
+same blobs (written, kept or deleted after the commit, on rollback and by the deletion queue), the same inner Update (its message,
+Target, partition, the steps it fires and their contexts) and the same faults (type, code, status, text and which check comes
+first: server values, then the parameters and the nested delegate in the order the message reads them). The caller's request is
+the same after the call. The goldens of earlier steps are byte-identical, and the new goldens in `tests/fixtures/file-message-golden/`
+were captured on the code before the move. Pull request #415.
+
+- **The members on the model.** `FileColumnService` (`src/Xrmd.Files/FileColumnService.cs`) is SDK-free. The delegate the
+  commit and the delete run their Update through is `RecordUpdate(Record target, CancellationToken)`.
+  `InitializeUploadAsync` and `InitializeDownloadAsync` take a `RecordReference` and read only its table name and id;
+  `CommitAsync`, `UploadBlockAsync`, `DeleteAsync`, `DownloadBlockAsync`, `FindImageRecordAsync`, `DescribeUploadAsync` and
+  `DownloadMimeTypeAsync` keep their signatures. Every table read goes through the store's `TableDefinition`, with the same
+  "was not found in the MetadataCache." text; the private helpers (the upload, download and session columns, the image id column,
+  the stored file, the record check and the image commit) keep their bodies and texts on the model columns, and the model
+  `MaxBytes` and `TooBig` of S.2f3 serve the messages too. The SDK pair of `MaxBytes` and `TooBig` and `RowTable.Of(EntityMetadata)`
+  are removed. The three Updates the members run are model records with the same table, id, one column and value: the image bytes
+  (an image commit), the file id (a file commit), null (DeleteFile). The Admin migration (which stays on the SDK) passes a
+  `RecordReference` and converts the record it gets once, before `KeepModifiedAsync` and its Update, as before.
+- **The messages on the model.** `CoreOperations.Files.cs` (new, SDK-free) holds `FileMessages`, the six canonical names, and
+  `ExecuteFilesAsync`: today's server-values check first, then the parameters read from the model request in the order of the
+  old SDK branch, with today's texts (they still name the SDK types: "missing or not a EntityReference", "Byte[]", "String[]",
+  "Guid", "not a number"). An `Offset` or `BlockLength` is an `int` or a `long`, as before. CommitFileBlocksUpload and DeleteFile
+  build their Update last, after the parameters read before it: without a nested delegate they keep today's
+  `InvalidOperationException`; with one, the Update is built on the model by `ElasticRecords.FileUpdateAsync(DataSession,
+  TableDefinition, Record, …)`, which adds the row's `partitionId` on an elastic table, and runs through the nested delegate.
+  Through the pipeline the boundary's `CrudNested` pairs it with an `UpdateRequest`, so a step on the inner Update sees today's
+  request class, depth and context. The responses are model responses named with the canonical name and carry today's result names
+  and values; `CoreResponses.Typed` pairs them with `InitializeFileBlocksUploadResponse`, `UploadBlockResponse`,
+  `CommitFileBlocksUploadResponse`, `DeleteFileResponse`, `InitializeFileBlocksDownloadResponse` and `DownloadBlockResponse`.
+  `ExecuteMessageAsync` refuses a name that is no core message before anything is converted, in today's order (server values
+  first, then "is not supported yet"). `ExecuteCoreSdkAsync`, the SDK `FileUpdateAsync` and the SDK parameter readers it used are
+  removed.
+- **The bridge and the held window go.** Every core message is now answered on the model (`IPipelineCore.AnswersOnModel` is
+  true for every core message; removed in S.2f5a, `IsCoreMessage` is the one predicate), so the bridge has nothing left:
+  `CoreSdkMessages` loses its crossing of the request and of the nested delegate, and `CoreHandOff` its map of held SDK requests. The pipeline opens the held window (one `Out` and one `In` of
+  the request) only for a stage 30 that is not the core's dispatch: custom actions and APIs, XAML actions and `ExecuteWorkflow`.
+  That window stays until S.2h, with its `AtCore` registration.
+- **Seams left for S.2f5.** As `CountCrossings` in S.2f3, two test seams stay although they see nothing any more:
+  `CoreSdkMessages.Bridged` is empty and nothing fires `CoreHandOff.HandlerRequest`, so the "never reaches an SDK handler" checks
+  of the earlier probes keep their assertions. S.2f5 removes them with `CountCrossings` or rules on them (removed in S.2f5a).
+- **The tests.** `FileMessageProbeTests` holds the probes captured before the move (`File_messages_are_todays`,
+  `File_doors_are_todays`, `File_steps_are_todays`) and the model tests: the members (`Members_run_on_the_model`,
+  `Files_are_sdk_free`), the messages off the bridge (`File_messages_left_the_bridge`, `File_parameters_are_read_on_the_model`,
+  `Inner_update_runs_on_the_model`, `Model_caller_gets_model_responses`, `Message_files_are_sdk_free`) and the window
+  (`Held_window_is_only_for_custom_stage_30`, which replaces `CoreHandOffTests`, removed with the held map). The pinned bridged
+  counts drop from 6 to 0 (`CoreMessagesModelTests` and the `left_the_bridge` tests of the mail, rollup, elastic, audit, metadata
+  and duplicate probes). `Stage20ModelTests.Moved_messages_hold_no_window` counts InitializeFileBlocksUpload among the moved messages
+  and takes `ExecuteWorkflow` of a saved Draft process as the control that still opens a window (it reaches stage 30, where it is
+  refused); `PipelineCoreModelTests` pins that a file message from a model caller answers on the model, and
+  `CoreRequestMarksTests` takes `NoSuchMessage` as the name the core does not answer. `FileUploadTests` and `FileLargeWebApiTests`
+  pass a `RecordReference` to the members, with no assertion changed.
+- **What the probes pinned.** The order of the checks: UploadBlock reads BlockData before BlockId and before the token;
+  DownloadBlock reads Offset and BlockLength before the token and checks the token before their values; CommitFileBlocksUpload
+  reads BlockList, then checks the nested delegate, then FileName, MimeType, the token and the blocks named; DeleteFile reads
+  FileId before the nested delegate; server values are refused before anything else, an unknown message name included. A
+  `Target` that is an `Entity` or a string is refused with "missing or not a EntityReference", and a number given for a string
+  parameter is read as missing. A `BlockLength` past the end returns the bytes left (an `Offset` at the end is refused, as
+  [Files and images](files-and-images.md) says). The staged blocks of an upload whose transaction rolls back stay in the store until
+  the sweep, and a commit whose inner Update a step refuses keeps its session and blocks. The inner Update runs at depth 2, after
+  the message's stage 20 and before its stage 40, and carries `partitionId` on an elastic row. `/Image/download.aspx` answers 404 for
+  a replaced or unknown image id and 400 for a column that is no image column or an unknown table. The Admin files phase records a
+  file over its column's `MaxSizeInKB` as an issue and still writes the row's image, and keeps the row's `modifiedon` and
+  `modifiedby`. Every door leaves the same rows, sessions and blobs in a call that commits; their responses differ only in form (SOAP hands no request
+  object, the Web API's DeleteFile answers 204). A model caller without a mirror got the bridge's response read in and a mirror
+  registered for its request; it now gets the core's model response and no mirror (in-process only).
+- **Counts and cost.** The SDK usage count of Files is 0 (from 1: `FileColumnService.cs` is SDK-free, so the project leaves the
+  baseline, and `Xrmd.Files` leaves the list of assemblies that still reference the SDK in `tests/fixtures/sdk-free-assemblies.json`);
+  Core is 17 (from 18: `CoreSdkMessages.cs` names no SDK type); Admin stays 19, Pipeline 20; every other project is unchanged.
+  `CoreSdkMessages.Bridged` is empty (from 6). A file message through the pipeline loses the window's `Out` and `In` of its request
+  and the bridge's crossing; its response is paired and written out once, as for every moved message; the inner Update of a commit or
+  a delete is built on the model and written out once by `CrudNested` instead of being read in by the bridge. The budget is the CI
+  integration shards within 10% of the S.2f3 pull request run (#414), sum and slowest shard.
+- **The split of S.2f.** As planned in [S.2f1](#audit-writes-on-the-model-s2f1), each part measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f1 (done) | The audit writes on the model; the six audit bridges removed |
+  | S.2f2 (done) | The audit reads on the model; the five audit messages leave the bridge (`Bridged` 11 → 6) |
+  | S.2f3 (done) | The file row helpers on the model, on a table key; the four file bridges and the crossing machinery removed (Files 3 → 1) |
+  | S.2f4 (done) | The six file messages on the model (`Bridged` 6 → 0): `FileColumnService`'s message members, the model branch and the inner Update; the message bridge and the held window of bridged messages removed (Files 1 → 0, Core 18 → 17) |
+  | S.2f5 | The organization service's SDK edge, the `CoreSdkBridges` members left (`ReadQuery`, `JobQueryData`, `NestedResponse`, `Paging`, `EntityChanges`) and the test seams that no longer see anything (`CountCrossings`, `CoreSdkMessages.Bridged`, `CoreHandOff.HandlerRequest`), and the visibility of `CoreSdkBoundary.ModelResponse` (public, used only inside the boundary) |
+  | Later parts | The Web API, then the TDS endpoint |
+
+### The seams that see nothing, one predicate and the test-only twins (S.2f5a)
+
+S.2f5a removes what the earlier steps left behind although nothing on a product path used it any more: the three test seams
+that see nothing since S.2f3 and S.2f4, the second name of the core-message predicate, the public visibility of a member used
+only inside the core's SDK boundary, and two SDK twins that only tests called. It is the first part of S.2f5. No behaviour
+changes: every response (CLR type, `ResponseName`, each result's name, value and type), every fault (type, code, status, text and
+which check comes first), every held window (whether it opens, and with which request), every stored row and every plug-in context
+stays as it was, through every door (the organization service and through it SOAP, the Web API, MCP and the CLI; the core boundary
+a plug-in's service or a custom workflow activity calls). The goldens of earlier steps are byte-identical, and the new golden
+`tests/fixtures/sdk-seam-golden/dispatch.txt` was captured on the code before the change. Pull request #417.
+
+- **One predicate.** `IPipelineCore.AnswersOnModel(string)` is removed; `IsCoreMessage(string)` is the one predicate. The two
+  were already the same set (`CoreOperations.AnswersOnModel` returned whether `CoreMessages` holds the name, which is
+  `IsCoreMessage`, both in any case), so no answer changes. `IsCoreMessage`'s summary now says what `AnswersOnModel`'s said: the
+  core answers every such message on the model request, and the pipeline holds no window at the core for it. Its two users
+  name it: the pipeline's `Run.CoreOnModel` (whether stage 30 is the core's model dispatch, so whether the held window opens) and
+  the core's SDK boundary (`CoreSdkBoundary.CoreAsync`, which a name that is no core message passes to `ExecuteCoreAsync`
+  unchanged, so the core refuses it). In the core, the private `IsOnModel` is removed and `ExecuteMessageAsync` tests
+  `CoreMessages` directly; the list of the moved messages and the canonical-name invariant moved to the `CoreMessages` summary.
+  `CoreOperations` is the only implementation of `IPipelineCore`; the two test wrappers that delegated `AnswersOnModel` lose that
+  line.
+- **`ModelResponse` is private.** `CoreSdkBoundary.ModelResponse(SdkMirror, OrganizationResponse)` was public but called only by
+  the boundary's own nested delegate (`Nested`), which reads a nested response a plug-in's service gets back. It is
+  `private static` now; its body and summary are unchanged, and no other assembly named it.
+- **The three seams go.** Each saw nothing any more, and nothing in `src/` read it at run time:
+  - `CoreSdkBridges.CountCrossings()` and `CrossingCount` counted the rows a bridge converted; since S.2f3 no bridge converts a row,
+    so every count was 0. The seam, its `AsyncLocal` scope and the "not counted in `CountCrossings`" sentences of the members left
+    are removed.
+  - `CoreSdkMessages` (`src/Xrmd.Core/Sdk/CoreSdkMessages.cs`) held only `Bridged`, the list of the messages the core answered on
+    the SDK; it is empty since S.2f4, and the file is deleted.
+  - `CoreHandOff.HandlerRequest` fired when an SDK handler of the core ran; since S.2f4 nothing fires it. It is removed;
+    `CoreHandOff` keeps `Held`, the held window.
+
+  The replacement is structural, not a seam: `SdkSeamProbeTests.Seams_are_gone` checks by reflection that `Xrmd.Core` has no type
+  `CoreSdkMessages`, `CoreSdkBridges` no `CountCrossings` or `CrossingCount`, `CoreHandOff` no `HandlerRequest`, `IPipelineCore`
+  no `AnswersOnModel` and `CoreSdkBoundary` no public `ModelResponse`, and that no `.cs` file under `src/` names one of the four
+  removed names. That no SDK handler of the core runs is now true by construction: no core code path takes an SDK request.
+- **The tests.** A test that used a seam keeps everything else: the seam line is removed, a block that only counted crossings keeps
+  its body, a `finally` that only reset a seam keeps its `try` body, a local only the removed lines used goes, and a summary
+  sentence about the seam is removed or reworded to the assertion that stays. No test is renamed, so the `*_cross_no_bridge`,
+  `*_cross_nothing` and `*_left_the_bridge` names stay. This touches the mail, rollup, elastic, duplicate, audit, metadata and file
+  probes, `CoreCrudModelTests`, `CoreMessagesModelTests`, `Stage20ModelTests` and `SecurityModelTests`; the two
+  `SecurityModelTests` tests whose only assertion was the count now assert real outcomes (`Row_rules_on_a_plain_table_cross_nothing`
+  reads back each row it wrote, `Guard_crosses_no_security_bridge` checks the guard's outcome per scenario against a table). Two
+  tests are removed with their subject: `CoreMessagesModelTests.Bridged_messages_are_exactly_the_later_steps_ones` (it pinned the
+  bridged list; `Seams_are_gone` pins the type's absence) and `MailEdgeProbeTests.Mail_writes_cross_no_bridge` (it ran three mail
+  probes again only to count crossings between them; those three still run and check their goldens). The sentence on the handler
+  names in `tests/fixtures/elastic-message-golden/README.md` now says the seam was removed; no golden data file changes.
+- **The test-only twins go.** Two SDK members had test callers only:
+
+  | Removed SDK member | What its callers use now |
+  |---|---|
+  | `ElasticRecords.WithSessionTokenAsync<T>(DataSession, EntityMetadata, Guid, T, CancellationToken)` (`Sdk/Elastic.Sdk.cs`) | The model `ElasticRecords.SessionTokenAsync(DataSession, TableDefinition, Guid, …)`, its result set as `ElasticRecords.SessionToken` on the same typed response (`CoreCrudModelTests`, which writes the same golden rows) |
+  | `CoreOperations.RetrieveMultipleAsync(DataSession, Caller, QueryModel, CancellationToken)` (`Sdk/CoreOperations.Records.Sdk.cs`) | `QueryExecutorSdk.ExecuteAsync` (the same reader with the SDK row sink; `CoreCrudModelTests`, `ElasticMessageProbeTests`) or the model `RetrieveRecordsAsync` (`CoreOperationsTests`) |
+
+  `SdkSeamProbeTests.Test_only_twins_are_gone` checks that both are absent. Both files stay SDK files for their other members:
+  `Elastic.Sdk.cs` for the organization service's elastic edge (until S.2f5b removed it), `CoreOperations.Records.Sdk.cs` for the twins product code still
+  calls.
+- **What the probes pinned.** `SdkSeamProbeTests` (`Names_are_todays`, `Windows_are_todays`, `Boundary_names_are_todays`, then
+  `One_predicate_for_every_name`, `Seams_are_gone` and `Test_only_twins_are_gone`) and `dispatch.txt`, in three sections:
+  - `names`: for 95 names, whether each is a core message (44) or a non-pipeline message (47); no name is both. A core name in
+    another case (`create`, `RETRIEVEMULTIPLE`, `initializefileblocksupload`) is a core message, as its canonical name;
+    `CreateMultiple` (a bulk name), a custom API name, `NoSuchMessage` and the empty name are neither. `ExecuteWorkflow` and
+    `Upsert` are core names. Before the merge, `AnswersOnModel` and `IsCoreMessage` agreed on every name.
+  - `windows`: through the pipeline, a Create (also named `create`, which answers the typed `CreateResponse` named `Create`), a
+    standard Upsert and a standard CreateMultiple hold no window; a custom API without a plug-in holds one window with its own
+    request and answers an `OrganizationResponse` named for the API; `ExecuteWorkflow` of a Draft process holds one window and is
+    refused at stage 30 (400 `0x80040203`); `NoSuchMessage` is refused before any window.
+  - `boundary`: through `CoreSdkBoundary.ExecuteCoreAsync`, `NoSuchMessage` is refused with `NotSupportedException`, but with
+    server values with the server-values `InvalidOperationException` first; `create` answers the typed `CreateResponse` named
+    `Create`; `WhoAmI` (answered outside the pipeline) is refused as not supported; `ExecuteWorkflow` gets the core's refusal (it
+    runs through the pipeline).
+
+  No divergence was found.
+- **Counts and cost.** No SDK usage count changes (Core 17, Pipeline 20, every other project as before), and
+  `tests/fixtures/sdk-free-assemblies.json` is unchanged: `CoreSdkMessages.cs` named no SDK type, and the other files touched keep
+  other SDK members. Nothing removed ran on a product path (the seams were unset `AsyncLocal`s outside tests, the twins had no
+  product caller), so there is no run-time cost; one interface call fewer per pipeline run is not measurable. The tests lose
+  `Mail_writes_cross_no_bridge` and gain `SdkSeamProbeTests`. The budget is the CI integration shards within 10% of the S.2f4 pull
+  request run (#415), sum and slowest shard.
+- **The split of S.2f5.** Measured, S.2f5 touches about 650 lines of src in eleven or more tasks, over the ~500 lines and ~5 tasks at which
+  earlier items were split, so it is split by risk, the part that changes no behaviour first; each later part is measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f5a (done) | The three seams removed (`CountCrossings`, `CoreSdkMessages` with `Bridged`, `HandlerRequest`), `AnswersOnModel` merged into `IsCoreMessage`, `CoreSdkBoundary.ModelResponse` private, the test-only SDK `WithSessionTokenAsync` and `RetrieveMultipleAsync(DataSession, …)` removed. No count changes (Core 17, Pipeline 20) |
+  | S.2f5b (done) | The organization service's elastic edge: the elastic bulk singles run as model requests through the model entry, in a request chain; the SDK `StoredPartitionAsync(EntityMetadata)`, `ElasticRecordKey.Of`/`Normalize` and `CoreOperations.NormalizeRollupTarget(EntityReference)` replaced by their model members at the edge; `CarryParameters`, `CarrySessionToken` and `NeedsKey` leave `Sdk/Elastic.Sdk.cs`, which is removed (Core 17 → 16) |
+  | S.2f5c (done) | The `CoreSdkBridges` members `ReadQuery`, `NestedResponse`, `Paging` and `EntityChanges`; `JobQueryData` stays as the last member until S.2i |
+  | S.2f6 and later | The Web API, then the TDS endpoint |
+
+  Of the items carried from earlier steps: S.2f5a took the SDK `RetrieveMultipleAsync(DataSession, …)` and the SDK
+  `WithSessionTokenAsync`; S.2f5b takes the elastic bulk singles and `StoredPartitionAsync(EntityMetadata)`; S.2f5c takes
+  `CoreSdkBridges.Paging` for its three callers at once (RetrieveEntityChanges, RetrieveDuplicates and the audit reads): the SDK
+  mirror learns a top-level `PagingInfo` pair, as it learned the nested `ParameterCollection` in S.2e4d2, and the caller's
+  `PagingInfo` stays the SDK twin, so a step's `InputParameters` does not change. Two stay for S.2i: `CoreSdkBridges.JobQueryData`
+  (the `asyncoperation.data` of a BulkDetectDuplicates job, written by the SDK serializer fallback byte for byte; it goes when S.2i
+  removes that fallback) and `SdkFormattedValues.Format(AttributeMetadata, …)` (no src caller since S.2f2; only its unit tests
+  call it, and S.2i removes it with the SDK view of the metadata).
+
+### The organization service's elastic edge on the model (S.2f5b)
+
+S.2f5b moves the organization service's elastic edge onto the model: the singles of an elastic bulk message, the stored partition
+of a row, the `Target` of `CalculateRollupField` and the key routing of Retrieve and Delete. It is the second part of S.2f5. No
+behaviour changes: every response (CLR type, `ResponseName`, each result's name, value and type), every fault (type, code, status,
+text, `Plugin.BulkApiErrorDetails`), every stored row, every plug-in context and webhook delivery, and every change to the caller's
+own objects stays as it was, through every door that reaches the edge (the SDK clients, SOAP, the Web API's bulk actions and file
+routes, MCP and the CLI). The pipeline and the core's SDK boundary refuse an elastic bulk request before any target, as before, and
+never call these edge members. The goldens of earlier steps are byte-identical, and the new goldens in
+`tests/fixtures/org-elastic-golden/` were captured on the code before the change. Pull request #419.
+
+- **The bulk singles on the model entry, in a request chain.** Until now the edge's `ElasticBulkAsync` read the bulk request into a
+  mirror of its own, set aside the model single that `ElasticBulkMessages.ExecuteAsync` handed it, and ran each target as an SDK
+  single through the edge's own message switch, with a new mirror per single. Now it reads the request into one mirror, builds one
+  chain over it (`ModelRequestChain.Over(SdkMirror)`, new in `Xrmd.Pipeline`'s `Sdk/ModelRequestChain.Sdk.cs`; a null mirror is an
+  `ArgumentNullException`), and for each target:
+  1. reads the caller's target in again (`mirror.In`): a step of an earlier target may have changed in place a value this target
+     shares after the bulk was read, and the mirror's rule is "always `In` before `Out`", so the model is current, as the fresh
+     read of each SDK single made it;
+  2. runs the single's checks on the model (`OrganizationService.ValidateBulkSingle`, SDK-free: the migration lock, then for a
+     Create, an Update or an Upsert the validation of its `Target` in place, as a Create for an Upsert; nothing more for a Delete),
+     the checks the switch made for a single, with the same texts, and writes the target out after them in a `finally`
+     (`mirror.Out`), so the validation's in-place changes (an id filled from a key, a `partitionid` appended, calculated values
+     removed) land in the caller's object also when it throws, as before;
+  3. runs the model single through the pipeline's model entry on the chain (`RunAsync(Request, ModelRequestChain?, …)`): the entry
+     pairs it with today's typed request (`CreateRequest`, `UpdateRequest`, `UpsertRequest`, `DeleteRequest`) and writes its
+     `Target` out into the caller's own `Entity` or `EntityReference`.
+
+  The chain, rather than registering the mirror on each single, is the pipeline's documented mechanism for consecutive model
+  requests that share SDK objects (S.2e4c2), and it keeps the sharing visible on `InvocationContext.Chain`. A value several rows share
+  stays one instance, and a step's in-place change to it is seen by the later rows, as before. The edge reads the responses back as
+  before (the SDK twin of each model answer, the typed bulk response from `BulkTargets.Response`, the session token of the last
+  write); the singles' SDK responses are now the pipeline's own typed responses instead of the switch's rebuilt ones, and the bulk
+  response reads only their id, their session token and, for UpsertMultiple, `RecordCreated` and `Target`. The model single carries
+  `Target` and the `partitionId` parameters only, as the SDK single did.
+- **The stored partition.** `OrganizationService.StoredPartitionAsync(string, Guid, …)`, public, moved to the SDK-free
+  `OrganizationService.cs`: it reads the model table (`CoreOperations.TableOf`, with the same texts as before), answers null for a
+  standard table, and otherwise reads the partition with the model `ElasticRecords.StoredPartitionAsync`.
+- **The rollup `Target`.** The edge reads a `CalculateRollupField` request into a mirror of its own, normalises a `RecordReference`
+  `Target` with the model `CoreOperations.NormalizeRollupTarget(RecordReference)` and writes it out, so the caller's
+  `EntityReference` gets the id filled from a key as before; then it runs the request it read (`RunCrossedAsync`, split out of
+  `RunAsync(OrganizationRequest, …)`). The model member changes the reference only after every check, so a refused key leaves the
+  caller's reference as it is. The SDK `CoreOperations.NormalizeRollupTarget(EntityReference)` is removed.
+- **The edge's helpers.** `CarryParameters`, `CarrySessionToken` and `NeedsKey` are private members of `OrganizationService.Sdk.cs`,
+  with their bodies; `NeedsKey` takes the model table. `Sdk/Elastic.Sdk.cs` is removed with the SDK `ElasticRecordKey.Of` and
+  `Normalize`, the SDK `ElasticRecords.StoredPartitionAsync(DataSession, EntityMetadata, …)` and the three helpers, and
+  `ElasticRecordKey` and `ElasticRecords` are no longer `partial`.
+- **The tests.** No existing assertion changes and no golden is regenerated. `ElasticMessageProbeTests.EnsureCosmosTableAsync`
+  became `internal` so that the new probes reuse the table. New: `OrgElasticEdgeProbeTests` (`Bulk_singles_are_todays`,
+  `Rollup_targets_are_todays`, `Stored_partitions_are_todays`, `Key_references_are_todays`, then
+  `Bulk_singles_share_one_model_value`, which checks that the rows of a bulk request share one model value, and
+  `Elastic_sdk_half_is_gone`, which checks by reflection that the SDK members and the file are gone) and
+  `ModelRequestChainTests.A_chain_over_a_mirror_crosses_out_with_it`.
+- **What the probes pinned.** `tests/fixtures/org-elastic-golden/` holds four files, each case as the administrator or as a caller
+  who is no member of the organization:
+  - `bulk.txt`: a shared choice changed in place by a post-operation step of the first row (the first row is stored with the old
+    value, the second with the new one, and the caller's entities still hold one instance); an invalid first target with a valid
+    second one; an UpdateMultiple by key whose first target is invalid (the caller's `Entity` holds the id from its key after the call,
+    but no `partitionid` attribute: an Update by key keeps the partition as a key attribute only); a DeleteMultiple by key; the bulk
+    request's optional parameters (a single's step sees `Target` and `partitionId` only); a null target (refused before any
+    single); and the bulk request in a change set.
+  - `rollup.txt`: a standard table by key and by id, an elastic primary-id key with and without a stored row, a key whose id
+    differs from the id given, a key attribute that is not a key, an unknown table, upper-case table names (refused as unknown:
+    table names are logical names, which are lower case) and a `Target` that is an `Entity`.
+  - `partition.txt`: a standard table, a missing row, rows in two partitions and without one, an unknown table and upper-case names.
+  - `keys.txt`: Retrieve and Delete by id with the `partitionId` parameter, by key, of an unknown table and of upper-case names.
+
+  One difference from Dataverse is pinned as it is: through the organization service, a Delete by alternate key of a standard
+  table's row answers 404 (`<table> With Id = 00000000-… Does Not Exist`) instead of the explicit key refusal a Retrieve by key
+  gives; it is now listed in [Known issues](../../known-issues.md#known-issues). No other divergence was found.
+- **Counts and cost.** The SDK usage count of Core goes from 17 to 16 (`Sdk/Elastic.Sdk.cs` removed); Pipeline stays 20
+  (`ModelRequestChain.Sdk.cs` was already an SDK file) and every other project as before; `tests/fixtures/sdk-free-assemblies.json`
+  is unchanged. An elastic bulk target is read in once more and written out twice (after its validation and at the model entry)
+  instead of being read into two fresh mirrors (validation and run), about the same work; a `CalculateRollupField` through the
+  service reads its `Target` into one mirror instead of converting it twice. The tests gain `OrgElasticEdgeProbeTests`.
+  The budget is the CI integration shards within 10% of the S.2f5a pull request run (#417), sum and slowest shard.
+
+### The `CoreSdkBridges` members on the model (S.2f5c)
+
+S.2f5c removes four of the five members of `CoreSdkBridges` (`src/Xrmd.Core/Sdk/CoreSdkBridges.cs`): `Paging`, `EntityChanges`,
+`NestedResponse` and `ReadQuery`. `JobQueryData` stays as the last member until S.2i. It is the third and last part of S.2f5, so
+S.2f5 is done. Nothing changes for an SDK caller: every response (CLR type, `ResponseName`, each result's name, value and type, the
+instances it shares with the request), every fault (type, code, status, text and which check comes first), every stored row, every
+plug-in step context, every webhook body and queued job context, and every change to the caller's own objects stays as it was. This
+holds through every door that reaches the four members: the SDK clients, SOAP, the Web API (the audit functions,
+RetrieveDuplicates, the delta queries), MCP and the CLI through the organization service, a plug-in's own service call and the
+core's public boundary (`CoreSdkBoundary.ExecuteCoreAsync`). The goldens of earlier steps are byte-identical, and the new goldens in
+`tests/fixtures/sdk-bridge-golden/` were captured on the code before the change. Pull request #420.
+
+- **The top-level rule.** Until now a `PagingInfo` held directly as a request parameter crossed the mirror as its own twin (the
+  mirror twinned paging only inside a query), so the three readers (RetrieveEntityChanges, RetrieveDuplicates and the two audit
+  history reads) made a model copy of it with `CoreSdkBridges.Paging`. Now a *top-level value*, a value directly in a request's
+  `Parameters`, a response's `Results` or a context bag (`InputParameters`, `OutputParameters`, `SharedVariables`) crossed as a
+  whole, that is a *top-level part* (`SdkMessages.IsTopLevelPart`: a `PagingInfo` or `QueryPaging`, a `BusinessEntityChanges` or
+  `RecordChanges`) crosses as a query part does. The mirror twins it by instance and writes the caller's own `PagingInfo` in place
+  on the way out; the converters copy it (the new public `SdkMessages.TopValueToModel` and `TopValueToSdk`, which the copy
+  overloads of `SdkRemoteContext` use for their three parameter bags). `SdkMessages.Fill` of a bag is the top-level fill; the new
+  `FillNested` keeps the former rule for a bag held as a value. The readers take the twin as it is: RetrieveEntityChanges
+  `p as QueryPaging` (any other value is no paging, as before), RetrieveDuplicates `paging as QueryPaging`, the audit reads
+  `value as QueryPaging` or the same "must be a PagingInfo" 400 as before. `SdkTypeNames` maps `QueryPaging` to
+  `Microsoft.Xrm.Sdk.Query.PagingInfo` (and the change page types to their SDK names), so a fault text that prints a value through
+  it prints the same name.
+
+  Only the top level changes. A `PagingInfo` anywhere else (an attribute value, a condition value, a value inside a
+  `ParameterCollection` held as a value, a query's own `PageInfo`, which is already a query part) keeps its rule, so no record,
+  query or nested-bag value changes, and no fault text that prints such a value changes. A step's `InputParameters` still hold the
+  caller's own `PagingInfo` (the twin is that instance), and after the call the caller's `PagingInfo` holds its five members as sent
+  (`QueryPaging` carries all five, and none of the readers writes them). A webhook body or a queued job context that holds a
+  top-level `QueryPaging` or `RecordChanges` is outside what the model writers carry (`ModelSet.CanCarry` is false), so the SDK
+  serializer writes it from the mirror's view, which lends the caller's instance, as before.
+- **The change page twin.** RetrieveEntityChanges used to answer with an SDK `BusinessEntityChanges` that
+  `CoreSdkBridges.EntityChanges` built and that crossed the mirror as its own twin. The model now has its twin,
+  `Xrmd.Model.Records.RecordChanges` (SDK-free; `Changes`, `DataToken`, `MoreRecords`, `PagingCookie`, `GlobalMetadataVersion`),
+  with the items `ChangedRecord` (`NewOrUpdatedEntity`, the twin of `NewOrUpdatedItem`) and `RemovedRecord` (`RemovedItem`, a
+  `RecordReference`, the twin of `RemovedOrDeletedItem`) of the abstract `RecordChange`. `ChangeTracker.ToResponse` builds it: a
+  `ChangedRecord` per new or updated record, then a `RemovedRecord` per deletion (the table name and the id), and the four scalars.
+  The mirror pairs the page as a top-level part and its items as its children, by instance; out, each item's `Type` is set to its
+  kind. A page the model cannot carry whole stays its own twin, so nothing is lost: `SdkRecords.HasChangesTwin` requires exactly a
+  `BusinessEntityChanges` with `Changes` set, `RecordCountLessThanMarv` 0 and no `ExtensionData`, whose every item is exactly a
+  `NewOrUpdatedItem` of type `NewOrUpdated` with an entity or a `RemovedOrDeletedItem` of type `RemoveOrDeleted` with a reference,
+  with no `ExtensionData`. A page held in an attribute or in a nested bag also stays its own twin.
+
+  The rows stay copies. `CoreSdkBoundary.CopyReadResults` now takes RetrieveEntityChanges, as it takes Retrieve,
+  RetrieveMultiple and RetrieveDuplicates, and copies each result with `SdkMessages.TopValueToSdk` (the same as
+  `SdkRecords.ValueToSdk` for every other result). An SDK caller that only reads the page (the organization service, the Web API's
+  delta queries, a plug-in's own call) gets plain `Entity` rows and `EntityReference`s, as the bridge built them, for one copy per
+  row and no mirror pairing. A reader that needs the instances (a stage 40 step, a workflow, `FinishResponse`) writes the model page
+  out through the mirror, which replaces the copy with the twin, so a step's in-place change or replacement page reaches the
+  caller, the webhook body and the queued context as before.
+- **The nested answer.** `QueueMessages` (AddToQueue) read the answer of its nested `queueitem` Create through
+  `CoreSdkBridges.NestedResponse`, which read the SDK twin in when the mirror paired one. That rule now lives in
+  `CoreSdkBoundary.CrudNested`, the one place every nested call of a core message passes (the pipeline's nested call and the
+  public boundary's SDK delegate): after the nested call, when the mirror holds the answer's SDK twin (an unread shell, or the
+  response the pipeline answered after its steps, which a post-operation step may have changed), that twin is read in and returned;
+  otherwise the answer is returned as it is. The answer the core gets is therefore current (the `NestedRequest` summary says so), and
+  `QueueMessages` reads `Results["id"]` directly. AddToQueue still answers the queue item id a post-operation step on the nested
+  Create sets.
+- **The query read.** The core reads the `Query` of a RetrieveMultiple only as a model query definition (`RecordQuery`,
+  `AttributeQuery`, `FetchQuery`); any other value, a missing one included, is the 400 "Required parameter 'Query' of request
+  'RetrieveMultiple' is missing or not a QueryBase." it was before. Every SDK door crosses its query through a mirror, which twins
+  `QueryExpression`, `QueryByAttribute` and `FetchExpression`, and the Web API and the TDS endpoint attach a model query.
+  `CoreSdkBridges.ReadQuery` is removed, and `CoreSdkBridges` holds `JobQueryData` only.
+- **What changes for a model caller.** Four outcomes change for an in-process model caller only (a model request built by
+  xrmverse's own code or a test, run through the pipeline's model entry or `IPipelineCore`). They are xrmverse's in-process API, not
+  Dataverse-visible, and no public door produces them:
+  - a top-level `QueryPaging` reaches a step's `InputParameters` as its `PagingInfo` twin (before, the model object itself); the
+    core still gets the caller's own `QueryPaging`;
+  - the RetrieveEntityChanges answer's `EntityChanges` is a `RecordChanges`, with or without a step (before, the SDK
+    `BusinessEntityChanges`), and carries what a step changed; a page a step replaced with one the model cannot carry whole stays
+    that SDK page;
+  - an SDK query object (a `QueryExpression`, for example) in a model RetrieveMultiple that reaches the core as it is (through
+    `IPipelineCore.ExecuteCoreAsync`, or the model entry without a step) is refused with the 400 above (before, the SDK reader
+    answered it);
+  - a model query definition of the caller's own class gets the 400 "Query type '<class>' is not supported." (before, the
+    "missing or not a QueryBase" 400).
+
+  Fault texts that print a parameter value are unchanged: `DetectDuplicates` (the `SuppressDuplicateDetection` of a Create, which
+  printed the value itself) prints `SdkTypeNames.FullName` of a `QueryPaging` or `RecordChanges`, the name the SDK value printed;
+  the other sites print a fixed name or go through `SdkTypeNames`.
+- **The tests.** No golden is regenerated. Two assertions that pinned a top-level `PagingInfo` as its own twin follow the new rule:
+  `SdkMirrorIdentityTests.Values_the_converters_pass_through_are_their_own_twin` (the model holds a `QueryPaging`; the SDK side
+  gets the same instance back) and `DuplicateEdgeProbeTests.Duplicate_messages_left_the_bridge` (the core sees a `QueryPaging` with
+  `Count` 1 and `PageNumber` 1). `AuditReadProbeTests.EnsureTableAsync` became `internal`, so that the probes reuse its table. New:
+  `SdkBridgeProbeTests` (the five golden probes `Paging_is_todays`, `Change_pages_are_todays`, `Nested_answers_are_todays`,
+  `Queries_are_todays` and `Misplaced_values_are_todays`; then `Top_level_paging_is_one_instance`,
+  `Paging_reaches_the_core_as_a_model_value`, `Change_page_is_one_instance`, `Nested_answers_are_current`,
+  `Queries_are_model_definitions` and `Bridges_left_are_job_data_only`, which also check by reflection that the removed members are
+  gone), `SdkMirrorTopLevelTests` (the top-level rule, paging elsewhere, the copies, the change page twin and the pages that stay
+  their own twin) and the test plug-in `BridgeProbePlugin`.
+- **What the probes pinned.** `tests/fixtures/sdk-bridge-golden/` holds five files:
+  - `paging.txt`: a stage 20 step on RetrieveEntityChanges that leaves `PageInfo`, sets `Count` in place, replaces it with a new
+    `PagingInfo` or with a string (the core reads what the step left; any other value is no paging); page 2 of RetrieveEntityChanges,
+    RetrieveDuplicates and both audit history reads with every paging member set, alike on every door and the model entry, the
+    caller's `PagingInfo` being its own instance with the five members as sent. RetrieveDuplicates and the two audit reads take no
+    step (404 `sdkmessage With Id = … Does Not Exist`).
+  - `changes.txt`: the public members of the three SDK page types; stage 40 steps that leave the page, change it in place, replace
+    it or append an item with a null entity, each followed by a capturing step, a webhook step or a queued asynchronous step: the
+    caller's page, the webhook body and the queued context hold the page as the steps left it.
+  - `nested.txt`: AddToQueue through the organization service, the pipeline and the public boundary, with and without a
+    post-operation step on the nested Create that sets the id, and with a delegate that answers a fixed id and writes nothing.
+  - `query.txt`: a RetrieveMultiple whose `Query` is absent, null or a string: the 400 above.
+  - `misplaced.txt`: a `PagingInfo` and a `BusinessEntityChanges` held where another value is read (a Create's
+    `SuppressDuplicateDetection`, `Target` and attribute value, AddUserToRecordTeam's `Record`, RetrieveMultiple's `Query`,
+    RetrieveEntityChanges' and RetrieveRecordChangeHistory's paging, ExecuteCosmosSqlQuery's `QueryParameters`), and a parameter a
+    Create does not read, replaced or captured by a step.
+
+  Three outcomes are pinned as they are and not yet verified against Dataverse (issue #422): RetrieveDuplicates answers
+  `TotalRecordCount` 0 when `ReturnTotalRecordCount` is true; an organization service Create carries only the parameters a Create
+  reads, so a parameter the caller adds does not reach a step; AddToQueue answers the queue item id a post-operation step on the
+  nested Create sets. No other divergence was found.
+- **Counts and cost.** No SDK usage count changes (Core 16: `CoreSdkBridges.cs` keeps `JobQueryData`; Abstractions 6, Security 4,
+  Pipeline 20, every other project as before), and `tests/fixtures/sdk-free-assemblies.json` is unchanged (`RecordChanges.cs` names
+  no SDK type). At run time a top-level paging is twinned instead of copied (one pairing per request); a change page's rows are
+  still copied once, and written out through the mirror only when observed; each nested call reads one small response in (a
+  cascaded Delete's empty answer included), against a pipeline run per call. The tests gain `SdkBridgeProbeTests` (about 30
+  seconds) and `SdkMirrorTopLevelTests`. The budget is the CI integration shards within 10% of the S.2f5b pull request run (#419),
+  sum and slowest shard.
+
+### The Web API's metadata reads on the model (S.2f6a)
+
+S.2f6a moves every read of a table, column or relationship definition in `src/Xrmd.WebApi`, except those of
+`MetadataController.cs`, from the SDK view of the metadata store to the model the store holds. It is the first part of S.2f6. Nothing
+changes for a caller: every Web API answer (status, the headers a route sets, the body bytes, `$batch` included), the `$metadata`
+document, every fault (code, status, text and which check comes first), every MCP tool answer, every stored row and every
+golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-meta-golden/` were captured on the code before
+the change. Pull request #423.
+
+- **The split of S.2f6.** Measured before the plan, `src/Xrmd.WebApi` has 46 `.cs` files (11,203 lines), 28 of them SDK files.
+  One, `OrganizationSoapEndpoint.cs`, is the SOAP endpoint, which stays SDK-based and moves out of the Web API in S.2i (S.2r1
+  removed it instead). The other
+  27 hold about 685 lines that name an SDK type or read the SDK view, in three kinds of use that change for different reasons and
+  carry different risks:
+
+  | Use | Where | Lines | Risk |
+  |---|---|---|---|
+  | Metadata reads (the SDK view of the store) | 24 files: the OData layer, the entity-set routes, the action and function files | ~190 | `$metadata`, and the JSON wherever a type switch picks the EDM type or the value reader |
+  | Records and messages (`Entity`, `OrganizationRequest`, the typed requests and responses, through the SDK members of `OrganizationService`) | about 25 files | ~420 | the organization service has no public model door yet; the record JSON |
+  | Metadata definitions as JSON (`EntityDefinitions`, the metadata writes) | `MetadataController.cs` | ~80 | the metadata JSON of the Web API, which the SDK serializer writes today |
+
+  That is well over the ~500 lines and ~5 tasks at which earlier items were split, so S.2f6 is split by kind of use, the lowest
+  risk first; each later part is measured again when it is planned:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6a (done) | The metadata reads of every Web API file but `MetadataController.cs`; the OData layer names no SDK type (Web API 28 → 24) |
+  | S.2f6b | A public model door of the organization service, the record JSON on `Record`, and the entity-set routes (`EntitySetController`, `RefController`, `DeltaQuery`, `ElasticEndpoints`, `EntityCollectionJson`, `ODataJson`) |
+  | S.2f6c | The file routes and the actions and functions (`FileEndpoints`, `FileDownloads`, `ActionController`, `FunctionController`, the custom API files, the `*Actions` files, `AuditEndpoints`, `CosmosQueryFunction`, `ExecuteWorkflowAction`); may be split again |
+  | S.2f6d (done) | `EntityDefinitions` and the metadata writes (`MetadataController.cs`) (S.2f6d1: the writes of `MetadataOperations` on the model; S.2f6d2: `MetadataController.cs`) |
+  | S.2f7 | The TDS endpoint |
+
+  Not in S.2f6a: records and messages anywhere; `MetadataController.cs`; MCP's own metadata reads (S.2h; only its calls into the
+  OData layer change, below); the SDK view itself (`Xrmd.Metadata/Sdk/SdkMetadataView.cs`), which other modules use until S.2i.
+- **The rule: the same definitions, read without the view.** Until now each read went from the store to its SDK view
+  (`SdkMetadataView`, a JSON round trip cached per model instance). The view's properties carry the model's values one to one (the
+  converter pairs the classes by the stored `@odata.type`, S.2b1), so a read on the model gives the same answer when each SDK view
+  read is replaced by the store's model read and each SDK class test by the test of its model class:
+
+  | SDK view read | Model read |
+  |---|---|
+  | `GetEntity(name)`, `GetEntity(session, name)`, `GetEntityBySetName(set)` | `GetTable(name)`, `GetTable(session, name)`, `GetTableBySetName(set)` |
+  | `GetAllEntities()` | `GetAllTables()` (the same instances in the same order; the view mapped that list) |
+  | `GetOneToManyRelationships()`, `GetManyToManyRelationships()`, `GetRelationship(name)` | `GetOneToManyDefinitions()`, `GetManyToManyDefinitions()`, `GetRelationshipDefinition(name)` |
+
+  | SDK class | Model class |
+  |---|---|
+  | `StringAttributeMetadata`, `MemoAttributeMetadata` | `TextColumn`, `MemoColumn` |
+  | `IntegerAttributeMetadata`, `BigIntAttributeMetadata`, `DecimalAttributeMetadata`, `DoubleAttributeMetadata`, `MoneyAttributeMetadata` | `IntegerColumn`, `BigIntColumn`, `DecimalColumn`, `DoubleColumn`, `MoneyColumn` |
+  | `BooleanAttributeMetadata`, `DateTimeAttributeMetadata`, `UniqueIdentifierAttributeMetadata` | `BooleanColumn`, `DateTimeColumn`, `UniqueIdentifierColumn` |
+  | `ImageAttributeMetadata`, `FileAttributeMetadata`, `LookupAttributeMetadata` | `ImageColumn`, `FileColumn`, `LookupColumn` |
+  | `EnumAttributeMetadata` (the subtree) | `ChoiceColumnBase` (the subtree) |
+  | `PicklistAttributeMetadata`, `StateAttributeMetadata`, `StatusAttributeMetadata`, `MultiSelectPicklistAttributeMetadata`, `EntityNameAttributeMetadata` | `ChoiceColumn`, `StateColumn`, `StatusColumn`, `MultiChoiceColumn`, `EntityNameColumn` |
+  | any other (`ManagedPropertyAttributeMetadata`, the base for Virtual or CalendarRules) | `ManagedPropertyColumn`, the base `ColumnDefinition` |
+  | `EntityMetadata`, `OneToManyRelationshipMetadata`, `ManyToManyRelationshipMetadata` | `TableDefinition`, `OneToManyRelationship`, `ManyToManyRelationship` |
+
+  A switch keeps its arm order, so the subtree test (`ChoiceColumnBase`) still comes after the arms of its subclasses
+  (`MultiChoiceColumn`, `EntityNameColumn`). Arrays become lists (`Targets is { Count: > 1 }`). A helper the Web API called on SDK
+  definitions is replaced by its model overload in the same class (`ActivitySchema`, `CustomerColumns`, `FileColumns`,
+  `TypeMapping`, `SystemAttributes`, `ElasticTables`, `EntityMetadataExtensions`). A fault text that prints a column's type prints
+  `ColumnDefinition.AttributeType`, whose names equal the SDK `AttributeTypeCode` names (a null prints empty, as before).
+- **The signatures.** The parameter, return and property types change from the SDK classes to their model classes; the member
+  names, the parameter order and every other type stay. This covers `ODataEdmModelBuilder` (`Build` reads `GetAllTables` and
+  `GetOneToManyDefinitions`; `NavigationName`, `NavigationNames` and `FindNavigation` take a `TableDefinition`, a `LookupColumn`
+  and the one-to-many definitions; `IsExposed` and `EdmType` take a `ColumnDefinition`), `ODataExpand` (its `Target` is a
+  `TableDefinition`), `WebApiHiddenAttributes` (`VisibleColumns(TableDefinition)`), `ODataQueryParser` (`Parse`, `ParseSingle`,
+  `ReadPartyExpand` and `ParseFetchXml` take a `TableDefinition`), `ODataJson` and `EntityCollectionJson` (`ToJson`,
+  `ToRecordJson`, `FromJson` and `NavigationOf` take a `TableDefinition` and the one-to-many definitions), `EntitySetController`
+  (`Resolve` answers a `TableDefinition`), `DeltaQuery`, `ElasticEndpoints`, `RefController` (it switches on
+  `GetRelationshipDefinition`: a `ManyToManyRelationship` or a `OneToManyRelationship`) and `FileEndpoints`
+  (`IsNavigationProperty`, `IsImage`). The values the JSON writer and reader handle stay SDK record values (`Entity`, `Money`,
+  `OptionSetValue`, …) until S.2f6b. The 13 action and function files (`AccessActions`, `ActionController`, `AuditEndpoints`,
+  `CustomApiEndpoints`, `CustomApiJson`, `DuplicateDetectionActions`, `EmailActions`, `ExecuteWorkflowAction`,
+  `FunctionController`, `QueueActions`, `RecordTeamActions`, `RolePrivilegeActions`, `RollupActions`) read the model too:
+  `QueueActions.Definition` answers a `TableDefinition`, `CustomApiJson.PrimaryKey` takes one, and `FunctionController` reads
+  the lookups of a table as `LookupColumn`. MCP keeps its own SDK view until S.2h; where it calls a changed member
+  (`McpCall.RecordsAsync`, the query tool and the two `FromJson` calls of the record tools) it passes `view.ToModel()`, which for a
+  view of the store's cache is the store's own instance, and `GetOneToManyDefinitions()`.
+- **Why nothing changes.** The EDM model is built from the same definitions, in the same order, with the same type arms, so
+  `$metadata` is byte-identical; the snapshot is still cached by `store.VersionStamp`, with the custom APIs and the activated
+  actions in the same key. The JSON writer and reader see the same column for the same name and pick the same arm, so record JSON,
+  binds, party lists and every 400 text stay, and the query parser builds the same `QueryModel`. No member of the organization
+  service changes, so no SDK caller, plug-in context, stored row or webhook body is involved. At run time the Web API no longer
+  asks for SDK views; on the first `$metadata` after a metadata change it no longer builds the view of every table, so it does
+  less work, not more.
+- **The tests.** No golden is regenerated and no assertion changes but four, in two tests of `ElasticRoutingTests`. The unit tests that passed an SDK fixture to a changed
+  member (`ODataJsonTests`, `ODataQueryParserTests`, `CustomerNavigationTests`, `ElasticRoutingTests`) and the integration test
+  `ElasticWebApiTests.Bind_by_elastic_key_sets_the_lookup_and_its_partition` pass the store's model table
+  (`store.GetTable(fixture.LogicalName)!`) and `GetOneToManyDefinitions()`; their SDK fixtures and the `FakeStore` stay as they
+  are. Those four assertions checked that `EntitySetController.Resolve` answers the fixture; they now compare
+  with the store's model table, the instance `Resolve` reads, so they keep their meaning. New:
+  - `WebApiMetadataProbeTests` (integration): the seven golden probes `Csdl_is_todays` (on an organization of its own),
+    `Records_are_todays`, `Writes_are_todays`, `Queries_are_todays`, `Routes_are_todays`, `Operations_are_todays` and
+    `Mcp_answers_are_todays`; `Metadata_helpers_answer_alike`, which checks on every column of the live store that the model class
+    and the SDK view's class are a pair of the table above, that their `AttributeType` names are equal and that each helper answers
+    alike on both; and `Odata_layer_names_no_sdk_metadata_type`, which checks by reflection that the 11 types of the OData layer and
+    the entity-set routes name no SDK metadata type in any member.
+  - `ODataModelLayerTests` (`Xrmd.WebApi.Tests`): `Model_layer_reads_each_column_kind` and
+    `Navigations_follow_the_model_relationships`.
+  - `WebApiMetadataViewTests` (`Xrmd.Repository.Tests`): `Web_api_reads_metadata_on_the_model` (no tracked `.cs` file of
+    `src/Xrmd.WebApi` other than `MetadataController.cs` and `OrganizationSoapEndpoint.cs` (removed in S.2r1) names an SDK metadata class or calls an SDK
+    view read, and the four OData layer files use no SDK namespace at all) and `Only_the_metadata_endpoints_use_the_view` (no other such file names `Xrmd.Metadata.Sdk`).
+- **What the probes pinned.** `tests/fixtures/webapi-meta-golden/` holds seven files (its README lists every case):
+  - `csdl.txt`: every `EntityType` and `EntitySet` of `$metadata` on a fresh organization with the probe table `new_f6akinds`,
+    which has one column per kind, a Customer column and a self lookup with the schema name `new_ParentId`: the EDM type per kind,
+    the navigation names that depend on relationships (one per Customer target, the schema name of the self lookup, the activity
+    lookups `regardingobjectid_account_email` and `partyid_contact`, the per-target navigations of
+    `sdkmessageprocessingstep.eventhandler`, `queueitem.objectid`); then the same elements after a text column and a lookup are
+    added (only the `new_f6akinds` elements change), and a POST and a GET that use them.
+  - `records.txt`: a row of every kind by an all-columns GET (with and without the annotations) and by `$select` of each column;
+    `$expand` one and two levels deep; paging; an `email` with its parties and a `queueitem`.
+  - `writes.txt`: per kind a POST with a valid value and one with a value of the wrong JSON type (the 400 names the column's
+    type); the binds of lookups, Customer navigations, the self lookup and the activity parties, and their 400s; the elastic POST,
+    PATCH, GET and DELETE by key and partition, and `CreateMultiple`.
+  - `queries.txt`: `$select`, `$filter`, `$orderby`, `$apply`, `$expand` and FetchXML on the probe table; the hidden column
+    `audit.changedata` and the party list columns of `email` refused in `$select` and in every part of a FetchXML query, and absent
+    from an all-columns GET.
+  - `routes.txt`: `$ref` on one-to-many and many-to-many relationships, the file and image routes, a delta query, the elastic GET
+    by key and partition, and an unknown entity set.
+  - `operations.txt`: the operations that resolve a table by name: an entity-reference parameter, the entity parameter of
+    `CreateMultiple` on an elastic table, a custom API's output `Entity`, InitializeFrom, AddToQueue, AddUserToRecordTeam,
+    CalculateRollupField, RetrieveDuplicates and RetrieveRecordChangeHistory with a known and an unknown table, and a bound action
+    per actions file on an unknown entity set.
+  - `mcp.txt`: MCP's `query` and `create_record` on the same tables.
+
+  Found while probing: a single-valued navigation property used as a path segment (`GET accounts(<id>)/primarycontactid`) answers
+  400, where Dataverse reads the related record (pinned in `routes.txt`), and an ascending `$orderby` puts empty values first on
+  SQL Server and last on PostgreSQL (the probe's ordered rows all hold a value, so the files are the same on both engines); both
+  are now listed in [Known issues and limitations](../../known-issues.md). A PATCH of a party list column of an `email` answers a 400
+  whose text leaves the bind name empty (tracked in issue #424). `$expand` of a Customer navigation (400, see
+  [Supported queries](queries.md)) and date-only columns as `Edm.DateTimeOffset` were already documented.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 28 → 24 (`ODataEdmModelBuilder.cs`, `ODataExpand.cs`, `ODataQueryParser.cs`
+  and `WebApiHiddenAttributes.cs` name no SDK namespace any more); the action and function files keep record and message types, so
+  their count does not change; `Xrmd.Mcp` stays 8 and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is
+  unchanged: the Web API still references the SDK. At run time the Web API reads the model the store already holds instead of
+  asking for SDK views, so it does less work. The tests gain `WebApiMetadataProbeTests` (about 20 seconds on SQL Server, 12 of them
+  for the own-database `$metadata` case), `ODataModelLayerTests` and `WebApiMetadataViewTests`. The budget is the CI integration
+  shards within 10% of the S.2f5c pull request run (#420), sum and slowest shard.
+
+### The organization service's model door and the record JSON on the model (S.2f6b1)
+
+S.2f6b1 gives the organization service a public door that takes and answers the model's own requests for the record
+messages, moves the Web API's record JSON (`ODataJson`, `EntityCollectionJson`) to the model records, and puts the
+entity-set routes (`EntitySetController`) on that door. It is the first part of S.2f6b. Nothing changes for a caller: every
+Web API answer (status, the headers a route sets, the body bytes, `$batch` included), every fault (code, status, text and
+which check comes first), every plug-in context, webhook body and queued job context, every MCP tool answer, every stored
+row and every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-record-golden/` were
+captured on the code before the change. Pull request #425.
+
+- **The split of S.2f6b.** Measured before the plan, the six files of S.2f6b hold 1,939 lines, about 120 of them naming an
+  SDK record or message type: `EntitySetController.cs` 743 (31), `ODataJson.cs` 544 (42), `DeltaQuery.cs` 262 (13),
+  `ElasticEndpoints.cs` 198 (17), `RefController.cs` 143 (13) and `EntityCollectionJson.cs` 49 (2). They reach the
+  organization service through its SDK members on nine message paths (Create, Retrieve, Update, Upsert, Delete, the Web API
+  query, Associate and Disassociate, RetrieveEntityChanges, the four bulk messages), and each path needs a model door that
+  repeats the SDK edge's checks. The JSON writer and reader have 13 call sites outside the six files (MCP 3, the action and
+  function files 10), and the flow connector calls 3 internals of `EntitySetController`. That is well over the ~500 lines
+  and ~5 tasks at which earlier items were split, so S.2f6b is split by message path, the most used and simplest first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6b1 (done) | The model door for Create, Retrieve, Update, Upsert, Delete and the query; `ODataJson` and `EntityCollectionJson` on the model records, with SDK shims for the callers not moved; `EntitySetController` on the door and the model JSON (Web API 24 → 22) |
+  | S.2f6b2 | The door for Associate, Disassociate, RetrieveEntityChanges and the four bulk messages (the elastic fan-out on the model); `RefController`, `DeltaQuery` and `ElasticEndpoints` on the door |
+
+  The single-record messages and the query share one shape (one request, one pipeline run, the SDK edge's checks, then the
+  run), carry every row the Web API writes and need the record JSON. The S.2f6b2 paths each carry rules of their own (the
+  relationship forms, the change pages, the bulk chain) and none of them needs more of the JSON than S.2f6b1 moves. Not in
+  S.2f6b1: the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the action and function files keep
+  calling them); `RefController`, `DeltaQuery` and `ElasticEndpoints`, except two model overloads added to `ElasticEndpoints`
+  (below); `MetadataController.cs` (S.2f6d).
+- **The door.** It lives in the SDK-free `src/Xrmd.Core/OrganizationService.cs`. For each message it answers with the same
+  faults as the SDK edge's branch for that message, with the same texts, and runs the request as every SDK member does (the
+  change-set session, the pipeline's model entry). Without a mirror registered for the request, the model entry
+  pairs it with today's typed SDK request of its name, so a step sees the same typed request (`CreateRequest`,
+  `RetrieveRequest`, …) with the same parameters as through the SDK edge; the door builds each request with its parameters in
+  the order the SDK edge sets them, so `InputParameters` keep their order:
+
+  | Message | What the door reads (as the SDK edge) | Request built | Answer |
+  |---|---|---|---|
+  | Create | `Target` (a `Record`) and its values, as for a create; `SolutionUniqueName`; `SuppressDuplicateDetection`; `partitionId` | `Target`; `SolutionUniqueName` when a non-empty string; `SuppressDuplicateDetection` when present; `partitionId` when present | `id` and, when the run answered one, the session token |
+  | Retrieve | `Target` (a `RecordReference`, by key or by id); `ColumnSet` (a `ColumnSelection`); `UnMaskedData` (refused when true); `partitionId` (key path) | `Target`, `ColumnSet`, then `partitionId` when present (key path) | `Entity`, the model record |
+  | Update | `Target` and its values, as for an update; `SuppressDuplicateDetection`; `partitionId` | `Target`, `SuppressDuplicateDetection`, `partitionId` | the session token when answered |
+  | Upsert | `Target`; on an elastic table the create-only refusal and the values as for a create; `SuppressDuplicateDetection` (standard tables); `partitionId` | `Target`, `SuppressDuplicateDetection` (standard tables), `partitionId`; marked create-only when asked | `RecordCreated` and `Target` |
+  | Delete | `Target`, by key or by id; by id, the uninstall of a managed solution when the row is one (as before) | `Target`, `partitionId` (key path) | none |
+  | Query | a null query | as before | the `RecordCollection` |
+
+  The migration lock and the change-set rules apply to each message as at the SDK edge.
+
+  Any other message name is refused with `NotSupportedException` ("The model door of the organization service does not take
+  '<name>' yet: use the SDK member.") before any check; S.2f6b2 adds its messages. Only in-process callers reach the door, and
+  the entity-set routes send only the door's names (below), so no public route reaches that refusal. The checks the door
+  shares with the SDK edge became SDK-free private members of `OrganizationService.cs` that the SDK edge calls too, with their
+  bodies unchanged (the change-set refusal by request name, the key test, the copy of `partitionId`). The door's public members:
+  - `ExecuteAsync(Request, CancellationToken)`: the switch of the table above; names are compared ordinal, as the SDK switch
+    compares them.
+  - `UpsertAsync(Record target, bool createOnly, bool? suppressDuplicateDetection, CancellationToken)`: an `Upsert` with
+    `Target` and, when not null, `SuppressDuplicateDetection`, create-only when asked (the Web API's PATCH).
+  - `RetrieveRecordsAsync(QueryModel, CancellationToken)`: the model twin of the SDK `RetrieveMultipleAsync(QueryModel)`,
+    which stays; it answers the `RecordCollection`.
+  - `DeleteRecordAsync(string entityName, Guid id, CancellationToken)`: the Delete by id, the body the SDK
+    `DeleteAsync(string, Guid)` had, on a model request; the SDK member now calls it, and its callers do not change.
+
+  Answers read after a post-operation step are current: the model entry answers the model response the pipeline pairs with
+  its typed SDK response, refilled from the steps' `OutputParameters` when a step read it, and the rows of a read are the
+  core's own records. One exception, until S.2i: the pipeline builds the answer of a standard `Upsert` as a typed SDK response
+  and leaves the model response unread, so the door reads that answer in through a private helper in the SDK half of
+  `OrganizationService` (`Sdk/OrganizationService.Sdk.cs`), with the mirror the model entry registered for the request, the
+  same way the pipeline's own standard Upsert does. `OrganizationService.cs` names no SDK type; the door depends on that helper,
+  as its run already depends on the pipeline's SDK half.
+- **The record JSON on the model, and its shims.** `ODataJson` and `EntityCollectionJson` are now `public static partial`
+  classes. `src/Xrmd.WebApi/ODataJson.cs` and `EntityCollectionJson.cs` name no SDK type; `src/Xrmd.WebApi/Sdk/RecordJson.Sdk.cs`
+  holds the SDK half of both. The writer and the reader keep their arms and their order; each SDK value test became the test of
+  its model twin:
+
+  | SDK value | Model value |
+  |---|---|
+  | `Entity`, `EntityReference`, `EntityCollection` | `Record`, `RecordReference`, `RecordCollection` |
+  | `AliasedValue` (`EntityLogicalName`, `AttributeLogicalName`, `Value`) | `AliasedColumnValue` (the same names) |
+  | `Money`, `OptionSetValue`, `OptionSetValueCollection` | `MoneyValue`, `ChoiceValue`, `ChoiceValues` |
+  | `KeyAttributeCollection` | `Dictionary<string, object?>` (`RecordReference.KeyAttributes`, `Record.KeyAttributes`) |
+  | `Entity.RowVersion`, `FormattedValues`, `GetAttributeValue<T>` | `Record.RowVersion`, `FormattedValues`, `GetValue<T>` |
+
+  The model members are `ToJson(Record, …)` and the internal `ToRecordJson(Record, …)` (the same parameters as before),
+  `ReadRecord(JsonObject, TableDefinition, IMetadataStore, bool replacePartyLists)`, which answers a `Record` (party lists as a
+  `RecordCollection` of `activityparty`, an elastic bind as a `RecordReference` with its id and key attributes), the internal
+  value switch `ValueJson`, and `EntityCollectionJson.ToJson(RecordCollection, …)`. The SDK shims keep their signatures, so no
+  caller and no test changes: `ToJson(Entity, …)`, `ToRecordJson(Entity, …)` and `EntityCollectionJson.ToJson(EntityCollection,
+  …)` convert with `SdkRecords.ToModel` and call their model twin, `FromJson(…)` answers `ReadRecord(…).ToSdk()`, and
+  `ToJsonValue(object?)` keeps its body on SDK values. Who still calls them, and until when: `DeltaQuery` (S.2f6b2), the
+  action and function files, including `ActionController`, `QueueActions`, `DuplicateDetectionActions`, `AuditEndpoints` and the
+  three callers of `ToJsonValue` (`CustomApiJson`, `FunctionController`, `RollupActions`) (S.2f6c), and MCP's query and record tools (S.2h). Each shim goes with its last caller.
+- **The entity-set routes on the door.** Every route of `EntitySetController` keeps its checks, texts and order; only the
+  types and the calls change, and the file names no SDK type:
+  - POST reads the body with `ReadRecord` and sends a `Create` (with `SolutionUniqueName` and `SuppressDuplicateDetection` as
+    before) through `ExecuteAsync`; the session token is set by a new model overload `ElasticEndpoints.SetSessionToken(HttpContext,
+    Response)`.
+  - PATCH reads with `replacePartyLists: true`; an elastic key is set as `Record.KeyAttributes` by the new
+    `ElasticEndpoints.RecordKey` (the primary key, then `partitionid`); the standard upsert goes through `UpsertAsync`, the
+    elastic and `If-Match` update as an `Update` through `ExecuteAsync`.
+  - DELETE sends an elastic `Delete` by key through `ExecuteAsync`, and a standard one through `DeleteRecordAsync`.
+  - GET runs queries and FetchXML through `RetrieveRecordsAsync` and reads one row with a `Retrieve` (a `ColumnSelection`,
+    with `versionnumber` appended last as `ColumnSet.AddColumn` appended it). A standard GET by id now goes through the door's
+    Retrieve branch where it called the SDK `RetrieveAsync(string, Guid, ColumnSet)`; the branch's extra checks do nothing for
+    this request (it carries no `UnMaskedData`, a Retrieve passes the migration lock and is no own-transaction message).
+  - The requests the file builds are made in one place, from a private enumeration of the door's names (`Create`,
+    `Retrieve`, `Update`, `Delete`), so a route can never send a name the door refuses.
+  - The flow connector's internals (`CreateInternalRowAsync`, `DeleteInternalRowAsync`, `SnapshotAsync`) run a model `Create`
+    or `Delete` through the pipeline's model entry with the same invocation context, and read a row with the core's
+    `RetrieveRecordAsync` and the model writer. Their signatures name no SDK type and do not change, so the connector does not
+    change.
+- **Why nothing changes.** The door answers with the same faults as the SDK edge, with the same texts, and the model entry hands
+  the steps the same typed request with the same parameters, so faults, plug-in contexts, webhook bodies and queued contexts
+  stay; the core runs the same code on the same model request. The writer and the reader see the same column and pick the
+  same arm on the twin of the same value, so every JSON body, 400 text and stored row stays; attribute order is the record's
+  (the SDK copy of a read is made in the record's order, so the JSON written from the record has the order written from the
+  copy before). No SDK member of the organization service changes its behaviour, so SOAP, MCP, the CLI and every SDK caller
+  are untouched. At run time a Web API write builds a model request instead of an SDK request the edge read in, and a read
+  writes the core's records instead of the SDK copies the boundary still makes for the steps: the same work; the JSON writer
+  itself costs the same.
+- **The tests.** No golden is regenerated and no existing test changes. New:
+  - `WebApiRecordProbeTests` (integration): the six golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays`, `Values_are_todays`, `Queries_are_todays` and `Internal_rows_are_todays`, captured before any change;
+    `Entity_set_routes_name_no_sdk_type`, which checks by reflection that no member of `EntitySetController` and of its nested
+    and compiler-made types (closures, state machines) names an SDK type; and `Entity_set_routes_send_only_door_messages`,
+    which checks that the names the routes send are exactly the four door names and that each passes the door's name filter.
+  - `OrganizationModelDoorTests` (integration): `Door_answers_like_the_sdk_edge` runs each case through the door and through
+    the SDK member and compares the outcome, the dumps of steps at 10, 20 and 40, the webhook bodies and the stored rows (the
+    contexts, faults and steps cases, and the migration-lock cases on an organization of its own); `Door_takes_only_its_messages`
+    and `Door_names_no_sdk_type`.
+  - `RecordJsonTests` (`Xrmd.WebApi.Tests`): `Writer_writes_each_model_value` and `Reader_reads_the_model_twins`, against the
+    JSON of `values.txt` and of today's SDK writer.
+  - `WebApiRecordModelTests` (`Xrmd.Repository.Tests`): `Record_json_is_sdk_free` (`ODataJson.cs`, `EntityCollectionJson.cs`
+    and `EntitySetController.cs` use no SDK namespace) and `Entity_set_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-record-golden/` holds six files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each message the routes send: POST with `MSCRM.SolutionUniqueName` and `MSCRM.SuppressDuplicateDetection`,
+    PATCH as upsert (creating, updating, `If-Match: *`, `If-None-Match: *`), GET by id, of the collection and with FetchXML,
+    DELETE; on the elastic table POST, PATCH, GET and DELETE by key and partition.
+  - `steps.txt`: a pre-operation step that sets a column on Create and Update, and a post-operation step that adds a column
+    to the answer of Retrieve and RetrieveMultiple (with `$select`, `$expand` and FetchXML) or replaces it.
+  - `faults.txt`: pairs of inputs that differ by one, each answered by the check that comes first; a change set with an
+    elastic write; the same inputs through the organization service's SDK members.
+  - `values.txt`: every arm of the JSON writer's value switch, the record writer, the collection writer and the reader.
+  - `queries.txt`: FetchXML with a link and with aggregates, `$apply`, `$expand` with a secured column, paging and counts.
+  - `internal.txt`: the flow connector's subscription rows, notifications and snapshots, and the DELETE of an unmanaged
+    `solution` row.
+
+  Found while probing, and now listed in [Known issues and limitations](../../known-issues.md): an elastic write in a `$batch`
+  change set answers 400 and nothing of the change set is kept; `partitionId` on a standard table is a 400 on a Web API GET or
+  DELETE of a row, while the organization service's `Retrieve` and `Create` accept it and ignore it. Three refusals that the
+  topic pages already described are listed there too: `UnMaskedData` (see [Field-level security](../administrator/field-security.md#known-limits)),
+  `If-None-Match: *` on an elastic table (see [Elastic tables](elastic-tables.md#writes)) and a step on `Upsert` that names a
+  standard table (see [Plug-ins](plugins.md#steps-on-createmultiple-and-updatemultiple)). Three answers are not yet checked
+  against Dataverse (tracked in issue #426): `If-Match` together with `If-None-Match` answers 400, FetchXML records carry no
+  `@odata.etag`, and a PATCH as upsert that creates answers without `OData-EntityId` or `Location`.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 24 → 22 (`ODataJson.cs`, `EntityCollectionJson.cs` and
+  `EntitySetController.cs` name no SDK namespace any more; `Sdk/RecordJson.Sdk.cs` is new); `Xrmd.Core` stays 16
+  (`OrganizationService.cs` stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is
+  unchanged: the Web API still references the SDK. At run time the routes do the same work (above). The tests gain
+  `WebApiRecordProbeTests` (about 9 seconds on SQL Server, 7.5 on PostgreSQL, no organization of its own),
+  `OrganizationModelDoorTests` (about 15 to 18 seconds on SQL Server, with one organization of its own for the migration-lock
+  cases), `RecordJsonTests` and `WebApiRecordModelTests`. The budget is the CI integration shards within 10% of the S.2f6a
+  pull request run (#423), sum and slowest shard.
+
+### Relations and change pages on the organization service's model door (S.2f6b2a)
+
+S.2f6b2a lets the organization service's model door take Associate, Disassociate and RetrieveEntityChanges, and puts the
+Web API's `$ref` routes (`RefController`) and its delta queries (`DeltaQuery`) on that door. It is the first part of S.2f6b2.
+Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body bytes, `$batch` included),
+every fault (code, status, text and which check comes first), every plug-in context, webhook body and queued job context,
+every MCP tool answer, every stored row and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-relation-golden/` were captured on the code before the change. Pull request #427.
+
+- **The split of S.2f6b2.** Measured before the plan, the three Web API files of S.2f6b2 hold 623 lines, 37 of them naming
+  an SDK record or message type: `ElasticEndpoints.cs` 218 (14), `DeltaQuery.cs` 262 (10) and `RefController.cs` 143 (13).
+  They reach the organization service on paths of different weight. Associate, Disassociate and RetrieveEntityChanges take
+  the SDK edge's default branch, one pipeline run of the caller's own request, and the model already has every value they
+  carry (`RecordReference`, `RecordReferenceCollection`, `RelationshipName`, `ColumnSelection`, `QueryPaging`,
+  `RecordChanges`). The four bulk messages take two paths: the standard path (the targets prepared, each target validated,
+  then one run) and the elastic fan-out (a loop of single requests on a request chain, whose answer is built from the singles'
+  responses). Neither the preparation of the targets nor that answer has a model twin yet, and `ElasticEndpoints.ToRequest` is
+  a public reader that answers typed SDK requests. So S.2f6b2 is split by path, the single-run messages first:
+
+  | Part | Scope |
+  |---|---|
+  | S.2f6b2a (done) | The door takes Associate, Disassociate and RetrieveEntityChanges; `RefController` and `DeltaQuery` on the door (Web API 22 → 21) |
+  | S.2f6b2b | The door takes the four bulk messages (the standard path and the elastic fan-out on the model, with model twins of the target preparation and of the fan-out's answer); `ElasticEndpoints` on the door, `ToRequest` kept as an SDK shim for its tests |
+
+  The three messages of S.2f6b2a have the S.2f6b1 shape (the SDK edge's checks, then one run of one request) and need no new
+  model member. The bulk path carries rules of its own (two branches, a request chain, per-target faults, two missing model
+  twins, a public SDK-typed reader), so it gets a plan, probes and a gate of its own. Not in S.2f6b2a: `ElasticEndpoints` and
+  the bulk messages of the door (S.2f6b2b); the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the
+  action and function files keep calling them); `MetadataController.cs` (S.2f6d).
+- **The door's three new messages.** On the code before the change, the SDK edge sends all three names to its default
+  branch: the migration lock and the change-set rules, and one run of the caller's request. The door copies that branch. It
+  adds the three names to its name filter (compared ordinal, as the S.2f6b1 names) and to its switch:
+
+  | Message | Checks | Request run | Answer |
+  |---|---|---|---|
+  | Associate, Disassociate | the migration lock and the change-set rules, as for every door message | the caller's model request itself, with its parameters in the caller's order | the model entry's response as it is (no result) |
+  | RetrieveEntityChanges | the same | the same | the model entry's response as it is: `EntityChanges` holds the page, a `RecordChanges` whose rows are the core's own records, refilled from the steps' `OutputParameters` when a step read it; a page a step left with no model twin stays the SDK object it is (below) |
+
+  The door runs these requests as it runs every other message (the change-set session, the pipeline's model entry), so a
+  step sees the same typed request with the same parameters as through the SDK edge, and the faults are the same, with the
+  same texts, in the same order. Any other name keeps the S.2f6b1 `NotSupportedException` with its text unchanged; S.2f6b2b
+  adds the bulk names. The door's XML documentation lists the eight names it takes. No public member is added:
+  `OrganizationService.ExecuteAsync(Request, CancellationToken)` takes the three names, and nothing else in `src/Xrmd.Core`
+  changes.
+- **The `$ref` routes on the door.** Every check, text and order of `RefController` stays; only the types and the call
+  change, and the file names no SDK type:
+  - the target, the `@odata.id` reference and the related reference of a DELETE by key are `RecordReference`s;
+    `RefController.ParseReference(IMetadataStore, string)` answers a `RecordReference` (its callers read `LogicalName` and
+    `Id`, which the model type has, so `RefRoutingTests` does not change);
+  - the requests are made in one place, from a private enumeration of the door's names (`Associate`, `Disassociate`), with
+    `Target`, `Relationship` (a `RelationshipName`) and `RelatedEntities` (a `RecordReferenceCollection`) in the order the SDK
+    request set them, and sent through `ExecuteAsync(Request, CancellationToken)`; the answer is not read, as before.
+- **The delta queries on the door, and the page reader.** Every check, text, header and link of `DeltaQuery` stays:
+  - the request is made in one place, from a private enumeration with the one name `RetrieveEntityChanges`, with
+    `EntityName`, `DataVersion` (present, null on a first sync), `PageInfo` (a `QueryPaging` with the page size, the page
+    number and the paging cookie) and `Columns`, in the order a step sees them today;
+  - the columns are a `ColumnSelection` (the `$select` columns, the visible columns, or all columns), and `/$count` reads the
+    primary id column only, as before;
+  - the updated rows are written by the model `EntityCollectionJson.ToJson(RecordCollection, …)` of S.2f6b1, and the
+    deletions are read from the removed items' ids.
+
+  `DeltaQuery` is now an `internal static partial` class. `DeltaQuery.cs` names no SDK type; its SDK half,
+  `src/Xrmd.WebApi/Sdk/DeltaQuery.Sdk.cs`, holds one member, `PageOf(object?)`, which reads the change page the door
+  answers: a `RecordChanges` as it is; an SDK change page, which a post-operation step can leave with no model twin (an item
+  with a null record, a value the model page does not carry, a type of the step's own), copied into a new `RecordChanges` item
+  by item with its token, paging cookie and `MoreRecords`; a page whose list of changes is null fails, as before, with the
+  same 500. The rest of the route runs on the model page as it ran on the SDK page, so such a page answers what it answered
+  before in every case the probes pin. A shim rather than a refusal, because those pages are reachable today through a
+  step, and refusing them would turn some of today's answers into errors. The shim goes with S.2i, when a step can no
+  longer leave an SDK page.
+- **Why nothing changes.** The door runs the SDK edge's branch for these names, with the same checks in the same order, and
+  runs the caller's request itself, so the steps see the same typed request with the same parameters, and faults, plug-in
+  contexts, webhook bodies and queued contexts stay. The routes build the same request with the same parameters in the same
+  order, and write the same JSON from the twin of the same page (the model writer was shown equal to the SDK writer in
+  S.2f6b1). No SDK member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At
+  run time a route builds a model request instead of an SDK request the edge read in, and the delta writes the core's
+  records instead of the copies the boundary still makes for the steps: the same work.
+- **The tests.** No golden is regenerated. One existing line changes: `OrganizationModelDoorTests.Door_takes_only_its_messages`
+  named `Associate` among the names the door refuses; it now names `Assign`, which the door still refuses, and its summary
+  lists the eight names the door takes. The test plug-in `BridgeProbePlugin` gains two modes, `related|add` and
+  `relationship|replace`, for steps at stage 20 of Associate; no existing mode changes. New:
+  - `WebApiRelationProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Pages_are_todays`, captured before any change; `Ref_and_delta_routes_name_no_sdk_type`, which
+    checks by reflection that no member of `RefController` and `DeltaQuery` (and of their nested and compiler-made types)
+    names an SDK type, `PageOf` excepted; and `Ref_and_delta_routes_send_only_door_messages`, which checks that the names the
+    routes send pass the door's name filter and that the door answers each with the 400 of a missing parameter, never the
+    refusal of a name it does not take.
+  - `OrganizationRelationDoorTests` (integration): runs each case through the door and through the SDK member and compares
+    the outcome, the request after the call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the
+    stored links and lookups (the contexts, faults and steps cases, and the migration-lock cases on an organization of its own).
+  - `DeltaPageTests` (`Xrmd.WebApi.Tests`): `PageOf` on a model page, on an SDK page, on an item of no known kind, on a page
+    with no list of changes and on a value that is no change page.
+  - `WebApiRelationModelTests` (`Xrmd.Repository.Tests`): `RefController.cs` and `DeltaQuery.cs` use no SDK namespace and
+    build only door requests, and the shim file declares only `PageOf`.
+- **What the probes pinned.** `tests/fixtures/webapi-relation-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each message the routes send: the `$ref` POST and DELETE (by key and with `$id=`) on an N:N, a 1:N, and the
+    `systemuserroles_association` and `teammembership_association` relationships; a first sync, a delta with an update and a
+    deletion, both pages of a delta read one row at a time, and `/$count` of a delta. It shows the parameters of each message
+    in the order a step sees them: `Target`, `Relationship`, `RelatedEntities`; `EntityName`, `DataVersion`, `PageInfo`,
+    `Columns`.
+  - `steps.txt`: a pre-operation step that appends a related record or replaces the relationship of an Associate, and a
+    post-operation step that changes, drops, replaces or extends the change page of RetrieveEntityChanges, each read by a
+    delta with and without `$select` and by `/$count`.
+  - `faults.txt`: pairs of inputs that differ by one, each answered by the check that comes first; a `$batch` change set
+    with a `$ref` POST; the same messages through the organization service's SDK members under the migration lock and in a
+    change set.
+  - `pages.txt`: a secured column, a `$select` naming the party list column `to` of `email` or a column the table does not
+    have, a row created and deleted between two tokens, rows whose primary column is null, formatted values, and
+    `$count=true` on a delta and a first sync.
+
+  Found while probing: the row "Elastic table writes in a change set" of [Known issues and limitations](../../known-issues.md)
+  now says which requests the refusal looks at: a `$ref` POST on a 1:N relationship from a standard table to an elastic table
+  is not refused in a change set. Three answers are not yet checked against Dataverse (tracked in issue #428, to be
+  verified against Dataverse): a `$ref` DELETE of a pair that is not linked answers 204, the messages registered steps see
+  for a `$ref` on a 1:N relationship, and that `$ref` POST in a change set.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 22 → 21 (`RefController.cs` and `DeltaQuery.cs` name no SDK
+  namespace any more; `Sdk/DeltaQuery.Sdk.cs` is new); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and
+  every other project as before. `tests/fixtures/sdk-free-assemblies.json` is unchanged. At run time the routes do the same
+  work (above). The tests gain `WebApiRelationProbeTests` (about 10 to 15 seconds on SQL Server on a fresh database, most of
+  it making its tracked table, and about 3 seconds once the table exists; about 8 to 10 seconds on PostgreSQL; no
+  organization of its own), `OrganizationRelationDoorTests` (one organization of its own for the migration-lock cases),
+  `DeltaPageTests` and `WebApiRelationModelTests`. The budget is the CI integration shards within 10% of the S.2f6b1 pull
+  request run (#425), sum and slowest shard.
+
+### The bulk actions on the organization service's model door (S.2f6b2b)
+
+S.2f6b2b lets the organization service's model door take CreateMultiple, UpdateMultiple, UpsertMultiple and DeleteMultiple,
+and puts the Web API's bulk actions bound to an entity set (`ElasticEndpoints`) on that door. It is the second and last part
+of S.2f6b2, so S.2f6b2 and S.2f6b are done. Nothing changes for a caller: every Web API answer (status, the headers a route
+sets, `x-ms-session-token` included, the body bytes, `$batch` included), every fault (code, status, text, error details and
+their annotation), every plug-in context, webhook body and queued job context, every MCP tool answer, every stored row and
+every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-bulk-golden/` were captured on the
+code before the change. Pull request #429.
+
+- **The scope, and why there is no split.** Measured before the plan, `Xrmd.WebApi` counted 21 files that name an SDK type.
+  Of these, only `ElasticEndpoints.cs` (218 lines, 14 of them naming an SDK type) belongs to the record routes: the four bulk
+  actions bound to an entity set are its only routes, and no other Web API file maps a bulk message. The others are actions,
+  functions and files (S.2f6c), metadata (S.2f6d), SOAP (S.2h) and the two shims of S.2f6b (S.2i). The work, about the size
+  of S.2f6b2a with one set of probes, is one item: no split. Not in S.2f6b2b: the SDK members of `OrganizationService` and
+  the SDK edge's bulk branch (unchanged: SOAP, MCP, the CLI and the action and function files keep calling them);
+  `ActionController.cs` beyond one model reader (below; the file moves with S.2f6c); `CosmosQueryFunction.cs` (a function,
+  S.2f6c).
+- **The door's four new messages.** The door adds the four canonical names to its name filter (compared ordinal, as every
+  door name, so a name in another casing such as `createMultiple` keeps the `NotSupportedException`) and runs the SDK edge's
+  bulk branch on the model, with the same checks, the same texts and the same order. The migration lock applies as for every
+  door message; the targets are prepared (`BulkTargets.Prepare`: `Targets` read, one known table, an UpsertMultiple naming an
+  id twice refused, an UpdateMultiple's repeated ids dropped); then one of two paths runs. In an open change set, each single
+  of the fan-out on an elastic table is refused as any elastic write is, and the failures are listed in the error details:
+
+  | Path | When | What runs | Answer |
+  |---|---|---|---|
+  | Standard | CreateMultiple, UpdateMultiple and UpsertMultiple on a standard table | each target of a CreateMultiple or an UpdateMultiple validated in place, `SuppressDuplicateDetection` and `partitionId` carried, then one pipeline run of the prepared request, all or nothing | the model entry's response: CreateMultiple `Ids`, a `Guid` array in target order; none for the other two |
+  | Fan-out | the four messages on an elastic table, and DeleteMultiple on any table | each target as its single-record message (`ElasticBulkMessages.ExecuteAsync`), checked (`ValidateBulkSingle`) and run on one request chain; a failed target does not stop the others, and the first failure answers with `Plugin.BulkApiErrorDetails` listing every failed target | the model `BulkTargets.Response` of the singles' answers, with the session token of the last write (none for DeleteMultiple) |
+
+  On a standard table DeleteMultiple keeps its refusal, unchanged. The singles of the fan-out hold the caller's own model
+  targets, so the checks' in-place changes are the caller's, as the SDK edge changes the caller's entities. The request
+  chain of the fan-out has one SDK-side helper, `DoorBulkTwins` in the SDK half of `OrganizationService`
+  (`src/Xrmd.Core/Sdk/OrganizationService.Sdk.cs`): it keeps the caller's targets sharing values as at the SDK edge, so a
+  value several targets hold is one value on the chain, and a step's change to it in place reaches every target that holds
+  it, as it reaches every target of an SDK caller. It stays until S.2i. Any other name keeps the S.2f6b1
+  `NotSupportedException` with its text unchanged. The door's XML documentation lists the twelve names it takes and the two
+  paths. No public member is added: `OrganizationService.ExecuteAsync(Request, CancellationToken)` takes the four names.
+- **Model twins in `BulkTargets`.** `src/Xrmd.Pipeline/Bulk/BulkTargets.cs` gains the model half of the preparation and of
+  the fan-out's answer; the SDK half's code (`Sdk/MergeStages.Sdk.cs`) does not change (only a sentence of its XML documentation is
+  corrected), and both halves use the same private texts,
+  so they fault alike:
+  - `Prepare(Request, IMetadataStore, out TableDefinition)`: the SDK body line for line on the model. It answers a request of
+    the canonical name with the caller's `RequestId` and a new `RecordCollection` named after the table that holds the kept
+    targets (the caller's instances), or the caller's request itself for DeleteMultiple. Every other member of that
+    collection has the value a new SDK collection has (`TotalRecordCount` 0, `MoreRecords` false, no paging cookie), so a step
+    sees the same `Targets`.
+  - `Response(string, IReadOnlyList<Response?>)`: CreateMultiple `Ids` (the singles' `id` in order); UpsertMultiple
+    `Results`, one `Upsert` response per single; UpdateMultiple and DeleteMultiple an empty response; the name is the
+    canonical one.
+- **The route on the door, and its reader.** Every check, text and order of `ElasticEndpoints` stays; only the types and the
+  call change, and the file names no SDK type:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the four door names (`DoorMessage`),
+    and sent through `ExecuteAsync(Request, CancellationToken)`; the session token is set by the model overload
+    `SetSessionToken(HttpContext, Response)` of S.2f6b1, and CreateMultiple's ids are read from `Ids`;
+  - the private `ReadTargets` reads the body as before, on the model: each target with `ActionController.ReadRecord`, an
+    UpdateMultiple target with an id and a `partitionid` named by its key (`RecordKey`, the primary key then `partitionid`),
+    DeleteMultiple's targets as a `RecordReferenceCollection`, the others as a `RecordCollection` named after the table;
+  - `ToRequest(string, TableDefinition, JsonObject, IMetadataStore)` now answers that model request; an action that is none
+    of the four keeps its `ArgumentOutOfRangeException` ("Not a bulk action."), thrown after the targets are read, as before;
+  - the SDK members `Key` and `SetSessionToken(HttpContext, OrganizationResponse)` are removed (no caller is left).
+
+  The S.2f6b2a table above says `ToRequest` would be kept as an SDK shim for its tests. That changed: its only callers are
+  four tests of `ElasticRoutingTests`, and a public SDK member kept alive by tests alone would keep `ElasticEndpoints.cs` an
+  SDK file, and the counter at 21, with no product caller. The four tests read the same values on the model request. The
+  S.2f6b2a section is left as written, as the record of that plan.
+
+  `ActionController.ReadRecord(string, string, JsonNode, IMetadataStore, string?)` is the new internal model reader of one
+  record of an action's body: the body of `ReadEntity` on the model, with the same texts, `ODataJson.ReadRecord` instead of
+  `FromJson`, and the primary key copied to `Record.Id`. `ReadEntity` is now its one-line SDK shim, so `ReadEntities` and
+  `CustomApiJson` do not change. `ActionController.cs` stays an SDK file until S.2f6c.
+- **Why nothing changes.** The door runs the SDK edge's bulk branch with the same checks in the same order, on model twins
+  whose texts are the shared ones. On the standard path the pipeline's model entry pairs the prepared request with the same
+  request type (a plain request named after the message), and the steps see the same `Targets` members; the singles of the
+  fan-out are the same model singles the S.2f5b loop builds, on a request chain of the same kind. The route reads the same
+  targets with the same reader and builds the same values (the key in the same order, the same table name). No SDK member of
+  the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the route builds
+  model targets instead of SDK targets the edge read in, and the fan-out crosses each target once on its chain: the same work
+  or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages` named `CreateMultiple` among the names the door refuses; it now
+    names `createMultiple`, which the door still refuses (names are compared ordinal), and its summary lists the twelve names.
+  - `WebApiRelationModelTests.DoorNames` gains the four bulk names, its reason says "twelve", and it is `internal` so
+    `WebApiBulkModelTests` reuses it.
+  - `ElasticRoutingTests`: `CreateMultiple_reads_typed_targets`, `UpdateMultiple_names_each_row_by_id_and_partition`,
+    `UpsertMultiple_keeps_the_partition_value` and `DeleteMultiple_reads_references_by_key` read the model request (`Name`,
+    `RecordCollection.EntityName` and `Records`, `Record.Id`, `KeyAttributes` and `Attributes`,
+    `RecordReferenceCollection`) with the same expected values; `Invalid_bulk_body_is_400` does not change.
+
+  New:
+  - `WebApiBulkProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `Bulk_routes_name_no_sdk_type`, which checks by
+    reflection that no member of `ElasticEndpoints` (and of its nested and compiler-made types) names an SDK type; and
+    `Bulk_routes_send_only_door_messages`, which checks that the names the route sends pass the door's name filter.
+  - `OrganizationBulkDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_bulk` runs each case through the door and
+    through the SDK member and compares the outcome, the error details, the session token, the caller's targets after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows (the contexts, steps,
+    faults and answers cases, and the migration-lock cases on an organization of its own); `Bulk_names_pass_the_door_filter`;
+    and `Elastic_singles_answer_as_the_bulk_answer_reads_them`, which pins the singles' answers the model `Response` reads.
+  - `BulkTargetsModelTests` (`Xrmd.Pipeline.Tests`): `Prepare_matches_the_sdk_prepare` and
+    `Response_matches_the_sdk_response`, which compare the model twins with the SDK half on every case, member by member.
+  - `ActionRecordReaderTests` (`Xrmd.WebApi.Tests`): `Read_record_is_the_model_twin_of_read_entity`, 23 bodies (12 read, 11
+    refused), against the reading before the change.
+  - `WebApiBulkModelTests` (`Xrmd.Repository.Tests`): `Bulk_routes_are_sdk_free` (`ElasticEndpoints.cs` uses no SDK
+    namespace) and `Bulk_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-bulk-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and, for an asynchronous step, the queued
+    context of each action: CreateMultiple, UpdateMultiple and UpsertMultiple on a standard table; the four actions on an
+    elastic table, with and without `partitionid`, and an UpdateMultiple by key.
+  - `steps.txt`: a pre-operation step of a standard CreateMultiple and UpdateMultiple that empties `Targets`, adds a target,
+    repeats one, removes one or gives one another id; on an elastic table a step that changes a choice in place and a step that sets a
+    column; through the organization service, the caller's targets after the call.
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each action in a `$batch` change
+    set; the same actions through the organization service's SDK member under the migration lock and in a change set.
+  - `answers.txt`: CreateMultiple `Ids` in target order, the session token of the last write, and the answers of
+    UpdateMultiple, UpsertMultiple and DeleteMultiple.
+
+  Found while probing: a bound bulk action in a `$batch` change set is refused by the batch with 400 ("cannot run in a
+  change set"), on standard and elastic tables alike, for the four actions. [Bulk operations](bulk-operations.md#web-api-batch)
+  now says so, where it said a change set can hold actions, and the row "Elastic table writes in a change set" of
+  [Known issues and limitations](../../known-issues.md) is restated with that outcome. That answer and others the probes pinned
+  (an UpdateMultiple or an UpsertMultiple naming one id twice, the error details of an elastic CreateMultiple with a refused
+  target, a key on the bound route, among others) are not yet checked against Dataverse (tracked in issue #430, to be
+  verified against Dataverse).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 21 → 20 (`ElasticEndpoints.cs` names no SDK namespace any more; no
+  file enters); `Xrmd.Pipeline` stays 20 (`BulkTargets.cs` stays SDK-free); `Xrmd.Core` stays 16 (`OrganizationService.cs`
+  stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json` is unchanged. The source
+  change is about 300 lines added and 70 removed in five files. At run time the route does the same work or less (above). The
+  tests gain `WebApiBulkProbeTests` (about 11 seconds on SQL Server on a fresh database, most of it making its probe tables,
+  and about 5 seconds once they exist; about 10 seconds on PostgreSQL; no organization of its own),
+  `OrganizationBulkDoorTests` (about 16 to 18 seconds on SQL Server and 8 to 10 on PostgreSQL, with one organization of its
+  own for the migration-lock cases), `BulkTargetsModelTests`' two cases, `ActionRecordReaderTests` and
+  `WebApiBulkModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2a pull request run (#427), sum
+  and slowest shard.
+
+### The record team, role privilege, queue, email and workflow operations on the organization service's model door (S.2f6c1)
+
+S.2f6c1 lets the organization service's model door take thirteen more messages and puts five Web API action files on that
+door: AddUserToRecordTeam and RemoveUserFromRecordTeam (`RecordTeamActions`), AddPrivilegesRole and RemovePrivilegeRole
+(`RolePrivilegeActions`), AddToQueue, RemoveFromQueue, RouteTo, AddPrincipalToQueue, PickFromQueue, ReleaseToQueue and the
+function RetrieveUserQueues (`QueueActions`), SendEmail (`EmailActions`) and ExecuteWorkflow (`ExecuteWorkflowAction`). It is
+the first part of S.2f6c. Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body
+bytes, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and queued job context,
+every workflow run, every stored row and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-action-golden/` were captured on the code before the change. Pull request #434.
+
+- **The scope, and the split of S.2f6c.** Measured before the plan, `Xrmd.WebApi` counted 20 files that name an SDK type.
+  Four are not S.2f6c's: `MetadataController.cs` (S.2f6d), `OrganizationSoapEndpoint.cs` (SOAP, S.2h/S.2i; removed in S.2r1) and the two
+  shims of S.2f6b, `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs` (S.2i). The other 16 are the files, actions and
+  functions: about 6,100 lines, about 290 of them naming an SDK type, about five times S.2f6b2b. They reach the organization
+  service on four kinds of branch of its SDK edge, and each kind needs different work at the door:
+
+  | Kind of branch at the SDK edge | Messages the Web API sends | What the door needs |
+  |---|---|---|
+  | Default: one pipeline run of the caller's request | the record team, role privilege and queue messages, SendEmail, ExecuteWorkflow; GrantAccess, ModifyAccess, RevokeAccess; the file block messages; the duplicate detection messages; ExecuteCosmosSqlQuery; RetrieveExchangeRate, GetTrackingTokenEmail, DeleteFile; custom APIs (any name the catalog knows) | the names, on the branch the door already runs for Associate; custom APIs need a rule for names the door cannot list |
+  | A branch of its own on collaborators that take model requests | CalculateRollupField, WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, RetrieveUnpublished, the access reads, the audit messages, RetrieveFormattedImportJobResults | the branch copied on the model |
+  | A branch of its own on collaborators that take SDK requests only | the time zone messages, the autonumber messages, the solution messages, the metadata writes (InsertOptionValue, PublishXml, AddSolutionComponent, …) | model twins of those collaborators first |
+  | Door messages already | Retrieve and Update of the file routes | none |
+
+  So S.2f6c is split by branch, the default branch first; each later part is measured again when it is planned:
+
+  | Part | Web API files | Door work | `Xrmd.WebApi` counter |
+  |---|---|---|---|
+  | S.2f6c1 (this section) | `RecordTeamActions`, `RolePrivilegeActions`, `QueueActions`, `EmailActions`, `ExecuteWorkflowAction` | thirteen names on the default branch | 20 → 15 |
+  | S.2f6c2 | `FileEndpoints`, `FileDownloads` | the file block messages on the default branch | 15 → 13 |
+  | S.2f6c3 | `RollupActions`, `CosmosQueryFunction`, `DuplicateDetectionActions`, `CustomApiEndpoints`, `CustomApiJson` | the CalculateRollupField branch; the duplicate messages and ExecuteCosmosSqlQuery on the default branch; a rule for custom API names | 13 → 8 |
+  | S.2f6c4 | `FunctionController`, `AuditEndpoints`, `AccessActions` | the read branches, the access reads and the audit branch; GrantAccess, ModifyAccess and RevokeAccess on the default branch; the time zone twin | 8 → 5 |
+  | S.2f6c5 | `ActionController` | the solution, autonumber and metadata-write branches on new model twins; may be split again | 5 → 3 (S.2r1 removed one file; S.2f6c5c the other) |
+
+  These five files come first because their thirteen messages all take the SDK edge's default branch (none is a bulk,
+  rollup, time zone, access-read, audit, autonumber, metadata, solution or other named message, and none runs in a
+  transaction of its own), so the door needs no new branch, only names; their values all have model twins
+  (`RecordReference`, `Record`, `RecordCollection`, `PrivilegeGrant` and `PrivilegeScope`, `Guid`, `bool`, `string`); and
+  they share no helper with another S.2f6c file (`QueueActions` calls `AuditEndpoints.SplitTopLevel`, a string splitter
+  that names no SDK type). Not in S.2f6c1: the SDK members of `OrganizationService` and its default branch (unchanged: SOAP,
+  MCP, the CLI and the other action files keep calling them); `CoreResponses.TypedRequest` (below); the record JSON shims
+  (`Sdk/RecordJson.Sdk.cs` keeps every member; only its comment's list of callers loses `QueueActions`).
+- **The door's thirteen new names: the default branch it already has.** The SDK edge runs each of the thirteen names on its
+  `default:` branch: the shared checks (the migration lock, which RetrieveUserQueues, a read, passes; the change-set check,
+  which refuses none of them by name), then one pipeline run of the caller's request read in, answered with the SDK twin
+  of the model response. The door already ran Associate, Disassociate and RetrieveEntityChanges that way (S.2f6b2a). These
+  three names and the thirteen new ones are now one set, `DefaultBranchMessages` in `src/Xrmd.Core/OrganizationService.cs`
+  (compared ordinal), and the door runs every name of the set on that branch: the same checks and the same run as through
+  the SDK edge, the caller's request itself through the pipeline's model entry, answered with the model entry's response as
+  it is (read in when it is an unread shell, so ExecuteWorkflow's answer holds `Id`). The pipeline's refusal of an elastic
+  `Target` in a change set runs inside that run, on both paths alike. The name filter takes the nine names of their own
+  branch (Create, Retrieve, Update, Delete, Upsert and the four bulk names) or a name of the set; any other name, and any of
+  these in another casing (`addToQueue`), keeps the S.2f6b1 `NotSupportedException` with its text unchanged. The door's XML
+  documentation lists the 25 names it takes. No public member is added, and `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's typed request (`AddToQueueRequest`,
+  …). The door's model request has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`:
+  `AddToQueueRequest` for AddToQueue and a plain request of the name for the other twelve. A step, a webhook and a queued
+  job read only the parameters, and the on-demand workflow reads only the request's parameters, so the type is not seen.
+  The probes confirmed it before any change: each name run through the pipeline's model entry with a model request and
+  through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook body, the same queued context
+  and, for ExecuteWorkflow, the same job and the same workflow writes. `CoreResponses.TypedRequest` also serves requests the
+  core issues itself, so it is not changed.
+- **The parameters keep their order.** The request each route built was a typed SDK request whose constructor sets some
+  parameters itself, in an order the route does not choose; a step's `InputParameters` and a webhook body list them in that
+  order. Each route's model request carries the same parameters, in the same order, with values whose SDK twins are the old
+  values, as observed on the code before the change (the constructor's parameters first, then those the route adds):
+
+  | Message | Parameters, in order |
+  |---|---|
+  | AddUserToRecordTeam, RemoveUserFromRecordTeam | `Record`, `TeamTemplateId`, `SystemUserId` |
+  | AddPrivilegesRole | `RoleId`, `Privileges` |
+  | RemovePrivilegeRole | `RoleId`, `PrivilegeId` |
+  | SendEmail | `EmailId`, `IssueSend`, then `TrackingToken` when given |
+  | ExecuteWorkflow | `EntityId`, `WorkflowId` |
+  | AddToQueue | `Target`, `DestinationQueueId`, then `SourceQueueId` and `QueueItemProperties` when given |
+  | RemoveFromQueue, ReleaseToQueue | `QueueItemId` |
+  | RouteTo | `Target`, `QueueItemId` |
+  | AddPrincipalToQueue | `QueueId`, `Principal` |
+  | PickFromQueue | `QueueItemId`, `WorkerId`, `RemoveQueueItem` |
+  | RetrieveUserQueues | `UserId`, `IncludePublic` |
+
+  The values: an `EntityReference` is a `RecordReference` with the same name and id; AddPrincipalToQueue's `Principal` a
+  `Record` with no column; each `RolePrivilege` a `PrivilegeGrant` (the privilege id, no name, the business unit,
+  `Guid.Empty` when none is given, and the depth); a `PrivilegeDepth` a `PrivilegeScope` (the same member names and
+  numbers, 0 to 3, so the accepted `Depth` values and the texts do not change); `QueueItemProperties` the record that
+  `ODataJson.ReadRecord` reads from the body, as before without the conversion to an SDK entity.
+- **The five files on the door.** Every check, text and order stays; only the types and the call change, and the five
+  files name no SDK type. In each file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - the part of each handler after the bound id and the body are read is an internal builder that answers the model
+    request, so the handler's order (bound segment, body, parameter checks, request) is unchanged:
+    `RecordTeamActions.ToRequest(string, Guid, JsonObject, IMetadataStore)` (an action that is none of its two throws
+    `ArgumentOutOfRangeException`), `RolePrivilegeActions.ToRequest(string, Guid, JsonObject)`,
+    `EmailActions.ToSendEmail(Guid, JsonObject)` and `ExecuteWorkflowAction.ToRequest(Guid, JsonObject)`; `QueueActions`'
+    seven public `Parse*` members keep their names and parameters and answer the model request;
+  - the answer is read from the model response: `AccessTeamId`, `QueueItemId` and `Id` as a `Guid`, `Subject` as a
+    `string`, RetrieveUserQueues' `EntityCollection` as a `RecordCollection` written by the model
+    `EntityCollectionJson.ToJson` with the same arguments (shown equal to the SDK writer in S.2f6b1), the test for columns
+    the caller cannot read on its `Records`;
+  - the readers of a reference answer a `RecordReference`, the reader of `Privileges` a `PrivilegeGrant` array, the reader
+    of `Depth` a `PrivilegeScope`;
+  - `ExecuteWorkflowAction`'s constant `Name` is now `Action`, so the only `Name =` of the file is `DoorRequest`'s.
+- **Why nothing changes.** The door runs the SDK edge's default branch for these names with the same shared checks in the
+  same order, and runs the caller's request itself through the same model entry; the request carries the same parameters in
+  the same order with values whose SDK twins are the old values; the request type is not read. The routes read the same
+  body with the same checks and texts, and write the same JSON from the twin of the same answer. No SDK member of the
+  organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the route builds a
+  model request instead of an SDK request the edge read in: the same work or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 25 names; the names it checks the door
+    refuses (`Assign`, `WhoAmI`, `RetrieveMultiple`, `create`, `createMultiple`) are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the thirteen names, and the reason "the door takes these twelve names"
+    there and in `WebApiBulkModelTests.Bulk_routes_build_only_door_requests` is now "the door takes these names".
+  - `QueueActionTests` (`Xrmd.WebApi.Tests`): each test that read a typed SDK request reads the model request's parameter of
+    the same name (`(RecordReference)request["Target"]`, `(Guid)request["QueueItemId"]`, …) with the same expected value;
+    the fault tests do not change. The public `Parse*` members answer the model request rather than staying SDK shims
+    because their only callers outside the file are these tests (as `ElasticEndpoints.ToRequest` in S.2f6b2b).
+
+  New:
+  - `WebApiActionProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `Action_routes_name_no_sdk_type`, which
+    checks by reflection that no member of the five classes (and of their nested and compiler-made types) names an SDK type;
+    and `Action_routes_send_only_door_messages`, which checks that the names each route sends pass the door's name filter.
+  - `OrganizationActionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_actions` runs each case through the
+    door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows (the contexts, faults and steps cases,
+    the thirteen messages in an open change set, AddToQueue of an elastic row there, and the thirteen under the migration
+    lock, held by an organization service of the test's own so the shared organization is never locked);
+    `Action_names_pass_the_door_filter`, which also checks that each name in another casing keeps the
+    `NotSupportedException`.
+  - `ActionDoorRequestTests` (`Xrmd.WebApi.Tests`): `Requests_are_the_model_twins_of_todays` and
+    `Queue_requests_are_the_model_twins_of_todays` compare each builder's request, for accepted and refused bodies, with
+    `SdkMessages.ToModel` of the typed request built as before, key by key in order, and the fault code and text of each
+    refused body; `Record_team_builder_takes_only_its_actions`.
+  - `WebApiActionModelTests` (`Xrmd.Repository.Tests`): `Action_routes_are_sdk_free` (the five files use no SDK namespace)
+    and `Action_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-action-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and the queued context of an asynchronous
+    step for the operations: with and without each optional input (`BusinessUnitId`, `SourceQueue`, `QueueItemProperties`
+    with a choice, a lookup and a date, `TrackingToken`, `IncludePublic` inline and as a parameter alias), SendEmail with
+    `IssueSend` false and true, ExecuteWorkflow of a background workflow (the queued job) and of a real-time one;
+  - `steps.txt`: a pre-operation step that replaces an input and a post-operation step that replaces an output or sets a
+    column on each row of RetrieveUserQueues' answer: what is stored and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each operation in a `$batch`
+    change set followed by a request that fails, and alone in a change set; through the organization service's SDK member,
+    the operations under the migration lock and in a change set;
+  - `answers.txt`: `AccessTeamId`, `QueueItemId`, `Subject` (set and null), `Id` (the job, and the empty id of a real-time
+    workflow), the 204 of the no-content operations, and RetrieveUserQueues' rows (private and public queues, with a column
+    the caller cannot read).
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`):
+  ten of the operations run in a `$batch` change set and are rolled back with it (the two record team, the two role
+  privilege and the six queue writes); SendEmail and ExecuteWorkflow are refused there by the batch with 400 ("… cannot run
+  in a change set: only record writes, $ref and actions can.") and run outside a change set, and RetrieveUserQueues, a
+  function, is refused there as every GET is. RouteTo a user routes to the user's
+  default queue, and a user without one answers 400. AddPrivilegesRole accepts `Depth` as a member name in any casing
+  (`"local"`) or as a number from 0 to 3, and refuses a combined value (`"Local,Deep"`) and a number out of range.
+  RemovePrivilegeRole's `Privilege` and PickFromQueue's `SystemUser` are taken without `@odata.type`. These answers are not
+  yet checked against Dataverse (#435).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 20 → 15 (`RecordTeamActions.cs`, `RolePrivilegeActions.cs`,
+  `EmailActions.cs`, `ExecuteWorkflowAction.cs` and `QueueActions.cs` name no SDK namespace any more; no file enters);
+  `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` is unchanged. The source change is about 270 lines added and 120 removed in seven
+  files. At run time the routes do the same work or less (above). The tests gain `WebApiActionProbeTests` (about 18 seconds
+  on SQL Server, about 21 when it makes the elastic probe table, and about 12 seconds on PostgreSQL; no organization of its
+  own), `OrganizationActionDoorTests` (about 39 seconds on SQL Server and 27 on PostgreSQL, no organization of its own),
+  `ActionDoorRequestTests` and `WebApiActionModelTests`. The budget is the CI integration shards within 10% of the S.2f6b2b
+  pull request run (#429), sum and slowest shard.
+
+### The file operations on the organization service's model door (S.2f6c2)
+
+S.2f6c2 lets the organization service's model door take the five file block messages and puts the Web API's file routes
+and the image download on that door: `FileEndpoints` (`PATCH` of a file or image column as a single request and as a
+chunked upload, `GET` of the property, `DELETE`), `FileDownloads` with `BlockDownload` (`GET $value`, the thumbnail) and
+the host's `/Image/download.aspx` (`ImageDownloadEndpoint`). It is the second part of S.2f6c. Nothing changes for a
+caller: every Web API and `/Image/download.aspx` answer (status, the headers a route sets, the body bytes, `$batch`
+included), every fault (code, status and text), every upload and download session, every blob and `fileattachment` row,
+every plug-in context, webhook body and queued job context, every stored row and every golden of earlier steps stays as it
+was. The new goldens in `tests/fixtures/webapi-file-golden/` were captured on the code before the change. Pull request
+#436.
+
+- **The scope, measured.** Before the change `Xrmd.WebApi` counted 15 files that name an SDK type and `Xrmd.Host` 5. The
+  two Web API files of this step have 746 lines, about 20 of them naming an SDK type:
+
+  | File | Lines | Requests sent |
+  |---|---|---|
+  | `FileEndpoints.cs` | 563 | InitializeFileBlocksUpload, UploadBlock, CommitFileBlocksUpload; Retrieve (the property read) and Update (the delete) |
+  | `FileDownloads.cs` (with `BlockDownload`) | 183 | InitializeFileBlocksDownload, DownloadBlock; the thumbnail through the SDK member `RetrieveAsync(string, Guid, ColumnSet)` |
+
+  The five file block messages all take the SDK edge's default branch (none is a bulk, rollup, time zone, access-read,
+  audit, autonumber, metadata or solution message, and none runs in a transaction of its own), so the door needs no new
+  branch, only names; their values all have model twins (`RecordReference`, `string`, `string[]`, `byte[]`, `long`).
+  Retrieve and Update are door members since S.2f6b1. DeleteFile is not sent by these files (the Web API's DeleteFile
+  action is `ActionController`'s, S.2f6c5). `ImageDownloadEndpoint` passed an `EntityReference` to `FileDownloads` and
+  named no other SDK type, so it moves with them: `Xrmd.WebApi` 15 → 13 and `Xrmd.Host` 5 → 4. Not in S.2f6c2: the SDK
+  members of `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other action files keep calling them,
+  `RetrieveAsync` included); `CoreResponses.TypedRequest` (below); `FileColumnService`, SDK-free since S.2f4, which the
+  routes keep calling directly where they did (the upload's description and abort, the download's MIME type and end, the
+  image download's record lookup).
+- **The door's five new names: the default branch it already has.** The SDK edge runs InitializeFileBlocksUpload,
+  UploadBlock, CommitFileBlocksUpload, InitializeFileBlocksDownload and DownloadBlock on its `default:` branch: the shared
+  checks (the migration lock, which all five demand; the change-set check, which refuses none of them by name), then one
+  pipeline run of the caller's request read in (the core's file messages of S.2f4), answered with the SDK twin of the
+  model response. The five names join `DefaultBranchMessages` in `src/Xrmd.Core/OrganizationService.cs` (literals, compared
+  ordinal), and the door runs them on that branch as it runs the S.2f6c1 names: the same checks and the same run as through
+  the SDK edge, the caller's request itself through the pipeline's model entry, answered with the model entry's response as
+  it is (read in when it is an unread shell, so an output a post-operation step replaced reaches the caller). The
+  pipeline's refusal of an elastic `Target` in a change set runs inside that run, on both paths alike. Any other name, any
+  of the five in another casing (`uploadBlock`) and DeleteFile keep the S.2f6b1 `NotSupportedException` with its text
+  unchanged. The door's XML documentation lists the 30 names it takes. No public member is added, and
+  `OrganizationService.cs` stays SDK-free. The thumbnail, which the SDK member `RetrieveAsync(string, Guid, ColumnSet)`
+  read, is now the door's Retrieve by id of a reference of its own: the probes showed the two give the same attributes and
+  types, the same 404 for a record that does not exist and the same 400 for an unknown column.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's typed request
+  (`InitializeFileBlocksUploadRequest`, …). The door's model request has no typed twin, so the model entry pairs it with
+  `CoreResponses.TypedRequest(name)`, a plain request of the name for all five. A step, a webhook and a queued job read only
+  the parameters, so the type is not seen. The probes confirmed it before any change: each name run through the pipeline's
+  model entry with a model request and through the SDK member gave the same contexts at stages 10, 20 and 40, the same
+  webhook body and the same queued context (CommitFileBlocksUpload with those of the Update it runs).
+  `CoreResponses.TypedRequest` also serves requests the core issues itself, so it is not changed.
+- **The parameters keep their order.** Each typed request's constructor sets every parameter of the message itself, null
+  or 0 until the route sets it, in an order the route does not choose; a step's `InputParameters` and a webhook body list
+  them in that order. Each route's model request carries the same parameters, in the same order, with values whose SDK
+  twins are the old values, as observed on the code before the change:
+
+  | Message | Parameters, in order |
+  |---|---|
+  | InitializeFileBlocksUpload | `Target`, `FileName`, `FileAttributeName` |
+  | UploadBlock | `BlockId`, `BlockData`, `FileContinuationToken` |
+  | CommitFileBlocksUpload | `FileName`, `MimeType`, `BlockList`, `FileContinuationToken` |
+  | InitializeFileBlocksDownload | `Target`, `FileAttributeName` |
+  | DownloadBlock | `Offset`, `BlockLength`, `FileContinuationToken` |
+  | Retrieve (the property read, the thumbnail) | `Target`, `ColumnSet`, then `partitionId` when the row has a stored partition (the property read only) |
+  | Update (the delete) | `Target`, then `partitionId` when the row has a stored partition |
+
+  The values: an `EntityReference` is a `RecordReference` with the same name and id; `BlockData` the block's bytes, copied
+  as before; `BlockList` a `string` array in offset order; `Offset` and `BlockLength` `long`; the delete's `Target` a
+  `Record` with the column set to null; a `ColumnSet` of one column a `ColumnSelection` of that column.
+- **The two files and the host on the door.** Every check, text and order stays; only the types and the call change, and
+  the three files name no SDK type. In each Web API file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - one internal builder per request answers the model request: `FileEndpoints.ToInitializeUpload`, `ToUploadBlock`,
+    `ToCommit`, `ToRetrieveColumn` and `ToClearColumn`; `FileDownloads.ToInitializeDownload`, `ToDownloadBlock` (which
+    `BlockDownload` also calls) and `ToRetrieveThumbnail`;
+  - the stored partition of the row is read first and passed to `ToRetrieveColumn` and `ToClearColumn`, where the
+    request was built before the lookup: the same calls in the same order;
+  - the answer is read from the model response: `FileContinuationToken` and `FileName` as a `string`, `FileSizeInBytes` as
+    a `long`, `Data` as a `byte` array, Retrieve's `Entity` as a `Record` (a file column holds a `Guid`, an image column a
+    `byte` array; any other value keeps the same `InvalidOperationException` text);
+  - a record a route names is a `RecordReference`; `FileDownloads.StartAsync` and `ThumbnailAsync` take one (same names,
+    parameter order, answers and faults), and `ImageDownloadEndpoint` builds it from the `Entity` and `Id` query values as
+    given.
+- **Why nothing changes.** The door runs the SDK edge's default branch for these names with the same shared checks in the
+  same order, and runs the caller's request itself through the same model entry; the request carries the same parameters
+  in the same order with values whose SDK twins are the old values; the request type is not read; Retrieve and Update are
+  the door's members proven equal to the SDK edge's in S.2f6b1. The routes read the same headers, query and body with the
+  same checks and texts, call `FileColumnService` directly where they did, and write the same headers and bytes. No SDK
+  member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are untouched. At run time the
+  route builds a model request instead of an SDK request the edge read in: the same work or less (one copy of each block,
+  as before).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values:
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 30 names; the names it checks the door
+    refuses are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the five names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 15 → 13, `Xrmd.Host` 5 → 4.
+  - Visibility only, no assertion changes: `FileMessageProbeTests` makes `EnsureTablesAsync`, `ForgetAsync`, `Row`,
+    `StateAsync`, `SessionsAsync` and `BlobsAsync` `internal` so the new probes reuse them, and `WebApiActionModelTests` makes
+    `BuilderAnswersDoorRequest` and `ForwardedParameterIsDoorRequest` `internal`.
+  - `BridgeProbePlugin` (test plug-ins) gains two value kinds, additive only: `long` (an invariant-culture `long`) and `bytes`
+    (a `byte[]` from base64).
+
+  New:
+  - `WebApiFileProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change; `File_routes_name_no_sdk_type`, which checks
+    by reflection that no member of `FileEndpoints`, `FileDownloads` and `BlockDownload` (and of their nested and
+    compiler-made types) names an SDK type; and `File_routes_send_only_door_messages`, which checks that the names the
+    routes send pass the door's name filter.
+  - `OrganizationFileDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_files` runs each case through the door
+    and through the SDK member (the thumbnail through `RetrieveAsync`) and compares the answer or the fault, the caller's
+    request after the call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the stored rows with
+    their sessions, `fileattachment` rows and blobs (the contexts, faults and steps cases, the five messages and the
+    thumbnail in an open change set, InitializeFileBlocksUpload and InitializeFileBlocksDownload of an elastic row there, and
+    the same six under the migration lock, held by an organization service of the test's own so the shared organization is
+    never locked); `File_names_pass_the_door_filter`, which also checks that each name in another casing and DeleteFile keep
+    the `NotSupportedException`.
+  - `FileDoorRequestTests` (`Xrmd.WebApi.Tests`): `Requests_are_the_model_twins_of_todays` compares each builder's request
+    (a file and an image column, blocks of 0 bytes, 1 byte and 4 MB, no, one and three block ids, a non-ASCII and an empty
+    file name, offsets and lengths up to 5,000,000,000, with and without a partition) with `SdkMessages.ToModel` of the typed
+    request built as before, key by key in order; `Thumbnail_request_names_a_reference_of_its_own`.
+  - `WebApiFileModelTests` (`Xrmd.Repository.Tests`): `File_routes_are_sdk_free` (the three files use no SDK namespace)
+    and `File_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-file-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: the whole context at stages 10, 20 and 40, the webhook body and the queued context of an asynchronous
+    step for the five messages and for the Retrieve and Update the routes send: single-request uploads of 0 bytes, of one
+    block and of more than one block, a chunked upload of two chunks, downloads with and without a `Range`, an image with
+    `size=full` and its thumbnail, `/Image/download.aspx`, the property read and the delete on a standard and an elastic
+    table;
+  - `steps.txt`: a pre-operation step that replaces an input (`FileName`, `BlockData`, `MimeType`, `BlockLength`) and a
+    post-operation step that replaces an output (`FileContinuationToken`, `FileName`, `FileSizeInBytes`, `Data`, the
+    column a Retrieve answers): what is stored and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the five messages and the thumbnail under
+    the migration lock and in a change set;
+  - `answers.txt`: the 204 of an upload and a delete, the chunked start's `Location`, `x-ms-chunk-size` and
+    `Accept-Ranges`, `$value` with every header (`x-ms-file-size`, `x-ms-file-name`, `mimetype`, `Content-Range`) and the
+    bytes as length and hash, the thumbnail and the full image of a PNG and of a JPEG, the property of a file and of an
+    image, empty columns, and `/Image/download.aspx`.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`): in
+  a `$batch` change set the file routes are refused with 400 (`PATCH` and `DELETE`: "… cannot run in a change set: only
+  record writes, $ref and actions can."; `GET`: "A GET request is not allowed in a change set.") and outside one each
+  runs; `GET $value` in a `$batch` answers the file's bytes read as UTF-8 text, a known issue (#437, see
+  [Known issues](../../known-issues.md)). Through the organization service, InitializeFileBlocksDownload and DownloadBlock are
+  refused with 503 under the migration lock like the upload messages, while the thumbnail's Retrieve answers; after an
+  upload committed in an open change set, DownloadBlock answers 404. The routes accept `$select` on `$value` and on the
+  property and `size=FULL`; `/Image/download.aspx` accepts `Full=True` and refuses `Entity` in upper case; a body announced
+  over 128 MB by `Content-Length` is answered 413 from the header alone; a non-ASCII `x-ms-file-name` header is refused
+  even when the query holds a name, while a non-ASCII name in the query is accepted; `Range: bytes=0-` on an empty file
+  answers 200 with no body and `bytes=1-` 400. These answers are not yet checked against Dataverse (#438).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 15 → 13 (`FileEndpoints.cs` and `FileDownloads.cs` name no SDK
+  namespace any more) and `Xrmd.Host` 5 → 4 (`ImageDownloadEndpoint.cs`); no file enters; `Xrmd.Core` stays 16
+  (`OrganizationService.cs` stays SDK-free) and every other project as before. `tests/fixtures/sdk-free-assemblies.json`
+  and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source change is about 150 lines added and 75 removed in
+  four files. At run time the routes do the same work or less (above). The tests gain `WebApiFileProbeTests` (about 43
+  seconds on SQL Server, most of it the upload of more than one block, and about 14 seconds on PostgreSQL; no organization
+  of its own), `OrganizationFileDoorTests` (about 36 seconds on SQL Server and 14 on PostgreSQL, no organization of its
+  own), `FileDoorRequestTests` and `WebApiFileModelTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c1 pull request run (#434), sum and slowest shard.
+
+### The rollup, elastic query and duplicate detection operations on the organization service's model door (S.2f6c3a)
+
+S.2f6c3a lets the organization service's model door take the six messages of the Web API's rollup, elastic query and
+duplicate detection routes and puts those routes on that door: `RollupActions` (`GET CalculateRollupField(…)`),
+`CosmosQueryFunction` (`GET ExecuteCosmosSqlQuery(…)`) and `DuplicateDetectionActions`
+(`POST duplicaterules({id})/Microsoft.Dynamics.CRM.PublishDuplicateRule`, `POST UnpublishDuplicateRule`,
+`GET RetrieveDuplicates(…)`, `POST BulkDetectDuplicates`). It is the first half of the third part of S.2f6c. Nothing
+changes for a caller: every Web API answer (status, the headers a route sets, the body, `$batch` included), every fault
+(code, status and text), every plug-in context, webhook body and queued job context, every stored row, rule and match
+code, and every golden of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-compute-golden/` were
+captured on the code before the change. Pull request #439.
+
+- **The scope, measured; the split.** Before the change `Xrmd.WebApi` counted 13 files that name an SDK type. The third
+  part of S.2f6c had five Web API files of 1,165 lines, about 68 of them naming an SDK type:
+
+  | File | Lines | Requests sent |
+  |---|---|---|
+  | `RollupActions.cs` | 131 | CalculateRollupField (a typed request) |
+  | `CosmosQueryFunction.cs` | 204 | ExecuteCosmosSqlQuery |
+  | `DuplicateDetectionActions.cs` | 342 | PublishDuplicateRule, UnpublishDuplicateRule, RetrieveDuplicates, BulkDetectDuplicates |
+  | `CustomApiEndpoints.cs` | 168 | any custom API or activated action |
+  | `CustomApiJson.cs` | 320 | (reads and writes the custom API values) |
+
+  The two custom API files need door work of a kind no earlier part had: a name the door cannot list in advance (any
+  custom API or activated action the catalog knows), and custom API values whose texts differ between the SDK and the
+  model types. So the part is split: S.2f6c3a moves the first three files (677 lines, `Xrmd.WebApi` 13 → 10) and S.2f6c3b
+  carries the two custom API files, measured again when it is planned (S.2f6c3a, Decision 1). Not in S.2f6c3a: the SDK
+  members of `OrganizationService` and their CalculateRollupField branch (unchanged: SOAP, MCP, the CLI and the other
+  files keep calling them); `CoreResponses.TypedRequest` (below); `ActionController.ReadEntity` and the SDK record JSON
+  shims.
+- **The door's rollup branch and five new names.** Of the six messages only CalculateRollupField has a branch of its own at
+  the SDK edge: after the shared checks (the migration lock, which CalculateRollupField, ExecuteCosmosSqlQuery,
+  PublishDuplicateRule, UnpublishDuplicateRule and BulkDetectDuplicates demand and RetrieveDuplicates does not; the
+  change-set check, which refuses none of them by name), the caller's `Target` is normalised in place (a key resolved or
+  refused; on an elastic table a primary-id key fills an empty id), then the request runs through the pipeline's model
+  entry. The other five take the `default:` branch, one pipeline run of the caller's request read in. In
+  `src/Xrmd.Core/OrganizationService.cs`, ExecuteCosmosSqlQuery and the four duplicate detection messages join
+  `DefaultBranchMessages` (the core's public constants, compared ordinal), and the door gains a CalculateRollupField case
+  before that arm: when `Target` is a `RecordReference`, `NormalizeRollupTarget` runs on the caller's model reference, then
+  the request runs as the other names do; a `Target` of another type is left to the core's fault, as at the SDK edge. The
+  door runs each name with the same checks and the same run as through the SDK edge, the caller's request itself through
+  the pipeline's model entry, answered with the model entry's response as it is (read in when it is an unread shell, so an
+  output a post-operation step replaced reaches the caller) (S.2f6c3a, Decisions 2 and 3). The pipeline's refusal of an
+  elastic `Target` in a change set runs inside that run, on both paths alike. Any other name and any of the six in another
+  casing (`calculateRollupField`, `retrieveDuplicates`) keep the `NotSupportedException` with its text unchanged. The
+  door's XML documentation lists the 36 names it takes. No public member is added, and `OrganizationService.cs` stays
+  SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's request: a
+  `CalculateRollupFieldRequest` for the rollup, a plain request of the name for the other five. The door's model request
+  has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, a plain request of the name for
+  all six. A step, a webhook and a queued job read only the parameters, so the type is not seen. The probes confirmed it
+  before any change: CalculateRollupField and ExecuteCosmosSqlQuery run through the pipeline's model entry with a model
+  request and through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook body and the same
+  queued context; PublishDuplicateRule and BulkDetectDuplicates queued the same job, and RetrieveDuplicates and
+  UnpublishDuplicateRule gave the same outcome. `CoreResponses.TypedRequest` also serves requests the core issues itself,
+  so it is not changed (S.2f6c3a, Decision 4).
+- **The parameters keep their order.** The rollup's typed request sets `Target` and `FieldName` itself, in an order the
+  route does not choose; the five plain requests are filled in the order the route reads them. A step's `InputParameters`
+  and a webhook body list them in that order. Each route's model request carries the same parameters, in the same order,
+  with values whose SDK twins are the old values, as observed on the code before the change (S.2f6c3a, Decision 5):
+
+  | Message | Parameters, in order |
+  |---|---|
+  | CalculateRollupField | `Target`, `FieldName` (the typed request's order, whatever order the URL gives them) |
+  | ExecuteCosmosSqlQuery | the URL's order among `QueryText`, `EntityLogicalName`, `PagingCookie`, `PartitionId`, `PageSize`, `QueryParameters`; a `null` value left out |
+  | PublishDuplicateRule | `DuplicateRuleId` |
+  | UnpublishDuplicateRule | `DuplicateRuleId`, when the body gives it |
+  | RetrieveDuplicates | the URL's order among `BusinessEntity`, `MatchingEntityName`, `PagingInfo`; a `null` `PagingInfo` left out |
+  | BulkDetectDuplicates | the body's order among `Query`, `JobName`, `SendEmailNotification`, `TemplateId`, `ToRecipients`, `CCRecipients`, `RecurrencePattern`, `RecurrenceStartTime`; a `null` value left out |
+
+  The values: the rollup's `Target` a `RecordReference` with the same name and id; `PageSize` a `long`; `QueryParameters` a
+  `ParameterBag` (ordinal) filled in `Keys` order with `string`, `int`, `long`, `double`, `decimal` or `bool` values, so two
+  keys that differ only in case are both kept and a key given twice fails as before (#440); `DuplicateRuleId` and
+  `TemplateId` a `Guid`; `BusinessEntity` a `Record` (its key also as a column when given); `PagingInfo` a `QueryPaging`;
+  `Query` a `RecordQuery` of the table (`QueryExpression`) or a `FetchQuery` of the text (`FetchExpression`), which the
+  probes showed equal, property by property, to the old queries read in; `ToRecipients` and `CCRecipients` a `Guid` array
+  (an `activityparty` object is read and left out, as before); `RecurrenceStartTime` a `DateTime` in UTC.
+- **The three files on the door.** Every check, text and order stays; only the types and the call change, and the three
+  files name no SDK type (S.2f6c3a, Decision 6). In each file:
+  - the requests are made in one place, `DoorRequest`, from a private enumeration of the file's door names
+    (`DoorMessage`), and sent through `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - one builder per request answers the model request: `RollupActions.ParseRequest` and `CosmosQueryFunction.ToRequest`
+    (public, the same names, parameters, checks and texts, now answering a `Request`);
+    `DuplicateDetectionActions.ToPublishRequest`, `ToUnpublishRequest`, `ToRetrieveRequest` and `ToBulkRequest` (internal);
+  - `BusinessEntity` is read by `ActionController.ReadRecord`, the model twin of the reader the route used, and
+    `PagingInfo` by the new `AuditEndpoints.ReadQueryPaging`: the old reader's body on a `QueryPaging`, with the same
+    checks, texts and property order. `AuditEndpoints.ReadPagingInfo`, which the audit routes call until their own step,
+    is now its shim (`ReadQueryPaging(…).ToSdk()`): the tests show the two equal for every accepted input and alike for
+    every refused one;
+  - the answer is read from the model response: the rollup's `Entity` as a `Record`; ExecuteCosmosSqlQuery's `Result` as a
+    `Record` (`HasMore` a `bool`, false when missing; `PagingCookie` and `Result` a `string`); RetrieveDuplicates'
+    `DuplicateCollection` as a `RecordCollection`, written by the model `EntityCollectionJson.ToJson` with the same
+    arguments; `JobId` as a `Guid`. Any other value keeps the same fault. RetrieveDuplicates reads `MatchingEntityName`
+    back from the caller's request after the run, as before;
+  - the rollup row is written column by column through `RowValueJson`, which answers the model writer's
+    `ODataJson.ValueJson` except for the value types whose text differs between the two writers. A column value that is
+    not a primitive, a choice, a choice collection or a Currency value, placed in the answered row by a post-operation
+    step, was written as its SDK type's name; the model writer would write the model type's. For the nine types the probes
+    pinned (a lookup, a lookup collection, an aliased value, a record, a record collection, and arrays of records,
+    lookups, choices and Currency values), `RowValueJson` writes the old text (`"Microsoft.Xrm.Sdk.EntityReference"`, …).
+    Other value types a step could place there (a column set, a query, a relationship name, an access or privilege value,
+    an audit entry) now show the server's own type name. Neither text is meaningful JSON; Dataverse's answer is still to
+    be checked (#441, see [Known issues](../../known-issues.md)).
+- **Why nothing changes.** The door runs the SDK edge's branches for these names with the same shared checks in the same
+  order through the same model entry, and the rollup's target is normalised by the same member before the run; the
+  requests carry the same parameters in the same order with values whose SDK twins are the old values; the request type
+  is not read. The routes read the same URL, query and body with the same checks and texts, and write the same JSON: the
+  model writers are the ones the SDK shims called, and `RowValueJson` keeps the rollup's pinned texts (S.2f6c3a,
+  Decision 8). No SDK member of the organization service changes, so SOAP, MCP, the CLI and every SDK caller are
+  untouched. At run time the route builds a model request instead of an SDK request the edge read in, and each answer is
+  converted once less: the same work or less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c3a, Decision 7):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary lists the 36 names; the names it checks the door
+    refuses are all still refused.
+  - `WebApiRelationModelTests.DoorNames` gains the six names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 13 → 11 (the rollup and the elastic query) → 10 (duplicate
+    detection).
+  - `RollupWebApiTests`: the two reads of the request become `((RecordReference)request["Target"]!).LogicalName`, `.Id`
+    and `(string)request["FieldName"]!`.
+  - `CosmosQueryFunctionTests`: `OrganizationRequest` → `Request`, `RequestName` → `Name`, `ParameterCollection` →
+    `ParameterBag`.
+  - Visibility only, no assertion changes: `WebApiFileProbeTests.OutcomeAsync` is `internal` so the new probes reuse it.
+  - `BridgeProbePlugin` (test plug-ins) gains two value kinds, additive only: `record:{table},{guid},{column kind},…` (a row
+    with one column per value kind) and `expando:{HasMore};{PagingCookie or -};{Result}` (an elastic query result).
+
+  New:
+  - `WebApiComputeProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change, on tables of their own (`new_f6c3secure`,
+    with five rollup columns and duplicate detection, and `new_f6c3order`) so that no column is added to `account` on the
+    shared organization; `Compute_routes_name_no_sdk_type`, which checks by reflection that no member of the three
+    classes (and of their nested and compiler-made types) names an SDK type; and `Compute_routes_send_only_door_messages`,
+    which checks that the names the routes send pass the door's name filter.
+  - `OrganizationComputeDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_compute` runs each case through the
+    door and through the SDK member (the rollup as its typed request) and compares the answer or the fault, the caller's
+    request after the call (the rollup's `Target` normalised in place, by key on an elastic row), the dumps of steps at 10,
+    20 and 40, the webhook bodies, the queued jobs, the stored rollup rows and each rule with its match codes, and checks
+    that an output a post-operation step replaced is in the door's answer; the six messages in an open change set (with
+    the rollup of an elastic row there) and under the migration lock, held by an organization service of the test's own so
+    the shared organization is never locked. `Compute_names_pass_the_door_filter` also checks that each name in another
+    casing keeps the `NotSupportedException`.
+  - `ComputeDoorRequestTests` (`Xrmd.WebApi.Tests`): `Rollup_request_is_the_model_twin_of_todays`,
+    `Cosmos_request_is_the_model_twin_of_todays` and `Duplicate_requests_are_the_model_twins_of_todays` compare each
+    builder's request (aliased and inline values, either order, single and double quotes, a full URL, every
+    `QueryParameters` type, keys that differ in case, every `PagingInfo` property, both query kinds, recipients as ids and
+    as `activityparty` objects, a start time with an offset) with `SdkMessages.ToModel` of the request built as before,
+    key by key in order; `Cosmos_repeated_key_fails_as_today`; `Paging_reader_twins_agree` and
+    `Paging_reader_twins_refuse_alike`, which compare `ReadQueryPaging(…).ToSdk()` and `ReadPagingInfo` with a
+    written-out copy of the old reader.
+  - `WebApiComputeModelTests` (`Xrmd.Repository.Tests`): `Compute_routes_are_sdk_free` (the three files use no SDK
+    namespace) and `Compute_routes_build_only_door_requests`.
+- **What the probes pinned.** `tests/fixtures/webapi-compute-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: for each case, the dumps, webhook bodies and queued jobs it gives: a count, a decimal sum, a Currency
+    sum and a hierarchical sum, and the rollup of an elastic row; the elastic query with every parameter, with the two
+    required ones inline, and a first and a second page; the publish, RetrieveDuplicates with and without `PagingInfo` and
+    its key, BulkDetectDuplicates with a `QueryExpression` and with a `FetchExpression`, and the unpublish;
+  - `steps.txt`: a pre-operation step that replaces an input (`FieldName`, `QueryText`, among others) and a post-operation
+    step that replaces an output (the rollup's `Entity` with each kind of column value, the elastic query's `Result`,
+    among others): what is stored, what is queued and what the route answers;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the six messages under the migration lock
+    and in a change set;
+  - `answers.txt`: the rollup's `$metadata#{set}/$entity` row with its `_date`, `_state` and `_base`, the elastic query's
+    `expando` of each column type with its pages and an empty result, the publish's job, RetrieveDuplicates' pages with
+    `@Microsoft.Dynamics.CRM.morerecords`, the bulk detection's `JobId` and the unpublish's 204.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`): in
+  a `$batch` change set the three `GET` routes are refused with 400 ("A GET request is not allowed in a change set.") and
+  the three `POST` routes with 400 ("… cannot run in a change set: only record writes, $ref and actions can."), and
+  outside one each runs. Through the organization service, CalculateRollupField of an elastic row in an open change set is
+  refused with 400 ("The elastic table 'new_crgelastic' does not support transactions: it cannot be written in a change
+  set."). A table holds at most five published duplicate rules, and PublishDuplicateRule of a published rule puts it back
+  in publishing until its job runs. Two answers are wrong, a known issue (#440, see [Known issues](../../known-issues.md)):
+  `QueryParameters` naming a key twice answers 500 with the generic text, and RetrieveDuplicates answers
+  `"@odata.count":0` while it lists matches. These answers are not yet checked against Dataverse (#441): two
+  `QueryParameters` keys that differ only in case are both kept and a key without `@` is accepted; `SELECT VALUE` is
+  refused; ExecuteCosmosSqlQuery is refused with 503 under the migration lock although it reads; the rollup's fallback
+  texts (above); a republish, and an unpublish of a rule that is not published, are accepted; a `PagingInfo` with `Count`
+  0 or `PageNumber` 0 is accepted. An elastic query `Result` that is not an `expando` answers 500 with the generic text,
+  and a row of it that is not a JSON object is written as an empty `expando`.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 13 → 10 (`RollupActions.cs`, `CosmosQueryFunction.cs` and
+  `DuplicateDetectionActions.cs` name no SDK namespace any more); no file enters (`AuditEndpoints.cs` and
+  `ActionController.cs` counted already); `Xrmd.Host` stays 4, `Xrmd.Core` 16 (`OrganizationService.cs` stays SDK-free)
+  and every other project as before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json`
+  are unchanged. The source change is about 200 lines added and 90 removed in six files. At run time the routes do the
+  same work or less (above). The tests gain `WebApiComputeProbeTests` (about 14 seconds of test time on SQL Server, most of
+  it `Faults_are_todays`, and about 10 seconds on PostgreSQL; no organization of its own), `OrganizationComputeDoorTests`
+  (about 22 seconds on SQL Server and 17 on PostgreSQL, no organization of its own), `ComputeDoorRequestTests` and
+  `WebApiComputeModelTests`. The budget is the CI integration shards within 10% of the S.2f6c2 pull request run (#436),
+  sum and slowest shard (S.2f6c3a, Decision 10).
+
+### The custom API operations on the organization service's model door (S.2f6c3b)
+
+S.2f6c3b lets the organization service's model door take the names of the custom API catalog and puts the Web API's
+custom API routes on that door: `CustomApiEndpoints` (`POST {name}`, `GET {name}(…)` and `GET {name}`, each also with the
+`Microsoft.Dynamics.CRM.` prefix; bound to a record, `POST` and `GET {set}({id})/Microsoft.Dynamics.CRM.{name}`; bound to
+a collection, `POST` and `GET {set}/Microsoft.Dynamics.CRM.{name}`) and `CustomApiJson`, which reads the parameters and
+writes the answer. An activated XAML action is called through the same routes, as the custom API it stands for. It is the
+second half of the third part of S.2f6c, so S.2f6c3 is done. Nothing changes for a caller: every Web API answer (status,
+the headers a route sets, the body, `$batch` included), every fault (code, status and text), every plug-in context,
+webhook body and queued job context, every stored row, and every golden of earlier steps stays as it was. The new goldens
+in `tests/fixtures/webapi-customapi-golden/` were captured on the code before the change. Pull request #442.
+
+- **The scope, measured; no split.** Before the change `Xrmd.WebApi` counted 10 files that name an SDK type, among them
+  the two custom API files:
+
+  | File | Lines | Lines naming an SDK type (about) | Requests sent |
+  |---|---|---|---|
+  | `CustomApiEndpoints.cs` | 168 | 4 | the catalog definition's unique name (a custom API, or an activated action as the custom API it stands for) |
+  | `CustomApiJson.cs` | 320 | 23 | (reads the request parameters, writes the response) |
+
+  488 lines, about 27 of them naming an SDK type. The door work is one rule, the readers are three small twins, and the
+  two files move together because the route passes the parameters and the answer of `CustomApiJson` through: one step,
+  no split (S.2f6c3b, Decision 1). Not in S.2f6c3b: the SDK members of `OrganizationService` (unchanged: SOAP, MCP, the
+  CLI and the other files keep calling them); `CoreResponses.TypedRequest` (below); `CustomApiTypes.SdkType` (the
+  validator and `Xrmd.Metadata` keep it); `ActionController.ReadEntity`; `CustomApiOperations` and the `$metadata`
+  declarations.
+- **The door's catalog rule.** At the SDK edge a custom API or activated action name has no branch of its own: after the
+  shared checks (the migration lock; the change-set check, which refuses no catalog name by name), the `default:` branch
+  reads the caller's request in and runs it through the pipeline's model entry, which finds the definition (a custom API
+  first, then an activated action), validates the request, runs the main operation and completes the response. The
+  pipeline's refusal of an elastic `Target` in a change set runs inside that run, on both paths alike (S.2f6c3b,
+  Decision 2). In `src/Xrmd.Core/OrganizationService.cs` the primary constructor gains two optional parameters after
+  `migrationLock`, `CustomApiRegistry? customApis` and `IActivatedActions? activatedActions`, which the host resolves; a
+  service built without them takes no catalog name. A name outside the door's fixed set is looked up once by the private
+  `IsCatalogNameAsync`: never a name the server handles itself (`PipelineExecutor.IsReservedMessageName`) or one of
+  `DefaultBranchMessages`; a custom API whose unique name equals it, compared ordinal, else an activated action whose
+  message equals it, compared ordinal; it raises no fault of its own. A name it admits takes a new arm after the
+  default-branch arm, the same `RunDoorAsync` as the SDK member's default branch: the same checks and the same run as
+  through the SDK edge, answered with the model entry's response as it is (read in when it is an unread shell). Another
+  casing of a catalog name keeps the `NotSupportedException` with its text unchanged, as for the 36 fixed names
+  (S.2f6c3b, Decision 3). The route finds the API ignoring case and then compares its unique name ordinal, so it only ever
+  sends a name the door admits. Four names the SDK member handles itself (`CloneAsPatch`, `CloneAsSolution`,
+  `LocalTimeFromUtcTime`, `UtcTimeFromLocalTime`) are not reserved names, but none can be a catalog name: a custom API name
+  must start with an existing publisher's prefix and `_`, and an activated action's message is `{prefix}_{name}`; a test
+  pins that the catalog knows none of them and that the door refuses each. No public member is added, and
+  `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** The SDK edge hands the pipeline the caller's plain request of the name. The door's
+  model request has no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, also a plain
+  request of the name for every catalog name. The probes confirmed it before any change: a global, an entity-bound and a
+  collection-bound API, the action-echo and Recalculate run through the pipeline's model entry with a model request and
+  through the SDK member gave the same contexts at stages 10, 20 and 40, the same webhook bodies, the same queued
+  contexts and the same validator faults. `CoreResponses.TypedRequest` also serves requests the core issues itself, so it
+  is not changed (S.2f6c3b, Decision 4).
+- **The request is built in one place.** The earlier route files name their door messages in a private enumeration
+  (`DoorMessage`); a custom API name cannot be listed in advance. `CustomApiEndpoints` keeps the rule's intent instead:
+  its one builder is `private static Request DoorRequest(CustomApiDefinition api, ParameterBag parameters) => new Request
+  { Name = api.UniqueName, Parameters = parameters };`, the name taken only from the catalog definition the route found
+  (`registry.FindAsync(…) ?? FindActionAsync(…)`, checked by the ordinal comparison), never from text of the URL; the only
+  other `CustomApiDefinition` made in the file is the one `AsCustomApi` makes of an activated action. The file has no
+  `DoorMessage`, and `WebApiRelationModelTests.DoorNames` does not change: the door's catalog rule is what admits the
+  names (S.2f6c3b, Decision 5).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old values,
+  as observed on the code before the change (S.2f6c3b, Decision 6): the body's order (instance annotations `@…` skipped)
+  or the parameter list's order with the aliases resolved, each declared and each undeclared parameter where it stands;
+  then `tag` when the query gives it; then `Target` last for a call bound to a record. A `null` of an optional parameter
+  is left out, of a required one kept as `null`. The bag is ordinal, so two names that differ only in case are both kept,
+  and a parameter given twice in the list fails with the same text. The values:
+
+  | Type | Value before | Value now |
+  |---|---|---|
+  | Boolean | `bool` | `bool` |
+  | DateTime | `DateTime` (UTC) | `DateTime` (UTC) |
+  | Decimal | `decimal` (its scale kept: `1.50`) | `decimal` (its scale kept: `1.50`) |
+  | Entity | `Entity` (its key also as its `Id`) | `Record` (`ActionController.ReadRecord`) |
+  | EntityCollection | `EntityCollection` | `RecordCollection` (`ActionController.ReadRecords`) |
+  | EntityReference | `EntityReference` | `RecordReference` (`AuditEndpoints.ReadRecordReference`) |
+  | Float | `double` | `double` |
+  | Integer | `int` | `int` |
+  | Money | `Money` | `MoneyValue` |
+  | Picklist | `OptionSetValue` | `ChoiceValue` |
+  | String | `string` | `string` |
+  | StringArray | `string[]` | `string[]` |
+  | Guid | `Guid` | `Guid` |
+  | an undeclared parameter | its raw text, a `string` | the same |
+  | `tag` | `string` | `string` |
+  | `Target` | `EntityReference` of the set's table and the key | `RecordReference` of the same |
+
+  An EntityCollection's `EntityName` follows one rule for a body and for a function alias alike: the table of its records
+  when they are all of one table, else `null`.
+- **The two files on the door.** Every check, text and order stays; only the types and the call change, and the two files
+  name no SDK type (S.2f6c3b, Decision 7):
+  - `CustomApiJson.ReadBody` and `ReadFunctionParameters` answer a `ParameterBag`, and `ReadTag` takes one (public, the
+    same names, checks and texts). `Read` switches on the parameter's `CustomApiType` instead of comparing the SDK type
+    `CustomApiTypes.SdkType` gives it, with the same arms in the same order and the same texts;
+  - the readers are model twins of the old ones, each the old body on a model type with the SDK reader its shim:
+    `ActionController.ReadRecords` (`ReadEntities` is now `SdkRecords.ToSdk(ReadRecords(…))`) and
+    `AuditEndpoints.ReadRecordReference` (`ReadReference`, which other routes still call, is now its shim);
+    `ActionController.ReadRecord` is reused as it is. The tests show each twin and its shim equal, property by property,
+    to a written-out copy of the old reader for every accepted input, and alike for every refused one;
+  - `CustomApiEndpoints.InvokeAsync` (signature unchanged) reads the bag, then `tag`, sets `Target` last when the call is
+    bound to a record, and sends `DoorRequest(api, parameters)` through
+    `OrganizationService.ExecuteAsync(Request, CancellationToken)`;
+  - `CustomApiJson.WriteResponse` reads the model response: the single Entity property as a `Record` (else 204), the single
+    EntityCollection property as a `RecordCollection` (else empty), references as `RecordReference`, the records written
+    by the model `ODataJson.ToRecordJson`, the writer the SDK shim called. A column value that is not a primitive, placed
+    in a record of an unknown table by a post-operation step, was written as its SDK type's name, and the model writer
+    would write the model type's. The answer keeps the old text for every such value: a column set, the three query kinds,
+    a relationship name (its schema name and role, `account_tasks.Referencing`), a parameter collection, an access or a
+    privilege value and their arrays, and the four audit entries and their collection each have an arm that writes the
+    old text (`"Microsoft.Xrm.Sdk.Query.ColumnSet"`, …); then `RollupActions.RowValueJson`, now `internal`, keeps the old
+    text of the nine types the rollup pinned, and writes every other value with `ODataJson.ValueJson`. Unlike the rollup
+    row (S.2f6c3a), these values keep their old text in a custom API answer.
+- **Why nothing changes.** The door runs the SDK edge's default branch for catalog names, with the same shared checks in
+  the same order, through the same model entry; the requests carry the same parameters in the same order with values
+  whose SDK twins are the old values; the request type is not read. The routes read the same URL, query and body with the
+  same checks and texts, and write the same JSON: the model writers are the ones the SDK shims called, and the fallback
+  keeps every old text (S.2f6c3b, Decision 9). No SDK member of the organization service changes, so SOAP, MCP, the CLI and
+  every SDK caller are untouched. At run time the door adds one in-memory catalog lookup (the snapshot the route and the
+  pipeline read), the route builds a model request instead of an SDK request the edge read in, and each answer is
+  converted once less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c3b, Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the names of the custom API catalog; the
+    names it checks the door refuses are all still refused, and none is a catalog name.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 10 → 8.
+  - Visibility only, no assertion changes, so the new tests reuse them: `ActionWebApiTests.Recalculate` and `Action`,
+    `WebApiComputeProbeTests.Dump`, `ActionRecordReaderTests.Entity`, `Sensor` and `Project` are `internal`.
+  - `BridgeProbePlugin` (test plug-ins) gains value kinds, additive only: `int`, `decimal`, `double`, `datetime`, `money`,
+    `option`, `reference:{table},{guid}`, `records:{table},{guid},…` and `strings:{a},{b}`.
+
+  New:
+  - `WebApiCustomApiProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Steps_are_todays`,
+    `Faults_are_todays` and `Answers_are_todays`, captured before any change, with custom APIs and activated actions of
+    their own (`xt_f6c3b…`, `new_f6c3bEcho`, `new_f6c3bRecalc`); `Custom_api_routes_name_no_sdk_type`, which checks by
+    reflection that no member of the two classes (and of their nested and compiler-made types) names an SDK type; and
+    `Custom_api_routes_send_only_door_names`, which checks that the request `DoorRequest` builds for each probe API and
+    action passes the door's name filter.
+  - `OrganizationCustomApiDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_custom_apis` runs each of 222
+    cases through the door and through the SDK member and compares the answer or the fault, the caller's request after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs and the orders and tasks read back, and
+    checks that an output a post-operation step replaced is in the door's answer; each API and action in an open change
+    set (with the elastic-bound API there) and under the migration lock, held by an organization service of the test's own
+    so the shared organization is never locked. `Catalog_names_pass_the_door_filter` also checks that each catalog name in
+    another casing, a name of no catalog entry, every name on a service built without the catalog, and the name of an API
+    removed after one call keep the `NotSupportedException`; `Sdk_edge_names_are_not_catalog_names` pins the four names
+    above.
+  - `CustomApiReaderTwinTests` (`Xrmd.WebApi.Tests`): `Record_collection_reader_twins_agree` and `…_refuse_alike`,
+    `Record_collection_entity_name_follows_one_rule`, `Reference_reader_twins_agree` and `…_refuse_alike`, which compare
+    each twin, its shim and a written-out copy of the old reader.
+  - `CustomApiDoorRequestTests` (`Xrmd.WebApi.Tests`): `Body_parameters_are_the_model_twins_of_todays` and
+    `Function_parameters_are_the_model_twins_of_todays` compare each bag (each type given, inline, as an alias, quoted and
+    bare, optional ones left out and `null`, undeclared parameters, names that differ in case, IEEE754 strings, records of
+    one and of two tables) with `SdkMessages.ToModel` of the request built as before, key by key in order;
+    `Tag_comes_after_the_parameters`; `Response_values_keep_todays_text`, which checks for 43 values that the answer
+    writes, in a record of an unknown table, the text the old writer gave its SDK twin.
+  - `WebApiCustomApiModelTests` (`Xrmd.Repository.Tests`): `Custom_api_routes_are_sdk_free` (the two files use no SDK
+    namespace) and `Custom_api_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`,
+    the `DoorRequest` above, the single assignment of `api`, the single `new CustomApiDefinition(` inside `AsCustomApi`, and
+    no request made in `CustomApiJson.cs`).
+- **What the probes pinned.** `tests/fixtures/webapi-customapi-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: what a step, a webhook and a queued job see of the global, entity-bound and collection-bound actions
+    and functions (inline values, aliases, the prefix), of an API declaring one parameter of each of the thirteen types
+    (each given, only the required one, the required one `null`, undeclared parameters, `?tag=`), and of the two activated
+    actions;
+  - `steps.txt`: a pre-operation step that replaces an input (a String, an EntityReference and an Entity parameter, the
+    actions' inputs) and a post-operation step that replaces an output (the single Entity property with a row of a known
+    table and of a table that does not exist, the single EntityCollection property, a property of each type, a value of
+    the wrong type): what is stored, what is queued and what the route answers; and the caller's request after a call;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, each API and action under the migration
+    lock and in a change set; and the names (`names`);
+  - `answers.txt`: the 204 of an API without response properties, the single Entity property (`$metadata#{set}/$entity`,
+    the `crmbaseentity` context of an unknown table, 204 when unset), the single EntityCollection property, the
+    `{name}Response` with one property of each type and with each property unset, references with and without
+    `@odata.type`, and the activated actions' outputs.
+
+  Found while probing, all as before the change (the administrator's outcomes; each other caller's is in `faults.txt`):
+  in a `$batch` change set each action form runs and each function form is refused with 400 ("A GET request is not
+  allowed in a change set."); outside one each runs; an action followed in the same change set by a request that fails is
+  rolled back with it. The door's and the pipeline's `NotSupportedException` are both answered 500 with the generic text.
+  One answer is wrong, a known issue (#443, see [Known issues](../../known-issues.md)): a function alias given twice in the
+  query is joined into one value instead of being refused. These answers are not yet checked against Dataverse (#444):
+  unset response properties hold the .NET defaults; a response property set by a step to a value of another type answers
+  500 `0x80040224`; a row of a table that does not exist in an Entity output; the IEEE754 strings, a date only and a date
+  without a zone; `tag`; a catalog name in another casing (404 on the Web API, run through the SDK member); the migration
+  lock on functions; bare and quoted GUIDs in a function.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 10 → 8 (`CustomApiEndpoints.cs` and `CustomApiJson.cs` name no SDK
+  namespace any more); no file enters (`ActionController.cs` and `AuditEndpoints.cs` counted already, `RollupActions.cs`
+  names no SDK namespace); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as
+  before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source
+  change is about 170 lines added and 80 removed in seven files. At run time the routes do the same work or less (above).
+  The tests gain `WebApiCustomApiProbeTests` (about 11 seconds of test time on SQL Server, and about 8 seconds on
+  PostgreSQL; no organization of its own), `OrganizationCustomApiDoorTests` (about 20 seconds on SQL Server and 16 on
+  PostgreSQL, no organization of its own), `CustomApiReaderTwinTests`, `CustomApiDoorRequestTests` and
+  `WebApiCustomApiModelTests`. The budget is the CI integration shards within 10% of the S.2f6c3a pull request run
+  (#439), sum and slowest shard (S.2f6c3b, Decision 11).
+
+### The audit and access operations on the organization service's model door (S.2f6c4a)
+
+S.2f6c4a lets the organization service's model door take the five audit messages and the five access messages, and puts
+the Web API's audit and access routes on that door: `AuditEndpoints` (`GET
+audits({id})/Microsoft.Dynamics.CRM.RetrieveAuditDetails`, `GET RetrieveRecordChangeHistory(…)`, `GET
+RetrieveAttributeChangeHistory(…)`, `POST DeleteRecordChangeHistory`, `POST DeleteAuditData`) and `AccessActions` (`GET
+systemusers({id})/` and `teams({id})/Microsoft.Dynamics.CRM.RetrievePrincipalAccess(…)`, `GET
+RetrieveSharedPrincipalsAndAccess(…)`, `POST GrantAccess`, `POST ModifyAccess`, `POST RevokeAccess`). MCP's
+`get_audit_history` now writes its details with the same model writer. It is the first half of the fourth part of
+S.2f6c; S.2f6c4b carries `FunctionController`. Nothing changes for a caller: every Web API answer (status, the headers a
+route sets, the body, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and
+queued job context, every stored row, every MCP answer, and every golden of earlier steps stays as it was. The new
+goldens in `tests/fixtures/webapi-access-golden/` were captured on the code before the change. Pull request #445.
+
+- **The scope, measured; the split.** Before the change `Xrmd.WebApi` counted 8 files that name an SDK type, among them
+  the three files of S.2f6c4:
+
+  | File | Lines | Lines naming an SDK type (about) | Requests sent |
+  |---|---|---|---|
+  | `AuditEndpoints.cs` | 559 | 42 | RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory, DeleteAuditData |
+  | `AccessActions.cs` | 311 | 35 | RetrievePrincipalAccess, RetrieveSharedPrincipalsAndAccess, GrantAccess, ModifyAccess, RevokeAccess |
+  | `FunctionController.cs` | 497 | 31 | WhoAmI, RetrieveUserPrivileges, RetrieveAppComponents, InitializeFrom, LocalTimeFromUtcTime, a read of the organization row |
+
+  1,367 lines, about 108 of them naming an SDK type. Unlike the earlier parts of S.2f6c, seven of the ten audit and access
+  names, and every name `FunctionController` sends, take an arm of their own at the SDK edge rather than its default
+  branch, so each needs a door arm of its own; `FunctionController` also needs model twins the core does not have yet.
+  `AuditEndpoints` and `AccessActions` share readers and a writer and move together: S.2f6c4a moves them (`Xrmd.WebApi`
+  8 → 6), and S.2f6c4b carries `FunctionController` (S.2f6c4a, Decision 1). Not in S.2f6c4a: the SDK members of
+  `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other files keep calling them); `CoreResponses.TypedRequest`
+  (below); `ActionController.ReadEntityReference`, `ReadEntity` and `ReadEntities`, which stayed as shims until S.2f6c5c removed them; the
+  `$metadata` declarations other than the `AccessRights` enumeration.
+- **The door's ten names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the ten names, compared ordinal, so
+  it now takes 46 fixed names and then the custom API catalog (S.2f6c4a, Decision 3). Each runs as the SDK member runs it,
+  with the same checks and the same run as through the SDK edge (S.2f6c4a, Decision 2):
+  - the five audit names take a new arm: the SDK member's audit arm without the mirror, `AuditMessages.ExecuteAsync` on
+    the caller's model request without a session, the model response returned as it is;
+  - RetrievePrincipalAccess and RetrieveSharedPrincipalsAndAccess take a new arm: the SDK member's access arm without the
+    mirror, `AccessMessages.ExecuteAsync` on the caller's model request in a connection of its own, the model response
+    returned as it is;
+  - GrantAccess, ModifyAccess and RevokeAccess join `DefaultBranchMessages`: one pipeline run of the caller's request
+    through the pipeline's model entry, as the SDK member's default branch runs the caller's request read in.
+
+  The SDK edge's audit and access arms match their names ignoring case; the routes only send the canonical names, and
+  another casing keeps the door's `NotSupportedException` with its text unchanged, as for every fixed name. The catalog
+  rule (S.2f6c3b) is not consulted for a fixed name, so it is unchanged. No public member is added, and
+  `OrganizationService.cs` stays SDK-free.
+- **The request type a step is handed.** For the audit and access reads the handler gets the same model request on both
+  paths, since the SDK edge reads the caller's request in first. The three share actions run through the pipeline's model
+  entry: the SDK edge handed it the caller's typed request read in (`GrantAccessRequest`, …); the door's model request has
+  no typed twin, so the model entry pairs it with `CoreResponses.TypedRequest(name)`, a plain request of the name for the
+  three. The probes confirmed it before any change: each of the three, for a user and a team principal, with one right,
+  several rights, `None` and `CreateAccess`, run through the pipeline's model entry with a model request and through the
+  SDK member gave the same contexts at stages 10, 20 and 40, the same webhook bodies, the same queued contexts, the same
+  share rows and the same faults, on both providers. `CoreResponses.TypedRequest` also serves requests the core issues
+  itself, so it is not changed (S.2f6c4a, Decision 4).
+- **The request is built in one place.** Each file has the standing form of the route files: a private `enum
+  DoorMessage` naming its five messages and one `private static Request DoorRequest(DoorMessage message, ParameterBag
+  parameters) => new Request { Name = message.ToString(), Parameters = parameters };`. `AuditEndpoints.ToFunctionRequest`
+  and `ToActionRequest` map their `string` argument to the member in the switch that checked it before, with the same
+  `ArgumentException` texts. `WebApiRelationModelTests.DoorNames` gains the ten names (S.2f6c4a, Decision 5).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old
+  values, as observed on the code before the change (S.2f6c4a, Decision 6):
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | RetrieveAuditDetails | `AuditId` | `Guid` (the same) |
+  | RetrieveRecordChangeHistory | the order of the URL's parameter list among `Target` and `PagingInfo`; a `null` left out | `RecordReference` (`EntityReference`), `QueryPaging` (`PagingInfo`) |
+  | RetrieveAttributeChangeHistory | the order of the URL's parameter list among `Target`, `AttributeLogicalName` and `PagingInfo`; a `null` left out | as above, `AttributeLogicalName` a `string` |
+  | DeleteRecordChangeHistory | `Target` (instance annotations `@…` skipped; the entity form only) | `RecordReference` (`EntityReference`) |
+  | DeleteAuditData | `EndDate` | `DateTime` in UTC, an offset applied (the same) |
+  | RetrievePrincipalAccess | `Target`, then `Principal` (the bound user or team), whatever the URL's order | `RecordReference` (`EntityReference`) |
+  | RetrieveSharedPrincipalsAndAccess | `Target` | `RecordReference` (`EntityReference`) |
+  | GrantAccess, ModifyAccess | `Target`, then `PrincipalAccess`, whatever the body's order | `RecordReference`, `PrincipalAccessValue` (`EntityReference`, `PrincipalAccess`) |
+  | RevokeAccess | `Target`, then `Revokee`, whatever the body's order | `RecordReference` (`EntityReference`) |
+
+  The values are read in the old order, so the first fault is the old one: `AccessMask` before `Principal`, `Target`
+  before the second parameter. A parameter given twice in a function's parameter list fails with the same text (the bag
+  is ordinal, as the SDK collection).
+- **The readers and writers, and the two files on the door.** Each reader and writer is a model twin with the old body
+  (S.2f6c4a, Decision 7):
+  - `ActionController.ReadRecordReference` (internal, new) holds the old `ReadEntityReference` body on a
+    `RecordReference`; both `ReadEntityReference` overloads are now `SdkRecords.ToSdk(ReadRecordReference(…))` shims, as
+    `ActionController` keeps SDK callers until S.2f6c5. `AuditEndpoints.ReadRecordReference` reads the entity form through
+    it;
+  - `AuditEndpoints.ToJson(AuditEntry, IMetadataStore, string, bool)` (public, new) is the old writer's body on the model
+    audit entries. `@odata.type` comes from a map of the four kinds to `AttributeAuditDetail`, `RelationshipAuditDetail`,
+    `ShareAuditDetail` and `RolePrivilegeAuditDetail`, the type names `$metadata` declares. The three members the model
+    entries do not carry are written as the constants the old writer always wrote on every path a route reaches:
+    `InvalidNewValueAttributes` `[]`, `LocLabelLanguageCode` `0` and `InvalidNewPrivileges` `[]`. A privilege's
+    `PrivilegeName` is not written, as before. The depth and access texts are the same for every value, so no literal table
+    is needed;
+  - `AccessActions` reads and writes `AccessMask` for the SDK's `AccessRights` (`ReadAccessRights`, `FormatRights`,
+    `ToJson`) and `PrincipalAccessValue` for `PrincipalAccess`; `AuditEndpoints.AddOperations` declares the `AccessRights`
+    EDM enumeration from `Enum.GetValues<AccessMask>()`. The tests show the two enumerations have the same names, values,
+    order and texts;
+  - `get_audit_history` (`src/Xrmd.Mcp/Tools/DiagnosticsTools.cs`) writes each detail through the internal
+    `AuditDetailJson`: the detail crosses into the model once and the model writer writes it; the tool's other lines are
+    unchanged. A relationship audit detail with no target now raises the same `InvalidOperationException` ("The audit
+    detail type '…' has no Web API form in xrmverse.") as a plain detail; it used to fail with a null reference. No path
+    reaches either: the core's details always have a model twin;
+  - the SDK writer `ToJson(AuditDetail, …)` and its helpers, and the SDK shims `AuditEndpoints.ReadPagingInfo` and
+    `ReadReference`, are removed with their last caller;
+  - both files send their requests through `OrganizationService.ExecuteAsync(Request, CancellationToken)`, read the
+    answers as `AuditEntry`, `AuditEntryCollection`, `int`, `AccessMask` and `PrincipalAccessValue[]`, and name no SDK
+    type. The `$metadata` navigation properties the two files declare are built by a new internal
+    `ODataEdmModelBuilder.Navigation`, which makes the same object, so each file keeps a single request initializer.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run,
+  through the same handlers; the requests carry the same parameters in the same order with values whose SDK twins are the
+  old values; the request type is not read. The routes read the same URL, query and body with the same checks and texts,
+  and write the same JSON: the model writers are the old bodies on the model types, with the same texts. MCP answers the
+  same: its details cross into the model once, and the writer is the same (S.2f6c4a, Decision 9). No SDK member of the
+  organization service changes, so SOAP, the CLI and every SDK caller are untouched. At run time each Web API answer is
+  converted once less; `get_audit_history` converts each detail once more (SDK to model).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values (S.2f6c4a, Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the ten names; the names it checks the
+    door refuses are all still refused, and none is one of the ten.
+  - `WebApiRelationModelTests.DoorNames`: the ten names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 8 → 6.
+  - `AuditRoutingTests` and `AccessActionsJsonTests`: the model request's `Name` instead of the typed request's type, and
+    `RecordReference`, `QueryPaging`, `PrincipalAccessValue`, `AccessMask` and the model audit entries with the same
+    values; every asserted JSON value unchanged.
+  - `ComputeDoorRequestTests.Paging_reader_twins_agree` and `…_refuse_alike`,
+    `CustomApiReaderTwinTests.Reference_reader_twins_agree` and `…_refuse_alike`, and
+    `AccessAuditTwinTests.Audit_writer_twins_agree`: only the leg that called a removed shim or the removed SDK writer is
+    gone; the comparison with the written-out copy of the old reader or writer stays.
+  - Visibility only, so the new tests reuse them: helpers of `AuditReadProbeTests` (`Stamper` among them) and
+    `WebApiAccessAuditProbeTests` are `internal`.
+
+  New:
+  - `WebApiAccessAuditProbeTests` (integration): the four golden probes `Contexts_are_todays`, `Answers_are_todays`,
+    `Faults_are_todays` and `Metadata_is_todays`, captured before any change, with tables of their own
+    (`new_f6c4audited`, `new_f6c4shared`); `Access_and_audit_routes_name_no_sdk_type`, which checks by reflection that no
+    member of the two classes (and of their nested and compiler-made types) names an SDK type;
+    `Access_and_audit_routes_send_only_door_messages`; and
+    `Mcp_audit_detail_without_a_model_twin_is_refused_with_the_base_detail_text`.
+  - `OrganizationAccessAuditDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_access_and_audit` runs each case
+    through the door and through the SDK member and compares the answer or the fault, the caller's request after the
+    call, the dumps of steps at 10, 20 and 40, the webhook bodies, the queued jobs, the share rows and the audit rows
+    left; each of the ten names in an open change set and under the migration lock, held by an organization service of
+    the test's own. A role privilege grant's `PrivilegeName` is `""` read in from the SDK answer and `null` in the model
+    answer; no route and no MCP tool writes it, so the test reads both as `null`.
+    `Access_and_audit_names_pass_the_door_filter` checks that each of the ten names in another casing, and `WhoAmI`, keep
+    the `NotSupportedException`, and that a custom API still passes the catalog rule.
+  - `AccessAuditTwinTests` (`Xrmd.WebApi.Tests`): the reference reader twins agree and refuse alike with a written-out
+    copy of the old reader; the audit writer twins agree, for 63 entries of the four kinds with and without formatted
+    values, with a written-out copy of the old writer and through a round trip; `Access_rights_twins_agree`.
+  - `AccessAuditDoorRequestTests` (`Xrmd.WebApi.Tests`): `Audit_requests_are_the_model_twins_of_todays` (164 cases) and
+    `Access_requests_are_the_model_twins_of_todays` (250 cases) compare each built request with `SdkMessages.ToModel` of
+    the request built as before, key by key in order; `First_fault_is_todays`.
+  - `WebApiAccessAuditModelTests` (`Xrmd.Repository.Tests`): `Access_and_audit_routes_are_sdk_free` and
+    `Access_and_audit_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`).
+- **What the probes pinned.** `tests/fixtures/webapi-access-golden/` holds four files (its README lists every case):
+  - `contexts.txt`: what a step, a webhook and a queued job see of GrantAccess, ModifyAccess and RevokeAccess, for a user
+    and a team, with one right, several rights and `None`, with `Target` as `@odata.id`, as a full URL and in the entity
+    form, and the share rows stored after each call;
+  - `answers.txt`: RetrieveAuditDetails and both histories for each audit entry kind (each column kind, a column and a
+    table deleted after the change, an associate and a disassociate, shares and share changes, role privileges with each
+    depth), with and without `Prefer: odata.include-annotations`, paged over two pages with the total and the cookie; the
+    two deletes and the rows left; the access reads for a user and a team; and `get_audit_history`;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets, per caller; each route in a `$batch`
+    change set and outside one; through the organization service's SDK member, the ten messages under the migration lock
+    and in a change set;
+  - `metadata.txt`: the `$metadata` elements the two files declare.
+
+  Found while probing, all as before the change: in a `$batch` change set each GET route is refused with 400, the two
+  deletes with 400, and GrantAccess, ModifyAccess and RevokeAccess run and are rolled back with the change set; outside
+  one each route runs. Through the organization service, under the migration lock the audit and access reads run and
+  the two deletes and the three share actions are refused with 503; in an open change set the five audit messages are
+  refused with 400 and the other five run. Some answers are wrong, a known issue (#446, see
+  [Known issues](../../known-issues.md)): the order of role privileges in an audit detail depends on the database, a few
+  texts differ between routes for the same input, and a body that repeats a key answers the raw .NET text. Some answers
+  are not yet checked against Dataverse (#447): operation names in another casing, a column or a table that does not
+  exist in a history, DeleteRecordChangeHistory's `Target` form, DeleteAuditData's `EndDate` forms, the access masks
+  GrantAccess and ModifyAccess refuse, RevokeAccess of a principal without a share, the texts of role privilege depths,
+  paging limits and the `$metadata` declarations.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 8 → 6 (`AuditEndpoints.cs` and `AccessActions.cs` name no SDK
+  namespace any more); no file enters (`ActionController.cs` counted already, and so did `DiagnosticsTools.cs` in
+  `Xrmd.Mcp`, which stays 8); `Xrmd.Core` stays 16 (`OrganizationService.cs` stays SDK-free) and every other project as
+  before. `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source
+  change is about 250 lines added and 140 removed in seven files. At run time the routes do the same work or less (above).
+  The tests gain `WebApiAccessAuditProbeTests` (about 12 seconds of test time on SQL Server, and about 9 on
+  PostgreSQL; no organization of its own), `OrganizationAccessAuditDoorTests` (about 33 seconds on SQL Server and
+  20 on PostgreSQL, no organization of its own), `AccessAuditTwinTests`, `AccessAuditDoorRequestTests` and
+  `WebApiAccessAuditModelTests`. The budget is the CI integration shards within 10% of the S.2f6c3b pull request run
+  (#442), sum and slowest shard; that run's fourth shard ran much longer than the other three, so the shard timings in
+  `eng/test-timings/` are refreshed (S.2f6c4a, Decision 11).
+
+### The Web API functions on the organization service's model door (S.2f6c4b)
+
+S.2f6c4b lets the organization service's model door take five more names (`WhoAmI`, `RetrieveUserPrivileges`,
+`RetrieveAppComponents`, `InitializeFrom` and `LocalTimeFromUtcTime`) and puts the Web API's function routes on that door:
+`FunctionController` (`GET WhoAmI`, `GET RetrieveCurrentOrganization(…)`, `GET
+systemusers({id})/Microsoft.Dynamics.CRM.RetrieveUserPrivileges` with and without `()`, `GET RetrieveAppComponents(…)`, `GET
+InitializeFrom(…)` and `GET LocalTimeFromUtcTime(…)`). It is the second half of the fourth part of S.2f6c, so S.2f6c4 and
+the third part of S.2f6c are done. Nothing changes for a caller: every Web API answer (status, the headers a route sets,
+the body, `$batch` included), every fault (code, status and text), every plug-in context, webhook body and queued job
+context, every stored row, every MCP answer, and every golden of earlier steps stays as it was, apart from the two lines of
+the custom API golden named under "The tests". The new goldens in `tests/fixtures/webapi-function-golden/` were captured on
+the code before the change. Pull request #448.
+
+- **The scope, measured; no split.** Before the change `Xrmd.WebApi` counted 6 files that name an SDK type
+  (`ActionController.cs`, `FunctionController.cs`, `MetadataController.cs`, `OrganizationSoapEndpoint.cs` (removed in S.2r1),
+  `Sdk/DeltaQuery.Sdk.cs` and `Sdk/RecordJson.Sdk.cs`). The file of S.2f6c4b is `FunctionController.cs` (497 lines, about 23
+  of them naming an SDK type):
+
+  | Route | Sent before the change | Answer read as before |
+  |---|---|---|
+  | `GET WhoAmI` | `WhoAmIRequest` | `WhoAmIResponse` |
+  | `GET RetrieveCurrentOrganization(…)` | `WhoAmIRequest`, then a read of the `organization` row | `WhoAmIResponse`, `Entity` |
+  | `GET systemusers({id})/…RetrieveUserPrivileges` | `RetrieveUserPrivilegesRequest` | `RolePrivilege[]` |
+  | `GET RetrieveAppComponents(…)` | `RetrieveAppComponentsRequest` | `EntityCollection` |
+  | `GET InitializeFrom(…)` | `InitializeFromRequest` | `Entity` |
+  | `GET LocalTimeFromUtcTime(…)` | `OrganizationRequest("LocalTimeFromUtcTime")` | `DateTime` |
+
+  `RetrieveUnpublished` is on the door since S.2f6b1 and does not change. Not in S.2f6c4b: the SDK members of
+  `OrganizationService` (unchanged: SOAP, MCP, the CLI and the other files keep calling them); `CoreResponses.TypedRequest`
+  (below); `ODataJson.ToRecordJson(Entity, …)`, which MCP still calls; the `$metadata` declarations, which name no SDK type;
+  `UtcTimeFromLocalTime` on the door (below). The plan is five tasks and about the size of S.2f6c4a's (a smaller source
+  change, fewer goldens), so it is not split (S.2f6c4b, Decision 1).
+- **The time zone twin.** Of the five names, four had a model member in the core already (`CoreOperations.WhoAmIOf` and the
+  model members of `RetrieveUserPrivileges`, `RetrieveAppComponents` and `InitializeFrom`; the SDK edge calls their SDK
+  twins). Only `TimeZoneMessages.Execute` answered SDK types only. `TimeZoneMessages` is now `static partial`: `Execute(Request)
+  → Response` (public, model) holds the old body on the model request, with the old fault texts, and answers a response
+  named after the message with `LocalTime` (a `DateTime` of unspecified kind) or `UtcTime` (a UTC `DateTime`).
+  `Execute(OrganizationRequest) → OrganizationResponse` moves to the new `src/Xrmd.Core/Sdk/TimeZoneMessages.Sdk.cs` as a
+  shim: the request read into the model, the model `Execute`, then the old typed response (`LocalTimeFromUtcTimeResponse` or
+  `UtcTimeFromLocalTimeResponse`, with its `ResponseName` and its one result). `TimeZoneMessages.cs` is SDK-free and the shim
+  file enters, so `Xrmd.Core` stays at 16 (S.2f6c4b, Decision 2).
+- **The door's five names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the five names, compared ordinal, so it
+  now takes 51 fixed names and then the custom API catalog (S.2f6c4b, Decision 3). Each runs as the SDK member runs it,
+  with the same checks and the same run as through the SDK edge:
+  - `WhoAmI` answers `CoreOperations.WhoAmIOf` for the caller and the organization;
+  - `RetrieveUserPrivileges`, `RetrieveAppComponents` and `InitializeFrom` take the core's model member on the caller's model
+    request, in a connection of its own;
+  - `LocalTimeFromUtcTime` takes `TimeZoneMessages.Execute` on the caller's model request;
+  - each answers the model response as it is.
+
+  The SDK edge compares these names ordinal, so another casing keeps the door's `NotSupportedException` with its text
+  unchanged. `UtcTimeFromLocalTime` is not taken: no route sends it (it has no Web API operation, #131), so it keeps the
+  `NotSupportedException` and its pin in `OrganizationCustomApiDoorTests`; a later item adds it with its own test. No public
+  member is added, `OrganizationService.cs` stays SDK-free, and the catalog rule (S.2f6c3b) is not consulted for a fixed name,
+  so it is unchanged.
+- **The organization read and what a step is handed.** `RetrieveCurrentOrganization` read the `organization` row through the
+  SDK member `RetrieveAsync`. It now sends the door's `Retrieve` message with `Target` (a `RecordReference` of
+  `organization` and the id) and `ColumnSet` (a `ColumnSelection` of `name`), in the order the SDK request carried them, and
+  reads the row as a `Record` (`""` when the name is absent or null, as before). The model request of `Retrieve` is paired by
+  the pipeline's model entry with `CoreResponses.TypedRequest("Retrieve")`, a `RetrieveRequest`, which is the type
+  `RetrieveAsync` builds, so a step is handed the same request type on both paths. The probes confirmed it before any change:
+  the door's `Retrieve` and `RetrieveAsync` gave the same answers, contexts at 10, 20 and 40, webhook bodies, queued jobs and
+  faults, for each case, and both run under the migration lock and in a change set. `CoreResponses.TypedRequest` also serves
+  requests the core issues itself, so it is not changed (S.2f6c4b, Decisions 4 and 5).
+- **The request is built in one place.** `FunctionController` has the standing form of the route files: a private `enum
+  DoorMessage` naming its six messages (the five names and `Retrieve`) and one `private static Request DoorRequest(DoorMessage
+  message, ParameterBag parameters) => new Request { Name = message.ToString(), Parameters = parameters };`. Each route
+  builds its request through a private builder (`ToWhoAmI`, `ToOrganizationRetrieve`, `ToRetrieveUserPrivileges`,
+  `ToRetrieveAppComponents`, `ToLocalTimeFromUtcTime`); `ParseInitializeFrom` keeps its name, its checks and its texts and
+  answers a `Request`. The builders are reached through the same parsers, so the order of the checks and the texts do not
+  change. `WebApiRelationModelTests.DoorNames` gains the five names (S.2f6c4b, Decision 6).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. The model request carries the same parameters, in the same order, with values whose SDK twins are the old values, as
+  observed on the code before the change:
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | WhoAmI | none | none |
+  | Retrieve (the organization row) | `Target`, `ColumnSet` | `RecordReference`, `ColumnSelection` (`EntityReference`, `ColumnSet`) |
+  | RetrieveUserPrivileges | `UserId` | `Guid` (the same) |
+  | RetrieveAppComponents | `AppModuleId` | `Guid` (the same) |
+  | InitializeFrom | `EntityMoniker`, `TargetEntityName`, `TargetFieldType`, then `SkipParentalRelationshipMapping` only when given, whatever the URL's order | `RecordReference` (`EntityReference`), `string`, `InitializeFrom.TargetFieldType` (the SDK `TargetFieldType`), `bool` |
+  | LocalTimeFromUtcTime | `TimeZoneCode`, then `UtcTime` | `int`, a UTC `DateTime` (the same; an offset in the URL is applied) |
+
+  `TargetFieldType` is the one value whose model type is not what `SdkMessages.ToModel` gives (that keeps the SDK
+  enumeration): the model request carries the core's `InitializeFrom.TargetFieldType`, with the same member names and values,
+  which `InitializeFrom.Parameters` reads exactly as the SDK one. The probes ran 84 combinations (7 cases, 4 members, the
+  skip flag absent, true and false) through `Parameters`, through the model run with each enumeration and through the SDK edge:
+  the answers and faults are the same, and `Parameters` refuses an int, a string, `null` and an undefined number alike for
+  both. The values are read in the old order, so the first fault is the old one (an unknown parameter, then `EntityMoniker`,
+  `TargetEntityName`, `TargetFieldType`, `SkipParentalRelationshipMapping`).
+- **The readers and writers.** Each writer is a model twin with the old body (S.2f6c4b, Decision 7):
+  - `FunctionController.ToJson(string, IEnumerable<PrivilegeGrant>)` is the old writer's body on the model grants: `Depth` is
+    `PrivilegeScope.ToString()` (the probes show every depth text, 0 to 4 and 9, equals the SDK depth's), the ids are
+    `Guid.ToString()`, and `PrivilegeName` is written as it is (`null`, `""` or the name); no literal table was needed.
+    The reader of the privileges never gives a grant without a name, so the S.2f6c4a difference between `""` and `null` cannot
+    arise on this route;
+  - `FunctionController.InitializedJson(string, IMetadataStore, Record)` is the old body on a `Record`: a `RecordReference`
+    takes the lookup arm (navigation property and set as before, skipped when either is missing), every other value is written
+    by `RollupActions.RowValueJson`, which gives the old texts (the probes compared string, empty string, int, long, decimal
+    with trailing zeros, double, bool, Guid, a date of each kind, choice, choices, money, bytes and a reference). It is the
+    third caller of `RowValueJson`, and its doc says so;
+  - `RetrieveAppComponents` writes each row with the model `ODataJson.ToRecordJson(Record, …)` (the SDK shim's target since
+    S.2f6b1), and reads `WhoAmI`, `RetrieveCurrentOrganization` and `LocalTimeFromUtcTime` as `Guid` and `DateTime` from the
+    model response;
+  - the SDK writers `ToJson(string, IEnumerable<RolePrivilege>)` and `InitializedJson(string, IMetadataStore, Entity)` are
+    removed with their last callers, and `ODataJson.ToJsonValue(object?)` in `Sdk/RecordJson.Sdk.cs` went with its last caller
+    (the SDK `InitializedJson`); the header comment of that file names the callers left (`ActionController` until S.2f6c5,
+    MCP until S.2h);
+  - `FunctionController.cs` names no SDK type and no `Xrmd.Abstractions.Sdk` member. Its XML docs that said "executed as the
+    SDK request" say "sent through the organization service's model door"; the checks and faults are still the SDK path's.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run, through
+  the same model members; the organization row is read through the door's `Retrieve` arm, whose run is the SDK member's;
+  the requests carry the same parameters in the same order with values whose SDK twins are the old values, `TargetFieldType`
+  read alike. The routes read the same URL and query with the same checks and texts, and write the same JSON: the writers
+  are the old bodies on the model types, with the old texts. SOAP, the CLI, MCP and every SDK caller of the time zone
+  messages reach the same body through the shim. No SDK member of the organization service changes (S.2f6c4b, Decision 9).
+  At run time each Web API answer is converted once less; a time zone message through the SDK edge converts once more
+  (SDK to model and back).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c4b,
+  Decision 8):
+  - `OrganizationModelDoorTests.Door_takes_only_its_messages`: its summary adds the five names; in the list of names the door
+    refuses, `"WhoAmI"` becomes `"whoAmI"`, since the door now takes `WhoAmI` and the other casing stays refused; the test
+    still pins a name outside the door's names refused with a NotSupportedException, and nothing is written. This is a deliberate change.
+  - The two other door filter tests that also pinned `"WhoAmI"` as refused,
+    `OrganizationAccessAuditDoorTests.Access_and_audit_names_pass_the_door_filter` and
+    `OrganizationCustomApiDoorTests.Catalog_names_pass_the_door_filter`, get the same `"whoAmI"` edit and the same reason.
+  - `OrganizationCustomApiDoorTests.Sdk_edge_names_are_not_catalog_names`: the publisher-prefix fault and the two catalog
+    checks stay for the four names; the door-refusal leg stays for `CloneAsPatch`, `CloneAsSolution` and
+    `UtcTimeFromLocalTime`; for `LocalTimeFromUtcTime` it now checks that the door's answer (time zone code 110, 2026-03-29
+    01:30 UTC) equals the model reading of the SDK member's answer to the same request. This is a deliberate change.
+  - `tests/fixtures/webapi-customapi-golden/faults.txt`, section `names`: the door now takes `WhoAmI` and
+    `LocalTimeFromUtcTime`, so two lines, which pinned the door's `NotSupportedException` for them since S.2f6c3b, were edited
+    by hand in a commit of their own: `WhoAmI` is now `model door: OK Response`, and `LocalTimeFromUtcTime` with a `Text`
+    parameter is now `model door: XrmdFaultException|0x80040203|400|Required parameter 'TimeZoneCode' of request
+    'LocalTimeFromUtcTime' is missing or invalid.` (the SDK member's text). The file was not regenerated and nothing else in
+    it changed. This is a deliberate change.
+  - `WebApiRelationModelTests.DoorNames`: the five names.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.WebApi` 6 → 5.
+  - `InitializeFromFunctionTests`: the typed properties of the old request become the model request's parameters
+    (`EntityMoniker` a `RecordReference` with the same logical name and id, `TargetEntityName`, `TargetFieldType` the core's
+    enumeration with the same member, `SkipParentalRelationshipMapping` present only when given); the `InitializedJson` case
+    builds a `Record` with a `RecordReference`, a choice and money. `RetrieveUserPrivilegesTests`: `new RolePrivilege {…}`
+    becomes `new PrivilegeGrant(…)`. Every asserted JSON value is unchanged.
+  - `ODataJson.ToJsonValue` is not called any more, so three tests that reached it by reflection call a written-out copy of its
+    old body instead: `WebApiRecordModelTests` (its list of shims loses the name), `WebApiRecordProbeTests` (the `ToJsonValue`
+    section of `values.txt`, byte-identical on both providers) and `CustomApiDoorRequestTests`. `FunctionTwinTests` drops the
+    legs that called the removed SDK writers and keeps the comparison with the written-out copies.
+  - Visibility only (`private` → `internal`): helpers of `WebApiFunctionProbeTests` that `OrganizationFunctionDoorTests`
+    reuses.
+
+  New:
+  - `WebApiFunctionProbeTests` (integration): the three golden probes `Contexts_are_todays`, `Answers_are_todays` and
+    `Faults_are_todays`, captured before any change, with tables of their own (`new_f6c4bsource`, `new_f6c4btarget`);
+    `Function_routes_name_no_sdk_type`, which checks by reflection that no member of `FunctionController` (and of its nested
+    and compiler-made types) names an SDK type; and `Function_routes_send_only_door_messages`, which checks that each name of
+    `DoorMessage` gets past the door's filter (a fault is allowed, but it must be a fault of the service, because `WhoAmI`
+    answers without one).
+  - `OrganizationFunctionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_functions` runs 109 cases through the
+    door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies and the queued jobs; each of the six calls in an open change set and under the
+    migration lock, held by an organization service of the test's own. `Function_names_pass_the_door_filter` checks that each
+    of the five names gets the same outcome on both paths, that each name with the case of its first letter flipped, and
+    `UtcTimeFromLocalTime`, keep the `NotSupportedException`, and that a custom API still passes the catalog rule.
+  - `TimeZoneTwinTests` (`Xrmd.Core.Tests`): `Time_zone_twins_agree` (192 inputs, with a written-out copy of the old body,
+    typed requests included) and `Time_zone_twins_refuse_alike`.
+  - `FunctionTwinTests` (`Xrmd.WebApi.Tests`, 38 cases): the privilege writers agree for each depth, a null name, an empty
+    name and a mixed list; the initialized writers agree for each column kind, each lookup shape and a record of every kind
+    mixed; both give the same fault for an unknown table.
+  - `FunctionDoorRequestTests` (`Xrmd.WebApi.Tests`): `Function_requests_are_the_model_twins_of_todays` (503 cases, 480 of
+    them `InitializeFrom`) compares each built request with `SdkMessages.ToModel` of the request built as before, key by key in
+    order, `TargetFieldType` by its type name and its number; `First_fault_is_todays` (8 pairs of faults).
+  - `WebApiFunctionModelTests` (`Xrmd.Repository.Tests`): `Function_routes_are_sdk_free` and
+    `Function_routes_build_only_door_requests` (every check of `Compute_routes_build_only_door_requests`).
+- **What the probes pinned.** `tests/fixtures/webapi-function-golden/` holds three files (its README lists every case):
+  - `contexts.txt`: what the organization row read and the other routes hand over, for each route as the code before the
+    change gave it;
+  - `answers.txt`: each route's body for each case: the organization name, the privileges of a user with each depth, the
+    components of an app, `InitializeFrom` for each column kind, each `TargetFieldType` member and the skip flag,
+    `LocalTimeFromUtcTime` around the changes of daylight saving time, and the six calls through the organization
+    service's SDK member;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets per caller; every URL parameter of the five
+    routes given twice; each route in a `$batch` change set and outside one; through the organization service's SDK
+    member, the six calls under the migration lock and in a change set.
+
+  Found while probing, all as before the change: in a `$batch` change set each of the routes is refused with 400 ("A GET
+  request is not allowed in a change set."), outside one each runs. Through the organization service's SDK member, all six
+  calls run under the migration lock and in an open change set. The Web API answers `GET WhoAmI()` and `POST WhoAmI` with
+  404; it has no `UtcTimeFromLocalTime` route; every route in lower case runs, while the SDK member throws a
+  `NotSupportedException` for the time zone names in another casing; `AccessType`, `AppModuleId`, `TimeZoneCode` and `UtcTime`
+  given twice answer 400 while `TargetEntityName` and the other `InitializeFrom` parameters take the last value; `AppModuleId`
+  in braces runs and the empty GUID answers 400 with a misleading text; an empty parameter list answers 404 for four of the
+  routes. Some answers are wrong, a known issue (#449, see [Known issues](../../known-issues.md)): `InitializeFrom` copies a
+  reference into a lookup of another table, its repeated parameters run while the other functions' answer 400, and the time
+  zone names in another casing throw a raw `NotSupportedException` through the organization service. Some answers are not yet
+  checked against Dataverse (#450): `WhoAmI()` with parentheses, the missing Web API `UtcTimeFromLocalTime`, the `Z` and the
+  dropped fractions of `LocalTime`, `AppModuleId` in braces, and the `TargetFieldType` forms.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` 6 → 5 (`FunctionController.cs` names no SDK namespace any more); one
+  file leaves `Xrmd.Core` and one enters, so it stays at 16; every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The source change is
+  about 190 lines added and 100 removed in seven files. At run time the routes do the same work or less (above). The tests
+  gain `WebApiFunctionProbeTests` (about 13 seconds of test time on SQL Server, and about 9 on PostgreSQL; no organization of
+  its own), `OrganizationFunctionDoorTests` (about 11 seconds for its main test on SQL Server), `TimeZoneTwinTests`,
+  `FunctionTwinTests`, `FunctionDoorRequestTests` and `WebApiFunctionModelTests`. The budget is the CI integration shards
+  within 10% of the S.2f6c4a pull request run (#445), sum and slowest shard; the shard timings in `eng/test-timings/` were
+  refreshed in S.2f6c4a and are refreshed here only if the slowest shard misses its budget while the sum holds (S.2f6c4b,
+  Decision 11).
+
+### The file, seed and read actions of `ActionController` on the organization service's model door (S.2f6c5a)
+
+S.2f6c5a puts fourteen Web API actions and functions of `ActionController` on the organization service's model door: the five
+file block actions (`InitializeFileBlocksUpload`, `UploadBlock`, `CommitFileBlocksUpload`, `InitializeFileBlocksDownload` and
+`DownloadBlock`), `DeleteFile`, `GetTrackingTokenEmail`, `RetrieveExchangeRate(…)`, `RetrieveFormattedImportJobResults(…)`,
+`CloneAsPatch`, `CloneAsSolution`, and the three autonumber messages (`SetAutoNumberSeed`, `GetAutoNumberSeed(…)` and
+`GetNextAutoNumberValue(…)`). It is the first of three parts of S.2f6c5, so S.2f6c5 is not done. Nothing changes for a caller:
+every Web API answer (status, the headers a route sets, the body, `$batch` included), every fault (code, status and text),
+every plug-in context, webhook body and queued job context, every stored row (the autonumber sequences, the file rows and the
+blobs included), every MCP answer, and every golden of earlier steps stays as it was, apart from the two lines of the custom API
+golden named under "The tests". The new goldens in `tests/fixtures/webapi-unbound-golden/` were captured on the code before the
+change. Pull request #451.
+
+- **The scope, measured; split in three.** `ActionController.cs` has 894 lines, about 33 of them naming an SDK type. Its 28
+  operations need model twins of three SDK-only collaborators (the autonumber messages, the metadata-write entry with the
+  solution component messages and the `Label` value, and the request readers of the solution importer and exporter with four
+  SDK-only parameter values), about three times the size of S.2f6c4b, so the item is split by collaborator:
+
+  | Part | Operations | Needs |
+  |---|---|---|
+  | S.2f6c5a (this step) | the fourteen above | the small autonumber twin; the door's default branch for `DeleteFile`, `GetTrackingTokenEmail` and `RetrieveExchangeRate` |
+  | S.2f6c5b | `InsertOptionValue`, `UpdateOptionValue`, `PublishXml`, `PublishAllXml`, `AddSolutionComponent`, `RemoveSolutionComponent` | a model entry of the metadata writes and of the solution component messages, the `Label` parameter as the model label set |
+  | S.2f6c5c | `ImportSolution`, `ImportSolutionAsync`, `ExportSolution`, `UninstallSolutionAsync`, `StageAndUpgrade`, `StageAndUpgradeAsync`, `DeleteAndPromote`, `DeleteAndPromoteAsync` | model readers of the solution importer and exporter, model values of `SolutionParameters`, `LayerDesiredOrder`, `ExportComponentsParams` and `ComponentParameters`; then the SDK path of the file is removed and the file is SDK-free |
+
+  `ExecuteCosmosSqlQuery` has been on the door since S.2f6c3a. S.2f6c5b and S.2f6c5c may be planned as one. The file stays
+  SDK in this step, so `Xrmd.WebApi` stays at 5 until S.2f6c5c (5 → 4 then).
+- **The autonumber twin.** `AutoNumberMessages` is now `sealed partial`: `ExecuteAsync(Request, Caller, DataSession?,
+  CancellationToken) → Task<Response>` (public, model) holds the old body on the model request: the name matched ignoring
+  case, the table read from the store by its lower-case name and the column from its `Attributes` ignoring case, the
+  autonumber check on the model column (a `TextColumn` with an `AutoNumberFormat`, the model type of the string attribute the
+  SDK check accepted; every other column kind is refused as before), `Value` as an `int` or a `long`, the same session
+  handling and the same SQL. It answers a model `Response` with the old result (`AutoNumberSeedValue` or `NextAutoNumberValue`,
+  a `long`; none for `SetAutoNumberSeed`) and no response name, as the SDK responses had none. The SDK `ExecuteAsync` moves
+  to the new `src/Xrmd.Core/Sdk/AutoNumberMessages.Sdk.cs` as a shim: the request read into the model, the model member, then
+  the old typed response (`SetAutoNumberSeedResponse`, `GetAutoNumberSeedResponse` or `GetNextAutoNumberValueResponse`) with
+  the one result copied. `AutoNumberMessages.cs` is SDK-free and the shim file enters, so `Xrmd.Core` stays at 16 (S.2f6c5a,
+  Decision 3).
+- **The door's nine names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes nine more names, compared ordinal, so it
+  now takes 60 fixed names and then the custom API catalog. Each runs as the SDK member runs it, with the same checks and the
+  same run as through the SDK edge:
+  - `DeleteFile`, `RetrieveExchangeRate` and `GetTrackingTokenEmail` join the default branch (the five file block names were
+    already there); `DeleteFile` was not on the door before, because S.2f6c2 left it to this step;
+  - `RetrieveFormattedImportJobResults` reads the import job's `data` column through the door's `Retrieve` and answers the
+    formatted results as before;
+  - `CloneAsPatch` and `CloneAsSolution` answer the fault of the SDK member with its text ("… is not supported: solution
+    patches are not supported yet by xrmverse."); they are fixed names now, so the catalog rule (S.2f6c3b) is not consulted
+    for them, and the rule itself is unchanged;
+  - the three autonumber messages take the model twin above;
+  - each answers the model response as it is.
+
+  The SDK edge matches the autonumber messages ignoring case; the door compares all nine names ordinal, so another casing
+  keeps the door's `NotSupportedException` with its text unchanged (the route sends the exact name). No public member is added
+  and `OrganizationService.cs` stays SDK-free.
+- **What a step is handed.** Every request of the fourteen is a plain request of its name on the SDK path, and the model
+  request is paired by the pipeline's model entry with a plain request of the name, so a step sees the same request type on
+  both paths. The import job read of `RetrieveFormattedImportJobResults` is a `Retrieve` on both paths, paired with
+  `RetrieveRequest`. The probes confirmed it before any change: through the door and through the SDK member, `DeleteFile`,
+  `RetrieveExchangeRate`, `GetTrackingTokenEmail` and the job read gave the same answers or faults, dumps at 10, 20 and 40,
+  webhook bodies and queued jobs for every caller they ran as (30 cases, none different). `CoreResponses.TypedRequest` also
+  serves requests the core issues itself, so it is not changed (S.2f6c5a, Decision 5).
+- **The request is built in one place.** `ActionController` has a private `enum DoorMessage` naming the fourteen messages and
+  one `private static Request DoorRequest(DoorMessage message, ParameterBag parameters) => new Request { Name =
+  message.ToString(), Parameters = parameters };`. An operation goes through the door when a `DoorMessage` member has its name
+  (ordinal); every other operation still becomes the SDK request of its name until S.2f6c5c. The loop that read the body's
+  parameters is now one reader, `ReadParameters(…, bool model)`, with the same checks, texts and order (annotations skipped,
+  unknown parameter, `null` handling, the `SolutionComponent` name); the SDK `ToRequest` (public, unchanged signature) and the
+  new `public static Request ToDoorRequest(string action, JsonObject body, IMetadataStore store, bool ieee754Compatible =
+  false)` both call it. The model reader reads the `Target` entity reference as a `RecordReference`; the five parameter kinds
+  that have no model value yet (`EntityCollection`, `SolutionParameters`, `LayerDesiredOrder`, `ExportComponentsParams` and
+  `Label`) throw an `InvalidOperationException` in the model mode, which no door operation reaches. The functions send
+  `DoorRequest` from the ids and strings their parsers read (`ToStringFunctionRequest` became
+  `ToStringFunctionParameters`, with the same checks and texts), and the two patch actions send an empty request after the
+  body was read. `WebApiRelationModelTests.DoorNames` gains the nine names (S.2f6c5a, Decision 6).
+- **The parameters keep their order.** A step's `InputParameters` and a webhook body list the request's parameters in
+  order. Both paths carry the same parameters, in the same order, with values whose SDK twins are the old values, as observed
+  on the code before the change:
+
+  | Message | Parameters, in order | Values now (before) |
+  |---|---|---|
+  | InitializeFileBlocksUpload | `Target`, `FileName`, `FileAttributeName` | `RecordReference` (`EntityReference`), `string`, `string` |
+  | UploadBlock | `BlockId`, `BlockData`, `FileContinuationToken` | `string`, `byte[]`, `string` |
+  | CommitFileBlocksUpload | `FileName`, `MimeType` only when given, `BlockList`, `FileContinuationToken` | `string`, `string`, `string[]`, `string` |
+  | InitializeFileBlocksDownload | `Target`, `FileAttributeName` | `RecordReference` (`EntityReference`), `string` |
+  | DownloadBlock | `Offset`, `BlockLength`, `FileContinuationToken` | `long`, `long`, `string` |
+  | DeleteFile | `FileId` | `Guid` (the same) |
+  | SetAutoNumberSeed | `EntityName`, `AttributeName`, `Value` | `string`, `string`, `long` (the same) |
+  | GetTrackingTokenEmail | `Subject` only when given (`null` is the same as absent) | `string` (the same) |
+  | GetAutoNumberSeed, GetNextAutoNumberValue | `EntityName`, `AttributeName`, in the URL's order | `string` (the same) |
+  | RetrieveFormattedImportJobResults, RetrieveExchangeRate | `ImportJobId`, `TransactionCurrencyId` | `Guid` (the same) |
+  | CloneAsPatch, CloneAsSolution | none | none |
+
+  The parameters of the POST actions follow the body's order, a `null` of an optional one is not set. `UnboundDoorRequestTests`
+  compares each built request with `SdkMessages.ToModel` of the request built as before, key by key in order.
+- **The answer writer.** `ActionController.ResponseJson(string, string, Response)` is the old `Respond` body on the model
+  response (the same value switch for `Guid`, `string`, `long`, `int`, `decimal`, `bool` and `byte[]`, the same
+  `InvalidOperationException` text for another type, `null` for an operation without a response type). The model `Respond`
+  writes it (204 with `OData-Version: 4.0`, or the JSON result) and the SDK `Respond` is its shim through
+  `SdkMessages.ToModel`, which serves the operations still on the SDK path until S.2f6c5c. The probes showed that `ToModel`
+  keeps the CLR type and value of every response property of the file's operations, including a decimal's scale and the bytes.
+  The class summary of `ActionController` now says that the fourteen operations are sent through the organization service's
+  model door and the others become the SDK request of the same name.
+- **Why nothing changes.** The door runs the SDK edge's arms for these names with the same checks and the same run (the
+  migration lock and the open change set included); each request carries the same parameters in the same order, read by the
+  same loop; a step is handed the same request type; the answer is written by the old body. The routes read the same body,
+  URL and query with the same checks and texts. SOAP, the CLI, MCP and every SDK caller of the autonumber messages reach the
+  same body through the shim. No SDK member of the organization service changes. At run time each of the fourteen requests and
+  answers is converted once less on the Web API; an autonumber message through the SDK edge is converted once more (SDK to
+  model and back), and each SDK operation of the file once more for its answer (S.2f6c5a, Decision 9).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5a,
+  Decision 8):
+  - `OrganizationFileDoorTests.File_names_pass_the_door_filter`: `"DeleteFile"` becomes `"deleteFile"`, since the door now
+    takes `DeleteFile` and the other casing stays refused; the test still pins a name outside the door's names refused with a
+    `NotSupportedException`, and nothing is written. This is a deliberate change.
+  - `OrganizationCustomApiDoorTests.Sdk_edge_names_are_not_catalog_names`: the publisher-prefix fault and the two catalog
+    checks stay for the four names; the door-refusal leg stays for `UtcTimeFromLocalTime`; for `CloneAsPatch` and
+    `CloneAsSolution` it now checks that the door's fault equals the SDK member's fault for the same name (type, code, status
+    and text). This is a deliberate change.
+  - `tests/fixtures/webapi-customapi-golden/faults.txt`, section `names`: the door now answers `CloneAsPatch` and
+    `CloneAsSolution` as the SDK member does, so two lines, which pinned the door's `NotSupportedException` for them since
+    S.2f6c3b, were edited by hand in a commit of their own: the `model door:` line of each is now
+    `XrmdFaultException|0x80040203|400|` followed by the SDK member's text. The file was not regenerated and nothing else in
+    it changed. This is a deliberate change.
+  - `WebApiRelationModelTests.DoorNames`: the nine names.
+  - `ActionTwinTests`: `PatchActions` is now an array of `DoorMessage`, so the line that read it as `string[]` reads the same
+    two names through `ToString()`; every assertion is unchanged.
+  - Visibility only (`private` → `internal`): helpers of `WebApiUnboundProbeTests` that `OrganizationUnboundDoorTests` reuses.
+  - `tests/fixtures/sdk-usage-baseline.json` is unchanged (`Xrmd.WebApi` 5, `Xrmd.Core` 16).
+
+  New:
+  - `WebApiUnboundProbeTests` (integration): the three golden probes `Contexts_are_todays`, `Answers_are_todays` and
+    `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5aseed`);
+    `Unbound_routes_name_no_sdk_type`, which checks by reflection that no member of the door path of `ActionController` (and of
+    its nested and compiler-made types) names an SDK type; and `Unbound_routes_send_only_door_messages`, which checks that
+    each name of `DoorMessage` gets past the door's filter and that the metadata and solution operations still answer as the
+    SDK member does.
+  - `OrganizationUnboundDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_unbound_actions` runs 172 cases through
+    the door and through the SDK member and compares the answer or the fault, the caller's request after the call, the dumps of
+    steps at 10, 20 and 40, the webhook bodies and the queued jobs, each of the fourteen also in an open change set and under
+    the migration lock; `Unbound_names_pass_the_door_filter` checks that each of the nine names gets the same outcome on both
+    paths and that a custom API still passes the catalog rule.
+  - `AutoNumberTwinTests` (integration): `Autonumber_twins_agree` (30 inputs, typed and plain requests, `int` and `long`
+    values, other casings, with a written-out copy of the old body) and `Autonumber_twins_refuse_alike`.
+  - `ActionTwinTests` (`Xrmd.WebApi.Tests`): the request readers agree (every body of the routing tests and of the file tests,
+    each parameter with each value of its kind, each wrong type, `null` and an annotation, with `IEEE754Compatible` off and
+    on), every door operation has model kinds, and the answer writers agree for every operation and every value type.
+  - `UnboundDoorRequestTests` (`Xrmd.WebApi.Tests`): `Unbound_requests_are_the_model_twins_of_todays` (35 bodies, each with
+    `IEEE754Compatible` off and on, 20 string function inputs, 8 GUID function inputs and the two patch actions),
+    `First_fault_is_todays`, and `Door_posts_reach_the_model_door`, which checks that the eight door POST actions reach the
+    model door and three others still reach the SDK member.
+  - `WebApiUnboundModelTests` (`Xrmd.Repository.Tests`): `Unbound_routes_build_only_door_requests`: one `new Request`, in
+    `DoorRequest`; one `new OrganizationRequest`, in the SDK `ToRequest`; each send is a `DoorRequest`, a builder answering
+    one, or the one SDK send in `PostAsync`. It skips the `$metadata` declaration of a navigation property, which names a
+    property and is not a request, until S.2f6c5c makes the file SDK-free.
+- **What the probes pinned.** `tests/fixtures/webapi-unbound-golden/` holds three files (its README lists every case):
+  - `contexts.txt`: what a step at 10, 20 and 40, a webhook and a queued job see behind each operation, for each caller;
+  - `answers.txt`: each operation's body for each case, the autonumber sequence after each autonumber case, and the same
+    messages through the organization service's SDK member;
+  - `faults.txt`: pairs of inputs that differ by one, and the outcome each gets per caller; every parameter of every action
+    missing, `null`, of another JSON type, with an annotation and given twice; every URL parameter of the functions given twice;
+    each operation in a `$batch` change set and outside one; through the SDK member, the fourteen messages under the
+    migration lock and in an open change set.
+
+  Found while probing, all as before the change: in a `$batch` change set the four `GET` functions answer 400 ("A GET request
+  is not allowed in a change set."), `SetAutoNumberSeed` answers 400 ("cannot run in a change set: it commits in a transaction
+  of its own.") and `CloneAsPatch` and `CloneAsSolution` answer 400 ("cannot run in a change set: only record writes, $ref and
+  actions can."), although they are actions; outside a change set all run. Under the migration lock only
+  `RetrieveFormattedImportJobResults` and `RetrieveExchangeRate` run: the other twelve answer 503 with a text that says reads are
+  allowed. In an open change set the three autonumber messages are refused, the two reads among them. Through the SDK member
+  `RetrieveFormattedImportJobResults`, `CloneAsPatch` and `CloneAsSolution` in another casing throw a `NotSupportedException`,
+  while the other names of the file run in any casing; every route in another casing runs as the canonical name. A repeated
+  JSON key of an action answers 400 for every parameter (#446); a GUID function parameter given twice, or followed by an
+  unknown parameter, answers "Invalid … a GUID is expected." with the rest of the list as the value, while the autonumber
+  functions answer "is given more than once"; `ImportJobId` as the empty GUID answers 400 where `TransactionCurrencyId` and
+  `FileId` answer 404; `InitializeFileBlocksDownload` matches the column name case-sensitively where the autonumber messages
+  do not; `SetAutoNumberSeed` accepts 0 and `Int64.MaxValue`; the SDK autonumber messages ignore an unknown parameter that the
+  Web API refuses; a missing `FileAttributeName` answers "Attribute '' not found…" and a missing `FileContinuationToken`
+  "token is not valid". The wrong answers are a known issue (#452) and the behaviours not yet checked against Dataverse are
+  listed in #453 (see [Known issues](../../known-issues.md)). `GetTrackingTokenEmail` answers its tracking-off fault in every case:
+  its success answer is not pinned, because the probes never write the organization row.
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` stays at 5 (`ActionController.cs` keeps the SDK for the operations of
+  S.2f6c5b and S.2f6c5c), and one file leaves `Xrmd.Core` while one enters, so it stays at 16; every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiUnboundProbeTests` (about 12 seconds of test time on SQL Server, and about 8 on PostgreSQL; no organization of its
+  own), `OrganizationUnboundDoorTests` (about 17 seconds for its main test on SQL Server), `AutoNumberTwinTests`,
+  `ActionTwinTests`, `UnboundDoorRequestTests` and `WebApiUnboundModelTests`. The budget is the CI integration shards within
+  10% of the S.2f6c4b pull request run (#448), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed
+  only if the slowest shard misses its budget while the sum holds (S.2f6c5a, Decision 11).
+
+### The publish and solution component actions of `ActionController` on the organization service's model door (S.2f6c5b1)
+
+S.2f6c5b1 puts four Web API actions of `ActionController` on the organization service's model door: `PublishXml`,
+`PublishAllXml`, `AddSolutionComponent` and `RemoveSolutionComponent`. It is the first of two parts of S.2f6c5b, so S.2f6c5b
+and S.2f6c5 are not done. Nothing changes for a caller: every Web API answer (status, the headers a route sets, the body,
+`$batch` included), every fault (code, status and text), every stored row (the `solutioncomponent` rows, the `Default`
+membership, `rootcomponentbehavior`, the root component of the columns a table brings, the metadata cache after a publish),
+every MCP answer, and every golden of earlier steps stays as it was. The new goldens in
+`tests/fixtures/webapi-component-golden/` were captured on the code before the change. Pull request #456.
+
+- **The scope, measured; split in two.** `ActionController.cs` has about 1,000 lines; since S.2f6c5a its fourteen door
+  operations go through the door and every other action becomes the SDK request of its name. The six operations S.2f6c5a left
+  to S.2f6c5b reach the SDK edge's metadata-write arm, `MetadataOperations.ExecuteAsync(OrganizationRequest, …)`, which has no
+  model entry. The four of this step need about 140 lines; the two option value messages need about 300 more (their body on
+  the model metadata types and a model reader of the `Label` parameter), over one step's size, so S.2f6c5b is split by
+  collaborator:
+
+  | Part | Operations | Needs |
+  |---|---|---|
+  | S.2f6c5b1 (this step) | `PublishXml`, `PublishAllXml`, `AddSolutionComponent`, `RemoveSolutionComponent` | a model entry of `MetadataOperations` for the four messages, the solution component messages on the model |
+  | S.2f6c5b2 | `InsertOptionValue`, `UpdateOptionValue` | their body in the model entry (on the model choice, option, label and column types), the `Label` parameter read as the model label set, its SDK conversion in the shim |
+  | S.2f6c5c (unchanged) | the eight solution operations | as S.2f6c5a describes; then the file is SDK-free |
+
+  `Xrmd.WebApi` stays at 5 in both parts of S.2f6c5b.
+- **The model entry of `MetadataOperations`.** `MetadataOperations` is now `sealed partial`. The new SDK-free file
+  `src/Xrmd.Core/MetadataOperations.Model.cs` holds `public async Task<Response> ExecuteAsync(Request request, Caller caller,
+  DataSession? session, CancellationToken ct)` and `public static bool IsModelMessage(string? messageName)`, true for the four
+  names in any casing (as the metadata messages are matched). The body is the old one for these names, on the model request:
+  the null checks, the write's privilege and kind, a session without a transaction refused with the same
+  `InvalidOperationException`, the canonical name, the privilege demand; the publish messages reload the metadata store when
+  no session is given and answer a model `Response` named as the canonical message; the component messages run the model
+  solution component messages in the caller's session or in a session of their own (committed, or rolled back and the
+  exception rethrown). Any other name is a `NotSupportedException` ("Request '…' is not a metadata message the model entry
+  takes yet: use the SDK member."). The private `InOwnSessionAsync` became generic, with the same body.
+- **The shim.** The SDK `ExecuteAsync(OrganizationRequest, Caller, DataSession?, CancellationToken)` keeps serving the other
+  metadata writes. After its two null checks it hands a name `IsModelMessage` takes to the model entry, the request read into
+  the model by `SdkMirror`, and answers the old typed response: `PublishXmlResponse` or `PublishAllXmlResponse`, or
+  `AddSolutionComponentResponse` or `RemoveSolutionComponentResponse` with the result `id`, each with the canonical
+  `ResponseName`. The old SDK code of these four messages is removed, since nothing reaches it. So SOAP, the CLI
+  (`solution add-component`, `solution publish`), MCP, `MetadataController`, the admin services that call
+  `MetadataOperations` with a session of their own, and every other SDK caller reach the same body. The probes confirmed that
+  `SdkMirror` keeps every parameter of the four messages as given: a plain request as the Web API built it, a typed
+  `AddSolutionComponentRequest` as the process authoring builds it, `Guid`, `int`, `string`, `bool`, `string[]`, a
+  `List<string>` and `null`.
+- **The model solution component messages.** `SolutionComponentMessages.ExecuteAsync(Request, DataSession,
+  CancellationToken) → Task<Response>` replaces the SDK member, whose only caller was the metadata-write entry. It is the old
+  body on the model request, reading the model metadata store (`GetAllTables`, `GetOneToManyDefinitions`,
+  `GetManyToManyDefinitions`, `GetAllChoiceSets`, `GetTable`) where it read the SDK view; the probes compared both views on the
+  shared organization (tables, columns, choices and relationships, by `MetadataId`, on both engines) and found them equal. It
+  answers a model `Response` named `AddSolutionComponent` or `RemoveSolutionComponent` with the result `id`, and every fault
+  text is the old one. The file no longer names an SDK type, so `Xrmd.Core` goes from 16 to 15 in the SDK usage counter
+  (S.2f6c5b1, Decision 3).
+- **The door's four names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes `PublishXml`, `PublishAllXml`,
+  `AddSolutionComponent` and `RemoveSolutionComponent`, compared ordinal, so it now takes 64 fixed names and then the custom
+  API catalog. One arm sends them to the model entry with the resolved caller and no session, and answers the model response
+  as it is: the same checks and the same run as through the SDK edge (the migration lock and the open change set are the
+  door's shared checks already). The SDK edge matches these names ignoring case; the door compares them ordinal, so another
+  casing (`publishXml`, `PUBLISHALLXML`) keeps the door's `NotSupportedException` with its text unchanged (the route sends
+  the exact name). No public member is added and `OrganizationService.cs` stays SDK-free.
+- **The request reader and the answer writer do not change.** The parameter kinds of the four operations (`String`, `Guid`,
+  `Int32`, `Boolean`, `StringCollection`, and `SolutionComponent`, read as `ComponentId` before the value is read) already
+  have model values equal to the SDK ones, and `ResponseJson` writes `id` or 204. In `ActionController` the `DoorMessage`
+  enum gains the four names after `CloneAsSolution`, so `PostAsync` sends their `ToDoorRequest`; the class summary names
+  them among the door operations. Nothing else in the file changes. Both paths carry the same parameters in the same order,
+  as observed on the code before the change:
+
+  | Message | Parameters, in order | Values |
+  |---|---|---|
+  | PublishXml | `ParameterXml` when given | `string` |
+  | PublishAllXml | none (any parameter is refused) | none |
+  | AddSolutionComponent | the body's keys in the body's order, annotations skipped, `DoNotIncludeSubcomponents` `null` left unset | `Guid`, `int`, `string`, `bool`, `string[]` |
+  | RemoveSolutionComponent | `ComponentId` (from `SolutionComponent`), `ComponentType`, `SolutionUniqueName`, in the body's order | `Guid`, `int`, `string` |
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; each
+  request carries the same parameters in the same order with equal values; the answer is written by the old body. At run time each
+  of the four requests and answers is converted once less on the Web API, and each SDK call of the four messages once more
+  (the request read into the model).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5b1,
+  Decision 6):
+  - `ActionTwinTests`: `DoorNames` gains the four names; `Door_operations_have_model_kinds` counts 16 operations with
+    parameters instead of 12, and the expected keys of a door operation name `SolutionComponent` `ComponentId`, the name the
+    reader gives it.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `PublishAllXml` now reaches the model door (a deliberate
+    change), and `PublishXml`, `AddSolutionComponent` and `RemoveSolutionComponent` are added; `UpdateOptionValue` and
+    `DeleteAndPromote` stay the examples of the SDK path.
+  - `WebApiUnboundProbeTests.Unbound_routes_send_only_door_messages`: the enum's names are the fourteen of S.2f6c5a followed by
+    the four of `WebApiComponentProbeTests.Messages`; the loop that checks that a request with no parameter is refused walks
+    the fourteen, because `PublishXml` and `PublishAllXml` run with no parameter (the four are checked by the tests below).
+  - `WebApiRelationModelTests.DoorNames`: the four names.
+  - `WebApiComponentProbeTests`: the null request of one case is cast to `OrganizationRequest`, since `MetadataOperations`
+    now has two `ExecuteAsync` overloads; compile-only, the golden is unchanged.
+  - `tests/fixtures/sdk-usage-baseline.json`: `Xrmd.Core` 16 → 15.
+
+  New:
+  - `WebApiComponentProbeTests` (integration): the three golden probes `Answers_are_todays`, `Rows_are_todays` and
+    `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5bcomp`), a global choice, a web
+    resource, a process definition and solutions of their own; and `Component_routes_send_only_door_messages`, which checks
+    that the four names are door messages that pass the door's filter and that an option value and a solution operation still
+    answer as the SDK member does (status, code and message).
+  - `MetadataWriteTwinTests` (integration): `Component_twins_agree` runs 41 inputs through the shim and through the model
+    entry, each with no session, in a caller's session committed and rolled back, and as a member, and compares the answers
+    (name, keys, values and CLR types) and the rows; `Component_twins_refuse_alike` compares 49 refused inputs and the four
+    messages in a session without a transaction (type, code, status, text and rows), and the names the model entry refuses.
+  - `OrganizationComponentDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_component_actions` runs 88 cases
+    through the door and through the SDK member (as each caller, in an open change set and under the migration lock) and
+    compares the answer or the fault, the request after the call and the rows; `Component_names_pass_the_door_filter` checks
+    the four names on both paths, the other casings refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Component_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation,
+    inputs that differ from a valid body by one (each parameter missing, `null`, of another JSON type, with an annotation, in
+    another casing, given twice, in another order; an unknown parameter; the values of the probes), each with
+    `IEEE754Compatible` off and on: where the old reader builds a request, the door's request is its model twin key by key in
+    order; where it refuses, the door's reader refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-component-golden/` holds three files (its README lists every case):
+  - `answers.txt`: each operation's answer for each case, and the same messages through the organization service's SDK
+    member and through `MetadataOperations` with no session and in a caller's session;
+  - `rows.txt`: the `solutioncomponent` rows each case leaves: each kind of component the probe owns (its table with and
+    without `AddRequiredComponents` and `DoNotIncludeSubcomponents`, a column, the choice, the web resource, the process
+    definition and its activation, a relationship given as type 3 and as type 10, an unknown id, an unsupported type) added
+    twice and removed, and the `Default` membership;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome each gets per caller; each operation in a `$batch` change
+    set and outside one; through the SDK member, the four messages under the migration lock, in an open change set and with
+    each parameter missing, `null`, in another casing or of another CLR type.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text (#446); a property
+  annotation is refused as an unknown parameter; through the SDK member an unknown parameter, an optional parameter in another
+  casing and an optional parameter of another type are ignored; the columns made with a table have no `Default` row; the
+  system relationships of a custom table carry no `MetadataId`; `PublishXml` does not read `ParameterXml`;
+  `RemoveSolutionComponent` reads the key of `SolutionComponent` as the component's own id; `AddRequiredComponents` and
+  `IncludedComponentSettingsValues` as `null` answer 400 while `DoNotIncludeSubcomponents` as `null` is accepted; a table added
+  with `AddRequiredComponents` brings its system columns, and adding it again sets `rootcomponentbehavior` again; in a `$batch`
+  change set the four answer 400 and outside one they run; a managed solution and a removal from `Default` answer 400, an
+  unknown solution or component 404, type 300 400. The wrong answers and the behaviours not yet checked against Dataverse are
+  listed in [Known issues](../../known-issues.md).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` stays at 5 (`ActionController.cs` keeps the SDK for the operations of
+  S.2f6c5b2 and S.2f6c5c), `Xrmd.Core` goes from 16 to 15; every other project as before. `tests/fixtures/sdk-free-assemblies.json`
+  and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain `WebApiComponentProbeTests` (about 11 seconds of
+  test time on SQL Server, about 8 on PostgreSQL; no organization of its own), `MetadataWriteTwinTests` (about 14 seconds on
+  SQL Server), `OrganizationComponentDoorTests` (about 11 seconds on SQL Server) and one test each in
+  `UnboundDoorRequestTests` and `WebApiComponentProbeTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c5a pull request run (#451), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if the
+  slowest shard misses its budget while the sum holds (S.2f6c5b1, Decision 9).
+
+### The option value actions of `ActionController` on the organization service's model door (S.2f6c5b2)
+
+S.2f6c5b2 puts the last two Web API actions of S.2f6c5b on the organization service's model door: `InsertOptionValue` and
+`UpdateOptionValue`. With it the option value row of the S.2f6c5b1 parts table is done, and so is S.2f6c5b; S.2f6c5 is not
+done (S.2f6c5c, the eight solution operations, remains). Nothing changes for a caller, in an organization that uses the
+Microsoft SDK and in one that uses the xrmverse SDK alike: every Web API answer (status, the headers a route sets, the body,
+`$batch` included), every fault (code, status and text), every stored option (value, labels and user label, description,
+colour, the option set and column as read back), every `solutioncomponent` row and layer, every MCP answer, and every golden
+of earlier steps stays as it was. The new goldens in `tests/fixtures/webapi-optionvalue-golden/` were captured on the code
+before the change. Pull request #466.
+
+- **The scope, measured.** `ActionController.cs` had about 1,000 lines and eighteen door operations; the two of this step
+  were the last ones S.2f6c5a left to S.2f6c5b, and both reached the SDK edge's metadata-write arm,
+  `MetadataOperations.ExecuteAsync(OrganizationRequest, …)`. Their body in `MetadataOperations.cs` (since S.2f6d1, `MetadataOperations.Writes.cs`) read the SDK metadata
+  view and wrote through the SDK overloads of the metadata view, which only converted to the model and called
+  the model members of `IMetadataStore`; the model view has every read they need. No other option value message exists to
+  move: `DeleteOptionValue`, `OrderOption`, `InsertStatusValue` and `UpdateStateValue` are neither actions of
+  `ActionController` nor metadata messages of the organization service. They answer what any unknown action or message
+  answers (404 "Resource not found for the segment '…'" over the Web API, `NotSupportedException` "Request '…' is not
+  supported yet." through the SDK member), as before; adding them would be a new feature, not a move (see
+  [Known issues](../../known-issues.md)).
+- **The model body.** The new SDK-free file `src/Xrmd.Core/MetadataOperations.OptionValues.cs` holds a private record,
+  `OptionValueWrite`, with the old body on the model types: `ChoiceSet`, `ChoiceOption`, `LabelSet` and `LocalizedText` for
+  the SDK option set, option, label and localized label; `ChoiceColumn`, `MultiChoiceColumn` and `StatusColumn` for the SDK
+  choice columns; `GetChoiceSet`, `GetTable` and the model system-component checks for the SDK reads; `MetadataJson.Clone`
+  for the SDK serializer's clone. Parameter reads keep the old texts (`Parameter 'Label' of request '…' must be a Label, not
+  a …`). Three short helpers of the SDK write record (the changed component tracked in a solution, the managed layer, the
+  customizable check) and its `SolutionUniqueName` read are copied into the record, since they name no SDK type; the SDK
+  record keeps its own for the other metadata writes. The SDK record loses the two messages and every member only they
+  used.
+- **The model entry.** `IsModelMessage` now takes six names in any casing, the two option value messages added. For the two
+  names the model entry runs the same checks as the SDK member (a target with no `OptionSetName` is a column, a non-empty one
+  a global choice), builds the record with the same flags, and runs it in the caller's session or in a session of its own.
+  `InsertOptionValue` answers a model `Response` with the result `NewOptionValue` (an `int`), `UpdateOptionValue` one with no
+  result. A name the model entry does not take keeps its `NotSupportedException` text.
+- **The shim and the label conversion.** The SDK member hands the two names to the model entry like the four of S.2f6c5b1:
+  the request read in by `SdkMirror`, then each of `Label`, `Description`, `MergeLabels` and `Color` given: an SDK `Label`
+  given as `Label` or `Description` becomes the model `LabelSet` (the same conversion as `SdkTwin.Model`), `null` stays
+  `null`, and any other value, an SDK `Label` given as `MergeLabels` or `Color` included, is handed on as the caller gave it, so a fault that names a value's type names the caller's type as before. A model `LabelSet` given to
+  the SDK member is refused as before ("… must be a Label, not a LabelSet."). The answers are the old typed responses,
+  `InsertOptionValueResponse` with `NewOptionValue` and `UpdateOptionValueResponse`, named as the canonical message. So the
+  schema tools (`SchemaApplier`, and `SchemaDeltaApplier` in a migration import, which an organization on the xrmverse SDK
+  refuses as before), the in-process SDK callers and the organization service reach the same body. The probes confirmed that
+  `SdkMirror` keeps `string`, `int`, `bool`, `int[]`, a `List<int>`, `long`, `char` and `null` as given, for a plain request as
+  the Web API built it and for a typed `InsertOptionValueRequest` or `UpdateOptionValueRequest` as the schema tools build it.
+- **The store is handed the same changes.** For a global choice `UpdateOptionSetAsync` is handed a `ChoiceSet` with its
+  `Name` and the one option written; for a column `UpdateAttributeAsync` is handed a fresh column of the column's own model
+  type (`Activator.CreateInstance`) with its `LogicalName` and a local `ChoiceSet` holding the one option. The option carries
+  its value, label with user label, description when given (an empty one on an update without one), colour when given, an
+  empty `ExternalValue` and `IsHidden` false, and a status option its state; `replaceLabels` is false on an insert and true
+  on an update. `store-calls.txt` records each call as `MetadataJson`, and the model entry writes it line for line.
+- **The door's two names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes `InsertOptionValue` and
+  `UpdateOptionValue`, compared ordinal, so it now takes 66 fixed names and then the custom API catalog. They join the arm of
+  S.2f6c5b1, which sends them to the model entry with the resolved caller and no session: the same checks and the same run as
+  through the SDK edge (the migration lock and the open change set are the door's shared checks already). Another casing
+  (`insertOptionValue`, `UPDATEOPTIONVALUE`) keeps the door's `NotSupportedException` with its text unchanged (the route sends
+  the exact name). No public member is added and `OrganizationService.cs` stays SDK-free.
+- **The `Label` kind's model reader.** In `ActionController`, `ReadLabelSet` reads a `Microsoft.Dynamics.CRM.Label` parameter
+  as the model `LabelSet` with `MetadataJson.Options`, with the checks and fault text of the SDK reader (not an object, not
+  readable, `null`, a localized label `null`, without `Label` or with a `LanguageCode` of 0 or less). `Kind.Label` leaves the
+  kinds the model reader refuses (the other four stay refused until S.2f6c5c). The `DoorMessage` enum gains the two names
+  after `RemoveSolutionComponent`, so `PostAsync` sends their `ToDoorRequest`. `Respond` and `ResponseJson` do not change:
+  `NewOptionValue` is an `int` and `UpdateOptionValue` answers 204. The probes confirmed, for every label body the tests
+  send (`LocalizedLabels`, `UserLocalizedLabel`, `IsManaged`, `MetadataId`, `HasChanged`, an `@odata.type` annotation, an
+  unknown property, lower-case keys), that the model read equals the SDK read converted and that both refuse the same bodies.
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; each
+  request carries the same parameters in the same order with equal values, but for the `Label` kind, whose model value is the
+  shim's conversion of the SDK one; the store is handed the same model objects; the answer is written by the old
+  `ResponseJson`. Neither path depends on the organization's SDK, so the Web API, `$batch`, MCP and the CLI answer the same in
+  both kinds of organization. At run time each request is converted once less on the Web API, and each SDK call of the two
+  messages once more (the request read in and its labels converted).
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5b2,
+  Decision 8):
+  - `ActionTwinTests`: `DoorNames` gains the two names; `Door_operations_have_model_kinds` counts 18 operations with
+    parameters instead of 16; `SdkOnlyKinds` loses `Label`; `Request_reader_twins_agree` expects the model `LabelSet` of an
+    SDK `Label`.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `UpdateOptionValue` now reaches the model door (a deliberate
+    change) and `InsertOptionValue` is added; `DeleteAndPromote` stays the example of the SDK path.
+  - `WebApiUnboundProbeTests.Unbound_routes_send_only_door_messages`: the enum's names now end with the two of
+    `WebApiOptionValueProbeTests.Messages`; its `UpdateOptionValue` leg now compares the door's answer with the SDK member's.
+    `WebApiComponentProbeTests.Component_routes_send_only_door_messages`: its summary says the same of its
+    `InsertOptionValue` leg.
+  - `OrganizationComponentDoorTests.Component_names_pass_the_door_filter`: the two names leave the names the door refuses.
+  - `MetadataWriteTwinTests.Component_twins_refuse_alike`: `UpdateOptionSet` replaces `InsertOptionValue` as the example of a
+    name the model entry does not take.
+  - `WebApiRelationModelTests.DoorNames`: the two names.
+
+  New:
+  - `WebApiOptionValueProbeTests` (integration): the four golden probes `Answers_are_todays`, `Rows_are_todays`,
+    `Store_calls_are_todays` and `Faults_are_todays`, captured before any change, with a table of its own (`new_f6c5b2opt`),
+    a global choice, a Picklist, a MultiSelectPicklist and a solution of their own, and the table's `statuscode`; and
+    `Option_routes_send_only_door_messages`, which checks that the two names are door messages that pass the door's filter
+    and that a solution operation still answers as the SDK member does.
+  - `OptionValueTwinTests` (integration): `Option_twins_agree` runs the inputs of the organization service section of
+    `answers.txt` through the SDK member and through the model entry, with no session and in a caller's session committed and
+    rolled back, and compares the answers and what the components hold; `Option_writes_hand_the_store_todays_changes`
+    writes `store-calls.txt` line for line through the model entry; `Option_twins_refuse_alike` compares the refused inputs
+    (type, code, status, text and what the components hold) and checks that an SDK `Label` given as `Color` or
+    `MergeLabels` is refused as "… not a Label."
+  - `OrganizationOptionValueDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_option_values` runs each case
+    through the door and through the SDK member (as each caller, in an open change set and under the migration lock) and
+    compares the answer or the fault and what the components hold; `Option_names_pass_the_door_filter` checks the two names on
+    both paths, the other casings refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Option_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation, on a
+    global choice and on a column, inputs that differ from a valid body by one (each parameter missing, `null`, of another JSON
+    type, with an annotation, in another casing, given twice, in another order) and the label, `ParentValues`,
+    `ExternalValue`, `IsHidden`, colour and target bodies of the probes, each with `IEEE754Compatible` off and on: where the
+    old reader builds a request, the door's request is its model twin key by key in order; where it refuses, the door's reader
+    refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-optionvalue-golden/` holds four files (its README lists every case):
+  - `answers.txt`: each operation's answer, and the same messages through the organization service's SDK member (typed
+    requests, the requests the schema tools build, other casings) and through `MetadataOperations` with no session and in a
+    caller's session, also over a managed layer;
+  - `rows.txt`: what each write leaves on the global choice, the Picklist, the MultiSelectPicklist and the kept `statuscode`
+    (the target read back, the `solutioncomponent` rows and the layers);
+  - `store-calls.txt`: the model objects the metadata store is handed for each write;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome of each; each operation in a `$batch`
+    change set and outside one; through the SDK member, the two messages under the migration lock, in an open change set and
+    with each parameter missing, `null`, in another casing or of another CLR type; the other option value names.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text; a property
+  annotation is refused as an unknown parameter; through the organization service (the SDK member) an unknown parameter, a
+  parameter name in another casing and a `Value` or `SolutionUniqueName` of another type (a `long` `Value`, for example, so
+  that a value is assigned) are ignored rather than refused; an `InsertOptionValue` `Label` with no localized label
+  adds an option with an empty label, while `UpdateOptionValue` refuses it; an option added without `Value` takes the highest
+  value plus one, never below 100000000, and a value already used answers 412; with both `OptionSetName` and a column the
+  global choice is written; `UpdateOptionValue` without `MergeLabels` replaces the labels; a description cannot be removed;
+  in a `$batch` change set the two answer 400 and outside one they run; the two write no `audit` row. The wrong answers and
+  the behaviours not yet checked against Dataverse are listed in [Known issues](../../known-issues.md).
+- **Counts and cost.** SDK usage counter: `Xrmd.Core` stays at 15 and `Xrmd.WebApi` at 4 (`MetadataOperations.cs`, since S.2f6d1
+  `Sdk/MetadataOperations.Sdk.cs`, and `ActionController.cs` keep the SDK for their other messages; the new file is SDK-free); every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiOptionValueProbeTests` (about 13 seconds of test time on SQL Server, about 10 on PostgreSQL; no organization of its
+  own), `OptionValueTwinTests` (about 27 seconds on SQL Server), `OrganizationOptionValueDoorTests` (about 18 seconds on SQL
+  Server) and one test each in `UnboundDoorRequestTests` and `WebApiOptionValueProbeTests`. The budget is the CI integration
+  shards within 10% of the S.2m1 pull request run (#465), sum and slowest shard; the shard timings in `eng/test-timings/` are
+  refreshed only if the slowest shard misses its budget while the sum holds (S.2f6c5b2, Decision 11).
+
+### The solution actions of `ActionController` on the organization service's model door, and the file SDK-free (S.2f6c5c)
+
+S.2f6c5c puts the last eight Web API actions of `ActionController` on the organization service's model door:
+`ImportSolution`, `ImportSolutionAsync`, `ExportSolution`, `UninstallSolutionAsync`, `StageAndUpgrade`,
+`StageAndUpgradeAsync`, `DeleteAndPromote` and `DeleteAndPromoteAsync`. With them every action and function of the file goes
+through the door, the file's SDK path is removed, and `ActionController.cs` no longer uses the Microsoft SDK. Nothing changes
+for a caller, in an organization that uses the Microsoft SDK and in one that uses the xrmverse SDK alike: every Web API answer
+(status, the headers a route sets, the body, `$batch` included), every fault (code, status and text), every stored row
+(`solution`, `solutioncomponent`, the layers, `importjob`, `asyncoperation` and its `data`), every queued job, every exported
+solution file (its entries and their content), every MCP answer, and every golden of earlier steps stays as it was. The new
+goldens in `tests/fixtures/webapi-solution-golden/` were captured on the code before the change. Pull request #469.
+
+- **The scope, measured; one step.** `ActionController.cs` had 1,031 lines. Its twenty other operations already went through
+  the door; `PostAsync` sent these eight as SDK requests to `OrganizationService.ExecuteAsync(OrganizationRequest)`, whose
+  SDK edge runs each in an arm of its own: the solution importer for the two import and the two upgrade forms, the exporter
+  for `ExportSolution`, the uninstaller for `UninstallSolutionAsync` and the promoter for the two promote forms. What kept
+  them off the door was only the reading of the request: the collaborators themselves take a file, import options, a unique
+  name or promote options, none of them an SDK type, but `SolutionImporter.ReadRequest` and `SolutionExporter.ReadRequest`
+  took SDK requests, and four parameter kinds (`ComponentParameters`, `SolutionParameters`, `LayerDesiredOrder`,
+  `ExportComponentsParams`) had no model value. Once the eight move, the SDK path of the file has no caller left, so its
+  removal is part of the same step. About nine source and fixture files change, inside the usual size of a step, so the step
+  is not split again: a split between the move and the removal would have left a dead SDK path in the file for one pull
+  request and touched the same tests twice.
+- **Not in this step.** `ExecuteAsync` (the message) is not a Web API operation of this file: the door keeps refusing it,
+  and the SDK edge keeps running it. The SDK edge's eight arms keep their SDK readers for their SDK callers: in-process
+  `ExecuteAsync(OrganizationRequest)` callers, MCP's solution export, and a plug-in's organization service in an
+  organization that uses the Microsoft SDK, which refuses these messages as before. Solution import and export on the model
+  (the importer's and the exporter's bodies) are S.2g.
+- **The model values.** The new SDK-free file `src/Xrmd.Model/Messages/SolutionValues.cs` holds two model types with names
+  of their own. `OpaqueValue` (with `WireType`, the Web API type's name) is the value of an open complex parameter whose
+  properties xrmverse does not read, so only its presence counts: `LayerDesiredOrder`, `ExportComponentsParams` and each item
+  of `SolutionComponentOptions`. `SolutionStagingValue` (with `StagedUploadId` and `ComponentOptions`) is the Web API's
+  `SolutionParameters` as far as the Web API reads it. `ComponentParameters` needs no new type: its model value is a
+  `RecordCollection` with one `Record` per item, of the type its `@odata.type` names (no type when it has none), which is
+  what `SdkMessages.ToModel` makes of the SDK collection. No `SdkMirror` twin is added, since no model request carrying them
+  crosses to the SDK.
+- **The model readers of the importer and the exporter.** `SolutionImporter` and `SolutionExporter` are now `sealed
+  partial`. The new SDK-free files `src/Xrmd.Solution/SolutionImporter.Model.cs` and `SolutionExporter.Model.cs` hold
+  `ReadRequest(Request)` for each, and `ExportAsync(Caller, Request, CancellationToken)` for the exporter: the old bodies on
+  the model request, every check in the same order with the same text. A non-empty `ComponentParameters` is a
+  `RecordCollection` with records; a `SolutionParameters` with a value is read by the importer's shared `HasValues`, which
+  gives the same answer for the model value as for the SDK one. The SDK members stay unchanged for the SDK edge. They are
+  copies, not shims, because the exporter names a value's CLR type in its fault (`must be a Boolean, not …`), and a shim
+  through `SdkMirror` could change the type it names; they go with their last caller.
+- **The door's eight names.** In `src/Xrmd.Core/OrganizationService.cs` the door takes the eight names, compared ordinal, so
+  it now takes 74 fixed names and then the custom API catalog. Each name has an arm of its own, before the default branch,
+  that copies the SDK edge's arm statement for statement without the mirror: the same checks and the same run as through the
+  SDK edge (the migration lock and the open change set are the door's shared checks already), the collaborators called with
+  the same arguments, and a model `Response` named as the message with the same results: none for `ImportSolution`,
+  `ExportSolutionFile` for `ExportSolution`, `SolutionId` for `StageAndUpgrade` and `DeleteAndPromote`, `AsyncOperationId` for
+  the queued forms, with `ImportJobKey` (the import job id as a string) for `ImportSolutionAsync` and
+  `StageAndUpgradeAsync`. Another casing (`importSolution`, `EXPORTSOLUTION`) keeps the door's `NotSupportedException` with
+  its text unchanged (the route sends the exact name), and so does `ExecuteAsync`. No public member is added and
+  `OrganizationService.cs` stays SDK-free.
+- **The four kinds' model readers.** In `ActionController`, `ReadComponentRecords` reads `ComponentParameters` with the
+  checks and texts of the SDK reader, one `Record` per object; `ReadSolutionStaging` reads `SolutionParameters` property by
+  property in the same order with the same texts, one `OpaqueValue` per component option (the options are not read, as
+  before); `LayerDesiredOrder` and `ExportComponentsParams` read as an `OpaqueValue` of that name for an object, with the
+  same refusal otherwise. `DeployMissingPackagesBeforeSolutionImport` set to `true` and a `PackageHistoryReference` are
+  refused by the Web API reader, as before. The `DoorMessage` enum gains the eight names after `UpdateOptionValue`.
+  `Respond` and `ResponseJson` do not change: the results are a `Guid`, a `string` or a `byte[]`, and `ImportSolution`
+  answers 204.
+- **The SDK path removed.** `PostAsync` now sends the door request only. Removed from the file: both `ToRequest` members,
+  the `model` parameter of `ReadParameters` and `ReadValue` (they read model values only), the SDK readers of the `Label`,
+  `EntityCollection` and `SolutionParameters` kinds, the SDK `ReadEntityReference`, `ReadEntity` and `ReadEntities` (which
+  had stayed as shims since S.2f6c4a), the SDK `Respond` and `using Microsoft.Xrm.Sdk;`. The `$metadata` declarations
+  (`AddOperations`) are untouched. The SDK usage counter goes from 4 to 3 for `Xrmd.WebApi` in the same change.
+- **Why nothing changes.** The door runs the SDK edge's arm for these names with the same checks and the same run; the model
+  readers are the old bodies on the model request; each request carries the same parameters in the same order, the four
+  kinds as model values whose reads hand the collaborators the same file, options and names (`reads.txt`, below, is read
+  through the door line for line); the answer is written by the old `ResponseJson`. An organization that uses the xrmverse
+  SDK refuses a solution that carries plug-in assemblies inside the importer, as before (see
+  [Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)): the synchronous forms answer 400
+  `0x80090900`, the queued forms queue a job that ends failed with the same message; an organization that uses the
+  Microsoft SDK accepts it, as before. The door calls the importer with the same arguments, so both kinds of organization
+  answer as before. The Web API, `$batch`, the CLI (`xrmd solution import`, `export`, `upgrade`, `promote` and `uninstall`,
+  over HTTP) and the web admin answer the same in both kinds; MCP's export and every SDK caller keep the SDK edge. The eight
+  messages run outside the pipeline on both paths. At run time each request and answer of the eight operations is converted
+  once less.
+- **The tests.** No golden is regenerated. The lines that change, each asserting the same values unless named (S.2f6c5c,
+  Decision 8):
+  - `ActionRequestsAsBefore` (new, `Xrmd.WebApi.Tests`): the old SDK request builder of the file, frozen, with the SDK value
+    readers written out, and `DoorValueOf`, the model value the Web API reads for each SDK value the frozen builder reads
+    (an SDK `Label` its model label set, an `EntityCollection` what `ToModel` makes of it, a `SolutionParameters` a
+    `SolutionStagingValue` whose empty upload id is no id, since the SDK's id is not nullable, the two open types an
+    `OpaqueValue`). The tests that called `ActionController.ToRequest` call it instead.
+  - `ActionTwinTests`: `DoorNames` gains the eight names; `Door_operations_have_model_kinds` counts 26 operations with
+    parameters instead of 18 (its expected keys leave out the two Web API-only parameters of the import actions, which no
+    request carries); the kinds without a model value are gone, replaced by a check that each good value of the four kinds
+    reads to `DoorValueOf` of the SDK read; every action is a door action; `Request_reader_twins_agree` compares the door with
+    the frozen builder only, and `ReadParameters` loses its `model` argument.
+  - `UnboundDoorRequestTests.Door_posts_reach_the_model_door`: `DeleteAndPromote` now reaches the model door (a deliberate
+    change) and the seven other solution actions are added, so every action reaches the door; the three
+    `*_requests_are_the_model_twins_of_todays` tests take the frozen builder.
+  - `ActionRoutingTests` and `FileRoutingTests`: the requests are the door requests, and each value is asserted as its model
+    value (`RecordReference`, `LabelSet`, `RecordCollection`, `SolutionStagingValue`, `OpaqueValue`); every fault assertion
+    is unchanged.
+  - `ActionRecordReaderTests`, `CustomApiReaderTwinTests` and `AccessAuditTwinTests`: the calls of the removed shims become
+    `SdkRecords.ToSdk` of the model reader they wrapped.
+  - `WebApiUnboundModelTests.Unbound_routes_build_only_door_requests`: the file builds no SDK request and names no
+    `OrganizationRequest`, makes no SDK `ExecuteAsync` call, and `PostAsync` sends the door request only.
+  - `WebApiUnboundProbeTests`: `Unbound_routes_send_only_door_messages` expects the eight names as well, and its
+    `DeleteAndPromote` leg now compares the door's answer with the SDK member's; `Unbound_routes_name_no_sdk_type` walks every
+    member of `ActionController` and of the types the compiler made in it (235 members), not only the door path.
+    `WebApiComponentProbeTests` and `WebApiOptionValueProbeTests`: the summaries of their solution legs.
+  - `WebApiSolutionProbeTests.Reads_are_todays` reads the HTTP bodies through the door request, since the SDK builder is
+    gone; `reads.txt` is unchanged.
+  - `WebApiRelationModelTests.DoorNames`: the eight names.
+
+  New:
+  - `WebApiSolutionProbeTests` (integration): the four golden probes `Reads_are_todays`, `Rows_are_todays`,
+    `Answers_are_todays` and `Faults_are_todays`, captured before any change, each on an organization database of its own
+    with solutions of its own (an unmanaged solution with a global choice, a managed solution in two versions with another
+    one), so no shared component is touched; `Door_reads_are_todays`, which reads every body of `reads.txt` through the door
+    and compares the lines; and `Solution_routes_send_only_door_messages`, which checks that the eight names are door
+    messages that pass the door's filter and that a `DeleteAndPromote` over the Web API answers as the SDK member does.
+  - `SolutionRequestTwinTests` (`Xrmd.Solution.Tests`): about 250 SDK requests (the bodies of `reads.txt` as the builder
+    wrote them, a file over the size limit, values of other CLR types, typed requests) and their model twins hand the
+    importer, the exporter and the promoter the same file, options and name, or fail with the same fault; `HasValues`
+    reads the staging value as it reads the SDK value.
+  - `OrganizationSolutionDoorTests` (integration): `Door_answers_like_the_sdk_edge_for_solutions` runs each case from the
+    same arranged state through the SDK member and through the door, and compares the answer or the fault, the rows, and the
+    rows after the queued jobs run: 17 successes covering the eight operations, then the faults, in an open change set and
+    under the migration lock included; `Solution_names_pass_the_door_filter` checks the eight names on both paths, the other
+    casings and `ExecuteAsync` refused by the door, and that a custom API still passes the catalog rule.
+  - `UnboundDoorRequestTests.Solution_requests_are_the_model_twins_of_todays` (`Xrmd.WebApi.Tests`): for each operation,
+    bodies that differ from a valid one by one input (each parameter missing, `null`, of another JSON type, annotated, in
+    another casing, given twice, an unknown parameter, the reverse order) and the file, option, `ComponentParameters`,
+    `SolutionParameters`, export and name bodies of the probes, each with `IEEE754Compatible` off and on: where the frozen
+    builder builds a request, the door's request is its model twin key by key in order; where it refuses, the door's reader
+    refuses with the same exception and text.
+- **What the probes pinned.** `tests/fixtures/webapi-solution-golden/` holds four files (its README lists every case):
+  - `reads.txt`: for each operation and body, what the importer, the exporter or the promoter is handed (the file's length
+    and digest and each import option, or the name), or the fault, then SDK requests (a file over the limit and at it,
+    values of other CLR types, typed requests, other casings);
+  - `rows.txt`: what each import, upgrade, promote, uninstall and export leaves (the solutions, their components, the
+    layers, the import jobs and the queued jobs, before and after the jobs run), and the exported files as their entries;
+  - `answers.txt`: each operation's answer over the Web API, as several callers, and through the organization service's SDK
+    member as typed and plain requests;
+  - `faults.txt`: pairs of inputs that differ by one and the outcome of each; each operation in a `$batch` change set and
+    outside one; through the SDK member, the eight messages under the migration lock, in an open change set and with
+    parameters of other CLR types; the other names; and an organization that uses the xrmverse SDK.
+
+  Found while probing, all as before the change: a body that repeats a key answers 400 with the .NET text; a property
+  annotation or a parameter name in another casing is refused as an unknown parameter; the options xrmverse does not take
+  (`ConvertToManaged`, `IsTemplateMode`, `LayerDesiredOrder`, a non-empty `ComponentParameters` or `SolutionParameters`,
+  among others) answer 400 naming them; `ExportSolution` with `Managed` `null` answers 400 while an `Export…` setting `null`
+  is accepted; the export of a managed solution or of `Default` answers 400 and of an unknown solution 404;
+  `StageAndUpgrade` of a solution not installed installs it; `UninstallSolutionAsync` of an unmanaged solution answers 400;
+  in a `$batch` change set every operation but `ExportSolution` answers 400 and outside one each runs; the queued forms
+  write `asyncoperation` rows of operation types 203, 207, 208 and 211. The wrong answers and the behaviours not yet checked
+  against Dataverse are listed in [Known issues](../../known-issues.md); the supported options are in
+  [Solutions](solutions.md#request-options).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` goes from 4 to 3 (`ActionController.cs` leaves it; the three left
+  are `MetadataController.cs`, `Sdk/RecordJson.Sdk.cs` and `Sdk/DeltaQuery.Sdk.cs`); `Xrmd.Core` stays at 15 and
+  `Xrmd.Solution` at 20 (the two new files are SDK-free; the SDK members stay in their files); every other project as before.
+  `tests/fixtures/sdk-free-assemblies.json` and `tests/fixtures/sdk-free-baseline.json` are unchanged. The tests gain
+  `WebApiSolutionProbeTests` (about 85 seconds of test time on SQL Server and about 47 on PostgreSQL, an organization
+  database of its own included; most of it is `Faults_are_todays`), `OrganizationSolutionDoorTests` (about 23 seconds on SQL
+  Server and 12 on PostgreSQL, also with a database of its own), `SolutionRequestTwinTests` (no database) and one test each
+  in `UnboundDoorRequestTests` and `WebApiSolutionProbeTests`. The budget is the CI integration shards within 10% of the
+  S.2f6c5b2 pull request run (#466), sum and slowest shard; the shard timings in `eng/test-timings/` are refreshed only if
+  the slowest shard misses its budget while the sum holds (S.2f6c5c, Decision 11).
+
+S.2f6c5c is the last part of S.2f6c5: S.2f6c5, and with it S.2f6c, is done.
+
+### The SOAP organization service removed (S.2r1)
+
+S.2r1 removes the SOAP organization service in every organization, in organizations that use the Microsoft SDK and in SDK-free
+ones alike (see [SOAP organization service](../administrator/microsoft-sdk.md#soap-organization-service)). Pull request #459.
+
+- **The refusal.** `src/Xrmd.WebApi/OrganizationSoapRefusal.cs` (the S.2a refusal of SDK-free servers, renamed) is mapped in
+  every organization on `POST /XRMServices/2011/Organization.svc/web`: HTTP 501, `text/xml; charset=utf-8`, a SOAP 1.1
+  `s:Client` fault whose `OrganizationServiceFault` detail carries `0x80090900` (FeatureNotAvailable), the text
+  `OrganizationSoapRefusal.Message` and `OrganizationSoapRefusal.DocsLink` as its `HelpLink`. The body is never read. The type
+  names no SDK type; the envelope is written by hand from wire identifiers. `OrganizationSoapEndpoint.cs` is deleted. What stays
+  because the route stays: the route's challenge prefix (a client without a token gets 401 with the `WWW-Authenticate`
+  header), `/XRMServices` among the UI host's server paths (GET stays a 405) and in the migration lock's list, and the three
+  endpoints of `RetrieveCurrentOrganization`. No other answer, stored row, MCP answer or golden of earlier steps changes.
+- **The tests.** `SoapRefusalTests` pins the refusal in a standard organization: a Dataverse SDK `Execute` envelope, a body
+  that is missing, empty, not XML, of the SOAP 1.2 content type or 2 MB long, no token, and the neighbouring paths; the detail is read back with the SDK's own `OrganizationServiceFault` data contract.
+  `SdkFreeRefusalTests` and `MigrationLockTests.Soap_is_the_refusal_under_the_lock` assert the same envelope in an SDK-free
+  organization and under the migration lock. The 14 `CustomWorkflowActivityTests` drive the published custom activity hosts
+  through a Web API client, with the same rows, codes and texts. The audit and file door probes lose their `soap` door: the
+  `soap` blocks of `audit-read-golden/doors.txt` and `file-message-golden/doors.txt` were removed by hand, never regenerated.
+- **Tests removed** (S.2r1, Decision 4). `OrganizationSoapEndpointTests` (21 tests) with the endpoint; six CI tests whose only
+  subject was SOAP (in `CustomApiAuthoringWebApiTests`, `CustomApiExecutionTests`, `MetadataMessageTests`,
+  `RetrieveUserPrivilegesTests`, `SqlFaultTests` and `WebhookWebApiTests`; their SDK and Web API tests stay); the SOAP legs of
+  `FormComponentsTests` and `MailboxDeliveryContractTests`; and the `ServiceClient` acceptance classes, which never ran in CI.
+  Each behaviour of the deleted acceptance tests that is not specific to the SOAP client has a CI test; the workflow parity
+  scenarios are kept in `WorkflowAuthoringParityTests` through the Web API, and a real export's custom API runs in CI through
+  the Web API (`RealExportImportTests`). `ServiceClientFixture` is now `KestrelHostFixture`.
+- **Goldens** (S.2r1, Decision 5). Only the two `doors.txt` above and four golden READMEs change, by hand, in one commit;
+  `sdk-free-baseline.json` and `sdk-free-assemblies.json` are unchanged (the tour uses no SOAP).
+- **Counts and cost.** SDK usage counter: `Xrmd.WebApi` goes from 5 to 4; every other project as before. Integration test
+  time only shrinks: `OrganizationSoapEndpointTests` and eight SOAP test cases go, `CustomWorkflowActivityTests` changes only
+  its client. The budget is the CI integration shards within 10% of the S.2f6c5b1 pull request run (#456), sum and slowest
+  shard; the shard timings in `eng/test-timings/` are refreshed only if the slowest shard misses its budget while the sum
+  holds (S.2r1, Decision 8).
+
+### The SQL (TDS) endpoint removed (S.2r2)
+
+S.2r2 removes the read-only SQL (TDS) endpoint in every organization, in organizations that use the Microsoft SDK and in
+SDK-free ones alike (see [SQL endpoint](../administrator/sql-endpoint.md)).
+
+- **What went.** `src/Xrmd.Tds` and `tests/Xrmd.Tds.Tests` with their entries in `xrmverse.sln` and the `Dockerfile`;
+  `src/Xrmd.Host/Tds/TdsAuthenticator.cs` and the host's TDS registrations; `CredentialService.SignInForSqlLoginAsync`, whose
+  only caller was the authenticator; `QueryModel.OrderByStoredValues`, set only by the SQL translator, with its branches in
+  `SqlQueryCompiler` and `ElasticQueryRules`; the CLI's TDS options, `.env` keys, compose blocks and the `tds-certs` service
+  and script; the integration test classes under `Tds/`, `CalculatedTdsQueryTests`, `FormulaTdsQueryTests` and the probe's
+  `tds` step.
+- **Nothing listens on the former port** (S.2r2, Decision 1). An explicit answer would need the TDS server library this step
+  removes, and a port kept open for a removed feature. A TDS client gets its own network error; the refusal is documented on
+  [SQL endpoint](../administrator/sql-endpoint.md), in [Known issues](../../known-issues.md) and in every CLI and host message below, each with the
+  link `https://xrmverse.com/docs/sql-endpoint`.
+- **Existing installations** (S.2r2, Decision 4). `Installation.Load` accepts `ORG_<ORG>_TDS_PORT` and `XRMD_TDS_BIND` with any
+  value and lists them in `RemovedTdsSettings`. `server up` and `server upgrade` drop them, render the compose file without
+  TDS, run `up -d --remove-orphans`, then delete `<dir>/tds` whenever it exists (so a failed `up` is finished by the next
+  one) and print one notice; `certs/tds.*`, the customer's files, are named and kept. `server status` prints a line,
+  `server doctor` has the warning `sql-endpoint-removed`, and `org add` and `org remove` exit 5 until the keys are gone. The
+  old options of `init` and `org add` are hidden and refuse with exit 2 (S.2r2, Decision 3).
+- **Host** (S.2r2, Decision 5). Leftover `Tds:*` settings are ignored: `UseXrmdAsync` logs `TdsRemoval.SettingsIgnored` once at
+  Warning and the host starts as usual (`TdsRemovalTests`).
+- **Packages** (S.2r2, Decision 6). `Meziantou.Framework.TdsServer`, `Microsoft.SqlServer.TransactSql.ScriptDom` and, with them,
+  `Meziantou.Framework.JsonPath` and `System.CodeDom` go; `THIRD_PARTY_NOTICES.md` loses those four sections and nothing else.
+  No project references `Microsoft.SqlServer.Management.SqlParser` any more; `eng/check-no-sdk.sh` keeps refusing its DLL as
+  a guard.
+- **Counts and cost.** SDK usage counter: the `Xrmd.Tds` key goes (176 to 172 files); `sdk-free-assemblies.json` loses
+  `Xrmd.Tds` (14 to 13); `sdk-free-baseline.json` loses the `tds` step (21 to 20). Integration test time only shrinks: the
+  deleted TDS classes took about 30 s plus their fixture's start, and `TdsRemovalTests` adds two hosts of their own (about 10 s in all). The
+  budget is the CI integration shards within 10% of the S.2r1 pull request run (#459), sum and slowest shard; the shard
+  timings in `eng/test-timings/` are refreshed only if the slowest shard misses its budget while the sum holds.
+
+### The SDK chosen per organization (S.2m1)
+
+S.2m1 moves the choice of SDK from the installation to the organization: an organization uses the Microsoft SDK (the default)
+or, created with `--sdk-free` (`xrmd server init` or `xrmd server org add`), the xrmverse SDK, fixed at creation (see
+[Organizations on the xrmverse SDK](../administrator/microsoft-sdk.md#organizations-on-the-xrmverse-sdk)). Pull request #465.
+
+- **One organization, one process** (S.2m1, Decision 1). Each organization already runs in its own `xrmd-<org>` service and
+  process, and the host reads `Sdk:Mode` once per process (`SdkBootstrap`, `SdkModeInfo`). So an organization on the xrmverse SDK
+  is a process in mode `none`, which `SdkFreeResolver` keeps free of every Microsoft SDK assembly. No server code path changes:
+  `Sdk:Mode`, its values `standard` and `none`, the host's fallback to the environment variable of earlier releases and exit
+  code 3 stay; only the texts of the refusals, the health and doctor answers and the About page name the organization's SDK.
+- **Where the choice is stored** (S.2m1, Decision 2). `.env` has `ORG_<ORG>_SDK_MODE=none` for an organization on the xrmverse
+  SDK and no key for one on the Microsoft SDK, so the `.env` of an installation on the Microsoft SDK is unchanged. The key is
+  one of the organization keys of `Installation` (parsed case-insensitively; another value is exit 5 naming the key). The
+  compose template sets `Sdk__Mode: ${ORG_<ORG>_SDK_MODE:-standard}` per service, and `ComposeRenderer` adds the `./sdk` mount
+  only to the services of organizations on the Microsoft SDK. The two compose goldens changed by hand on those five lines.
+  S.2m2 also records it in the database (see below).
+- **Existing installations** (S.2m1, Decision 3). `Installation.Load` applies the installation-wide line of earlier releases to
+  every organization without a key of its own (an organization key wins) and exposes it as `LegacySdkMode`; `Save` drops it
+  and writes the organization keys. Every command that saves prints one notice on stderr after the save, and `server up` and
+  `server upgrade` save when the line is there. The resolved `Sdk__Mode` of every service is the same before and after, so
+  Docker Compose recreates no container (`ComposeRendererTests.Migrating_the_server_wide_key_resolves_to_the_same_mode_per_service`).
+- **The probe** (S.2m1, Decision 7). `SdkFreeProbeTests` runs and checks the same as before; what makes it hold per organization
+  is `ComposeRendererTests.An_installation_of_both_kinds_gives_each_service_its_own_sdk` (the service of an organization on the
+  xrmverse SDK resolves `Sdk__Mode` to `none` and has no `./sdk` mount, which is the probe's process) and the integration test
+  `SdkFreeAdminTests.Two_organizations_report_each_its_own_sdk` (two organizations, one in each kind, each reporting its own SDK
+  in health and doctor).
+- **Counts and cost.** The SDK usage counter, `sdk-free-baseline.json` (20 steps) and `sdk-free-assemblies.json` (13
+  assemblies) are unchanged. Tests: the CLI tests of S.2a move to `ServerSdkModeTests`, and about 20 CLI unit tests, one
+  Core test and one integration test (one host with its own database, a few seconds) are added; one Vitest case changes its
+  text. The budget is the CI integration shards within 10% of the S.2r2 pull request run (#464), sum and slowest shard.
+
+### The organization's SDK recorded in its database (S.2m2)
+
+S.2m2 records the SDK of each organization in its own database and refuses a process started with the other one (see
+[Fixed at creation](../administrator/microsoft-sdk.md#fixed-at-creation)). Pull request #472.
+
+- **Storage** (S.2m2, Decisions 1 and 2). Migration 0024 `0024_organization_settings.sql` (SQL Server and PostgreSQL, guarded
+  so a re-run does not fail) creates `meta.organization_setting(name, value, recorded_on)`: `name` is the key, `recorded_on`
+  is UTC (`datetime2` on SQL Server, `timestamptz` on PostgreSQL). The scripts write no row: SQL cannot know the mode of a
+  process. The one row is `sdk-mode`, `standard` or `none`. The table is general: later settings of the organization itself
+  that must never pass through the Web API add rows, not tables. It is not a Dataverse table and the Web API does not expose
+  it. `Xrmd.Metadata.OrganizationSettings` reads and inserts rows; nothing updates or deletes the `sdk-mode` row (S.2m2,
+  Decision 7).
+- **Who records, and when** (S.2m2, Decision 3). The organization's own process, at the start that migrates its database:
+  `UseXrmdAsync` passes `SdkModeInfo.Mode` in `SeedOptions.SdkMode`, and `OrganizationDatabase.PopulateAsync` calls
+  `OrganizationSdkRecord.EnsureAsync` right after `SchemaMigrator.MigrateAsync`, before the metadata load, under the startup
+  and instance locks it already holds. `EnsureAsync` inserts the row when it is absent (under a key lock on
+  `meta.organization_setting`/`sdk-mode`), then compares it with the configured mode; a start with the same mode changes
+  nothing (`recorded_on` stays). `POST /admin/orgs` passes no mode and records nothing.
+- **Existing organizations** (S.2m2, Decision 4). Recorded the same way, at their first start after the upgrade, with the
+  mode that start is configured with. A first record of `none` over a database with rows in `data.pluginassembly` is refused
+  (`OrganizationSdkRecord.PluginAssembliesMessage`, exit 3) and leaves the organization unrecorded.
+- **Two checks, in this order** (S.2m2, Decisions 5 and 6).
+  1. `Xrmd.Host.SdkModeGuard.CheckAsync` in `Program`, after `ProxyOptions.Validate` and before `SdkBootstrap.Ensure`. It
+     opens the server-level connection with the startup's retries (`DatabaseBootstrapper.OpenServerAsync`), checks the
+     database exists, and reads the row over an unpooled connection (`OrganizationDatabase.CheckSdkRecordAsync`). It
+     returns null, and the start goes on, when there is no connection string, `Sdk:Mode` is invalid (`Ensure` refuses it),
+     the database does not exist yet, or there is no table or no row. It writes nothing and takes no lock. A non-null text
+     is written to stderr and the process exits 3.
+  2. `EnsureAsync` at the start that migrates (above), the authoritative check. A mismatch throws
+     `SdkModeMismatchException`, which `Program.RunAsync` catches (like a refused assembly), so the text is printed without a
+     stack trace and the exit code is 3.
+
+  Both give the same texts (`MismatchMessage`, `UnknownMessage`). `SdkModeGuard`, `OrganizationSdkRecord` and
+  `OrganizationSettings` name no SDK type, so a process in mode `standard` with an empty SDK folder still gets the text, not
+  a load failure (`SdkFreeHostTests`). The guard reads through the storage seams (`OrganizationDatabase`,
+  `PostgresDatabases`), so the confinement tests of `Xrmd.Core.Tests` hold; run that project too when you change it.
+- **In-process test hosts.** The guard runs there too: `WebApplicationFactory` gives its `UseSetting` values to
+  `builder.Configuration` before `Build`, so the guard sees the connection string as a published process does. A refusal
+  in an in-process host therefore comes from the guard; `OrganizationSdkRecordTests.The_check_at_the_start_refuses_the_other_sdk`
+  calls `EnsureAsync` directly, and the plug-in assemblies case reaches `Program`'s catch (the guard finds no record there).
+  On PostgreSQL the guard reloads the types of its connection (`PostgresDatabases.OpenUnpooledWithFreshTypesAsync`): Npgsql
+  keeps one type cache per connection string, `Pooling=false` included, and the instance lock's connection can fill it before
+  migration 0001 creates `citext`.
+- **An unreachable database server.** The guard waits for the startup's retries and then fails as the startup does. So a
+  process in mode `none` whose database server cannot be reached now waits for the retries and reports the server as not
+  reachable, instead of exiting at once with "This build cannot run an organization on the xrmverse SDK yet". With a reachable
+  server and a database that does not exist yet, it still gets that text.
+- **The Admin API and the CLI** (S.2m2, Decisions 8 and 9). `OrganizationInfo.SdkMode` (`sdkMode` in `GET /admin/orgs`) is read
+  per database when the table exists (SQL Server: a separate `OBJECT_ID` check, then the read; PostgreSQL:
+  `PostgresDatabases.ReadOrganizationAsync`). `ServerCommands.RecordedSdkModesAsync` asks `GET /admin/orgs` through the
+  profiles of the installation's organizations in `XRMD_ORGS` order, stops at the first that answers an array, and gives up
+  within one probe timeout; `null` (nobody answered, or no row has a known `sdkMode`) means the commands go on as before.
+  `org add`, `up`, `upgrade`, `status` and `doctor` use it before they write, pull or start anything; `status` and `doctor`
+  ask only the organizations whose own probe answered. Tests: `ServerSdkRecordTests` (CLI), `AdminOrgTests`.
+- **Counts and cost.** The SDK usage counter, `sdk-free-baseline.json` (20 steps) and `sdk-free-assemblies.json` (13
+  assemblies) are unchanged. Startup cost: one more server connection and two queries per process (the guard, one more on
+  PostgreSQL for the type reload), and one insert-if-absent per start. Tests: about 25 CLI unit tests, one Core test,
+  `OrganizationSdkRecordTests` (in-process hosts with their own databases), two published-host cases in `SdkFreeHostTests`
+  that exit at the guard, and two `AdminOrgTests` cases. The migration count pins of the schema tests move from 23 to 24. The
+  budget is the CI integration shards within 10% of the S.2f6c5c pull request run (#469), sum and slowest shard.
+
+### The metadata writes of `MetadataOperations` on the model (S.2f6d1)
+
+S.2f6d1 moves the thirteen metadata writes of `MetadataOperations` (`CreateEntity`, `UpdateEntity`, `DeleteEntity`,
+`CreateAttribute`, `UpdateAttribute`, `DeleteAttribute`, `CreateOneToMany`, `CreateManyToMany`, `DeleteRelationship`,
+`CreateCustomerRelationships`, `CreateOptionSet`, `UpdateOptionSet`, `DeleteOptionSet`) onto xrmverse's own model types. It is
+the first half of S.2f6d. Pull request #476.
+
+- **What stays the same** (S.2f6d1, Decision 8). Every Web API answer (status, headers, body, `$batch` included), every fault
+  (exception type, code, status and text), every stored definition (`meta.*` rows), every row (`solutioncomponent`, layers,
+  `savedquery`, `systemform`, `savedqueryvisualization`), every call the metadata store receives with its arguments and every
+  typed SDK response is what it was, in an organization on the Microsoft SDK and in one on the xrmverse SDK. The routes did not
+  change; they reach the moved code through the SDK member of `MetadataOperations` or through `CreateTrackedAsync`. The Web API,
+  `$batch`, the CLI and the web admin answer the same in both kinds of organization; MCP, the migration, the schema applier,
+  workflow authoring and the uninstaller keep calling the SDK member. These messages run outside the plug-in pipeline on both
+  paths, and a plug-in's organization service in a Microsoft-SDK organization refuses them as before. An organization on the
+  xrmverse SDK has no SDK plug-in.
+- **The scope, measured, and the split** (S.2f6d1, Decision 1). `MetadataController.cs` takes the SDK in three ways: reads
+  (`EntityDefinitions`, `GlobalOptionSetDefinitions`, `RelationshipDefinitions`), the reader of the bodies of the writes (its
+  `Invalid request body: …` text prints a `JsonException` that names an SDK CLR type), and the writes themselves (eleven routes
+  that build SDK requests for `MetadataOperations.ExecuteAsync(OrganizationRequest, …)`, and the two creates that write through
+  the SDK overloads of the store). The write half is a change of `Xrmd.Core` and `Xrmd.Solution`: `MetadataOperations` ran every
+  write but the six of S.2f6c5b on SDK types, with `MetadataRequestRules` beside it. Together with the controller that is about
+  fourteen source files and eight or nine tasks, past the line of ten files and six tasks, so S.2f6d is split where a reviewer can
+  approve one half alone. S.2f6d1 (this one) puts the thirteen writes, their request rules and the SDK member as an edge on the
+  model; S.2f6d2 puts `MetadataController.cs` on it (the reads, the body reader, the eleven routes on the model entry, the two
+  creates on the store's model overloads; `Xrmd.WebApi` goes from 3 to 2 counted files there). S.2f6d2 cannot come first, because
+  its routes need the model entry, and one pull request for both would put the port of the Core and the JSON texts of the Web API,
+  two unrelated risks, in one review. `Xrmd.Core` stays at 15: the writes leave `MetadataOperations.cs` for SDK-free files, but
+  the SDK member keeps source callers outside the Web API (`OrganizationService.Sdk`, `ComponentRemover`, `SchemaApplier`,
+  `WorkflowSolutionComponents`, `ArchiveSchema`, `SchemaDeltaApplier`), so it moves to `Sdk/MetadataOperations.Sdk.cs`: the counted
+  file is renamed, not removed, as in S.2f6c5a. `Xrmd.Core` goes down when the last SDK caller of the edge goes (`ComponentRemover`
+  in S.2g, the Admin files in S.2h2, the SDK edge of the organization service in S.2i). As a whole S.2f6d takes `Xrmd.WebApi` from
+  3 to 2 and leaves `Xrmd.Core` at 15.
+- **The model entry** (S.2f6d1, Decision 3). `MetadataOperations.ExecuteAsync(Request, Caller, …)` in the SDK-free
+  `MetadataOperations.Model.cs` takes the thirteen writes after the six of S.2f6c5b: `IsModelMessage(name)` is now
+  `IsWriteMessage(name)`, in any casing. The entry keeps the order of the SDK member before it: a session without a transaction
+  is refused, the name is made canonical, then the write runs in the caller's session or in one of its own. Its response is a
+  `Response` named as the message, with the results the typed response had (`EntityId`, `AttributeId`, `RelationshipId`,
+  `ManyToManyRelationshipId`, `RelationshipIds` as a `Guid[]`, `OptionSetId`), in the same order and with the same CLR types. A
+  name it does not take (a read, `WhoAmI`) still fails with `NotSupportedException` and the same text. The model door of the
+  organization service (`OrganizationService.ExecuteAsync(Request)`) keeps refusing the thirteen names: no model caller needs
+  them yet.
+- **The port** (S.2f6d1, Decision 4). The new SDK-free `MetadataOperations.Writes.cs` holds the private record `Write` on the model:
+  the body of the SDK `Write` statement for statement, with only these substitutions: the model store reads (`GetTable`,
+  `GetAllTables`, `GetChoiceSet`, `GetRelationshipDefinition`, `GetOneToManyDefinitions`, `GetManyToManyDefinitions`), the model
+  types (`TableDefinition`, `ColumnDefinition`, `TextColumn`, `LookupColumn`, `ImageColumn`, `ChoiceSetBase`, `ChoiceSet`,
+  `OneToManyRelationship`, `ManyToManyRelationship`, `LabelSet`, `RequirementLevel`), `MetadataJson.Clone` and `SerializeColumn`
+  for the clones, and `CoreOperations.Parameter<T>(Request, name, sdkTypeName)`, which prints the fault text with the name of the
+  SDK type the SDK reader named (`EntityMetadata`, `AttributeMetadata`, `OneToManyRelationshipMetadata`,
+  `ManyToManyRelationshipMetadata`, `OptionSetMetadataBase`). The SQL of `DeleteViewsAndFormsAsync` and `StepOnAsync` moved
+  unchanged, and so did the shared members that name no SDK type (the constructor, `WriteMessages`, `Canonical`,
+  `CreateTrackedAsync`, `InOwnSessionAsync`, the refusals). They are in `MetadataOperations.Model.cs`; no `MetadataOperations.cs`
+  remains.
+- **The edge and its read-in** (S.2f6d1, Decision 5). `Sdk/MetadataOperations.Sdk.cs` keeps `ExecuteAsync(OrganizationRequest, …)`,
+  `ModelRequestOf`, `ModelLabel`, `ReadSdk` and the new `TypedOf`. For one of the thirteen it reads the request in as a model
+  request, runs the model entry and hands the answer back as today's typed response (`TypedOf`, the nineteen message names of
+  S.2f6c5b1, S.2f6c5b2 and this step). `ModelRequestOf` replaces each SDK metadata value of the request by a fresh model twin
+  (`SdkMetadataBridge.ToModel`; the caller's object is never changed, as the SDK clone never changed it): an `EntityMetadata`,
+  `AttributeMetadata`, `OptionSetMetadataBase` or `RelationshipMetadataBase`, and an array whose runtime type is exactly
+  `OneToManyRelationshipMetadata[]` as a `OneToManyRelationship[]` (a null item stays null). Any other array stays as it is and is
+  refused by the type test of the body, as before. A model value in a parameter becomes a mark, `NotAnSdkDefinition`, that is no
+  model type, so the body refuses it with today's "is missing or not a …" text, as the SDK member refused a model value. A
+  conversion that throws becomes an `UnreadDefinition` mark that the body rethrows at the point where the clone threw. Both marks
+  are private records of `MetadataOperations.Writes.cs`. An option built with the SDK constructor `new OptionMetadata(label,
+  value)` reads in with `ExternalValue` `""`, the default of the model option; the write clones the parameter before it compares
+  options, which gives the SDK options `""` as well, so an unchanged option is still dropped.
+- **The model rules** (S.2f6d1, Decision 6). `MetadataRequestRules` becomes `public static partial class`. The SDK-free part
+  `MetadataRequestRules.Model.cs` holds the string tables built with `nameof` of the model types (the same strings), the JSON-only
+  helpers, and public model members with today's bodies: `DemandSupportedEntity(TableDefinition, …)`,
+  `DemandOnlyModelledSettings`, `DemandOnlyModelledAttributeSettings`, `UnappliedEntityChanges`, `UnappliedAttributeChanges`,
+  `UnappliedOptionSetChanges` and `RemoveUnchangedOptions`. `ManagedProperties.Renamed` gains a `LabelSet` overload. The SDK
+  members stay for their callers (the importer, the controller until S.2f6d2, `Xrmd.Schema.Tests`, two Web API tests). A fault that
+  interpolates a model enum prints it as the SDK enum does (`ModelEnumTextTests.Enums_print_alike` pins every model enum with a
+  `WireType`); `TableOwnership` already carries `[Flags]`, which is why a combined ownership prints as `'TeamOwned, BusinessOwned'`, as the SDK enum does.
+- **Tests** (S.2f6d1, Decision 7). `WebApiMetadataWriteProbeTests` pins today's behaviour before the port, in four goldens in
+  `tests/fixtures/metadata-write-golden` (`answers.txt`, `rows.txt`, `store-calls.txt`, `faults.txt`; each test has its own database).
+  `MetadataRequestRulesTwinTests` runs the model rules and the SDK rules over the same corpus (48,005 cases of requests built from
+  the metadata corpus and the probe's inputs, no difference). `MetadataWriteEntryTests` checks that each SDK parameter reads into
+  the model twin the SDK member's clone had, that the model entry and the SDK member answer alike in 188 cases (answer or fault,
+  and the `meta.*`, `solutioncomponent` and layer rows, on two organizations arranged alike), and that the entry takes every
+  write. Two existing lists changed: `MetadataWriteTwinTests.Component_twins_refuse_alike` and
+  `OptionValueTwinTests.Option_twins_refuse_alike` now name reads where they named writes as the names the model entry refuses,
+  and `ChangeTrackingSchemaTests` expects the raw delete of `savedquery` in `MetadataOperations.Writes.cs`. No golden was
+  regenerated after the port.
+- **What the probes pinned** (S.2f6d1, Decision 9). Where the writes differ from Dataverse or have not been compared, they are listed
+  in [Known issues](../../known-issues.md) (the metadata write row, #477): ownership other than user or organization, `TableType` in
+  another casing, a global Boolean choice, the missing `PUT GlobalOptionSetDefinitions` route, the Customer column rules, change
+  sets and the migration lock, an unknown solution, message names in other casings, an update inside the session that created the
+  component, and the parameter texts. The probes also found that `$batch` refuses each metadata write route (fourteen requests over eleven routes)
+  inside a change set and runs them outside one, and that a plug-in step on a table makes `DeleteEntity` of it fail with a
+  400 that names the step.
+- **Counts and cost** (S.2f6d1, Decision 10). The SDK usage counter is unchanged (`Xrmd.Core` 15, `Xrmd.Solution` 20,
+  `Xrmd.WebApi` 3); `MetadataOperations.Model.cs`, `.Writes.cs`, `.OptionValues.cs` and `MetadataRequestRules.Model.cs` are SDK-free.
+  `sdk-free-assemblies.json` and `sdk-free-baseline.json` are unchanged. The new integration classes cost about 85 seconds of test
+  time for the four probes on SQL Server (about 43 on PostgreSQL) and about 45 for `MetadataWriteEntryTests`, mostly metadata DDL
+  in organizations of their own. The run-time cost of a write is one JSON conversion of each SDK metadata parameter, instead of
+  the SDK clone. The budget is the CI integration shards within 10% of the S.2m2 pull request run (#472), sum and slowest shard.
+
+### `MetadataController` on the model (S.2f6d2)
+
+S.2f6d2 moves `MetadataController.cs`, the Web API routes `EntityDefinitions`, `EntityDefinitions(…)/Attributes`,
+`RelationshipDefinitions`, `GlobalOptionSetDefinitions` and `CreateCustomerRelationships`, onto xrmverse's own model types. The
+file reaches no Microsoft SDK type any more. It is the second half of S.2f6d. Pull request #479.
+
+- **What stays the same** (S.2f6d2, Decision 2). Every Web API answer (status, headers, body, `$batch` included), every fault (code,
+  status and text), every stored definition (`meta.*` rows), every row (`solutioncomponent`, layers) and every call the metadata
+  store receives is what it was, in an organization on the Microsoft SDK and in one on the xrmverse SDK. The routes check in the
+  same order as before; only the types and members changed. The two differences are stated below (the `RequiredLevel` text and a
+  cast that names a non-public SDK type). MCP, the CLI, the migration and the uninstaller keep their own paths (S.2g, S.2h).
+- **The scope, measured, and one plan** (S.2f6d2, Decision 1). `Xrmd.WebApi` counted three SDK files (`MetadataController.cs`,
+  `Sdk/RecordJson.Sdk.cs`, `Sdk/DeltaQuery.Sdk.cs`). `MetadataController.cs` (831 lines) is the only source file the plan had to
+  change, because everything it needs already exists on the model (S.2b2, S.2f6a, S.2f6d1), except two small SDK-free files: the body
+  reader and the wire names. That is three source files (one changed, two new) and five tasks, under the line of ten files and six
+  tasks, so S.2f6d2 is one plan.
+- **The rule: the same answers, read and run on the model** (S.2f6d2, Decision 2). Each SDK read of the file became the model read
+  (`GetTable`, `GetAllTables`, `GetChoiceSet`, `GetAllChoiceSets`, `GetRelationshipDefinition`, `GetOneToManyDefinitions`,
+  `GetManyToManyDefinitions`), and each SDK class test became the test of its model class with the pairing of S.2f6a
+  (`StringAttributeMetadata` is `TextColumn`, `LookupAttributeMetadata` is `LookupColumn`, `EnumAttributeMetadata` is
+  `ChoiceColumnBase`, `BooleanAttributeMetadata` is `BooleanColumn`, `EntityMetadata` is `TableDefinition`, and so on). The JSON is
+  written with `MetadataJson.Options`, the same property names, order and encoder as before (`ModelParityTests`), and
+  `ExportedSettings` is called through its model members. The 70 table and column definitions the probes compared print the same
+  text on both sides.
+- **The body reader and its SDK type texts** (S.2f6d2, Decision 3). The new SDK-free `MetadataBodies.cs` holds the reader on the
+  model: `Normalize`, `Typed`, `Deserialize<T>` and `ReadAsync<T>` with the bodies of the former reader, on `MetadataJson.Options`.
+  The text after "Invalid request body: " comes from `System.Text.Json` and used to print the SDK type that failed (for example
+  `Microsoft.Xrm.Sdk.Label`, `LocalizedLabelCollection`, `BooleanManagedProperty`, `OptionMetadataCollection`). The model reader
+  prints the model type, so `SdkText` replaces each model type text by the text of the SDK type at the same property, longest key
+  first. The table `SdkTypeTexts` lists those pairs as string literals (91 entries, measured from the public property signatures of
+  the model and of the SDK types, only the pairs whose texts differ). It is only a table of strings: it names no SDK type, so it does
+  not count for the SDK usage counter. `MetadataBodyTwinTests` runs the former reader (a frozen copy in the tests) and this one
+  over the same bodies and requires equal values and equal faults, and `Sdk_type_texts_cover_every_model_type` requires that the
+  table has no missing and no stale pair.
+- **The one changed text, on every route that reads a column** (S.2f6d2, Decision 3). On `POST` and `PUT …/Attributes`, on
+  `POST EntityDefinitions` (`Attributes[n]`), on the `Lookup` of `POST RelationshipDefinitions` and on the `Lookup` of
+  `CreateCustomerRelationships`, a `RequiredLevel.Value` that does not convert (null, or a name that is not a requirement level)
+  still answers 400 with the same code and the same path. The converter text now names
+  `Microsoft.Xrm.Sdk.Metadata.AttributeRequiredLevel` where it named `Microsoft.Xrm.Sdk.Metadata.AttributeRequiredLevelManagedProperty`:
+  `System.Text.Json` prints the type of the property that failed, and on the model that is the enum, not the class that holds it.
+  The twin tests accept this one replacement at a path that ends in `.RequiredLevel.Value` and nothing else (ten bodies), and the
+  four entries of `metadata-route-golden/bodies.txt` that pin it were edited by hand in their own commit. A `RequiredLevel` that is
+  not an object, or a `Value` that is a number, answers as before.
+- **The wire names and a cast that names a non-public SDK type** (S.2f6d2, Decision 4). The new SDK-free `MetadataWireNames.cs`
+  holds the 119 property names `$select` accepts on `EntityDefinitions` as string literals (the fault "Could not find a property
+  named '…' on type 'Microsoft.Dynamics.CRM.EntityMetadata'." is unchanged), a table of the 21 public attribute metadata class names
+  for a cast segment and a body `@odata.type`, each paired with its model column class, and `EnsureCast` with the texts of before
+  ("Unknown attribute metadata type '…'." and "Attribute '…' is a …, not a ….", the class name being the column's wire type). The
+  one difference: the former code resolved a cast in the SDK assembly, so a name that
+  the assembly resolved to a non-public type was accepted as a cast. The table lists public attribute metadata classes only, so such
+  a name now answers 400 "Unknown attribute metadata type". No documented Web API
+  type is a non-public one; the difference is listed in [Known issues](../../known-issues.md) (#481). A name in lower case or without its namespace answered 400 and still does.
+- **The writes on the model entry** (S.2f6d2, Decision 5). Each write route builds a model `Request` named as the SDK request was,
+  with the parameters the typed request held, in the same order (for example `CreateOneToMany` holds `Lookup` and then
+  `OneToManyRelationship`; `CreateCustomerRelationships` holds `Lookup`, `OneToManyRelationships` and the body's
+  `SolutionUniqueName`; `UpdateEntity` and `UpdateAttribute` hold `MergeLabels` set to false), and runs it through
+  `MetadataOperations.ExecuteAsync(Request, …)` of S.2f6d1. The `MSCRM.SolutionUniqueName` header is set last, as before. The ids are
+  read from the response results. The routes no longer go through `SdkMetadataBridge`: `MetadataRouteRequestTests` proves that each
+  request equals the model request the S.2f6d1 edge built from the SDK request (name, keys in order, runtime types and JSON text) for
+  every relationship and customer body of the corpus, with and without the header. `RelationshipRequest` and
+  `CustomerRelationshipsRequest` are `internal static` for that test and keep the 400 texts that name the Web API types.
+- **The creates, unchanged on the model** (S.2f6d2, Decision 6). `CreateEntityAsync` and `CreateAttributeAsync` run the same checks
+  as before, on the model, in the same order and with the same texts. No check was added or removed.
+- **What went, and the counter** (S.2f6d2, Decisions 7 and 8). The file lost its SDK usings and the reader of the bodies on the SDK.
+  `PublisherPrefixRule.DemandEntity(EntityMetadata, …)` in `Xrmd.Metadata` had no other caller and was removed; the other SDK
+  members the controller called keep callers in the importer, the schema applier, the SDK twins of `ExportedSettings` and the tests,
+  so they stay. The SDK usage counter goes from 3 to 2 for `Xrmd.WebApi` (the two left are `Sdk/RecordJson.Sdk.cs` and
+  `Sdk/DeltaQuery.Sdk.cs`, the shims S.2h2 removes) and stays at 15 for `Xrmd.Core`, 20 for `Xrmd.Solution` and 26 for
+  `Xrmd.Metadata`. `sdk-free-baseline.json` and `sdk-free-assemblies.json` are unchanged (`host-start` still needs the SDK).
+- **What the probes pinned** (S.2f6d2, Decision 10). `WebApiMetadataRouteProbeTests` records, before the port, the reads (283
+  cases), the bodies (613 cases for four callers) and the creates (72 cases with three headers) in `tests/fixtures/metadata-route-golden`
+  (`reads.txt`, `bodies.txt`, `creates.txt`, each test with its own organization). The behaviours that differ from Dataverse or have
+  not been compared are in [Known issues](../../known-issues.md): the `$filter` and `$expand` of `EntityDefinitions`, the case of keys and
+  casts, `@odata.type` in a body, properties a body names but a route does not take, the CLR type names in 400 texts, a column
+  without a `LogicalName`, the `EntitySetName` rules, URL keys and a global choice that a column uses (#481). A repeated key in
+  `CreateCustomerRelationships` answers 500 (#482), and the golden pins that answer until the fix, which edits it by hand.
+- **Counts and cost** (S.2f6d2, Decision 9). The new classes are `MetadataBodyTwinTests`, `MetadataWireNameTests` and
+  `MetadataRouteRequestTests` (unit tests of `Xrmd.WebApi.Tests`, which grew from 923 to 930 tests) and `WebApiMetadataRouteProbeTests`
+  (about 49 seconds on SQL Server and 24 on PostgreSQL). A write reads its body once on the model, where it used to read it on the
+  SDK types and then convert it at the S.2f6d1 edge, so one JSON conversion fewer per write, and a read skips the round trip of the
+  SDK view. The budget is the CI integration shards within 10% of the S.2f6d1 pull request run (#476), sum and slowest shard.
+
+S.2f6d2 is the last part of S.2f6d: S.2f6d, S.2f6 and S.2f are done. The two remaining Web API files that name the SDK are the shims
+S.2h2 removes.
+
+### Solution removal on the model (S.2g1)
+
+S.2g1 puts the removal of solution components on xrmverse's own model types: the component index and the removal helpers, the
+metadata deletes, the guard requests of the uninstall, the promote and the Admin API's cascade delete, and the component the workflow
+authoring adds to a solution. It also puts the plug-in type check of registration behind an interface. The five files of the removal
+reach no Microsoft SDK type any more. Pull request #483.
+
+- **What stays the same** (S.2g1, Decision 10). Every Admin API, Web API and MCP answer (status, headers, body), every fault (code,
+  status and text), every row deleted, kept or restored (`data.*`, `meta.*`, `solutioncomponent`, `meta.component_layer`), every
+  system job and every call the metadata store receives is what it was, in an organization on the Microsoft SDK and in one on the
+  xrmverse SDK. Only the types and members changed. The one stated difference is the
+  plug-in type check below. Removal is an xrmverse feature, not something that comes from Dataverse: the doors that reach it keep
+  their answers.
+- **The scope, measured, and the split of S.2g** (S.2g1, Decision 1). Measured with the rules of `SdkUsageTests`, S.2g touches
+  `Xrmd.Solution` (20 counted files, about 11,600 lines, with `SolutionPackage` as the hub that 15 test files build or read),
+  `Xrmd.Core/Solutions` (3 files) and `Xrmd.Admin` (2 solution files). Putting `SolutionPackage` on the model touches most of the 20
+  files at once, far past the line of about ten files and six tasks, so S.2g is split by module. S.2g1 (this item) is the removal:
+  `ComponentIndex`, `ComponentRemover`, `DataLossGuard`, `SolutionUninstaller` (`Xrmd.Core` 15 to 12), `SolutionCascadeDeleter` and
+  `WorkflowSolutionComponents` (`Xrmd.Admin` 19 to 17), plus the plug-in type check. S.2g2 (import and export on the model) is next:
+  `SolutionPackage` on model types, the reader and the writer of `customizations.xml`, `MetadataDifferences`, `KeptXml`,
+  `CustomApiReader`, `LayerPayload`, the importer, the exporter, the SDK half of `MetadataRequestRules` and the seven settings
+  upgrades. The roadmap counted three `Xrmd.Admin` files for S.2g. Measured, `Xrmd.Admin` has five counted files outside
+  `Migration/Import/`: `HealthReport.cs` (the Microsoft SDK version it reports, S.2i), `HierarchySecuritySettings.cs` (S.2h2),
+  `SchemaApplier.cs` (the schema YAML of `Xrmd.Schema`, S.2h2 and S.2h3) and the two solution files above. Only those two are
+  solution code, so S.2g takes `Xrmd.Admin` from 19 to 17 and S.2h2 keeps the other three.
+- **The plug-in type check behind `IPluginAssemblyInspector`** (S.2g1, Decision 2). `RegistrationValidator` no longer names
+  `PluginAssemblyLoader`: it takes an `IPluginAssemblyInspector` (new, SDK-free, in `Xrmd.Pipeline/Registration`) with
+  `IsPluginType`, `IsWorkflowActivityType` and the `CodeActivityTypeName` constant. `PluginAssemblyLoader` implements it, and the
+  checks give the same texts. `XrmdHost` registers the loader as the inspector in an organization on the
+  Microsoft SDK and a `SdkFreePluginAssemblyInspector` in one on the xrmverse SDK. The two paths stay apart:
+  - *The content check of an organization on the xrmverse SDK.* `ValidateAsync` refuses a Create or Update of `pluginassembly` and a
+    Create of `plugintype`, and an import of a solution with plug-in assemblies is refused through it. It is
+    decided by `SdkModeInfo` and did not change.
+  - *The type check of an organization on the Microsoft SDK.* A plug-in type, a custom workflow activity, a type marked as an
+    activity that is not one, a missing type and an unreadable content answer with the same codes, statuses, texts and fills as
+    before; the inspector is the loader.
+  - *The one stated difference.* In an organization on the xrmverse SDK the inspector is reached only by an Update of a `plugintype`
+    row that touches `typename`, `pluginassemblyid` or `isworkflowactivity`, of an assembly with content. Such a row cannot exist through any public surface (its
+    Create is refused, an import that brings one is refused, and an organization with plug-in assemblies cannot be recorded as using
+    the xrmverse SDK). Should one exist anyway, for example a row written in SQL, the update now gets the refusal of the content
+    check (the same fault as for a `pluginassembly`) instead of a load of the assembly through the Microsoft SDK: it fails
+    explicitly and never loads the SDK. A unit test pins it.
+- **The rule: the same removal, read and run on the model** (S.2g1, Decision 3). Each SDK read of the five files became the model
+  read (`GetAllTables`, `GetTable`, `GetOneToManyDefinitions`, `GetManyToManyDefinitions`, `GetAllChoiceSets`,
+  `GetRelationshipDefinition`), in the same order, and each SDK class test became the test of its model class with the pairing of
+  S.2f6a (`EntityMetadata` is `TableDefinition`, `AttributeMetadata` is `ColumnDefinition`, `LookupAttributeMetadata` is
+  `LookupColumn`, and so on). A model property that is nullable where the SDK's was not is read with `!` only where the former code
+  dereferenced it, so a malformed definition fails where it failed.
+- **`ComponentIndex` on the model** (S.2g1, Decision 4). Its dictionaries hold model values, and the constructor, `TableId` and the
+  member names are unchanged. `StoredBy` and `OwnerDeleted` take model columns and tables, and `ComputedFirst`, `DeletionOrder`,
+  `RowNameAsync`, `NameAsync`, `DataLossGuard` and the uninstaller read the model values. `SolutionRemovalTwinTests` compares the
+  index and every helper with frozen copies of the former SDK forms (`SolutionRemovalAsBefore`) on every table and column of the
+  seeded metadata and of the probes' solutions.
+- **The metadata deletes on the model entry** (S.2g1, Decision 5). `ComponentRemover.MetadataRequest` builds a model `Request` per
+  component, named and keyed as the typed request was (`DeleteEntity`, `DeleteAttribute`, `DeleteRelationship`, `DeleteOptionSet`),
+  and `ExecuteAsync` calls the model entry of `MetadataOperations`. A twin test proves each request equals the model form of the
+  former request (name, keys in order, values), and `metadata-write-golden` is unchanged.
+- **The guard requests** (S.2g1, Decision 6). The uninstall, the promote and the cascade delete hand the same requests as before, as model requests, to
+  the guard and to the system table rules. The authoring's
+  `AddSolutionComponent` request is the model form of the former typed request. Twin tests prove each request equals the model form
+  of the former one.
+- **What went, and the counter** (S.2g1, Decisions 7 and 8). The five files lost their SDK usings. `SecurityGuard.AuthorizeAsync` on
+  an SDK `OrganizationRequest` had no other caller and was removed; the other SDK members the five files called keep callers in the
+  importer, the workflows, the schema applier and the tests, so they stay (`MetadataStore.IsSystemAttribute` on SDK metadata keeps
+  only a test caller until S.2i). The SDK usage counter goes from 15 to 12 for `Xrmd.Core` and from 19 to 17 for `Xrmd.Admin`;
+  `Xrmd.Solution` stays at 20, `Xrmd.Pipeline` at 20 and `Xrmd.Security` at 4. `sdk-free-baseline.json` and
+  `sdk-free-assemblies.json` are unchanged (`host-start` still needs the SDK).
+- **What the probes pinned** (S.2g1, Decision 10). `SolutionRemovalProbeTests` records, before the port, in
+  `tests/fixtures/solution-removal-golden`: the uninstall and the promote (dry run, drop data, a missed expected data loss), the
+  cascade delete of the Admin API, the registrations of plug-in assemblies and types in both kinds of organization, and the
+  authoring's component, on solutions that hold a table with data, a column of a system table, a money column, a calculated column
+  reading a rollup, relationships with an intersect table, a global choice, a role, a field security profile, a web resource and a
+  chart, a plug-in assembly with a type, a step and an image, a custom API and a classic workflow. The kept cases (a component of
+  another solution, a layer above, a system column of a table that remains, an intersect table, the built-in profile) and the
+  restored layers are in the goldens; the reason "the layer below has no content to restore" is not built, because every layer the
+  probes write has a content. Two behaviours differ from Dataverse or were not compared, and are in
+  [Known issues](../../known-issues.md): a solution import gives new `MetadataId` values to tables, columns, relationships and custom
+  APIs (#484), and the authoring adds a new process to a managed solution (#485, with #310).
+- **Counts and cost** (S.2g1, Decision 9). The new classes are `PluginAssemblyInspectorTests` (4 unit test methods of
+  `Xrmd.Pipeline.Tests`), `SolutionRemovalTwinTests` (four integration tests, three of them on their own organization with the probe's import, about 25
+  to 30 seconds each on SQL Server) and `SolutionRemovalProbeTests` (about 85 seconds on SQL Server and 42 on PostgreSQL). The
+  removal reads the store's model lists, which the SDK views were built from, so one conversion per published definition fewer per
+  removal; the metadata deletes skip the read-in of an SDK request and the guard checks skip the mirror. The budget is the CI
+  integration shards within 10% of the S.2f6d2 pull request run (#479), sum and slowest shard.
+
+S.2g1 is the first part of S.2g. S.2g is done when S.2g2 is.
+
+### Solution import and export on the model, part one (S.2g2a)
+
+S.2g2a is the first of three parts of S.2g2, the solution import and export on xrmverse's own model types. It writes the goldens of
+the whole import, export and settings-upgrade surface before any part of it moves, then moves the parts that do not hang on
+`SolutionPackage`: the seven settings upgrades, the last Microsoft SDK arm of `ComponentType`, the SDK request readers (into a file
+of their own) and the import's row writes. Pull request #486.
+
+- **What stays the same** (S.2g2a, Decision 1). Every answer (status, headers, body), every fault (code, status and text), every
+  row written, every layer, every export byte and every golden is what it was, in an organization on the Microsoft SDK and in one on
+  the xrmverse SDK. Only the types and members changed.
+- **The scope, measured, and the split of S.2g2** (S.2g2a, Decision 1). Measured with the rules of `SdkUsageTests`, S.2g2 touches
+  20 counted files of `Xrmd.Solution`, about 11,000 lines. `SolutionPackage` is the hub: the reader fills it, the writer and the
+  importer read it, the exporter and the schema delta applier of the migration build it, and 15 test files build or read it. Moving
+  it with all its readers and writers in one step is far past the line of about ten files and six tasks, so S.2g2 is split along the
+  package:
+  - **S.2g2a** (this item): the goldens, the settings upgrades, `ComponentType`, the SDK request readers and the import's row
+    writes. `Xrmd.Solution` goes from 20 to 13.
+  - **S.2g2b** (next): the package and the export side. `SolutionPackage`'s metadata lists and labels become model types, with
+    `CustomizationsReader`, `CustomizationsWriter`, `CustomApiReader`, `KeptXml` and the exporter. The importer reads the model
+    package through a conversion at its entry, proved lossless on every package of the goldens before it is used.
+  - **S.2g2c** (after): the import's metadata half on the model, which removes that conversion.
+
+  Each part ships with behaviour identical, and all three keep the goldens of S.2g2a byte for byte.
+- **The goldens** (S.2g2a, Tasks 1 and 2). New probes record, before any change, the import of every component kind (tables,
+  columns, relationships, choices, roles, field security, views, forms, site maps, app modules, web resources, charts, custom
+  controls, custom APIs, environment variables, plug-in assemblies, steps and images, classic workflows, entity maps), the calls the
+  import makes to the pipeline core and to the metadata store, the import into an organization on the xrmverse SDK, the export of
+  the same solutions and the seven settings upgrades on a database arranged in its legacy state. They are in
+  `tests/fixtures/solution-transfer-golden`. Plug-in assemblies and workflow activities built with the tests print no size or
+  digest, so the goldens do not depend on the build.
+- **Dataverse is an input: what was dropped, what was kept** (S.2g2a, Decision 2). One test existed only to keep an export
+  importable into Dataverse: `Steps_carry_the_dataverse_message_ids`, which asserted that an exported step names Dataverse's
+  well-known message and filter ids. It was dropped. Kept, because they are the input side or xrmverse to xrmverse: the tests that
+  map a Dataverse message id to its message on import, the import of real Dataverse exports, and every export-then-import test. The
+  export itself still writes the Dataverse ids (the exact bytes are in `export.txt`), and an export of a step on a message with no
+  known Dataverse id is still refused, as code, with a test (`Step_on_a_message_without_a_known_dataverse_id_is_400_naming_it`).
+  Candidate behaviour change, outside S.2: the export could write xrmverse's own message ids and drop that refusal, since xrmverse's
+  import binds a step to any message of the organization.
+- **The settings upgrades on the model** (S.2g2a, Decision 3). The seven upgrades (access teams, activities, audit, change tracking,
+  currency columns, duplicate detection, queues) read the store's model lists in place of its SDK views, in the same order, and write
+  their partial updates as model `TableDefinition` values through the store's model `UpdateEntityAsync`. Every check, warning text,
+  log line and loop order is as before, and the upgrades have no branch on the SDK mode. Each upgrade has one `internal static
+  Candidates` member that `EnsureAsync` uses, and a twin test compares its selection and values with a frozen copy of the former SDK
+  form (`SettingsUpgradesAsBefore`) on every upgrade. The SDK members only the upgrades called were removed (the SDK forms of
+  `ActivitySettingRefusal`, `QueueSettingRefusal`, `SetAuditSettingsAsync`, `AllowsAccessTeams`, `SetBaseMoneyMetadata` and the
+  queue setting flag); members that keep a caller, tests included, stay.
+- **`ComponentType` and the readers** (S.2g2a, Decisions 4 and 5). `ComponentType.IsWorkflowDefinition` lost its
+  `OptionSetValue` arm: no caller passed one. The SDK readers of the two messages, `SolutionImporter.ReadRequest(OrganizationRequest)`,
+  `SolutionExporter.ReadRequest(OrganizationRequest)` and `SolutionExporter.ExportAsync(Caller, OrganizationRequest, …)`, moved
+  unchanged to `src/Xrmd.Solution/Sdk/SolutionRequests.Sdk.cs`, so S.2g2b and S.2g2c only remove usings from the two classes. Their
+  callers (the organization service's SDK edge, which S.2i removes, and MCP through it, which S.2h2 moves) compile unchanged.
+- **The import's row writes on the model** (S.2g2a, Decision 6). Every row the importer builds is a model `Record` and every write
+  is a model `Create`, `Update` or `Delete` request handed to the pipeline core: the same requests as before, as model requests, with
+  the same names, keys, values and attribute order. The stored images of the registration check come from the core's
+  `RetrieveImageAsync` with a `RecordReference`, and the registration validator and the system table rules take the model request.
+  `RegistrationValidator.ValidateAsync(string, Entity, Entity?, …)`, the SDK twin whose last caller was the import, and
+  `StageCheckTwins.WriteBackAsync` were removed. The import keeps its metadata SDK use (S.2g2c). A reflection test
+  (`Import_rows_name_no_sdk_type`) checks that the row types and members of the importer name no Microsoft SDK type. Process
+  triggers and the owner of a workflow row stay SDK types until S.2h1.
+- **The counter** (S.2g2a, Decision 7). `Xrmd.Solution` goes from 20 to 13 (the seven upgrades and `ComponentType` leave,
+  `Sdk/SolutionRequests.Sdk.cs` is new) and `Xrmd.Metadata` from 26 to 25 (an SDK file with no caller left was removed);
+  `Xrmd.Pipeline` stays at 20, `Xrmd.Core` at 12 and `Xrmd.Admin` at 17. `sdk-free-baseline.json` and `sdk-free-assemblies.json`
+  are unchanged (`host-start` still needs the SDK).
+- **What the probes pinned** (S.2g2a, Task 1 and 2). The import of a solution with plug-in assemblies is refused in an organization on
+  the xrmverse SDK with the same fault as before, and is accepted in one on the Microsoft SDK: the two have their own golden files
+  (`import.txt` and `import-sdk-free.txt`). Two imports of different solutions carrying the same plug-in assembly name under
+  different ids answer 412 in one organization, so the fixture cases run in a second organization. The importer's calls to the core
+  are recorded one by one (`core-calls.txt`), as are its calls to the metadata store (`store-calls.txt`). The divergences from
+  Dataverse that the probes found are in [Known issues](known-issues.md): a column root component given only by id (#487) and an app
+  module created through the Web API that cannot be exported (#488).
+- **Cost** (S.2g2a, Decision 8). The upgrades read the store's model lists that the SDK views were built from, so one conversion per
+  table fewer per startup, and the import's row writes skip the mirror crossing of each request and image. The new probe classes add
+  about 3 minutes (import), 2 (export) and 1.5 (upgrades) of SQL Server time to the integration suite, each class well under 4
+  minutes. The budget is the CI integration shards within 10% of the S.2g1 pull request run (#483), sum and slowest shard.
+- **Both kinds of organization** (S.2g2a, Decision 9). An import into an organization on the Microsoft SDK and into one on the
+  xrmverse SDK gives the same answers and rows for a solution without plug-in assemblies. A solution with plug-in assemblies or
+  custom workflow activities is refused in an organization on the xrmverse SDK by the content check of `RegistrationValidator` and
+  imported through the plug-in type check in one on the Microsoft SDK. The upgrades and the export have no branch on the SDK mode.
+
+S.2g2a is the first part of S.2g2. S.2g2 is done when S.2g2c is, and S.2g with it.
+
+## Tests on PostgreSQL
+
+The integration tests run on SQL Server by default. `XRMD_TEST_PROVIDER` chooses the engine of the run:
+
+| Value | Engine |
+|---|---|
+| `sqlserver` (or not set; also `mssql`) | SQL Server in a Testcontainers container |
+| `postgres` (also `postgresql`, `pg`) | PostgreSQL 16 (`postgres:16-alpine`) in a Testcontainers container; the server runs with `Storage:Provider=PostgreSql` |
+
+```bash
+XRMD_TEST_PROVIDER=postgres dotnet test tests/Xrmd.Integration.Tests \
+  --filter "Category!=Acceptance&FullyQualifiedName~ChangeTracking"
+```
+
+The backup tests on PostgreSQL run `pg_dump` and `pg_restore` of the machine: `XRMD_TEST_PG_TOOLS` names their directory;
+without it the tests take the highest `/usr/lib/postgresql/<major>/bin` (16 or later) that has `pg_dump`, else the one on
+`PATH`. Use version 18, as the server image does (the CI job installs `postgresql-client-18`).
+
+Test traits and attributes that concern the engine:
+
+| Marker | Meaning |
+|---|---|
+| `[Trait("Category", "Postgres")]` | The class starts a PostgreSQL container of its own and runs on both providers' runs: the meta schema parity, the bootstrap, the parity tests, the sweep of the features PostgreSQL got in 2.7b (`PostgresFeatureSweepTests`), the live dialect tests of `Xrmd.Query.Tests` |
+| `[SqlServerFact("<reason>")]` | A test of a SQL Server engine artifact (a T-SQL migration, a database option, a `sys.*` view). It is skipped on PostgreSQL with the reason. Never use it to skip a feature on PostgreSQL: every feature runs on both engines |
+
+Rules for code that touches SQL:
+
+- SQL text that differs between the engines comes from `ISqlDialect` (`src/Xrmd.Abstractions/Storage/ISqlDialect.cs`), with
+  `SqlServerDialect` and `PostgresDialect` (`src/Xrmd.Storage.PostgreSql`). Parameters are added with `AddParameter` and a
+  `DbType`. `SqlClientConfinementTests` fails when `Microsoft.Data.SqlClient` is used outside the SQL Server classes, or
+  `Npgsql` outside the PostgreSQL project.
+- What PostgreSQL cannot do as SQL Server does is refused with `ProviderGuard.Unavailable(<feature>)` (HTTP 501), never
+  answered differently. Since 2.7b the one such refusal is the PostgreSQL dialect's `like` with character ranges.
+- `TsqlConfinementTests` fails when T-SQL constructs (`TOP`, lock hints, `OPENJSON`, `SYSUTCDATETIME`, `ISNULL`, …) appear in
+  string literals outside the SQL Server classes: take them from `ISqlDialect`.
+- A meta schema migration from 0019 on has two files with the same number: `src/Xrmd.Metadata/Migrations/NNNN_x.sql` and
+  `src/Xrmd.Metadata/Migrations/PostgreSql/NNNN_x.sql`. `MigrationParityTests` fails when one is missing. PostgreSQL starts
+  from `Migrations/PostgreSql/0018_baseline.sql`.
+- `docker/docker-compose.postgres.yml` runs a server built from the clone on PostgreSQL (see
+  [PostgreSQL organizations](../administrator/postgresql.md#running-from-a-clone)).
+- The server image builds `pg_dump`, `pg_restore` and `libpq` from PostgreSQL's source tarball, pinned by version and
+  sha256 (`PG_VERSION` and `PG_SHA256` in `docker/Dockerfile`, stage `pgtools`). For a PostgreSQL security release, change
+  `PG_VERSION`, `PG_SHA256` (the `.sha256` file published next to the tarball on `ftp.postgresql.org`) and the `version` of
+  the `postgresql` entry in `eng/licenses/image-packages.json` together, in one pull request (`LicensesTests` fails when the
+  two versions differ), then regenerate the notices with `eng/licenses.sh notices --out THIRD_PARTY_NOTICES.md`.

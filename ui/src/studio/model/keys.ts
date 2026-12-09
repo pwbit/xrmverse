@@ -1,6 +1,6 @@
 /**
  * The keys of the workflow YAML format (plan 2.21), mirrored from `WorkflowYaml` (src/Xrmd.Schema/Workflows). A unit test
- * keeps `REFERENCE_KEYS` equal to the generated table of docs/workflow-authoring.md, so a new key of the format breaks the
+ * keeps `REFERENCE_KEYS` equal to the generated table of docs/manuals/developer/workflow-authoring.md, so a new key of the format breaks the
  * studio's tests until it is handled here.
  */
 import type { ProcessKind, StepType } from './types';
@@ -76,7 +76,7 @@ export const STEP_KINDS: Record<StepType, ProcessKind[]> = {
 /** The business rule actions: valid only inside an `if` of a business rule. */
 export const RULE_ACTIONS: StepType[] = (Object.keys(STEP_KINDS) as StepType[]).filter((type) => STEP_KINDS[type] === RULE_ACTION);
 
-/** The `Key` column of the generated reference of docs/workflow-authoring.md (`WorkflowYaml.Keys`). */
+/** The `Key` column of the generated reference of docs/manuals/developer/workflow-authoring.md (`WorkflowYaml.Keys`). */
 export const REFERENCE_KEYS: string[] = [
   'kind',
   'id',

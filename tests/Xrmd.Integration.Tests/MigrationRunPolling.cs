@@ -4,7 +4,7 @@ using Xrmd.Admin.Migration;
 namespace Xrmd.Integration.Tests;
 
 /// <summary>
-/// Polls a migration run's status until the run has settled (docs/migration.md, run states): neither <c>queued</c> nor
+/// Polls a migration run's status until the run has settled (docs/manuals/administrator/migration.md, run states): neither <c>queued</c> nor
 /// <c>running</c>, and not <c>completed</c> for a real run, which then finalizes itself (<c>completed</c> is the state a dry run ends
 /// in). Shared by the tests that follow a run through the Admin API or the MCP tools.
 /// </summary>

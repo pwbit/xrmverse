@@ -150,7 +150,7 @@ public sealed class PostgresOrgProvisioner(IConfiguration configuration, ILogger
         {
             if (await PostgresDatabases.ReadOrganizationAsync(OrgConnectionString, database, ct) is not { } state) continue;
             result.Add(new OrganizationInfo(string.IsNullOrEmpty(state.OrganizationName) ? database : state.OrganizationName, database,
-                state.SchemaVersion, IsServed(database)));
+                state.SchemaVersion, IsServed(database), state.SdkMode));
         }
 
         return result;

@@ -67,6 +67,11 @@ public static class XrmdHost
         // in reverse order, so it releases the lock only after the others (the async worker among them) have stopped.
         services.AddSingleton<InstanceLockWatchdog>();
 
+        // X.17a: the installation's secrets key (XRMD_SECRETS_KEY, base64 of 32 bytes). Unset: no protector (storing a secret is
+        // refused by its user); invalid: UseXrmdAsync fails at startup with the reason, never the key.
+        services.AddSingleton(sp => new Xrmd.Core.Secrets.SecretProtectorHolder(
+            Xrmd.Core.Secrets.SecretProtector.FromEnvironment(sp.GetRequiredService<IConfiguration>()[Xrmd.Core.Secrets.SecretProtector.KeySetting])));
+
         // Outgoing email (plan 4.1b): the Graph calls use a named HttpClient with a timeout; Mail:GraphBaseUrl overrides the Graph endpoint; Mail:AllowInsecureSmtp (default false) allows plaintext SMTP when a server has no STARTTLS.
         // Incoming email (plan 4.1c): Mail:AllowInsecureImap (default false) allows plaintext IMAP when a server has no STARTTLS (test servers only).
         services.AddHttpClient(Xrmd.Core.Mail.MailProviders.GraphClientName, c => c.Timeout = TimeSpan.FromSeconds(60));
@@ -214,6 +219,12 @@ public static class XrmdHost
         services.AddSingleton<Xrmd.WebApi.Connector.FlowCallbackSender>();
         services.AddScoped<IAsyncOperationHandler, Xrmd.WebApi.Connector.FlowNotificationHandler>();
         services.AddSingleton<PluginAssemblyLoader>();
+        // (S.2g1, Decision 2) The registration's plug-in type check: the loader in an organization on the Microsoft SDK, a refusal in one
+        // on the xrmverse SDK.
+        services.AddSingleton<Xrmd.Pipeline.Registration.IPluginAssemblyInspector>(sp =>
+            sp.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().IsSdkFree
+                ? new Xrmd.Pipeline.Registration.SdkFreePluginAssemblyInspector()
+                : sp.GetRequiredService<PluginAssemblyLoader>());
         services.AddSingleton<RegistrationValidator>();
         // The write-only authvalue of the webhook endpoints (plan 3.2): taken at stage 20, read for the delivery.
         services.AddSingleton<Xrmd.Pipeline.Webhooks.WebhookSecrets>();
@@ -325,6 +336,17 @@ public static class XrmdHost
                 ? (o, connectionString) => o.UseXrmdPostgres(connectionString)
                 : (o, connectionString) => o.UseSqlServer(connectionString));
         builder.AddXrmdAdmin();
+        // Plan X.17b: the commit worker of the Git edit sessions; the change hook's signal wakes it (it also polls every 5 s). It replaces the
+        // default signal registered by AddXrmdAdmin. Idle when Git:CommitWorkerEnabled is false or there is no organization database.
+        services.AddSingleton<GitCommitWakeup>();
+        services.AddSingleton<Xrmd.Admin.Git.IGitCommitSignal>(sp => sp.GetRequiredService<GitCommitWakeup>());
+        services.AddHostedService(sp =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            var enabled = !string.IsNullOrWhiteSpace(configuration.GetConnectionString("Org")) && configuration.GetValue(GitCommitWorker.EnabledSetting, true);
+            return new GitCommitWorker(sp.GetRequiredService<Xrmd.Admin.Git.GitCommitProcessor>, sp.GetRequiredService<GitCommitWakeup>(), enabled,
+                sp.GetRequiredService<ILogger<GitCommitWorker>>(), sp.GetRequiredService<TimeProvider>(), sp.GetService<IMigrationLock>());
+        });
         services.AddXrmdMcp();
         // Files:Store is validated here, so a bad value fails startup.
         services.AddXrmdFiles(builder.Configuration);
@@ -375,6 +397,8 @@ public static class XrmdHost
         var storageProvider = StorageSettings.ParseProvider(app.Configuration[StorageSettings.ProviderKey]);
         // Read before any database work, so an invalid Proxy entry fails before anything is touched.
         var proxy = app.Services.GetRequiredService<ProxyOptions>();
+        // X.17a: an invalid XRMD_SECRETS_KEY fails here, before any database work (SecretProtectionException names the setting, not the value).
+        _ = app.Services.GetRequiredService<Xrmd.Core.Secrets.SecretProtectorHolder>();
         // The SQL (TDS) endpoint was removed: leftover Tds settings (a compose file of an earlier CLI) are ignored, said once, and
         // never stop the organization's Web API (S.2r2, Decision 5).
         if (app.Configuration.GetSection(TdsRemoval.Section).GetChildren().Any())
@@ -414,7 +438,12 @@ public static class XrmdHost
                     storageProvider);
                 try
                 {
-                    await OrganizationDatabase.PopulateAsync(services, new SeedOptions(orgName, rootBu, adminOid, adminName) { BaseCurrency = baseCurrency });
+                    await OrganizationDatabase.PopulateAsync(services, new SeedOptions(orgName, rootBu, adminOid, adminName)
+                    {
+                        BaseCurrency = baseCurrency,
+                        // The SDK this process runs with, recorded at the first start and checked at every start (S.2m2, Decision 3).
+                        SdkMode = services.GetRequiredService<Xrmd.Abstractions.Sdk.SdkModeInfo>().Mode,
+                    });
                     await RecoverFeaturesAsync(app, services);
                 }
                 catch
@@ -453,6 +482,12 @@ public static class XrmdHost
         app.UseXrmdSessionCsrf();
         // $batch (#130) before routing: each of its requests runs through routing, authorization and the endpoints below.
         app.UseXrmdBatch();
+        // X.17c: the caller of the Git edit session lock, one scope per request (each part of a $batch has its own); the caller resolution of
+        // the request fills it, so every component change the request makes is checked against the lock as that caller.
+        app.Use(async (context, next) =>
+        {
+            using (Xrmd.Abstractions.GitCallerScope.BeginRequest()) await next(context);
+        });
         app.UseRouting();
         app.UseAuthorization();
         app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/admin")
@@ -470,6 +505,9 @@ public static class XrmdHost
 
         // The authoring API beside it (plan 2.21, A18): a valid token and no role, every operation a pipeline request as the caller.
         app.MapWorkflowAuthoringEndpoints();
+
+        // X.17a: the Git binding API (System Administrators, status also for holders of prvXrmvGitSession).
+        Xrmd.Admin.Git.GitEndpoints.MapGitEndpoints(app);
 
         // The route of the removed organization service answers a refusal fault in every organization (S.2r1, Decision 1).
         OrganizationSoapRefusal.Map(app);

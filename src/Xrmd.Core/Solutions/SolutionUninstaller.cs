@@ -1,16 +1,13 @@
 using System.Data;
 using System.Data.Common;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
@@ -358,12 +355,13 @@ public sealed class SolutionUninstaller(IMetadataStore store, IDbConnectionFacto
     /// </summary>
     private async Task AuthorizeAsync(DataSession s, Caller caller, Plan plan, CancellationToken ct)
     {
-        await guard.AuthorizeAsync(new DeleteRequest { Target = new EntityReference(SolutionDeleter.Table, plan.SolutionId) }, caller, s, ct);
+        // The model requests and record (S.2g1, Decision 6).
+        await guard.AuthorizeAsync(ComponentRemover.DeleteRequestOf(SolutionDeleter.Table, plan.SolutionId), caller, s, ct);
         var demanded = new HashSet<int>();
         foreach (var (type, id) in plan.Removal.Ordered)
         {
             if (ComponentType.TableOf(type) is { } table)
-                await guard.DemandAccessAsync(caller, new EntityReference(table, id), AccessRights.DeleteAccess, s, ct);
+                await guard.DemandAccessAsync(caller, new RecordReference { LogicalName = table, Id = id }, AccessMask.DeleteAccess, s, ct);
             else if (demanded.Add(type) && MetadataPrivileges.TryGetValue(type, out var privilege))
                 await guard.DemandPrivilegeAsync(caller, privilege.Privilege, privilege.Kind, ct);
         }
@@ -410,7 +408,8 @@ public sealed class SolutionUninstaller(IMetadataStore store, IDbConnectionFacto
 
     /// <summary>
     /// A component left with no Managed layer (only its System layer, and maybe an Active marker) is no longer managed: its
-    /// <c>IsManaged</c> (definition) or <c>ismanaged</c> (row) goes back to how the seed has it (not set).
+    /// <c>IsManaged</c> (definition) or <c>ismanaged</c> (row) goes back to how the seed has it (not set). Read on the model
+    /// (S.2g1, Decision 4).
     /// </summary>
     internal static async Task ClearManagedAsync(IMetadataStore store, DataSession s, int type, Guid id, CancellationToken ct)
     {
@@ -418,22 +417,22 @@ public sealed class SolutionUninstaller(IMetadataStore store, IDbConnectionFacto
         switch (type)
         {
             case ComponentType.Entity when meta.Entities.TryGetValue(id, out var e):
-                await store.SetIsManagedAsync(s, e.LogicalName, null, null, ct);
+                await store.SetIsManagedAsync(s, e.LogicalName!, null, null, ct);
                 break;
             case ComponentType.Attribute when meta.Attributes.TryGetValue(id, out var a):
-                await store.SetIsManagedAsync(s, a.Entity.LogicalName, a.Attribute.LogicalName, null, ct);
+                await store.SetIsManagedAsync(s, a.Entity.LogicalName!, a.Attribute.LogicalName, null, ct);
                 break;
             case ComponentType.OptionSet when meta.OptionSets.TryGetValue(id, out var o) && o.Name is { } name:
                 await store.SetOptionSetIsManagedAsync(s, name, null, ct);
                 break;
             case ComponentType.EntityRelationship when meta.OneToMany.TryGetValue(id, out var r):
-                await store.SetRelationshipIsManagedAsync(s, r.SchemaName, null, ct);
+                await store.SetRelationshipIsManagedAsync(s, r.SchemaName!, null, ct);
                 break;
             case ComponentType.EntityRelationship when meta.ManyToMany.TryGetValue(id, out var m):
-                await store.SetRelationshipIsManagedAsync(s, m.SchemaName, null, ct);
+                await store.SetRelationshipIsManagedAsync(s, m.SchemaName!, null, ct);
                 break;
             default:
-                if (ComponentType.TableOf(type) is { } table && store.GetEntity(table) is { } entity)
+                if (ComponentType.TableOf(type) is { } table && store.GetTable(table) is { } entity)
                 {
                     await using var cmd = s.Command(
                         $"UPDATE {s.DataTable(table)} SET {s.Dialect.Quote(SystemTableRules.IsManaged)} = NULL WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(entity))} = @id");

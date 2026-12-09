@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Xrmd.Abstractions.Sdk;
 using Xrmd.Cli.Server;
 
@@ -6,20 +7,21 @@ namespace Xrmd.Cli.Commands;
 /// <summary>
 /// The SDK of each organization (S.2m1): an organization uses the Microsoft SDK (the default) or, created with <c>--sdk-free</c>,
 /// the xrmverse SDK; the texts of <c>server init</c> and <c>server org add</c>, the notice of the migration from the server-wide
-/// key, and the SDK folder check of the commands that start organizations.
+/// key, and the SDK folder check of the commands that start organizations. Since S.2m2 (Decision 9), also the SDK each organization
+/// records in its database, read through any running organization, which the commands compare with <c>.env</c> before they act.
 /// </summary>
 public static partial class ServerCommands
 {
     /// <summary>The <c>--sdk-free</c> option of <c>server init</c> (S.2m1, Decision 4).</summary>
     internal const string InitSdkFreeDescription =
         "Experimental: the organizations this command creates use the xrmverse SDK and never load the Microsoft SDK (no Microsoft SDK " +
-        "plug-ins or custom workflow activities, no migration from Dataverse yet). Fixed at creation. See docs/microsoft-sdk.md.";
+        "plug-ins or custom workflow activities, no migration from Dataverse yet). Fixed at creation. See docs/manuals/administrator/microsoft-sdk.md.";
 
     /// <summary>The <c>--sdk-free</c> option of <c>server org add</c> (S.2m1, Decision 5).</summary>
     internal const string OrgAddSdkFreeDescription =
         "Experimental: the organization uses the xrmverse SDK and never loads the Microsoft SDK (no Microsoft SDK plug-ins or custom " +
         "workflow activities, no migration from Dataverse yet). Fixed at creation; without it the organization uses the Microsoft SDK. " +
-        "See docs/microsoft-sdk.md.";
+        "See docs/manuals/administrator/microsoft-sdk.md.";
 
     /// <summary><c>server init --sdk-free --accept-microsoft-license</c> (S.2m1, Decision 4).</summary>
     internal const string SdkFreeExcludesLicense =
@@ -110,5 +112,111 @@ public static partial class ServerCommands
         throw new CliException(ExitCodes.Unexpected,
             $"{SdkPackage.MissingMessage(sdkFolder)} Needed by the organizations that use the Microsoft SDK: {string.Join(", ", microsoft)}. " +
             $"For this installation run: xrmd sdk install --dir {fullDir}");
+    }
+
+    /// <summary>The end of the refusal lines of <c>server up</c> (S.2m2, Decision 9).</summary>
+    internal const string UpNothingDone = " Nothing was written or started.";
+
+    /// <summary>The end of the refusal lines of <c>server upgrade</c> (S.2m2, Decision 9).</summary>
+    internal const string UpgradeNothingDone = " Nothing was pulled or restarted.";
+
+    /// <summary>
+    /// The SDK each database of the server records (S.2m2, Decision 9): <c>GET /admin/orgs</c> through the profiles of the
+    /// installation's organizations, in <c>XRMD_ORGS</c> order, stopping at the first that answers a JSON array, all the attempts
+    /// together within one <see cref="ProbeTimeout"/>. Database name (case-insensitive) to recorded SDK, for the rows whose
+    /// <c>sdkMode</c> is <c>standard</c> or <c>none</c> (any other value is the host's to judge). Null when no organization answered
+    /// (a stopped installation, no profile, a refused token) or the answer carries no record (an older server): the commands then go
+    /// on as before, with no extra output.
+    /// </summary>
+    /// <param name="askOnly">When given, only these organizations are asked (<c>status</c> and <c>doctor</c>: those whose own probe
+    /// answered).</param>
+    internal static async Task<IReadOnlyDictionary<string, SdkMode>?> RecordedSdkModesAsync(CliContext ctx, Installation installation, CancellationToken ct,
+        IReadOnlySet<string>? askOnly = null)
+    {
+        var profiles = ctx.Profiles.Load().Profiles;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(ProbeTimeout(ctx));
+        foreach (var org in installation.Orgs)
+        {
+            if (askOnly is not null && !askOnly.Contains(org.Name)) continue;
+            if (profiles.GetValueOrDefault(org.Name) is not { } profile) continue;
+            JsonElement? json;
+            try
+            {
+                json = (await ctx.CreateClient(profile).AdminAsync(HttpMethod.Get, "orgs", cancellationToken: limit.Token)).Json;
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return null; // the time of the lookup is spent
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                continue; // whatever keeps this organization from answering, the next one may (an early check, never a new failure)
+            }
+            if (json is not { ValueKind: JsonValueKind.Array } rows) continue;
+
+            var modes = new Dictionary<string, SdkMode>(StringComparer.OrdinalIgnoreCase);
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != JsonValueKind.Object
+                    || !row.TryGetProperty("database", out var database) || database.ValueKind != JsonValueKind.String
+                    || !row.TryGetProperty("sdkMode", out var sdkMode) || sdkMode.ValueKind != JsonValueKind.String) continue;
+                // Only the stored settings themselves: SdkModes.TryParse also reads an empty value as the Microsoft SDK.
+                var value = sdkMode.GetString();
+                if (SdkModes.TryParse(value, out var mode) && SdkModes.ToSetting(mode) == value) modes[database.GetString()!] = mode;
+            }
+            return modes.Count == 0 ? null : modes;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The line of an organization whose <c>.env</c> SDK differs from the one its database records (S.2m2, Decision 9), with the
+    /// change of <c>.env</c> that matches the record.
+    /// </summary>
+    internal static string SdkRecordMismatch(Installation installation, OrgEntry org, SdkMode recorded)
+    {
+        var key = Installation.OrgSdkModeKey(org.Name);
+        var fix = recorded == SdkMode.None ? $"set {key}={SdkModes.ToSetting(SdkMode.None)} in .env" : $"remove {key} from .env";
+        return $"{installation.EnvPath}: the organization '{org.Name}' uses {SdkModes.KindName(recorded)}, as recorded in its database, " +
+               $"but .env gives it {SdkModes.KindName(org.SdkMode)}. The SDK of an organization is fixed at creation: {fix}. See {SdkFreeMessages.DocsLink}";
+    }
+
+    /// <summary><c>server org add</c> over a kept database that records the other SDK (S.2m2, Decision 9).</summary>
+    internal static string KeptDatabaseSdk(string org, SdkMode recorded) =>
+        $"The database '{org}' is kept from an organization that used {SdkModes.KindName(recorded)}, as recorded in it, and the SDK of an " +
+        $"organization is fixed at creation. Run `xrmd server org add {org}{(recorded == SdkMode.None ? " --sdk-free" : "")}` to serve it, " +
+        $"or delete the database first with `xrmd org delete {org}`. Nothing was written.";
+
+    /// <summary>The <see cref="SdkRecordMismatch"/> lines of the organizations of <paramref name="installation"/>, in <c>XRMD_ORGS</c> order.</summary>
+    private static List<string> SdkRecordMismatches(Installation installation, IReadOnlyDictionary<string, SdkMode> recorded) =>
+        installation.Orgs
+            .Where(o => recorded.TryGetValue(o.Name, out var mode) && mode != o.SdkMode)
+            .Select(o => SdkRecordMismatch(installation, o, recorded[o.Name]))
+            .ToList();
+
+    /// <summary>
+    /// <c>server up</c> and <c>server upgrade</c>: exit 5 when an organization's <c>.env</c> SDK differs from its record, one line
+    /// per organization ending with <paramref name="suffix"/>, before anything is written, pulled or started (S.2m2, Decision 9).
+    /// Nothing happens when no organization can tell the record.
+    /// </summary>
+    private static async Task RequireRecordedSdkModesAsync(CliContext ctx, Installation installation, string suffix, CancellationToken ct)
+    {
+        if (await RecordedSdkModesAsync(ctx, installation, ct) is not { } recorded) return;
+        var lines = SdkRecordMismatches(installation, recorded);
+        if (lines.Count > 0)
+            throw new CliException(ExitCodes.Rejected, string.Join(Environment.NewLine, lines.Select(l => l + suffix)));
+    }
+
+    /// <summary>
+    /// The <c>sdk-record</c> check of <c>server doctor</c> for <paramref name="org"/> (S.2m2, Decision 9); null when its record is not
+    /// known.
+    /// </summary>
+    private static HostCheck? SdkRecordCheck(Installation installation, OrgEntry org, IReadOnlyDictionary<string, SdkMode>? recorded)
+    {
+        if (recorded is null || !recorded.TryGetValue(org.Name, out var mode)) return null;
+        return mode == org.SdkMode
+            ? new HostCheck("sdk-record", "ok", $"Recorded in the database: {SdkModes.KindName(mode)}, as in .env.")
+            : new HostCheck("sdk-record", "error", SdkRecordMismatch(installation, org, mode));
     }
 }

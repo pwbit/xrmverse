@@ -15,99 +15,21 @@ namespace Xrmd.Solution;
 /// </summary>
 /// <remarks>
 /// <para>Create: the table type is Standard or Elastic (<see cref="ElasticTables.DemandValidEntity"/>); no ownership but user or
-/// organization (both paths, <see cref="DemandSupportedEntity"/>; the store adds the rules of a custom activity, plan 2.11 A4);
+/// organization (both paths, <see cref="DemandSupportedEntity(EntityMetadata, bool, bool)"/>; the store adds the rules of a custom activity, plan 2.11 A4);
 /// through the SDK and the Web API, no table setting xrmverse does not model unless it is the value the export writes for a
-/// table created in xrmverse (<see cref="DemandOnlyModelledSettings"/>), so that RetrieveEntity and the export never differ.</para>
+/// table created in xrmverse (<see cref="DemandOnlyModelledSettings(EntityMetadata, string?)"/>), so that RetrieveEntity and the export never differ.</para>
 /// <para>Update: the store applies labels to an entity, and labels, the required level, <c>IsSecured</c>, a larger
 /// <c>MaxLength</c> and the options of a picklist to an attribute (a whitelist). Any other property of the request whose value differs from the
-/// current definition is refused (<see cref="UnappliedEntityChanges"/>, <see cref="UnappliedAttributeChanges"/>). A property
+/// current definition is refused (<see cref="UnappliedEntityChanges(EntityMetadata, EntityMetadata)"/>, <see cref="UnappliedAttributeChanges(AttributeMetadata, AttributeMetadata, bool)"/>). A property
 /// whose value is the one a new SDK object has (<c>AttributeTypeName</c>, an option's <c>IsHidden</c>, ...) counts as not
 /// given. The child collections of an entity (attributes, relationships, privileges, keys) are not part of UpdateEntity
 /// and are ignored, as Dataverse does.</para>
+/// <para>The model members (<c>MetadataRequestRules.Model.cs</c>, S.2f6d1, Decision 6) are the twins of the SDK members here, same
+/// bodies over the own model types.</para>
 /// </remarks>
-public static class MetadataRequestRules
+public static partial class MetadataRequestRules
 {
-    private const string ODataType = "@odata.type";
-
-    /// <summary>The entity properties a create takes (the others are table settings).</summary>
-    private static readonly HashSet<string> CreatedEntityProperties = new(StringComparer.Ordinal)
-    {
-        ODataType, nameof(EntityMetadata.LogicalName), nameof(EntityMetadata.SchemaName), nameof(EntityMetadata.DisplayName),
-        nameof(EntityMetadata.DisplayCollectionName), nameof(EntityMetadata.Description), nameof(EntityMetadata.EntitySetName),
-        nameof(EntityMetadata.OwnershipType), nameof(EntityMetadata.IsActivity), nameof(EntityMetadata.Attributes),
-        nameof(EntityMetadata.HasChanged), nameof(EntityMetadata.PrimaryIdAttribute), nameof(EntityMetadata.PrimaryNameAttribute),
-        nameof(EntityMetadata.IsAuditEnabled), nameof(EntityMetadata.AutoCreateAccessTeams), nameof(EntityMetadata.ChangeTrackingEnabled),
-        // Plan 2.11 (A4, A5): the store applies them and their rules.
-        nameof(EntityMetadata.HasNotes), nameof(EntityMetadata.HasActivities), nameof(EntityMetadata.ActivityTypeMask),
-        nameof(EntityMetadata.IsDuplicateDetectionEnabled), nameof(EntityMetadata.TableType),
-        // Plan 4.1a: the store applies it and its rule.
-        nameof(EntityMetadata.IsValidForQueue),
-    };
-
-    /// <summary>The SDK properties whose setting the export writes under another name.</summary>
-    private static readonly Dictionary<string, string> ExportNames = new(StringComparer.Ordinal)
-    {
-        [nameof(EntityMetadata.HasNotes)] = "HasRelatedNotes",
-        [nameof(EntityMetadata.HasActivities)] = "HasRelatedActivities",
-    };
-
-    /// <summary>The entity properties UpdateEntity does not take (changed through their own messages).</summary>
-    private static readonly HashSet<string> EntityChildren = new(StringComparer.Ordinal)
-    {
-        nameof(EntityMetadata.Attributes), nameof(EntityMetadata.OneToManyRelationships), nameof(EntityMetadata.ManyToOneRelationships),
-        nameof(EntityMetadata.ManyToManyRelationships), nameof(EntityMetadata.Privileges), nameof(EntityMetadata.Keys),
-    };
-
-    /// <summary>Never compared: the name (it identifies the component), the client's change flag, the JSON type.</summary>
-    private static readonly HashSet<string> Identity = new(StringComparer.Ordinal)
-    {
-        ODataType, nameof(MetadataBase.HasChanged), nameof(EntityMetadata.LogicalName),
-    };
-
-    /// <summary>The labels the store applies.</summary>
-    private static readonly HashSet<string> EntityLabels = new(StringComparer.Ordinal)
-    {
-        nameof(EntityMetadata.DisplayName), nameof(EntityMetadata.DisplayCollectionName), nameof(EntityMetadata.Description),
-    };
-
-    private static readonly HashSet<string> AttributeLabels = new(StringComparer.Ordinal)
-    {
-        nameof(AttributeMetadata.DisplayName), nameof(AttributeMetadata.Description),
-    };
-
-    /// <summary>The properties of an existing option the store applies: its labels and its background colour.</summary>
-    private static readonly HashSet<string> AppliedOptionProperties = new(StringComparer.Ordinal)
-    {
-        nameof(OptionMetadata.Label), nameof(OptionMetadata.Description), nameof(OptionMetadata.Color),
-    };
-
-    /// <summary>The properties UpdateOptionSet applies to a global option set: the labels and the options.</summary>
-    private static readonly HashSet<string> OptionSetApplied = new(StringComparer.Ordinal)
-    {
-        nameof(OptionSetMetadata.DisplayName), nameof(OptionSetMetadata.Description), nameof(OptionSetMetadata.Options),
-    };
-
-    /// <summary>The <c>FormulaDefinition</c> of the column types that can be calculated (plan 2.12a).</summary>
-    private const string CalculatedFormula = "FormulaDefinition";
-
-    /// <summary>
-    /// The column properties that neither <see cref="ExportedSettings.AttributeDefaults(AttributeMetadata)"/> nor the store model, with the only
-    /// value the export writes for them (null: none; the export has no element for it): the <c>DisplayMask</c> bits the
-    /// export writes as <c>ValidForAdvancedFind|ValidForForm|ValidForGrid</c> and the read flag are true; the deprecation and
-    /// inheritance markers, the column number and the linked attribute are not written at all. (The <c>CanBeSecuredFor*</c>
-    /// flags are server-owned: <see cref="ServerOwnedProperties"/> clears them, and reads compute them.)
-    /// </summary>
-    private static readonly Dictionary<string, string?> UnwrittenAttributeSettings = new(StringComparer.Ordinal)
-    {
-        [nameof(AttributeMetadata.IsValidForAdvancedFind)] = "1",
-        [nameof(AttributeMetadata.IsValidForForm)] = "1",
-        [nameof(AttributeMetadata.IsValidForGrid)] = "1",
-        [nameof(AttributeMetadata.IsValidForRead)] = "1",
-        [nameof(AttributeMetadata.DeprecatedVersion)] = null,
-        [nameof(AttributeMetadata.InheritsFrom)] = null,
-        [nameof(AttributeMetadata.ColumnNumber)] = null,
-        [nameof(AttributeMetadata.LinkedAttributeId)] = null,
-    };
+    // The string tables, Differences, Text and Normalize are in MetadataRequestRules.Model.cs, shared by both parts (S.2f6d1, Decision 6).
 
     // ---- create -----------------------------------------------------------------------------------------------------
 
@@ -291,7 +213,7 @@ public static class MetadataRequestRules
     /// <summary>
     /// The properties of <paramref name="changes"/> that differ from <paramref name="current"/> and that UpdateOptionSet does
     /// not apply to a global option set: anything but the labels and the options (new ones are added, the labels of existing
-    /// ones changed; the other properties of an existing option are compared like <see cref="UnappliedAttributeChanges"/>).
+    /// ones changed; the other properties of an existing option are compared like <see cref="UnappliedAttributeChanges(AttributeMetadata, AttributeMetadata, bool)"/>).
     /// </summary>
     public static IReadOnlyList<string> UnappliedOptionSetChanges(OptionSetMetadata current, OptionSetMetadata changes)
     {
@@ -338,42 +260,9 @@ public static class MetadataRequestRules
         return differences;
     }
 
-    /// <summary>
-    /// The properties of <paramref name="changes"/> (not <paramref name="ignored"/>, not null, not the value a new SDK object
-    /// has) whose value differs from <paramref name="current"/>'s.
-    /// </summary>
-    private static List<string> Differences(JsonObject current, JsonObject changes, JsonObject defaults, Func<string, bool> ignored, string prefix)
-    {
-        var differences = new List<string>();
-        foreach (var (property, value) in changes)
-        {
-            if (ignored(property) || value is null) continue;
-            if (defaults.TryGetPropertyValue(property, out var initial) && JsonNode.DeepEquals(value, initial)) continue;
-            if (!JsonNode.DeepEquals(value, current[property])) differences.Add(prefix + property);
-        }
-        return differences;
-    }
-
     private static object New(AttributeMetadata attribute) => Activator.CreateInstance(attribute.GetType())!;
 
     private static JsonObject Json(object? value, Type type) => value is null ? new JsonObject() : Node(value, type);
 
     private static JsonObject Node(object value, Type type) => JsonSerializer.SerializeToNode(value, type, MetadataSerializer.Options)!.AsObject();
-
-    /// <summary>A setting's value as the export writes it: <c>1</c>/<c>0</c> for a flag (a managed property's value), else its text.</summary>
-    private static string? Text(JsonNode value) => value switch
-    {
-        JsonObject managed when managed["Value"] is { } inner => Text(inner),
-        JsonValue v when v.TryGetValue<bool>(out var flag) => flag ? "1" : "0",
-        JsonValue v when v.TryGetValue<string>(out var text) => text,
-        JsonValue v => v.ToJsonString(),
-        _ => null,
-    };
-
-    private static string Normalize(string exported) => exported switch
-    {
-        "True" or "true" => "1",
-        "False" or "false" => "0",
-        _ => exported,
-    };
 }

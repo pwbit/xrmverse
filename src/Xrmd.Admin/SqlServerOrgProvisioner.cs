@@ -141,11 +141,19 @@ public sealed class SqlServerOrgProvisioner(IConfiguration configuration, ILogge
         return (int)(await cmd.ExecuteScalarAsync(ct))! == 1;
     }
 
-    private static async Task<bool> IsXrmverseAsync(SqlConnection master, string database, CancellationToken ct)
+    private static Task<bool> IsXrmverseAsync(SqlConnection master, string database, CancellationToken ct) =>
+        HasMetaTableAsync(master, database, "schema_version", ct);
+
+    /// <summary>
+    /// True when <paramref name="database"/> has the table <c>meta.&lt;<paramref name="table"/>&gt;</c>: the database name goes in as a
+    /// parameter, quoted by <c>QUOTENAME</c> inside the expression, never into the text of a statement.
+    /// </summary>
+    private static async Task<bool> HasMetaTableAsync(SqlConnection master, string database, string table, CancellationToken ct)
     {
         await using var cmd = new SqlCommand(
-            "SELECT CASE WHEN OBJECT_ID(QUOTENAME(@db) + N'.meta.schema_version', N'U') IS NULL THEN 0 ELSE 1 END", master);
+            "SELECT CASE WHEN OBJECT_ID(QUOTENAME(@db) + N'.meta.' + QUOTENAME(@table), N'U') IS NULL THEN 0 ELSE 1 END", master);
         cmd.Parameters.AddWithValue("@db", database);
+        cmd.Parameters.AddWithValue("@table", table);
         return (int)(await cmd.ExecuteScalarAsync(ct))! == 1;
     }
 
@@ -240,13 +248,33 @@ public sealed class SqlServerOrgProvisioner(IConfiguration configuration, ILogge
                 // Set up only in part: no organization row yet.
             }
 
-            result.Add(new OrganizationInfo(string.IsNullOrEmpty(org) ? database : org, database, version, IsServed(database)));
+            string? sdkMode = null;
+            try
+            {
+                // The recorded SDK (S.2m2, Decision 8); a schema older than migration 0024 has no table and records none.
+                if (await HasMetaTableAsync(master, database, OrganizationSettings.Table, ct))
+                    sdkMode = await ScalarInAsync<string?>(master, database, SdkModeTemplate, ct);
+            }
+            catch (SqlException)
+            {
+                // Not readable by this login: listed without it.
+            }
+
+            result.Add(new OrganizationInfo(string.IsNullOrEmpty(org) ? database : org, database, version, IsServed(database), sdkMode));
         }
 
         return result;
     }
 
-    /// <param name="template">A SELECT with <c>{0}</c> where the quoted database name goes.</param>
+    /// <summary>
+    /// The SDK recorded in a database (S.2m2, Decision 8), null without the row; read only once <see cref="HasMetaTableAsync"/> found the
+    /// table. <c>{0}</c> stands only where an identifier goes: a database name with a quote stays a name.
+    /// </summary>
+    private const string SdkModeTemplate =
+        "SELECT value FROM {0}.meta." + OrganizationSettings.Table + " WHERE name = N'" + OrganizationSdkRecord.SettingName + "'";
+
+    /// <param name="template">A SELECT with <c>{0}</c> where the quoted database name goes, only in the place of an identifier (never
+    /// inside a string literal: <c>QUOTENAME</c> quotes for an identifier only).</param>
     private static async Task<T?> ScalarInAsync<T>(SqlConnection master, string database, string template, CancellationToken ct)
     {
         await using var cmd = new SqlCommand("DECLARE @sql nvarchar(max) = REPLACE(@template, N'{0}', QUOTENAME(@db)); EXEC(@sql);", master);

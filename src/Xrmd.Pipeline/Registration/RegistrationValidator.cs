@@ -43,8 +43,9 @@ namespace Xrmd.Pipeline.Registration;
 /// In an organization on the xrmverse SDK (plan S.2a; S.2m1, Decision 8) a Create or Update of a <c>pluginassembly</c> and a Create
 /// of a <c>plugintype</c> are refused (400 <c>FeatureNotAvailable</c>) before any other check: such an organization cannot load a
 /// plug-in built on the Microsoft SDK.
+/// The plug-in type check of an organization on the Microsoft SDK goes through <see cref="IPluginAssemblyInspector"/> (S.2g1, Decision 2).
 /// </summary>
-public sealed partial class RegistrationValidator(IMetadataStore store, CustomApiRegistry customApis, PluginAssemblyLoader loader, SdkModeInfo? sdkMode = null)
+public sealed partial class RegistrationValidator(IMetadataStore store, CustomApiRegistry customApis, IPluginAssemblyInspector inspector, SdkModeInfo? sdkMode = null)
 {
     private const int PreImage = 0;
     private const int PostImage = 1;
@@ -229,12 +230,12 @@ public sealed partial class RegistrationValidator(IMetadataStore store, CustomAp
         var bytes = Decode(content);
         // Plan 2.14, W17: a custom workflow activity is recognised from the metadata only (it is not loaded for the check), and
         // marked as one, as Dataverse does whether or not the caller sent the flag.
-        if (bytes is not null && PluginAssemblyLoader.IsWorkflowActivityType(bytes, typeName)) return SetFlag(target, "isworkflowactivity", true);
+        if (bytes is not null && inspector.IsWorkflowActivityType(bytes, typeName)) return SetFlag(target, "isworkflowactivity", true);
         if (target.SdkValue<bool?>("isworkflowactivity") is true)
             throw XrmdFaultException.InvalidArgument(
-                $"Plug-in type '{typeName}' is marked as a workflow activity but does not derive from {PluginAssemblyLoader.CodeActivityTypeName}.");
+                $"Plug-in type '{typeName}' is marked as a workflow activity but does not derive from {IPluginAssemblyInspector.CodeActivityTypeName}.");
 
-        if (bytes is null || !loader.IsPluginType(bytes, typeName))
+        if (bytes is null || !inspector.IsPluginType(bytes, typeName))
             throw XrmdFaultException.InvalidArgument(
                 $"Plug-in type '{typeName}' was not found in assembly '{assemblyName ?? assemblyId.ToString()}' or does not implement IPlugin.");
         // A type that was an activity and now names a plug-in is a plug-in.

@@ -1,0 +1,145 @@
+# The sample app of the manuals' screenshots (docs/manuals): an invented service desk. Every name in it is invented.
+# Built with `xrmd solution build eng/manuals/app.yaml --out <zip>` (see eng/manuals/README.md).
+solution:
+  name: SampleServiceDesk
+  displayName: Service Desk (sample)
+  version: 1.0.0.0
+  publisher: { uniqueName: samplepublisher, displayName: Sample Publisher, prefix: smp, optionValuePrefix: 13000 }
+choices:
+  - name: smp_requeststatus
+    label: Request status
+    options:
+      - { value: 130000000, label: New }
+      - { value: 130000001, label: In progress }
+      - { value: 130000002, label: Waiting on customer }
+      - { value: 130000003, label: Resolved }
+  - name: smp_priority
+    label: Priority
+    options:
+      - { value: 130000010, label: Low }
+      - { value: 130000011, label: Normal }
+      - { value: 130000012, label: High }
+      - { value: 130000013, label: Urgent }
+tables:
+  - name: smp_customer
+    label: Customer
+    pluralLabel: Customers
+    description: A company the service desk works for.
+    ownership: user
+    hasNotes: true
+    hasActivities: true
+    primaryName: { name: smp_name, label: Company name, maxLength: 160 }
+    columns:
+      - { name: smp_city, type: string, label: City, maxLength: 100 }
+      - { name: smp_phone, type: string, label: Phone, maxLength: 50 }
+      - { name: smp_email, type: string, label: Email, maxLength: 100 }
+      - { name: smp_segment, type: choice, label: Segment, options: [{ value: 130000020, label: Small business }, { value: 130000021, label: Mid-market }, { value: 130000022, label: Enterprise }] }
+      - { name: smp_contract, type: bool, label: Service contract }
+    forms:
+      main:
+        tabs:
+          - label: Summary
+            sections:
+              - label: Company
+                columns: 2
+                fields: [smp_name, smp_segment, smp_city, smp_phone, smp_email, smp_contract, ownerid]
+              - label: Service requests
+                subgrid: { table: smp_request, relationship: smp_request_smp_customerid_smp_customer, view: Requests of a customer }
+      quickCreate: { fields: [smp_name, smp_city, smp_phone] }
+    views:
+      - name: Active customers
+        columns: [smp_name, smp_city, smp_segment, smp_phone, smp_contract]
+        filter: { statecode: active }
+        sort: [{ column: smp_name }]
+  - name: smp_request
+    label: Service request
+    pluralLabel: Service requests
+    description: A customer's request for help or for a visit.
+    ownership: user
+    hasNotes: true
+    hasActivities: true
+    isValidForQueue: true
+    primaryName: { name: smp_name, label: Title, maxLength: 200 }
+    columns:
+      - { name: smp_status, type: choice, choice: smp_requeststatus, label: Request status }
+      - { name: smp_priority, type: choice, choice: smp_priority, label: Priority }
+      - { name: smp_duedate, type: datetime, label: Due date }
+      - { name: smp_customerid, type: lookup, target: smp_customer, label: Customer }
+      - { name: smp_estimate, type: money, label: Estimated cost }
+      - { name: smp_description, type: memo, label: Description, maxLength: 4000 }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Request
+                columns: 2
+                fields: [smp_name, smp_status, smp_customerid, smp_priority, smp_duedate, smp_estimate, ownerid]
+              - label: Description
+                fields: [smp_description]
+              - label: Visits
+                subgrid: { table: smp_visit, relationship: smp_visit_smp_requestid_smp_request, view: Visits of a request }
+      quickCreate: { fields: [smp_name, smp_customerid, smp_priority] }
+    views:
+      - name: Open service requests
+        columns: [smp_name, smp_customerid, smp_status, smp_priority, smp_duedate, ownerid]
+        filter: { statecode: active }
+        sort: [{ column: smp_duedate }]
+      - name: My service requests
+        columns: [smp_name, smp_customerid, smp_status, smp_duedate]
+        filter: { statecode: active, ownerid: { eq-userid: true } }
+        sort: [{ column: smp_duedate }]
+      - name: Requests of a customer
+        columns: [smp_name, smp_status, smp_priority, smp_duedate]
+        sort: [{ column: smp_duedate }]
+      - name: All service requests
+        columns: [smp_name, smp_customerid, smp_status, smp_priority, smp_estimate, createdon]
+        sort: [{ column: smp_name }]
+  - name: smp_visit
+    label: Visit
+    pluralLabel: Visits
+    description: A technician's visit for a service request.
+    ownership: user
+    hasNotes: true
+    primaryName: { name: smp_name, label: Name, maxLength: 200 }
+    columns:
+      - { name: smp_requestid, type: lookup, target: smp_request, label: Service request }
+      - { name: smp_visitdate, type: datetime, label: Visit date }
+      - { name: smp_technicianid, type: lookup, target: systemuser, label: Technician }
+      - { name: smp_report, type: memo, label: Report, maxLength: 4000 }
+    forms:
+      main:
+        tabs:
+          - label: General
+            sections:
+              - label: Visit
+                columns: 2
+                fields: [smp_name, smp_requestid, smp_visitdate, smp_technicianid]
+              - label: Report
+                fields: [smp_report]
+      quickCreate: { fields: [smp_name, smp_requestid, smp_visitdate] }
+    views:
+      - name: Upcoming visits
+        columns: [smp_name, smp_requestid, smp_visitdate, smp_technicianid]
+        filter: { statecode: active }
+        sort: [{ column: smp_visitdate }]
+      - name: Visits of a request
+        columns: [smp_name, smp_visitdate, smp_technicianid]
+        sort: [{ column: smp_visitdate }]
+roles:
+  - name: Service Agent
+    privileges:
+      smp_request: { all: organization }
+      smp_visit: { all: organization }
+      smp_customer: { all: organization }
+app:
+  name: smp_ServiceDesk
+  displayName: Service Desk
+  roles: [Service Agent]
+  navigation:
+    - area: Service
+      groups:
+        - group: Customers
+          items: [smp_customer]
+        - group: Service
+          items: [smp_request, smp_visit]

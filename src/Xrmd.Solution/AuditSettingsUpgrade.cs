@@ -1,10 +1,8 @@
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution;
 
@@ -25,6 +23,24 @@ public static class AuditSettingsUpgrade
     private static readonly string[] EntityElements = ["IsAuditEnabled", "CanModifyAuditSettings"];
     private static readonly string[] AttributeElements = ["IsAuditEnabled"];
 
+    /// <summary>
+    /// Every table without <c>IsAuditEnabled</c>, then every column of that table without it, in the store's order, each with the
+    /// setting it takes when no kept value gives one: for a table its default (a many-to-many's intersect table off and fixed, as the
+    /// metadata store makes a new one), for a column the rule of <see cref="AuditDefaults.ForAttribute"/> (S.2g2a, Decision 3).
+    /// </summary>
+    internal static IEnumerable<(TableDefinition Table, ColumnDefinition? Column, ManagedFlag Rule)> Candidates(IMetadataStore store)
+    {
+        foreach (var entity in store.GetAllTables())
+        {
+            if (entity.IsAuditEnabled is null)
+                yield return (entity, null, entity.IsIntersect == true
+                    ? AuditDefaults.ManagedFlag(false, canBeChanged: false)
+                    : AuditDefaults.ForEntityFlag(entity.LogicalName!, MetadataStore.IsSystemEntity(entity)));
+            foreach (var attribute in (entity.Attributes ?? []).Where(a => a.IsAuditEnabled is null))
+                yield return (entity, attribute, AuditDefaults.ForAttribute(attribute, entity.PrimaryIdAttribute));
+        }
+    }
+
     /// <summary>Runs the upgrade; does nothing when every table and column has its setting.</summary>
     /// <param name="store">The organization's metadata store (loaded).</param>
     /// <param name="factory">The organization's connection factory (kept for the signature; the store opens its own session).</param>
@@ -37,34 +53,32 @@ public static class AuditSettingsUpgrade
         if (store is not MetadataStore concrete)
             throw new NotSupportedException("The audit settings upgrade needs the metadata store of the server.");
 
-        var settings = new List<(string Entity, string? Attribute, BooleanManagedProperty Setting)>();
+        var settings = new List<(string Entity, string? Attribute, ManagedFlag Setting)>();
         var kept = new List<(int Type, string Key, string? Xml)>();
-        foreach (var entity in store.GetAllEntities())
+        foreach (var (entity, attribute, rule) in Candidates(store))
         {
-            if (entity.IsAuditEnabled is null)
+            if (attribute is null)
             {
-                var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName);
+                var (type, key) = UnmodelledXml.EntityKey(entity.LogicalName!);
                 var taken = Take(store, type, key, "entity", EntityElements, kept);
-                var fallback = AuditDefaults.ForEntity(entity.LogicalName, MetadataStore.IsSystemEntity(entity));
                 // A many-to-many's intersect table is off and fixed, as the metadata store makes a new one.
-                settings.Add((entity.LogicalName, null, entity.IsIntersect == true
-                    ? AuditDefaults.Managed(false, canBeChanged: false)
-                    : AuditDefaults.Managed(
-                        Flag(taken, "IsAuditEnabled", entity.LogicalName) ?? fallback.Value,
-                        Flag(taken, "CanModifyAuditSettings", entity.LogicalName) ?? fallback.CanBeChanged)));
+                settings.Add((entity.LogicalName!, null, entity.IsIntersect == true
+                    ? rule
+                    : AuditDefaults.ManagedFlag(
+                        Flag(taken, "IsAuditEnabled", entity.LogicalName!) ?? rule.Value,
+                        Flag(taken, "CanModifyAuditSettings", entity.LogicalName!) ?? rule.CanBeChanged)));
             }
-            foreach (var attribute in (entity.Attributes ?? []).Where(a => a.IsAuditEnabled is null))
+            else
             {
-                var (type, key) = UnmodelledXml.AttributeKey(entity.LogicalName, attribute.LogicalName);
+                var (type, key) = UnmodelledXml.AttributeKey(entity.LogicalName!, attribute.LogicalName!);
                 var taken = Take(store, type, key, "attribute", AttributeElements, kept);
-                var rule = AuditDefaults.ForAttribute(attribute, entity.PrimaryIdAttribute);
                 var keptValue = Flag(taken, "IsAuditEnabled", $"{entity.LogicalName}.{attribute.LogicalName}");
                 // Like an import: a column that cannot change has the fixed value; the kept one is reported, not applied.
                 if (keptValue is { } value && !rule.CanBeChanged && value != rule.Value)
                     logger?.LogWarning("IsAuditEnabled of '{Entity}.{Attribute}' is {Fixed} in xrmverse and cannot change: the kept {Kept} is not applied.",
                         entity.LogicalName, attribute.LogicalName, rule.Value, value);
-                settings.Add((entity.LogicalName, attribute.LogicalName,
-                    AuditDefaults.Managed(rule.CanBeChanged ? keptValue ?? rule.Value : rule.Value, rule.CanBeChanged)));
+                settings.Add((entity.LogicalName!, attribute.LogicalName,
+                    AuditDefaults.ManagedFlag(rule.CanBeChanged ? keptValue ?? rule.Value : rule.Value, rule.CanBeChanged)));
             }
         }
         if (settings.Count == 0) return;

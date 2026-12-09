@@ -35,9 +35,15 @@ public static class TestServices
     /// <paramref name="callerId"/> when given (as the <c>MSCRMCallerID</c> header does). <paramref name="files"/> replaces the
     /// host's <see cref="Xrmd.Files.FileColumnService"/> (e.g. one on a spy file store).
     /// </summary>
+    /// <remarks>
+    /// Like a request of the host (plan X.17c), the service opens the Git caller scope (<see cref="GitCallerScope.BeginRequest"/>) that its
+    /// caller resolution fills: on the flow of the method that creates it (this method is synchronous, so the scope stays on that flow until the
+    /// method returns), so that the component changes it makes are checked against the edit session lock as its caller's.
+    /// </remarks>
     public static OrganizationService NewOrganizationService(IServiceProvider sp, Guid objectId, Guid? callerId = null,
         Xrmd.Files.FileColumnService? files = null, ILogger<Xrmd.Pipeline.CustomApis.CustomApiAuthoring>? authoringLogger = null)
     {
+        GitCallerScope.BeginRequest();
         var (ops, executor) = NewCore(sp, files: files, authoringLogger: authoringLogger);
         var factory = sp.GetRequiredService<IDbConnectionFactory>();
         var importer = NewImporter(sp, ops, executor);
