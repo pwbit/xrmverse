@@ -11,6 +11,9 @@ its own; where a topic belongs to another manual, the text links to it instead o
 | [Administrator manual](administrator/README.md) | The people who install xrmverse Core and keep it running | **Install**: the server, the CLI, SQL Server or PostgreSQL, several organizations, configuration. **Identity and security**: Entra ID or the local identity provider, roles, field security, auditing. **Run the platform**: the web admin, the CLI, monitoring, email, currencies, duplicate detection. **Bring data in**: migration from Dataverse |
 | [Developer manual](developer/README.md) | The people and coding agents who build applications on xrmverse Core | The data model and queries, solutions and app definitions, model-driven apps, plug-ins, workflows, custom APIs, webhooks, the cloud flow connector, MCP and the skills for coding agents, the Admin API, working on xrmverse itself |
 
+Next to the manuals, the [step-by-step guides](guides/README.md) take one scenario from start to finish, command by
+command: installing a server, and building an app with Claude Code.
+
 Three pages belong to every reader and stay outside the manuals: [Philosophy](../philosophy.md) (the promise, Core and App
 Runtime, Dataverse as a way in), [Architecture](../architecture.md) and [Known issues and limitations](../known-issues.md).
 

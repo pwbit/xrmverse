@@ -158,6 +158,7 @@ The documentation is in English and lives in [`docs/`](docs/). It is organized i
 | [User manual](docs/manuals/user/README.md) | For the people who work in the apps: signing in, the app shell, views and forms, related records in side panes, activities and the timeline, email and queues, dashboards, personal settings |
 | [Administrator manual](docs/manuals/administrator/README.md) | For the people who install and run xrmverse Core: installation, organizations, databases, identity, security, auditing, the web admin, the CLI, monitoring, email, migration from Dataverse |
 | [Developer manual](docs/manuals/developer/README.md) | For the people and coding agents who build on xrmverse Core: the data model and queries, solutions and app definitions, model-driven apps, plug-ins, workflows, custom APIs, webhooks, MCP and agent skills, the Admin API |
+| [Step-by-step guides](docs/manuals/guides/README.md) | One scenario from start to finish, command by command: installing a server, building an app with Claude Code |
 
 **Project**
 

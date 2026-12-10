@@ -647,7 +647,7 @@ async function build() {
     },
   });
   const indexBody = `<h1 id="documentation">Documentation</h1>
-<p class="lead">How to use, run and build on xrmverse, in three manuals: one for the people who use the apps, one for the administrators who install and run the platform, one for the developers who build on it. Each page describes the exact behaviour of xrmverse Core, including its known deviations from Dataverse.</p>
+<p class="lead">How to use, run and build on xrmverse, in three manuals: one for the people who use the apps, one for the administrators who install and run the platform, one for the developers who build on it, plus step-by-step guides that follow one scenario from start to finish. Each page describes the exact behaviour of xrmverse Core, including its known deviations from Dataverse.</p>
 ${groups
   .map(
     (g) => `<h2 id="${slugify(g.name)}">${escapeHtml(g.name)}</h2>
