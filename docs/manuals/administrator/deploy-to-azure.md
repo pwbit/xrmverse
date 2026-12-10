@@ -110,7 +110,7 @@ Back up, install the CLI of the new version, then upgrade the server to the same
 and the server always have the same version). From an SSH session on the VM:
 
 ```bash
-V=0.1.12   # the new version
+V=0.1.13   # the new version
 U=https://github.com/pwbit/xrmverse/releases/download/v$V
 
 # back up first
@@ -139,7 +139,7 @@ paste the commands without `sudo` (they run as root) and select **Run**. From th
 
 ```bash
 az vm run-command invoke -g <resource group> -n <vm name> --command-id RunShellScript --scripts '
-V=0.1.12
+V=0.1.13
 U=https://github.com/pwbit/xrmverse/releases/download/v$V
 cd /tmp && curl -fLO $U/xrmd-linux-x64.tar.gz && curl -fLO $U/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS && tar -C /usr/local/bin -xzf xrmd-linux-x64.tar.gz xrmd

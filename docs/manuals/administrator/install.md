@@ -32,9 +32,9 @@ flowchart LR
 | [10. Backup, upgrade and uninstall](#10-backup-upgrade-and-uninstall) | Day-to-day operations |
 | [11. Not supported yet](#11-not-supported-yet) | Platforms and channels not offered |
 
-> **Public downloads.** The v0.1.12 CLI and server archive are available from
-> the [v0.1.12 release](https://github.com/pwbit/xrmverse/releases/tag/v0.1.12) of the public source repository (releases up to 0.1.10 are in `pwbit/xrmverse-releases`).
-> The server image `ghcr.io/pwbit/xrmd:0.1.12` is also public and can be pulled without a GHCR login. For offline
+> **Public downloads.** The v0.1.13 CLI and server archive are available from
+> the [v0.1.13 release](https://github.com/pwbit/xrmverse/releases/tag/v0.1.13) of the public source repository (releases up to 0.1.10 are in `pwbit/xrmverse-releases`).
+> The server image `ghcr.io/pwbit/xrmd:0.1.13` is also public and can be pulled without a GHCR login. For offline
 > transfer, use the release's server archive and checksum with `docker load` before `server up`
 > (see [Offline install](#9-offline-install)). Downloading an archive does not verify a registry signature.
 > The source tree may be ahead of the release.
@@ -65,7 +65,7 @@ download, not a tampered release (the CLI archive is not signed yet); authentici
 which is signed: see `cosign verify` in [Start and verify](#8-start-and-verify).
 
 ```bash
-V=0.1.12   # the release you install
+V=0.1.13   # the release you install
 curl -fLO https://github.com/pwbit/xrmverse/releases/download/v$V/xrmd-linux-x64.tar.gz
 curl -fLO https://github.com/pwbit/xrmverse/releases/download/v$V/SHA256SUMS
 sha256sum -c --ignore-missing SHA256SUMS
