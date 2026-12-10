@@ -1,0 +1,6 @@
+# Accepted findings for the Trivy gates: the image job of .github/workflows/release.yml and the virtual machine image build. One CVE per line, each with a reason and an expiry:
+# after the exp: date Trivy stops ignoring it and the gate blocks again. Never add a CVE without both.
+
+# docker-compose-plugin (Docker apt repository) embeds golang.org/x/net below the fixed version. Not xrmd code;
+# no Docker release with the fix yet. Re-check on expiry; drop this line once a fixed compose is published.
+CVE-2026-78661 exp:2026-12-13
