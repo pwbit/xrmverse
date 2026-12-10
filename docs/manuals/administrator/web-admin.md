@@ -370,8 +370,8 @@ libraries or events.
   next section, or remove it. A field has a label, show label, visible and read-only; whether the column is required is
   shown, not edited. Removing a required field, or a field with `onchange` handlers, asks first and names what is lost;
   confirming also removes that field's `onchange` handlers, those added since the form was opened included, when it was
-  the column's last control on the form (body, header or footer). Adding the column back does not restore them. Timelines and IFrames (a URL) show as read-only chips that can
-  be moved and removed but not created or configured.
+  the column's last control on the form (body, header or footer). Adding the column back does not restore them. IFrames (a URL) show as read-only chips that can
+  be moved and removed but not created or configured; timelines can also be added (see **Timelines**).
 - **Width.** A cell of a section (a field, a spacer or any other control) has a **Width (columns)**: how many of the
   section's columns it spans, from 1 to the section's column count (written as the cell's `colspan`, as Dataverse does).
   The rows it touches are re-flowed; a section that gets fewer columns narrows wider cells to fit. In the apps a wide
@@ -400,6 +400,10 @@ libraries or events.
 - **Web resources.** **Add web resource** lists the HTML and image web resources (PNG, JPG, GIF, ICO, SVG). Its
   properties are the label, show label, visible, the web resource, the custom parameter (`data`), pass the record's
   parameters, restrict cross-frame scripting, scrolling (auto, yes or no) and border.
+- **Timelines.** **Add timeline** (main forms only) adds a timeline at the end of the selected section, with no dialog: it
+  spans the section's columns and 20 rows, hides its label (the timeline shows its own title) and gets a unique control
+  name (`Timeline`, then `Timeline_2`…), as Dataverse writes it; a form can have more than one. Its settings are not
+  configured: it uses the default ones. It can be moved, widened and removed like any other cell.
 - **Custom controls.** A field cell offers, in **Custom control**, the installed custom (PCF) controls with a bound
   property of the column's type; a subgrid offers the dataset controls. A control whose manifest cannot be read, or that
   the apps could not run, is not offered. Each property of the manifest takes a column of a matching type (the first one

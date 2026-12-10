@@ -23,7 +23,7 @@ type User = ReturnType<typeof userEvent.setup>;
 
 afterEach(() => sessionStorage.clear());
 
-const addButton = (key: 'forms.controls.addSubgrid' | 'forms.controls.addQuickView' | 'forms.controls.addWebResource') =>
+const addButton = (key: 'forms.controls.addSubgrid' | 'forms.controls.addQuickView' | 'forms.controls.addWebResource' | 'forms.controls.addTimeline') =>
   within(structure()).getByRole('button', { name: en[key] });
 
 async function openDialog(user: User, key: Parameters<typeof addButton>[0]) {
@@ -46,14 +46,14 @@ const cellOf = (control: Element | undefined) => control?.parentElement;
 
 describe('AddControlDialog', { timeout: PAGE_TEST_TIMEOUT }, () => {
   it.each([
-    [2, ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource']],
+    [2, ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource', 'forms.controls.addTimeline']],
     [6, ['forms.controls.addSubgrid', 'forms.controls.addWebResource']],
     [7, []],
   ] as const)('a type %i form offers only its own Add buttons', async (type, offered) => {
     installControls({}, type);
     openForm();
     await canvasReady();
-    for (const key of ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource'] as const) {
+    for (const key of ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource', 'forms.controls.addTimeline'] as const) {
       const button = within(structure()).queryByRole('button', { name: en[key] });
       if ((offered as readonly string[]).includes(key)) expect(button).toBeInTheDocument();
       else expect(button).not.toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('AddControlDialog', { timeout: PAGE_TEST_TIMEOUT }, () => {
     installControls();
     openForm();
     await canvasReady();
-    for (const key of ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource'] as const) {
+    for (const key of ['forms.controls.addSubgrid', 'forms.controls.addQuickView', 'forms.controls.addWebResource', 'forms.controls.addTimeline'] as const) {
       const button = addButton(key);
       expect(button).toHaveAttribute('aria-disabled', 'true');
       expect(button).not.toHaveAttribute('title');
@@ -245,6 +245,25 @@ describe('AddControlDialog', { timeout: PAGE_TEST_TIMEOUT }, () => {
       ['WebResourceId', `{${LOGO_WR}}`],
       ['Data', ''],
     ]);
+  });
+
+  it('Add timeline adds a timeline to the selected section, with no dialog, and saves its control', async () => {
+    const user = userEvent.setup();
+    const calls = installControls();
+    openForm();
+    await canvasReady();
+    await user.click(within(section('Main')).getByRole('button', { name: 'Main' }));
+    await user.click(addButton('forms.controls.addTimeline'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const chosen = within(section('Main')).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true');
+    expect(chosen.map((b) => b.textContent)).toEqual([expect.stringContaining(en['forms.kind.timeline'])]);
+
+    const xml = await saved(user, calls);
+    const ids = Array.from(xml.getElementsByTagName('control'))
+      .filter((c) => c.getAttribute('classid') === CLASS_ID.timeline).map((c) => c.getAttribute('id'));
+    expect(ids.sort()).toEqual(['Timeline', 'notescontrol']);
+    const cell = cellOf(controlById(xml, 'Timeline'));
+    expect([cell?.getAttribute('rowspan'), cell?.getAttribute('auto'), cell?.getAttribute('showlabel')]).toEqual(['20', 'false', 'false']);
   });
 
   it.each([

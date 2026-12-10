@@ -42,6 +42,8 @@ export interface DesignCell {
   classId?: string;
   /** The control of a subgrid, quick view or web resource cell (not an IFRAME); see `formControls.ts`. */
   control?: ControlSpec;
+  /** Only on a timeline cell the designer created: the id its control is written with (see `addTimeline`). */
+  timelineId?: string;
   /**
    * The control's `uniqueid`, as read (trimmed, when not empty), or given by the designer to a new quick view or a new
    * binding: kept in the design so that every save, and Save as, writes the same one.
@@ -735,8 +737,8 @@ class Writer {
       el = element(this.doc, 'cell', { id: c.id, showlabel: String(c.showLabel) });
       // A new spacer is written as Dataverse writes one: `userspacer="true"`, no label shown, no control.
       if (c.kind === 'empty') el.setAttribute('userspacer', 'true');
-      // A subgrid cell is written as Dataverse writes it (G2).
-      if (c.control?.kind === 'subgrid') {
+      // A subgrid or timeline cell is written as Dataverse writes it (G2).
+      if (c.control?.kind === 'subgrid' || c.timelineId) {
         el.setAttribute('rowspan', String(c.rowSpan));
         el.setAttribute('colspan', String(c.colSpan));
         el.setAttribute('auto', 'false');
@@ -747,6 +749,8 @@ class Writer {
           id: header ? `header_${c.attribute}` : c.attribute, classid: c.classId ?? CLASS_ID.text, datafieldname: c.attribute,
           ...(c.uniqueId ? { uniqueid: c.uniqueId } : {}), disabled: String(c.disabled),
         }));
+      } else if (c.timelineId) {
+        el.appendChild(element(this.doc, 'control', { id: c.timelineId, classid: CLASS_ID.timeline, disabled: String(c.disabled) }));
       } else if (c.control) {
         const control = writeControl(this.doc, undefined, c.control);
         if (c.uniqueId) control.setAttribute('uniqueid', c.uniqueId);

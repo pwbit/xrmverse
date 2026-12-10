@@ -4,6 +4,7 @@ import { t } from '../../shell/i18n/t';
 import { NewIcon } from '../../shell/icons';
 import type { AttributeMeta } from '../tables/metadata';
 import { AddControlDialog, type AddControlKind } from './AddControlDialog';
+import { addTimeline } from './formControls';
 import { bodySections } from './formCells';
 import { FORM_TYPE, type DesignSection, type FormDesign } from './formDesign';
 
@@ -32,13 +33,14 @@ export interface CanvasAddControlsProps {
 }
 
 /**
- * The Add subgrid, Add quick view and Add web resource buttons of the canvas toolbar, and their dialog. Without a target
+ * The Add subgrid, Add quick view, Add web resource and (on a main form) Add timeline buttons of the canvas toolbar, and their dialog. Without a target
  * section they are disabled and point to a visible hint that says why (A2).
  */
 export function CanvasAddControls({ design, attributes, target, targetLabel, onAdded }: CanvasAddControlsProps) {
   const styles = useStyles();
   const hintId = useId('add-control-hint-');
   const [adding, setAdding] = useState<AddControlKind>();
+  const timeline = design.type === FORM_TYPE.main;
   const kinds = ADDS.filter(([kind]) => design.type !== FORM_TYPE.quickCreate && !(design.type === FORM_TYPE.quickView && kind === 'quickview'));
 
   /** The added control's cell: the target section's cell that was not there before. */
@@ -63,6 +65,22 @@ export function CanvasAddControls({ design, attributes, target, targetLabel, onA
           {t(key)}
         </Button>
       ))}
+      {timeline && (
+        <Button
+          appearance="subtle"
+          icon={<NewIcon />}
+          disabledFocusable={!target}
+          aria-describedby={target ? undefined : hintId}
+          onClick={() => {
+            if (!target) return;
+            const before = new Set(target.cells.map((c) => c.key));
+            const next = addTimeline(design, target.key, t('forms.kind.timeline'));
+            onAdded(next, bodySections(next.tabs).find((s) => s.key === target.key)?.cells.find((c) => !before.has(c.key))?.key);
+          }}
+        >
+          {t('forms.controls.addTimeline')}
+        </Button>
+      )}
       {!target && kinds.length > 0 && (
         <span id={hintId} className={styles.hint}>
           {t('forms.controls.selectSection.hint')}

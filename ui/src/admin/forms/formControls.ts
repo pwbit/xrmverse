@@ -244,6 +244,7 @@ function usedControlIds(d: FormDesign): Set<string> {
   const header = new Set(d.header);
   for (const c of allCells(d)) {
     if (c.control) ids.push(c.control.controlId);
+    if (c.timelineId) ids.push(c.timelineId);
     if (c.kind === 'field' && c.attribute) ids.push(header.has(c) ? `header_${c.attribute}` : c.attribute);
   }
   return new Set(ids.map((id) => id.toLowerCase()));
@@ -272,10 +273,14 @@ function addControl(
   const target = bodySections(d.tabs).find((s) => s.key === sectionKey);
   if (!target) return d;
   const id = newGuid();
-  const cell: DesignCell = {
+  return appendCell(d, target, {
     key: id, id, kind: spec.kind, labels: { [d.lcid]: label }, showLabel: true, visible: true, disabled: false,
     ...span(target), control: canonical({ ...spec, controlId: uniqueControlId(d, spec.controlId.trim() || base) }), ...extra,
-  };
+  });
+}
+
+/** `d` with `cell` at the end of the `target` section. */
+function appendCell(d: FormDesign, target: DesignSection, cell: DesignCell): FormDesign {
   return {
     ...d,
     tabs: d.tabs.map((t) => ({
@@ -311,6 +316,29 @@ export function addQuickView(d: FormDesign, sectionKey: string, spec: QuickViewS
 /** Adds a web resource at the end of the section (G4); its control id is {@link webResourceControlId} made unique. */
 export function addWebResource(d: FormDesign, sectionKey: string, spec: WebResourceSpec, label: string): FormDesign {
   return addControl(d, sectionKey, spec, webResourceControlId(spec.url), label, () => ({ colSpan: 1, rowSpan: 1 }));
+}
+
+/** The control id of a new timeline, made unique: the name Dataverse's form designer gives it. */
+export const TIMELINE_CONTROL_ID = 'Timeline';
+
+/** The rows a new timeline cell spans, as the timelines of Dataverse's own forms are written. */
+export const TIMELINE_ROWSPAN = 20;
+
+/**
+ * Adds a timeline (activities, notes and posts of the record) in a new row at the end of the section: a cell that spans
+ * the section's columns and {@link TIMELINE_ROWSPAN} rows, with its label hidden (the timeline shows its own title), and
+ * a `<control>` with the timeline class id and no parameters, so it uses the default settings. Its control id is
+ * {@link TIMELINE_CONTROL_ID} made unique: a form can have more than one timeline, as in Dataverse. `d` itself for an
+ * unknown section.
+ */
+export function addTimeline(d: FormDesign, sectionKey: string, label: string): FormDesign {
+  const target = bodySections(d.tabs).find((s) => s.key === sectionKey);
+  if (!target) return d;
+  const id = newGuid();
+  return appendCell(d, target, {
+    key: id, id, kind: 'timeline', labels: { [d.lcid]: label }, showLabel: false, visible: true, disabled: false,
+    colSpan: target.columns, rowSpan: TIMELINE_ROWSPAN, timelineId: uniqueControlId(d, TIMELINE_CONTROL_ID),
+  });
 }
 
 /**

@@ -5,7 +5,7 @@ import { parseFormXml } from '../../parsers/formXml';
 import { childElements, parseXml } from '../../parsers/xml';
 import type { Cell, Control } from '../../model/form';
 import {
-  addQuickView, addSubgrid, addWebResource, readControl, setControl, uniqueControlId, validPerPage, webResourceControlId, writeControl,
+  addQuickView, addSubgrid, addTimeline, addWebResource, readControl, setControl, uniqueControlId, validPerPage, webResourceControlId, writeControl,
   type QuickViewSpec, type SubgridSpec, type WebResourceSpec,
 } from './formControls';
 import { readForm, writeForm, type DesignCell, type FormDesign } from './formDesign';
@@ -422,6 +422,42 @@ describe('addWebResource', () => {
   it('makes the derived id unique', () => {
     const d = addWebResource(read(), section(read()).key, { ...WEB_RESOURCE, url: 'new_map' }, 'Map');
     expect(lastCell(d).control).toMatchObject({ controlId: 'WebResource_map_2' });
+  });
+});
+
+describe('addTimeline', () => {
+  it('writes the timeline cell and control as Dataverse writes them, in a new row with no padding rows', () => {
+    const d = addTimeline(read(), section(read()).key, 'Timeline');
+    const cell = lastCell(d);
+    expect(cell).toMatchObject({ kind: 'timeline', colSpan: 2, rowSpan: 20, showLabel: false, timelineId: 'Timeline' });
+    const xml = writeForm(d);
+    expect(writtenCell(xml, cell.id)).toBe([
+      '<cell id="{ID}" showlabel="false" rowspan="20" colspan="2" auto="false">',
+      '                    <labels>',
+      '                      <label description="Timeline" languagecode="1033"/>',
+      '                    </labels>',
+      `                    <control id="Timeline" classid="${CLASS_ID.timeline}" disabled="false"/>`,
+      '                  </cell>',
+    ].join('\n'));
+    expect(runtimeControl(xml, 'Timeline')).toEqual({ kind: 'timeline', id: 'Timeline', classId: CLASS_ID.timeline, parameterNames: [] });
+    const main = Array.from(parseXml(xml).getElementsByTagName('section')).find((s) => s.getAttribute('name') === 'main')!;
+    const rows = childElements(childElements(main, 'rows')[0], 'row');
+    expect(childElements(rows[rows.length - 1], 'cell').map((c) => c.getAttribute('id'))).toEqual([cell.id]);
+    expect(writeForm(readForm(formRow(xml), 1033))).toBe(xml);
+  });
+
+  it('a form can have more than one timeline, each with its own control id', () => {
+    const once = addTimeline(read(), section(read()).key, 'Timeline');
+    const twice = addTimeline(once, section(once).key, 'Timeline');
+    expect(lastCell(twice).timelineId).toBe('Timeline_2');
+    const xml = writeForm(twice);
+    expect(runtimeControl(xml, 'Timeline')?.kind).toBe('timeline');
+    expect(runtimeControl(xml, 'Timeline_2')?.kind).toBe('timeline');
+  });
+
+  it('is a no-op for an unknown section', () => {
+    const d = read();
+    expect(addTimeline(d, 'nope', 'Timeline')).toBe(d);
   });
 });
 
