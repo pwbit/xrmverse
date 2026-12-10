@@ -1,13 +1,13 @@
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.Solution;
 
 /// <summary>
-/// The content of a solution file (<c>solution.xml</c> + <c>customizations.xml</c> + the files they name), as SDK
-/// metadata types and package records, in no particular application order (the importer applies them in the §7 order).
+/// The content of a solution file (<c>solution.xml</c> + <c>customizations.xml</c> + the files they name), as model
+/// metadata types (S.2g2b, Decision 2) and package records, in no particular application order (the importer applies them in
+/// the §7 order).
 /// </summary>
 /// <param name="Publisher">The publisher of <c>solution.xml</c>.</param>
 /// <param name="Solution">The solution manifest of <c>solution.xml</c>.</param>
@@ -41,7 +41,7 @@ namespace Xrmd.Solution;
 /// their <c>EntityRelationshipRoles</c> without the navigation property names (the navigation pane settings).
 /// </param>
 /// <param name="RelationshipDescriptions">
-/// The <c>RelationshipDescription</c> of the relationships that have a non-empty one, by SchemaName (ignoring case). The SDK
+/// The <c>RelationshipDescription</c> of the relationships that have a non-empty one, by SchemaName (ignoring case). The model
 /// has no relationship description and xrmverse does not keep it: the import logs it as a warning; the writer emits it.
 /// </param>
 /// <param name="Unmodelled">
@@ -78,10 +78,10 @@ namespace Xrmd.Solution;
 public sealed record SolutionPackage(
     PackagePublisher Publisher,
     PackageSolution Solution,
-    IReadOnlyList<EntityMetadata> Entities,
-    IReadOnlyList<LookupAttributeMetadata> Lookups,
-    IReadOnlyList<RelationshipMetadataBase> Relationships,
-    IReadOnlyList<OptionSetMetadataBase> OptionSets,
+    IReadOnlyList<TableDefinition> Entities,
+    IReadOnlyList<LookupColumn> Lookups,
+    IReadOnlyList<RelationshipDefinition> Relationships,
+    IReadOnlyList<ChoiceSetBase> OptionSets,
     IReadOnlyList<PackageRole> Roles,
     IReadOnlyList<OpaqueComponent> Opaque,
     IReadOnlyList<PackageWebResource> WebResources,
@@ -92,7 +92,7 @@ public sealed record SolutionPackage(
     IReadOnlyList<(string EntityLogicalName, string LogicalName, string Type)> SkippedAttributes,
     IReadOnlyList<(int Type, string SchemaNameOrId, int Behavior)> RootComponents,
     IReadOnlyDictionary<string, XElement> RelationshipMenus,
-    IReadOnlyDictionary<string, Label>? RelationshipDescriptions = null,
+    IReadOnlyDictionary<string, LabelSet>? RelationshipDescriptions = null,
     IReadOnlyDictionary<(int Type, string Key), XElement>? Unmodelled = null,
     IReadOnlyList<PackageMissingDependency>? MissingDependencies = null,
     IReadOnlyDictionary<string, byte[]>? KeptFiles = null,
@@ -252,8 +252,8 @@ public sealed record PackageComponentSource(XElement SourceXml, IReadOnlyDiction
 /// nothing kept: the writer writes <c>iscustomizable</c> 1 and one label in the base language.
 /// </param>
 public sealed record PackageCustomApi(string UniqueName, string Name, int BindingType, string? BoundEntity, int AllowedStepType,
-    bool IsFunction, bool IsPrivate, bool WorkflowEnabled, string? ExecutePrivilegeName, Guid? PluginTypeKey, Label DisplayName,
-    Label Description, IReadOnlyList<PackageCustomApiField> RequestParameters, IReadOnlyList<PackageCustomApiField> ResponseProperties,
+    bool IsFunction, bool IsPrivate, bool WorkflowEnabled, string? ExecutePrivilegeName, Guid? PluginTypeKey, LabelSet DisplayName,
+    LabelSet Description, IReadOnlyList<PackageCustomApiField> RequestParameters, IReadOnlyList<PackageCustomApiField> ResponseProperties,
     XElement? Kept);
 
 /// <summary>
@@ -272,7 +272,7 @@ public sealed record PackageCustomApi(string UniqueName, string Name, int Bindin
 /// <param name="Description">The labels of <c>description</c>.</param>
 /// <param name="Kept">What xrmverse does not model, as for <see cref="PackageCustomApi.Kept"/>; null when nothing is kept.</param>
 public sealed record PackageCustomApiField(string UniqueName, string Name, int Type, string? LogicalEntityName, bool? IsOptional,
-    Label DisplayName, Label Description, XElement? Kept);
+    LabelSet DisplayName, LabelSet Description, XElement? Kept);
 
 /// <summary>A field security profile (<c>FieldSecurityProfile</c> of <c>customizations.xml</c>).</summary>
 /// <param name="Id">The <c>fieldsecurityprofileid</c>.</param>
@@ -319,7 +319,7 @@ public sealed record PackageDependencyNode(int Type, string SchemaName, string? 
 /// A copy of the file's <c>Publisher</c> element, for the details xrmverse keeps only to emit them again (descriptions in
 /// every language, e-mail, web site, addresses); null when the publisher was not read from a file.
 /// </param>
-public sealed record PackagePublisher(string UniqueName, string CustomizationPrefix, int CustomizationOptionValuePrefix, Label FriendlyName,
+public sealed record PackagePublisher(string UniqueName, string CustomizationPrefix, int CustomizationOptionValuePrefix, LabelSet FriendlyName,
     XElement? Xml = null);
 
 /// <summary>The solution manifest.</summary>
@@ -329,8 +329,8 @@ public sealed record PackagePublisher(string UniqueName, string CustomizationPre
 /// <param name="FriendlyName">The <c>LocalizedNames</c>.</param>
 /// <param name="LanguageCode">The base language of the file (<c>languagecode</c> of the root, 1033 when missing).</param>
 /// <param name="Description">The <c>Descriptions</c> of the manifest; null when none is given.</param>
-public sealed record PackageSolution(string UniqueName, string Version, bool Managed, Label FriendlyName, int LanguageCode,
-    Label? Description = null);
+public sealed record PackageSolution(string UniqueName, string Version, bool Managed, LabelSet FriendlyName, int LanguageCode,
+    LabelSet? Description = null);
 
 /// <summary>A security role and its privileges, by name (resolved against the catalog at import).</summary>
 /// <param name="Id">The <c>roleid</c>.</param>

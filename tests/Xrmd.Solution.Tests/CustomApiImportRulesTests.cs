@@ -16,12 +16,12 @@ public class CustomApiImportRulesTests
     private static bool TableExists(string table) => Tables.Contains(table);
 
     private static PackageCustomApiField Field(string name, int type = 10, string? entity = null, bool? optional = null, XElement? kept = null) =>
-        new(name, name, type, entity, optional, new Label(name, 1033), new Label(name, 1033), kept);
+        new(name, name, type, entity, optional, ModelTwin.Of(new Label(name, 1033)), ModelTwin.Of(new Label(name, 1033)), kept);
 
     private static PackageCustomApi Api(string name = "xt_Api", int binding = 0, string? bound = null, int stepType = 2,
         bool function = false, bool workflow = false, PackageCustomApiField[]? requests = null, PackageCustomApiField[]? responses = null,
         XElement? kept = null) =>
-        new(name, name, binding, bound, stepType, function, false, workflow, null, null, new Label(name, 1033), new Label(name, 1033),
+        new(name, name, binding, bound, stepType, function, false, workflow, null, null, ModelTwin.Of(new Label(name, 1033)), ModelTwin.Of(new Label(name, 1033)),
             requests ?? [], responses ?? [], kept);
 
     private static void Refused(Action act, params string[] contains)

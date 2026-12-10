@@ -14,6 +14,7 @@ using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Solution;
 using static Xrmd.Integration.Tests.CalculatedParityExport;
 using static Xrmd.Integration.Tests.SecurityTestHelper;
@@ -143,15 +144,15 @@ internal static class CalculatedParityExport
         var package = CustomizationsReader.Read(solution, customizations, files);
         var account = package.Entities.Single(e => e.LogicalName == "account");
         var order = package.Entities.Single(e => e.LogicalName == Order);
-        var orderColumns = order.Attributes.Where(Own).ToList();
-        var accountColumns = account.Attributes.Where(Own).ToList();
+        var orderColumns = order.Attributes!.Where(Own).ToList();
+        var accountColumns = account.Attributes!.Where(Own).ToList();
 
         var primary = orderColumns.Single(a => a.LogicalName == order.PrimaryNameAttribute);
         order.SetAttributes([]);
         await store.CreateEntityAsync(order, primary);
-        foreach (var plain in orderColumns.Where(a => a != primary && (a.SourceType ?? 0) == 0 && a is not LookupAttributeMetadata))
+        foreach (var plain in orderColumns.Where(a => a != primary && (a.SourceType ?? 0) == 0 && a is not LookupColumn))
             await store.AddAttributeAsync(Order, plain);
-        var relationship = package.Relationships.OfType<OneToManyRelationshipMetadata>()
+        var relationship = package.Relationships.OfType<OneToManyRelationship>()
             .Single(r => r.ReferencingEntity == Order && r.ReferencedEntity == "account");
         var lookup = package.Lookups.Single(l => l.LogicalName == relationship.ReferencingAttribute);
         await TestEntities.InSessionAsync(connectionString, s => store.CreateOneToManyAsync(s, relationship, lookup, CancellationToken.None));
@@ -162,7 +163,7 @@ internal static class CalculatedParityExport
         var pending = orderColumns.Where(a => a.SourceType == ComputedColumnRules.Calculated).ToList();
         while (pending.Count > 0)
         {
-            var added = new List<AttributeMetadata>();
+            var added = new List<ColumnDefinition>();
             Exception? last = null;
             foreach (var calculated in pending)
             {
@@ -186,9 +187,9 @@ internal static class CalculatedParityExport
         await store.RollupJobNotifications;
 
         // The columns of the export a server adds itself: the companions of Currency, calculated and rollup columns.
-        static bool Own(AttributeMetadata a) =>
-            a.LogicalName.StartsWith("xrmv_", StringComparison.Ordinal) && a.AttributeOf is null
-            && a.IsPrimaryId != true && !(a is MoneyAttributeMetadata { IsBaseCurrency: true });
+        static bool Own(ColumnDefinition a) =>
+            a.LogicalName!.StartsWith("xrmv_", StringComparison.Ordinal) && a.AttributeOf is null
+            && a.IsPrimaryId != true && !(a is MoneyColumn { IsBaseCurrency: true });
     }
 
     /// <summary>The calculated columns of the export: logical name → its formula file (archive path, no leading slash) and bytes.</summary>

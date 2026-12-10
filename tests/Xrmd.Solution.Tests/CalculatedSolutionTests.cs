@@ -1,7 +1,7 @@
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
 using Xrmd.TestSupport;
@@ -21,18 +21,18 @@ public class CalculatedSolutionTests
         return CustomizationsReader.Read(solution, customizations, files);
     }
 
-    private static AttributeMetadata Column(SolutionPackage package, string entity, string column) =>
-        package.Entities.Single(e => e.LogicalName == entity).Attributes.Single(a => a.LogicalName == column);
+    private static ColumnDefinition Column(SolutionPackage package, string entity, string column) =>
+        package.Entities.Single(e => e.LogicalName == entity).Attributes!.Single(a => a.LogicalName == column);
 
     [Fact]
     public void Reads_calculated_column_and_its_xaml()
     {
         var package = Read(CalculatedSolutionFixture.Build());
 
-        var label = Column(package, "xv_task", "xv_label").Should().BeOfType<StringAttributeMetadata>().Subject;
+        var label = Column(package, "xv_task", "xv_label").Should().BeOfType<TextColumn>().Subject;
         label.SourceType.Should().Be(1);
         ComputedColumnRules.FormulaOf(label).Should().Be(CalculatedSolutionFixture.LabelXaml());
-        var total = Column(package, "xv_project", "xv_total").Should().BeOfType<MoneyAttributeMetadata>().Subject;
+        var total = Column(package, "xv_project", "xv_total").Should().BeOfType<MoneyColumn>().Subject;
         total.SourceType.Should().Be(1);
         ComputedColumnRules.FormulaOf(total).Should().Be(CalculatedSolutionFixture.TotalXaml());
         // The formula files are read, so they are not kept as unread entries; the column's source carries its file (layers).
@@ -84,7 +84,7 @@ public class CalculatedSolutionTests
     {
         var package = Read(CalculatedSolutionFixture.Build(edit: d => AddCalculatedBase(d, "xv_Total")));
 
-        var totalBase = Column(package, "xv_project", "xv_total_base").Should().BeOfType<MoneyAttributeMetadata>().Subject;
+        var totalBase = Column(package, "xv_project", "xv_total_base").Should().BeOfType<MoneyColumn>().Subject;
         totalBase.IsBaseCurrency.Should().BeTrue();
         (totalBase.SourceType ?? 0).Should().Be(0, "the server generates it with its money column");
         ComputedColumnRules.FormulaOf(totalBase).Should().BeNull();
@@ -98,7 +98,7 @@ public class CalculatedSolutionTests
 
         // What xrmverse writes (the kept element, here with CalculationOf) is read back the same way.
         var reread = CustomizationsReader.Read(CustomizationsWriter.Write(package).Solution, written, CustomizationsWriter.Files(package));
-        Column(reread, "xv_project", "xv_total_base").Should().BeOfType<MoneyAttributeMetadata>().Which.IsBaseCurrency.Should().BeTrue();
+        Column(reread, "xv_project", "xv_total_base").Should().BeOfType<MoneyColumn>().Which.IsBaseCurrency.Should().BeTrue();
     }
 
     [Fact]

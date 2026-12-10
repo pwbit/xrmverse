@@ -307,7 +307,7 @@ public sealed class SolutionExportTests(XrmdFixture fx) : IAsyncLifetime
         package.RootComponents.Should().ContainSingle().Which.Should().Be((ComponentType.Entity, "xv_project", 0));
         var project = package.Entities.Should().ContainSingle().Subject;
         project.PrimaryNameAttribute.Should().Be("xv_name");
-        project.Attributes.Select(a => a.LogicalName).Should().Contain(["xv_projectid", "xv_name", "createdon", "statecode"]);
+        project.Attributes!.Select(a => a.LogicalName).Should().Contain(["xv_projectid", "xv_name", "createdon", "statecode"]);
         package.Lookups.Select(l => l.LogicalName).Should().Contain("ownerid");
         customizations.Root!.Element("Entities")!.Element("Entity")!.Element("RibbonDiffXml").Should().NotBeNull("an entity has its empty ribbon");
         // Nothing kept from a file: the defaults of a custom table and column created through the SDK.

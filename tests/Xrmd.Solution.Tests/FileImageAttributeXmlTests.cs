@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.TestSupport;
@@ -75,8 +75,8 @@ public class FileImageAttributeXmlTests
         return CustomizationsReader.Read(solution, customizations, files);
     }
 
-    private static T Attribute<T>(SolutionPackage package, string name) where T : AttributeMetadata =>
-        package.Entities.Single(e => e.LogicalName == "xv_project").Attributes.OfType<T>().Single(a => a.LogicalName == name);
+    private static T Attribute<T>(SolutionPackage package, string name) where T : ColumnDefinition =>
+        package.Entities.Single(e => e.LogicalName == "xv_project").Attributes!.OfType<T>().Single(a => a.LogicalName == name);
 
     private static XElement WrittenAttribute(XDocument customizations, string name) =>
         customizations.Descendants("attribute").Single(a => a.Element("LogicalName")?.Value == name);
@@ -86,14 +86,14 @@ public class FileImageAttributeXmlTests
     {
         var package = Read(companions: false);
 
-        var contract = Attribute<FileAttributeMetadata>(package, "xv_contract");
+        var contract = Attribute<FileColumn>(package, "xv_contract");
         contract.SchemaName.Should().Be("xv_Contract");
         contract.MaxSizeInKB.Should().Be(65536);
-        var photo = Attribute<ImageAttributeMetadata>(package, "xv_photo");
+        var photo = Attribute<ImageColumn>(package, "xv_photo");
         (photo.MaxSizeInKB, photo.CanStoreFullImage, photo.IsPrimaryImage).Should().Be((10240, true, false));
-        var logo = Attribute<ImageAttributeMetadata>(package, "xv_logo");
+        var logo = Attribute<ImageColumn>(package, "xv_logo");
         (logo.MaxSizeInKB, logo.CanStoreFullImage, logo.IsPrimaryImage).Should().Be((2048, false, true));
-        package.Entities.Single(e => e.LogicalName == "xv_project").Attributes.OfType<ImageAttributeMetadata>().Select(a => a.LogicalName)
+        package.Entities.Single(e => e.LogicalName == "xv_project").Attributes!.OfType<ImageColumn>().Select(a => a.LogicalName)
             .Should().Equal(["xv_photo", "xv_logo"], "the image columns keep the file's order, which is their creation order");
     }
 
@@ -104,7 +104,7 @@ public class FileImageAttributeXmlTests
 
         foreach (var (name, main) in new[] { ("xv_contract_name", "xv_contract"), ("xv_photoid", "xv_photo"), ("xv_photo_timestamp", "xv_photo"), ("xv_photo_url", "xv_photo") })
         {
-            var companion = package.Entities.Single(e => e.LogicalName == "xv_project").Attributes.Single(a => a.LogicalName == name);
+            var companion = package.Entities.Single(e => e.LogicalName == "xv_project").Attributes!.Single(a => a.LogicalName == name);
             companion.AttributeOf.Should().Be(main, $"{name} is generated with {main}");
             TypeMapping.IsStoredByOtherAttribute(companion).Should().BeTrue($"the import must not create {name} as a column of its own");
         }
@@ -143,8 +143,8 @@ public class FileImageAttributeXmlTests
         var (s, c, f) = SolutionZip.Read(SolutionZip.Write(CustomizationsWriter.Write(package).Solution, written, CustomizationsWriter.Files(package)));
         var again = CustomizationsReader.Read(s, c, f);
         XmlNormalizer.Normalize(CustomizationsWriter.Write(again).Customizations).Should().Be(XmlNormalizer.Normalize(written));
-        Attribute<ImageAttributeMetadata>(again, "xv_logo").IsPrimaryImage.Should().BeTrue();
-        Attribute<FileAttributeMetadata>(again, "xv_contract").MaxSizeInKB.Should().Be(65536);
+        Attribute<ImageColumn>(again, "xv_logo").IsPrimaryImage.Should().BeTrue();
+        Attribute<FileColumn>(again, "xv_contract").MaxSizeInKB.Should().Be(65536);
     }
 
     [Fact]
@@ -157,8 +157,8 @@ public class FileImageAttributeXmlTests
 
         var package = CustomizationsReader.Read(solution, customizations, files);
 
-        Attribute<FileAttributeMetadata>(package, "xv_contract").MaxSizeInKB.Should().BeNull("the server applies its default (32768)");
-        Attribute<ImageAttributeMetadata>(package, "xv_photo").MaxSizeInKB.Should().BeNull("the server applies its default (10240)");
+        Attribute<FileColumn>(package, "xv_contract").MaxSizeInKB.Should().BeNull("the server applies its default (32768)");
+        Attribute<ImageColumn>(package, "xv_photo").MaxSizeInKB.Should().BeNull("the server applies its default (10240)");
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public class FileImageAttributeXmlTests
 
         var package = CustomizationsReader.Read(solution, customizations, files);
 
-        Attribute<StringAttributeMetadata>(package, "xv_contract_name").AttributeOf.Should().BeNull();
+        Attribute<TextColumn>(package, "xv_contract_name").AttributeOf.Should().BeNull();
     }
 
     [Fact]

@@ -863,10 +863,13 @@ public static class DiffSolutionBuilder
 
         foreach (var name in optionSets.Keys) roots.Add((ComponentType.OptionSet, name, 0));
         var friendly = new Label(publisher.FriendlyName.Length > 0 ? publisher.FriendlyName : publisher.UniqueName, 1033);
+        // The SDK objects built here, handed to the package as their model twins, in list order (S.2g2b, Decision 3).
         return new SolutionPackage(
-            new PackagePublisher(publisher.UniqueName, publisher.Prefix, publisher.OptionValuePrefix, friendly),
-            new Xrmd.Solution.PackageSolution(uniqueName, version, false, new Label($"{friendly.UserLocalizedLabel?.Label ?? publisher.UniqueName} migration diff", 1033), 1033),
-            [.. entities.Values], lookups, relationships, [.. optionSets.Values], [], [], [], [], [], [], [], [], roots, new Dictionary<string, XElement>());
+            new PackagePublisher(publisher.UniqueName, publisher.Prefix, publisher.OptionValuePrefix, ModelTwin.Of(friendly)),
+            new Xrmd.Solution.PackageSolution(uniqueName, version, false,
+                ModelTwin.Of(new Label($"{friendly.UserLocalizedLabel?.Label ?? publisher.UniqueName} migration diff", 1033)), 1033),
+            ModelTwin.Of(entities.Values), ModelTwin.Of(lookups), ModelTwin.Of(relationships), ModelTwin.Of(optionSets.Values),
+            [], [], [], [], [], [], [], [], roots, new Dictionary<string, XElement>());
     }
 
     /// <summary>Sets an SDK metadata property whose setter is not public (the server owns it; a solution file carries it).</summary>
@@ -1013,10 +1016,12 @@ internal static class ArchiveDiff
         }
 
         var friendly = new Label(ArchiveSchema.PublisherFriendlyName, 1033);
+        // The SDK objects built here, handed to the package as their model twins, in list order (S.2g2b, Decision 3).
         return new SolutionPackage(
-            new PackagePublisher(ArchiveSchema.PublisherUniqueName, ArchiveSchema.PublisherPrefix, ArchiveSchema.OptionValuePrefix, friendly),
-            new Xrmd.Solution.PackageSolution(ArchiveSchema.SolutionName, version, false, new Label("xrmverse migration archive", 1033), 1033),
-            entities, lookups, relationships, [], [], [], [], [], [], [], [], [], roots, new Dictionary<string, XElement>());
+            new PackagePublisher(ArchiveSchema.PublisherUniqueName, ArchiveSchema.PublisherPrefix, ArchiveSchema.OptionValuePrefix, ModelTwin.Of(friendly)),
+            new Xrmd.Solution.PackageSolution(ArchiveSchema.SolutionName, version, false, ModelTwin.Of(new Label("xrmverse migration archive", 1033)), 1033),
+            ModelTwin.Of(entities), ModelTwin.Of(lookups), ModelTwin.Of(relationships), [], [], [], [], [], [], [], [], [], roots,
+            new Dictionary<string, XElement>());
     }
 
     private static AttributeMetadata PrimaryKey(ArchiveSchema.Build build) => SourceMetadataConverter.Attribute(new System.Text.Json.Nodes.JsonObject
@@ -1039,4 +1044,28 @@ internal static class ArchiveDiff
         var info = target.GetType().GetProperty(property, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)!;
         (info.GetSetMethod(nonPublic: true) ?? info.DeclaringType!.GetProperty(property)!.GetSetMethod(nonPublic: true)!).Invoke(target, [value]);
     }
+}
+
+/// <summary>
+/// The model twins of the SDK metadata the diff solutions build (S.2g2b, Decision 3): what <c>SdkTwin.Model</c> gives for an object
+/// that is not a view of the store, through the same converters (<see cref="SdkMetadataBridge"/>; a label through the JSON of
+/// <see cref="MetadataSerializer"/> and <see cref="Xrmd.Model.Metadata.MetadataJson"/>), item by item, in list order.
+/// </summary>
+internal static class ModelTwin
+{
+    public static Xrmd.Model.Metadata.LabelSet Of(Label label) =>
+        JsonSerializer.Deserialize<Xrmd.Model.Metadata.LabelSet>(JsonSerializer.Serialize(label, MetadataSerializer.Options),
+            Xrmd.Model.Metadata.MetadataJson.Options)!;
+
+    public static List<Xrmd.Model.Metadata.TableDefinition> Of(IEnumerable<EntityMetadata> entities) =>
+        [.. entities.Select(SdkMetadataBridge.ToModel)];
+
+    public static List<Xrmd.Model.Metadata.LookupColumn> Of(IEnumerable<LookupAttributeMetadata> lookups) =>
+        [.. lookups.Select(l => (Xrmd.Model.Metadata.LookupColumn)SdkMetadataBridge.ToModel(l))];
+
+    public static List<Xrmd.Model.Metadata.RelationshipDefinition> Of(IEnumerable<RelationshipMetadataBase> relationships) =>
+        [.. relationships.Select(SdkMetadataBridge.ToModel)];
+
+    public static List<Xrmd.Model.Metadata.ChoiceSetBase> Of(IEnumerable<OptionSetMetadataBase> optionSets) =>
+        [.. optionSets.Select(SdkMetadataBridge.ToModel)];
 }

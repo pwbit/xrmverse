@@ -3,13 +3,11 @@ using System.Data.Common;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.Solution;
@@ -115,9 +113,9 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
             throw XrmdFaultException.InvalidArgument($"A component of type {type} ({id}) has no layer payload: xrmverse cannot export it.");
         var components = new List<Component> { new(type, id, type == ComponentType.Entity ? 1 : 0) };
         // A custom lookup is read only with its relationships (the reader refuses one without): they travel together.
-        if (type == ComponentType.Attribute && store.GetAllEntities().SelectMany(e => e.Attributes ?? []).FirstOrDefault(a => a.MetadataId == id)
-                is LookupAttributeMetadata { EntityLogicalName: { } lookupEntity, LogicalName: { } lookupName })
-            components.AddRange(store.GetOneToManyRelationships()
+        if (type == ComponentType.Attribute && store.GetAllTables().SelectMany(e => e.Attributes ?? []).FirstOrDefault(a => a.MetadataId == id)
+                is LookupColumn { EntityLogicalName: { } lookupEntity, LogicalName: { } lookupName })
+            components.AddRange(store.GetOneToManyDefinitions()
                 .Where(r => r.IsCustomRelationship == true && r.ReferencingEntity == lookupEntity && r.ReferencingAttribute == lookupName)
                 .Select(r => new Component(ComponentType.EntityRelationship, r.MetadataId!.Value, 0)));
         var header = new SolutionRow(FragmentSolution, FragmentSolution, "1.0.0.0", null, null, FragmentSolution, null, FragmentPrefix, 10000);
@@ -136,12 +134,12 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
     /// <summary>The key (<see cref="Layers.LayerPayload.Key"/>) of the component written alone in <paramref name="read"/>.</summary>
     private string FragmentKey(int type, Guid id, SolutionPackage read) => type switch
     {
-        ComponentType.Entity => store.GetAllEntities().First(e => e.MetadataId == id).LogicalName,
-        ComponentType.Attribute => store.GetAllEntities()
+        ComponentType.Entity => store.GetAllTables().First(e => e.MetadataId == id).LogicalName!,
+        ComponentType.Attribute => store.GetAllTables()
             .SelectMany(e => (e.Attributes ?? []).Select(a => (Entity: e.LogicalName, Attribute: a)))
             .Where(p => p.Attribute.MetadataId == id).Select(p => $"{p.Entity}.{p.Attribute.LogicalName}").First(),
-        ComponentType.EntityRelationship => read.Relationships.Single().SchemaName,
-        ComponentType.OptionSet => read.OptionSets.Single().Name,
+        ComponentType.EntityRelationship => read.Relationships.Single().SchemaName!,
+        ComponentType.OptionSet => read.OptionSets.Single().Name!,
         ComponentType.SiteMap or ComponentType.AppModule => read.Opaque.Single(o => o.Type == type).Id,
         ComponentType.CustomApi => read.CustomApis!.Single().UniqueName,
         ComponentType.EnvironmentVariableDefinition => read.EnvironmentVariables.Single().SchemaName,
@@ -173,7 +171,7 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         var workflows = await WorkflowsAsync(s, components, language, ct);
         var entities = builder.Entities();
         var lookups = builder.Lookups();
-        var entityNames = entities.Select(e => e.LogicalName).ToHashSet(StringComparer.Ordinal);
+        var entityNames = entities.Select(e => e.LogicalName!).ToHashSet(StringComparer.Ordinal);
         // What xrmverse does not model of the metadata written, as the store keeps it (UnmodelledXml).
         void KeepMetadata(int type, string key, (int, string) packageKey, string name, string component)
         {
@@ -181,19 +179,19 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         }
         foreach (var entity in entities)
         {
-            KeepMetadata(ComponentType.Entity, entity.LogicalName, UnmodelledXml.EntityKey(entity.LogicalName), "entity", $"entity '{entity.LogicalName}'");
+            KeepMetadata(ComponentType.Entity, entity.LogicalName!, UnmodelledXml.EntityKey(entity.LogicalName!), "entity", $"entity '{entity.LogicalName}'");
             foreach (var attribute in entity.Attributes ?? [])
                 KeepMetadata(ComponentType.Attribute, $"{entity.LogicalName}.{attribute.LogicalName}",
-                    UnmodelledXml.AttributeKey(entity.LogicalName, attribute.LogicalName), "attribute",
+                    UnmodelledXml.AttributeKey(entity.LogicalName!, attribute.LogicalName!), "attribute",
                     $"attribute '{entity.LogicalName}.{attribute.LogicalName}'");
         }
         foreach (var lookup in lookups)
             KeepMetadata(ComponentType.Attribute, $"{lookup.EntityLogicalName}.{lookup.LogicalName}",
-                UnmodelledXml.AttributeKey(lookup.EntityLogicalName!, lookup.LogicalName), "attribute",
+                UnmodelledXml.AttributeKey(lookup.EntityLogicalName!, lookup.LogicalName!), "attribute",
                 $"attribute '{lookup.EntityLogicalName}.{lookup.LogicalName}'");
         var relationships = builder.Relationships();
         foreach (var relationship in relationships)
-            KeepMetadata(ComponentType.EntityRelationship, relationship.SchemaName, UnmodelledXml.RelationshipKey(relationship.SchemaName),
+            KeepMetadata(ComponentType.EntityRelationship, relationship.SchemaName!, UnmodelledXml.RelationshipKey(relationship.SchemaName!),
                 "EntityRelationship", $"relationship '{relationship.SchemaName}'");
         var optionSets = builder.OptionSets();
         foreach (var optionSet in optionSets.Where(o => o.Name is not null))
@@ -201,14 +199,15 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
                 $"option set '{optionSet.Name}'");
         var missing = solutionId is { } exported ? await MissingDependenciesAsync(s, exported, builder, ct) : [];
 
+        // The exporter's package builder (S.2g2b, Decision 7): the model lists and labels it builds, handed to the package as they are.
         var package = new SolutionPackage(
             new PackagePublisher(header.PublisherName, header.Prefix, header.OptionValuePrefix,
                 WithBase(kept.Publisher?.Element("LocalizedNames") is { } names ? PublisherNames(names, language) : null, header.PublisherFriendlyName, language),
                 kept.Publisher is { } publisher && string.Equals((string?)publisher.Element("UniqueName"), header.PublisherName, StringComparison.OrdinalIgnoreCase)
                     ? publisher
                     : null),
-            new PackageSolution(header.UniqueName, header.Version, false, WithBase(kept.SolutionNames, header.FriendlyName, language), language,
-                WithBase(kept.SolutionDescriptions, header.Description, language)),
+            new PackageSolution(header.UniqueName, header.Version, false, WithBase(kept.SolutionNames, header.FriendlyName, language),
+                language, WithBase(kept.SolutionDescriptions, header.Description, language)),
             entities,
             lookups,
             relationships,
@@ -300,32 +299,45 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
     private static IEnumerable<Guid> Of(IEnumerable<Component> components, int type) =>
         components.Where(c => c.Type == type).Select(c => c.ObjectId);
 
-    private static Label WithBase(Label? kept, string? baseText, int language)
+    private static LabelSet WithBase(LabelSet? kept, string? baseText, int language)
     {
-        // The row's name (or description) is the base-language label: it wins over the kept one, which gives the others.
-        var labels = (kept?.LocalizedLabels ?? []).Where(l => l.LanguageCode != language).ToList();
-        if (!string.IsNullOrEmpty(baseText)) labels.Insert(0, new LocalizedLabel(baseText, language));
-        if (labels.Count == 0) return new Label();
-        return new Label(labels.FirstOrDefault(l => l.LanguageCode == language) ?? labels[0], labels.ToArray());
+        // The row's name (or description) is the base-language label: it wins over the kept one, which gives the others. Each text
+        // is a copy of its own (S.2g2b, Decision 7): the label owns its texts, as the SDK label it replaced did.
+        var labels = (kept?.LocalizedLabels ?? []).Where(l => l.LanguageCode != language).Select(l => LabelText(l.Label, l.LanguageCode)).ToList();
+        if (!string.IsNullOrEmpty(baseText)) labels.Insert(0, LabelText(baseText, language));
+        return Labels(labels, language);
     }
 
-    private static Label PublisherNames(XElement names, int language)
-    {
-        var labels = names.Elements("LocalizedName")
+    private static LabelSet PublisherNames(XElement names, int language) =>
+        Labels(names.Elements("LocalizedName")
             .Where(n => !string.IsNullOrEmpty((string?)n.Attribute("description")))
-            .Select(n => new LocalizedLabel((string)n.Attribute("description")!, int.Parse((string)n.Attribute("languagecode")!, CultureInfo.InvariantCulture)))
-            .ToArray();
-        return labels.Length == 0 ? new Label() : new Label(labels.FirstOrDefault(l => l.LanguageCode == language) ?? labels[0], labels);
+            .Select(n => LabelText((string)n.Attribute("description")!, int.Parse((string)n.Attribute("languagecode")!, CultureInfo.InvariantCulture)))
+            .ToList(), language);
+
+    /// <summary>
+    /// A label of <paramref name="labels"/> (S.2g2b, Decision 7): the base-language text, else the first, is its
+    /// <c>UserLocalizedLabel</c>, a separate object equal in value; no text gives an empty label.
+    /// </summary>
+    private static LabelSet Labels(List<LocalizedText> labels, int language)
+    {
+        if (labels.Count == 0) return new LabelSet();
+        var user = labels.FirstOrDefault(l => l.LanguageCode == language) ?? labels[0];
+        return new LabelSet { LocalizedLabels = labels, UserLocalizedLabel = LabelText(user.Label, user.LanguageCode) };
     }
+
+    private static LocalizedText LabelText(string? text, int language) => new() { Label = text, LanguageCode = language };
 
     // ---- metadata (published cache) -----------------------------------------------------------------------------------
 
-    /// <summary>Collects the entities (with the attributes written), relationships and option sets of the export.</summary>
+    /// <summary>
+    /// Collects the entities (with the attributes written), relationships and option sets of the export, read from the store's model
+    /// lists (S.2g2b, Decision 7). Those are the store's own objects, never changed here: a table or column written is a copy.
+    /// </summary>
     private sealed class Builder(IMetadataStore store)
     {
-        private readonly Dictionary<string, (EntityMetadata Entity, bool All, HashSet<string> Attributes)> _entities = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, RelationshipMetadataBase> _relationships = new(StringComparer.OrdinalIgnoreCase);
-        private readonly List<OptionSetMetadataBase> _optionSets = [];
+        private readonly Dictionary<string, (TableDefinition Entity, bool All, HashSet<string> Attributes)> _entities = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, RelationshipDefinition> _relationships = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<ChoiceSetBase> _optionSets = [];
 
         /// <summary>The entities the solution holds with behavior 0 (include subcomponents).</summary>
         public HashSet<string> Full { get; } = new(StringComparer.Ordinal);
@@ -341,17 +353,17 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
 
         public void AddMetadata(List<Component> components)
         {
-            var entities = store.GetAllEntities();
-            EntityMetadata EntityOf(Guid id, int type) => entities.FirstOrDefault(e => e.MetadataId == id)
+            var entities = store.GetAllTables();
+            TableDefinition EntityOf(Guid id, int type) => entities.FirstOrDefault(e => e.MetadataId == id)
                 ?? throw new InvalidOperationException($"Component {id} of type {type} of the solution is not an entity of the metadata.");
 
             foreach (var component in components.Where(c => c.Type == ComponentType.Entity))
             {
                 var entity = EntityOf(component.ObjectId, component.Type);
-                Held.Add(entity.LogicalName);
+                Held.Add(entity.LogicalName!);
                 if (component.Behavior == 0)
                 {
-                    Full.Add(entity.LogicalName);
+                    Full.Add(entity.LogicalName!);
                     Include(entity, all: true);
                 }
                 else Include(entity, all: false);
@@ -361,21 +373,21 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
             {
                 var entity = entities.FirstOrDefault(e => (e.Attributes ?? []).Any(a => a.MetadataId == component.ObjectId))
                              ?? throw new InvalidOperationException($"Component {component.ObjectId} of type 2 of the solution is not an attribute of the metadata.");
-                var attribute = entity.Attributes.First(a => a.MetadataId == component.ObjectId);
-                Include(entity, all: false, attribute.LogicalName);
-                if (!Held.Contains(entity.LogicalName)) RootAttributes.Add(component.ObjectId);
-                Require(entity.LogicalName, new PackageDependencyNode(ComponentType.Attribute, attribute.LogicalName, Base(attribute.DisplayName),
+                var attribute = entity.Attributes!.First(a => a.MetadataId == component.ObjectId);
+                Include(entity, all: false, attribute.LogicalName!);
+                if (!Held.Contains(entity.LogicalName!)) RootAttributes.Add(component.ObjectId);
+                Require(entity.LogicalName!, new PackageDependencyNode(ComponentType.Attribute, attribute.LogicalName!, Base(attribute.DisplayName),
                     ParentSchemaName: entity.LogicalName, ParentDisplayName: Base(entity.DisplayName)));
             }
 
-            var oneToMany = store.GetOneToManyRelationships();
-            var manyToMany = store.GetManyToManyRelationships();
+            var oneToMany = store.GetOneToManyDefinitions();
+            var manyToMany = store.GetManyToManyDefinitions();
             foreach (var component in components.Where(c => c.Type == ComponentType.EntityRelationship))
             {
-                RelationshipMetadataBase relationship = oneToMany.FirstOrDefault(r => r.MetadataId == component.ObjectId) as RelationshipMetadataBase
+                RelationshipDefinition relationship = oneToMany.FirstOrDefault(r => r.MetadataId == component.ObjectId) as RelationshipDefinition
                     ?? manyToMany.FirstOrDefault(r => r.MetadataId == component.ObjectId)
                     ?? throw new InvalidOperationException($"Component {component.ObjectId} of type 10 of the solution is not a relationship of the metadata.");
-                HeldRelationships.Add(relationship.SchemaName);
+                HeldRelationships.Add(relationship.SchemaName!);
                 AddRelationship(relationship);
             }
 
@@ -385,9 +397,9 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
             foreach (var relationship in manyToMany.Where(r => Full.Contains(r.Entity1LogicalName!) || Full.Contains(r.Entity2LogicalName!)))
                 AddRelationship(relationship);
 
-            var optionSets = store.GetAllOptionSets();
+            var optionSets = store.GetAllChoiceSets();
             foreach (var id in Of(components, ComponentType.OptionSet))
-                _optionSets.Add(optionSets.FirstOrDefault(o => o.MetadataId == id || MetadataStore.OptionSetId(o.Name) == id)
+                _optionSets.Add(optionSets.FirstOrDefault(o => o.MetadataId == id || MetadataStore.OptionSetId(o.Name!) == id)
                                 ?? throw new InvalidOperationException($"Component {id} of type 9 of the solution is not a global option set of the metadata."));
         }
 
@@ -395,34 +407,34 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         /// A 1:N is custom when it was created (CreateOneToMany, an import): the cache derives the others from the lookups,
         /// with names of its own and no <c>IsCustomRelationship</c>.
         /// </summary>
-        private static bool IsCustom(OneToManyRelationshipMetadata relationship) => relationship.IsCustomRelationship == true;
+        private static bool IsCustom(OneToManyRelationship relationship) => relationship.IsCustomRelationship == true;
 
-        private void AddRelationship(RelationshipMetadataBase relationship)
+        private void AddRelationship(RelationshipDefinition relationship)
         {
-            var node = new PackageDependencyNode(ComponentType.EntityRelationship, relationship.SchemaName, relationship.SchemaName);
+            var node = new PackageDependencyNode(ComponentType.EntityRelationship, relationship.SchemaName!, relationship.SchemaName);
             switch (relationship)
             {
-                case OneToManyRelationshipMetadata oneToMany:
+                case OneToManyRelationship oneToMany:
                     if (!IsCustom(oneToMany))
                         throw XrmdFaultException.InvalidArgument(
                             $"Relationship '{relationship.SchemaName}' is a system relationship, which xrmverse does not export.");
-                    Include(store.GetEntity(oneToMany.ReferencingEntity!)!, all: false, oneToMany.ReferencingAttribute!);
+                    Include(store.GetTable(oneToMany.ReferencingEntity!)!, all: false, oneToMany.ReferencingAttribute!);
                     Require(oneToMany.ReferencingEntity!, node);
                     Require(oneToMany.ReferencedEntity!, node);
                     break;
-                case ManyToManyRelationshipMetadata manyToMany:
-                    Include(store.GetEntity(manyToMany.Entity1LogicalName!)!, all: false);
-                    Include(store.GetEntity(manyToMany.Entity2LogicalName!)!, all: false);
+                case ManyToManyRelationship manyToMany:
+                    Include(store.GetTable(manyToMany.Entity1LogicalName!)!, all: false);
+                    Include(store.GetTable(manyToMany.Entity2LogicalName!)!, all: false);
                     Require(manyToMany.Entity1LogicalName!, node);
                     Require(manyToMany.Entity2LogicalName!, node);
                     break;
             }
-            _relationships.TryAdd(relationship.SchemaName, relationship);
+            _relationships.TryAdd(relationship.SchemaName!, relationship);
         }
 
         /// <summary>The entity of a view or form held by the solution: written as a shell when the solution does not hold it.</summary>
         public void IncludeEntity(string logicalName) =>
-            Include(store.GetEntity(logicalName) ?? throw XrmdFaultException.InvalidArgument(
+            Include(store.GetTable(logicalName) ?? throw XrmdFaultException.InvalidArgument(
                 $"A view or form of the solution belongs to entity '{logicalName}', which is not in the metadata: it cannot be exported."), all: false);
 
         public void AddViewsAndFormsOf(List<OpaqueComponent> opaque)
@@ -448,7 +460,7 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         /// The global option sets the attributes written use that the solution does not hold, each with the attributes that
         /// use it (logical names).
         /// </summary>
-        public IEnumerable<(OptionSetMetadataBase OptionSet, EntityMetadata Entity, AttributeMetadata Attribute)> UnheldOptionSets()
+        public IEnumerable<(ChoiceSetBase OptionSet, TableDefinition Entity, ColumnDefinition Attribute)> UnheldOptionSets()
         {
             var held = _optionSets.Select(o => o.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var entry in _entities.Values)
@@ -456,21 +468,21 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
                 {
                     var optionSet = attribute switch
                     {
-                        EnumAttributeMetadata e => e.OptionSet,
+                        ChoiceColumnBase e => e.OptionSet,
                         _ => null,
                     };
                     if (optionSet is { IsGlobal: true, Name: { } name } && !held.Contains(name))
-                        yield return (store.GetOptionSet(name) ?? optionSet, entry.Entity, attribute);
+                        yield return (store.GetChoiceSet(name) ?? optionSet, entry.Entity, attribute);
                 }
         }
 
-        private void Include(EntityMetadata entity, bool all, params string[] attributes)
+        private void Include(TableDefinition entity, bool all, params string[] attributes)
         {
             // Ruling E8: the customizations XML of an elastic table has not been observed, so no part of one is exported.
             if (ElasticTables.IsElastic(entity))
                 throw XrmdFaultException.InvalidArgument(
                     $"Table '{entity.LogicalName}' is an elastic table: exporting elastic tables in a solution is not supported yet (issue #77).");
-            if (!_entities.TryGetValue(entity.LogicalName, out var entry))
+            if (!_entities.TryGetValue(entity.LogicalName!, out var entry))
             {
                 entry = (entity, all, new HashSet<string>(StringComparer.Ordinal));
                 if (SystemAttributes.PrimaryIdName(entity) is { } primaryId) entry.Attributes.Add(primaryId);
@@ -478,13 +490,14 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
             }
             entry.All |= all;
             foreach (var attribute in attributes) entry.Attributes.Add(attribute);
-            _entities[entity.LogicalName] = entry;
+            _entities[entity.LogicalName!] = entry;
         }
 
         /// <summary>The entities, each with its non-lookup attributes (lookups: <see cref="Lookups"/>), as the cache orders them.</summary>
-        public List<EntityMetadata> Entities() => _entities.Values.Select(e =>
+        public List<TableDefinition> Entities() => _entities.Values.Select(e =>
         {
-            var copy = new EntityMetadata
+            // A shell of the table, cloned whole so the package shares no label or flag with the store (S.2g2b, Decision 7).
+            var copy = MetadataJson.Clone(new TableDefinition
             {
                 LogicalName = e.Entity.LogicalName,
                 SchemaName = e.Entity.SchemaName,
@@ -498,16 +511,16 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
                 IsAuditEnabled = e.Entity.IsAuditEnabled,
                 AutoCreateAccessTeams = e.Entity.AutoCreateAccessTeams == true,
                 ChangeTrackingEnabled = e.Entity.ChangeTrackingEnabled == true,
-                IsDuplicateDetectionEnabled = new BooleanManagedProperty(e.Entity.IsDuplicateDetectionEnabled?.Value == true),
-                IsValidForQueue = new BooleanManagedProperty(e.Entity.IsValidForQueue?.Value == true),
-                CanChangeTrackingBeEnabled = new BooleanManagedProperty(ChangeTrackingSchema.CanBeEnabled(e.Entity)),
-            };
-            SdkProperty.Set(copy, nameof(EntityMetadata.PrimaryIdAttribute), e.Entity.PrimaryIdAttribute);
-            SdkProperty.Set(copy, nameof(EntityMetadata.PrimaryNameAttribute), e.Entity.PrimaryNameAttribute);
-            // The writer writes the table's notes and activities from these (plan 2.11 A19).
-            SdkProperty.Set(copy, nameof(EntityMetadata.HasNotes), e.Entity.HasNotes);
-            SdkProperty.Set(copy, nameof(EntityMetadata.HasActivities), e.Entity.HasActivities);
-            copy.SetAttributes(InImageCreationOrder(e.Entity.LogicalName, Written(e).Where(a => a is not LookupAttributeMetadata).ToList()));
+                IsDuplicateDetectionEnabled = new ManagedFlag { Value = e.Entity.IsDuplicateDetectionEnabled?.Value == true },
+                IsValidForQueue = new ManagedFlag { Value = e.Entity.IsValidForQueue?.Value == true },
+                CanChangeTrackingBeEnabled = new ManagedFlag { Value = ChangeTrackingSchema.CanBeEnabled(e.Entity) },
+                PrimaryIdAttribute = e.Entity.PrimaryIdAttribute,
+                PrimaryNameAttribute = e.Entity.PrimaryNameAttribute,
+                // The writer writes the table's notes and activities from these (plan 2.11 A19).
+                HasNotes = e.Entity.HasNotes,
+                HasActivities = e.Entity.HasActivities,
+            });
+            copy.SetAttributes(InImageCreationOrder(e.Entity.LogicalName!, Written(e).Where(a => a is not LookupColumn).ToList()));
             return copy;
         }).ToList();
 
@@ -516,45 +529,48 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         /// (<see cref="IMetadataStore.GetImageOrdinal"/>): an import creates them in the file's order, and that order decides
         /// which one becomes primary when the primary one is deleted.
         /// </summary>
-        private List<AttributeMetadata> InImageCreationOrder(string entity, List<AttributeMetadata> attributes)
+        private List<ColumnDefinition> InImageCreationOrder(string entity, List<ColumnDefinition> attributes)
         {
-            var images = new Queue<ImageAttributeMetadata>(attributes.OfType<ImageAttributeMetadata>()
-                .OrderBy(i => store.GetImageOrdinal(entity, i.LogicalName) ?? int.MaxValue).ThenBy(i => i.LogicalName, StringComparer.Ordinal));
-            return attributes.Select(a => a is ImageAttributeMetadata ? images.Dequeue() : a).ToList();
+            var images = new Queue<ImageColumn>(attributes.OfType<ImageColumn>()
+                .OrderBy(i => store.GetImageOrdinal(entity, i.LogicalName!) ?? int.MaxValue).ThenBy(i => i.LogicalName, StringComparer.Ordinal));
+            return attributes.Select(a => a is ImageColumn ? images.Dequeue() : a).ToList();
         }
 
-        public List<LookupAttributeMetadata> Lookups() => _entities.Values.SelectMany(Written).OfType<LookupAttributeMetadata>().ToList();
+        public List<LookupColumn> Lookups() => _entities.Values.SelectMany(Written).OfType<LookupColumn>().ToList();
 
-        /// <summary>The attributes written, as copies carrying the Dataverse <c>IsCustomAttribute</c> (<see cref="MetadataStore.IsCustomAttribute"/>).</summary>
-        private static IEnumerable<AttributeMetadata> Written((EntityMetadata Entity, bool All, HashSet<string> Attributes) e) =>
+        /// <summary>
+        /// The attributes written, as copies (<see cref="MetadataJson.Clone{T}"/>, S.2g2b, Decision 7) carrying the Dataverse
+        /// <c>IsCustomAttribute</c> (<see cref="MetadataStore.IsCustomAttribute(TableDefinition, ColumnDefinition)"/>).
+        /// </summary>
+        private static IEnumerable<ColumnDefinition> Written((TableDefinition Entity, bool All, HashSet<string> Attributes) e) =>
             Selected(e).Select(a =>
             {
-                var copy = MetadataSerializer.Clone(a);
-                SdkProperty.Set(copy, nameof(AttributeMetadata.IsCustomAttribute), MetadataStore.IsCustomAttribute(e.Entity, a));
+                var copy = MetadataJson.Clone(a);
+                copy.IsCustomAttribute = MetadataStore.IsCustomAttribute(e.Entity, a);
                 return copy;
             });
 
-        private static IEnumerable<AttributeMetadata> Selected((EntityMetadata Entity, bool All, HashSet<string> Attributes) e)
+        private static IEnumerable<ColumnDefinition> Selected((TableDefinition Entity, bool All, HashSet<string> Attributes) e)
         {
             var attributes = e.Entity.Attributes ?? [];
             if (e.All) return attributes;
             // A money attribute written brings its generated _base.
             var names = new HashSet<string>(e.Attributes, StringComparer.Ordinal);
-            foreach (var money in attributes.OfType<MoneyAttributeMetadata>().Where(m => names.Contains(m.LogicalName) && m.IsBaseCurrency != true))
+            foreach (var money in attributes.OfType<MoneyColumn>().Where(m => names.Contains(m.LogicalName!) && m.IsBaseCurrency != true))
                 names.Add(money.LogicalName + TypeMapping.BaseColumnSuffix);
-            return attributes.Where(a => names.Contains(a.LogicalName));
+            return attributes.Where(a => names.Contains(a.LogicalName!));
         }
 
-        public List<RelationshipMetadataBase> Relationships() => _relationships.Values.ToList();
+        public List<RelationshipDefinition> Relationships() => _relationships.Values.ToList();
 
-        public List<OptionSetMetadataBase> OptionSets() => _optionSets;
+        public List<ChoiceSetBase> OptionSets() => _optionSets;
 
         /// <summary>The kept menu configuration of each relationship written (T8: stored opaque with the relationship).</summary>
         public Dictionary<string, XElement> Menus()
         {
             var menus = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
             foreach (var relationship in _relationships.Values)
-                if (store.GetRelationshipMenuXml(relationship.SchemaName) is { } xml) menus[relationship.SchemaName] = XElement.Parse(xml);
+                if (store.GetRelationshipMenuXml(relationship.SchemaName!) is { } xml) menus[relationship.SchemaName!] = XElement.Parse(xml);
             return menus;
         }
 
@@ -928,12 +944,7 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         var ids = Of(components, ComponentType.CustomApi).ToHashSet();
         var apis = new List<PackageCustomApi>();
         if (ids.Count == 0) return apis;
-        Label Labeled(string? text)
-        {
-            if (string.IsNullOrEmpty(text)) return new Label();
-            var label = new LocalizedLabel(text, language);
-            return new Label(label, new[] { label });
-        }
+        LabelSet Labeled(string? text) => Labels(string.IsNullOrEmpty(text) ? [] : [LabelText(text, language)], language);
 
         foreach (var id in ids)
         {
@@ -1404,18 +1415,18 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         var missing = new List<PackageMissingDependency>();
         foreach (var (logicalName, dependents) in builder.Dependents)
         {
-            if (builder.Held.Contains(logicalName) || store.GetEntity(logicalName) is not { } entity || MetadataStore.IsSystemEntity(entity)) continue;
+            if (builder.Held.Contains(logicalName) || store.GetTable(logicalName) is not { } entity || MetadataStore.IsSystemEntity(entity)) continue;
             var required = new PackageDependencyNode(ComponentType.Entity, logicalName, Base(entity.DisplayName),
                 await HoldingSolutionAsync(s, solutionId, entity.MetadataId!.Value, ct));
             missing.AddRange(dependents.Select(d => new PackageMissingDependency(required, d)));
         }
         foreach (var (optionSet, entity, attribute) in builder.UnheldOptionSets())
         {
-            var id = optionSet.MetadataId ?? MetadataStore.OptionSetId(optionSet.Name);
+            var id = optionSet.MetadataId ?? MetadataStore.OptionSetId(optionSet.Name!);
             missing.Add(new PackageMissingDependency(
-                new PackageDependencyNode(ComponentType.OptionSet, optionSet.Name, Base(optionSet.DisplayName),
+                new PackageDependencyNode(ComponentType.OptionSet, optionSet.Name!, Base(optionSet.DisplayName),
                     await HoldingSolutionAsync(s, solutionId, id, ct)),
-                new PackageDependencyNode(ComponentType.Attribute, attribute.LogicalName, Base(attribute.DisplayName),
+                new PackageDependencyNode(ComponentType.Attribute, attribute.LogicalName!, Base(attribute.DisplayName),
                     ParentSchemaName: entity.LogicalName, ParentDisplayName: Base(entity.DisplayName))));
         }
         return missing.Distinct()
@@ -1440,7 +1451,7 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         return await cmd.ExecuteScalarAsync(ct) as string ?? SystemSeed.ActiveSolutionName;
     }
 
-    private static string? Base(Label? label) => label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels.FirstOrDefault()?.Label;
+    private static string? Base(LabelSet? label) => label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
 
     // ---- root components ----------------------------------------------------------------------------------------------
 
@@ -1457,18 +1468,18 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
         var variableNames = environmentVariables.ToDictionary(v => v.Id, v => v.Variable.SchemaName);
         var controlNames = customControls.ToDictionary(c => c.Id, c => c.Control.Name);
         var roots = new List<(int Type, string Key, int Behavior)>();
-        var entities = store.GetAllEntities();
+        var entities = store.GetAllTables();
         var heldAssemblies = Of(components, ComponentType.PluginAssembly).ToHashSet();
         var heldSteps = Of(components, ComponentType.SdkMessageProcessingStep).ToHashSet();
         foreach (var component in components)
         {
             string? key = component.Type switch
             {
-                ComponentType.Entity => entities.First(e => e.MetadataId == component.ObjectId).LogicalName,
+                ComponentType.Entity => entities.First(e => e.MetadataId == component.ObjectId).LogicalName!,
                 ComponentType.Attribute => builder.RootAttributes.Contains(component.ObjectId) ? component.ObjectId.ToString("D") : null,
                 ComponentType.EntityRelationship => RelationshipRoot(component.ObjectId, builder),
                 ComponentType.OptionSet => builder.OptionSets()
-                    .First(o => o.MetadataId == component.ObjectId || MetadataStore.OptionSetId(o.Name) == component.ObjectId).Name,
+                    .First(o => o.MetadataId == component.ObjectId || MetadataStore.OptionSetId(o.Name!) == component.ObjectId).Name!,
                 ComponentType.SavedQuery or ComponentType.SystemForm or ComponentType.SavedQueryVisualization =>
                     opaque.First(o => o.Id == component.ObjectId.ToString("D")).EntityLogicalName is { } entity && builder.Held.Contains(entity)
                         ? null
@@ -1493,13 +1504,13 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
 
     private string? RelationshipRoot(Guid id, Builder builder)
     {
-        RelationshipMetadataBase? relationship = store.GetOneToManyRelationships().FirstOrDefault(r => r.MetadataId == id) as RelationshipMetadataBase
-                                                 ?? store.GetManyToManyRelationships().FirstOrDefault(r => r.MetadataId == id);
+        RelationshipDefinition? relationship = store.GetOneToManyDefinitions().FirstOrDefault(r => r.MetadataId == id) as RelationshipDefinition
+                                               ?? store.GetManyToManyDefinitions().FirstOrDefault(r => r.MetadataId == id);
         if (relationship is null) return null;
         var sides = relationship switch
         {
-            OneToManyRelationshipMetadata o => new[] { o.ReferencingEntity, o.ReferencedEntity },
-            ManyToManyRelationshipMetadata m => [m.Entity1LogicalName, m.Entity2LogicalName],
+            OneToManyRelationship o => new[] { o.ReferencingEntity, o.ReferencedEntity },
+            ManyToManyRelationship m => [m.Entity1LogicalName, m.Entity2LogicalName],
             _ => [],
         };
         return sides.Any(side => side is not null && builder.Held.Contains(side)) ? null : relationship.SchemaName;

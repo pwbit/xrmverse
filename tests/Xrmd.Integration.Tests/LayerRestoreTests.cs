@@ -115,6 +115,9 @@ public sealed class LayerRestoreTests(XrmdFixture fx) : IAsyncLifetime
 
     private static string? Text(Label? label) => label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels.FirstOrDefault()?.Label;
 
+    private static string? Text(Xrmd.Model.Metadata.LabelSet? label) =>
+        label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
+
     private Task RelabelAsync(string entity, string attribute, string label, int? maxLength = null) =>
         Admin.ExecuteAsync(new UpdateAttributeRequest
         {

@@ -1,10 +1,9 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Integration.Tests;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Solution.Layers;
 using Xrmd.TestSupport;
 
@@ -22,7 +21,7 @@ public class LayerPayloadTests
         return CustomizationsReader.Read(solution, customizations, files);
     }
 
-    private static string Labels(Label? label) =>
+    private static string Labels(LabelSet? label) =>
         string.Join("|", (label?.LocalizedLabels ?? []).Select(l => $"{l.LanguageCode}:{l.Label}")) + "/" + label?.UserLocalizedLabel?.Label;
 
     private static string? Kept(SolutionPackage package, (int, string) key) =>
@@ -46,21 +45,21 @@ public class LayerPayloadTests
             case ComponentType.Attribute:
             {
                 var (entity, name) = (key[..key.IndexOf('.')], key[(key.IndexOf('.') + 1)..]);
-                var attribute = package.Entities.Single(e => e.LogicalName == entity).Attributes.Cast<AttributeMetadata>()
+                var attribute = package.Entities.Single(e => e.LogicalName == entity).Attributes!.Cast<ColumnDefinition>()
                     .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity))
                     .Single(a => a.LogicalName == name);
-                return MetadataSerializer.SerializeAttribute(attribute) + Kept(package, UnmodelledXml.AttributeKey(entity, name));
+                return MetadataJson.SerializeColumn(attribute) + Kept(package, UnmodelledXml.AttributeKey(entity, name));
             }
             case ComponentType.EntityRelationship:
             {
                 var r = package.Relationships.Single(x => string.Equals(x.SchemaName, key, StringComparison.OrdinalIgnoreCase));
-                return MetadataSerializer.SerializeRelationship(r) + Kept(package, UnmodelledXml.RelationshipKey(r.SchemaName))
-                       + package.RelationshipMenus.GetValueOrDefault(r.SchemaName)?.ToString(SaveOptions.DisableFormatting);
+                return MetadataJson.SerializeRelationship(r) + Kept(package, UnmodelledXml.RelationshipKey(r.SchemaName!))
+                       + package.RelationshipMenus.GetValueOrDefault(r.SchemaName!)?.ToString(SaveOptions.DisableFormatting);
             }
             case ComponentType.OptionSet:
             {
                 var o = package.OptionSets.Single(x => string.Equals(x.Name, key, StringComparison.OrdinalIgnoreCase));
-                return MetadataSerializer.SerializeOptionSet(o) + Kept(package, UnmodelledXml.OptionSetKey(o.Name));
+                return MetadataJson.SerializeChoiceSet(o) + Kept(package, UnmodelledXml.OptionSetKey(o.Name!));
             }
             case ComponentType.SavedQuery or ComponentType.SystemForm or ComponentType.SiteMap or ComponentType.AppModule
                 or ComponentType.SavedQueryVisualization:
@@ -191,8 +190,8 @@ public class LayerPayloadTests
             (ComponentType.Attribute, Guid.Empty, code), (ComponentType.SavedQuery, Guid.Empty, view), (ComponentType.Entity, Guid.Empty, shell),
         ]);
         var table = rebuilt.Entities.Should().ContainSingle().Subject;
-        table.Attributes.Select(a => a.LogicalName).Should().Equal("xm_code");
-        table.DisplayName.UserLocalizedLabel.Label.Should().Be("Item");
+        table.Attributes!.Select(a => a.LogicalName).Should().Equal("xm_code");
+        table.DisplayName!.UserLocalizedLabel!.Label.Should().Be("Item");
         rebuilt.Opaque.Should().ContainSingle(o => o.Type == ComponentType.SavedQuery && o.EntityLogicalName == ManagedTestSolution.Table);
         rebuilt.RootComponents.Should().ContainSingle(r => r.Type == ComponentType.Entity && r.SchemaNameOrId == ManagedTestSolution.Table);
 
@@ -247,7 +246,7 @@ public class LayerPayloadTests
 
         var rebuilt = LayerPayload.ToPackage([(ComponentType.OptionSet, Guid.Empty, relabelled), (ComponentType.OptionSet, Guid.Empty, status)]);
 
-        var optionSet = (OptionSetMetadata)rebuilt.OptionSets.Should().ContainSingle().Subject;
-        optionSet.Options.Single(o => o.Value == 100000000).Label.UserLocalizedLabel.Label.Should().Be("Opened");
+        var optionSet = (ChoiceSet)rebuilt.OptionSets.Should().ContainSingle().Subject;
+        optionSet.Options!.Single(o => o.Value == 100000000).Label!.UserLocalizedLabel!.Label.Should().Be("Opened");
     }
 }

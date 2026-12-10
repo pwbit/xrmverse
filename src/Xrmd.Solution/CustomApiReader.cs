@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution;
 
@@ -209,24 +209,24 @@ internal static class CustomApiReader
 
     /// <summary>
     /// The <c>label</c> items of a <c>description</c> or <c>displayname</c> (an empty one is no label), else its
-    /// <c>default</c> as the label of the base language. <c>UserLocalizedLabel</c> is the base language's (else the first).
+    /// <c>default</c> as the label of the base language. <c>UserLocalizedLabel</c> is the base language's (S.2g2b, Decision 5).
     /// </summary>
-    internal static Label Labels(XElement? container, int language)
+    internal static LabelSet Labels(XElement? container, int language)
     {
         var labels = (container?.Elements("label") ?? [])
             .Select(e => (Text: (string?)e.Attribute("description"),
                 Language: int.TryParse((string?)e.Attribute("languagecode"), NumberStyles.None, CultureInfo.InvariantCulture, out var code) ? code : (int?)null))
             .Where(l => !string.IsNullOrEmpty(l.Text) && l.Language is not null)
-            .Select(l => new LocalizedLabel(l.Text, l.Language!.Value))
-            .ToArray();
-        if (labels.Length == 0)
+            .Select(l => new LocalizedText { Label = l.Text, LanguageCode = l.Language!.Value })
+            .ToList();
+        if (labels.Count == 0)
         {
-            if ((string?)container?.Attribute("default") is not { Length: > 0 } text) return new Label();
-            var label = new LocalizedLabel(text, language);
-            return new Label(label, new[] { label });
+            if ((string?)container?.Attribute("default") is not { Length: > 0 } text) return new LabelSet();
+            var label = new LocalizedText { Label = text, LanguageCode = language };
+            return new LabelSet { LocalizedLabels = [label], UserLocalizedLabel = label };
         }
         // No label in the base language: no UserLocalizedLabel, so that no other language's text passes for the base one.
-        return new Label(labels.FirstOrDefault(l => l.LanguageCode == language)!, labels);
+        return new LabelSet { LocalizedLabels = labels, UserLocalizedLabel = labels.FirstOrDefault(l => l.LanguageCode == language) };
     }
 
     private static XrmdFaultException Invalid(string path, string problem) =>

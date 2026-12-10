@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.Solution;
@@ -53,6 +52,7 @@ public static class CustomizationsWriter
     public static (XDocument Solution, XDocument Customizations) Write(SolutionPackage package)
     {
         ArgumentNullException.ThrowIfNull(package);
+        // The package's model metadata, read as it is (S.2g2b, Decision 6).
         var customizations = Customizations(package);
         return (Solution(package), new XDocument(new XDeclaration("1.0", "utf-8", null), customizations));
     }
@@ -80,10 +80,10 @@ public static class CustomizationsWriter
         foreach (var entity in package.Entities)
         {
             foreach (var attribute in (entity.Attributes ?? []).Where(a => IsComputed(a) && !IsFormula(a)))
-                files[FormulaPath(entity.LogicalName, attribute.LogicalName)] = XamlEncoding.GetBytes(ComputedColumnRules.FormulaOf(attribute)!);
+                files[FormulaPath(entity.LogicalName!, attribute.LogicalName!)] = XamlEncoding.GetBytes(ComputedColumnRules.FormulaOf(attribute)!);
             // One formula file for the table's formula columns, in attribute order (plan 2.12c, ruling F3).
-            var formulas = (entity.Attributes ?? []).Where(IsFormula).Select(a => (a.LogicalName, ComputedColumnRules.FormulaOf(a)!)).ToList();
-            if (formulas.Count > 0) files[FormulaFiles.PathOf(entity.LogicalName)] = XamlEncoding.GetBytes(FormulaFiles.Write(formulas));
+            var formulas = (entity.Attributes ?? []).Where(IsFormula).Select(a => (a.LogicalName!, ComputedColumnRules.FormulaOf(a)!)).ToList();
+            if (formulas.Count > 0) files[FormulaFiles.PathOf(entity.LogicalName!)] = XamlEncoding.GetBytes(FormulaFiles.Write(formulas));
         }
         foreach (var (path, content) in EnvironmentVariableFiles(package)) files[path] = content;
         // The files of each custom control under its manifest's folder, byte for byte (plan 3.5 UI-1d, R4).
@@ -97,9 +97,9 @@ public static class CustomizationsWriter
     /// The calculated or rollup money column of <paramref name="entity"/> whose <c>_base</c> companion <paramref name="attribute"/> is;
     /// null otherwise.
     /// </summary>
-    private static AttributeMetadata? ComputedBaseOf(EntityMetadata entity, AttributeMetadata attribute) =>
-        attribute is MoneyAttributeMetadata { IsBaseCurrency: true } && attribute.LogicalName.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
-            ? (entity.Attributes ?? []).FirstOrDefault(a => a is MoneyAttributeMetadata && IsComputed(a)
+    private static ColumnDefinition? ComputedBaseOf(TableDefinition entity, ColumnDefinition attribute) =>
+        attribute is MoneyColumn { IsBaseCurrency: true } && attribute.LogicalName!.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
+            ? (entity.Attributes ?? []).FirstOrDefault(a => a is MoneyColumn && IsComputed(a)
                 && a.LogicalName + TypeMapping.BaseColumnSuffix == attribute.LogicalName)
             : null;
 
@@ -107,19 +107,19 @@ public static class CustomizationsWriter
     /// A calculated (plan 2.12a: <c>SourceType</c> 1), rollup (plan 2.12b: <c>SourceType</c> 2, not its <c>_base</c>) or formula (plan
     /// 2.12c: <c>SourceType</c> 3) column with its definition (<c>FormulaDefinition</c>).
     /// </summary>
-    private static bool IsComputed(AttributeMetadata attribute) =>
+    private static bool IsComputed(ColumnDefinition attribute) =>
         (ComputedColumnRules.IsComputed(attribute) || RollupColumns.IsRollup(attribute))
         && ComputedColumnRules.FormulaOf(attribute) is not null;
 
     /// <summary>A formula column (plan 2.12c: <c>SourceType</c> 3) with its formula: its file is the table's <see cref="FormulaFiles.PathOf"/>.</summary>
-    private static bool IsFormula(AttributeMetadata attribute) =>
+    private static bool IsFormula(ColumnDefinition attribute) =>
         attribute.SourceType == ComputedColumnRules.Formula && ComputedColumnRules.FormulaOf(attribute) is not null;
 
     /// <summary>
     /// True for a companion the server generates with a rollup column of <paramref name="attributes"/> (<c>_date</c>, <c>_state</c>,
     /// plan 2.12b, ruling R14): an export writes none, an import has the server generate them.
     /// </summary>
-    private static bool IsRollupCompanion(List<AttributeMetadata> attributes, AttributeMetadata a) =>
+    private static bool IsRollupCompanion(List<ColumnDefinition> attributes, ColumnDefinition a) =>
         RollupColumns.IsCompanion(a) && attributes.Any(m => m.LogicalName == a.AttributeOf && RollupColumns.IsRollup(m));
 
     /// <summary>
@@ -221,8 +221,8 @@ public static class CustomizationsWriter
             ["Entities"] = new("Entities", package.Entities.OrderBy(e => e.LogicalName, StringComparer.Ordinal).Select(e => Entity(package, e))),
             ["Roles"] = new("Roles", package.Roles.OrderBy(r => r.Name, StringComparer.Ordinal).Select(Role)),
             ["EntityRelationships"] = new("EntityRelationships", package.Relationships
-                .OrderBy(r => r is ManyToManyRelationshipMetadata ? 1 : 0)
-                .ThenBy(r => r.SchemaName, StringComparer.OrdinalIgnoreCase).Select(r => UnmodelledXml.Merge(Relationship(package, r), Kept(package, UnmodelledXml.RelationshipKey(r.SchemaName)),
+                .OrderBy(r => r is ManyToManyRelationship ? 1 : 0)
+                .ThenBy(r => r.SchemaName, StringComparer.OrdinalIgnoreCase).Select(r => UnmodelledXml.Merge(Relationship(package, r), Kept(package, UnmodelledXml.RelationshipKey(r.SchemaName!)),
                     UnmodelledXml.RelationshipShape, $"relationship '{r.SchemaName}'"))),
             ["optionsets"] = new("optionsets", package.OptionSets.OrderBy(o => o.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(o => UnmodelledXml.Merge(OptionSet(o, global: true, null), Kept(package, UnmodelledXml.OptionSetKey(o.Name ?? "")),
@@ -365,10 +365,10 @@ public static class CustomizationsWriter
 
     // ---- entities ---------------------------------------------------------------------------------------------------
 
-    private static XElement Entity(SolutionPackage package, EntityMetadata entity)
+    private static XElement Entity(SolutionPackage package, TableDefinition entity)
     {
-        var displayName = Base(entity.DisplayName) ?? entity.SchemaName ?? entity.LogicalName;
-        var attributes = (entity.Attributes ?? []).Cast<AttributeMetadata>()
+        var displayName = Base(entity.DisplayName) ?? entity.SchemaName ?? entity.LogicalName!;
+        var attributes = (entity.Attributes ?? []).Cast<ColumnDefinition>()
             .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
             .ToList();
         // The export order: the primary key, the system attributes by name, then the custom ones as the entity has them.
@@ -381,9 +381,9 @@ public static class CustomizationsWriter
                 .OrderBy(a => a.LogicalName, StringComparer.Ordinal))
             .Concat(attributes.Where(a => a.IsPrimaryId != true && a.IsCustomAttribute == true));
 
-        var audit = entity.IsAuditEnabled ?? AuditDefaults.ForEntity(entity.LogicalName, MetadataStore.IsSystemEntity(entity));
-        var keptInfo = Kept(package, UnmodelledXml.EntityKey(entity.LogicalName));
-        var written = new XElement("entity", new XAttribute("Name", entity.SchemaName ?? entity.LogicalName),
+        var audit = entity.IsAuditEnabled ?? AuditDefaults.ForEntityFlag(entity.LogicalName!, MetadataStore.IsSystemEntity(entity));
+        var keptInfo = Kept(package, UnmodelledXml.EntityKey(entity.LogicalName!));
+        var written = new XElement("entity", new XAttribute("Name", entity.SchemaName ?? entity.LogicalName!),
             KeptXml.Labels("LocalizedNames", "LocalizedName", entity.DisplayName),
             KeptXml.Labels("LocalizedCollectionNames", "LocalizedCollectionName", entity.DisplayCollectionName),
             KeptXml.Labels("Descriptions", "Description", entity.Description),
@@ -395,11 +395,11 @@ public static class CustomizationsWriter
             Optional("OwnershipTypeMask", entity.OwnershipType switch
             {
                 null => null,
-                OwnershipTypes.UserOwned => "UserOwned",
-                OwnershipTypes.TeamOwned => "TeamOwned",
-                OwnershipTypes.OrganizationOwned => "OrgOwned",
-                OwnershipTypes.BusinessOwned => "BusinessOwned",
-                OwnershipTypes.BusinessParented => "BusinessParented",
+                TableOwnership.UserOwned => "UserOwned",
+                TableOwnership.TeamOwned => "TeamOwned",
+                TableOwnership.OrganizationOwned => "OrgOwned",
+                TableOwnership.BusinessOwned => "BusinessOwned",
+                TableOwnership.BusinessParented => "BusinessParented",
                 _ => "None",
             }),
             new XElement("IsActivity", Bit(entity.IsActivity == true)),
@@ -479,9 +479,9 @@ public static class CustomizationsWriter
     /// True for a companion of a file or image column of <paramref name="attributes"/> (<see cref="FileColumns.Companions"/>):
     /// <c>AttributeOf</c> a file or image column, with the name and type the server gives it.
     /// </summary>
-    private static bool IsFileCompanion(List<AttributeMetadata> attributes, AttributeMetadata a) =>
+    private static bool IsFileCompanion(List<ColumnDefinition> attributes, ColumnDefinition a) =>
         a.AttributeOf is { } of && attributes.FirstOrDefault(m => m.LogicalName == of) is { } main && FileColumns.IsFileOrImage(main)
-        && FileColumns.Companions(MetadataSerializer.Clone(main)).Any(c => c.LogicalName == a.LogicalName && c.GetType() == a.GetType());
+        && FileColumns.Companions(MetadataJson.Clone(main)).Any(c => c.LogicalName == a.LogicalName && c.GetType() == a.GetType());
 
     /// <summary>What the package keeps of the component <paramref name="key"/> (<see cref="SolutionPackage.Unmodelled"/>).</summary>
     private static XElement? Kept(SolutionPackage package, (int, string) key) => package.Unmodelled?.GetValueOrDefault(key);
@@ -494,20 +494,20 @@ public static class CustomizationsWriter
         new XElement("RuleDefinitions", new XElement("TabDisplayRules"), new XElement("DisplayRules"), new XElement("EnableRules")),
         new XElement("LocLabels"));
 
-    private static XElement Attribute(SolutionPackage package, EntityMetadata entity, AttributeMetadata attribute)
+    private static XElement Attribute(SolutionPackage package, TableDefinition entity, ColumnDefinition attribute)
     {
         var where = $"{entity.LogicalName}.{attribute.LogicalName}";
-        var kept = Kept(package, UnmodelledXml.AttributeKey(entity.LogicalName, attribute.LogicalName));
+        var kept = Kept(package, UnmodelledXml.AttributeKey(entity.LogicalName!, attribute.LogicalName!));
         var computedBase = ComputedBaseOf(entity, attribute);
-        var element = new XElement("attribute", new XAttribute("PhysicalName", attribute.SchemaName ?? attribute.LogicalName),
+        var element = new XElement("attribute", new XAttribute("PhysicalName", attribute.SchemaName ?? attribute.LogicalName!),
             new XElement("Type", TypeName(attribute, where)),
             new XElement("Name", attribute.LogicalName),
             new XElement("LogicalName", attribute.LogicalName),
-            new XElement("RequiredLevel", (attribute.RequiredLevel?.Value ?? AttributeRequiredLevel.None) switch
+            new XElement("RequiredLevel", (attribute.RequiredLevel?.Value ?? RequirementLevel.None) switch
             {
-                AttributeRequiredLevel.SystemRequired => "systemrequired",
-                AttributeRequiredLevel.ApplicationRequired => "required",
-                AttributeRequiredLevel.Recommended => "recommended",
+                RequirementLevel.SystemRequired => "systemrequired",
+                RequirementLevel.ApplicationRequired => "required",
+                RequirementLevel.Recommended => "recommended",
                 _ => "none",
             }));
         element.Add(
@@ -523,7 +523,7 @@ public static class CustomizationsWriter
             new XElement("SourceType", IsComputed(computedBase ?? attribute) ? Text((computedBase ?? attribute).SourceType!.Value) : "0"),
             IsComputed(attribute)
                 ? new XElement("FormulaDefinitionFileName",
-                    "/" + (IsFormula(attribute) ? FormulaFiles.PathOf(entity.LogicalName) : FormulaPath(entity.LogicalName, attribute.LogicalName)))
+                    "/" + (IsFormula(attribute) ? FormulaFiles.PathOf(entity.LogicalName!) : FormulaPath(entity.LogicalName!, attribute.LogicalName!)))
                 : null,
             new XElement("AutoNumberFormat", attribute.AutoNumberFormat ?? ""));
         element.Add(TypeSpecific(entity, attribute));
@@ -539,40 +539,40 @@ public static class CustomizationsWriter
         return UnmodelledXml.Merge(element, kept, UnmodelledXml.AttributeShape, $"attribute '{entity.LogicalName}.{attribute.LogicalName}'");
     }
 
-    private static string TypeName(AttributeMetadata attribute, string where) => attribute switch
+    private static string TypeName(ColumnDefinition attribute, string where) => attribute switch
     {
-        UniqueIdentifierAttributeMetadata when attribute.IsPrimaryId == true => "primarykey",
-        UniqueIdentifierAttributeMetadata => "uniqueidentifier",
-        StringAttributeMetadata => "nvarchar",
-        MemoAttributeMetadata => "ntext",
-        IntegerAttributeMetadata => "int",
-        BigIntAttributeMetadata => "bigint",
-        DecimalAttributeMetadata => "decimal",
-        DoubleAttributeMetadata => "float",
-        MoneyAttributeMetadata => "money",
-        BooleanAttributeMetadata => "bit",
-        DateTimeAttributeMetadata => "datetime",
-        MultiSelectPicklistAttributeMetadata => "multiselectpicklist",
-        PicklistAttributeMetadata => "picklist",
-        StateAttributeMetadata => "state",
-        StatusAttributeMetadata => "status",
-        LookupAttributeMetadata when attribute.AttributeType == AttributeTypeCode.Owner => "owner",
+        UniqueIdentifierColumn when attribute.IsPrimaryId == true => "primarykey",
+        UniqueIdentifierColumn => "uniqueidentifier",
+        TextColumn => "nvarchar",
+        MemoColumn => "ntext",
+        IntegerColumn => "int",
+        BigIntColumn => "bigint",
+        DecimalColumn => "decimal",
+        DoubleColumn => "float",
+        MoneyColumn => "money",
+        BooleanColumn => "bit",
+        DateTimeColumn => "datetime",
+        MultiChoiceColumn => "multiselectpicklist",
+        ChoiceColumn => "picklist",
+        StateColumn => "state",
+        StatusColumn => "status",
+        LookupColumn when attribute.AttributeType == ColumnTypeCode.Owner => "owner",
         // Plan 2.11: the party lists and EntityName columns of an activity (system columns; the type names are from memory: checklist).
-        LookupAttributeMetadata when attribute.AttributeType == AttributeTypeCode.PartyList => "partylist",
-        EntityNameAttributeMetadata => "entityname",
-        LookupAttributeMetadata when attribute.AttributeType == AttributeTypeCode.Customer => "customer",
-        LookupAttributeMetadata => "lookup",
-        FileAttributeMetadata => "file",
-        ImageAttributeMetadata => "image",
+        LookupColumn when attribute.AttributeType == ColumnTypeCode.PartyList => "partylist",
+        EntityNameColumn => "entityname",
+        LookupColumn when attribute.AttributeType == ColumnTypeCode.Customer => "customer",
+        LookupColumn => "lookup",
+        FileColumn => "file",
+        ImageColumn => "image",
         _ => throw XrmdFaultException.InvalidArgument(
             $"Attribute '{where}' has the type '{attribute.AttributeType}', which xrmverse cannot write in a solution file."),
     };
 
-    private static IEnumerable<XElement?> TypeSpecific(EntityMetadata entity, AttributeMetadata attribute)
+    private static IEnumerable<XElement?> TypeSpecific(TableDefinition entity, ColumnDefinition attribute)
     {
         switch (attribute)
         {
-            case StringAttributeMetadata s:
+            case TextColumn s:
                 yield return Optional("Format", s.Format?.ToString().ToLowerInvariant());
                 if (s.MaxLength is { } length)
                 {
@@ -580,78 +580,78 @@ public static class CustomizationsWriter
                     yield return new XElement("Length", Text(length * 2)); // the column's size in bytes (nvarchar)
                 }
                 break;
-            case MemoAttributeMetadata m:
+            case MemoColumn m:
                 yield return Optional("Format", m.Format?.ToString().ToLowerInvariant());
                 if (m.MaxLength is { } memoLength) yield return new XElement("MaxLength", Text(memoLength));
                 break;
-            case IntegerAttributeMetadata i:
+            case IntegerColumn i:
                 yield return new XElement("Format", i.Format?.ToString().ToLowerInvariant());
                 yield return Optional("MinValue", i.MinValue is { } min ? Text(min) : null);
                 yield return Optional("MaxValue", i.MaxValue is { } max ? Text(max) : null);
                 break;
-            case BigIntAttributeMetadata:
+            case BigIntColumn:
                 yield return new XElement("MinValue", Text(long.MinValue)); // the range of a bigint is fixed
                 yield return new XElement("MaxValue", Text(long.MaxValue));
                 break;
-            case DecimalAttributeMetadata d:
+            case DecimalColumn d:
                 yield return Optional("MinValue", d.MinValue is { } dMin ? Text(dMin) : null);
                 yield return Optional("MaxValue", d.MaxValue is { } dMax ? Text(dMax) : null);
                 yield return Optional("Accuracy", d.Precision is { } dPrecision ? Text(dPrecision) : null);
                 break;
-            case DoubleAttributeMetadata f:
+            case DoubleColumn f:
                 yield return Optional("MinValue", f.MinValue is { } fMin ? Text(fMin) : null);
                 yield return Optional("MaxValue", f.MaxValue is { } fMax ? Text(fMax) : null);
                 yield return Optional("Accuracy", f.Precision is { } fPrecision ? Text(fPrecision) : null);
                 break;
-            case MoneyAttributeMetadata money:
+            case MoneyColumn money:
                 yield return Optional("MinValue", money.MinValue is { } mMin ? Text(mMin) : null);
                 yield return Optional("MaxValue", money.MaxValue is { } mMax ? Text(mMax) : null);
                 yield return Optional("Accuracy", money.Precision is { } mPrecision ? Text(mPrecision) : null);
                 yield return Optional("AccuracySource", money.PrecisionSource is { } source ? Text(source) : null);
                 break;
-            case BooleanAttributeMetadata b:
+            case BooleanColumn b:
                 if (b.DefaultValue is { } value) yield return new XElement("AppDefaultValue", Bit(value));
                 if (b.OptionSet is { } bit) yield return BooleanOptionSet(bit, LocalName(entity, attribute));
                 break;
-            case DateTimeAttributeMetadata dt:
+            case DateTimeColumn dt:
                 yield return Optional("Format", dt.Format switch
                 {
-                    DateTimeFormat.DateOnly => "date",
-                    DateTimeFormat.DateAndTime => "datetime",
+                    DateTimeDisplayFormat.DateOnly => "date",
+                    DateTimeDisplayFormat.DateAndTime => "datetime",
                     _ => null,
                 });
                 // No behavior is UserLocal (the Dataverse default; xrmverse's generated createdon/modifiedon have none).
-                var behavior = dt.DateTimeBehavior?.Value ?? DateTimeBehavior.UserLocal.Value;
-                yield return new XElement("Behavior", behavior == DateTimeBehavior.DateOnly.Value ? "2"
-                    : behavior == DateTimeBehavior.TimeZoneIndependent.Value ? "3" : "1");
+                var behavior = dt.DateTimeBehavior?.Value ?? DateTimeBehaviors.UserLocal;
+                yield return new XElement("Behavior", behavior == DateTimeBehaviors.DateOnly ? "2"
+                    : behavior == DateTimeBehaviors.TimeZoneIndependent ? "3" : "1");
                 break;
-            case EntityNameAttributeMetadata: // the table names it holds are the platform's: nothing of its own to write
+            case EntityNameColumn: // the table names it holds are the platform's: nothing of its own to write
                 break;
-            case StateAttributeMetadata or StatusAttributeMetadata:
+            case StateColumn or StatusColumn:
                 yield return new XElement("AppDefaultValue", "-1");
-                if (((EnumAttributeMetadata)attribute).OptionSet is { } stateSet) yield return OptionSet(stateSet, global: false, LocalName(entity, attribute));
+                if (((ChoiceColumnBase)attribute).OptionSet is { } stateSet) yield return OptionSet(stateSet, global: false, LocalName(entity, attribute));
                 break;
-            case EnumAttributeMetadata choice: // Picklist, MultiSelectPicklist
+            case ChoiceColumnBase choice: // Picklist, MultiSelectPicklist
                 var defaultValue = choice switch
                 {
-                    PicklistAttributeMetadata p => p.DefaultFormValue,
-                    MultiSelectPicklistAttributeMetadata ms => ms.DefaultFormValue,
+                    ChoiceColumn p => p.DefaultFormValue,
+                    MultiChoiceColumn ms => ms.DefaultFormValue,
                     _ => null,
                 };
                 yield return new XElement("AppDefaultValue", Text(defaultValue ?? -1));
                 if (choice.OptionSet is { IsGlobal: true, Name: { } global }) yield return new XElement("OptionSetName", global);
                 else if (choice.OptionSet is { } local) yield return OptionSet(local, global: false, LocalName(entity, attribute));
                 break;
-            case LookupAttributeMetadata:
+            case LookupColumn:
                 yield return new XElement("LookupTypes"); // the targets are written as the relationships
                 break;
             // Ruling F11: the element names (MaxSizeInKB, CanStoreFullImage, IsPrimaryImage, MaxHeight, MaxWidth) are the SDK
             // properties, written where the other type-specific elements go; no Dataverse export sample was found to confirm
             // the names or the position.
-            case FileAttributeMetadata file:
+            case FileColumn file:
                 yield return Optional("MaxSizeInKB", file.MaxSizeInKB is { } fileSize ? Text(fileSize) : null);
                 break;
-            case ImageAttributeMetadata image:
+            case ImageColumn image:
                 yield return Optional("MaxSizeInKB", image.MaxSizeInKB is { } imageSize ? Text(imageSize) : null);
                 yield return Optional("CanStoreFullImage", image.CanStoreFullImage is { } full ? Bit(full) : null);
                 yield return Optional("IsPrimaryImage", image.IsPrimaryImage is { } primary ? Bit(primary) : null);
@@ -662,69 +662,69 @@ public static class CustomizationsWriter
     }
 
     /// <summary>The name Dataverse gives a local option set: <c>&lt;entity&gt;_&lt;attribute&gt;</c>.</summary>
-    private static string LocalName(EntityMetadata entity, AttributeMetadata attribute) => $"{entity.LogicalName}_{attribute.LogicalName}";
+    private static string LocalName(TableDefinition entity, ColumnDefinition attribute) => $"{entity.LogicalName}_{attribute.LogicalName}";
 
     // ---- option sets ------------------------------------------------------------------------------------------------
 
-    private static XElement OptionSet(OptionSetMetadataBase set, bool global, string? localName)
+    private static XElement OptionSet(ChoiceSetBase set, bool global, string? localName)
     {
-        if (set is BooleanOptionSetMetadata boolean) return BooleanOptionSet(boolean, localName ?? boolean.Name ?? "");
-        var options = (OptionSetMetadata)set;
+        if (set is BooleanChoiceSet boolean) return BooleanOptionSet(boolean, localName ?? boolean.Name ?? "");
+        var options = (ChoiceSet)set;
         var name = global ? options.Name : options.Name ?? localName;
         var element = new XElement("optionset", new XAttribute("Name", name ?? ""));
         if (global)
         {
             element.Add(new XAttribute("localizedName", Base(options.DisplayName) ?? ""), new XAttribute("description", Base(options.Description) ?? ""));
         }
-        var type = options.OptionSetType ?? OptionSetType.Picklist;
+        var type = options.OptionSetType ?? ChoiceSetKind.Picklist;
         element.Add(new XElement("OptionSetType", type.ToString().ToLowerInvariant()));
-        if (type == OptionSetType.Picklist) element.Add(new XElement("IsGlobal", Bit(global || options.IsGlobal == true)));
+        if (type == ChoiceSetKind.Picklist) element.Add(new XElement("IsGlobal", Bit(global || options.IsGlobal == true)));
         element.Add(KeptXml.Labels("displaynames", "displayname", options.DisplayName), KeptXml.Labels("Descriptions", "Description", options.Description));
         switch (type)
         {
-            case OptionSetType.State:
-                element.Add(new XElement("states", options.Options.Select(o =>
+            case ChoiceSetKind.State:
+                element.Add(new XElement("states", options.Options!.Select(o =>
                 {
-                    var state = (StateOptionMetadata)o;
+                    var state = (StateOption)o;
                     var item = new XElement("state", new XAttribute("value", Text(o.Value ?? 0)));
                     if (state.DefaultStatus is { } defaultStatus) item.Add(new XAttribute("defaultstatus", Text(defaultStatus)));
                     if (state.InvariantName is { } invariant) item.Add(new XAttribute("invariantname", invariant));
                     return OptionContent(item, o);
                 })));
                 break;
-            case OptionSetType.Status:
-                element.Add(new XElement("statuses", options.Options.Select(o =>
+            case ChoiceSetKind.Status:
+                element.Add(new XElement("statuses", options.Options!.Select(o =>
                 {
                     var item = new XElement("status", new XAttribute("value", Text(o.Value ?? 0)));
-                    if (((StatusOptionMetadata)o).State is { } state) item.Add(new XAttribute("state", Text(state)));
+                    if (((StatusOption)o).State is { } state) item.Add(new XAttribute("state", Text(state)));
                     return OptionContent(item, o);
                 })));
                 break;
             default:
-                element.Add(new XElement("options", options.Options.Select(Option)));
+                element.Add(new XElement("options", options.Options!.Select(Option)));
                 break;
         }
         return element;
     }
 
-    private static XElement BooleanOptionSet(BooleanOptionSetMetadata set, string name)
+    private static XElement BooleanOptionSet(BooleanChoiceSet set, string name)
     {
         var element = new XElement("optionset", new XAttribute("Name", string.IsNullOrEmpty(set.Name) ? name : set.Name),
             new XElement("OptionSetType", "bit"),
             KeptXml.Labels("displaynames", "displayname", set.DisplayName),
             KeptXml.Labels("Descriptions", "Description", set.Description),
-            new XElement("options", new[] { set.TrueOption, set.FalseOption }.OfType<OptionMetadata>().Select(Option)));
+            new XElement("options", new[] { set.TrueOption, set.FalseOption }.OfType<ChoiceOption>().Select(Option)));
         return element;
     }
 
-    private static XElement Option(OptionMetadata option)
+    private static XElement Option(ChoiceOption option)
     {
         var item = new XElement("option", new XAttribute("value", Text(option.Value ?? 0)), new XAttribute("ExternalValue", option.ExternalValue ?? ""));
         if (option.Color is { } color) item.Add(new XAttribute("Color", color));
         return OptionContent(item, option);
     }
 
-    private static XElement OptionContent(XElement item, OptionMetadata option)
+    private static XElement OptionContent(XElement item, ChoiceOption option)
     {
         item.Add(KeptXml.Labels("labels", "label", option.Label));
         if (option.Description?.LocalizedLabels is { Count: > 0 }) item.Add(KeptXml.Labels("Descriptions", "Description", option.Description));
@@ -733,12 +733,12 @@ public static class CustomizationsWriter
 
     // ---- relationships ----------------------------------------------------------------------------------------------
 
-    private static XElement Relationship(SolutionPackage package, RelationshipMetadataBase relationship)
+    private static XElement Relationship(SolutionPackage package, RelationshipDefinition relationship)
     {
-        var element = new XElement("EntityRelationship", new XAttribute("Name", relationship.SchemaName));
+        var element = new XElement("EntityRelationship", new XAttribute("Name", relationship.SchemaName!));
         switch (relationship)
         {
-            case OneToManyRelationshipMetadata oneToMany:
+            case OneToManyRelationship oneToMany:
             {
                 var lookup = package.Lookups.FirstOrDefault(l =>
                     l.EntityLogicalName == oneToMany.ReferencingEntity && l.LogicalName == oneToMany.ReferencingAttribute);
@@ -760,11 +760,11 @@ public static class CustomizationsWriter
                 ]));
                 break;
             }
-            case ManyToManyRelationshipMetadata manyToMany:
+            case ManyToManyRelationship manyToMany:
             {
                 element.Add(new XElement("EntityRelationshipType", "ManyToMany"));
                 // The reader takes an N:N as custom when its name has the publisher prefix: written only when that would read otherwise.
-                var prefixed = relationship.SchemaName.StartsWith(package.Publisher.CustomizationPrefix + "_", StringComparison.OrdinalIgnoreCase);
+                var prefixed = relationship.SchemaName!.StartsWith(package.Publisher.CustomizationPrefix + "_", StringComparison.OrdinalIgnoreCase);
                 if ((relationship.IsCustomRelationship == true) != prefixed)
                     element.Add(new XElement("IsCustomRelationship", Bit(relationship.IsCustomRelationship == true)));
                 element.Add(
@@ -791,12 +791,12 @@ public static class CustomizationsWriter
     private static string? EntityName(SolutionPackage package, string? logicalName) =>
         package.Entities.FirstOrDefault(e => e.LogicalName == logicalName)?.LogicalName ?? logicalName;
 
-    private static IEnumerable<XElement> Cascades(CascadeConfiguration? cascade)
+    private static IEnumerable<XElement> Cascades(CascadeSettings? cascade)
     {
-        string Of(CascadeType? type) => (type ?? CascadeType.NoCascade).ToString();
+        string Of(CascadeAction? type) => (type ?? CascadeAction.NoCascade).ToString();
         yield return new XElement("CascadeAssign", Of(cascade?.Assign));
         yield return new XElement("CascadeDelete", Of(cascade?.Delete));
-        if (cascade?.Merge is { } merge && merge != CascadeType.NoCascade) yield return new XElement("CascadeMerge", Of(merge));
+        if (cascade?.Merge is { } merge && merge != CascadeAction.NoCascade) yield return new XElement("CascadeMerge", Of(merge));
         yield return new XElement("CascadeArchive", Of(cascade?.Archive));
         yield return new XElement("CascadeReparent", Of(cascade?.Reparent));
         yield return new XElement("CascadeShare", Of(cascade?.Share));
@@ -804,9 +804,9 @@ public static class CustomizationsWriter
         yield return new XElement("CascadeRollupView", Of(cascade?.RollupView));
     }
 
-    private static XElement Description(SolutionPackage package, RelationshipMetadataBase relationship) =>
+    private static XElement Description(SolutionPackage package, RelationshipDefinition relationship) =>
         new("RelationshipDescription", KeptXml.Labels("Descriptions", "Description",
-            package.RelationshipDescriptions?.GetValueOrDefault(relationship.SchemaName)));
+            package.RelationshipDescriptions?.GetValueOrDefault(relationship.SchemaName!)));
 
     /// <summary>
     /// The <c>EntityRelationshipRoles</c>: the kept menu configuration (the roles without their navigation property names)
@@ -814,10 +814,10 @@ public static class CustomizationsWriter
     /// type, 1 referencing and 0 referenced; a many-to-many role by its position, first and second entity); without a kept
     /// configuration, one role per side with its navigation property name and type.
     /// </summary>
-    private static XElement Roles(SolutionPackage package, RelationshipMetadataBase relationship, (int Type, string? Navigation)[] sides)
+    private static XElement Roles(SolutionPackage package, RelationshipDefinition relationship, (int Type, string? Navigation)[] sides)
     {
-        var oneToMany = relationship is OneToManyRelationshipMetadata;
-        if (package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName) is not { } menu)
+        var oneToMany = relationship is OneToManyRelationship;
+        if (package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName!) is not { } menu)
             return new XElement("EntityRelationshipRoles", sides.Select(side => new XElement("EntityRelationshipRole",
                 Optional("NavigationPropertyName", side.Navigation), new XElement("RelationshipRoleType", Text(side.Type)))));
 
@@ -1094,7 +1094,7 @@ public static class CustomizationsWriter
     /// replaced or added (the kept ones of other languages stay, C11) and <c>default</c> set to the base language's text. An
     /// element the kept XML does not have is added in the export order <paramref name="order"/>; an empty label changes nothing.
     /// </summary>
-    private static void SetLabels(XElement element, string name, Label label, int language, string[] order)
+    private static void SetLabels(XElement element, string name, LabelSet label, int language, string[] order)
     {
         var labels = (label.LocalizedLabels ?? []).Where(l => !string.IsNullOrEmpty(l.Label)).ToList();
         if (labels.Count == 0) return;
@@ -1110,9 +1110,9 @@ public static class CustomizationsWriter
         {
             var code = Text(localized.LanguageCode);
             if (container.Elements("label").FirstOrDefault(e => (string?)e.Attribute("languagecode") == code) is { } existing)
-                existing.SetAttributeValue("description", localized.Label);
+                existing.SetAttributeValue("description", localized.Label!);
             else
-                container.Add(new XElement("label", new XAttribute("description", localized.Label), new XAttribute("languagecode", code)));
+                container.Add(new XElement("label", new XAttribute("description", localized.Label!), new XAttribute("languagecode", code)));
         }
         var main = labels.FirstOrDefault(l => l.LanguageCode == language) ?? label.UserLocalizedLabel ?? labels[0];
         container.SetAttributeValue("default", main.Label);
@@ -1121,7 +1121,7 @@ public static class CustomizationsWriter
     // ---- helpers ----------------------------------------------------------------------------------------------------
 
     /// <summary>The label of the base language (the user's, else the first).</summary>
-    private static string? Base(Label? label) => label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels.FirstOrDefault()?.Label;
+    private static string? Base(LabelSet? label) => label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
 
     private static XElement? Optional(string name, string? value) => value is null ? null : new XElement(name, value);
 

@@ -328,7 +328,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             var package = ReadPackage(customizationFile);
             await using var conn = await factory.OpenAsync(ct);
-            await managed.ClassifyAsync(new DataSession(conn, null), package, options, ct);
+            await managed.ClassifyAsync(new DataSession(conn, null), package.Model, options, ct);
         }
         catch (Exception ex) when (AsFault(ex) is { } fault && !ReferenceEquals(fault, ex))
         {
@@ -532,7 +532,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <param name="PublishWorkflows">Activate every imported process, whatever the state of the file (plan 2.14, ruling W22).</param>
     /// <param name="Prefix">In an import, the prefix of the solution's publisher (the kept one when it exists): an action's message is
     /// named with it (plan 2.14, W14).</param>
-    private sealed record Plan(SolutionPackage Package, Guid RootBusinessUnitId, Guid PublisherId, bool PublisherExists,
+    private sealed record Plan(SdkPackage Package, Guid RootBusinessUnitId, Guid PublisherId, bool PublisherExists,
         Guid SolutionId, bool SolutionExists, List<RowWrite> Rows,
         IReadOnlyDictionary<Guid, IReadOnlyList<PackageFieldPermission>> FieldPermissions, RestoreTargets? Targets = null,
         Layers.ImportKind Kind = Layers.ImportKind.Unmanaged, IReadOnlySet<(int Type, string Key)>? Kept = null,
@@ -565,7 +565,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// Reads the solution file: a patch is refused (ruling M12), then the package, whose unique name must fit and must not be
     /// a system solution's.
     /// </summary>
-    private static SolutionPackage ReadPackage(byte[] file)
+    private static SdkPackage ReadPackage(byte[] file)
     {
         var (solutionXml, customizationsXml, files) = SolutionZip.Read(file);
         // A patch is refused before anything else (plan 2.6, ruling M12): never imported as a plain solution.
@@ -573,7 +573,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         if (PatchDetector.IsPatch(manifest, (string?)manifest?.Element("UniqueName")))
             throw XrmdFaultException.InvalidArgument(
                 $"The solution '{(string?)manifest?.Element("UniqueName")}' is a solution patch: {PatchDetector.NotSupported}.");
-        var package = CustomizationsReader.Read(solutionXml, customizationsXml, files);
+        // The importer's entry (S.2g2b, Decision 3): the package's lists read through their SDK view, converted once per import.
+        var package = SdkPackage.Of(CustomizationsReader.Read(solutionXml, customizationsXml, files));
         var name = package.Solution.UniqueName;
         if (name.Length > SolutionComponentTracker.UniqueNameMaxLength)
             throw XrmdFaultException.InvalidArgument(
@@ -591,7 +592,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var name = package.Solution.UniqueName;
         // The rows the decision is made on, before the decision: ApplyAsync reads them again under the lock (final review I1).
         var state = await SolutionStateAsync(s, name, locked: false, ct);
-        var kind = await managed.ClassifyAsync(s, package, options, ct);
+        var kind = await managed.ClassifyAsync(s, package.Model, options, ct);
 
         if (MicrosoftPublisher.Matches(package.Publisher.UniqueName, package.Publisher.CustomizationPrefix))
         {
@@ -682,7 +683,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// the prefix rule, the custom API name rule or the privilege checks (the layers restored passed them when their solution
     /// was imported; the restore runs as <see cref="Caller.Internal"/>).
     /// </summary>
-    private async Task<Plan> PrepareRestoreAsync(DataSession s, SolutionPackage package, IReadOnlySet<(int Type, Guid Id)> requested,
+    private async Task<Plan> PrepareRestoreAsync(DataSession s, SdkPackage package, IReadOnlySet<(int Type, Guid Id)> requested,
         ImportJobLog log, CancellationToken ct)
     {
         log.Solution = package.Solution;
@@ -703,7 +704,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a requested table, column, relationship or option set that the package
     /// does not hold or xrmverse does not have: a restore writes existing components.</exception>
-    private RestoreTargets RestoreTargetsOf(SolutionPackage package, IReadOnlySet<(int Type, Guid Id)> requested)
+    private RestoreTargets RestoreTargetsOf(SdkPackage package, IReadOnlySet<(int Type, Guid Id)> requested)
     {
         var targets = new RestoreTargets(new(StringComparer.Ordinal), new(StringComparer.Ordinal), new(StringComparer.OrdinalIgnoreCase),
             new(StringComparer.OrdinalIgnoreCase));
@@ -744,7 +745,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// naming the component and the property; a custom relationship's cascade configuration is a warning naming it (the
     /// cascade is not reverted, ruling R10), any other difference of it a 400.
     /// </summary>
-    private void CheckRestoreDifferences(SolutionPackage package, RestoreTargets targets, ImportJobLog log)
+    private void CheckRestoreDifferences(SdkPackage package, RestoreTargets targets, ImportJobLog log)
     {
         foreach (var entity in package.Entities)
         {
@@ -833,7 +834,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// lookup, relationship, view, form or step names and every global option set an attribute uses is in the package or in
     /// the organization (400 naming it otherwise).
     /// </summary>
-    private void CheckDependencies(SolutionPackage package)
+    private void CheckDependencies(SdkPackage package)
     {
         var packageEntities = package.Entities.Select(e => e.LogicalName).ToHashSet(StringComparer.Ordinal);
         var packageOptionSets = package.OptionSets.Select(o => o.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -924,7 +925,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// sets, not the ones it updates), before any write: the publisher of the solution counts as existing, though the import
     /// creates it only later, and no other publisher's prefix is accepted that the organization does not have.
     /// </summary>
-    private void CheckPublisherPrefixes(SolutionPackage package, string publisherPrefix)
+    private void CheckPublisherPrefixes(SdkPackage package, string publisherPrefix)
     {
         string[] own = [publisherPrefix];
         foreach (var optionSet in package.OptionSets.Where(o => store.GetOptionSet(o.Name) is null))
@@ -952,7 +953,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// relationship is a 400 naming the component and the property, before any write; so are a type change and a smaller
     /// MaxLength of a custom column, which the store cannot apply (also for a column a layer above keeps).
     /// </summary>
-    private void CheckReimportDifferences(SolutionPackage package)
+    private void CheckReimportDifferences(SdkPackage package)
     {
         foreach (var entity in package.Entities)
         {
@@ -997,7 +998,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     };
 
     /// <summary>Logs as warnings what the import keeps but does not apply, and the system attributes it does not create.</summary>
-    private void LogNotApplied(SolutionPackage package, ImportJobLog log)
+    private void LogNotApplied(SdkPackage package, ImportJobLog log)
     {
         if (package.DeclaredMissingDependencies > 0)
             log.Warn(ImportJobLog.Manifest, package.Solution.UniqueName, null,
@@ -1071,7 +1072,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// other than 0 is imported as 0 with a warning, because xrmverse does not support masking (ruling F5); a column listed
     /// twice in one profile keeps its first permission, with a warning.
     /// </summary>
-    private Dictionary<Guid, IReadOnlyList<PackageFieldPermission>> PlanFieldPermissions(SolutionPackage package, ImportJobLog log)
+    private Dictionary<Guid, IReadOnlyList<PackageFieldPermission>> PlanFieldPermissions(SdkPackage package, ImportJobLog log)
     {
         var planned = new Dictionary<Guid, IReadOnlyList<PackageFieldPermission>>();
         foreach (var profile in package.FieldSecurityProfiles ?? [])
@@ -1120,7 +1121,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// with 403 PrivilegeDenied. A column the file turns from secured to not secured needs what <c>UpdateAttribute</c> needs
     /// (<see cref="SecurityGuard.DemandUnsecureAsync"/>, 403 0x8004F508).
     /// </summary>
-    private async Task DemandFieldSecurityImportAsync(Caller caller, SolutionPackage package, CancellationToken ct)
+    private async Task DemandFieldSecurityImportAsync(Caller caller, SdkPackage package, CancellationToken ct)
     {
         if (package.FieldSecurityProfiles is { Count: > 0 })
             foreach (var table in new[] { FieldSecurityTables.Profile, FieldSecurityTables.Permission })
@@ -1157,7 +1158,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// applied: the file's <c>IsSecured</c> where the file gives the column one (applied only where the securable rule allows
     /// it, see <see cref="KeepUnsecuredIfNotSecurable"/>), else the organization's.
     /// </summary>
-    private bool SecuredAfterImport(SolutionPackage package, string entity, string attribute)
+    private bool SecuredAfterImport(SdkPackage package, string entity, string attribute)
     {
         var published = store.GetEntity(entity);
         var current = (published?.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute);
@@ -1221,7 +1222,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <summary>The attribute names the entity has after the import: the published ones (or the system attributes xrmverse
     /// generates) plus the custom attributes and lookups of the package, and the currency pair when the entity then has a money
     /// attribute (a money column brings it, ruling X13).</summary>
-    private HashSet<string> ResultingAttributes(EntityMetadata entity, SolutionPackage package)
+    private HashSet<string> ResultingAttributes(EntityMetadata entity, SdkPackage package)
     {
         var custom = CustomAttributes(entity).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName && l.IsCustomAttribute == true))
             .ToList();
@@ -1276,7 +1277,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                                               && !SystemAttributes.IsReservedName(entity.LogicalName, a.LogicalName));
 
     /// <summary>The row writes of the package in apply order, each a Create or an Update of the existing record.</summary>
-    private async Task<List<RowWrite>> PlanRowsAsync(DataSession s, SolutionPackage package, Guid rootBusinessUnitId,
+    private async Task<List<RowWrite>> PlanRowsAsync(DataSession s, SdkPackage package, Guid rootBusinessUnitId,
         List<RowWrite> customApiRows, string? prefix, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
@@ -1459,7 +1460,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// message of an existing definition, else the file's id. So a step of the file on an action's message resolves, as the
     /// messages of the file's custom APIs do. Nothing without a prefix (a restore: the messages exist already).
     /// </summary>
-    private async Task<Dictionary<Guid, PlannedActionMessage>> PlanActionMessagesAsync(DataSession s, SolutionPackage package, string? prefix,
+    private async Task<Dictionary<Guid, PlannedActionMessage>> PlanActionMessagesAsync(DataSession s, SdkPackage package, string? prefix,
         CancellationToken ct)
     {
         var planned = new Dictionary<Guid, PlannedActionMessage>();
@@ -1526,7 +1527,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The filter of (message, entity): the catalog's derived id (a filter the catalog creates with a new entity, or one
     /// already in the organization), else a filter row of the organization; 400 when the message has none for the entity.
     /// </summary>
-    private async Task<Guid> ResolveFilterAsync(DataSession s, SolutionPackage package, Guid messageId, string messageName, string entity,
+    private async Task<Guid> ResolveFilterAsync(DataSession s, SdkPackage package, Guid messageId, string messageName, string entity,
         IReadOnlyDictionary<(Guid, string), Guid> apiFilters, CancellationToken ct)
     {
         // The filter of a custom API this import writes (planned with its message, before the steps).
@@ -1548,7 +1549,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The filtering attributes of a step on an entity of the package or of the organization must be attributes of that
     /// entity (the <see cref="RegistrationValidator"/> sees only the published metadata, not an entity created by the import).
     /// </summary>
-    private void CheckFilteringAttributes(SolutionPackage package, PackageStep step)
+    private void CheckFilteringAttributes(SdkPackage package, PackageStep step)
     {
         if (step.PrimaryEntity is not { } entity || string.IsNullOrWhiteSpace(step.FilteringAttributes)) return;
         var known = package.Entities.FirstOrDefault(e => e.LogicalName == entity) is { } packaged
@@ -1580,7 +1581,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <param name="publisherPrefix">The prefix of the solution's publisher, which counts as existing (C2); null in a restore,
     /// which does not check the name again (<see cref="DemandCustomApiNameAsync"/>).</param>
     /// <exception cref="XrmdFaultException">400 naming the API for any refusal of C1, C2, C5 or C11.</exception>
-    private async Task<List<RowWrite>> PlanCustomApisAsync(DataSession s, SolutionPackage package, string? publisherPrefix, CancellationToken ct)
+    private async Task<List<RowWrite>> PlanCustomApisAsync(DataSession s, SdkPackage package, string? publisherPrefix, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         if (package.CustomApis is not { Count: > 0 } apis) return rows;
@@ -1696,7 +1697,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>The rows of one API, in write order (see <see cref="PlanCustomApisAsync"/>).</summary>
-    private async Task<List<RowWrite>> CustomApiRowsAsync(DataSession s, SolutionPackage package, PackageCustomApi api,
+    private async Task<List<RowWrite>> CustomApiRowsAsync(DataSession s, SdkPackage package, PackageCustomApi api,
         CustomApiImportRules.Existing? existing, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
@@ -1798,7 +1799,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// of type 66 keyed by its name, with its <c>CustomControl</c> element in <c>xrmverse_componentxml</c>. The files of its
     /// manifest's folder replace the control's files once the row is written.
     /// </summary>
-    private static async Task<List<RowWrite>> PlanCustomControlsAsync(DataSession s, SolutionPackage package, CancellationToken ct)
+    private static async Task<List<RowWrite>> PlanCustomControlsAsync(DataSession s, SdkPackage package, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         foreach (var control in package.CustomControls)
@@ -1841,7 +1842,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// its <c>environmentvariablevalue</c>: the definition's value row updated (the file wins), else created. Without a value file
     /// an existing value is left as it is. The base language's labels fill <c>displayname</c> and <c>description</c>.
     /// </summary>
-    private async Task<List<RowWrite>> PlanEnvironmentVariablesAsync(DataSession s, SolutionPackage package, CancellationToken ct)
+    private async Task<List<RowWrite>> PlanEnvironmentVariablesAsync(DataSession s, SdkPackage package, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         var language = package.Solution.LanguageCode;
@@ -2183,7 +2184,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             try
             {
-                changed = await managed.ClassifyAsync(s, plan.Package, options, ct) != plan.Kind;
+                changed = await managed.ClassifyAsync(s, plan.Package.Model, options, ct) != plan.Kind;
             }
             catch (XrmdFaultException)
             {
@@ -2218,7 +2219,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         await TrackAsync(s, plan, tracked, log, ct);
         if (layered is not null)
         {
-            await managed.WriteLayersAsync(s, package, layered, tracked.Select(t => (t.Type, t.ObjectId, t.Source)).ToList(), ct);
+            await managed.WriteLayersAsync(s, package.Model, layered, tracked.Select(t => (t.Type, t.ObjectId, t.Source)).ToList(), ct);
             await MarkManagedAsync(s, tracked, ct);
         }
         else
@@ -2260,7 +2261,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var log = new ImportJobLog(DateTime.UtcNow);
         try
         {
-            var plan = await PrepareRestoreAsync(s, package, requested, log, ct);
+            // The importer's entry (S.2g2b, Decision 3): the package's lists read through their SDK view, converted once.
+            var plan = await PrepareRestoreAsync(s, SdkPackage.Of(package), requested, log, ct);
             await ApplyFragmentsAsync(s, Caller.Internal, plan, ApplyMode.Restore, log, ct);
         }
         catch (Exception ex) when (AsFault(ex) is { } fault && !ReferenceEquals(fault, ex))
@@ -2407,7 +2409,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// one, the session's view is the one after it.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 InvalidArgument naming the component and the managed solution.</exception>
-    private async Task DemandManagedPropertiesAsync(DataSession s, Tracked component, SolutionPackage package, CancellationToken ct)
+    private async Task DemandManagedPropertiesAsync(DataSession s, Tracked component, SdkPackage package, CancellationToken ct)
     {
         if (component.Type == ComponentType.EntityRelationship && component.RootKey is { } schema)
             await DemandNewRelationshipAllowedAsync(s, schema, package, ct);
@@ -2452,7 +2454,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <c>CanCreateAttributes</c> false is refused (ruling M13; final review I4), as <c>CreateOneToMany</c> and
     /// <c>CreateManyToMany</c> are.
     /// </summary>
-    private async Task DemandNewRelationshipAllowedAsync(DataSession s, string schema, SolutionPackage package, CancellationToken ct)
+    private async Task DemandNewRelationshipAllowedAsync(DataSession s, string schema, SdkPackage package, CancellationToken ct)
     {
         if (store.GetOneToManyRelationships().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))
             || store.GetManyToManyRelationships().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))) return;
@@ -2566,7 +2568,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// value the layer does not have is kept with a warning (ruling R7). A relationship keeps its definition and lookup (its
     /// menu configuration is restored); a table keeps its columns, views and forms (each a component of its own).
     /// </summary>
-    private async Task RestoreMetadataAsync(DataSession s, SolutionPackage package, RestoreTargets targets, ImportJobLog log, CancellationToken ct)
+    private async Task RestoreMetadataAsync(DataSession s, SdkPackage package, RestoreTargets targets, ImportJobLog log, CancellationToken ct)
     {
         string? Xml((int Type, string Key) key) => package.Unmodelled?.GetValueOrDefault(key)?.ToString(SaveOptions.DisableFormatting);
 
@@ -2870,7 +2872,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The computed columns of the file (<paramref name="files"/>) in the order <see cref="ComputedOrder"/> gives them, translated
     /// against the session's metadata with the file's computed columns added (none of them exists yet on a first import).
     /// </summary>
-    private List<(string Entity, AttributeMetadata Attribute)> Ordered(DataSession s, SolutionPackage package,
+    private List<(string Entity, AttributeMetadata Attribute)> Ordered(DataSession s, SdkPackage package,
         List<(string Entity, AttributeMetadata Attribute)> files)
     {
         var merged = new Dictionary<string, EntityMetadata>(StringComparer.Ordinal);
@@ -2922,7 +2924,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The name xrmverse derives for a relationship of the activity model of the file (plan 2.11: regarding, notes, parties, party
     /// targets); null for any other relationship, or when a table it needs is neither in the file nor in the organization.
     /// </summary>
-    private string? DerivedActivityRelationship(SolutionPackage package, OneToManyRelationshipMetadata relationship)
+    private string? DerivedActivityRelationship(SdkPackage package, OneToManyRelationshipMetadata relationship)
     {
         if (!ActivitySchema.IsManagedLookup(relationship.ReferencingEntity, relationship.ReferencingAttribute)) return null;
         EntityMetadata? Table(string? name) => name is null ? null : store.GetEntity(name) ?? package.Entities.FirstOrDefault(e => e.LogicalName == name);
@@ -2941,7 +2943,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>True when the file gives <paramref name="entity"/> as an activity table (<c>IsActivity</c> 1).</summary>
-    private static bool IsActivityOfFile(SolutionPackage package, string entity) =>
+    private static bool IsActivityOfFile(SdkPackage package, string entity) =>
         package.Entities.Any(e => e.LogicalName == entity && e.IsActivity == true);
 
     /// <summary>
@@ -2983,7 +2985,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>True when the file has <paramref name="entity"/> only as a shell (not a root component of the solution, or with behavior 2).</summary>
-    private static bool IsShell(SolutionPackage package, EntityMetadata entity) =>
+    private static bool IsShell(SdkPackage package, EntityMetadata entity) =>
         !package.RootComponents.Any(r => ComponentType.Normalize(r.Type) == ComponentType.Entity
                                          && NormalizeKey(r.SchemaNameOrId) == entity.LogicalName && r.Behavior != 2);
 
@@ -3141,7 +3143,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// them (plan 2.11 A19, ruling Z5). Each difference from xrmverse's column (labels, description, required level, auditing,
     /// IsSecured, type-specific settings) is a warning naming it, so that nothing the file gives them is dropped silently.
     /// </summary>
-    private static void WarnDerivedActivityColumns(EntityMetadata entity, SolutionPackage package, Dictionary<string, AttributeMetadata> current,
+    private static void WarnDerivedActivityColumns(EntityMetadata entity, SdkPackage package, Dictionary<string, AttributeMetadata> current,
         ImportJobLog log)
     {
         var columns = (entity.Attributes ?? []).Cast<AttributeMetadata>()
@@ -3356,7 +3358,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>The system attributes of an entity of the file (its lookups included), but those xrmverse generates with another one.</summary>
-    private static IEnumerable<AttributeMetadata> SystemAttributesOf(EntityMetadata entity, SolutionPackage package) =>
+    private static IEnumerable<AttributeMetadata> SystemAttributesOf(EntityMetadata entity, SdkPackage package) =>
         (entity.Attributes ?? []).Cast<AttributeMetadata>()
             .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
             // The columns of the activity model (regardingobjectid, party lists, EntityName: plan 2.11) are the server's; their
@@ -3374,7 +3376,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
     /// <summary>The attributes an entity of the file has in xrmverse, by logical name: the published ones, or for a new
     /// entity the system attributes xrmverse generates.</summary>
-    private Dictionary<string, AttributeMetadata> CurrentAttributes(EntityMetadata entity, SolutionPackage package)
+    private Dictionary<string, AttributeMetadata> CurrentAttributes(EntityMetadata entity, SdkPackage package)
     {
         var attributes = store.GetEntity(entity.LogicalName) is { } published
             ? published.Attributes ?? []
@@ -3434,7 +3436,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// consumed (agents, environment variables, formulas, the files of unsupported components). The custom APIs are not kept
     /// here: they are rows, and the export writes their files from those (plan 15).
     /// </summary>
-    private static string UnsupportedXml(SolutionPackage package) =>
+    private static string UnsupportedXml(SdkPackage package) =>
         new XElement(KeptXml.Root,
             new XElement("ImportExportXml", package.Unsupported),
             package.EntityUnsupported.GroupBy(e => e.EntityLogicalName).Select(g =>
@@ -3764,7 +3766,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// against the metadata as this import sees it; one that Dataverse would refuse fails the import (400 naming it).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 InvalidArgument for a map that cannot be applied.</exception>
-    private async Task ApplyEntityMapsAsync(DataSession s, SolutionPackage package, CancellationToken ct)
+    private async Task ApplyEntityMapsAsync(DataSession s, SdkPackage package, CancellationToken ct)
     {
         foreach (var map in package.EntityMaps) ValidateEntityMap(s, map);
         foreach (var map in package.EntityMaps)
@@ -3974,8 +3976,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <summary>
     /// Runs a row write of the import through the core as <paramref name="caller"/> in <paramref name="s"/>: no nested delegate and no
     /// server values (S.2g2a, Decision 6). The core may change the request's Target in place (its validation removes the values it
-    /// does not write), as the SDK boundary carried those removals onto the row before; what the import reads of a row afterwards (its
-    /// id, its owner's lookup, <c>executeprivilegename</c>, and its import-only columns, which the core never sees) is not changed.
+    /// does not write); what the import reads of a row afterwards (its id, its owner's lookup, <c>executeprivilegename</c>, and its
+    /// import-only columns, which the core never sees) is not changed.
     /// </summary>
     private Task CoreAsync(Request request, Caller caller, DataSession s, CancellationToken ct) =>
         core.ExecuteCoreAsync(request, new CoreCall(caller, s), ct);
@@ -3987,6 +3989,10 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
     private static string? Text(Label? label) =>
         label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels.FirstOrDefault()?.Label;
+
+    /// <summary>The text of a package record's label (S.2g2b, Decision 3), read as <see cref="Text(Label?)"/> reads an SDK label.</summary>
+    private static string? Text(Xrmd.Model.Metadata.LabelSet? label) =>
+        label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
 
     /// <summary>True when the row of <paramref name="table"/> (a system table) with that primary key exists.</summary>
     private async Task<bool> ExistsAsync(DataSession s, string table, Guid id, CancellationToken ct)

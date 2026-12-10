@@ -1,8 +1,7 @@
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 using Xrmd.TestSupport;
 
@@ -18,15 +17,15 @@ public class CustomizationsReaderTests
         return CustomizationsReader.Read(solutionXml, customizationsXml, files);
     }
 
-    private static EntityMetadata Entity(string logicalName) => Fixture.Entities.Single(e => e.LogicalName == logicalName);
+    private static TableDefinition Entity(string logicalName) => Fixture.Entities.Single(e => e.LogicalName == logicalName);
 
-    private static T Attribute<T>(string entity, string logicalName) where T : AttributeMetadata =>
-        Entity(entity).Attributes.Single(a => a.LogicalName == logicalName).Should().BeOfType<T>().Subject;
+    private static T Attribute<T>(string entity, string logicalName) where T : ColumnDefinition =>
+        Entity(entity).Attributes!.Single(a => a.LogicalName == logicalName).Should().BeOfType<T>().Subject;
 
-    private static string? Text(Label? label, int languageCode) =>
-        label?.LocalizedLabels.SingleOrDefault(l => l.LanguageCode == languageCode)?.Label;
+    private static string? Text(LabelSet? label, int languageCode) =>
+        label?.LocalizedLabels?.SingleOrDefault(l => l.LanguageCode == languageCode)?.Label;
 
-    private static void ShouldHaveLabels(Label? label, string english, string italian)
+    private static void ShouldHaveLabels(LabelSet? label, string english, string italian)
     {
         Text(label, 1033).Should().Be(english);
         Text(label, 1040).Should().Be(italian);
@@ -81,100 +80,100 @@ public class CustomizationsReaderTests
         var project = Entity("xv_project");
         project.SchemaName.Should().Be("xv_Project");
         project.EntitySetName.Should().Be("xv_projects");
-        project.OwnershipType.Should().Be(OwnershipTypes.UserOwned);
+        project.OwnershipType.Should().Be(TableOwnership.UserOwned);
         project.PrimaryIdAttribute.Should().Be("xv_projectid");
         project.PrimaryNameAttribute.Should().Be("xv_name");
         project.IsActivity.Should().BeFalse();
         ShouldHaveLabels(project.DisplayName, "Project", "Progetto");
         ShouldHaveLabels(project.DisplayCollectionName, "Projects", "Progetti");
         ShouldHaveLabels(project.Description, "A project of the xrmverse fixture.", "Un progetto della fixture xrmverse.");
-        Entity("xv_tag").OwnershipType.Should().Be(OwnershipTypes.OrganizationOwned);
+        Entity("xv_tag").OwnershipType.Should().Be(TableOwnership.OrganizationOwned);
 
         // Lookups are not entity attributes: they come in a second pass.
-        project.Attributes.Should().NotContain(a => a is LookupAttributeMetadata);
+        project.Attributes.Should().NotContain(a => a is LookupColumn);
         project.Attributes.Should().OnlyContain(a => a.EntityLogicalName == "xv_project");
 
-        var id = Attribute<UniqueIdentifierAttributeMetadata>("xv_project", "xv_projectid");
+        var id = Attribute<UniqueIdentifierColumn>("xv_project", "xv_projectid");
         id.IsPrimaryId.Should().BeTrue();
         id.IsCustomAttribute.Should().BeFalse();
         id.SchemaName.Should().Be("xv_ProjectId");
 
-        var name = Attribute<StringAttributeMetadata>("xv_project", "xv_name");
+        var name = Attribute<TextColumn>("xv_project", "xv_name");
         name.SchemaName.Should().Be("xv_Name");
         name.MaxLength.Should().Be(100);
-        name.Format.Should().Be(StringFormat.Text);
+        name.Format.Should().Be(TextDisplayFormat.Text);
         name.IsPrimaryName.Should().BeTrue();
         name.IsCustomAttribute.Should().BeTrue();
-        name.RequiredLevel!.Value.Should().Be(AttributeRequiredLevel.ApplicationRequired);
+        name.RequiredLevel!.Value.Should().Be(RequirementLevel.ApplicationRequired);
         name.IsValidForCreate.Should().BeTrue();
         ShouldHaveLabels(name.DisplayName, "Name", "Nome");
 
-        var description = Attribute<MemoAttributeMetadata>("xv_project", "xv_description");
+        var description = Attribute<MemoColumn>("xv_project", "xv_description");
         description.MaxLength.Should().Be(2000);
-        description.RequiredLevel!.Value.Should().Be(AttributeRequiredLevel.None);
+        description.RequiredLevel!.Value.Should().Be(RequirementLevel.None);
         ShouldHaveLabels(description.DisplayName, "Description", "Descrizione");
         ShouldHaveLabels(description.Description, "What the project is about.", "Di cosa tratta il progetto.");
 
-        var count = Attribute<IntegerAttributeMetadata>("xv_project", "xv_count");
+        var count = Attribute<IntegerColumn>("xv_project", "xv_count");
         count.MinValue.Should().Be(0);
         count.MaxValue.Should().Be(1000);
-        count.Format.Should().Be(IntegerFormat.None);
-        count.RequiredLevel!.Value.Should().Be(AttributeRequiredLevel.Recommended);
+        count.Format.Should().Be(IntegerDisplayFormat.None);
+        count.RequiredLevel!.Value.Should().Be(RequirementLevel.Recommended);
         ShouldHaveLabels(count.DisplayName, "Count", "Conteggio");
 
-        var ratio = Attribute<DecimalAttributeMetadata>("xv_project", "xv_ratio");
+        var ratio = Attribute<DecimalColumn>("xv_project", "xv_ratio");
         ratio.Precision.Should().Be(4);
         ratio.MinValue.Should().Be(-1000m);
         ratio.MaxValue.Should().Be(1000m);
         ShouldHaveLabels(ratio.DisplayName, "Ratio", "Rapporto");
 
-        var budget = Attribute<MoneyAttributeMetadata>("xv_project", "xv_budget");
+        var budget = Attribute<MoneyColumn>("xv_project", "xv_budget");
         budget.Precision.Should().Be(2);
         budget.PrecisionSource.Should().Be(2);
         budget.MinValue.Should().Be(0);
         budget.MaxValue.Should().Be(1_000_000_000);
         budget.IsBaseCurrency.Should().NotBe(true);
         ShouldHaveLabels(budget.DisplayName, "Budget", "Budget");
-        Attribute<MoneyAttributeMetadata>("xv_project", "xv_budget_base").IsBaseCurrency.Should().BeTrue();
+        Attribute<MoneyColumn>("xv_project", "xv_budget_base").IsBaseCurrency.Should().BeTrue();
 
-        var isActive = Attribute<BooleanAttributeMetadata>("xv_project", "xv_isactive");
+        var isActive = Attribute<BooleanColumn>("xv_project", "xv_isactive");
         isActive.DefaultValue.Should().BeTrue();
-        isActive.OptionSet.TrueOption.Value.Should().Be(1);
+        isActive.OptionSet!.TrueOption!.Value.Should().Be(1);
         ShouldHaveLabels(isActive.OptionSet.TrueOption.Label, "Yes", "Sì");
-        isActive.OptionSet.FalseOption.Value.Should().Be(0);
+        isActive.OptionSet.FalseOption!.Value.Should().Be(0);
         ShouldHaveLabels(isActive.OptionSet.FalseOption.Label, "No", "No");
         ShouldHaveLabels(isActive.DisplayName, "Is Active", "Attivo");
 
-        var start = Attribute<DateTimeAttributeMetadata>("xv_project", "xv_startdate");
-        start.Format.Should().Be(DateTimeFormat.DateOnly);
-        start.DateTimeBehavior.Should().Be(DateTimeBehavior.DateOnly);
+        var start = Attribute<DateTimeColumn>("xv_project", "xv_startdate");
+        start.Format.Should().Be(DateTimeDisplayFormat.DateOnly);
+        start.DateTimeBehavior!.Value.Should().Be("DateOnly");
         ShouldHaveLabels(start.DisplayName, "Start Date", "Data inizio");
-        var createdOn = Attribute<DateTimeAttributeMetadata>("xv_project", "createdon");
-        createdOn.Format.Should().Be(DateTimeFormat.DateAndTime);
-        createdOn.DateTimeBehavior.Should().Be(DateTimeBehavior.UserLocal);
+        var createdOn = Attribute<DateTimeColumn>("xv_project", "createdon");
+        createdOn.Format.Should().Be(DateTimeDisplayFormat.DateAndTime);
+        createdOn.DateTimeBehavior!.Value.Should().Be("UserLocal");
         createdOn.IsCustomAttribute.Should().BeFalse();
         createdOn.IsValidForCreate.Should().BeFalse();
 
-        var priority = Attribute<PicklistAttributeMetadata>("xv_project", "xv_priority");
-        priority.OptionSet.IsGlobal.Should().BeTrue();
+        var priority = Attribute<ChoiceColumn>("xv_project", "xv_priority");
+        priority.OptionSet!.IsGlobal.Should().BeTrue();
         priority.OptionSet.Name.Should().Be("xv_priority");
         priority.DefaultFormValue.Should().Be(100000001);
         ShouldHaveLabels(priority.DisplayName, "Priority", "Priorità");
 
-        var stage = Attribute<PicklistAttributeMetadata>("xv_project", "xv_stage");
-        stage.OptionSet.IsGlobal.Should().BeFalse();
+        var stage = Attribute<ChoiceColumn>("xv_project", "xv_stage");
+        stage.OptionSet!.IsGlobal.Should().BeFalse();
         stage.DefaultFormValue.Should().BeNull();
 
-        Attribute<BigIntAttributeMetadata>("xv_project", "versionnumber").IsCustomAttribute.Should().BeFalse();
-        Attribute<IntegerAttributeMetadata>("xv_project", "utcconversiontimezonecode").MinValue.Should().Be(-1);
-        Attribute<DecimalAttributeMetadata>("xv_project", "exchangerate").Precision.Should().Be(10);
+        Attribute<BigIntColumn>("xv_project", "versionnumber").IsCustomAttribute.Should().BeFalse();
+        Attribute<IntegerColumn>("xv_project", "utcconversiontimezonecode").MinValue.Should().Be(-1);
+        Attribute<DecimalColumn>("xv_project", "exchangerate").Precision.Should().Be(10);
 
-        var state = Attribute<StateAttributeMetadata>("xv_project", "statecode");
-        state.OptionSet.Options.Cast<StateOptionMetadata>().Select(o => (o.Value, o.DefaultStatus, o.InvariantName))
+        var state = Attribute<StateColumn>("xv_project", "statecode");
+        state.OptionSet!.Options!.Cast<StateOption>().Select(o => (o.Value, o.DefaultStatus, o.InvariantName))
             .Should().Equal((0, 1, "Active"), (1, 2, "Inactive"));
-        ShouldHaveLabels(state.OptionSet.Options[1].Label, "Inactive", "Inattivo");
-        var status = Attribute<StatusAttributeMetadata>("xv_project", "statuscode");
-        status.OptionSet.Options.Cast<StatusOptionMetadata>().Select(o => (o.Value, o.State)).Should().Equal((1, 0), (2, 1));
+        ShouldHaveLabels(state.OptionSet.Options![1].Label, "Inactive", "Inattivo");
+        var status = Attribute<StatusColumn>("xv_project", "statuscode");
+        status.OptionSet!.Options!.Cast<StatusOption>().Select(o => (o.Value, o.State)).Should().Equal((1, 0), (2, 1));
     }
 
     [Fact]
@@ -186,8 +185,8 @@ public class CustomizationsReaderTests
         project.SchemaName.Should().Be("xv_ProjectId");
         project.Targets.Should().Equal("xv_project");
         project.IsCustomAttribute.Should().BeTrue();
-        project.AttributeType.Should().Be(AttributeTypeCode.Lookup);
-        project.RequiredLevel!.Value.Should().Be(AttributeRequiredLevel.Recommended);
+        project.AttributeType.Should().Be(ColumnTypeCode.Lookup);
+        project.RequiredLevel!.Value.Should().Be(RequirementLevel.Recommended);
         ShouldHaveLabels(project.DisplayName, "Project", "Progetto");
 
         var createdBy = Fixture.Lookups.Single(l => l.EntityLogicalName == "xv_project" && l.LogicalName == "createdby");
@@ -195,7 +194,7 @@ public class CustomizationsReaderTests
         createdBy.IsCustomAttribute.Should().BeFalse();
 
         var owner = Fixture.Lookups.Single(l => l.EntityLogicalName == "xv_project" && l.LogicalName == "ownerid");
-        owner.AttributeType.Should().Be(AttributeTypeCode.Owner);
+        owner.AttributeType.Should().Be(ColumnTypeCode.Owner);
         owner.Targets.Should().Equal("systemuser", "team");
 
         Fixture.Lookups.Single(l => l.EntityLogicalName == "xv_tag" && l.LogicalName == "organizationid").Targets.Should().Equal("organization");
@@ -205,52 +204,52 @@ public class CustomizationsReaderTests
     [Fact]
     public void Reads_global_and_local_option_sets_with_labels()
     {
-        var priority = Fixture.OptionSets.Should().ContainSingle().Which.Should().BeOfType<OptionSetMetadata>().Subject;
+        var priority = Fixture.OptionSets.Should().ContainSingle().Which.Should().BeOfType<ChoiceSet>().Subject;
         priority.Name.Should().Be("xv_priority");
         priority.IsGlobal.Should().BeTrue();
-        priority.OptionSetType.Should().Be(OptionSetType.Picklist);
+        priority.OptionSetType.Should().Be(ChoiceSetKind.Picklist);
         ShouldHaveLabels(priority.DisplayName, "Priority", "Priorità");
         ShouldHaveLabels(priority.Description, "How urgent the work is.", "Quanto è urgente il lavoro.");
-        priority.Options.Select(o => (o.Value, Text(o.Label, 1033), Text(o.Label, 1040)))
+        priority.Options!.Select(o => (o.Value, Text(o.Label, 1033), Text(o.Label, 1040)))
             .Should().Equal((100000000, "Low", "Bassa"), (100000001, "Medium", "Media"), (100000002, "High", "Alta"));
 
-        var stage = Attribute<PicklistAttributeMetadata>("xv_project", "xv_stage").OptionSet;
+        var stage = Attribute<ChoiceColumn>("xv_project", "xv_stage").OptionSet!;
         stage.Name.Should().Be("xv_project_xv_stage");
-        stage.OptionSetType.Should().Be(OptionSetType.Picklist);
+        stage.OptionSetType.Should().Be(ChoiceSetKind.Picklist);
         ShouldHaveLabels(stage.DisplayName, "Stage", "Fase");
-        stage.Options.Select(o => (o.Value, Text(o.Label, 1033), Text(o.Label, 1040)))
+        stage.Options!.Select(o => (o.Value, Text(o.Label, 1033), Text(o.Label, 1040)))
             .Should().Equal((100000000, "Draft", "Bozza"), (100000001, "Running", "In corso"), (100000002, "Closed", "Chiuso"));
     }
 
     [Fact]
     public void Reads_one_to_many_and_many_to_many_relationships()
     {
-        Fixture.Relationships.OfType<OneToManyRelationshipMetadata>().Should().HaveCount(25);
+        Fixture.Relationships.OfType<OneToManyRelationship>().Should().HaveCount(25);
 
-        var tasks = Fixture.Relationships.OfType<OneToManyRelationshipMetadata>().Single(r => r.SchemaName == "xv_project_xv_task_ProjectId");
+        var tasks = Fixture.Relationships.OfType<OneToManyRelationship>().Single(r => r.SchemaName == "xv_project_xv_task_ProjectId");
         tasks.ReferencingEntity.Should().Be("xv_task");
         tasks.ReferencingAttribute.Should().Be("xv_projectid");
         tasks.ReferencedEntity.Should().Be("xv_project");
         tasks.ReferencedAttribute.Should().Be("xv_projectid");
         tasks.IsCustomRelationship.Should().BeTrue();
         tasks.IsHierarchical.Should().BeFalse();
-        tasks.CascadeConfiguration.Delete.Should().Be(CascadeType.RemoveLink);
-        tasks.CascadeConfiguration.Assign.Should().Be(CascadeType.NoCascade);
-        tasks.CascadeConfiguration.Share.Should().Be(CascadeType.NoCascade);
-        tasks.CascadeConfiguration.Unshare.Should().Be(CascadeType.NoCascade);
-        tasks.CascadeConfiguration.Reparent.Should().Be(CascadeType.NoCascade);
-        tasks.CascadeConfiguration.Merge.Should().Be(CascadeType.NoCascade);
+        tasks.CascadeConfiguration!.Delete.Should().Be(CascadeAction.RemoveLink);
+        tasks.CascadeConfiguration.Assign.Should().Be(CascadeAction.NoCascade);
+        tasks.CascadeConfiguration.Share.Should().Be(CascadeAction.NoCascade);
+        tasks.CascadeConfiguration.Unshare.Should().Be(CascadeAction.NoCascade);
+        tasks.CascadeConfiguration.Reparent.Should().Be(CascadeAction.NoCascade);
+        tasks.CascadeConfiguration.Merge.Should().Be(CascadeAction.NoCascade);
         tasks.ReferencingEntityNavigationPropertyName.Should().Be("xv_ProjectId");
         tasks.ReferencedEntityNavigationPropertyName.Should().Be("xv_project_xv_task_ProjectId");
 
-        var createdBy = Fixture.Relationships.OfType<OneToManyRelationshipMetadata>().Single(r => r.SchemaName == "lk_xv_project_createdby");
+        var createdBy = Fixture.Relationships.OfType<OneToManyRelationship>().Single(r => r.SchemaName == "lk_xv_project_createdby");
         createdBy.ReferencedEntity.Should().Be("systemuser");
         createdBy.ReferencingAttribute.Should().Be("createdby");
         createdBy.IsCustomRelationship.Should().BeFalse();
-        Fixture.Relationships.OfType<OneToManyRelationshipMetadata>().Single(r => r.SchemaName == "business_unit_xv_project")
-            .CascadeConfiguration.Delete.Should().Be(CascadeType.Restrict);
+        Fixture.Relationships.OfType<OneToManyRelationship>().Single(r => r.SchemaName == "business_unit_xv_project")
+            .CascadeConfiguration!.Delete.Should().Be(CascadeAction.Restrict);
 
-        var tags = Fixture.Relationships.OfType<ManyToManyRelationshipMetadata>().Should().ContainSingle().Subject;
+        var tags = Fixture.Relationships.OfType<ManyToManyRelationship>().Should().ContainSingle().Subject;
         tags.SchemaName.Should().Be("xv_project_xv_tag");
         tags.Entity1LogicalName.Should().Be("xv_project");
         tags.Entity2LogicalName.Should().Be("xv_tag");
@@ -557,13 +556,13 @@ public class CustomizationsReaderTests
     [InlineData("xv_project_AsyncOperations", "asyncoperation")]
     public void Platform_relationships_whose_lookup_is_not_in_the_file_are_not_custom(string name, string referencing)
     {
-        var relationship = Fixture.Relationships.OfType<OneToManyRelationshipMetadata>().Single(r => r.SchemaName == name);
+        var relationship = Fixture.Relationships.OfType<OneToManyRelationship>().Single(r => r.SchemaName == name);
 
         relationship.ReferencingEntity.Should().Be(referencing);
         relationship.ReferencingAttribute.Should().Be("regardingobjectid");
         relationship.ReferencedEntity.Should().Be("xv_project");
         relationship.IsCustomRelationship.Should().BeFalse();
-        relationship.CascadeConfiguration.Delete.Should().Be(CascadeType.Cascade);
+        relationship.CascadeConfiguration!.Delete.Should().Be(CascadeAction.Cascade);
     }
 
     [Fact]
@@ -593,7 +592,7 @@ public class CustomizationsReaderTests
             copy.AddAfterSelf(explicitCopy);
         });
 
-        var manyToMany = package.Relationships.OfType<ManyToManyRelationshipMetadata>().ToDictionary(r => r.SchemaName);
+        var manyToMany = package.Relationships.OfType<ManyToManyRelationship>().ToDictionary(r => r.SchemaName!);
         manyToMany["xv_project_xv_tag"].IsCustomRelationship.Should().BeTrue();
         manyToMany["acme_project_tag"].IsCustomRelationship.Should().BeFalse();
         manyToMany["acme_project_tag_explicit"].IsCustomRelationship.Should().BeTrue();
@@ -626,7 +625,7 @@ public class CustomizationsReaderTests
     {
         var package = Read(d => AttributeElement(d, "xv_Name").Element("AutoNumberFormat")!.Value = "PRJ-{SEQNUM:5}");
 
-        var name = (StringAttributeMetadata)package.Entities.Single(e => e.LogicalName == "xv_project").Attributes.Single(a => a.LogicalName == "xv_name");
+        var name = (TextColumn)package.Entities.Single(e => e.LogicalName == "xv_project").Attributes!.Single(a => a.LogicalName == "xv_name");
         name.AutoNumberFormat.Should().Be("PRJ-{SEQNUM:5}");
     }
 
@@ -635,7 +634,7 @@ public class CustomizationsReaderTests
     {
         var package = Read(_ => { });
 
-        var name = (StringAttributeMetadata)package.Entities.Single(e => e.LogicalName == "xv_project").Attributes.Single(a => a.LogicalName == "xv_name");
+        var name = (TextColumn)package.Entities.Single(e => e.LogicalName == "xv_project").Attributes!.Single(a => a.LogicalName == "xv_name");
         name.AutoNumberFormat.Should().BeEmpty("an empty element removes the format of an existing column on import");
     }
 

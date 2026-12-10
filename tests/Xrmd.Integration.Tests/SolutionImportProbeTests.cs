@@ -149,10 +149,10 @@ public sealed class SolutionImportProbeTests(XrmdFixture fx, Xunit.Abstractions.
         return Encoding.UTF8.GetBytes(doc.ToString(SaveOptions.DisableFormatting));
     }
 
-    private static byte[] RealExport(string file) => File.ReadAllBytes(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", file));
+    internal static byte[] RealExport(string file) => File.ReadAllBytes(Path.Combine(System.AppContext.BaseDirectory, "fixtures", "solutions", "RealExports", file));
 
     /// <summary>The files the probes import, each with the name the golden gives it.</summary>
-    private static readonly Lazy<(string Name, byte[] File)[]> KnownFiles = new(() =>
+    internal static readonly Lazy<(string Name, byte[] File)[]> KnownFiles = new(() =>
     [
         ("s2g2unmanaged 1.0.0.0", UnmanagedFile()),
         ("s2g2unmanaged 1.0.0.0 without the field permission", UnmanagedWithoutFieldPermission()),

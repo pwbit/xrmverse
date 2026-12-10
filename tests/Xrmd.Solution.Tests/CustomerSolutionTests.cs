@@ -1,6 +1,6 @@
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.TestSupport;
 
 namespace Xrmd.Solution.Tests;
@@ -43,10 +43,10 @@ public class CustomerSolutionTests
         var package = Read();
 
         var lookup = package.Lookups.Single(l => l.EntityLogicalName == "xv_task" && l.LogicalName == Column);
-        lookup.AttributeType.Should().Be(AttributeTypeCode.Customer);
+        lookup.AttributeType.Should().Be(ColumnTypeCode.Customer);
         lookup.IsCustomAttribute.Should().BeTrue();
         lookup.Targets.Should().BeEquivalentTo("account", "contact");
-        package.Relationships.OfType<OneToManyRelationshipMetadata>().Where(r => r.ReferencingAttribute == Column && r.ReferencingEntity == "xv_task")
+        package.Relationships.OfType<OneToManyRelationship>().Where(r => r.ReferencingAttribute == Column && r.ReferencingEntity == "xv_task")
             .Select(r => (r.SchemaName, r.ReferencedEntity)).Should().BeEquivalentTo(
                 [("xv_project_xv_task_ProjectId", "account"), ("xv_task_ProjectId_contact", "contact")]);
     }
@@ -67,7 +67,7 @@ public class CustomerSolutionTests
         // Written then read again: the same two relationships and the same column.
         var (solution, customizations) = CustomizationsWriter.Write(package);
         var again = CustomizationsReader.Read(solution, customizations, CustomizationsWriter.Files(package));
-        again.Lookups.Single(l => l.EntityLogicalName == "xv_task" && l.LogicalName == Column).AttributeType.Should().Be(AttributeTypeCode.Customer);
+        again.Lookups.Single(l => l.EntityLogicalName == "xv_task" && l.LogicalName == Column).AttributeType.Should().Be(ColumnTypeCode.Customer);
         again.Lookups.Single(l => l.EntityLogicalName == "xv_task" && l.LogicalName == Column).Targets.Should().BeEquivalentTo("account", "contact");
         XmlNormalizer.Normalize(CustomizationsWriter.Write(again).Customizations).Should().Be(XmlNormalizer.Normalize(customizations));
     }

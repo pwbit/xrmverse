@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution;
 
@@ -17,8 +17,8 @@ public sealed record KeptXml(
     IReadOnlyList<XElement> Unsupported,
     IReadOnlyList<(string EntityLogicalName, XElement Xml)> EntityUnsupported,
     int? LanguageCode,
-    Label? SolutionNames,
-    Label? SolutionDescriptions,
+    LabelSet? SolutionNames,
+    LabelSet? SolutionDescriptions,
     XElement? Publisher,
     IReadOnlyDictionary<string, byte[]>? Files = null)
 {
@@ -67,21 +67,24 @@ public sealed record KeptXml(
         new("Files", (files ?? new Dictionary<string, byte[]>()).OrderBy(f => f.Key, StringComparer.Ordinal)
             .Select(f => new XElement("File", new XAttribute("path", f.Key), Convert.ToBase64String(f.Value))));
 
-    /// <summary>A label container (<c>&lt;LocalizedNames&gt;&lt;LocalizedName description=".." languagecode=".."/&gt;</c>).</summary>
-    public static XElement Labels(string container, string item, Label? label) =>
+    /// <summary>
+    /// A label container (<c>&lt;LocalizedNames&gt;&lt;LocalizedName description=".." languagecode=".."/&gt;</c>), read from model
+    /// metadata (S.2g2b, Decision 6).
+    /// </summary>
+    public static XElement Labels(string container, string item, LabelSet? label) =>
         new(container, (label?.LocalizedLabels ?? []).Where(l => !string.IsNullOrEmpty(l.Label)).Select(l =>
-            new XElement(item, new XAttribute("description", l.Label),
+            new XElement(item, new XAttribute("description", l.Label!),
                 new XAttribute("languagecode", l.LanguageCode.ToString(CultureInfo.InvariantCulture)))));
 
-    private static Label ReadLabels(XElement container, string item, int? baseLanguage)
+    private static LabelSet ReadLabels(XElement container, string item, int? baseLanguage)
     {
         var labels = container.Elements(item)
             .Select(e => (Text: (string?)e.Attribute("description"),
                 Language: int.TryParse((string?)e.Attribute("languagecode"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) ? l : (int?)null))
             .Where(l => !string.IsNullOrEmpty(l.Text) && l.Language is not null)
-            .Select(l => new LocalizedLabel(l.Text, l.Language!.Value))
-            .ToArray();
-        if (labels.Length == 0) return new Label();
-        return new Label(labels.FirstOrDefault(l => l.LanguageCode == baseLanguage) ?? labels[0], labels);
+            .Select(l => new LocalizedText { Label = l.Text, LanguageCode = l.Language!.Value })
+            .ToList();
+        if (labels.Count == 0) return new LabelSet();
+        return new LabelSet { LocalizedLabels = labels, UserLocalizedLabel = labels.FirstOrDefault(l => l.LanguageCode == baseLanguage) ?? labels[0] };
     }
 }

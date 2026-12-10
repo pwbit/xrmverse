@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Solution.Layers;
 
@@ -134,7 +134,7 @@ public static class LayerPayload
             }
             case ComponentType.EntityRelationship:
             {
-                if (package.Relationships.OfType<OneToManyRelationshipMetadata>()
+                if (package.Relationships.OfType<OneToManyRelationship>()
                         .FirstOrDefault(r => string.Equals(r.SchemaName, key, StringComparison.OrdinalIgnoreCase)) is { } oneToMany
                     && Source(package, ComponentType.Attribute, $"{oneToMany.ReferencingEntity}.{oneToMany.ReferencingAttribute}") is { } lookup)
                 {
@@ -394,19 +394,19 @@ public static class LayerPayload
         var self = attributes.FirstOrDefault(a => a.LogicalName == attribute);
         foreach (var other in attributes.Where(a => a.LogicalName != attribute))
         {
-            if (self is MoneyAttributeMetadata && other is MoneyAttributeMetadata
+            if (self is MoneyColumn && other is MoneyColumn
                 && (other.LogicalName == attribute + TypeMapping.BaseColumnSuffix || attribute == other.LogicalName + TypeMapping.BaseColumnSuffix))
-                yield return other.LogicalName;
+                yield return other.LogicalName!;
             else if (other.AttributeOf == attribute || (self?.AttributeOf is { } main && (other.LogicalName == main || other.AttributeOf == main)))
-                yield return other.LogicalName;
+                yield return other.LogicalName!;
         }
     }
 
     /// <summary>The one-to-many relationships of the lookup <paramref name="entity"/>.<paramref name="attribute"/> in the package.</summary>
     private static List<XElement> LookupRelationships(SolutionPackage package, string entity, string attribute) =>
-        package.Relationships.OfType<OneToManyRelationshipMetadata>()
+        package.Relationships.OfType<OneToManyRelationship>()
             .Where(r => r.ReferencingEntity == entity && r.ReferencingAttribute == attribute)
-            .Select(r => Source(package, ComponentType.EntityRelationship, r.SchemaName))
+            .Select(r => Source(package, ComponentType.EntityRelationship, r.SchemaName!))
             .Where(s => s is not null)
             .Select(s => new XElement(s!.SourceXml))
             .ToList();

@@ -153,13 +153,6 @@ public static partial class RollupColumnRules
         ArgumentNullException.ThrowIfNull(relationships);
         return DependentsOfTable(entity, SdkTwin.Model(all).ToList(), rollups, SdkTwin.Model(relationships));
     }
-
-    /// <summary>The SDK twin of <see cref="DataTypeNotValid(ColumnDefinition, string)"/>.</summary>
-    public static Xrmd.Core.Errors.XrmdFaultException DataTypeNotValid(AttributeMetadata a, string where)
-    {
-        ArgumentNullException.ThrowIfNull(a);
-        return DataTypeNotValid(SdkTwin.Model(a), where);
-    }
 }
 
 /// <summary>The SDK twins of <see cref="RollupColumns"/> (S.2b2; removed with the SDK view, S.2i).</summary>

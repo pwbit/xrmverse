@@ -3,7 +3,7 @@
 What `tests/Xrmd.Integration.Tests/SolutionImportProbeTests.cs` saw of the solution import: what each import answers and leaves
 behind it in an organization on the Microsoft SDK (`import.txt`) and in one on the xrmverse SDK (`import-sdk-free.txt`), and
 what the importer hands the core and the metadata store (`core-calls.txt`, `store-calls.txt`). They were captured on the code
-before the importer's row writes move onto the model (plan S.2g2a). Later tasks keep these files byte-identical. The same
+before the importer's row writes move onto the model (plan S.2g2a). S.2g2b and S.2g2c keep these files byte-identical. The same
 write-if-missing rule applies as in the other golden directories: a missing file is written once and the test fails, and an
 existing file is never rewritten. `.gitattributes` turns off line-ending conversion for this directory and for the probe's
 solution sources.

@@ -31,20 +31,20 @@ public sealed class MigrationDiffSolutionTests(XrmdFixture fx) : IDisposable
 
     private MigrationPhaseHarness Host() => new(fx.WithOwnDatabase(b => b.UseSetting("Pipeline:AsyncWorkerEnabled", "true")), fx);
 
-    private static async Task<SourceSchema> SchemaAsync(string package)
+    internal static async Task<SourceSchema> SchemaAsync(string package)
     {
         using var reader = Xrmd.Migration.Packaging.PackageReader.Open(package, Passphrase);
         return await SourceSchema.LoadAsync(reader, default);
     }
 
-    private static MigrationPlan Decide(MigrationPlan plan, Func<PlanComponent, bool?> decide) =>
+    internal static MigrationPlan Decide(MigrationPlan plan, Func<PlanComponent, bool?> decide) =>
         plan with { Components = [.. plan.Components.Select(c => c with { Create = decide(c) })] };
 
     private static async Task ImportAsync(MigrationPhaseHarness h, XrmdFixture fx, byte[] zip) =>
         await TestServices.NewOrganizationService(h.App.Services, fx.AdminObjectId)
             .ExecuteAsync(new ImportSolutionRequest { CustomizationFile = zip, ImportJobId = Guid.NewGuid() });
 
-    private static IMetadataStore Store(MigrationPhaseHarness h) => h.App.Services.GetRequiredService<IMetadataStore>();
+    internal static IMetadataStore Store(MigrationPhaseHarness h) => h.App.Services.GetRequiredService<IMetadataStore>();
 
     [Fact]
     public async Task Diff_solution_imports_and_completes_the_target()

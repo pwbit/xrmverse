@@ -255,7 +255,7 @@ public class CustomizationsWriterTests
 
         // The value the exporter computes and puts on the copy is the one written.
         var computed = CustomizationsReader.Read(solution, customizations, files);
-        computed.Entities.Single(e => e.LogicalName == "xv_tag").CanChangeTrackingBeEnabled = new BooleanManagedProperty(false);
+        computed.Entities.Single(e => e.LogicalName == "xv_tag").CanChangeTrackingBeEnabled = ModelTwin.Of(new BooleanManagedProperty(false));
         Info(CustomizationsWriter.Write(computed).Customizations, "xv_Tag").Element("CanChangeTrackingBeEnabled")!.Value.Should().Be("0");
 
         // And it reads back.
@@ -269,7 +269,7 @@ public class CustomizationsWriterTests
     {
         var (solution, customizations, files) = Fixture();
         var package = CustomizationsReader.Read(solution, customizations, files);
-        package.Entities.Single(e => e.LogicalName == "xv_task").IsDuplicateDetectionEnabled = new BooleanManagedProperty(true);
+        package.Entities.Single(e => e.LogicalName == "xv_task").IsDuplicateDetectionEnabled = ModelTwin.Of(new BooleanManagedProperty(true));
         package.Entities.Single(e => e.LogicalName == "xv_tag").IsDuplicateDetectionEnabled = null;
         XElement Info(XDocument d, string name) => d.Descendants("entity").Single(e => (string?)e.Attribute("Name") == name);
 

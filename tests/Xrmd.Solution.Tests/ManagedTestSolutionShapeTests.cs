@@ -33,9 +33,9 @@ public class ManagedTestSolutionShapeTests
         var table = package.Entities.Should().ContainSingle().Subject;
         table.LogicalName.Should().Be("xm_item");
         table.PrimaryNameAttribute.Should().Be("xm_name");
-        table.Attributes.Select(a => a.LogicalName).Should().BeEquivalentTo("xm_itemid", "xm_name", "xm_code", "xm_legacy");
-        table.Attributes.Single(a => a.LogicalName == "xm_code").DisplayName.UserLocalizedLabel.Label.Should().Be("Code");
-        ((Microsoft.Xrm.Sdk.Metadata.StringAttributeMetadata)table.Attributes.Single(a => a.LogicalName == "xm_code")).MaxLength.Should().Be(100);
+        table.Attributes!.Select(a => a.LogicalName).Should().BeEquivalentTo("xm_itemid", "xm_name", "xm_code", "xm_legacy");
+        table.Attributes!.Single(a => a.LogicalName == "xm_code").DisplayName!.UserLocalizedLabel!.Label.Should().Be("Code");
+        ((Xrmd.Model.Metadata.TextColumn)table.Attributes!.Single(a => a.LogicalName == "xm_code")).MaxLength.Should().Be(100);
 
         package.OptionSets.Should().ContainSingle(o => o.Name == "xm_status");
         package.Roles.Should().ContainSingle(r => r.Name == "xm_reader").Which.Privileges.Should().ContainSingle();
@@ -93,14 +93,14 @@ public class ManagedTestSolutionShapeTests
         var v2 = Read(ManagedTestSolution.V2);
         v2.Solution.Version.Should().Be("2.0.0.0");
         var table = v2.Entities.Single();
-        table.Attributes.Select(a => a.LogicalName).Should().BeEquivalentTo("xm_itemid", "xm_name", "xm_code", "xm_extra");
-        table.Attributes.Single(a => a.LogicalName == "xm_name").DisplayName.UserLocalizedLabel.Label.Should().Be("Title");
+        table.Attributes!.Select(a => a.LogicalName).Should().BeEquivalentTo("xm_itemid", "xm_name", "xm_code", "xm_extra");
+        table.Attributes!.Single(a => a.LogicalName == "xm_name").DisplayName!.UserLocalizedLabel!.Label.Should().Be("Title");
         v2.Roles.Should().BeEmpty();
         v2.Steps.Should().ContainSingle();
 
         var other = Read(ManagedTestSolution.Other);
         other.Solution.UniqueName.Should().Be("xm_other");
-        other.Entities.Single().Attributes.Single(a => a.LogicalName == "xm_code").DisplayName.UserLocalizedLabel.Label.Should().Be("Code (other)");
+        other.Entities.Single().Attributes!.Single(a => a.LogicalName == "xm_code").DisplayName!.UserLocalizedLabel!.Label.Should().Be("Code (other)");
 
         // The same component has the same ids in every build.
         Read(ManagedTestSolution.V1).Steps.Single().Id.Should().Be(v2.Steps.Single().Id);

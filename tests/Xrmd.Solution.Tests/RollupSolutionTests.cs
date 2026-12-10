@@ -1,7 +1,7 @@
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
@@ -39,8 +39,8 @@ public class RollupSolutionTests
     private static XElement Element(XDocument customizations, string logicalName) =>
         customizations.Descendants("attribute").Single(a => a.Element("LogicalName")?.Value == logicalName);
 
-    private static AttributeMetadata Column(SolutionPackage package, string column) =>
-        package.Entities.Single(e => e.LogicalName == "account").Attributes.Single(a => a.LogicalName == column);
+    private static ColumnDefinition Column(SolutionPackage package, string column) =>
+        package.Entities.Single(e => e.LogicalName == "account").Attributes!.Single(a => a.LogicalName == column);
 
     /// <summary>The element without whitespace-only text (indentation) and the children <paramref name="without"/> names, as one line.</summary>
     private static string Canonical(XElement element, params string[] without)
@@ -68,20 +68,20 @@ public class RollupSolutionTests
             package.Sources![Layers.LayerPayload.Key(ComponentType.Attribute, $"account.{name}")].Files.Keys
                 .Should().Equal($"Formulas/account-{name}.xaml");
         }
-        Column(package, "xrmv_ordertotal").Should().BeOfType<DecimalAttributeMetadata>();
-        Column(package, "xrmv_ordercount").Should().BeOfType<IntegerAttributeMetadata>();
-        Column(package, "xrmv_lastorder").Should().BeOfType<DateTimeAttributeMetadata>();
-        Column(package, "xrmv_treebudget").Should().BeOfType<MoneyAttributeMetadata>();
+        Column(package, "xrmv_ordertotal").Should().BeOfType<DecimalColumn>();
+        Column(package, "xrmv_ordercount").Should().BeOfType<IntegerColumn>();
+        Column(package, "xrmv_lastorder").Should().BeOfType<DateTimeColumn>();
+        Column(package, "xrmv_treebudget").Should().BeOfType<MoneyColumn>();
 
         // The _base of the Currency rollup is read as the generated base, not as a rollup of its own.
-        var treeBase = Column(package, "xrmv_treebudget_base").Should().BeOfType<MoneyAttributeMetadata>().Subject;
+        var treeBase = Column(package, "xrmv_treebudget_base").Should().BeOfType<MoneyColumn>().Subject;
         treeBase.IsBaseCurrency.Should().BeTrue();
         (treeBase.SourceType ?? 0).Should().Be(0, "the server generates it with its money column");
         ComputedColumnRules.FormulaOf(treeBase).Should().BeNull();
 
         // No companion is read: the export has none, the server generates them.
         package.Entities.Single(e => e.LogicalName == "account").Attributes
-            .Should().NotContain(a => a.LogicalName.EndsWith("_date", StringComparison.Ordinal) || a.LogicalName.EndsWith("_state", StringComparison.Ordinal));
+            .Should().NotContain(a => a.LogicalName!.EndsWith("_date", StringComparison.Ordinal) || a.LogicalName!.EndsWith("_state", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class RollupSolutionTests
         var account = package.Entities.Single(e => e.LogicalName == "account");
         var tree = Column(package, "xrmv_treebudget");
         tree.MetadataId = Guid.NewGuid();
-        account.SetAttributes([.. account.Attributes, .. RollupColumns.Companions(tree)]);
+        account.SetAttributes([.. account.Attributes!, .. RollupColumns.Companions(tree)]);
         var created = package with { Unmodelled = unmodelled };
 
         var (_, customizations) = CustomizationsWriter.Write(created);
@@ -231,6 +231,6 @@ public class RollupSolutionTests
         // What xrmverse writes is read back the same way.
         var reread = CustomizationsReader.Read(CustomizationsWriter.Write(created).Solution, customizations, CustomizationsWriter.Files(created));
         Column(reread, "xrmv_treebudget").SourceType.Should().Be(RollupColumns.Rollup);
-        Column(reread, "xrmv_treebudget_base").Should().BeOfType<MoneyAttributeMetadata>().Which.IsBaseCurrency.Should().BeTrue();
+        Column(reread, "xrmv_treebudget_base").Should().BeOfType<MoneyColumn>().Which.IsBaseCurrency.Should().BeTrue();
     }
 }

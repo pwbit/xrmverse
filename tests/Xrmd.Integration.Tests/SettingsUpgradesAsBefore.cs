@@ -116,6 +116,20 @@ internal static class SettingsUpgradesAsBefore
         return selection;
     }
 
+    // ---- the (On, Allowed) tuple of the three upgrades that read it, for the twin comparison ---------------------------------------------
+
+    /// <summary>For each table: on (as <c>AccessTeamSettingsUpgrade.Candidates</c> has it), and allowed (<c>AllowsAccessTeams(ownership) &amp;&amp; IsIntersect != true</c>, l. 47).</summary>
+    internal static List<(string Table, bool On, bool Allowed)> AccessTeamsState(IMetadataStore store) =>
+        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.AutoCreateAccessTeams == true, AllowsAccessTeams(e.OwnershipType) && e.IsIntersect != true))];
+
+    /// <summary>For each table: on, and allowed (<c>!on &amp;&amp; ChangeTrackingSchema.CanBeEnabled</c>, l. 49).</summary>
+    internal static List<(string Table, bool On, bool Allowed)> ChangeTrackingState(IMetadataStore store) =>
+        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.ChangeTrackingEnabled == true, e.ChangeTrackingEnabled != true && ChangeTrackingSchema.CanBeEnabled(e)))];
+
+    /// <summary>For each table: on, and allowed (<c>!on &amp;&amp; DuplicateDetectionSchema.CanBeEnabled</c>, l. 46).</summary>
+    internal static List<(string Table, bool On, bool Allowed)> DuplicateDetectionState(IMetadataStore store) =>
+        [.. store.GetAllEntities().Select(e => (e.LogicalName, e.IsDuplicateDetectionEnabled?.Value == true, e.IsDuplicateDetectionEnabled?.Value != true && DuplicateDetectionSchema.CanBeEnabled(e)))];
+
     // ---- CurrencyColumnsUpgrade ----------------------------------------------------------------------------------------------------
 
     /// <summary>The tables <c>CurrencyColumnsUpgrade.EnsureAsync</c> upgrades (l. 39–43), verbatim.</summary>

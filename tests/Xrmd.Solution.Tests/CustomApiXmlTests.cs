@@ -110,7 +110,7 @@ public class CustomApiXmlTests
         lines.IsOptional.Should().BeTrue();
         lines.Name.Should().Be("op365_RegisterGoodsReceipt.Lines");
         receipt.ResponseProperties.Single(p => p.UniqueName == "GoodsReceiptId").Type.Should().Be(12);
-        receipt.DisplayName.LocalizedLabels.Single(l => l.LanguageCode == 1031).Label.Should().Be("Wareneingang erfassen");
+        receipt.DisplayName.LocalizedLabels!.Single(l => l.LanguageCode == 1031).Label.Should().Be("Wareneingang erfassen");
         receipt.DisplayName.UserLocalizedLabel!.Label.Should().Be("Register Goods Receipt");
         receipt.Description.LocalizedLabels.Should().HaveCount(4);
 
@@ -263,9 +263,9 @@ public class CustomApiXmlTests
             CustomApis =
             [
                 new PackageCustomApi("xv_Fresh", "Fresh", 1, "xv_project", 0, false, false, false, null, new Guid("5d2b7e0c-1a07-4f57-9a43-3c6f1d2a8b1e"),
-                    Label("Fresh one"), Label("Made in xrmverse"),
-                    [new PackageCustomApiField("Count", "xv_Fresh.Count", 7, null, true, Label("Count"), Label("How many"), null)],
-                    [new PackageCustomApiField("Result", "xv_Fresh.Result", 10, null, null, Label("Result"), new Microsoft.Xrm.Sdk.Label(), null)],
+                    ModelTwin.Of(Label("Fresh one")), ModelTwin.Of(Label("Made in xrmverse")),
+                    [new PackageCustomApiField("Count", "xv_Fresh.Count", 7, null, true, ModelTwin.Of(Label("Count")), ModelTwin.Of(Label("How many")), null)],
+                    [new PackageCustomApiField("Result", "xv_Fresh.Result", 10, null, null, ModelTwin.Of(Label("Result")), ModelTwin.Of(new Microsoft.Xrm.Sdk.Label()), null)],
                     null),
             ],
         };

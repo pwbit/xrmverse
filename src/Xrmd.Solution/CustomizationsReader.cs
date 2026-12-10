@@ -1,10 +1,9 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Security;
 
 namespace Xrmd.Solution;
@@ -138,16 +137,16 @@ public static class CustomizationsReader
             ? part.Descendants().Any(e => !EmptyRibbonSkeleton.Contains(e.Name.LocalName) || !string.IsNullOrWhiteSpace(e.Value))
             : part.HasElements;
 
-    /// <summary>The state of one read of <c>customizations.xml</c>.</summary>
+    /// <summary>The state of one read of <c>customizations.xml</c>: model metadata, built directly (S.2g2b, Decision 5).</summary>
     private sealed class Reader(int languageCode, string publisherPrefix, IReadOnlyDictionary<string, byte[]> files)
     {
-        public List<EntityMetadata> Entities { get; } = [];
-        public List<LookupAttributeMetadata> Lookups { get; } = [];
-        public List<RelationshipMetadataBase> Relationships { get; } = [];
+        public List<TableDefinition> Entities { get; } = [];
+        public List<LookupColumn> Lookups { get; } = [];
+        public List<RelationshipDefinition> Relationships { get; } = [];
         public Dictionary<string, XElement> RelationshipMenus { get; } = new(StringComparer.OrdinalIgnoreCase);
-        public Dictionary<string, Label> RelationshipDescriptions { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, LabelSet> RelationshipDescriptions { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<(int Type, string Key), XElement> Unmodelled { get; } = new();
-        public List<OptionSetMetadataBase> OptionSets { get; } = [];
+        public List<ChoiceSetBase> OptionSets { get; } = [];
         public List<PackageRole> Roles { get; } = [];
         public List<PackageFieldSecurityProfile> FieldSecurityProfiles { get; } = [];
         public List<OpaqueComponent> Opaque { get; } = [];
@@ -182,14 +181,14 @@ public static class CustomizationsReader
         /// <c>FormulaDefinitions.yaml</c> (<see cref="FormulaFiles.Write"/>) at that file's path, for any other column the file its
         /// <c>FormulaDefinitionFileName</c> names (<see cref="FileOf"/>).
         /// </summary>
-        private IReadOnlyDictionary<string, byte[]> FormulaFileOf(XElement element, AttributeMetadata attribute)
+        private IReadOnlyDictionary<string, byte[]> FormulaFileOf(XElement element, ColumnDefinition attribute)
         {
             if (attribute.SourceType != ComputedColumnRules.Formula || ComputedColumnRules.FormulaOf(attribute) is not { } formula)
                 return FileOf(element, "FormulaDefinitionFileName");
             var path = ((string?)element.Element("FormulaDefinitionFileName") ?? "").Trim().Replace('\\', '/').TrimStart('/');
             return new Dictionary<string, byte[]>
             {
-                [path] = new System.Text.UTF8Encoding(false).GetBytes(FormulaFiles.Write([(attribute.LogicalName, formula)])),
+                [path] = new System.Text.UTF8Encoding(false).GetBytes(FormulaFiles.Write([(attribute.LogicalName!, formula)])),
             };
         }
 
@@ -354,7 +353,7 @@ public static class CustomizationsReader
                 Unmodelled[UnmodelledXml.RelationshipKey(name)] = UnmodelledXml.Capture(relationship, UnmodelledXml.RelationshipShape);
                 if (MenuXml(relationship) is { } menu) RelationshipMenus[name] = menu;
                 var description = Labels(relationship.Element("RelationshipDescription")?.Element("Descriptions"), "Description", languageCode);
-                if (description.LocalizedLabels.Count > 0) RelationshipDescriptions[name] = description;
+                if (description.LocalizedLabels!.Count > 0) RelationshipDescriptions[name] = description;
             }
             ResolveLookupTargets();
         }
@@ -371,7 +370,7 @@ public static class CustomizationsReader
                                  ?? throw Invalid("customizations.xml: an Entity has no name.");
                 var logicalName = schemaName.ToLowerInvariant();
 
-                var metadata = new EntityMetadata
+                var metadata = new TableDefinition
                 {
                     LogicalName = logicalName,
                     SchemaName = schemaName,
@@ -390,20 +389,20 @@ public static class CustomizationsReader
                     HasNotes = Bool(info, "HasRelatedNotes"),
                     HasActivities = Bool(info, "HasRelatedActivities"),
                     // Duplicate detection (plan 2.15, ruling D18): null when the file has no element.
-                    IsDuplicateDetectionEnabled = Bool(info, "IsDuplicateCheckSupported") is { } duplicates ? new BooleanManagedProperty(duplicates) : null,
+                    IsDuplicateDetectionEnabled = Bool(info, "IsDuplicateCheckSupported") is { } duplicates ? ModelFactory.Flag(duplicates) : null,
                     // Queues (plan 4.1a): null when the file has no element (an absent one is false, as the notes flag).
-                    IsValidForQueue = Bool(info, "IsValidForQueue") is { } queues ? new BooleanManagedProperty(queues) : null,
+                    IsValidForQueue = Bool(info, "IsValidForQueue") is { } queues ? ModelFactory.Flag(queues) : null,
                 };
                 if (metadata.IsActivity == true) metadata.ActivityTypeMask = Int(info, "ActivityTypeMask");
                 // Auditing: the table's setting and whether it can change (a table without them gets the defaults of a created one).
                 if (Bool(info, "IsAuditEnabled") is not null || Bool(info, "CanModifyAuditSettings") is not null)
-                    metadata.IsAuditEnabled = AuditDefaults.Managed(Bool(info, "IsAuditEnabled") ?? false, Bool(info, "CanModifyAuditSettings") ?? true);
+                    metadata.IsAuditEnabled = AuditDefaults.ManagedFlag(Bool(info, "IsAuditEnabled") ?? false, Bool(info, "CanModifyAuditSettings") ?? true);
 
                 // What xrmverse does not model, kept for the export as the file has it.
                 Unmodelled[UnmodelledXml.EntityKey(logicalName)] = UnmodelledXml.Capture(info, UnmodelledXml.EntityShape);
                 Source(ComponentType.Entity, logicalName, entity);
 
-                var attributes = new List<AttributeMetadata>();
+                var attributes = new List<ColumnDefinition>();
                 var rollupCompanions = RollupCompanionsOf(info);
                 foreach (var element in info.Element("attributes")?.Elements("attribute") ?? [])
                 {
@@ -414,22 +413,22 @@ public static class CustomizationsReader
                     // The columns an activity gets from the platform (plan 2.11 A2, the party lists, activityid) are its system
                     // columns, whatever the file says: the import derives them (A19).
                     if (metadata.IsActivity == true && ActivitySchema.IsGeneratedActivityAttribute(attribute.LogicalName))
-                        SdkProperty.Set(attribute, nameof(AttributeMetadata.IsCustomAttribute), false);
-                    Unmodelled[UnmodelledXml.AttributeKey(logicalName, attribute.LogicalName)] = UnmodelledXml.Capture(element, UnmodelledXml.AttributeShape);
+                        attribute.IsCustomAttribute = false;
+                    Unmodelled[UnmodelledXml.AttributeKey(logicalName, attribute.LogicalName!)] = UnmodelledXml.Capture(element, UnmodelledXml.AttributeShape);
                     // A calculated or rollup column's source carries its formula file (a layer payload restores it with the column); a
                     // formula column's carries only its own line of its table's file, so that layers of several solutions combine.
                     Source(ComponentType.Attribute, $"{logicalName}.{attribute.LogicalName}", element, FormulaFileOf(element, attribute),
                         entity: logicalName);
-                    if (attribute.IsPrimaryId == true) SdkProperty.Set(metadata, nameof(EntityMetadata.PrimaryIdAttribute), attribute.LogicalName);
-                    if (attribute.IsPrimaryName == true) SdkProperty.Set(metadata, nameof(EntityMetadata.PrimaryNameAttribute), attribute.LogicalName);
-                    if (attribute is LookupAttributeMetadata lookup) Lookups.Add(lookup);
+                    if (attribute.IsPrimaryId == true) metadata.PrimaryIdAttribute = attribute.LogicalName;
+                    if (attribute.IsPrimaryName == true) metadata.PrimaryNameAttribute = attribute.LogicalName;
+                    if (attribute is LookupColumn lookup) Lookups.Add(lookup);
                     else attributes.Add(attribute);
                 }
 
                 MarkBaseCurrencyAttributes(attributes);
                 CheckComputedBases(logicalName, info, attributes);
                 MarkFileCompanions(attributes);
-                if (attributes.OfType<ImageAttributeMetadata>().Where(i => i.IsPrimaryImage == true).Select(i => i.LogicalName).ToList() is { Count: > 1 } primaries)
+                if (attributes.OfType<ImageColumn>().Where(i => i.IsPrimaryImage == true).Select(i => i.LogicalName).ToList() is { Count: > 1 } primaries)
                     throw Invalid($"Entity '{logicalName}' has more than one primary image ({string.Join(", ", primaries)}): a table has one primary image.");
                 metadata.SetAttributes(attributes);
                 Entities.Add(metadata);
@@ -472,15 +471,15 @@ public static class CustomizationsReader
             "Name", "EntityInfo", "FormXml", "SavedQueries", "Visualizations",
         };
 
-        private static OwnershipTypes? Ownership(string entity, string? mask) => mask switch
+        private static TableOwnership? Ownership(string entity, string? mask) => mask switch
         {
             null => null,
-            "UserOwned" => OwnershipTypes.UserOwned,
-            "TeamOwned" => OwnershipTypes.TeamOwned,
-            "OrgOwned" or "OrganizationOwned" => OwnershipTypes.OrganizationOwned,
-            "BusinessOwned" => OwnershipTypes.BusinessOwned,
-            "BusinessParented" => OwnershipTypes.BusinessParented,
-            "None" => OwnershipTypes.None,
+            "UserOwned" => TableOwnership.UserOwned,
+            "TeamOwned" => TableOwnership.TeamOwned,
+            "OrgOwned" or "OrganizationOwned" => TableOwnership.OrganizationOwned,
+            "BusinessOwned" => TableOwnership.BusinessOwned,
+            "BusinessParented" => TableOwnership.BusinessParented,
+            "None" => TableOwnership.None,
             _ => throw Invalid($"Entity '{entity}' has the ownership '{mask}', which xrmverse does not support."),
         };
 
@@ -489,7 +488,7 @@ public static class CustomizationsReader
         /// <see cref="SkippedAttributes"/>: the platform owns it). With <paramref name="activity"/> (the table is an activity), the
         /// system party lists and EntityName columns are read.
         /// </summary>
-        private AttributeMetadata? Attribute(string entity, XElement element, bool activity = false)
+        private ColumnDefinition? Attribute(string entity, XElement element, bool activity = false)
         {
             var schemaName = NonEmpty((string?)element.Attribute("PhysicalName")) ?? Value(element, "Name");
             var logicalName = (Value(element, "LogicalName") ?? Value(element, "Name") ?? schemaName)?.ToLowerInvariant()
@@ -506,95 +505,96 @@ public static class CustomizationsReader
             if (!string.IsNullOrEmpty(autoNumber) && !string.Equals(type, "nvarchar", StringComparison.OrdinalIgnoreCase))
                 throw Invalid($"Attribute '{entity}.{logicalName}' of type '{type}' has an AutoNumberFormat: only a string column can have one.");
 
-            AttributeMetadata? attribute = type.ToLowerInvariant() switch
+            // Each column type builds its model twin, whose constructor sets the type code and type name (S.2g2b, Decision 5).
+            ColumnDefinition? attribute = type.ToLowerInvariant() switch
             {
-                "primarykey" or "uniqueidentifier" => new UniqueIdentifierAttributeMetadata(),
-                "nvarchar" => new StringAttributeMetadata
+                "primarykey" or "uniqueidentifier" => new UniqueIdentifierColumn(),
+                "nvarchar" => new TextColumn
                 {
                     MaxLength = Int(element, "MaxLength"),
-                    Format = EnumValue<StringFormat>(element, "Format", where),
+                    Format = EnumValue<TextDisplayFormat>(element, "Format", where),
                     AutoNumberFormat = autoNumber,
                 },
-                "ntext" => new MemoAttributeMetadata
+                "ntext" => new MemoColumn
                 {
                     MaxLength = Int(element, "MaxLength"),
-                    Format = EnumValue<StringFormat>(element, "Format", where),
+                    Format = EnumValue<TextDisplayFormat>(element, "Format", where),
                 },
-                "int" => new IntegerAttributeMetadata
+                "int" => new IntegerColumn
                 {
                     MinValue = Int(element, "MinValue"),
                     MaxValue = Int(element, "MaxValue"),
-                    Format = EnumValue<IntegerFormat>(element, "Format", where),
+                    Format = EnumValue<IntegerDisplayFormat>(element, "Format", where),
                 },
-                "bigint" => new BigIntAttributeMetadata(), // its range is fixed: MinValue/MaxValue are read-only in the SDK
-                "decimal" => new DecimalAttributeMetadata
+                "bigint" => new BigIntColumn(), // its range is fixed: a file's MinValue/MaxValue are not read
+                "decimal" => new DecimalColumn
                 {
                     MinValue = Decimal(element, "MinValue"),
                     MaxValue = Decimal(element, "MaxValue"),
                     Precision = Int(element, "Accuracy"),
                 },
-                "float" => new DoubleAttributeMetadata
+                "float" => new DoubleColumn
                 {
                     MinValue = Double(element, "MinValue"),
                     MaxValue = Double(element, "MaxValue"),
                     Precision = Int(element, "Accuracy"),
                 },
-                "money" => new MoneyAttributeMetadata
+                "money" => new MoneyColumn
                 {
                     MinValue = Double(element, "MinValue"),
                     MaxValue = Double(element, "MaxValue"),
                     Precision = Int(element, "Accuracy"),
                     PrecisionSource = Int(element, "AccuracySource"),
                 },
-                "bit" => new BooleanAttributeMetadata
+                "bit" => new BooleanColumn
                 {
                     DefaultValue = Int(element, "AppDefaultValue") is { } value ? value == 1 : null,
                     OptionSet = element.Element("optionset") is { } bit ? BooleanOptionSet(bit, isGlobal: false) : null,
                 },
-                "datetime" => new DateTimeAttributeMetadata
+                "datetime" => new DateTimeColumn
                 {
                     Format = Value(element, "Format")?.ToLowerInvariant() switch
                     {
                         null => null,
-                        "date" or "dateonly" => DateTimeFormat.DateOnly,
-                        "datetime" or "dateandtime" => DateTimeFormat.DateAndTime,
+                        "date" or "dateonly" => DateTimeDisplayFormat.DateOnly,
+                        "datetime" or "dateandtime" => DateTimeDisplayFormat.DateAndTime,
                         var other => throw Invalid($"The {where} has the format '{other}', which xrmverse does not support."),
                     },
                     DateTimeBehavior = Int(element, "Behavior") switch
                     {
                         null => null,
-                        1 => DateTimeBehavior.UserLocal,
-                        2 => DateTimeBehavior.DateOnly,
-                        3 => DateTimeBehavior.TimeZoneIndependent,
+                        1 => ModelFactory.Behavior(DateTimeBehaviors.UserLocal),
+                        2 => ModelFactory.Behavior(DateTimeBehaviors.DateOnly),
+                        3 => ModelFactory.Behavior(DateTimeBehaviors.TimeZoneIndependent),
                         var other => throw Invalid($"The {where} has the behavior {other}, which xrmverse does not support."),
                     },
                 },
-                "picklist" => new PicklistAttributeMetadata { OptionSet = AttributeOptionSet(element), DefaultFormValue = DefaultOption(element) },
-                "multiselectpicklist" => new MultiSelectPicklistAttributeMetadata
+                "picklist" => new ChoiceColumn { OptionSet = AttributeOptionSet(element), DefaultFormValue = DefaultOption(element) },
+                "multiselectpicklist" => new MultiChoiceColumn
                 {
                     OptionSet = AttributeOptionSet(element),
                     DefaultFormValue = DefaultOption(element),
                 },
-                "state" => new StateAttributeMetadata { OptionSet = AttributeOptionSet(element) },
-                "status" => new StatusAttributeMetadata { OptionSet = AttributeOptionSet(element) },
-                "file" => new FileAttributeMetadata { MaxSizeInKB = Int(element, "MaxSizeInKB") },
+                "state" => new StateColumn { OptionSet = AttributeOptionSet(element) },
+                "status" => new StatusColumn { OptionSet = AttributeOptionSet(element) },
+                "file" => new FileColumn { MaxSizeInKB = Int(element, "MaxSizeInKB") },
                 "image" when ThumbnailSide(element, "MaxHeight") is { } side and not FileColumns.ThumbnailSize
                     => throw Invalid($"The {where} has MaxHeight {side}: thumbnails are always {FileColumns.ThumbnailSize}x{FileColumns.ThumbnailSize}."),
                 "image" when ThumbnailSide(element, "MaxWidth") is { } side and not FileColumns.ThumbnailSize
                     => throw Invalid($"The {where} has MaxWidth {side}: thumbnails are always {FileColumns.ThumbnailSize}x{FileColumns.ThumbnailSize}."),
-                "image" => new ImageAttributeMetadata
+                "image" => new ImageColumn
                 {
                     MaxSizeInKB = Int(element, "MaxSizeInKB"),
                     CanStoreFullImage = Bool(element, "CanStoreFullImage"),
                     IsPrimaryImage = Bool(element, "IsPrimaryImage"),
                 },
-                "lookup" => new LookupAttributeMetadata(),
-                "customer" => Lookup(AttributeTypeCode.Customer, AttributeTypeDisplayName.CustomerType),
-                "owner" => Lookup(AttributeTypeCode.Owner, AttributeTypeDisplayName.OwnerType, "systemuser", "team"),
+                "lookup" => new LookupColumn(),
+                "customer" => Lookup(ColumnTypeCode.Customer, "CustomerType"),
+                "owner" => Lookup(ColumnTypeCode.Owner, "OwnerType", "systemuser", "team"),
                 // The system party lists and EntityName columns of an activity table (plan 2.11): read so that the import can
                 // compare them with the ones the server derives (ruling Z5); of any other table they stay skipped.
-                "partylist" when activity && !isCustom => Lookup(AttributeTypeCode.PartyList, AttributeTypeDisplayName.PartyListType),
-                "entityname" when activity && !isCustom => new EntityNameAttributeMetadata(),
+                "partylist" when activity && !isCustom => Lookup(ColumnTypeCode.PartyList, "PartyListType"),
+                "entityname" when activity && !isCustom => new EntityNameColumn(),
                 _ => null,
             };
             if (attribute is null)
@@ -609,17 +609,15 @@ public static class CustomizationsReader
             if (formulaFile is not null) ReadFormula(entity, attribute, formulaFile, Int(element, "SourceType") ?? 0);
             attribute.DisplayName = Labels(element.Element("displaynames"), "displayname", languageCode);
             attribute.Description = Labels(element.Element("Descriptions"), "Description", languageCode);
-            attribute.RequiredLevel = new AttributeRequiredLevelManagedProperty(RequiredLevel(where, Value(element, "RequiredLevel")));
+            attribute.RequiredLevel = ModelFactory.Required(RequiredLevel(where, Value(element, "RequiredLevel")));
             attribute.IsValidForCreate = Bool(element, "ValidForCreateApi");
             attribute.IsValidForUpdate = Bool(element, "ValidForUpdateApi");
             attribute.IsSecured = Bool(element, "IsSecured");
-            if (Bool(element, "IsAuditEnabled") is { } audited) attribute.IsAuditEnabled = AuditDefaults.Managed(audited);
-            SdkProperty.Set(attribute, nameof(AttributeMetadata.EntityLogicalName), entity);
-            SdkProperty.Set(attribute, nameof(AttributeMetadata.IsCustomAttribute), isCustom);
-            if (type.Equals("primarykey", StringComparison.OrdinalIgnoreCase))
-                SdkProperty.Set(attribute, nameof(AttributeMetadata.IsPrimaryId), true);
-            if ((Value(element, "DisplayMask") ?? "").Split('|').Contains("PrimaryName", StringComparer.Ordinal))
-                SdkProperty.Set(attribute, nameof(AttributeMetadata.IsPrimaryName), true);
+            if (Bool(element, "IsAuditEnabled") is { } audited) attribute.IsAuditEnabled = AuditDefaults.ManagedFlag(audited);
+            attribute.EntityLogicalName = entity;
+            attribute.IsCustomAttribute = isCustom;
+            if (type.Equals("primarykey", StringComparison.OrdinalIgnoreCase)) attribute.IsPrimaryId = true;
+            if ((Value(element, "DisplayMask") ?? "").Split('|').Contains("PrimaryName", StringComparer.Ordinal)) attribute.IsPrimaryName = true;
             return attribute;
         }
 
@@ -681,14 +679,14 @@ public static class CustomizationsReader
         /// A <c>_base</c> read as a computed column's companion (<see cref="ComputedBaseOf"/>) belongs to a money column of the same table
         /// with the same <c>SourceType</c> (calculated or rollup): anything else is a computed column without its formula file (400).
         /// </summary>
-        private static void CheckComputedBases(string entity, XElement info, List<AttributeMetadata> attributes)
+        private static void CheckComputedBases(string entity, XElement info, List<ColumnDefinition> attributes)
         {
             foreach (var element in info.Element("attributes")?.Elements("attribute") ?? [])
             {
                 var name = AttributeName(element);
                 if (name is null || ComputedBaseOf(name, element) is not { } money) continue;
                 var sourceType = Int(element, "SourceType") ?? 0;
-                if (!attributes.Any(a => a is MoneyAttributeMetadata && a.LogicalName == money && a.SourceType == sourceType))
+                if (!attributes.Any(a => a is MoneyColumn && a.LogicalName == money && a.SourceType == sourceType))
                     throw Invalid($"{Kind(sourceType)} column '{entity}.{name}' has no FormulaDefinitionFileName.");
             }
         }
@@ -722,7 +720,7 @@ public static class CustomizationsReader
         /// formula column's is its line of the table's formula file (<see cref="FormulaFiles.Read"/>, ruling F3). The store checks the
         /// definition when the import creates the column.
         /// </summary>
-        private void ReadFormula(string entity, AttributeMetadata attribute, string fileName, int sourceType)
+        private void ReadFormula(string entity, ColumnDefinition attribute, string fileName, int sourceType)
         {
             var where = $"'{entity}.{attribute.LogicalName}'";
             var owner = $"{Kind(sourceType).ToLowerInvariant()} column {where}";
@@ -749,7 +747,7 @@ public static class CustomizationsReader
                 // One file for the formula columns of a table: read once.
                 var path = fileName.Replace('\\', '/').TrimStart('/');
                 if (!formulaFiles.TryGetValue(path, out var formulas)) formulaFiles[path] = formulas = FormulaFiles.Read(text, fileName);
-                text = FormulaFiles.FormulaOf(formulas, entity, attribute.LogicalName, fileName);
+                text = FormulaFiles.FormulaOf(formulas, entity, attribute.LogicalName!, fileName);
             }
             attribute.SourceType = sourceType;
             ComputedColumnRules.SetFormula(attribute, text);
@@ -763,21 +761,22 @@ public static class CustomizationsReader
 
         private static int? ThumbnailSide(XElement element, string name) => Int(element, name);
 
-        private static LookupAttributeMetadata Lookup(AttributeTypeCode type, AttributeTypeDisplayName typeName, params string[] targets)
+        /// <summary>A lookup of another type (customer, owner, party list): its type code and type name set over the lookup's.</summary>
+        private static LookupColumn Lookup(ColumnTypeCode type, string typeName, params string[] targets)
         {
-            var lookup = new LookupAttributeMetadata();
-            if (targets.Length > 0) lookup.Targets = targets;
-            SdkProperty.Set(lookup, nameof(AttributeMetadata.AttributeType), type);
-            SdkProperty.Set(lookup, nameof(AttributeMetadata.AttributeTypeName), typeName);
+            var lookup = new LookupColumn();
+            if (targets.Length > 0) lookup.Targets = [.. targets];
+            lookup.AttributeType = type;
+            lookup.AttributeTypeName = new ColumnTypeName { Value = typeName };
             return lookup;
         }
 
-        private static AttributeRequiredLevel RequiredLevel(string where, string? level) => level?.ToLowerInvariant() switch
+        private static RequirementLevel RequiredLevel(string where, string? level) => level?.ToLowerInvariant() switch
         {
-            null or "none" => AttributeRequiredLevel.None,
-            "recommended" => AttributeRequiredLevel.Recommended,
-            "required" or "applicationrequired" => AttributeRequiredLevel.ApplicationRequired,
-            "systemrequired" => AttributeRequiredLevel.SystemRequired,
+            null or "none" => RequirementLevel.None,
+            "recommended" => RequirementLevel.Recommended,
+            "required" or "applicationrequired" => RequirementLevel.ApplicationRequired,
+            "systemrequired" => RequirementLevel.SystemRequired,
             _ => throw Invalid($"The {where} has the required level '{level}', which xrmverse does not support."),
         };
 
@@ -785,14 +784,14 @@ public static class CustomizationsReader
         private static int? DefaultOption(XElement element) => Int(element, "AppDefaultValue") is { } value and not -1 ? value : null;
 
         /// <summary>A money attribute named <c>&lt;money&gt;_base</c> holds the base-currency value of another money attribute.</summary>
-        private static void MarkBaseCurrencyAttributes(List<AttributeMetadata> attributes)
+        private static void MarkBaseCurrencyAttributes(List<ColumnDefinition> attributes)
         {
-            var money = attributes.OfType<MoneyAttributeMetadata>().Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
-            foreach (var attribute in attributes.OfType<MoneyAttributeMetadata>())
+            var money = attributes.OfType<MoneyColumn>().Select(a => a.LogicalName!).ToHashSet(StringComparer.Ordinal);
+            foreach (var attribute in attributes.OfType<MoneyColumn>())
             {
-                if (attribute.LogicalName.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
+                if (attribute.LogicalName!.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
                     && money.Contains(attribute.LogicalName[..^TypeMapping.BaseColumnSuffix.Length]))
-                    SdkProperty.Set(attribute, nameof(MoneyAttributeMetadata.IsBaseCurrency), true);
+                    attribute.IsBaseCurrency = true;
             }
         }
 
@@ -803,7 +802,7 @@ public static class CustomizationsReader
         /// <c>LinkedAttributeId</c>), which makes them attributes stored by another one (<see cref="TypeMapping.IsStoredByOtherAttribute"/>):
         /// never created by an import, compared with the generated ones like a money <c>_base</c>.
         /// </summary>
-        private static void MarkFileCompanions(List<AttributeMetadata> attributes)
+        private static void MarkFileCompanions(List<ColumnDefinition> attributes)
         {
             var mains = attributes.Where(FileColumns.IsFileOrImage).ToList();
             foreach (var main in mains)
@@ -811,7 +810,7 @@ public static class CustomizationsReader
                 foreach (var expected in FileColumns.Companions(main))
                 {
                     if (attributes.FirstOrDefault(a => a.LogicalName == expected.LogicalName && a.GetType() == expected.GetType()) is { } companion)
-                        SdkProperty.Set(companion, nameof(AttributeMetadata.AttributeOf), main.LogicalName);
+                        companion.AttributeOf = main.LogicalName;
                 }
             }
         }
@@ -819,32 +818,32 @@ public static class CustomizationsReader
         // ------------------------------------------------------------------ option sets
 
         /// <summary>The option set of a choice attribute: inline, or a reference (<c>OptionSetName</c>) to a global one.</summary>
-        private OptionSetMetadata? AttributeOptionSet(XElement attribute)
+        private ChoiceSet? AttributeOptionSet(XElement attribute)
         {
-            if (Value(attribute, "OptionSetName") is { } globalName) return new OptionSetMetadata { Name = globalName, IsGlobal = true };
-            return attribute.Element("optionset") is { } inline ? (OptionSetMetadata)OptionSet(inline, isGlobal: false) : null;
+            if (Value(attribute, "OptionSetName") is { } globalName) return new ChoiceSet { Name = globalName, IsGlobal = true };
+            return attribute.Element("optionset") is { } inline ? (ChoiceSet)OptionSet(inline, isGlobal: false) : null;
         }
 
-        private OptionSetMetadataBase OptionSet(XElement element, bool isGlobal)
+        private ChoiceSetBase OptionSet(XElement element, bool isGlobal)
         {
             var name = NonEmpty((string?)element.Attribute("Name")) ?? throw Invalid("customizations.xml: an optionset has no Name.");
             var type = Value(element, "OptionSetType")?.ToLowerInvariant();
             if (type == "bit") return BooleanOptionSet(element, isGlobal);
 
-            var options = new OptionMetadataCollection();
-            OptionSetType setType;
+            var options = new List<ChoiceOption>();
+            ChoiceSetKind setType;
             switch (type)
             {
                 case null or "picklist":
-                    setType = OptionSetType.Picklist;
+                    setType = ChoiceSetKind.Picklist;
                     foreach (var option in element.Element("options")?.Elements("option") ?? [])
-                        options.Add(Option(new OptionMetadata(), option, name));
+                        options.Add(Option(new ChoiceOption(), option, name));
                     break;
                 case "state":
-                    setType = OptionSetType.State;
+                    setType = ChoiceSetKind.State;
                     foreach (var state in element.Element("states")?.Elements("state") ?? [])
                     {
-                        options.Add(Option(new StateOptionMetadata
+                        options.Add(Option(new StateOption
                         {
                             DefaultStatus = IntAttribute(state, "defaultstatus"),
                             InvariantName = (string?)state.Attribute("invariantname"),
@@ -853,16 +852,17 @@ public static class CustomizationsReader
 
                     break;
                 case "status":
-                    setType = OptionSetType.Status;
+                    setType = ChoiceSetKind.Status;
                     foreach (var status in element.Element("statuses")?.Elements("status") ?? [])
-                        options.Add(Option(new StatusOptionMetadata { State = IntAttribute(status, "state") }, status, name));
+                        options.Add(Option(new StatusOption { State = IntAttribute(status, "state") }, status, name));
                     break;
                 default:
                     throw Invalid($"Option set '{name}' has the type '{type}', which xrmverse does not support.");
             }
 
-            var set = new OptionSetMetadata(options)
+            var set = new ChoiceSet
             {
+                Options = options,
                 Name = name,
                 IsGlobal = Bool(element, "IsGlobal") ?? isGlobal,
                 OptionSetType = setType,
@@ -872,26 +872,35 @@ public static class CustomizationsReader
             return set;
         }
 
-        private T Option<T>(T option, XElement element, string optionSet) where T : OptionMetadata
+        private T Option<T>(T option, XElement element, string optionSet) where T : ChoiceOption
         {
             option.Value = IntAttribute(element, "value") ?? throw Invalid($"Option set '{optionSet}' has an option without a value.");
             option.Label = Labels(element.Element("labels"), "label", languageCode);
             option.Description = Labels(element.Element("Descriptions"), "Description", languageCode);
             option.Color = NonEmpty((string?)element.Attribute("Color"));
-            option.ExternalValue = NonEmpty((string?)element.Attribute("ExternalValue"));
+            // An option without an external value keeps the empty external value of a new option (S.2g2b, Decision 5): the model default,
+            // which no reader of the package tells from none.
+            option.ExternalValue = NonEmpty((string?)element.Attribute("ExternalValue")) ?? "";
             return option;
         }
 
-        private BooleanOptionSetMetadata BooleanOptionSet(XElement element, bool isGlobal)
+        private BooleanChoiceSet BooleanOptionSet(XElement element, bool isGlobal)
         {
             var name = NonEmpty((string?)element.Attribute("Name")) ?? "";
             var options = (element.Element("options")?.Elements("option") ?? [])
                 .ToDictionary(o => IntAttribute(o, "value") ?? throw Invalid($"Option set '{name}' has an option without a value."));
-            OptionMetadata OptionOf(int value) =>
-                new(options.TryGetValue(value, out var option) ? Labels(option.Element("labels"), "label", languageCode) : new Label(), value);
-
-            return new BooleanOptionSetMetadata(OptionOf(1), OptionOf(0))
+            // A label and a value, and the empty external value of a new option (S.2g2b, Decision 5): the model default, which no reader of
+            // the package tells from none.
+            ChoiceOption OptionOf(int value) => new()
             {
+                Value = value,
+                Label = options.TryGetValue(value, out var option) ? Labels(option.Element("labels"), "label", languageCode) : new LabelSet(),
+            };
+
+            return new BooleanChoiceSet
+            {
+                TrueOption = OptionOf(1),
+                FalseOption = OptionOf(0),
                 Name = name,
                 IsGlobal = Bool(element, "IsGlobal") ?? isGlobal,
                 DisplayName = Labels(element.Element("displaynames"), "displayname", languageCode),
@@ -901,7 +910,7 @@ public static class CustomizationsReader
 
         // ------------------------------------------------------------------ relationships
 
-        private RelationshipMetadataBase Relationship(XElement element)
+        private RelationshipDefinition Relationship(XElement element)
         {
             var name = NonEmpty((string?)element.Attribute("Name")) ?? throw Invalid("customizations.xml: an EntityRelationship has no Name.");
             var type = Value(element, "EntityRelationshipType");
@@ -913,7 +922,7 @@ public static class CustomizationsReader
                     var referenced = Lower(Required(element, "ReferencedEntityName", $"relationship '{name}'"));
                     var attribute = Lower(Required(element, "ReferencingAttributeName", $"relationship '{name}'"));
                     var lookup = Lookups.FirstOrDefault(l => l.EntityLogicalName == referencing && l.LogicalName == attribute);
-                    var relationship = new OneToManyRelationshipMetadata
+                    var relationship = new OneToManyRelationship
                     {
                         SchemaName = name,
                         ReferencingEntity = referencing,
@@ -946,7 +955,7 @@ public static class CustomizationsReader
                     // The two roles of a many-to-many relationship are its first and second entity, in that order.
                     var navigation = (element.Element("EntityRelationshipRoles")?.Elements("EntityRelationshipRole") ?? [])
                         .Select(role => Value(role, "NavigationPropertyName")).ToList();
-                    return new ManyToManyRelationshipMetadata
+                    return new ManyToManyRelationship
                     {
                         SchemaName = name,
                         Entity1LogicalName = Lower(Required(element, "FirstEntityName", $"relationship '{name}'")),
@@ -980,15 +989,15 @@ public static class CustomizationsReader
                 : null;
         }
 
-        private static CascadeConfiguration Cascade(XElement element, string relationship)
+        private static CascadeSettings Cascade(XElement element, string relationship)
         {
-            CascadeType Of(string action) => Value(element, "Cascade" + action) is { } value
-                ? Enum.TryParse<CascadeType>(value, ignoreCase: false, out var cascade) && Enum.IsDefined(cascade)
+            CascadeAction Of(string action) => Value(element, "Cascade" + action) is { } value
+                ? Enum.TryParse<CascadeAction>(value, ignoreCase: false, out var cascade) && Enum.IsDefined(cascade)
                     ? cascade
                     : throw Invalid($"Relationship '{relationship}' has the cascade '{value}' for {action}, which xrmverse does not support.")
-                : CascadeType.NoCascade;
+                : CascadeAction.NoCascade;
 
-            return new CascadeConfiguration
+            return new CascadeSettings
             {
                 Assign = Of("Assign"),
                 Delete = Of("Delete"),
@@ -1017,14 +1026,14 @@ public static class CustomizationsReader
 
         private void ResolveLookupTargets()
         {
-            foreach (var lookup in Lookups.Where(l => l.AttributeType != AttributeTypeCode.Owner))
+            foreach (var lookup in Lookups.Where(l => l.AttributeType != ColumnTypeCode.Owner))
             {
-                var targets = Relationships.OfType<OneToManyRelationshipMetadata>()
+                var targets = Relationships.OfType<OneToManyRelationship>()
                     .Where(r => r.ReferencingEntity == lookup.EntityLogicalName && r.ReferencingAttribute == lookup.LogicalName)
-                    .Select(r => r.ReferencedEntity)
+                    .Select(r => r.ReferencedEntity!)
                     .Distinct(StringComparer.Ordinal)
-                    .ToArray();
-                if (targets.Length == 0 && lookup.IsCustomAttribute == true)
+                    .ToList();
+                if (targets.Count == 0 && lookup.IsCustomAttribute == true)
                     throw Invalid($"Lookup attribute '{lookup.EntityLogicalName}.{lookup.LogicalName}' has no relationship in the solution file.");
                 lookup.Targets = targets;
             }
@@ -1355,17 +1364,17 @@ public static class CustomizationsReader
 
     /// <summary>
     /// The labels of a container (<c>&lt;displaynames&gt;&lt;displayname description=".." languagecode=".."/&gt;</c>);
-    /// empty descriptions are no label. <c>UserLocalizedLabel</c> is the one in the base language (else the first).
+    /// empty descriptions are no label. <c>UserLocalizedLabel</c> is the one in the base language (else the first) (S.2g2b, Decision 5).
     /// </summary>
-    private static Label Labels(XElement? container, string itemName, int languageCode)
+    private static LabelSet Labels(XElement? container, string itemName, int languageCode)
     {
         var labels = (container?.Elements(itemName) ?? [])
             .Select(e => (Text: (string?)e.Attribute("description"), Language: IntAttribute(e, "languagecode")))
             .Where(l => !string.IsNullOrEmpty(l.Text) && l.Language is not null)
-            .Select(l => new LocalizedLabel(l.Text, l.Language!.Value))
-            .ToArray();
-        if (labels.Length == 0) return new Label();
-        return new Label(labels.FirstOrDefault(l => l.LanguageCode == languageCode) ?? labels[0], labels);
+            .Select(l => new LocalizedText { Label = l.Text, LanguageCode = l.Language!.Value })
+            .ToList();
+        if (labels.Count == 0) return new LabelSet();
+        return new LabelSet { LocalizedLabels = labels, UserLocalizedLabel = labels.FirstOrDefault(l => l.LanguageCode == languageCode) ?? labels[0] };
     }
 
     /// <summary>

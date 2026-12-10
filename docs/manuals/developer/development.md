@@ -183,7 +183,7 @@ type the converters do not know passes through unchanged, and a typed SDK reques
 `OrganizationRequest`, so that conversion keeps the name and parameters but not the request's CLR type. The golden files under `tests/fixtures/remote-context-golden` capture the remote execution context as
 today's code writes it; they are the contract that the own writer of S.2e2 must meet byte for byte. The work is split in four:
 S.2e1 is the model and the converters, S.2e2 the pipeline, the SDK plug-in adapter and the own serializer, S.2e3 the Core
-operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (the package and the export) and S.2g2c (the import's metadata).
+operations, and S.2e4 Mail, Elastic, Duplicates and Rollups. S.2e4 is itself split in four, S.2e4a Rollups and the S.2d carry-overs (done), S.2e4b Duplicates (done), S.2e4c Mail, itself split in S.2e4c1 and S.2e4c2 (both done, so S.2e4c is done), and S.2e4d Elastic, itself split in S.2e4d1 and S.2e4d2 (both done, so S.2e4d and S.2e4 are done; see [The elastic row rules on the model](#the-elastic-row-rules-on-the-model-s2e4d1) and [The elastic messages and the bulk fan-out on the model](#the-elastic-messages-and-the-bulk-fan-out-on-the-model-s2e4d2)); Solutions moved to S.2g (see [Rollups and the S.2d carry-overs on the model](#rollups-and-the-s2d-carry-overs-on-the-model-s2e4a), [Duplicates on the model](#duplicates-on-the-model-s2e4b), [Mail row rules on the model](#mail-row-rules-on-the-model-s2e4c1) and [The mail messages, the send job and incoming email on the model](#the-mail-messages-the-send-job-and-incoming-email-on-the-model-s2e4c2)). S.2f is split by subsystem: the audit writes S.2f1 (done; see [Audit writes on the model](#audit-writes-on-the-model-s2f1)), the audit reads S.2f2 (done; see [Audit reads on the model](#audit-reads-on-the-model-s2f2)), the file rows S.2f3 (done; see [File rows on the model](#file-rows-on-the-model-s2f3)), the file messages S.2f4 (done; see [File messages on the model](#file-messages-on-the-model-s2f4)) and S.2f5, itself split in S.2f5a (done; see [The seams that see nothing, one predicate and the test-only twins](#the-seams-that-see-nothing-one-predicate-and-the-test-only-twins-s2f5a)), S.2f5b (done; see [The organization service's elastic edge on the model](#the-organization-services-elastic-edge-on-the-model-s2f5b)) and S.2f5c (done; see [The `CoreSdkBridges` members on the model](#the-coresdkbridges-members-on-the-model-s2f5c)), so S.2f5 is done, then S.2f6, the Web API, itself split by kind of use: S.2f6a (done; see [The Web API's metadata reads on the model](#the-web-apis-metadata-reads-on-the-model-s2f6a)), S.2f6b, itself split in S.2f6b1 (done; see [The organization service's model door and the record JSON on the model](#the-organization-services-model-door-and-the-record-json-on-the-model-s2f6b1)) and S.2f6b2, itself split in S.2f6b2a (done; see [Relations and change pages on the organization service's model door](#relations-and-change-pages-on-the-organization-services-model-door-s2f6b2a)) and S.2f6b2b (done; see [The bulk actions on the organization service's model door](#the-bulk-actions-on-the-organization-services-model-door-s2f6b2b)), so S.2f6b2 and S.2f6b are done, then S.2f6c, itself split in S.2f6c1 (done; see [The record team, role privilege, queue, email and workflow operations on the organization service's model door](#the-record-team-role-privilege-queue-email-and-workflow-operations-on-the-organization-services-model-door-s2f6c1)) to S.2f6c5, all done, so S.2f6c is done (the last part: see [The solution actions of `ActionController` on the organization service's model door, and the file SDK-free](#the-solution-actions-of-actioncontroller-on-the-organization-services-model-door-and-the-file-sdk-free-s2f6c5c)), and S.2f6d, itself split in S.2f6d1 (done; see [the section](#the-metadata-writes-of-metadataoperations-on-the-model-s2f6d1)) and S.2f6d2 (done; see [the section](#metadatacontroller-on-the-model-s2f6d2)), so S.2f6d, S.2f6 and S.2f are done. S.2f7, the TDS endpoint, was dropped: S.2r2 removed the endpoint instead (see [The SQL (TDS) endpoint removed](#the-sql-tds-endpoint-removed-s2r2)). S.2g, solutions, is split in S.2g1 (done; see [the section](#solution-removal-on-the-model-s2g1)) and S.2g2, import and export on the model, itself split in S.2g2a (done; see [the section](#solution-import-and-export-on-the-model-part-one-s2g2a)), S.2g2b (done; see [the section](#solution-import-and-export-on-the-model-part-two-s2g2b)) and S.2g2c (the import's metadata).
 
 Queries in messages follow the same pattern (S.2e2a). `Xrmd.Model.Query` now also holds the query definitions, our counterparts of `QueryExpression`, `QueryByAttribute`,
 `FetchExpression`, `FilterExpression`, `ConditionExpression`, `LinkEntity`, `OrderExpression` and `PagingInfo` (with their own
@@ -855,7 +855,7 @@ the in-place changes to the caller's request and its `Entity` are the same as be
 
   | Caller | After |
   |---|---|
-  | `SolutionPromoter` (Delete, Update), `SolutionUninstaller.DeleteSolutionRowAsync`, `ComponentRemover` (Delete), `SolutionCascadeDeleter` (Delete), `ActionMessages` (two Creates, one Update, two Deletes), `ExecuteWorkflowMessage` (the existence image) | Model `Request`, `Record`, `RecordReference` and `new CoreCall(caller, s)` |
+  | `SolutionImporter` (every row write and the registration image, since S.2g2a), `SolutionPromoter` (Delete, Update), `SolutionUninstaller.DeleteSolutionRowAsync`, `ComponentRemover` (Delete), `SolutionCascadeDeleter` (Delete), `ActionMessages` (two Creates, one Update, two Deletes), `ExecuteWorkflowMessage` (the existence image) | Model `Request`, `Record`, `RecordReference` and `new CoreCall(caller, s)` |
   | `ArchiveSchema`, `WorkflowStore`, `WorkflowAuthoring`, `WorkflowActivityServices`, `PluginOrganizationService` | `CoreSdkBoundary.*` with the same arguments |
   | The integration tests | Unchanged: `tests/Xrmd.Integration.Tests/PipelineCoreSdk.cs` is a test-side `internal static class PipelineCoreSdk` with the old extension names, each one line over `CoreSdkBoundary` |
 
@@ -4833,7 +4833,7 @@ of their own) and the import's row writes. Pull request #486.
   - **S.2g2c** (after): the import's metadata half on the model, which removes that conversion.
 
   Each part ships with behaviour identical, and all three keep the goldens of S.2g2a byte for byte.
-- **The goldens** (S.2g2a, Tasks 1 and 2). New probes record, before any change, the import of every component kind (tables,
+- **The goldens** (S.2g2a). New probes record, before any change, the import of every component kind (tables,
   columns, relationships, choices, roles, field security, views, forms, site maps, app modules, web resources, charts, custom
   controls, custom APIs, environment variables, plug-in assemblies, steps and images, classic workflows, entity maps), the calls the
   import makes to the pipeline core and to the metadata store, the import into an organization on the xrmverse SDK, the export of
@@ -4859,12 +4859,13 @@ of their own) and the import's row writes. Pull request #486.
 - **`ComponentType` and the readers** (S.2g2a, Decisions 4 and 5). `ComponentType.IsWorkflowDefinition` lost its
   `OptionSetValue` arm: no caller passed one. The SDK readers of the two messages, `SolutionImporter.ReadRequest(OrganizationRequest)`,
   `SolutionExporter.ReadRequest(OrganizationRequest)` and `SolutionExporter.ExportAsync(Caller, OrganizationRequest, …)`, moved
-  unchanged to `src/Xrmd.Solution/Sdk/SolutionRequests.Sdk.cs`, so S.2g2b and S.2g2c only remove usings from the two classes. Their
+  unchanged to `src/Xrmd.Solution/Sdk/SolutionRequests.Sdk.cs`, so S.2g2b and S.2g2c do not move them again. Their
   callers (the organization service's SDK edge, which S.2i removes, and MCP through it, which S.2h2 moves) compile unchanged.
 - **The import's row writes on the model** (S.2g2a, Decision 6). Every row the importer builds is a model `Record` and every write
   is a model `Create`, `Update` or `Delete` request handed to the pipeline core: the same requests as before, as model requests, with
-  the same names, keys, values and attribute order. The stored images of the registration check come from the core's
-  `RetrieveImageAsync` with a `RecordReference`, and the registration validator and the system table rules take the model request.
+  the same names, keys, values and attribute order. The core may remove, in place, values of the import's own model `Record` that it
+  does not write; what the import reads of a row afterwards is not among them. The stored images of the registration check come from
+  the core's `RetrieveImageAsync` with a `RecordReference`, and the registration validator and the system table rules take the model request.
   `RegistrationValidator.ValidateAsync(string, Entity, Entity?, …)`, the SDK twin whose last caller was the import, and
   `StageCheckTwins.WriteBackAsync` were removed. The import keeps its metadata SDK use (S.2g2c). A reflection test
   (`Import_rows_name_no_sdk_type`) checks that the row types and members of the importer name no Microsoft SDK type. Process
@@ -4873,12 +4874,12 @@ of their own) and the import's row writes. Pull request #486.
   `Sdk/SolutionRequests.Sdk.cs` is new) and `Xrmd.Metadata` from 26 to 25 (an SDK file with no caller left was removed);
   `Xrmd.Pipeline` stays at 20, `Xrmd.Core` at 12 and `Xrmd.Admin` at 17. `sdk-free-baseline.json` and `sdk-free-assemblies.json`
   are unchanged (`host-start` still needs the SDK).
-- **What the probes pinned** (S.2g2a, Task 1 and 2). The import of a solution with plug-in assemblies is refused in an organization on
+- **What the probes pinned** (S.2g2a). The import of a solution with plug-in assemblies is refused in an organization on
   the xrmverse SDK with the same fault as before, and is accepted in one on the Microsoft SDK: the two have their own golden files
   (`import.txt` and `import-sdk-free.txt`). Two imports of different solutions carrying the same plug-in assembly name under
   different ids answer 412 in one organization, so the fixture cases run in a second organization. The importer's calls to the core
   are recorded one by one (`core-calls.txt`), as are its calls to the metadata store (`store-calls.txt`). The divergences from
-  Dataverse that the probes found are in [Known issues](known-issues.md): a column root component given only by id (#487) and an app
+  Dataverse that the probes found are in [Known issues](../../known-issues.md): a column root component given only by id (#487) and an app
   module created through the Web API that cannot be exported (#488).
 - **Cost** (S.2g2a, Decision 8). The upgrades read the store's model lists that the SDK views were built from, so one conversion per
   table fewer per startup, and the import's row writes skip the mirror crossing of each request and image. The new probe classes add
@@ -4890,6 +4891,72 @@ of their own) and the import's row writes. Pull request #486.
   imported through the plug-in type check in one on the Microsoft SDK. The upgrades and the export have no branch on the SDK mode.
 
 S.2g2a is the first part of S.2g2. S.2g2 is done when S.2g2c is, and S.2g with it.
+
+### Solution import and export on the model, part two (S.2g2b)
+
+S.2g2b is the second of three parts of S.2g2. It moves the solution package, the reader that fills it, the writer that turns it
+into files and the exporter that builds it from the store onto xrmverse's own model types. The importer still reads the package as
+Microsoft SDK metadata, through one conversion at its entry, until S.2g2c. Pull request #491.
+
+- **What stays the same** (S.2g2b, Decision 9). Every answer (status, headers, body), every fault (code, status and text), every row
+  written, every layer, every export byte and every golden of S.2g2a is what it was, in an organization on the Microsoft SDK and in
+  one on the xrmverse SDK. `import.txt`, `import-sdk-free.txt`, `store-calls.txt`, `core-calls.txt`, `export.txt` and the upgrade
+  goldens are unchanged. Only the types and members changed.
+- **The scope, measured, and why it was not split** (S.2g2b, Decision 1). Measured with the rules of `SdkUsageTests`, S.2g2b touches
+  the 13 counted files of `Xrmd.Solution` that S.2g2a left: the package and the layer payload, the two readers, the writer with
+  `KeptXml`, and the exporter, about 4,400 lines. That is six tasks, at the line at which an item is split; it is not split because each
+  move has its own byte-for-byte proof (the reader: the twin pin; the writer: the twin pin and `export.txt`; the exporter:
+  `export.txt`), so one can be rejected without the others.
+- **The package on model types** (S.2g2b, Decision 2). `SolutionPackage` keeps its parameters, names and order. Its metadata lists
+  are `TableDefinition`, `LookupColumn`, `RelationshipDefinition` and `ChoiceSetBase` items, and the labels of the publisher, the
+  solution, the custom APIs and their fields, and `RelationshipDescriptions`, are `LabelSet` values. The model types keep the SDK's
+  member names, so code that only reads names and labels compiled unchanged.
+- **The conversions at the edges: what remains, what went** (S.2g2b, Decision 3). Parts of the work were shippable only with
+  temporary conversions: the reader's exit, the writer's entry and the exporter's package builder. Each was removed by the task that
+  moved its side, so the package, its reader, its writer and the export hold no conversion. Two edges still convert:
+  - **The importer**, through the internal `Sdk/SdkPackage` wrapper, once per import. It is removed by S.2g2c with the importer's last
+    SDK read.
+  - **The migration's schema delta** (`SchemaDeltaApplier`), which builds the package from SDK metadata. It stays until S.2h2.
+- **Proved lossless before use, and the twin pin** (S.2g2b, Decision 4). Before any code moved, every item and label of every package
+  of the goldens, and of every package a restore of one component reads, crossed SDK to model to SDK and model to SDK to model with
+  the JSON compared, and both JSONs are pinned by SHA-256 per item in `tests/fixtures/solution-package-twin`. The directory also pins
+  what the writer writes from each package and the solutions the migration's schema delta builds. It is a pin of the package between
+  the reader and the importer, not an import or export golden: it records no answer, row or file of the server. The test compiles
+  against the package before and after the move and stays green after every task. The one difference the proof found: an option read
+  without an external value crosses as the empty text instead of null. The model's default is the empty text, nothing in the importer,
+  writer or payloads tells the two apart, and the pin normalises the difference, so every golden stayed byte-identical.
+- **The reader on the model** (S.2g2b, Decision 5). `CustomizationsReader` and `CustomApiReader` build model types directly: every
+  SDK constructor became its model twin, a property that was read-only on the SDK is a plain assignment, and where an SDK constructor
+  set a value implicitly (a type code, an option set's type, an option's external value) the model code sets the value the pin shows.
+  Every check, refusal text and order is as before, including the label of a file's first language when the base language has none.
+- **The writer on the model** (S.2g2b, Decision 6). `CustomizationsWriter` and `KeptXml` read the model types: each type test takes
+  the model twin in the same order, and the model members replace their SDK twins. The writer writes an option's external value as an empty
+  attribute for both a missing and an empty one, as it did. It reads the package's objects as they are and changes none of them.
+- **The exporter on the model** (S.2g2b, Decision 7). The exporter reads the store's model lists and views (`GetAllTables`,
+  `GetTable`, `GetOneToManyDefinitions`, `GetManyToManyDefinitions`, `GetAllChoiceSets`, `GetChoiceSet`) in the same order as the SDK
+  views it replaced, builds model objects, and clones with `MetadataJson.Clone`, so the store's live objects are never changed.
+  Before the change a check on the seeded metadata and on the metadata after each probe import found the same ids in the same order
+  in every pair of lists, and no value that an SDK view had by constructor default and the model leaves null. Only the SDK request
+  edge in `Sdk/SolutionRequests.Sdk.cs` remains in the exporter's area (S.2i).
+- **The counter** (S.2g2b, Decision 8). `Xrmd.Solution` goes from 13 to 7: the package, the layer payload, the two readers, the writer,
+  `KeptXml` and the exporter leave and `Sdk/SdkPackage` is new. The seven left are the importer's metadata half
+  (`SolutionImporter`, `MetadataDifferences`, `MetadataRequestRules`, `Layers/ManagedProperties`), `Sdk/SdkPackage` and the two SDK
+  edge files (`Sdk/SolutionRequests.Sdk`, `Sdk/ExportedSettings.Sdk`). `Xrmd.Metadata` stays at 25, `Xrmd.Admin` at 17, `Xrmd.Pipeline`
+  at 20, `Xrmd.Core` at 12 and `Xrmd.Host` at 4: no SDK twin in `Xrmd.Metadata` lost its last caller, because the importer or a test
+  still calls each. `sdk-free-baseline.json` and `sdk-free-assemblies.json` are unchanged.
+- **Cost** (S.2g2b, Decision 8). While the importer converts the package at its entry, an import converts each item once (twice in
+  the middle of the plan, while the reader also converted at its exit), one JSON round trip per item; an export converts nothing.
+  Each table shell and column the exporter copies is one model JSON clone (`MetadataJson.Clone`), where it was an SDK clone. The new twin pin
+  tests add about 1.5 minutes to one integration shard, the exporter's two new tests about 11 seconds. The budget is the CI integration
+  shards within 10% of the S.2g2a pull request run (#486), sum and slowest shard.
+- **Both kinds of organization** (S.2g2b, Decision 9). The package, its reader and writer, and the exporter have no branch on the SDK
+  mode, so an organization on the Microsoft SDK and one on the xrmverse SDK get the same files and the same import. No test was
+  dropped, and none existed only to keep a solution importable into Dataverse. No new difference from Dataverse was found, so
+  [Known issues](../../known-issues.md) does not change.
+- **Also in this pull request.** `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 in `Xrmd.Host` to leave the range of a security
+  advisory on the version that arrived through the token library; `THIRD_PARTY_NOTICES.md` was regenerated to list it.
+
+S.2g2b is the second part of S.2g2. S.2g2c, the import's metadata half, removes the importer's conversion and `Sdk/SdkPackage`.
 
 ## Tests on PostgreSQL
 

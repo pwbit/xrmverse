@@ -1,7 +1,7 @@
 using System.Text;
 using System.Xml.Linq;
 using FluentAssertions;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
 using Xrmd.Solution.Layers;
@@ -37,8 +37,8 @@ public class FormulaFilesTests
     private static XElement Element(XDocument customizations, string logicalName) =>
         customizations.Descendants("attribute").Single(a => a.Element("LogicalName")?.Value == logicalName);
 
-    private static AttributeMetadata Column(SolutionPackage package, string entity, string column) =>
-        package.Entities.Single(e => e.LogicalName == entity).Attributes.Single(a => a.LogicalName == column);
+    private static ColumnDefinition Column(SolutionPackage package, string entity, string column) =>
+        package.Entities.Single(e => e.LogicalName == entity).Attributes!.Single(a => a.LogicalName == column);
 
     [Fact]
     public void Reads_parity_yaml()
@@ -65,10 +65,10 @@ public class FormulaFilesTests
             ComputedColumnRules.FormulaOf(attribute).Should().Be(formula, column);
             package.Sources![Layers.LayerPayload.Key(ComponentType.Attribute, $"{Order}.{column}")].Files.Keys.Should().Equal(YamlPath);
         }
-        Column(package, Order, "xrmv_fxlabel").Should().BeOfType<StringAttributeMetadata>();
-        Column(package, Order, "xrmv_fxnodue").Should().BeOfType<BooleanAttributeMetadata>();
-        Column(package, Order, "xrmv_fxplus3").Should().BeOfType<DateTimeAttributeMetadata>()
-            .Which.DateTimeBehavior.Should().Be(DateTimeBehavior.UserLocal);
+        Column(package, Order, "xrmv_fxlabel").Should().BeOfType<TextColumn>();
+        Column(package, Order, "xrmv_fxnodue").Should().BeOfType<BooleanColumn>();
+        Column(package, Order, "xrmv_fxplus3").Should().BeOfType<DateTimeColumn>()
+            .Which.DateTimeBehavior!.Value.Should().Be("UserLocal");
         package.KeptFiles!.Keys.Should().NotContain(YamlPath);
     }
 
