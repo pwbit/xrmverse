@@ -172,12 +172,6 @@ public static class SdkMetadataView
         LookupAttributeMetadata lookup, CancellationToken ct) =>
         store.CreateOneToManyAsync(session, (OneToManyRelationship)ModelOfArgument(relationship), (LookupColumn)ModelOfArgument(lookup), ct);
 
-    /// <summary>The SDK overload of <see cref="IMetadataStore.CreateCustomerRelationshipsAsync"/>.</summary>
-    public static Task CreateCustomerRelationshipsAsync(this IMetadataStore store, DataSession session, LookupAttributeMetadata lookup,
-        IReadOnlyList<OneToManyRelationshipMetadata> relationships, CancellationToken ct) =>
-        store.CreateCustomerRelationshipsAsync(session, (LookupColumn)ModelOfArgument(lookup),
-            relationships?.Select(r => (OneToManyRelationship)ModelOfArgument(r)).ToList()!, ct);
-
     private static TableDefinition ModelOfArgument(EntityMetadata? entity) => entity is null ? null! : SdkMetadataBridge.ToModel(entity);
 
     private static ColumnDefinition ModelOfArgument(AttributeMetadata? attribute) =>

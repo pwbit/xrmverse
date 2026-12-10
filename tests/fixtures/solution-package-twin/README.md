@@ -44,6 +44,6 @@ The SDK JSON is the form of `MetadataSerializer`, the model JSON the form of `Me
   (not none): `s2g2t labels` pins it for a display name given in 1036 only.
 - `RelationshipDescriptions` finds each of its keys upper-cased.
 - The importer and the writer compare labels by value (`string.Equals` on the text and the language), never by reference.
-- The importer writes to items of the package's own lists, not to clones: `MetadataId` on attributes and lookups, and `Targets` of
-  the lookup of an existing relationship (set to null); it reads `MetadataId` back from the same objects afterwards. The layer
-  payloads and the layer import read neither property. A relationship is cloned before the importer changes it.
+- The importer writes only to clones of the package's items (`MetadataId` on attributes and lookups, and `Targets` of the lookup of
+  an existing relationship, set to null); it reads `MetadataId` back from the same clones afterwards. It changes none of the package's
+  own objects. The layer payloads and the layer import read neither property.

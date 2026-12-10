@@ -4,17 +4,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
 using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Security;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
@@ -328,7 +326,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             var package = ReadPackage(customizationFile);
             await using var conn = await factory.OpenAsync(ct);
-            await managed.ClassifyAsync(new DataSession(conn, null), package.Model, options, ct);
+            await managed.ClassifyAsync(new DataSession(conn, null), package, options, ct);
         }
         catch (Exception ex) when (AsFault(ex) is { } fault && !ReferenceEquals(fault, ex))
         {
@@ -431,7 +429,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// </summary>
     public const int MaxCustomizationFileBytes = 95 * 1024 * 1024;
 
-    /// <summary>The message of the 400 for a <c>SolutionParameters</c> with a value (see <see cref="ReadRequest(OrganizationRequest)"/>).</summary>
+    /// <summary>The message of the 400 for a <c>SolutionParameters</c> with a value (see <see cref="ReadRequest(Xrmd.Model.Messages.Request)"/>).</summary>
     public const string SolutionParametersNotSupported =
         "SolutionParameters is not supported: xrmverse has no staged solution uploads nor solution component options.";
 
@@ -532,7 +530,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <param name="PublishWorkflows">Activate every imported process, whatever the state of the file (plan 2.14, ruling W22).</param>
     /// <param name="Prefix">In an import, the prefix of the solution's publisher (the kept one when it exists): an action's message is
     /// named with it (plan 2.14, W14).</param>
-    private sealed record Plan(SdkPackage Package, Guid RootBusinessUnitId, Guid PublisherId, bool PublisherExists,
+    private sealed record Plan(SolutionPackage Package, Guid RootBusinessUnitId, Guid PublisherId, bool PublisherExists,
         Guid SolutionId, bool SolutionExists, List<RowWrite> Rows,
         IReadOnlyDictionary<Guid, IReadOnlyList<PackageFieldPermission>> FieldPermissions, RestoreTargets? Targets = null,
         Layers.ImportKind Kind = Layers.ImportKind.Unmanaged, IReadOnlySet<(int Type, string Key)>? Kept = null,
@@ -565,7 +563,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// Reads the solution file: a patch is refused (ruling M12), then the package, whose unique name must fit and must not be
     /// a system solution's.
     /// </summary>
-    private static SdkPackage ReadPackage(byte[] file)
+    private static SolutionPackage ReadPackage(byte[] file)
     {
         var (solutionXml, customizationsXml, files) = SolutionZip.Read(file);
         // A patch is refused before anything else (plan 2.6, ruling M12): never imported as a plain solution.
@@ -573,8 +571,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         if (PatchDetector.IsPatch(manifest, (string?)manifest?.Element("UniqueName")))
             throw XrmdFaultException.InvalidArgument(
                 $"The solution '{(string?)manifest?.Element("UniqueName")}' is a solution patch: {PatchDetector.NotSupported}.");
-        // The importer's entry (S.2g2b, Decision 3): the package's lists read through their SDK view, converted once per import.
-        var package = SdkPackage.Of(CustomizationsReader.Read(solutionXml, customizationsXml, files));
+        // The reader's model package, read once and used as it is by every path of the import (S.2g2c, Decision 4).
+        var package = CustomizationsReader.Read(solutionXml, customizationsXml, files);
         var name = package.Solution.UniqueName;
         if (name.Length > SolutionComponentTracker.UniqueNameMaxLength)
             throw XrmdFaultException.InvalidArgument(
@@ -592,7 +590,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var name = package.Solution.UniqueName;
         // The rows the decision is made on, before the decision: ApplyAsync reads them again under the lock (final review I1).
         var state = await SolutionStateAsync(s, name, locked: false, ct);
-        var kind = await managed.ClassifyAsync(s, package.Model, options, ct);
+        var kind = await managed.ClassifyAsync(s, package, options, ct);
 
         if (MicrosoftPublisher.Matches(package.Publisher.UniqueName, package.Publisher.CustomizationPrefix))
         {
@@ -683,7 +681,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// the prefix rule, the custom API name rule or the privilege checks (the layers restored passed them when their solution
     /// was imported; the restore runs as <see cref="Caller.Internal"/>).
     /// </summary>
-    private async Task<Plan> PrepareRestoreAsync(DataSession s, SdkPackage package, IReadOnlySet<(int Type, Guid Id)> requested,
+    private async Task<Plan> PrepareRestoreAsync(DataSession s, SolutionPackage package, IReadOnlySet<(int Type, Guid Id)> requested,
         ImportJobLog log, CancellationToken ct)
     {
         log.Solution = package.Solution;
@@ -704,7 +702,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a requested table, column, relationship or option set that the package
     /// does not hold or xrmverse does not have: a restore writes existing components.</exception>
-    private RestoreTargets RestoreTargetsOf(SdkPackage package, IReadOnlySet<(int Type, Guid Id)> requested)
+    private RestoreTargets RestoreTargetsOf(SolutionPackage package, IReadOnlySet<(int Type, Guid Id)> requested)
     {
         var targets = new RestoreTargets(new(StringComparer.Ordinal), new(StringComparer.Ordinal), new(StringComparer.OrdinalIgnoreCase),
             new(StringComparer.OrdinalIgnoreCase));
@@ -716,21 +714,20 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             set.Add(name);
         }
 
-        foreach (var optionSet in package.OptionSets.Where(o => o.Name is not null && store.GetOptionSet(o.Name) is not null))
+        foreach (var optionSet in package.OptionSets.Where(o => o.Name is not null && store.GetChoiceSet(o.Name) is not null))
             Match(ComponentType.OptionSet, MetadataStore.OptionSetId(optionSet.Name!), targets.OptionSets, optionSet.Name!);
         foreach (var entity in package.Entities)
         {
-            if (store.GetEntity(entity.LogicalName) is not { } published) continue;
-            Match(ComponentType.Entity, published.MetadataId, targets.Entities, entity.LogicalName);
-            var attributes = (entity.Attributes ?? []).Cast<AttributeMetadata>()
-                .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName));
+            if (store.GetTable(entity.LogicalName!) is not { } published) continue;
+            Match(ComponentType.Entity, published.MetadataId, targets.Entities, entity.LogicalName!);
+            var attributes = (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName));
             foreach (var attribute in attributes)
                 Match(ComponentType.Attribute, (published.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute.LogicalName)?.MetadataId,
                     targets.Attributes, $"{entity.LogicalName}.{attribute.LogicalName}");
         }
         foreach (var relationship in package.Relationships)
-            Match(ComponentType.EntityRelationship, store.GetRelationship(relationship.SchemaName)?.MetadataId, targets.Relationships,
-                relationship.SchemaName);
+            Match(ComponentType.EntityRelationship, store.GetRelationshipDefinition(relationship.SchemaName!)?.MetadataId, targets.Relationships,
+                relationship.SchemaName!);
 
         int[] metadata = [ComponentType.Entity, ComponentType.Attribute, ComponentType.EntityRelationship, ComponentType.OptionSet];
         foreach (var (type, id) in requested.Where(r => metadata.Contains(r.Type) && !matched.Contains(r)))
@@ -745,12 +742,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// naming the component and the property; a custom relationship's cascade configuration is a warning naming it (the
     /// cascade is not reverted, ruling R10), any other difference of it a 400.
     /// </summary>
-    private void CheckRestoreDifferences(SdkPackage package, RestoreTargets targets, ImportJobLog log)
+    private void CheckRestoreDifferences(SolutionPackage package, RestoreTargets targets, ImportJobLog log)
     {
         foreach (var entity in package.Entities)
         {
-            if (store.GetEntity(entity.LogicalName) is not { } published) continue;
-            if (targets.Entities.Contains(entity.LogicalName) && MetadataDifferences.OfEntity(published, entity) is { Count: > 0 } entityDifferences)
+            if (store.GetTable(entity.LogicalName!) is not { } published) continue;
+            if (targets.Entities.Contains(entity.LogicalName!) && MetadataDifferences.OfEntity(published, entity) is { Count: > 0 } entityDifferences)
                 throw XrmdFaultException.InvalidArgument(
                     $"Entity '{entity.LogicalName}' cannot be restored: {string.Join("; ", entityDifferences)}.");
             var custom = CustomAttributes(entity)
@@ -765,13 +762,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                         $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' cannot be restored: {string.Join("; ", differences)}.");
             }
         }
-        foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true && targets.Relationships.Contains(r.SchemaName)))
+        foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true && targets.Relationships.Contains(r.SchemaName!)))
         {
-            if (store.GetRelationship(relationship.SchemaName) is not { } current) continue;
+            if (store.GetRelationshipDefinition(relationship.SchemaName!) is not { } current) continue;
             var differences = MetadataDifferences.OfRelationship(current, relationship);
             var cascade = differences.Where(d => d.Property.StartsWith("CascadeConfiguration.", StringComparison.Ordinal)).ToList();
             foreach (var difference in cascade)
-                log.Warn(ImportJobLog.Relationships, relationship.SchemaName, relationship.SchemaName,
+                log.Warn(ImportJobLog.Relationships, relationship.SchemaName!, relationship.SchemaName,
                     $"Relationship '{relationship.SchemaName}' keeps its cascade configuration: a restore does not change it ({difference}).");
             if (differences.Except(cascade).ToList() is { Count: > 0 } other)
                 throw XrmdFaultException.InvalidArgument(
@@ -834,14 +831,14 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// lookup, relationship, view, form or step names and every global option set an attribute uses is in the package or in
     /// the organization (400 naming it otherwise).
     /// </summary>
-    private void CheckDependencies(SdkPackage package)
+    private void CheckDependencies(SolutionPackage package)
     {
         var packageEntities = package.Entities.Select(e => e.LogicalName).ToHashSet(StringComparer.Ordinal);
         var packageOptionSets = package.OptionSets.Select(o => o.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         void EnsureEntity(string? entity, string usedBy)
         {
-            if (entity is null || packageEntities.Contains(entity) || store.GetEntity(entity) is not null) return;
+            if (entity is null || packageEntities.Contains(entity) || store.GetTable(entity) is not null) return;
             throw XrmdFaultException.InvalidArgument(
                 $"The {usedBy} references entity '{entity}', which is neither in the solution nor in the organization.");
         }
@@ -849,17 +846,17 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         foreach (var entity in package.Entities)
         {
             // The same rule as CreateEntity's (SDK and Web API).
-            MetadataRequestRules.DemandSupportedEntity(entity, isNew: store.GetEntity(entity.LogicalName) is null, ownershipRequired: true);
+            MetadataRequestRules.DemandSupportedEntity(entity, isNew: store.GetTable(entity.LogicalName!) is null, ownershipRequired: true);
             foreach (var attribute in CustomAttributes(entity))
             {
-                if (attribute is EnumAttributeMetadata { OptionSet: { IsGlobal: true, Name: { } global } }
-                    && !packageOptionSets.Contains(global) && store.GetOptionSet(global) is null)
+                if (attribute is ChoiceColumnBase { OptionSet: { IsGlobal: true, Name: { } global } }
+                    && !packageOptionSets.Contains(global) && store.GetChoiceSet(global) is null)
                     throw XrmdFaultException.InvalidArgument(
                         $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' uses the global option set '{global}', which is neither in the solution nor in the organization.");
             }
         }
 
-        var customOneToMany = package.Relationships.OfType<OneToManyRelationshipMetadata>().Where(r => r.IsCustomRelationship == true).ToList();
+        var customOneToMany = package.Relationships.OfType<OneToManyRelationship>().Where(r => r.IsCustomRelationship == true).ToList();
         foreach (var lookup in package.Lookups.Where(l => l.IsCustomAttribute == true))
         {
             var where = $"lookup '{lookup.EntityLogicalName}.{lookup.LogicalName}'";
@@ -873,7 +870,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                         $"The {where} (its relationships in the solution: {(ofLookup.Count == 0 ? "none" : string.Join(", ", ofLookup.Select(r => $"'{r.SchemaName}' to '{r.ReferencedEntity}'")))})"));
                 continue;
             }
-            if (ofLookup.Count > 1 || lookup.Targets is { Length: > 1 })
+            if (ofLookup.Count > 1 || lookup.Targets is { Count: > 1 })
                 throw XrmdFaultException.InvalidArgument(
                     $"The {where} is polymorphic (several relationships): xrmverse imports a polymorphic lookup only as a Customer column (account and contact).");
         }
@@ -886,7 +883,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                     $"Relationship '{relationship.SchemaName}' has no lookup '{relationship.ReferencingEntity}.{relationship.ReferencingAttribute}' in the solution.");
         }
         CheckHierarchicalRelationships(customOneToMany);
-        foreach (var relationship in package.Relationships.OfType<ManyToManyRelationshipMetadata>().Where(r => r.IsCustomRelationship == true))
+        foreach (var relationship in package.Relationships.OfType<ManyToManyRelationship>().Where(r => r.IsCustomRelationship == true))
         {
             EnsureEntity(relationship.Entity1LogicalName, $"relationship '{relationship.SchemaName}'");
             EnsureEntity(relationship.Entity2LogicalName, $"relationship '{relationship.SchemaName}'");
@@ -901,7 +898,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// already has under another name.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 InvalidArgument naming the relationships.</exception>
-    private void CheckHierarchicalRelationships(IReadOnlyList<OneToManyRelationshipMetadata> customOneToMany)
+    private void CheckHierarchicalRelationships(IReadOnlyList<OneToManyRelationship> customOneToMany)
     {
         var hierarchical = customOneToMany.Where(r => r.IsHierarchical == true).ToList();
         foreach (var r in hierarchical.Where(r => r.ReferencedEntity != r.ReferencingEntity))
@@ -911,7 +908,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         foreach (var table in hierarchical.GroupBy(r => r.ReferencingEntity, StringComparer.Ordinal))
         {
             var names = table.Select(r => r.SchemaName).ToList();
-            if (store.GetHierarchicalRelationship(table.Key) is { } existing && !names.Contains(existing.SchemaName, StringComparer.OrdinalIgnoreCase))
+            if (store.GetHierarchicalDefinition(table.Key!) is { } existing && !names.Contains(existing.SchemaName, StringComparer.OrdinalIgnoreCase))
                 names.Insert(0, existing.SchemaName);
             if (names.Count > 1)
                 throw XrmdFaultException.InvalidArgument(
@@ -925,14 +922,14 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// sets, not the ones it updates), before any write: the publisher of the solution counts as existing, though the import
     /// creates it only later, and no other publisher's prefix is accepted that the organization does not have.
     /// </summary>
-    private void CheckPublisherPrefixes(SdkPackage package, string publisherPrefix)
+    private void CheckPublisherPrefixes(SolutionPackage package, string publisherPrefix)
     {
         string[] own = [publisherPrefix];
-        foreach (var optionSet in package.OptionSets.Where(o => store.GetOptionSet(o.Name) is null))
+        foreach (var optionSet in package.OptionSets.Where(o => store.GetChoiceSet(o.Name!) is null))
             prefixes.Demand(optionSet.Name, "choice", own);
         foreach (var entity in package.Entities)
         {
-            var published = store.GetEntity(entity.LogicalName);
+            var published = store.GetTable(entity.LogicalName!);
             if (published is null) prefixes.Demand(entity.LogicalName, "table", own);
             var existing = (published?.Attributes ?? []).Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
             var custom = CustomAttributes(entity)
@@ -942,7 +939,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                                                         && !(entity.IsActivity == true && a.LogicalName == ActivitySchema.Subject)))
                 prefixes.Demand(attribute.LogicalName, "column", own);
         }
-        foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true && store.GetRelationship(r.SchemaName) is null))
+        foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true && store.GetRelationshipDefinition(r.SchemaName!) is null))
             prefixes.Demand(relationship.SchemaName, "relationship", own);
     }
 
@@ -953,11 +950,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// relationship is a 400 naming the component and the property, before any write; so are a type change and a smaller
     /// MaxLength of a custom column, which the store cannot apply (also for a column a layer above keeps).
     /// </summary>
-    private void CheckReimportDifferences(SdkPackage package)
+    private void CheckReimportDifferences(SolutionPackage package)
     {
         foreach (var entity in package.Entities)
         {
-            if (store.GetEntity(entity.LogicalName) is not { } published) continue;
+            if (store.GetTable(entity.LogicalName!) is not { } published) continue;
             var entityDifferences = MetadataDifferences.OfEntity(published, entity);
             if (entityDifferences.Count > 0)
                 throw XrmdFaultException.InvalidArgument(
@@ -967,10 +964,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             foreach (var attribute in custom)
             {
                 if ((published.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute.LogicalName) is not { } current) continue;
-                // What the store cannot apply is refused here, before any write, applied or kept by a layer above (ruling M7).
+                // What the store cannot apply is refused here, before any write, applied or kept by a layer above (ruling M7). The
+                // types are named by their wire names, the names of their SDK twins (S.2g2c, Decision 2).
                 if (current.GetType() != attribute.GetType())
                     throw XrmdFaultException.InvalidArgument(
-                        $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' cannot be changed by a solution import: it is a {current.GetType().Name} in xrmverse and a {attribute.GetType().Name} in the file (the type cannot change).");
+                        $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' cannot be changed by a solution import: it is a {MetadataDifferences.WireName(current.GetType())} in xrmverse and a {MetadataDifferences.WireName(attribute.GetType())} in the file (the type cannot change).");
                 if (MaxLengthOf(attribute) is { } requested && MaxLengthOf(current) is { } length && requested < length)
                     throw XrmdFaultException.InvalidArgument(
                         $"Attribute '{entity.LogicalName}.{attribute.LogicalName}' cannot be changed by a solution import: MaxLength can only grow (it is {length}, the file has {requested}).");
@@ -982,7 +980,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         }
         foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true))
         {
-            if (store.GetRelationship(relationship.SchemaName) is not { } current) continue;
+            if (store.GetRelationshipDefinition(relationship.SchemaName!) is not { } current) continue;
             var differences = MetadataDifferences.OfRelationship(current, relationship);
             if (differences.Count > 0)
                 throw XrmdFaultException.InvalidArgument(
@@ -990,15 +988,15 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         }
     }
 
-    private static int? MaxLengthOf(AttributeMetadata attribute) => attribute switch
+    private static int? MaxLengthOf(ColumnDefinition attribute) => attribute switch
     {
-        StringAttributeMetadata text => text.MaxLength,
-        MemoAttributeMetadata memo => memo.MaxLength,
+        TextColumn text => text.MaxLength,
+        MemoColumn memo => memo.MaxLength,
         _ => null,
     };
 
     /// <summary>Logs as warnings what the import keeps but does not apply, and the system attributes it does not create.</summary>
-    private void LogNotApplied(SdkPackage package, ImportJobLog log)
+    private void LogNotApplied(SolutionPackage package, ImportJobLog log)
     {
         if (package.DeclaredMissingDependencies > 0)
             log.Warn(ImportJobLog.Manifest, package.Solution.UniqueName, null,
@@ -1032,19 +1030,19 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 ? $"The 'RibbonDiffXml' of entity '{entity}' is applied to forms; grid commands, HideCustomAction and Url actions are kept for export but not applied."
                 : $"The '{xml.Name.LocalName}' of entity '{entity}' is kept for export but not applied: xrmverse does not support it.");
         foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true))
-            if (package.RelationshipDescriptions?.GetValueOrDefault(relationship.SchemaName) is { } description)
-                log.Warn(ImportJobLog.Relationships, relationship.SchemaName, relationship.SchemaName,
+            if (package.RelationshipDescriptions?.GetValueOrDefault(relationship.SchemaName!) is { } description)
+                log.Warn(ImportJobLog.Relationships, relationship.SchemaName!, relationship.SchemaName,
                     $"The description of relationship '{relationship.SchemaName}' ('{Text(description)}') is not kept: xrmverse has no relationship descriptions.");
         // The relationships of the activity model are derived (plan 2.11 A19, ruling Z5): the file's one is not imported, and a
         // file that names it otherwise or marks it custom is told so (a client using its name or navigations would not find them).
-        foreach (var relationship in package.Relationships.OfType<OneToManyRelationshipMetadata>())
+        foreach (var relationship in package.Relationships.OfType<OneToManyRelationship>())
         {
             if (DerivedActivityRelationship(package, relationship) is not { } derived) continue;
-            var markedCustom = package.Sources?.GetValueOrDefault(Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName))
+            var markedCustom = package.Sources?.GetValueOrDefault(Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName!))
                 ?.SourceXml.Element("IsCustomRelationship")?.Value.Trim().ToLowerInvariant() is "1" or "true";
             var renamed = !string.Equals(derived, relationship.SchemaName, StringComparison.OrdinalIgnoreCase);
             if (renamed || markedCustom)
-                log.Warn(ImportJobLog.Relationships, relationship.SchemaName, relationship.SchemaName,
+                log.Warn(ImportJobLog.Relationships, relationship.SchemaName!, relationship.SchemaName,
                     $"Relationship '{relationship.SchemaName}'{(markedCustom ? " (custom in the file)" : "")} is of the activity model: xrmverse derives it as '{derived}' and does not import the file's.");
         }
         foreach (var (entity, attribute, type) in package.SkippedAttributes)
@@ -1056,11 +1054,10 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         foreach (var entity in package.Entities)
         {
             var created = ResultingAttributes(entity, package);
-            var system = (entity.Attributes ?? []).Cast<AttributeMetadata>()
-                .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
-                .Where(a => a.IsCustomAttribute != true && !created.Contains(a.LogicalName));
+            var system = (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
+                .Where(a => a.IsCustomAttribute != true && !created.Contains(a.LogicalName!));
             foreach (var attribute in system)
-                log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                     $"System attribute '{entity.LogicalName}.{attribute.LogicalName}' is not created: xrmverse does not generate it.");
         }
     }
@@ -1072,7 +1069,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// other than 0 is imported as 0 with a warning, because xrmverse does not support masking (ruling F5); a column listed
     /// twice in one profile keeps its first permission, with a warning.
     /// </summary>
-    private Dictionary<Guid, IReadOnlyList<PackageFieldPermission>> PlanFieldPermissions(SdkPackage package, ImportJobLog log)
+    private Dictionary<Guid, IReadOnlyList<PackageFieldPermission>> PlanFieldPermissions(SolutionPackage package, ImportJobLog log)
     {
         var planned = new Dictionary<Guid, IReadOnlyList<PackageFieldPermission>>();
         foreach (var profile in package.FieldSecurityProfiles ?? [])
@@ -1121,13 +1118,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// with 403 PrivilegeDenied. A column the file turns from secured to not secured needs what <c>UpdateAttribute</c> needs
     /// (<see cref="SecurityGuard.DemandUnsecureAsync"/>, 403 0x8004F508).
     /// </summary>
-    private async Task DemandFieldSecurityImportAsync(Caller caller, SdkPackage package, CancellationToken ct)
+    private async Task DemandFieldSecurityImportAsync(Caller caller, SolutionPackage package, CancellationToken ct)
     {
         if (package.FieldSecurityProfiles is { Count: > 0 })
             foreach (var table in new[] { FieldSecurityTables.Profile, FieldSecurityTables.Permission })
             {
-                var definition = store.GetEntity(table) ?? throw new InvalidOperationException($"The table '{table}' does not exist.");
-                foreach (var right in new[] { AccessRights.CreateAccess, AccessRights.WriteAccess })
+                var definition = store.GetTable(table) ?? throw new InvalidOperationException($"The table '{table}' does not exist.");
+                foreach (var right in new[] { AccessMask.CreateAccess, AccessMask.WriteAccess })
                 {
                     var privilege = PrivilegeNames.For(right, definition);
                     try
@@ -1145,10 +1142,10 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
         foreach (var packaged in package.Entities)
         {
-            if (packaged.LogicalName is not { } entity || store.GetEntity(entity) is not { } published) continue;
+            if (packaged.LogicalName is not { } entity || store.GetTable(entity) is not { } published) continue;
             foreach (var attribute in packaged.Attributes ?? [])
                 if (attribute is { IsSecured: false, LogicalName: { } name }
-                    && published.Attributes.FirstOrDefault(a => a.LogicalName == name) is { IsSecured: true })
+                    && published.Attributes!.FirstOrDefault(a => a.LogicalName == name) is { IsSecured: true })
                     await guard.DemandUnsecureAsync(caller, entity, name, ct);
         }
     }
@@ -1158,14 +1155,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// applied: the file's <c>IsSecured</c> where the file gives the column one (applied only where the securable rule allows
     /// it, see <see cref="KeepUnsecuredIfNotSecurable"/>), else the organization's.
     /// </summary>
-    private bool SecuredAfterImport(SdkPackage package, string entity, string attribute)
+    private bool SecuredAfterImport(SolutionPackage package, string entity, string attribute)
     {
-        var published = store.GetEntity(entity);
+        var published = store.GetTable(entity);
         var current = (published?.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute);
         if (package.Entities.FirstOrDefault(e => e.LogicalName == entity) is not { } packaged) return current?.IsSecured == true;
         if (!ResultingAttributes(packaged, package).Contains(attribute)) return false;
-        var file = (packaged.Attributes ?? []).Cast<AttributeMetadata>()
-            .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity))
+        var file = (packaged.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity))
             .FirstOrDefault(a => a.LogicalName == attribute);
         if (file?.IsSecured is not { } fileSecured) return current?.IsSecured == true;
         if (!fileSecured) return false;
@@ -1222,16 +1218,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <summary>The attribute names the entity has after the import: the published ones (or the system attributes xrmverse
     /// generates) plus the custom attributes and lookups of the package, and the currency pair when the entity then has a money
     /// attribute (a money column brings it, ruling X13).</summary>
-    private HashSet<string> ResultingAttributes(EntityMetadata entity, SdkPackage package)
+    private HashSet<string> ResultingAttributes(TableDefinition entity, SolutionPackage package)
     {
         var custom = CustomAttributes(entity).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName && l.IsCustomAttribute == true))
             .ToList();
-        var published = store.GetEntity(entity.LogicalName);
+        var published = store.GetTable(entity.LogicalName!);
         var names = published is not null
-            ? (published.Attributes ?? []).Select(a => a.LogicalName)
-            : NewTableAttributes(entity, custom.Where(a => a is not LookupAttributeMetadata).Select(MetadataSerializer.Clone)).Select(a => a.LogicalName);
-        var result = names.Concat(custom.Select(a => a.LogicalName)).ToHashSet(StringComparer.Ordinal);
-        if (published is not null && custom.Any(a => a is MoneyAttributeMetadata { IsBaseCurrency: not true }))
+            ? (published.Attributes ?? []).Select(a => a.LogicalName!)
+            : NewTableAttributes(entity, custom.Where(a => a is not LookupColumn).Select(MetadataJson.Clone)).Select(a => a.LogicalName!);
+        var result = names.Concat(custom.Select(a => a.LogicalName!)).ToHashSet(StringComparer.Ordinal);
+        if (published is not null && custom.Any(a => a is MoneyColumn { IsBaseCurrency: not true }))
             result.UnionWith([CurrencySchema.CurrencyId, CurrencySchema.ExchangeRate]);
         return result;
     }
@@ -1241,15 +1237,15 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// custom columns, as copies): the system columns, and for a custom activity (plan 2.11 A4) <c>activityid</c>, its primary name
     /// <c>subject</c> (a system column of the file included) and the columns an activity gets (A2, party lists, states).
     /// </summary>
-    private static IReadOnlyList<AttributeMetadata> NewTableAttributes(EntityMetadata entity, IEnumerable<AttributeMetadata> given)
+    private static IReadOnlyList<ColumnDefinition> NewTableAttributes(TableDefinition entity, IEnumerable<ColumnDefinition> given)
     {
-        var shape = new EntityMetadata { LogicalName = entity.LogicalName, OwnershipType = entity.OwnershipType };
+        var shape = new TableDefinition { LogicalName = entity.LogicalName, OwnershipType = entity.OwnershipType };
         var attributes = given.ToList();
         if (entity.IsActivity == true)
         {
-            SdkProperty.Set(shape, nameof(EntityMetadata.PrimaryIdAttribute), ActivitySchema.ActivityId);
+            shape.PrimaryIdAttribute = ActivitySchema.ActivityId;
             if (attributes.All(a => a.LogicalName != entity.PrimaryNameAttribute) && ActivityPrimaryName(entity) is { } subject) attributes.Add(subject);
-            attributes.AddRange(ActivitySchema.CustomActivityAttributes().Where(a => attributes.All(g => g.LogicalName != a.LogicalName)));
+            attributes.AddRange(ActivitySchema.CustomActivityColumns().Where(a => attributes.All(g => g.LogicalName != a.LogicalName)));
         }
         return SystemAttributes.Complete(shape, attributes);
     }
@@ -1258,11 +1254,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The primary name of a custom activity of the file when the file has it as a system column (<c>IsCustomField</c> 0), as a
     /// copy the store can create; null for any other table, or when the file gives it as a custom column (the ordinary path).
     /// </summary>
-    private static AttributeMetadata? ActivityPrimaryName(EntityMetadata entity)
+    private static ColumnDefinition? ActivityPrimaryName(TableDefinition entity)
     {
         if (entity.IsActivity != true || (entity.Attributes ?? []).FirstOrDefault(a => a.LogicalName == entity.PrimaryNameAttribute) is not { } name
             || name.IsCustomAttribute == true) return null;
-        var copy = MetadataSerializer.Clone(name);
+        var copy = MetadataJson.Clone(name);
         ServerOwnedProperties.Clear(copy);
         return copy;
     }
@@ -1271,13 +1267,13 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The custom non-lookup attributes of a package entity that the import writes: not the primary key, not the generated
     /// ones (money <c>_base</c>, <c>AttributeOf</c>), not the reserved system names.
     /// </summary>
-    private static IEnumerable<AttributeMetadata> CustomAttributes(EntityMetadata entity) =>
+    private static IEnumerable<ColumnDefinition> CustomAttributes(TableDefinition entity) =>
         (entity.Attributes ?? []).Where(a => a.IsCustomAttribute == true && a.IsPrimaryId != true
                                               && !TypeMapping.IsStoredByOtherAttribute(a)
-                                              && !SystemAttributes.IsReservedName(entity.LogicalName, a.LogicalName));
+                                              && !SystemAttributes.IsReservedName(entity.LogicalName!, a.LogicalName));
 
     /// <summary>The row writes of the package in apply order, each a Create or an Update of the existing record.</summary>
-    private async Task<List<RowWrite>> PlanRowsAsync(DataSession s, SdkPackage package, Guid rootBusinessUnitId,
+    private async Task<List<RowWrite>> PlanRowsAsync(DataSession s, SolutionPackage package, Guid rootBusinessUnitId,
         List<RowWrite> customApiRows, string? prefix, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
@@ -1460,7 +1456,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// message of an existing definition, else the file's id. So a step of the file on an action's message resolves, as the
     /// messages of the file's custom APIs do. Nothing without a prefix (a restore: the messages exist already).
     /// </summary>
-    private async Task<Dictionary<Guid, PlannedActionMessage>> PlanActionMessagesAsync(DataSession s, SdkPackage package, string? prefix,
+    private async Task<Dictionary<Guid, PlannedActionMessage>> PlanActionMessagesAsync(DataSession s, SolutionPackage package, string? prefix,
         CancellationToken ct)
     {
         var planned = new Dictionary<Guid, PlannedActionMessage>();
@@ -1527,7 +1523,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The filter of (message, entity): the catalog's derived id (a filter the catalog creates with a new entity, or one
     /// already in the organization), else a filter row of the organization; 400 when the message has none for the entity.
     /// </summary>
-    private async Task<Guid> ResolveFilterAsync(DataSession s, SdkPackage package, Guid messageId, string messageName, string entity,
+    private async Task<Guid> ResolveFilterAsync(DataSession s, SolutionPackage package, Guid messageId, string messageName, string entity,
         IReadOnlyDictionary<(Guid, string), Guid> apiFilters, CancellationToken ct)
     {
         // The filter of a custom API this import writes (planned with its message, before the steps).
@@ -1536,7 +1532,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var isCatalogMessage = SdkMessageCatalog.EntityMessages.Contains(messageName, StringComparer.OrdinalIgnoreCase)
                                && messageId == SdkMessageCatalog.MessageId(messageName);
         if (isCatalogMessage && (await ExistsAsync(s, "sdkmessagefilter", derived, ct)
-                                 || (store.GetEntity(entity) is null && package.Entities.Any(e => e.LogicalName == entity))))
+                                 || (store.GetTable(entity) is null && package.Entities.Any(e => e.LogicalName == entity))))
             return derived;
         if (await ScalarAsync(s,
                 s.Dialect.Limit($"SELECT sdkmessagefilterid FROM {s.DataTable("sdkmessagefilter")} WHERE sdkmessageid = @message AND primaryobjecttypecode = @entity", "1"),
@@ -1549,12 +1545,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The filtering attributes of a step on an entity of the package or of the organization must be attributes of that
     /// entity (the <see cref="RegistrationValidator"/> sees only the published metadata, not an entity created by the import).
     /// </summary>
-    private void CheckFilteringAttributes(SdkPackage package, PackageStep step)
+    private void CheckFilteringAttributes(SolutionPackage package, PackageStep step)
     {
         if (step.PrimaryEntity is not { } entity || string.IsNullOrWhiteSpace(step.FilteringAttributes)) return;
         var known = package.Entities.FirstOrDefault(e => e.LogicalName == entity) is { } packaged
             ? ResultingAttributes(packaged, package)
-            : (store.GetEntity(entity)?.Attributes ?? []).Select(a => a.LogicalName).ToHashSet(StringComparer.Ordinal);
+            : (store.GetTable(entity)?.Attributes ?? []).Select(a => a.LogicalName!).ToHashSet(StringComparer.Ordinal);
         foreach (var attribute in step.FilteringAttributes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!known.Contains(attribute.ToLowerInvariant()))
@@ -1581,19 +1577,19 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <param name="publisherPrefix">The prefix of the solution's publisher, which counts as existing (C2); null in a restore,
     /// which does not check the name again (<see cref="DemandCustomApiNameAsync"/>).</param>
     /// <exception cref="XrmdFaultException">400 naming the API for any refusal of C1, C2, C5 or C11.</exception>
-    private async Task<List<RowWrite>> PlanCustomApisAsync(DataSession s, SdkPackage package, string? publisherPrefix, CancellationToken ct)
+    private async Task<List<RowWrite>> PlanCustomApisAsync(DataSession s, SolutionPackage package, string? publisherPrefix, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         if (package.CustomApis is not { Count: > 0 } apis) return rows;
         var packageTables = package.Entities.Select(e => e.LogicalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        bool TableExists(string table) => packageTables.Contains(table) || store.GetEntity(table.ToLowerInvariant()) is not null;
+        bool TableExists(string table) => packageTables.Contains(table) || store.GetTable(table.ToLowerInvariant()) is not null;
         var packageTypes = package.Assemblies.SelectMany(a => a.Types).Select(t => t.Id).ToHashSet();
         // The entity sets after the import (a table of the file keeps the set of the organization's table, or gets its own).
         var entitySets = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var entity in store.GetAllEntities())
-            if (entity.EntitySetName is { } set) entitySets[set] = entity.LogicalName;
+        foreach (var entity in store.GetAllTables())
+            if (entity.EntitySetName is { } set) entitySets[set] = entity.LogicalName!;
         foreach (var entity in package.Entities)
-            entitySets.TryAdd(store.GetEntity(entity.LogicalName)?.EntitySetName ?? entity.EntitySetName ?? entity.LogicalName + "s", entity.LogicalName);
+            entitySets.TryAdd(store.GetTable(entity.LogicalName!)?.EntitySetName ?? entity.EntitySetName ?? entity.LogicalName + "s", entity.LogicalName!);
 
         foreach (var api in apis)
         {
@@ -1697,7 +1693,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>The rows of one API, in write order (see <see cref="PlanCustomApisAsync"/>).</summary>
-    private async Task<List<RowWrite>> CustomApiRowsAsync(DataSession s, SdkPackage package, PackageCustomApi api,
+    private async Task<List<RowWrite>> CustomApiRowsAsync(DataSession s, SolutionPackage package, PackageCustomApi api,
         CustomApiImportRules.Existing? existing, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
@@ -1799,7 +1795,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// of type 66 keyed by its name, with its <c>CustomControl</c> element in <c>xrmverse_componentxml</c>. The files of its
     /// manifest's folder replace the control's files once the row is written.
     /// </summary>
-    private static async Task<List<RowWrite>> PlanCustomControlsAsync(DataSession s, SdkPackage package, CancellationToken ct)
+    private static async Task<List<RowWrite>> PlanCustomControlsAsync(DataSession s, SolutionPackage package, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         foreach (var control in package.CustomControls)
@@ -1842,7 +1838,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// its <c>environmentvariablevalue</c>: the definition's value row updated (the file wins), else created. Without a value file
     /// an existing value is left as it is. The base language's labels fill <c>displayname</c> and <c>description</c>.
     /// </summary>
-    private async Task<List<RowWrite>> PlanEnvironmentVariablesAsync(DataSession s, SdkPackage package, CancellationToken ct)
+    private async Task<List<RowWrite>> PlanEnvironmentVariablesAsync(DataSession s, SolutionPackage package, CancellationToken ct)
     {
         var rows = new List<RowWrite>();
         var language = package.Solution.LanguageCode;
@@ -2184,7 +2180,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         {
             try
             {
-                changed = await managed.ClassifyAsync(s, plan.Package.Model, options, ct) != plan.Kind;
+                changed = await managed.ClassifyAsync(s, plan.Package, options, ct) != plan.Kind;
             }
             catch (XrmdFaultException)
             {
@@ -2219,7 +2215,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         await TrackAsync(s, plan, tracked, log, ct);
         if (layered is not null)
         {
-            await managed.WriteLayersAsync(s, package.Model, layered, tracked.Select(t => (t.Type, t.ObjectId, t.Source)).ToList(), ct);
+            await managed.WriteLayersAsync(s, package, layered, tracked.Select(t => (t.Type, t.ObjectId, t.Source)).ToList(), ct);
             await MarkManagedAsync(s, tracked, ct);
         }
         else
@@ -2261,8 +2257,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var log = new ImportJobLog(DateTime.UtcNow);
         try
         {
-            // The importer's entry (S.2g2b, Decision 3): the package's lists read through their SDK view, converted once.
-            var plan = await PrepareRestoreAsync(s, SdkPackage.Of(package), requested, log, ct);
+            var plan = await PrepareRestoreAsync(s, package, requested, log, ct);
             await ApplyFragmentsAsync(s, Caller.Internal, plan, ApplyMode.Restore, log, ct);
         }
         catch (Exception ex) when (AsFault(ex) is { } fault && !ReferenceEquals(fault, ex))
@@ -2360,24 +2355,24 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var components = new List<Layers.ManagedComponent>();
         foreach (var optionSet in package.OptionSets.Where(o => o.Name is not null))
         {
-            var existing = store.GetOptionSet(optionSet.Name);
-            components.Add(new(ComponentType.OptionSet, existing is null ? null : MetadataStore.OptionSetId(optionSet.Name),
-                Layers.LayerPayload.Key(ComponentType.OptionSet, optionSet.Name), existing?.IsCustomOptionSet == false,
-                ImportJobLog.OptionSets, optionSet.Name, optionSet.Name, $"option set '{optionSet.Name}'"));
+            var existing = store.GetChoiceSet(optionSet.Name!);
+            components.Add(new(ComponentType.OptionSet, existing is null ? null : MetadataStore.OptionSetId(optionSet.Name!),
+                Layers.LayerPayload.Key(ComponentType.OptionSet, optionSet.Name!), existing?.IsCustomOptionSet == false,
+                ImportJobLog.OptionSets, optionSet.Name!, optionSet.Name, $"option set '{optionSet.Name}'"));
         }
         foreach (var entity in package.Entities)
         {
-            var published = store.GetEntity(entity.LogicalName);
-            components.Add(new(ComponentType.Entity, published?.MetadataId, Layers.LayerPayload.Key(ComponentType.Entity, entity.LogicalName),
-                published is not null && MetadataStore.IsSystemEntity(published), ImportJobLog.Entities, entity.LogicalName,
+            var published = store.GetTable(entity.LogicalName!);
+            components.Add(new(ComponentType.Entity, published?.MetadataId, Layers.LayerPayload.Key(ComponentType.Entity, entity.LogicalName!),
+                published is not null && MetadataStore.IsSystemEntity(published), ImportJobLog.Entities, entity.LogicalName!,
                 entity.DisplayName?.UserLocalizedLabel?.Label, $"entity '{entity.LogicalName}'"));
             var attributes = CustomAttributes(entity)
                 .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName && l.IsCustomAttribute == true));
             foreach (var attribute in attributes)
             {
                 var current = (published?.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute.LogicalName);
-                components.Add(new(ComponentType.Attribute, current?.MetadataId, AttributeSource(entity.LogicalName, attribute.LogicalName),
-                    current is not null && !MetadataStore.IsCustomAttribute(published!, current), ImportJobLog.Entities, entity.LogicalName,
+                components.Add(new(ComponentType.Attribute, current?.MetadataId, AttributeSource(entity.LogicalName!, attribute.LogicalName!),
+                    current is not null && !MetadataStore.IsCustomAttribute(published!, current), ImportJobLog.Entities, entity.LogicalName!,
                     entity.DisplayName?.UserLocalizedLabel?.Label, $"attribute '{entity.LogicalName}.{attribute.LogicalName}'"));
             }
             // The file's system columns that exist in xrmverse (ruling R11): seeded on a seeded table (its System layer is
@@ -2386,15 +2381,15 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             foreach (var attribute in SystemAttributesOf(entity, package))
             {
                 if ((published.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute.LogicalName) is not { } current) continue;
-                components.Add(new(ComponentType.Attribute, current.MetadataId, AttributeSource(entity.LogicalName, attribute.LogicalName),
-                    MetadataStore.IsSystemEntity(published), ImportJobLog.Entities, entity.LogicalName,
+                components.Add(new(ComponentType.Attribute, current.MetadataId, AttributeSource(entity.LogicalName!, attribute.LogicalName!),
+                    MetadataStore.IsSystemEntity(published), ImportJobLog.Entities, entity.LogicalName!,
                     entity.DisplayName?.UserLocalizedLabel?.Label, $"attribute '{entity.LogicalName}.{attribute.LogicalName}'"));
             }
         }
         foreach (var relationship in package.Relationships.Where(r => r.IsCustomRelationship == true))
-            components.Add(new(ComponentType.EntityRelationship, store.GetRelationship(relationship.SchemaName)?.MetadataId,
-                Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName), false, ImportJobLog.Relationships,
-                relationship.SchemaName, relationship.SchemaName, $"relationship '{relationship.SchemaName}'"));
+            components.Add(new(ComponentType.EntityRelationship, store.GetRelationshipDefinition(relationship.SchemaName!)?.MetadataId,
+                Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName!), false, ImportJobLog.Relationships,
+                relationship.SchemaName!, relationship.SchemaName, $"relationship '{relationship.SchemaName}'"));
         foreach (var row in plan.Rows.Where(r => r.IsComponent))
             components.Add(new(row.ComponentType, row.Create ? null : row.Target.Id, RowSource(row), false, row.Group, row.LogId, row.LogName,
                 $"{row.Target.LogicalName} '{row.LogName ?? row.LogId}'"));
@@ -2409,7 +2404,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// one, the session's view is the one after it.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 InvalidArgument naming the component and the managed solution.</exception>
-    private async Task DemandManagedPropertiesAsync(DataSession s, Tracked component, SdkPackage package, CancellationToken ct)
+    private async Task DemandManagedPropertiesAsync(DataSession s, Tracked component, SolutionPackage package, CancellationToken ct)
     {
         if (component.Type == ComponentType.EntityRelationship && component.RootKey is { } schema)
             await DemandNewRelationshipAllowedAsync(s, schema, package, ct);
@@ -2420,11 +2415,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 var what = $"table '{name}'";
                 if (!state.Flags.IsCustomizable) throw Layers.ManagedProperties.NotCustomizable(what, state);
                 // A column the file adds to a table delivered with CanCreateAttributes false (final review I4).
-                if (!state.Flags.CanCreateAttributes && store.GetEntity(name) is { } published && store.GetEntity(s, name) is { } current
+                if (!state.Flags.CanCreateAttributes && store.GetTable(name) is { } published && store.GetTable(s, name) is { } current
                     && (current.Attributes ?? []).Select(a => a.LogicalName)
                         .Except((published.Attributes ?? []).Select(a => a.LogicalName), StringComparer.Ordinal).FirstOrDefault() is { } added)
                     throw Layers.ManagedProperties.TableFlagFalse($"attribute '{added}'", name, "CanCreateAttributes", state);
-                if (!state.Flags.IsRenameable && store.GetEntity(name) is { } before && store.GetEntity(s, name) is { } after
+                if (!state.Flags.IsRenameable && store.GetTable(name) is { } before && store.GetTable(s, name) is { } after
                     && (Layers.ManagedProperties.Renamed(after.DisplayName, before.DisplayName)
                         || Layers.ManagedProperties.Renamed(after.DisplayCollectionName, before.DisplayCollectionName)))
                     throw Layers.ManagedProperties.NotRenameable(what, state);
@@ -2433,12 +2428,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 var column = $"attribute '{key}'";
                 if (!state.Flags.IsCustomizable) throw Layers.ManagedProperties.NotCustomizable(column, state);
                 var (table, name2) = (key[..dot], key[(dot + 1)..]);
-                if (store.GetEntity(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == name2) is not { } old
-                    || store.GetEntity(s, table)?.Attributes?.FirstOrDefault(a => a.LogicalName == name2) is not { } now) return;
+                if (store.GetTable(table)?.Attributes?.FirstOrDefault(a => a.LogicalName == name2) is not { } old
+                    || store.GetTable(s, table)?.Attributes?.FirstOrDefault(a => a.LogicalName == name2) is not { } now) return;
                 if (!state.Flags.IsRenameable && Layers.ManagedProperties.Renamed(now.DisplayName, old.DisplayName))
                     throw Layers.ManagedProperties.NotRenameable(column, state);
                 if (!state.Flags.CanModifyRequirementLevel
-                    && (now.RequiredLevel?.Value ?? AttributeRequiredLevel.None) != (old.RequiredLevel?.Value ?? AttributeRequiredLevel.None))
+                    && (now.RequiredLevel?.Value ?? RequirementLevel.None) != (old.RequiredLevel?.Value ?? RequirementLevel.None))
                     throw Layers.ManagedProperties.RequirementLevelFixed(column, state);
                 return;
             default:
@@ -2454,18 +2449,18 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// <c>CanCreateAttributes</c> false is refused (ruling M13; final review I4), as <c>CreateOneToMany</c> and
     /// <c>CreateManyToMany</c> are.
     /// </summary>
-    private async Task DemandNewRelationshipAllowedAsync(DataSession s, string schema, SdkPackage package, CancellationToken ct)
+    private async Task DemandNewRelationshipAllowedAsync(DataSession s, string schema, SolutionPackage package, CancellationToken ct)
     {
-        if (store.GetOneToManyRelationships().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))
-            || store.GetManyToManyRelationships().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))) return;
+        if (store.GetOneToManyDefinitions().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))
+            || store.GetManyToManyDefinitions().Any(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase))) return;
         string?[] tables = package.Relationships.FirstOrDefault(r => string.Equals(r.SchemaName, schema, StringComparison.OrdinalIgnoreCase)) switch
         {
-            OneToManyRelationshipMetadata o => [o.ReferencingEntity, o.ReferencedEntity],
-            ManyToManyRelationshipMetadata m => [m.Entity1LogicalName, m.Entity2LogicalName],
+            OneToManyRelationship o => [o.ReferencingEntity, o.ReferencedEntity],
+            ManyToManyRelationship m => [m.Entity1LogicalName, m.Entity2LogicalName],
             _ => [],
         };
         foreach (var table in tables.OfType<string>().Distinct(StringComparer.Ordinal))
-            if (store.GetEntity(table) is { MetadataId: { } id }
+            if (store.GetTable(table) is { MetadataId: { } id }
                 && await Layers.ManagedProperties.StateAsync(s, ComponentType.Entity, id, ct) is { Flags.CanCreateAttributes: false } state)
                 throw Layers.ManagedProperties.TableFlagFalse($"relationship '{schema}'", table, "CanCreateAttributes", state);
     }
@@ -2486,7 +2481,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                     break;
                 case ComponentType.Attribute when component.Source is { Key: var key } && key.IndexOf('.') is > 0 and var dot:
                     // A system column keeps its own (on a custom table it follows the table).
-                    if (store.GetEntity(s, key[..dot]) is { } owner
+                    if (store.GetTable(s, key[..dot]) is { } owner
                         && (owner.Attributes ?? []).FirstOrDefault(a => a.LogicalName == key[(dot + 1)..]) is { } column
                         && !MetadataStore.IsCustomAttribute(owner, column)) break;
                     await store.SetIsManagedAsync(s, key[..dot], key[(dot + 1)..], true, ct);
@@ -2498,10 +2493,10 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                     await store.SetRelationshipIsManagedAsync(s, relationship, true, ct);
                     break;
                 default:
-                    if (ComponentType.TableOf(component.Type) is { } table && store.GetEntity(table) is { } entityMetadata)
+                    if (ComponentType.TableOf(component.Type) is { } table && store.GetTable(table) is { } definition)
                     {
                         await using var cmd = s.Command(
-                            $"UPDATE {s.DataTable(table)} SET {s.Dialect.Quote(SystemTableRules.IsManaged)} = {s.Dialect.BooleanLiteral(true)} WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(entityMetadata))} = @id");
+                            $"UPDATE {s.DataTable(table)} SET {s.Dialect.Quote(SystemTableRules.IsManaged)} = {s.Dialect.BooleanLiteral(true)} WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(definition))} = @id");
                         cmd.AddParameter("@id", DbType.Guid, component.ObjectId);
                         await cmd.ExecuteNonQueryAsync(ct);
                     }
@@ -2568,16 +2563,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// value the layer does not have is kept with a warning (ruling R7). A relationship keeps its definition and lookup (its
     /// menu configuration is restored); a table keeps its columns, views and forms (each a component of its own).
     /// </summary>
-    private async Task RestoreMetadataAsync(DataSession s, SdkPackage package, RestoreTargets targets, ImportJobLog log, CancellationToken ct)
+    private async Task RestoreMetadataAsync(DataSession s, SolutionPackage package, RestoreTargets targets, ImportJobLog log, CancellationToken ct)
     {
         string? Xml((int Type, string Key) key) => package.Unmodelled?.GetValueOrDefault(key)?.ToString(SaveOptions.DisableFormatting);
 
         foreach (var optionSet in package.OptionSets.Where(o => o.Name is not null && targets.OptionSets.Contains(o.Name)))
         {
-            var copy = MetadataSerializer.Clone(optionSet);
-            copy.DisplayName ??= new Label();
-            copy.Description ??= new Label();
-            if (store.GetOptionSet(optionSet.Name!) is OptionSetMetadata { Options: { } currentOptions } && copy is OptionSetMetadata given)
+            var copy = MetadataJson.Clone(optionSet);
+            copy.DisplayName ??= new LabelSet();
+            copy.Description ??= new LabelSet();
+            if (store.GetChoiceSet(optionSet.Name!) is ChoiceSet { Options: { } currentOptions } && copy is ChoiceSet given)
                 WarnKeptOptions(log, ImportJobLog.OptionSets, optionSet.Name!, currentOptions, given.Options);
             await store.UpdateOptionSetAsync(s, copy, replaceLabels: true, ct);
             await store.SetUnmodelledXmlAsync(s, ComponentType.OptionSet, optionSet.Name!, Xml(UnmodelledXml.OptionSetKey(optionSet.Name!)), ct);
@@ -2585,76 +2580,75 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
 
         foreach (var entity in package.Entities)
         {
-            var published = store.GetEntity(entity.LogicalName)!;
-            if (targets.Entities.Contains(entity.LogicalName))
+            var published = store.GetTable(entity.LogicalName!)!;
+            if (targets.Entities.Contains(entity.LogicalName!))
             {
-                var update = new EntityMetadata
+                var update = new TableDefinition
                 {
-                    LogicalName = entity.LogicalName, DisplayName = entity.DisplayName ?? new Label(),
-                    DisplayCollectionName = entity.DisplayCollectionName ?? new Label(), Description = entity.Description ?? new Label(),
+                    LogicalName = entity.LogicalName, DisplayName = entity.DisplayName ?? new LabelSet(),
+                    DisplayCollectionName = entity.DisplayCollectionName ?? new LabelSet(), Description = entity.Description ?? new LabelSet(),
                 };
                 if (entity.IsAuditEnabled is { } fileAudit && published.IsAuditEnabled is { } currentAudit && fileAudit.Value != currentAudit.Value)
                 {
-                    if (currentAudit.CanBeChanged) update.IsAuditEnabled = AuditDefaults.Managed(fileAudit.Value, currentAudit.CanBeChanged);
+                    if (currentAudit.CanBeChanged) update.IsAuditEnabled = AuditDefaults.ManagedFlag(fileAudit.Value, currentAudit.CanBeChanged);
                     else
-                        log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                        log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                             $"IsAuditEnabled of '{entity.LogicalName}' is {currentAudit.Value} in xrmverse and cannot change: the layer's {fileAudit.Value} is not applied.");
                 }
                 if (entity.AutoCreateAccessTeams is { } accessTeams && accessTeams != (published.AutoCreateAccessTeams == true))
                     update.AutoCreateAccessTeams = accessTeams;
                 await store.UpdateEntityAsync(s, update, replaceLabels: true, ct);
-                await store.SetUnmodelledXmlAsync(s, ComponentType.Entity, entity.LogicalName, Xml(UnmodelledXml.EntityKey(entity.LogicalName)), ct);
+                await store.SetUnmodelledXmlAsync(s, ComponentType.Entity, entity.LogicalName!, Xml(UnmodelledXml.EntityKey(entity.LogicalName!)), ct);
             }
 
             var current = CurrentAttributes(entity, package);
-            var attributes = (entity.Attributes ?? []).Cast<AttributeMetadata>()
-                .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
+            var attributes = (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
                 .Where(a => targets.Attributes.Contains($"{entity.LogicalName}.{a.LogicalName}") && !TypeMapping.IsStoredByOtherAttribute(a));
             foreach (var attribute in attributes)
             {
-                var existing = current[attribute.LogicalName];
+                var existing = current[attribute.LogicalName!];
                 var name = $"{entity.LogicalName}.{attribute.LogicalName}";
                 if (attribute.IsCustomAttribute != true)
                 {
                     await ApplySystemAttributeAsync(s, entity, attribute, existing, current, log, restore: true, ct);
                 }
-                else if (attribute is LookupAttributeMetadata || CustomAttributes(entity).Contains(attribute))
+                else if (attribute is LookupColumn || CustomAttributes(entity).Contains(attribute))
                 {
-                    var copy = MetadataSerializer.Clone(attribute);
+                    var copy = MetadataJson.Clone(attribute);
                     ServerOwnedProperties.Clear(copy);
-                    if (copy is ImageAttributeMetadata { IsPrimaryImage: false } image) image.IsPrimaryImage = null;
-                    if (copy is LookupAttributeMetadata lookup) lookup.Targets = null; // a lookup's targets do not change
+                    if (copy is ImageColumn { IsPrimaryImage: false } image) image.IsPrimaryImage = null;
+                    if (copy is LookupColumn lookup) lookup.Targets = null; // a lookup's targets do not change
                     if (copy.IsAuditEnabled is { } columnAudit && existing.IsAuditEnabled is { CanBeChanged: false } fixedAudit
                         && columnAudit.Value != fixedAudit.Value)
                     {
-                        log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                        log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                             $"IsAuditEnabled of '{name}' is {fixedAudit.Value} in xrmverse and cannot change: the layer's {columnAudit.Value} is not applied.");
                         copy.IsAuditEnabled = null;
                     }
                     KeepUnsecuredIfNotSecurable(log, published, copy, existing);
-                    copy.DisplayName ??= new Label();
-                    copy.Description ??= new Label();
-                    if (existing is EnumAttributeMetadata { OptionSet: { IsGlobal: not true } local } && copy is EnumAttributeMetadata { OptionSet: { } given })
+                    copy.DisplayName ??= new LabelSet();
+                    copy.Description ??= new LabelSet();
+                    if (existing is ChoiceColumnBase { OptionSet: { IsGlobal: not true } local } && copy is ChoiceColumnBase { OptionSet: { } given })
                         WarnKeptOptions(log, ImportJobLog.Entities, name, local.Options, given.Options);
-                    await store.UpdateAttributeAsync(s, entity.LogicalName, copy, replaceLabels: true, ct);
+                    await store.UpdateAttributeAsync(s, entity.LogicalName!, copy, replaceLabels: true, ct);
                     // R8, R14: a rollup restored from a lower layer is due at once, as an imported one.
-                    if (RollupColumns.IsRollup(attribute)) store.NotifyRollupImported(s, entity.LogicalName, attribute.LogicalName);
+                    if (RollupColumns.IsRollup(attribute)) store.NotifyRollupImported(s, entity.LogicalName!, attribute.LogicalName!);
                 }
                 else continue; // a column xrmverse generates (the primary key, a reserved name): nothing to restore
-                await store.SetUnmodelledXmlAsync(s, ComponentType.Attribute, name, Xml(UnmodelledXml.AttributeKey(entity.LogicalName, attribute.LogicalName)), ct);
+                await store.SetUnmodelledXmlAsync(s, ComponentType.Attribute, name, Xml(UnmodelledXml.AttributeKey(entity.LogicalName!, attribute.LogicalName!)), ct);
             }
         }
 
-        foreach (var relationship in package.Relationships.Where(r => targets.Relationships.Contains(r.SchemaName)))
+        foreach (var relationship in package.Relationships.Where(r => targets.Relationships.Contains(r.SchemaName!)))
         {
             if (relationship.IsCustomRelationship == true)
             {
-                var menu = package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName)?.ToString(SaveOptions.DisableFormatting);
-                if (menu != store.GetRelationshipMenuXml(relationship.SchemaName))
-                    await store.SetRelationshipMenuXmlAsync(s, relationship.SchemaName, menu, ct);
+                var menu = package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName!)?.ToString(SaveOptions.DisableFormatting);
+                if (menu != store.GetRelationshipMenuXml(relationship.SchemaName!))
+                    await store.SetRelationshipMenuXmlAsync(s, relationship.SchemaName!, menu, ct);
             }
-            await store.SetUnmodelledXmlAsync(s, ComponentType.EntityRelationship, relationship.SchemaName,
-                Xml(UnmodelledXml.RelationshipKey(relationship.SchemaName)), ct);
+            await store.SetUnmodelledXmlAsync(s, ComponentType.EntityRelationship, relationship.SchemaName!,
+                Xml(UnmodelledXml.RelationshipKey(relationship.SchemaName!)), ct);
         }
     }
 
@@ -2662,8 +2656,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// Ruling R7: a restore does not remove option values. Warns, one by one, of each value of <paramref name="current"/> that
     /// <paramref name="layer"/> does not have (it is kept).
     /// </summary>
-    private static void WarnKeptOptions(ImportJobLog log, string group, string owner, IEnumerable<OptionMetadata>? current,
-        IEnumerable<OptionMetadata>? layer)
+    private static void WarnKeptOptions(ImportJobLog log, string group, string owner, IEnumerable<ChoiceOption>? current,
+        IEnumerable<ChoiceOption>? layer)
     {
         var given = (layer ?? []).Select(o => o.Value).ToHashSet();
         foreach (var value in (current ?? []).Select(o => o.Value).Where(v => v is not null && !given.Contains(v)))
@@ -2674,12 +2668,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     {
         foreach (var optionSet in plan.Package.OptionSets)
         {
-            var copy = MetadataSerializer.Clone(optionSet);
-            if (store.GetOptionSet(optionSet.Name) is null) await CreatingAsync(() => store.CreateOptionSetAsync(s, copy, ct));
-            else if (!plan.Keeps(ComponentType.OptionSet, optionSet.Name)) await store.UpdateOptionSetAsync(s, copy, ct);
-            log.Add(ImportJobLog.OptionSets, optionSet.Name, optionSet.Name);
-            tracked.Add(new(ComponentType.OptionSet, MetadataStore.OptionSetId(optionSet.Name), optionSet.Name,
-                Source: Layers.LayerPayload.Key(ComponentType.OptionSet, optionSet.Name)));
+            var copy = MetadataJson.Clone(optionSet);
+            if (store.GetChoiceSet(optionSet.Name!) is null) await CreatingAsync(() => store.CreateOptionSetAsync(s, copy, ct));
+            else if (!plan.Keeps(ComponentType.OptionSet, optionSet.Name!)) await store.UpdateOptionSetAsync(s, copy, ct);
+            log.Add(ImportJobLog.OptionSets, optionSet.Name!, optionSet.Name);
+            tracked.Add(new(ComponentType.OptionSet, MetadataStore.OptionSetId(optionSet.Name!), optionSet.Name,
+                Source: Layers.LayerPayload.Key(ComponentType.OptionSet, optionSet.Name!)));
         }
     }
 
@@ -2697,16 +2691,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             // relationship they may read exists.
             var attributes = CustomAttributes(entity).Where(a => !ComputedOrder.IsComputed(a)).Select(a =>
             {
-                var copy = MetadataSerializer.Clone(a);
+                var copy = MetadataJson.Clone(a);
                 ServerOwnedProperties.Clear(copy);
                 // An image column that is not primary in the file: the first image column of a table is primary until a later
                 // one in the file takes the flag (created in the file's order), and the flag can only move, never be dropped.
-                if (copy is ImageAttributeMetadata { IsPrimaryImage: false } image) image.IsPrimaryImage = null;
+                if (copy is ImageColumn { IsPrimaryImage: false } image) image.IsPrimaryImage = null;
                 return copy;
             }).ToList();
 
             Guid entityId;
-            if (store.GetEntity(entity.LogicalName) is not { } published)
+            if (store.GetTable(entity.LogicalName!) is not { } published)
             {
                 var primaryName = attributes.FirstOrDefault(a => a.LogicalName == entity.PrimaryNameAttribute)
                                   ?? ActivityPrimaryName(entity)
@@ -2714,29 +2708,29 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                                   ?? CalculatedPrimaryName(entity)
                                   ?? throw XrmdFaultException.InvalidArgument(
                                       $"Entity '{entity.LogicalName}' has no custom primary name attribute in the solution.");
-                var copy = MetadataSerializer.Clone(entity);
+                var copy = MetadataJson.Clone(entity);
                 ServerOwnedProperties.Clear(copy);
                 // A custom activity always has notes (plan 2.11 A4): a file's 0 is not applied, and the import says so.
                 if (copy.IsActivity == true && copy.HasNotes == false)
                 {
-                    log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                    log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                         $"HasRelatedNotes of custom activity '{entity.LogicalName}' is 0 in the file, but an activity always has notes: it is created with notes.");
                     copy.HasNotes = null;
                 }
                 copy.MetadataId = entityId = Guid.NewGuid();
                 foreach (var attribute in attributes) attribute.MetadataId = Guid.NewGuid();
-                foreach (var attribute in attributes) WarnFixedAudit(log, entity.LogicalName, attribute);
-                var shape = Shape(entity.LogicalName, primaryName.LogicalName, NewTableAttributes(entity, attributes), entity.PrimaryIdAttribute);
+                foreach (var attribute in attributes) WarnFixedAudit(log, entity.LogicalName!, attribute);
+                var shape = Shape(entity.LogicalName!, primaryName.LogicalName, NewTableAttributes(entity, attributes), entity.PrimaryIdAttribute);
                 foreach (var attribute in attributes) KeepUnsecuredIfNotSecurable(log, shape, attribute, current: null);
                 copy.SetAttributes(attributes.Where(a => !ReferenceEquals(a, primaryName)));
                 await CreatingAsync(() => store.CreateEntityAsync(s, copy, primaryName, ct));
                 tracked.AddRange(attributes.Select(a => new Tracked(ComponentType.Attribute, a.MetadataId!.Value, null, entityId,
-                    AttributeSource(entity.LogicalName, a.LogicalName))));
+                    AttributeSource(entity.LogicalName!, a.LogicalName!))));
             }
             else
             {
                 entityId = published.MetadataId ?? throw new InvalidOperationException($"Entity '{entity.LogicalName}' has no MetadataId.");
-                var update = new EntityMetadata
+                var update = new TableDefinition
                 {
                     LogicalName = entity.LogicalName, DisplayName = entity.DisplayName, DisplayCollectionName = entity.DisplayCollectionName,
                     Description = entity.Description,
@@ -2745,9 +2739,9 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 if (!IsShell(package, entity) && entity.IsAuditEnabled is { } fileAudit && published.IsAuditEnabled is { } currentAudit
                     && fileAudit.Value != currentAudit.Value)
                 {
-                    if (currentAudit.CanBeChanged) update.IsAuditEnabled = AuditDefaults.Managed(fileAudit.Value, currentAudit.CanBeChanged);
+                    if (currentAudit.CanBeChanged) update.IsAuditEnabled = AuditDefaults.ManagedFlag(fileAudit.Value, currentAudit.CanBeChanged);
                     else
-                        log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                        log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                             $"IsAuditEnabled of '{entity.LogicalName}' is {currentAudit.Value} in xrmverse and cannot change: the file's {fileAudit.Value} is not applied.");
                 }
                 // Access teams (plan 2.16): the file's setting when the file owns the table; the store applies the rules (400).
@@ -2761,31 +2755,31 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 {
                     if (fileTracking) update.ChangeTrackingEnabled = true;
                     else
-                        log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                        log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                             $"ChangeTrackingEnabled of '{entity.LogicalName}' is on in xrmverse and cannot be switched off: the file's 0 is not applied.");
                 }
                 // HasActivities and HasNotes (plan 2.11 A5, A19), one-way as change tracking: a file's 1 switches the table on (the
                 // store applies the rules, 400); a file's 0 never switches it off.
                 if (!IsShell(package, entity))
                 {
-                    if (OneWayFlag(log, entity.LogicalName, "HasRelatedActivities", entity.HasActivities, published.HasActivities)) update.HasActivities = true;
-                    if (OneWayFlag(log, entity.LogicalName, "HasRelatedNotes", entity.HasNotes, published.HasNotes)) update.HasNotes = true;
+                    if (OneWayFlag(log, entity.LogicalName!, "HasRelatedActivities", entity.HasActivities, published.HasActivities)) update.HasActivities = true;
+                    if (OneWayFlag(log, entity.LogicalName!, "HasRelatedNotes", entity.HasNotes, published.HasNotes)) update.HasNotes = true;
                     // Queues (plan 4.1a): one-way too.
-                    if (OneWayFlag(log, entity.LogicalName, "IsValidForQueue", entity.IsValidForQueue?.Value, published.IsValidForQueue?.Value))
-                        update.IsValidForQueue = new BooleanManagedProperty(true);
+                    if (OneWayFlag(log, entity.LogicalName!, "IsValidForQueue", entity.IsValidForQueue?.Value, published.IsValidForQueue?.Value))
+                        update.IsValidForQueue = ModelFactory.Flag(true);
                 }
                 // Duplicate detection (plan 2.15, ruling D18): the file's flag is applied (the store applies the rules, 400).
                 if (!IsShell(package, entity) && entity.IsDuplicateDetectionEnabled is { } fileDuplicates
                     && fileDuplicates.Value != (published.IsDuplicateDetectionEnabled?.Value == true))
-                    update.IsDuplicateDetectionEnabled = new BooleanManagedProperty(fileDuplicates.Value);
+                    update.IsDuplicateDetectionEnabled = ModelFactory.Flag(fileDuplicates.Value);
                 // A table a layer above keeps (plan 2.6, ruling M7) is not changed; its columns are decided one by one.
-                if (!plan.Keeps(ComponentType.Entity, entity.LogicalName)) await store.UpdateEntityAsync(s, update, ct);
+                if (!plan.Keeps(ComponentType.Entity, entity.LogicalName!)) await store.UpdateEntityAsync(s, update, ct);
                 foreach (var attribute in attributes)
                     await ApplyAttributeAsync(s, plan, log, tracked, published, entityId, attribute, ct);
             }
             await ApplyPrimaryImageAsync(s, entity, attributes, log, ct);
-            log.Add(ImportJobLog.Entities, entity.LogicalName, entity.DisplayName?.UserLocalizedLabel?.Label);
-            tracked.Add(new(ComponentType.Entity, entityId, entity.LogicalName, Source: Layers.LayerPayload.Key(ComponentType.Entity, entity.LogicalName)));
+            log.Add(ImportJobLog.Entities, entity.LogicalName!, entity.DisplayName?.UserLocalizedLabel?.Label);
+            tracked.Add(new(ComponentType.Entity, entityId, entity.LogicalName, Source: Layers.LayerPayload.Key(ComponentType.Entity, entity.LogicalName!)));
         }
     }
 
@@ -2793,12 +2787,12 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// A custom column of the file on a table that exists (<paramref name="table"/>, as it is before the column is written): a column
     /// a layer above keeps is left as it is, an existing one updated, a new one created; tracked with its <c>MetadataId</c>.
     /// </summary>
-    private async Task ApplyAttributeAsync(DataSession s, Plan plan, ImportJobLog log, List<Tracked> tracked, EntityMetadata table, Guid entityId,
-        AttributeMetadata attribute, CancellationToken ct)
+    private async Task ApplyAttributeAsync(DataSession s, Plan plan, ImportJobLog log, List<Tracked> tracked, TableDefinition table, Guid entityId,
+        ColumnDefinition attribute, CancellationToken ct)
     {
-        var entity = table.LogicalName;
+        var entity = table.LogicalName!;
         var current = (table.Attributes ?? []).FirstOrDefault(a => a.LogicalName == attribute.LogicalName);
-        if (current is not null && plan.Keeps(AttributeSource(entity, attribute.LogicalName)))
+        if (current is not null && plan.Keeps(AttributeSource(entity, attribute.LogicalName!)))
         {
             attribute.MetadataId = current.MetadataId;
         }
@@ -2823,7 +2817,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             await CreatingAsync(() => store.AddAttributeAsync(s, entity, attribute, ct));
         }
         if (attribute.MetadataId is { } id)
-            tracked.Add(new(ComponentType.Attribute, id, null, entityId, AttributeSource(entity, attribute.LogicalName)));
+            tracked.Add(new(ComponentType.Attribute, id, null, entityId, AttributeSource(entity, attribute.LogicalName!)));
     }
 
     /// <summary>
@@ -2839,22 +2833,22 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     {
         var package = plan.Package;
         var files = package.Entities
-            .SelectMany(e => CustomAttributes(e).Where(ComputedOrder.IsComputed).Select(a => (Entity: e.LogicalName, Attribute: a)))
+            .SelectMany(e => CustomAttributes(e).Where(ComputedOrder.IsComputed).Select(a => (Entity: e.LogicalName!, Attribute: a)))
             .ToList();
         if (files.Count > 0)
         {
             foreach (var (entity, attribute) in Ordered(s, package, files))
             {
-                var table = store.GetEntity(s, entity)
+                var table = store.GetTable(s, entity)
                             ?? throw new InvalidOperationException($"Entity '{entity}' was not created by the import.");
                 var entityId = table.MetadataId ?? throw new InvalidOperationException($"Entity '{entity}' has no MetadataId.");
-                var copy = MetadataSerializer.Clone(attribute);
+                var copy = MetadataJson.Clone(attribute);
                 ServerOwnedProperties.Clear(copy);
-                var kept = plan.Keeps(AttributeSource(entity, attribute.LogicalName))
+                var kept = plan.Keeps(AttributeSource(entity, attribute.LogicalName!))
                            && (table.Attributes ?? []).Any(a => a.LogicalName == attribute.LogicalName);
                 await ApplyAttributeAsync(s, plan, log, tracked, table, entityId, copy, ct);
                 // R8, R14: the Mass job of an imported rollup is due at once, after the store's own notification of the change.
-                if (!kept && RollupColumns.IsRollup(attribute)) store.NotifyRollupImported(s, entity, attribute.LogicalName);
+                if (!kept && RollupColumns.IsRollup(attribute)) store.NotifyRollupImported(s, entity, attribute.LogicalName!);
             }
         }
         // The _base of each calculated or rollup money column, generated with it: as for any money _base, its labels are applied.
@@ -2872,37 +2866,37 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The computed columns of the file (<paramref name="files"/>) in the order <see cref="ComputedOrder"/> gives them, translated
     /// against the session's metadata with the file's computed columns added (none of them exists yet on a first import).
     /// </summary>
-    private List<(string Entity, AttributeMetadata Attribute)> Ordered(DataSession s, SdkPackage package,
-        List<(string Entity, AttributeMetadata Attribute)> files)
+    private List<(string Entity, ColumnDefinition Attribute)> Ordered(DataSession s, SolutionPackage package,
+        List<(string Entity, ColumnDefinition Attribute)> files)
     {
-        var merged = new Dictionary<string, EntityMetadata>(StringComparer.Ordinal);
+        var merged = new Dictionary<string, TableDefinition>(StringComparer.Ordinal);
         foreach (var group in files.GroupBy(f => f.Entity, StringComparer.Ordinal))
         {
-            if (store.GetEntity(s, group.Key) is not { } current) continue;
-            var copy = MetadataSerializer.Clone(current);
+            if (store.GetTable(s, group.Key) is not { } current) continue;
+            var copy = MetadataJson.Clone(current);
             var names = group.Select(f => f.Attribute.LogicalName).ToHashSet(StringComparer.Ordinal);
             copy.SetAttributes((current.Attributes ?? []).Where(a => !names.Contains(a.LogicalName))
-                .Concat(group.Select(f => MetadataSerializer.Clone(f.Attribute))));
+                .Concat(group.Select(f => MetadataJson.Clone(f.Attribute))));
             merged[group.Key] = copy;
         }
-        EntityMetadata? Find(string name) => merged.GetValueOrDefault(name) ?? store.GetEntity(s, name);
-        var fileRelationships = package.Relationships.OfType<OneToManyRelationshipMetadata>().Where(r => r.SchemaName is not null)
-            .GroupBy(r => r.SchemaName, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        OneToManyRelationshipMetadata? Relationship(string name) =>
-            fileRelationships.GetValueOrDefault(name) ?? store.GetRelationship(name) as OneToManyRelationshipMetadata
-            ?? store.GetOneToManyRelationships().FirstOrDefault(r => string.Equals(r.SchemaName, name, StringComparison.OrdinalIgnoreCase));
-        var byKey = files.ToDictionary(f => (f.Entity, f.Attribute.LogicalName));
-        return ComputedOrder.Order(files.Select(f => (f.Entity, f.Attribute.LogicalName)).ToList(), Find, Relationship, computed, rollups,
+        TableDefinition? Find(string name) => merged.GetValueOrDefault(name) ?? store.GetTable(s, name);
+        var fileRelationships = package.Relationships.OfType<OneToManyRelationship>().Where(r => r.SchemaName is not null)
+            .GroupBy(r => r.SchemaName!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        OneToManyRelationship? Relationship(string name) =>
+            fileRelationships.GetValueOrDefault(name) ?? store.GetRelationshipDefinition(name) as OneToManyRelationship
+            ?? store.GetOneToManyDefinitions().FirstOrDefault(r => string.Equals(r.SchemaName, name, StringComparison.OrdinalIgnoreCase));
+        var byKey = files.ToDictionary(f => (f.Entity, f.Attribute.LogicalName!));
+        return ComputedOrder.Order(files.Select(f => (f.Entity, f.Attribute.LogicalName!)).ToList(), Find, Relationship, computed, rollups,
                 readersLast: true)
             .Select(k => byKey[k])
             .ToList();
     }
 
     /// <summary>The file's primary name column of <paramref name="entity"/> when it is calculated or a rollup (a copy), which the store refuses.</summary>
-    private static AttributeMetadata? CalculatedPrimaryName(EntityMetadata entity)
+    private static ColumnDefinition? CalculatedPrimaryName(TableDefinition entity)
     {
         if (CustomAttributes(entity).FirstOrDefault(a => a.LogicalName == entity.PrimaryNameAttribute && ComputedOrder.IsComputed(a)) is not { } name) return null;
-        var copy = MetadataSerializer.Clone(name);
+        var copy = MetadataJson.Clone(name);
         ServerOwnedProperties.Clear(copy);
         return copy;
     }
@@ -2924,17 +2918,17 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// The name xrmverse derives for a relationship of the activity model of the file (plan 2.11: regarding, notes, parties, party
     /// targets); null for any other relationship, or when a table it needs is neither in the file nor in the organization.
     /// </summary>
-    private string? DerivedActivityRelationship(SdkPackage package, OneToManyRelationshipMetadata relationship)
+    private string? DerivedActivityRelationship(SolutionPackage package, OneToManyRelationship relationship)
     {
         if (!ActivitySchema.IsManagedLookup(relationship.ReferencingEntity, relationship.ReferencingAttribute)) return null;
-        EntityMetadata? Table(string? name) => name is null ? null : store.GetEntity(name) ?? package.Entities.FirstOrDefault(e => e.LogicalName == name);
+        TableDefinition? Table(string? name) => name is null ? null : store.GetTable(name) ?? package.Entities.FirstOrDefault(e => e.LogicalName == name);
         if (Table(relationship.ReferencedEntity) is not { } referenced) return null;
         return (relationship.ReferencingEntity, relationship.ReferencingAttribute) switch
         {
             (ActivitySchema.Annotation, ActivitySchema.ObjectId) => ActivitySchema.NotesRelationship(referenced).SchemaName,
             (QueueSchema.QueueItem, QueueSchema.ObjectId) => QueueSchema.ItemRelationship(referenced).SchemaName,
             (ActivitySchema.Party, ActivitySchema.ActivityId) => ActivitySchema.PartiesRelationship(referenced).SchemaName,
-            (ActivitySchema.Party, ActivitySchema.PartyId) => ActivitySchema.PartyTargetRelationship(referenced.LogicalName).SchemaName,
+            (ActivitySchema.Party, ActivitySchema.PartyId) => ActivitySchema.PartyTargetRelationshipDefinition(referenced.LogicalName!).SchemaName,
             (_, ActivitySchema.RegardingObjectId) when Table(relationship.ReferencingEntity) is { } activity
                                                         && (activity.LogicalName == ActivitySchema.Pointer || ActivitySchema.IsActivityTable(activity))
                 => ActivitySchema.RegardingRelationship(referenced, activity).SchemaName,
@@ -2943,14 +2937,14 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>True when the file gives <paramref name="entity"/> as an activity table (<c>IsActivity</c> 1).</summary>
-    private static bool IsActivityOfFile(SdkPackage package, string entity) =>
+    private static bool IsActivityOfFile(SolutionPackage package, string entity) =>
         package.Entities.Any(e => e.LogicalName == entity && e.IsActivity == true);
 
     /// <summary>
     /// Warns when the file gives a column that is created with a fixed <c>IsAuditEnabled</c> (a file or image column, ...) another
     /// value: the fixed one is applied, as on a re-import, and the file's is reported.
     /// </summary>
-    private static void WarnFixedAudit(ImportJobLog log, string entity, AttributeMetadata attribute)
+    private static void WarnFixedAudit(ImportJobLog log, string entity, ColumnDefinition attribute)
     {
         var rule = AuditDefaults.ForAttribute(attribute);
         if (attribute.IsAuditEnabled is { } given && !rule.CanBeChanged && given.Value != rule.Value)
@@ -2965,27 +2959,30 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// (it is created unsecured); an existing column keeps its flag. The warning is logged only when the file's value differs
     /// from xrmverse's, so a re-import of an unchanged file adds none.
     /// </summary>
-    private static void KeepUnsecuredIfNotSecurable(ImportJobLog log, EntityMetadata entity, AttributeMetadata attribute, AttributeMetadata? current)
+    private static void KeepUnsecuredIfNotSecurable(ImportJobLog log, TableDefinition entity, ColumnDefinition attribute, ColumnDefinition? current)
     {
         if (attribute.IsSecured != true || FieldSecurability.IsSecurable(entity, attribute)) return;
         if (current?.IsSecured != true)
-            log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+            log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                 $"Column '{entity.LogicalName}.{attribute.LogicalName}' cannot be secured with field security: the file's IsSecured is not applied.");
         attribute.IsSecured = current is null ? false : null;
     }
 
     /// <summary>A table as the securable rule sees it: its name, primary id and primary name, and its columns.</summary>
-    private static EntityMetadata Shape(string logicalName, string? primaryName, IEnumerable<AttributeMetadata> attributes, string? primaryId = null)
+    private static TableDefinition Shape(string logicalName, string? primaryName, IEnumerable<ColumnDefinition> attributes, string? primaryId = null)
     {
-        var shape = new EntityMetadata { LogicalName = logicalName };
-        SdkProperty.Set(shape, nameof(EntityMetadata.PrimaryIdAttribute), primaryId ?? SystemAttributes.PrimaryIdName(logicalName));
-        SdkProperty.Set(shape, nameof(EntityMetadata.PrimaryNameAttribute), primaryName);
+        var shape = new TableDefinition
+        {
+            LogicalName = logicalName,
+            PrimaryIdAttribute = primaryId ?? SystemAttributes.PrimaryIdName(logicalName),
+            PrimaryNameAttribute = primaryName,
+        };
         shape.SetAttributes(attributes);
         return shape;
     }
 
     /// <summary>True when the file has <paramref name="entity"/> only as a shell (not a root component of the solution, or with behavior 2).</summary>
-    private static bool IsShell(SdkPackage package, EntityMetadata entity) =>
+    private static bool IsShell(SolutionPackage package, TableDefinition entity) =>
         !package.RootComponents.Any(r => ComponentType.Normalize(r.Type) == ComponentType.Entity
                                          && NormalizeKey(r.SchemaNameOrId) == entity.LogicalName && r.Behavior != 2);
 
@@ -2996,19 +2993,19 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// image column xrmverse does not generate, such as <c>entityimage</c>) is not carried over: a warning says so and names
     /// the column that is primary instead only because it is the table's first image column.
     /// </summary>
-    private async Task ApplyPrimaryImageAsync(DataSession s, EntityMetadata entity, List<AttributeMetadata> written, ImportJobLog log,
+    private async Task ApplyPrimaryImageAsync(DataSession s, TableDefinition entity, List<ColumnDefinition> written, ImportJobLog log,
         CancellationToken ct)
     {
-        if ((entity.Attributes ?? []).OfType<ImageAttributeMetadata>().FirstOrDefault(i => i.IsPrimaryImage == true) is not { } primary) return;
-        if (written.Any(a => a is ImageAttributeMetadata && a.LogicalName == primary.LogicalName))
+        if ((entity.Attributes ?? []).OfType<ImageColumn>().FirstOrDefault(i => i.IsPrimaryImage == true) is not { } primary) return;
+        if (written.Any(a => a is ImageColumn && a.LogicalName == primary.LogicalName))
         {
-            await store.UpdateAttributeAsync(s, entity.LogicalName, new ImageAttributeMetadata { LogicalName = primary.LogicalName, IsPrimaryImage = true }, ct);
+            await store.UpdateAttributeAsync(s, entity.LogicalName!, new ImageColumn { LogicalName = primary.LogicalName, IsPrimaryImage = true }, ct);
             return;
         }
-        var current = (store.GetEntity(entity.LogicalName)?.Attributes ?? []).OfType<ImageAttributeMetadata>()
+        var current = (store.GetTable(entity.LogicalName!)?.Attributes ?? []).OfType<ImageColumn>()
             .FirstOrDefault(i => i.IsPrimaryImage == true)?.LogicalName;
-        var first = written.OfType<ImageAttributeMetadata>().FirstOrDefault()?.LogicalName;
-        log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+        var first = written.OfType<ImageColumn>().FirstOrDefault()?.LogicalName;
+        log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
             $"The primary image of '{entity.LogicalName}' in the file is '{primary.LogicalName}', which is not created: the primary image is not carried over."
             + (current is not null ? $" '{current}' stays the primary image."
                 : first is not null ? $" '{first}' is the primary image only because it is the first image column of the table." : ""));
@@ -3028,27 +3025,27 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             Guid id;
             switch (relationship)
             {
-                case OneToManyRelationshipMetadata oneToMany:
+                case OneToManyRelationship oneToMany:
                 {
-                    var lookup = MetadataSerializer.Clone(package.Lookups.Single(l =>
+                    var lookup = MetadataJson.Clone(package.Lookups.Single(l =>
                         l.EntityLogicalName == oneToMany.ReferencingEntity && l.LogicalName == oneToMany.ReferencingAttribute));
                     ServerOwnedProperties.Clear(lookup);
                     // A lookup is never securable: its table's columns do not change the outcome.
                     KeepUnsecuredIfNotSecurable(log, Shape(oneToMany.ReferencingEntity!, null, [lookup]), lookup,
-                        store.GetRelationship(oneToMany.SchemaName) is null ? null
-                            : store.GetEntity(oneToMany.ReferencingEntity!)?.Attributes?.FirstOrDefault(a => a.LogicalName == lookup.LogicalName));
-                    var entityId = (store.GetEntity(oneToMany.ReferencingEntity!)?.MetadataId)
+                        store.GetRelationshipDefinition(oneToMany.SchemaName!) is null ? null
+                            : store.GetTable(oneToMany.ReferencingEntity!)?.Attributes?.FirstOrDefault(a => a.LogicalName == lookup.LogicalName));
+                    var entityId = (store.GetTable(oneToMany.ReferencingEntity!)?.MetadataId)
                                    ?? tracked.First(t => t.Type == ComponentType.Entity && t.RootKey == oneToMany.ReferencingEntity).ObjectId;
-                    if (createdWithLookup.TryGetValue(oneToMany.SchemaName, out var createdId))
+                    if (createdWithLookup.TryGetValue(oneToMany.SchemaName!, out var createdId))
                     {
                         id = createdId;
                     }
-                    else if (store.GetRelationship(oneToMany.SchemaName) is { MetadataId: { } existing })
+                    else if (store.GetRelationshipDefinition(oneToMany.SchemaName!) is { MetadataId: { } existing })
                     {
                         id = existing;
-                        var current = store.GetEntity(oneToMany.ReferencingEntity!)?.Attributes?.FirstOrDefault(a => a.LogicalName == lookup.LogicalName);
+                        var current = store.GetTable(oneToMany.ReferencingEntity!)?.Attributes?.FirstOrDefault(a => a.LogicalName == lookup.LogicalName);
                         lookup.Targets = null; // a lookup's targets do not change
-                        var lookupSource = AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName);
+                        var lookupSource = AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName!);
                         if (!plan.Keeps(lookupSource)) await store.UpdateAttributeAsync(s, oneToMany.ReferencingEntity!, lookup, ct);
                         // A Customer column's second relationship updates the same lookup again: tracked once.
                         if (current?.MetadataId is { } lookupId
@@ -3057,35 +3054,35 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                     }
                     else if (CustomerColumns.IsCustomer(lookup))
                     {
-                        var both = package.Relationships.OfType<OneToManyRelationshipMetadata>()
+                        var both = package.Relationships.OfType<OneToManyRelationship>()
                             .Where(r => r.IsCustomRelationship == true && r.ReferencingEntity == oneToMany.ReferencingEntity
                                         && r.ReferencingAttribute == oneToMany.ReferencingAttribute)
-                            .Select(MetadataSerializer.Clone).ToList();
+                            .Select(MetadataJson.Clone).ToList();
                         foreach (var each in both) each.MetadataId = Guid.NewGuid();
                         lookup.MetadataId = Guid.NewGuid();
                         await CreatingAsync(() => store.CreateCustomerRelationshipsAsync(s, lookup, both, ct));
                         tracked.Add(new(ComponentType.Attribute, lookup.MetadataId.Value, null, entityId,
-                            AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName)));
-                        foreach (var each in both) createdWithLookup[each.SchemaName] = each.MetadataId!.Value;
-                        id = createdWithLookup[oneToMany.SchemaName];
+                            AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName!)));
+                        foreach (var each in both) createdWithLookup[each.SchemaName!] = each.MetadataId!.Value;
+                        id = createdWithLookup[oneToMany.SchemaName!];
                     }
                     else
                     {
-                        var copy = MetadataSerializer.Clone(oneToMany);
+                        var copy = MetadataJson.Clone(oneToMany);
                         copy.MetadataId = id = Guid.NewGuid();
                         lookup.MetadataId = Guid.NewGuid();
                         await CreatingAsync(() => store.CreateOneToManyAsync(s, copy, lookup, ct));
                         tracked.Add(new(ComponentType.Attribute, lookup.MetadataId.Value, null, entityId,
-                            AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName)));
+                            AttributeSource(oneToMany.ReferencingEntity!, lookup.LogicalName!)));
                     }
                     break;
                 }
-                case ManyToManyRelationshipMetadata manyToMany:
+                case ManyToManyRelationship manyToMany:
                 {
-                    if (store.GetRelationship(manyToMany.SchemaName) is { MetadataId: { } existing }) id = existing;
+                    if (store.GetRelationshipDefinition(manyToMany.SchemaName!) is { MetadataId: { } existing }) id = existing;
                     else
                     {
-                        var copy = MetadataSerializer.Clone(manyToMany);
+                        var copy = MetadataJson.Clone(manyToMany);
                         copy.MetadataId = id = Guid.NewGuid();
                         await CreatingAsync(() => store.CreateManyToManyAsync(s, copy, ct));
                     }
@@ -3095,11 +3092,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                     continue;
             }
             // The associated menu configuration is kept opaque with the relationship (for the export): set as the file has it.
-            var menu = package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName)?.ToString(SaveOptions.DisableFormatting);
-            var source = Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName);
-            if (menu != store.GetRelationshipMenuXml(relationship.SchemaName) && !plan.Keeps(source))
-                await store.SetRelationshipMenuXmlAsync(s, relationship.SchemaName, menu, ct);
-            log.Add(ImportJobLog.Relationships, relationship.SchemaName, relationship.SchemaName);
+            var menu = package.RelationshipMenus.GetValueOrDefault(relationship.SchemaName!)?.ToString(SaveOptions.DisableFormatting);
+            var source = Layers.LayerPayload.Key(ComponentType.EntityRelationship, relationship.SchemaName!);
+            if (menu != store.GetRelationshipMenuXml(relationship.SchemaName!) && !plan.Keeps(source))
+                await store.SetRelationshipMenuXmlAsync(s, relationship.SchemaName!, menu, ct);
+            log.Add(ImportJobLog.Relationships, relationship.SchemaName!, relationship.SchemaName);
             tracked.Add(new(ComponentType.EntityRelationship, id, relationship.SchemaName, Source: source));
         }
     }
@@ -3127,11 +3124,11 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             WarnDerivedActivityColumns(entity, package, current, log);
             foreach (var file in SystemAttributesOf(entity, package))
             {
-                if (!current.TryGetValue(file.LogicalName, out var existing)) continue; // logged as not created
-                var source = AttributeSource(entity.LogicalName, file.LogicalName);
+                if (!current.TryGetValue(file.LogicalName!, out var existing)) continue; // logged as not created
+                var source = AttributeSource(entity.LogicalName!, file.LogicalName!);
                 if (!plan.Keeps(source)) await ApplySystemAttributeAsync(s, entity, file, existing, current, log, restore: false, ct);
                 // A component of the solution (ruling R11), with its id in the session (a table the import created included).
-                if (store.GetEntity(s, entity.LogicalName) is { MetadataId: { } entityId } table
+                if (store.GetTable(s, entity.LogicalName!) is { MetadataId: { } entityId } table
                     && (table.Attributes ?? []).FirstOrDefault(a => a.LogicalName == file.LogicalName)?.MetadataId is { } id)
                     tracked.Add(new(ComponentType.Attribute, id, null, entityId, source, LayerOnly: true));
             }
@@ -3143,21 +3140,20 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// them (plan 2.11 A19, ruling Z5). Each difference from xrmverse's column (labels, description, required level, auditing,
     /// IsSecured, type-specific settings) is a warning naming it, so that nothing the file gives them is dropped silently.
     /// </summary>
-    private static void WarnDerivedActivityColumns(EntityMetadata entity, SdkPackage package, Dictionary<string, AttributeMetadata> current,
+    private static void WarnDerivedActivityColumns(TableDefinition entity, SolutionPackage package, Dictionary<string, ColumnDefinition> current,
         ImportJobLog log)
     {
-        var columns = (entity.Attributes ?? []).Cast<AttributeMetadata>()
-            .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
+        var columns = (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
             .Where(a => a.IsCustomAttribute != true && IsDerivedActivityColumn(entity, a));
         foreach (var file in columns)
         {
-            if (!current.TryGetValue(file.LogicalName, out var existing)) continue;
+            if (!current.TryGetValue(file.LogicalName!, out var existing)) continue;
             var differences = MetadataDifferences.OfAttribute(existing, file, system: true).Select(d => d.ToString()).ToList();
             if (!MetadataDifferences.LabelsMatch(file.DisplayName, existing.DisplayName))
                 differences.Add($"DisplayName (file: {Labels(file.DisplayName)}, xrmverse: {Labels(existing.DisplayName)})");
             if (!MetadataDifferences.LabelsMatch(file.Description, existing.Description))
                 differences.Add($"Description (file: {Labels(file.Description)}, xrmverse: {Labels(existing.Description)})");
-            var currentRequired = existing.RequiredLevel?.Value ?? AttributeRequiredLevel.None;
+            var currentRequired = existing.RequiredLevel?.Value ?? RequirementLevel.None;
             if (file.RequiredLevel?.Value is { } required && required != currentRequired)
                 differences.Add($"RequiredLevel (file: {required}, xrmverse: {currentRequired})");
             var currentAudit = (existing.IsAuditEnabled ?? AuditDefaults.ForAttribute(existing, SystemAttributes.PrimaryIdName(entity))).Value;
@@ -3166,7 +3162,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             if (file.IsSecured is { } secured && secured != (existing.IsSecured == true))
                 differences.Add($"IsSecured (file: {secured}, xrmverse: {existing.IsSecured == true})");
             foreach (var difference in differences)
-                log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                     $"System attribute '{entity.LogicalName}.{file.LogicalName}' differs from the xrmverse one in {difference}: not applied (a column of the activity model is the server's).");
         }
     }
@@ -3176,30 +3172,30 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// companion): not applied, its differences from the generated one are warnings; but the labels of a money <c>_base</c> are
     /// applied (it is renameable in Dataverse, plan 2.10 task 2).
     /// </summary>
-    private async Task ApplyGeneratedAttributeAsync(DataSession s, Plan plan, ImportJobLog log, EntityMetadata entity, AttributeMetadata file,
-        Dictionary<string, AttributeMetadata> current, CancellationToken ct)
+    private async Task ApplyGeneratedAttributeAsync(DataSession s, Plan plan, ImportJobLog log, TableDefinition entity, ColumnDefinition file,
+        Dictionary<string, ColumnDefinition> current, CancellationToken ct)
     {
-        if (!current.TryGetValue(file.LogicalName, out var generated)) return;
+        if (!current.TryGetValue(file.LogicalName!, out var generated)) return;
         var differences = MetadataDifferences.OfAttribute(generated, file, system: true).Select(d => d.ToString()).ToList();
-        var relabel = file is MoneyAttributeMetadata { IsBaseCurrency: true } && generated.GetType() == file.GetType();
+        var relabel = file is MoneyColumn { IsBaseCurrency: true } && generated.GetType() == file.GetType();
         if (!relabel && !MetadataDifferences.LabelsMatch(file.DisplayName, generated.DisplayName))
             differences.Add($"DisplayName (file: {Labels(file.DisplayName)}, xrmverse: {Labels(generated.DisplayName)})");
         if (!relabel && !MetadataDifferences.LabelsMatch(file.Description, generated.Description))
             differences.Add($"Description (file: {Labels(file.Description)}, xrmverse: {Labels(generated.Description)})");
         foreach (var difference in differences)
-            log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+            log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                 $"Attribute '{entity.LogicalName}.{file.LogicalName}' is generated by xrmverse and differs from the file in {difference}: not applied.");
-        if (relabel) await ApplyBaseMoneyLabelsAsync(s, plan, entity.LogicalName, file, generated, current, ct);
+        if (relabel) await ApplyBaseMoneyLabelsAsync(s, plan, entity.LogicalName!, file, generated, current, ct);
     }
 
     /// <summary>
     /// The <c>_base</c> of a calculated or rollup money column of the file (the parity export writes one per calculated or rollup
     /// Currency column).
     /// </summary>
-    private static bool IsComputedBase(EntityMetadata entity, AttributeMetadata attribute) =>
-        attribute is MoneyAttributeMetadata { IsBaseCurrency: true }
-        && attribute.LogicalName.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
-        && (entity.Attributes ?? []).Any(a => a is MoneyAttributeMetadata && ComputedOrder.IsComputed(a)
+    private static bool IsComputedBase(TableDefinition entity, ColumnDefinition attribute) =>
+        attribute is MoneyColumn { IsBaseCurrency: true }
+        && attribute.LogicalName!.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
+        && (entity.Attributes ?? []).Any(a => a is MoneyColumn && ComputedOrder.IsComputed(a)
             && a.LogicalName + TypeMapping.BaseColumnSuffix == attribute.LogicalName);
 
     /// <summary>
@@ -3209,10 +3205,10 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// column itself, ruling M13) when the money column is delivered by a managed solution as not customizable or not renameable.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 naming the <c>_base</c> and the managed solution.</exception>
-    private async Task ApplyBaseMoneyLabelsAsync(DataSession s, Plan plan, string entity, AttributeMetadata file, AttributeMetadata generated,
-        Dictionary<string, AttributeMetadata> current, CancellationToken ct)
+    private async Task ApplyBaseMoneyLabelsAsync(DataSession s, Plan plan, string entity, ColumnDefinition file, ColumnDefinition generated,
+        Dictionary<string, ColumnDefinition> current, CancellationToken ct)
     {
-        var money = file.LogicalName[..^TypeMapping.BaseColumnSuffix.Length];
+        var money = file.LogicalName![..^TypeMapping.BaseColumnSuffix.Length];
         if (plan.Keeps(AttributeSource(entity, file.LogicalName)) || plan.Keeps(AttributeSource(entity, money))) return;
         var renamed = (file.DisplayName is { LocalizedLabels.Count: > 0 } && !MetadataDifferences.LabelsMatch(file.DisplayName, generated.DisplayName))
                       || (file.Description is { LocalizedLabels.Count: > 0 } && !MetadataDifferences.LabelsMatch(file.Description, generated.Description));
@@ -3224,7 +3220,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             if (!state.Flags.IsCustomizable) throw Layers.ManagedProperties.NotCustomizable(what, state);
             if (!state.Flags.IsRenameable) throw Layers.ManagedProperties.NotRenameable(what, state);
         }
-        var labels = (AttributeMetadata)Activator.CreateInstance(generated.GetType())!;
+        var labels = (ColumnDefinition)Activator.CreateInstance(generated.GetType())!;
         labels.LogicalName = generated.LogicalName;
         labels.DisplayName = file.DisplayName;
         labels.Description = file.Description;
@@ -3237,74 +3233,71 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// (<paramref name="restore"/>), the labels replace the current ones (a missing one clears it, ruling R6) and a status
     /// reason the layer does not have is kept with a warning (ruling R7).
     /// </summary>
-    private async Task ApplySystemAttributeAsync(DataSession s, EntityMetadata entity, AttributeMetadata file, AttributeMetadata existing,
-        Dictionary<string, AttributeMetadata> current, ImportJobLog log, bool restore, CancellationToken ct)
+    private async Task ApplySystemAttributeAsync(DataSession s, TableDefinition entity, ColumnDefinition file, ColumnDefinition existing,
+        Dictionary<string, ColumnDefinition> current, ImportJobLog log, bool restore, CancellationToken ct)
     {
-        void Warn(string what) => log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+        void Warn(string what) => log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
             $"System attribute '{entity.LogicalName}.{file.LogicalName}' differs from the xrmverse one in {what}: not applied.");
 
         foreach (var difference in MetadataDifferences.OfAttribute(existing, file, system: true)) Warn(difference.ToString());
         if (existing.GetType() != file.GetType()) return;
 
-        var changes = (AttributeMetadata)Activator.CreateInstance(existing.GetType())!;
+        var changes = (ColumnDefinition)Activator.CreateInstance(existing.GetType())!;
         changes.LogicalName = existing.LogicalName;
         if (file.IsAuditEnabled is { } fileAudit && existing.IsAuditEnabled is { } existingAudit && fileAudit.Value != existingAudit.Value)
         {
-            if (existingAudit.CanBeChanged) changes.IsAuditEnabled = AuditDefaults.Managed(fileAudit.Value, existingAudit.CanBeChanged);
+            if (existingAudit.CanBeChanged) changes.IsAuditEnabled = AuditDefaults.ManagedFlag(fileAudit.Value, existingAudit.CanBeChanged);
             else Warn($"IsAuditEnabled (file: {fileAudit.Value}, xrmverse: {existingAudit.Value}; it cannot change)");
         }
         if (file.IsSecured is { } fileSecured && fileSecured != (existing.IsSecured == true))
         {
-            var table = store.GetEntity(entity.LogicalName)
-                        ?? Shape(entity.LogicalName, entity.PrimaryNameAttribute, current.Values, entity.PrimaryIdAttribute);
+            var table = store.GetTable(entity.LogicalName!)
+                        ?? Shape(entity.LogicalName!, entity.PrimaryNameAttribute, current.Values, entity.PrimaryIdAttribute);
             if (!fileSecured || FieldSecurability.IsSecurable(table, existing)) changes.IsSecured = fileSecured;
             else
-                log.Warn(ImportJobLog.Entities, entity.LogicalName, null,
+                log.Warn(ImportJobLog.Entities, entity.LogicalName!, null,
                     $"Column '{entity.LogicalName}.{file.LogicalName}' cannot be secured with field security: the file's IsSecured is not applied.");
         }
-        changes.DisplayName = restore ? file.DisplayName ?? new Label() : file.DisplayName;
-        changes.Description = restore ? file.Description ?? new Label() : file.Description;
+        changes.DisplayName = restore ? file.DisplayName ?? new LabelSet() : file.DisplayName;
+        changes.Description = restore ? file.Description ?? new LabelSet() : file.Description;
         var required = file.RequiredLevel?.Value;
-        var currentRequired = existing.RequiredLevel?.Value ?? AttributeRequiredLevel.None;
+        var currentRequired = existing.RequiredLevel?.Value ?? RequirementLevel.None;
         if (required is { } level && level != currentRequired)
         {
-            if (level == AttributeRequiredLevel.SystemRequired || currentRequired == AttributeRequiredLevel.SystemRequired)
+            if (level == RequirementLevel.SystemRequired || currentRequired == RequirementLevel.SystemRequired)
                 Warn($"RequiredLevel (file: {level}, xrmverse: {currentRequired})");
-            else changes.RequiredLevel = new AttributeRequiredLevelManagedProperty(level);
+            else changes.RequiredLevel = ModelFactory.Required(level);
         }
-        if (existing is StateAttributeMetadata or StatusAttributeMetadata
-            && ((EnumAttributeMetadata)file).OptionSet is { Options.Count: > 0 } fileOptions)
+        if (existing is StateColumn or StatusColumn
+            && ((ChoiceColumnBase)file).OptionSet is { Options.Count: > 0 } fileOptions)
         {
-            var known = ((EnumAttributeMetadata)existing).OptionSet?.Options.Select(o => o.Value).ToHashSet() ?? [];
-            var states = current.Values.OfType<StateAttributeMetadata>().SingleOrDefault()?.OptionSet?.Options
+            var known = ((ChoiceColumnBase)existing).OptionSet?.Options!.Select(o => o.Value).ToHashSet() ?? [];
+            var states = current.Values.OfType<StateColumn>().SingleOrDefault()?.OptionSet?.Options!
                 .Select(o => o.Value).ToHashSet() ?? [];
-            var applied = new List<OptionMetadata>();
+            var applied = new List<ChoiceOption>();
             foreach (var option in fileOptions.Options)
             {
                 if (known.Contains(option.Value))
                 {
                     applied.Add(option);
-                    if (option is StatusOptionMetadata { State: { } fileState }
-                        && ((EnumAttributeMetadata)existing).OptionSet!.Options.OfType<StatusOptionMetadata>()
+                    if (option is StatusOption { State: { } fileState }
+                        && ((ChoiceColumnBase)existing).OptionSet!.Options!.OfType<StatusOption>()
                             .FirstOrDefault(o => o.Value == option.Value)?.State is { } currentState
                         && fileState != currentState)
                         Warn($"its options: the status reason {option.Value} has the state {fileState} in the file and {currentState} in xrmverse (the state is kept, the labels are applied)");
                 }
-                else if (existing is StateAttributeMetadata)
+                else if (existing is StateColumn)
                     Warn($"its options: the state {option.Value} cannot be added (the states of a table are fixed)");
-                else if (option is StatusOptionMetadata { State: { } state } && states.Contains(state)) applied.Add(option);
+                else if (option is StatusOption { State: { } state } && states.Contains(state)) applied.Add(option);
                 else Warn($"its options: the status reason {option.Value} has no existing state");
             }
             if (applied.Count > 0)
-                ((EnumAttributeMetadata)changes).OptionSet = new OptionSetMetadata(new OptionMetadataCollection(applied.Select(MetadataSerializer.Clone).ToList()))
-                {
-                    IsGlobal = false,
-                };
+                ((ChoiceColumnBase)changes).OptionSet = new ChoiceSet { Options = applied.Select(MetadataJson.Clone).ToList(), IsGlobal = false };
         }
-        if (restore && existing is StatusAttributeMetadata)
-            WarnKeptOptions(log, ImportJobLog.Entities, $"{entity.LogicalName}.{file.LogicalName}", ((EnumAttributeMetadata)existing).OptionSet?.Options,
-                ((EnumAttributeMetadata)file).OptionSet?.Options);
-        await store.UpdateAttributeAsync(s, entity.LogicalName, changes, restore, ct);
+        if (restore && existing is StatusColumn)
+            WarnKeptOptions(log, ImportJobLog.Entities, $"{entity.LogicalName}.{file.LogicalName}", ((ChoiceColumnBase)existing).OptionSet?.Options,
+                ((ChoiceColumnBase)file).OptionSet?.Options);
+        await store.UpdateAttributeAsync(s, entity.LogicalName!, changes, restore, ct);
     }
 
     /// <summary>
@@ -3340,17 +3333,16 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         foreach (var entity in package.Entities)
         {
             var shell = IsShell(package, entity);
-            await KeepAsync(ComponentType.Entity, entity.LogicalName, UnmodelledXml.EntityKey(entity.LogicalName), shell,
+            await KeepAsync(ComponentType.Entity, entity.LogicalName!, UnmodelledXml.EntityKey(entity.LogicalName!), shell,
                 ImportJobLog.Entities, $"entity '{entity.LogicalName}'", warnMissing: true);
-            var attributes = (entity.Attributes ?? []).Cast<AttributeMetadata>()
-                .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName));
+            var attributes = (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName));
             foreach (var attribute in attributes)
                 await KeepAsync(ComponentType.Attribute, $"{entity.LogicalName}.{attribute.LogicalName}",
-                    UnmodelledXml.AttributeKey(entity.LogicalName, attribute.LogicalName), shell, ImportJobLog.Entities,
+                    UnmodelledXml.AttributeKey(entity.LogicalName!, attribute.LogicalName!), shell, ImportJobLog.Entities,
                     $"attribute '{entity.LogicalName}.{attribute.LogicalName}'", warnMissing: attribute.IsCustomAttribute == true);
         }
         foreach (var relationship in package.Relationships)
-            await KeepAsync(ComponentType.EntityRelationship, relationship.SchemaName, UnmodelledXml.RelationshipKey(relationship.SchemaName),
+            await KeepAsync(ComponentType.EntityRelationship, relationship.SchemaName!, UnmodelledXml.RelationshipKey(relationship.SchemaName!),
                 false, ImportJobLog.Relationships, $"relationship '{relationship.SchemaName}'", warnMissing: relationship.IsCustomRelationship == true);
         foreach (var optionSet in package.OptionSets.Where(o => o.Name is not null))
             await KeepAsync(ComponentType.OptionSet, optionSet.Name!, UnmodelledXml.OptionSetKey(optionSet.Name!), false,
@@ -3358,9 +3350,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     }
 
     /// <summary>The system attributes of an entity of the file (its lookups included), but those xrmverse generates with another one.</summary>
-    private static IEnumerable<AttributeMetadata> SystemAttributesOf(EntityMetadata entity, SdkPackage package) =>
-        (entity.Attributes ?? []).Cast<AttributeMetadata>()
-            .Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
+    private static IEnumerable<ColumnDefinition> SystemAttributesOf(TableDefinition entity, SolutionPackage package) =>
+        (entity.Attributes ?? []).Concat(package.Lookups.Where(l => l.EntityLogicalName == entity.LogicalName))
             // The columns of the activity model (regardingobjectid, party lists, EntityName: plan 2.11) are the server's; their
             // differences are warnings (WarnDerivedActivityColumns), the store takes no change of them (A19).
             .Where(a => a.IsCustomAttribute != true && !TypeMapping.IsStoredByOtherAttribute(a) && !IsDerivedActivityColumn(entity, a));
@@ -3370,22 +3361,24 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// it keeps (<see cref="ActivitySchema.IsManagedLookup(string?, string?)"/>), and on an activity table a party list or an
     /// EntityName column.
     /// </summary>
-    private static bool IsDerivedActivityColumn(EntityMetadata entity, AttributeMetadata a) =>
-        (a is LookupAttributeMetadata && ActivitySchema.IsManagedLookup(entity.LogicalName, a.LogicalName))
-        || (entity.IsActivity == true && (ActivitySchema.IsPartyList(a) || a is EntityNameAttributeMetadata));
+    private static bool IsDerivedActivityColumn(TableDefinition entity, ColumnDefinition a) =>
+        (a is LookupColumn && ActivitySchema.IsManagedLookup(entity.LogicalName, a.LogicalName))
+        || (entity.IsActivity == true && (ActivitySchema.IsPartyList(a) || a is EntityNameColumn));
 
     /// <summary>The attributes an entity of the file has in xrmverse, by logical name: the published ones, or for a new
     /// entity the system attributes xrmverse generates.</summary>
-    private Dictionary<string, AttributeMetadata> CurrentAttributes(EntityMetadata entity, SdkPackage package)
+    private Dictionary<string, ColumnDefinition> CurrentAttributes(TableDefinition entity, SolutionPackage package)
     {
-        var attributes = store.GetEntity(entity.LogicalName) is { } published
-            ? published.Attributes ?? []
-            : NewTableAttributes(entity, CustomAttributes(entity).Where(a => a is not LookupAttributeMetadata).Select(MetadataSerializer.Clone)).ToArray();
+        // Copies of the published columns (S.2g2c, Decision 5): the default below is written to them, never to a definition a
+        // store read returned.
+        var attributes = store.GetTable(entity.LogicalName!) is { } published
+            ? (published.Attributes ?? []).Select(MetadataJson.Clone).ToArray()
+            : NewTableAttributes(entity, CustomAttributes(entity).Where(a => a is not LookupColumn).Select(MetadataJson.Clone)).ToArray();
         // Not created yet: the setting each column will get (the store sets it on creation).
         foreach (var attribute in attributes)
             attribute.IsAuditEnabled ??= AuditDefaults.ForAttribute(attribute, SystemAttributes.PrimaryIdName(entity));
-        var map = new Dictionary<string, AttributeMetadata>(StringComparer.Ordinal);
-        foreach (var attribute in attributes) map.TryAdd(attribute.LogicalName, attribute);
+        var map = new Dictionary<string, ColumnDefinition>(StringComparer.Ordinal);
+        foreach (var attribute in attributes) map.TryAdd(attribute.LogicalName!, attribute);
         return map;
     }
 
@@ -3436,7 +3429,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// consumed (agents, environment variables, formulas, the files of unsupported components). The custom APIs are not kept
     /// here: they are rows, and the export writes their files from those (plan 15).
     /// </summary>
-    private static string UnsupportedXml(SdkPackage package) =>
+    private static string UnsupportedXml(SolutionPackage package) =>
         new XElement(KeptXml.Root,
             new XElement("ImportExportXml", package.Unsupported),
             package.EntityUnsupported.GroupBy(e => e.EntityLogicalName).Select(g =>
@@ -3490,7 +3483,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         var written = WorkflowRowOf(workflow) with
         {
             SdkMessageId = existing?.SdkMessageId,
-            OwnerId = existing?.OwnerId ?? (caller.UserId == Guid.Empty ? null : new EntityReference("systemuser", caller.UserId)),
+            OwnerId = existing?.OwnerId ?? OwnerOf(caller),
         };
         await _workflowStore.SaveAsync(s, written, await ProcessTriggersAsync(s, workflow, log, ct), ct);
         if (written is { Category: (int)WorkflowSchema.Category.Action, Type: (int)WorkflowSchema.Type.Definition })
@@ -3551,56 +3544,6 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             IsCustomizable = Flag("IsCustomizable", true),
             StateCode = WorkflowSchema.DraftState,
         };
-    }
-
-    /// <summary>
-    /// The <c>processtrigger</c> rows of a process's <c>ProcessTrigger</c> elements, by their id. The child element names are read
-    /// ignoring case (not verified on a real export, checklist 1h). A <c>formid</c> naming a form the organization does not have is
-    /// left out with a warning: the trigger is kept without it.
-    /// </summary>
-    /// <exception cref="XrmdFaultException">400 for a value that is not a number or an id where one is expected.</exception>
-    private async Task<List<Entity>> ProcessTriggersAsync(DataSession s, PackageWorkflow workflow, ImportJobLog log, CancellationToken ct)
-    {
-        var triggers = new List<Entity>();
-        foreach (var element in workflow.ProcessTriggers)
-        {
-            var id = CustomizationsReader.ProcessTriggerId(element)!.Value;
-            string? Child(string name) =>
-                element.Elements().FirstOrDefault(e => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } child
-                && !CustomizationsReader.IsNil(child) && child.Value.Trim().Length > 0
-                    ? child.Value.Trim()
-                    : null;
-            OptionSetValue? Option(string name) => Child(name) is not { } value
-                ? null
-                : int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var number)
-                    ? new OptionSetValue(number)
-                    : throw XrmdFaultException.InvalidArgument(
-                        $"The trigger {id} of process '{workflow.Name}' has the {name} '{value}', which is not a number.");
-            Guid? Id(string name) => Child(name) is not { } value
-                ? null
-                : Guid.TryParse(value, out var guid)
-                    ? guid
-                    : throw XrmdFaultException.InvalidArgument($"The trigger {id} of process '{workflow.Name}' has the {name} '{value}', which is not an id.");
-
-            var trigger = new Entity(WorkflowSchema.TriggerTable, id)
-            {
-                [WorkflowSchema.Event] = Child(WorkflowSchema.Event),
-                [WorkflowSchema.PrimaryEntityTypeCode] = Child(WorkflowSchema.PrimaryEntityTypeCode)?.ToLowerInvariant(),
-                [WorkflowSchema.ControlName] = Child(WorkflowSchema.ControlName),
-                [WorkflowSchema.ControlType] = Option(WorkflowSchema.ControlType),
-                [WorkflowSchema.TriggerScope] = Option(WorkflowSchema.TriggerScope),
-                [WorkflowSchema.PipelineStage] = Option(WorkflowSchema.PipelineStage),
-                [WorkflowSchema.MethodId] = Id(WorkflowSchema.MethodId),
-            };
-            if (Id(WorkflowSchema.FormId) is { } form)
-            {
-                if (await ExistsAsync(s, "systemform", form, ct)) trigger[WorkflowSchema.FormId] = new EntityReference("systemform", form);
-                else log.Warn(ImportJobLog.Processes, workflow.Id.ToString("D"), workflow.Name,
-                    $"The trigger {id} of process '{workflow.Name}' names the form {form}, which this organization does not have: the trigger is imported without it.");
-            }
-            triggers.Add(trigger);
-        }
-        return triggers;
     }
 
     /// <summary>
@@ -3691,7 +3634,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             Guid? objectId = component.Type switch
             {
                 AppModuleSchema.ComponentType.Entity when component.SchemaName is { } schema =>
-                    store.GetEntity(s, schema.ToLowerInvariant())?.MetadataId,
+                    store.GetTable(s, schema.ToLowerInvariant())?.MetadataId,
                 AppModuleSchema.ComponentType.SiteMap when component.SchemaName is { } schema =>
                     await ScalarAsync(s, s.Dialect.Limit($"SELECT sitemapid FROM {s.DataTable("sitemap")} WHERE {s.Dialect.TextKey("sitemapnameunique")} = {s.Dialect.TextKey("@name")}", "1"), ct, ("@name", schema)) as Guid?,
                 _ => component.Id,
@@ -3706,7 +3649,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
             // #110: a view, chart or form the organization does not have is linked anyway (a later import may bring it), with a
             // warning, since the app shows nothing for it.
             if (ComponentTable(component.Type) is { } componentTable
-                && (store.GetEntity(s, componentTable) is null || !await ExistsAsync(s, componentTable, objectId.Value, ct)))
+                && (store.GetTable(s, componentTable) is null || !await ExistsAsync(s, componentTable, objectId.Value, ct)))
                 Warn($"Component {what} of type {component.Type} of app module '{row.LogId}' has no {componentTable} row in the " +
                      "organization; it is linked, but the app does not show it.");
             var target = new Record(AppModuleSchema.Component, DerivedId(AppModuleSchema.Component, $"{row.LogId}:{component.Type}:{objectId:D}"))
@@ -3729,7 +3672,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 continue;
             }
             await using var insert = s.Command($"""
-                INSERT INTO {s.DataTable(AppModuleSchema.RolesIntersect)} ({s.Dialect.Quote(SystemAttributes.PrimaryIdName(store.GetEntity(s, AppModuleSchema.RolesIntersect)!))}, {s.Dialect.Quote("appmoduleid")}, {s.Dialect.Quote("roleid")}, createdon, createdby, modifiedon, modifiedby, statecode, statuscode)
+                INSERT INTO {s.DataTable(AppModuleSchema.RolesIntersect)} ({s.Dialect.Quote(SystemAttributes.PrimaryIdName(store.GetTable(s, AppModuleSchema.RolesIntersect)!))}, {s.Dialect.Quote("appmoduleid")}, {s.Dialect.Quote("roleid")}, createdon, createdby, modifiedon, modifiedby, statecode, statuscode)
                 VALUES ({s.Dialect.NewGuid}, @app, @role, {s.Dialect.UtcNow}, @by, {s.Dialect.UtcNow}, @by, 0, 1)
                 """);
             insert.AddParameter("@app", DbType.Guid, appId);
@@ -3766,7 +3709,7 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     /// against the metadata as this import sees it; one that Dataverse would refuse fails the import (400 naming it).
     /// </summary>
     /// <exception cref="XrmdFaultException">400 InvalidArgument for a map that cannot be applied.</exception>
-    private async Task ApplyEntityMapsAsync(DataSession s, SdkPackage package, CancellationToken ct)
+    private async Task ApplyEntityMapsAsync(DataSession s, SolutionPackage package, CancellationToken ct)
     {
         foreach (var map in package.EntityMaps) ValidateEntityMap(s, map);
         foreach (var map in package.EntityMaps)
@@ -3802,8 +3745,8 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
     private void ValidateEntityMap(DataSession s, PackageEntityMap map)
     {
         var where = $"Entity map from '{map.Source}' to '{map.Target}'";
-        var source = store.GetEntity(s, map.Source) ?? throw XrmdFaultException.InvalidArgument($"{where}: table '{map.Source}' does not exist.");
-        var target = store.GetEntity(s, map.Target) ?? throw XrmdFaultException.InvalidArgument($"{where}: table '{map.Target}' does not exist.");
+        var source = store.GetTable(s, map.Source) ?? throw XrmdFaultException.InvalidArgument($"{where}: table '{map.Source}' does not exist.");
+        var target = store.GetTable(s, map.Target) ?? throw XrmdFaultException.InvalidArgument($"{where}: table '{map.Target}' does not exist.");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var attribute in map.Attributes)
         {
@@ -3820,21 +3763,21 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
                 throw XrmdFaultException.InvalidArgument($"{what}: a party list column cannot be mapped.");
             if (from.AttributeType != to.AttributeType)
                 throw XrmdFaultException.InvalidArgument($"{what}: the columns have different types ({from.AttributeType} and {to.AttributeType}).");
-            if (from is LookupAttributeMetadata fromLookup && to is LookupAttributeMetadata toLookup
+            if (from is LookupColumn fromLookup && to is LookupColumn toLookup
                 && (fromLookup.Targets ?? []).Except(toLookup.Targets ?? []).Any())
                 throw XrmdFaultException.InvalidArgument($"{what}: the target lookup cannot hold every table the source lookup points to.");
             if (MaxLength(from) is { } fromLength && MaxLength(to) is { } toLength && toLength < fromLength)
                 throw XrmdFaultException.InvalidArgument($"{what}: the target column is shorter ({toLength}) than the source column ({fromLength}).");
-            if (to is LookupAttributeMetadata parent && (parent.Targets ?? []).Contains(map.Source)
+            if (to is LookupColumn parent && (parent.Targets ?? []).Contains(map.Source)
                 && !SystemAttributes.IsReservedName(map.Target, parent.LogicalName))
                 throw XrmdFaultException.InvalidArgument(
                     $"{what}: the target column is the lookup to '{map.Source}', which the relationship's own map fills.");
         }
 
-        static int? MaxLength(AttributeMetadata a) => a switch
+        static int? MaxLength(ColumnDefinition a) => a switch
         {
-            StringAttributeMetadata text => text.MaxLength,
-            MemoAttributeMetadata memo => memo.MaxLength,
+            TextColumn text => text.MaxLength,
+            MemoColumn memo => memo.MaxLength,
             _ => null,
         };
     }
@@ -3983,23 +3926,20 @@ public sealed partial class SolutionImporter(IMetadataStore store, IDbConnection
         core.ExecuteCoreAsync(request, new CoreCall(caller, s), ct);
 
     /// <summary>The labels as <c>1033 'text', 1040 'testo'</c>; <c>(none)</c> without labels.</summary>
-    private static string Labels(Label? label) => label?.LocalizedLabels is { Count: > 0 } labels
+    private static string Labels(LabelSet? label) => label?.LocalizedLabels is { Count: > 0 } labels
         ? string.Join(", ", labels.Select(l => $"{l.LanguageCode} '{l.Label}'"))
         : "(none)";
 
-    private static string? Text(Label? label) =>
-        label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels.FirstOrDefault()?.Label;
-
-    /// <summary>The text of a package record's label (S.2g2b, Decision 3), read as <see cref="Text(Label?)"/> reads an SDK label.</summary>
-    private static string? Text(Xrmd.Model.Metadata.LabelSet? label) =>
+    /// <summary>The text of a label: its user-localized label, else its first label (S.2g2b, Decision 3).</summary>
+    private static string? Text(LabelSet? label) =>
         label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
 
     /// <summary>True when the row of <paramref name="table"/> (a system table) with that primary key exists.</summary>
     private async Task<bool> ExistsAsync(DataSession s, string table, Guid id, CancellationToken ct)
     {
-        var entity = store.GetEntity(table) ?? throw new InvalidOperationException($"The system table '{table}' is missing.");
+        var entity = store.GetTable(table) ?? throw new InvalidOperationException($"The system table '{table}' is missing.");
         return await ScalarAsync(s,
-            s.Dialect.Limit($"SELECT 1 FROM {s.DataTable(entity.LogicalName)} WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(entity))} = @id", "1"), ct, ("@id", id)) is not null;
+            s.Dialect.Limit($"SELECT 1 FROM {s.DataTable(entity.LogicalName!)} WHERE {s.Dialect.Quote(SystemAttributes.PrimaryIdName(entity))} = @id", "1"), ct, ("@id", id)) is not null;
     }
 
     /// <summary>The id of a <c>pluginassembly</c> named <paramref name="name"/> (ignoring case, whatever the collation); null when there is none.</summary>

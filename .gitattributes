@@ -41,3 +41,4 @@ tests/fixtures/solution-removal-golden/** -text
 tests/fixtures/solution-transfer-golden/** -text
 tests/fixtures/solution-package-twin/** -text
 tests/fixtures/solutions/S2g2Probe/** -text
+tests/fixtures/solution-import-twin/** -text

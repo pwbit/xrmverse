@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Solution;
 
@@ -14,7 +13,7 @@ namespace Xrmd.Solution;
 /// </summary>
 /// <remarks>
 /// Idempotent: only an owner without a <c>defaultmailbox</c> is touched, in one transaction per run, so a second run finds none and
-/// writes nothing. Nothing is deleted.
+/// writes nothing. Nothing is deleted. It reads the store's model tables (S.2g2c, Decision 3).
 /// </remarks>
 public static class MailboxSettingsUpgrade
 {
@@ -23,10 +22,10 @@ public static class MailboxSettingsUpgrade
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(factory);
-        if (store.GetEntity(MailSchema.Mailbox) is null) return;
+        if (store.GetTable(MailSchema.Mailbox) is null) return;
         foreach (var table in new[] { "systemuser", QueueSchema.Queue })
         {
-            if (store.GetEntity(table) is null) continue;
+            if (store.GetTable(table) is null) continue;
             await using var conn = await factory.OpenAsync(ct);
             await using var tx = await conn.BeginTransactionAsync(ct);
             var s = new DataSession(conn, tx);
@@ -113,8 +112,8 @@ public static class MailboxRows
                 return (await again.ExecuteScalarAsync(ct) is Guid g ? g : mailbox, false);
             }
         }
-        var ownerOtc = store?.GetEntity(ownerTable)?.ObjectTypeCode ?? (isUser ? 8 : 2020);
-        var userOtc = store?.GetEntity("systemuser")?.ObjectTypeCode ?? 8;
+        var ownerOtc = store?.GetTable(ownerTable)?.ObjectTypeCode ?? (isUser ? 8 : 2020);
+        var userOtc = store?.GetTable("systemuser")?.ObjectTypeCode ?? 8;
         var d = s.Dialect;
         await using var insert = s.Command($"""
             INSERT INTO {s.DataTable(MailSchema.Mailbox)} (mailboxid, name, regardingobjectid, regardingobjectidtype, emailaddress,
@@ -153,7 +152,7 @@ public static class MailboxRows
     private static async Task<(int Incoming, int Outgoing)> DeliveryMethodsAsync(DataSession s, IMetadataStore? store, string ownerTable,
         Guid ownerId, CancellationToken ct)
     {
-        var attributes = store?.GetEntity(ownerTable)?.Attributes;
+        var attributes = store?.GetTable(ownerTable)?.Attributes;
         if (attributes is null || !MailSchema.DeliveryColumns.All(c => attributes.Any(a => a.LogicalName == c)))
             return (MailSchema.DeliveryNone, MailSchema.DeliveryNone);
         await using var cmd = s.Command(
@@ -171,8 +170,8 @@ public static class MailboxRows
     /// </summary>
     private static async Task<Guid?> DefaultProfileAsync(DataSession s, IMetadataStore? store, CancellationToken ct)
     {
-        if (store?.GetEntity("organization")?.Attributes?.Any(a => a.LogicalName == MailSchema.DefaultProfileColumn) != true
-            || store.GetEntity(MailSchema.EmailServerProfile) is null)
+        if (store?.GetTable("organization")?.Attributes?.Any(a => a.LogicalName == MailSchema.DefaultProfileColumn) != true
+            || store.GetTable(MailSchema.EmailServerProfile) is null)
             return null;
         await using var cmd = s.Command(s.Dialect.Limit(
             $"SELECT p.emailserverprofileid FROM {s.DataTable("organization")} o JOIN {s.DataTable(MailSchema.EmailServerProfile)} p " +

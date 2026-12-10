@@ -51,7 +51,7 @@ public sealed record ManagedState(ManagedFlags Flags, IReadOnlyList<string> Solu
 /// writes a managed import makes as its user, inside <see cref="LayerOperation"/>. <see cref="Bypassed"/> tells them apart.
 /// </para>
 /// </summary>
-public static class ManagedProperties
+public static partial class ManagedProperties
 {
     /// <summary>The layer table (plan 2.7a, Task 6: quoted by the session's dialect; every update of a component reads it).</summary>
     private static string Layers(ISqlDialect d) => $"{d.Quote("meta")}.{d.Quote("component_layer")}";
@@ -164,19 +164,7 @@ public static class ManagedProperties
     };
 
     /// <summary>
-    /// True when <paramref name="given"/> holds a label whose text differs from <paramref name="current"/>'s in its language
-    /// (a new display name, ruling M13 <c>IsRenameable</c>); a label not given is no change.
-    /// </summary>
-    public static bool Renamed(Microsoft.Xrm.Sdk.Label? given, Microsoft.Xrm.Sdk.Label? current)
-    {
-        if (given is null) return false;
-        var labels = (given.LocalizedLabels ?? []).Append(given.UserLocalizedLabel).OfType<Microsoft.Xrm.Sdk.LocalizedLabel>();
-        return labels.Any(l => !string.Equals(l.Label ?? "",
-            (current?.LocalizedLabels ?? []).FirstOrDefault(c => c.LanguageCode == l.LanguageCode)?.Label ?? "", StringComparison.Ordinal));
-    }
-
-    /// <summary>
-    /// The model twin of <see cref="Renamed(Microsoft.Xrm.Sdk.Label?, Microsoft.Xrm.Sdk.Label?)"/> (S.2f6d1, Decision 6): true when
+    /// The model twin of <c>Renamed(Label?, Label?)</c> (S.2f6d1, Decision 6): true when
     /// <paramref name="given"/> holds a label whose text differs from <paramref name="current"/>'s in its language; a label not given
     /// is no change.
     /// </summary>

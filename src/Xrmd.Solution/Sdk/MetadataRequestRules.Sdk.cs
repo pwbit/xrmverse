@@ -26,6 +26,7 @@ namespace Xrmd.Solution;
 /// and are ignored, as Dataverse does.</para>
 /// <para>The model members (<c>MetadataRequestRules.Model.cs</c>, S.2f6d1, Decision 6) are the twins of the SDK members here, same
 /// bodies over the own model types.</para>
+/// <para>Kept for the tests that compare the two halves until S.2i: no src caller (S.2g2c, Decision 3).</para>
 /// </remarks>
 public static partial class MetadataRequestRules
 {

@@ -1,0 +1,782 @@
+attribute Text same system false: none
+attribute Text SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Text SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Text SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Text Format differs system false: Format (file: Email, xrmverse: Text)
+attribute Text Format current none system false: Format (file: Text, xrmverse: (none))
+attribute Text Format file none system false: none
+attribute Text MaxLength differs system false: none
+attribute Text MaxLength current none system false: none
+attribute Text MaxLength file none system false: none
+attribute Text same system true: none
+attribute Text SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Text SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Text SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Text Format differs system true: Format (file: Email, xrmverse: Text)
+attribute Text Format current none system true: Format (file: Text, xrmverse: (none))
+attribute Text Format file none system true: none
+attribute Text MaxLength differs system true: MaxLength (file: 200, xrmverse: 100)
+attribute Text MaxLength current none system true: MaxLength (file: 100, xrmverse: (none))
+attribute Text MaxLength file none system true: none
+attribute Memo same system false: none
+attribute Memo SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Memo SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Memo SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Memo Format differs system false: Format (file: RichText, xrmverse: TextArea)
+attribute Memo Format current none system false: Format (file: TextArea, xrmverse: (none))
+attribute Memo Format file none system false: none
+attribute Memo MaxLength differs system false: none
+attribute Memo MaxLength current none system false: none
+attribute Memo MaxLength file none system false: none
+attribute Memo same system true: none
+attribute Memo SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Memo SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Memo SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Memo Format differs system true: Format (file: RichText, xrmverse: TextArea)
+attribute Memo Format current none system true: Format (file: TextArea, xrmverse: (none))
+attribute Memo Format file none system true: none
+attribute Memo MaxLength differs system true: MaxLength (file: 4000, xrmverse: 2000)
+attribute Memo MaxLength current none system true: MaxLength (file: 2000, xrmverse: (none))
+attribute Memo MaxLength file none system true: none
+attribute Integer same system false: none
+attribute Integer SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Integer SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Integer SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Integer MinValue differs system false: MinValue (file: 1, xrmverse: 0)
+attribute Integer MinValue current none system false: MinValue (file: 0, xrmverse: (none))
+attribute Integer MinValue file none system false: none
+attribute Integer MaxValue differs system false: MaxValue (file: 200, xrmverse: 100)
+attribute Integer MaxValue current none system false: MaxValue (file: 100, xrmverse: (none))
+attribute Integer MaxValue file none system false: none
+attribute Integer Format differs system false: Format (file: Duration, xrmverse: None)
+attribute Integer Format current none system false: Format (file: None, xrmverse: (none))
+attribute Integer Format file none system false: none
+attribute Integer same system true: none
+attribute Integer SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Integer SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Integer SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Integer MinValue differs system true: MinValue (file: 1, xrmverse: 0)
+attribute Integer MinValue current none system true: MinValue (file: 0, xrmverse: (none))
+attribute Integer MinValue file none system true: none
+attribute Integer MaxValue differs system true: MaxValue (file: 200, xrmverse: 100)
+attribute Integer MaxValue current none system true: MaxValue (file: 100, xrmverse: (none))
+attribute Integer MaxValue file none system true: none
+attribute Integer Format differs system true: Format (file: Duration, xrmverse: None)
+attribute Integer Format current none system true: Format (file: None, xrmverse: (none))
+attribute Integer Format file none system true: none
+attribute BigInt same system false: none
+attribute BigInt SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute BigInt SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute BigInt SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute BigInt MaxValue differs system false: none
+attribute BigInt MaxValue current none system false: none
+attribute BigInt MaxValue file none system false: none
+attribute BigInt same system true: none
+attribute BigInt SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute BigInt SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute BigInt SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute BigInt MaxValue differs system true: none
+attribute BigInt MaxValue current none system true: none
+attribute BigInt MaxValue file none system true: none
+attribute Decimal same system false: none
+attribute Decimal SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Decimal SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Decimal SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Decimal MinValue differs system false: MinValue (file: 1, xrmverse: 0)
+attribute Decimal MinValue current none system false: MinValue (file: 0, xrmverse: (none))
+attribute Decimal MinValue file none system false: none
+attribute Decimal MaxValue differs system false: MaxValue (file: 2000, xrmverse: 1000)
+attribute Decimal MaxValue current none system false: MaxValue (file: 1000, xrmverse: (none))
+attribute Decimal MaxValue file none system false: none
+attribute Decimal Precision differs system false: Precision (file: 4, xrmverse: 2)
+attribute Decimal Precision current none system false: Precision (file: 2, xrmverse: (none))
+attribute Decimal Precision file none system false: none
+attribute Decimal same system true: none
+attribute Decimal SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Decimal SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Decimal SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Decimal MinValue differs system true: MinValue (file: 1, xrmverse: 0)
+attribute Decimal MinValue current none system true: MinValue (file: 0, xrmverse: (none))
+attribute Decimal MinValue file none system true: none
+attribute Decimal MaxValue differs system true: MaxValue (file: 2000, xrmverse: 1000)
+attribute Decimal MaxValue current none system true: MaxValue (file: 1000, xrmverse: (none))
+attribute Decimal MaxValue file none system true: none
+attribute Decimal Precision differs system true: Precision (file: 4, xrmverse: 2)
+attribute Decimal Precision current none system true: Precision (file: 2, xrmverse: (none))
+attribute Decimal Precision file none system true: none
+attribute Double same system false: none
+attribute Double SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Double SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Double SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Double MinValue differs system false: MinValue (file: 1.5, xrmverse: 0.5)
+attribute Double MinValue current none system false: MinValue (file: 0.5, xrmverse: (none))
+attribute Double MinValue file none system false: none
+attribute Double MaxValue differs system false: MaxValue (file: 200.5, xrmverse: 100.5)
+attribute Double MaxValue current none system false: MaxValue (file: 100.5, xrmverse: (none))
+attribute Double MaxValue file none system false: none
+attribute Double Precision differs system false: Precision (file: 4, xrmverse: 2)
+attribute Double Precision current none system false: Precision (file: 2, xrmverse: (none))
+attribute Double Precision file none system false: none
+attribute Double same system true: none
+attribute Double SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Double SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Double SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Double MinValue differs system true: MinValue (file: 1.5, xrmverse: 0.5)
+attribute Double MinValue current none system true: MinValue (file: 0.5, xrmverse: (none))
+attribute Double MinValue file none system true: none
+attribute Double MaxValue differs system true: MaxValue (file: 200.5, xrmverse: 100.5)
+attribute Double MaxValue current none system true: MaxValue (file: 100.5, xrmverse: (none))
+attribute Double MaxValue file none system true: none
+attribute Double Precision differs system true: Precision (file: 4, xrmverse: 2)
+attribute Double Precision current none system true: Precision (file: 2, xrmverse: (none))
+attribute Double Precision file none system true: none
+attribute Money same system false: none
+attribute Money SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Money SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Money SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Money MinValue differs system false: MinValue (file: 1, xrmverse: 0)
+attribute Money MinValue current none system false: MinValue (file: 0, xrmverse: (none))
+attribute Money MinValue file none system false: none
+attribute Money MaxValue differs system false: MaxValue (file: 2000, xrmverse: 1000)
+attribute Money MaxValue current none system false: MaxValue (file: 1000, xrmverse: (none))
+attribute Money MaxValue file none system false: none
+attribute Money Precision differs system false: Precision (file: 4, xrmverse: 2)
+attribute Money Precision current none system false: Precision (file: 2, xrmverse: (none))
+attribute Money Precision file none system false: none
+attribute Money PrecisionSource differs system false: PrecisionSource (file: 1, xrmverse: 2)
+attribute Money PrecisionSource current none system false: PrecisionSource (file: 2, xrmverse: (none))
+attribute Money PrecisionSource file none system false: none
+attribute Money same system true: none
+attribute Money SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Money SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Money SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Money MinValue differs system true: MinValue (file: 1, xrmverse: 0)
+attribute Money MinValue current none system true: MinValue (file: 0, xrmverse: (none))
+attribute Money MinValue file none system true: none
+attribute Money MaxValue differs system true: MaxValue (file: 2000, xrmverse: 1000)
+attribute Money MaxValue current none system true: MaxValue (file: 1000, xrmverse: (none))
+attribute Money MaxValue file none system true: none
+attribute Money Precision differs system true: Precision (file: 4, xrmverse: 2)
+attribute Money Precision current none system true: Precision (file: 2, xrmverse: (none))
+attribute Money Precision file none system true: none
+attribute Money PrecisionSource differs system true: PrecisionSource (file: 1, xrmverse: 2)
+attribute Money PrecisionSource current none system true: PrecisionSource (file: 2, xrmverse: (none))
+attribute Money PrecisionSource file none system true: none
+attribute Boolean same system false: none
+attribute Boolean SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Boolean SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Boolean SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Boolean DefaultValue differs system false: DefaultValue (file: false, xrmverse: true)
+attribute Boolean DefaultValue current none system false: DefaultValue (file: true, xrmverse: (none))
+attribute Boolean DefaultValue file none system false: none
+attribute Boolean OptionSet.TrueOption value differs system false: OptionSet.TrueOption (file: 5 'Yes', xrmverse: 1 'Yes')
+attribute Boolean OptionSet.TrueOption value current none system false: OptionSet.TrueOption (file: 1 'Yes', xrmverse: (none))
+attribute Boolean OptionSet.TrueOption value file none system false: none
+attribute Boolean OptionSet.TrueOption label differs system false: OptionSet.TrueOption (file: 1 'Oui', xrmverse: 1 'Yes')
+attribute Boolean OptionSet.TrueOption label current none system false: OptionSet.TrueOption (file: 1 'Yes', xrmverse: 1 '')
+attribute Boolean OptionSet.TrueOption label file none system false: none
+attribute Boolean OptionSet.FalseOption value differs system false: OptionSet.FalseOption (file: 5 'No', xrmverse: 0 'No')
+attribute Boolean OptionSet.FalseOption value current none system false: OptionSet.FalseOption (file: 0 'No', xrmverse: (none))
+attribute Boolean OptionSet.FalseOption value file none system false: none
+attribute Boolean OptionSet.FalseOption label differs system false: OptionSet.FalseOption (file: 0 'Non', xrmverse: 0 'No')
+attribute Boolean OptionSet.FalseOption label current none system false: OptionSet.FalseOption (file: 0 'No', xrmverse: 0 '')
+attribute Boolean OptionSet.FalseOption label file none system false: none
+attribute Boolean OptionSet current none system false: OptionSet.TrueOption (file: 1 'Yes', xrmverse: (none)) | OptionSet.FalseOption (file: 0 'No', xrmverse: (none))
+attribute Boolean OptionSet file none system false: none
+attribute Boolean same system true: none
+attribute Boolean SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Boolean SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Boolean SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Boolean DefaultValue differs system true: DefaultValue (file: false, xrmverse: true)
+attribute Boolean DefaultValue current none system true: DefaultValue (file: true, xrmverse: (none))
+attribute Boolean DefaultValue file none system true: none
+attribute Boolean OptionSet.TrueOption value differs system true: OptionSet.TrueOption (file: 5 'Yes', xrmverse: 1 'Yes')
+attribute Boolean OptionSet.TrueOption value current none system true: OptionSet.TrueOption (file: 1 'Yes', xrmverse: (none))
+attribute Boolean OptionSet.TrueOption value file none system true: none
+attribute Boolean OptionSet.TrueOption label differs system true: OptionSet.TrueOption (file: 1 'Oui', xrmverse: 1 'Yes')
+attribute Boolean OptionSet.TrueOption label current none system true: OptionSet.TrueOption (file: 1 'Yes', xrmverse: 1 '')
+attribute Boolean OptionSet.TrueOption label file none system true: none
+attribute Boolean OptionSet.FalseOption value differs system true: OptionSet.FalseOption (file: 5 'No', xrmverse: 0 'No')
+attribute Boolean OptionSet.FalseOption value current none system true: OptionSet.FalseOption (file: 0 'No', xrmverse: (none))
+attribute Boolean OptionSet.FalseOption value file none system true: none
+attribute Boolean OptionSet.FalseOption label differs system true: OptionSet.FalseOption (file: 0 'Non', xrmverse: 0 'No')
+attribute Boolean OptionSet.FalseOption label current none system true: OptionSet.FalseOption (file: 0 'No', xrmverse: 0 '')
+attribute Boolean OptionSet.FalseOption label file none system true: none
+attribute Boolean OptionSet current none system true: OptionSet.TrueOption (file: 1 'Yes', xrmverse: (none)) | OptionSet.FalseOption (file: 0 'No', xrmverse: (none))
+attribute Boolean OptionSet file none system true: none
+attribute DateTime same system false: none
+attribute DateTime SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute DateTime SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute DateTime SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute DateTime Format differs system false: Format (file: DateAndTime, xrmverse: DateOnly)
+attribute DateTime Format current none system false: Format (file: DateOnly, xrmverse: (none))
+attribute DateTime Format file none system false: none
+attribute DateTime DateTimeBehavior differs system false: DateTimeBehavior (file: TimeZoneIndependent, xrmverse: DateOnly)
+attribute DateTime DateTimeBehavior current none system false: DateTimeBehavior (file: DateOnly, xrmverse: UserLocal)
+attribute DateTime DateTimeBehavior file none system false: none
+attribute DateTime DateTimeBehavior user local differs system false: DateTimeBehavior (file: DateOnly, xrmverse: UserLocal)
+attribute DateTime DateTimeBehavior user local current none system false: none
+attribute DateTime DateTimeBehavior user local file none system false: none
+attribute DateTime same system true: none
+attribute DateTime SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute DateTime SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute DateTime SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute DateTime Format differs system true: Format (file: DateAndTime, xrmverse: DateOnly)
+attribute DateTime Format current none system true: Format (file: DateOnly, xrmverse: (none))
+attribute DateTime Format file none system true: none
+attribute DateTime DateTimeBehavior differs system true: DateTimeBehavior (file: TimeZoneIndependent, xrmverse: DateOnly)
+attribute DateTime DateTimeBehavior current none system true: DateTimeBehavior (file: DateOnly, xrmverse: UserLocal)
+attribute DateTime DateTimeBehavior file none system true: none
+attribute DateTime DateTimeBehavior user local differs system true: DateTimeBehavior (file: DateOnly, xrmverse: UserLocal)
+attribute DateTime DateTimeBehavior user local current none system true: none
+attribute DateTime DateTimeBehavior user local file none system true: none
+attribute Picklist same system false: none
+attribute Picklist SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Picklist SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Picklist SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Picklist OptionSet.IsGlobal differs system false: OptionSet.IsGlobal (file: false, xrmverse: true)
+attribute Picklist OptionSet.IsGlobal current none system false: OptionSet.IsGlobal (file: true, xrmverse: false) | OptionSet.Name (file: pin_choice, xrmverse: (none))
+attribute Picklist OptionSet.IsGlobal file none system false: none
+attribute Picklist OptionSet.Name differs system false: OptionSet.Name (file: pin_other, xrmverse: pin_global)
+attribute Picklist OptionSet.Name current none system false: OptionSet.Name (file: pin_global, xrmverse: (none))
+attribute Picklist OptionSet.Name file none system false: none
+attribute Picklist OptionSet.Options value differs system false: none
+attribute Picklist OptionSet.Options value current none system false: none
+attribute Picklist OptionSet.Options value file none system false: none
+attribute Picklist OptionSet.Options label differs system false: none
+attribute Picklist OptionSet.Options label current none system false: none
+attribute Picklist OptionSet.Options label file none system false: none
+attribute Picklist OptionSet.Options label language differs system false: none
+attribute Picklist OptionSet.Options extra option differs system false: none
+attribute Picklist OptionSet.Options none of the file differs system false: none
+attribute Picklist OptionSet current none system false: none
+attribute Picklist OptionSet file none system false: none
+attribute Picklist DefaultFormValue differs system false: DefaultFormValue (file: 2, xrmverse: 1)
+attribute Picklist DefaultFormValue current none system false: DefaultFormValue (file: 1, xrmverse: (none))
+attribute Picklist DefaultFormValue file none system false: none
+attribute Picklist same system true: none
+attribute Picklist SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Picklist SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Picklist SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Picklist OptionSet.IsGlobal differs system true: OptionSet.IsGlobal (file: false, xrmverse: true)
+attribute Picklist OptionSet.IsGlobal current none system true: OptionSet.IsGlobal (file: true, xrmverse: false) | OptionSet.Name (file: pin_choice, xrmverse: (none))
+attribute Picklist OptionSet.IsGlobal file none system true: none
+attribute Picklist OptionSet.Name differs system true: OptionSet.Name (file: pin_other, xrmverse: pin_global)
+attribute Picklist OptionSet.Name current none system true: OptionSet.Name (file: pin_global, xrmverse: (none))
+attribute Picklist OptionSet.Name file none system true: none
+attribute Picklist OptionSet.Options value differs system true: OptionSet.Options[9] (file: 9 'One', xrmverse: (none))
+attribute Picklist OptionSet.Options value current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: (none)) | OptionSet.Options[2] (file: 2 'Two', xrmverse: (none))
+attribute Picklist OptionSet.Options value file none system true: none
+attribute Picklist OptionSet.Options label differs system true: OptionSet.Options[1] (file: 1 'Uno', xrmverse: 1 'One')
+attribute Picklist OptionSet.Options label current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: 1 '')
+attribute Picklist OptionSet.Options label file none system true: none
+attribute Picklist OptionSet.Options label language differs system true: OptionSet.Options[1] (file: 1 'One', xrmverse: 1 'One')
+attribute Picklist OptionSet.Options extra option differs system true: OptionSet.Options[3] (file: 3 'Three', xrmverse: (none))
+attribute Picklist OptionSet.Options none of the file differs system true: none
+attribute Picklist OptionSet current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: (none)) | OptionSet.Options[2] (file: 2 'Two', xrmverse: (none))
+attribute Picklist OptionSet file none system true: none
+attribute Picklist DefaultFormValue differs system true: DefaultFormValue (file: 2, xrmverse: 1)
+attribute Picklist DefaultFormValue current none system true: DefaultFormValue (file: 1, xrmverse: (none))
+attribute Picklist DefaultFormValue file none system true: none
+attribute MultiPicklist same system false: none
+attribute MultiPicklist SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute MultiPicklist SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute MultiPicklist SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute MultiPicklist OptionSet.IsGlobal differs system false: OptionSet.IsGlobal (file: false, xrmverse: true)
+attribute MultiPicklist OptionSet.IsGlobal current none system false: OptionSet.IsGlobal (file: true, xrmverse: false) | OptionSet.Name (file: pin_choice, xrmverse: (none))
+attribute MultiPicklist OptionSet.IsGlobal file none system false: none
+attribute MultiPicklist OptionSet.Name differs system false: OptionSet.Name (file: pin_other, xrmverse: pin_global)
+attribute MultiPicklist OptionSet.Name current none system false: OptionSet.Name (file: pin_global, xrmverse: (none))
+attribute MultiPicklist OptionSet.Name file none system false: none
+attribute MultiPicklist OptionSet.Options value differs system false: none
+attribute MultiPicklist OptionSet.Options value current none system false: none
+attribute MultiPicklist OptionSet.Options value file none system false: none
+attribute MultiPicklist OptionSet.Options label differs system false: none
+attribute MultiPicklist OptionSet.Options label current none system false: none
+attribute MultiPicklist OptionSet.Options label file none system false: none
+attribute MultiPicklist OptionSet.Options label language differs system false: none
+attribute MultiPicklist OptionSet.Options extra option differs system false: none
+attribute MultiPicklist OptionSet.Options none of the file differs system false: none
+attribute MultiPicklist OptionSet current none system false: none
+attribute MultiPicklist OptionSet file none system false: none
+attribute MultiPicklist DefaultFormValue differs system false: DefaultFormValue (file: 2, xrmverse: 1)
+attribute MultiPicklist DefaultFormValue current none system false: DefaultFormValue (file: 1, xrmverse: (none))
+attribute MultiPicklist DefaultFormValue file none system false: none
+attribute MultiPicklist same system true: none
+attribute MultiPicklist SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute MultiPicklist SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute MultiPicklist SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute MultiPicklist OptionSet.IsGlobal differs system true: OptionSet.IsGlobal (file: false, xrmverse: true)
+attribute MultiPicklist OptionSet.IsGlobal current none system true: OptionSet.IsGlobal (file: true, xrmverse: false) | OptionSet.Name (file: pin_choice, xrmverse: (none))
+attribute MultiPicklist OptionSet.IsGlobal file none system true: none
+attribute MultiPicklist OptionSet.Name differs system true: OptionSet.Name (file: pin_other, xrmverse: pin_global)
+attribute MultiPicklist OptionSet.Name current none system true: OptionSet.Name (file: pin_global, xrmverse: (none))
+attribute MultiPicklist OptionSet.Name file none system true: none
+attribute MultiPicklist OptionSet.Options value differs system true: OptionSet.Options[9] (file: 9 'One', xrmverse: (none))
+attribute MultiPicklist OptionSet.Options value current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: (none)) | OptionSet.Options[2] (file: 2 'Two', xrmverse: (none))
+attribute MultiPicklist OptionSet.Options value file none system true: none
+attribute MultiPicklist OptionSet.Options label differs system true: OptionSet.Options[1] (file: 1 'Uno', xrmverse: 1 'One')
+attribute MultiPicklist OptionSet.Options label current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: 1 '')
+attribute MultiPicklist OptionSet.Options label file none system true: none
+attribute MultiPicklist OptionSet.Options label language differs system true: OptionSet.Options[1] (file: 1 'One', xrmverse: 1 'One')
+attribute MultiPicklist OptionSet.Options extra option differs system true: OptionSet.Options[3] (file: 3 'Three', xrmverse: (none))
+attribute MultiPicklist OptionSet.Options none of the file differs system true: none
+attribute MultiPicklist OptionSet current none system true: OptionSet.Options[1] (file: 1 'One', xrmverse: (none)) | OptionSet.Options[2] (file: 2 'Two', xrmverse: (none))
+attribute MultiPicklist OptionSet file none system true: none
+attribute MultiPicklist DefaultFormValue differs system true: DefaultFormValue (file: 2, xrmverse: 1)
+attribute MultiPicklist DefaultFormValue current none system true: DefaultFormValue (file: 1, xrmverse: (none))
+attribute MultiPicklist DefaultFormValue file none system true: none
+attribute State same system false: none
+attribute State SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute State SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute State SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute State OptionSet.IsGlobal differs system false: none
+attribute State OptionSet.IsGlobal current none system false: none
+attribute State OptionSet.IsGlobal file none system false: none
+attribute State OptionSet.Name differs system false: none
+attribute State OptionSet.Name current none system false: none
+attribute State OptionSet.Name file none system false: none
+attribute State OptionSet.Options value differs system false: none
+attribute State OptionSet.Options value current none system false: none
+attribute State OptionSet.Options value file none system false: none
+attribute State OptionSet.Options label differs system false: none
+attribute State OptionSet.Options label current none system false: none
+attribute State OptionSet.Options label file none system false: none
+attribute State OptionSet.Options label language differs system false: none
+attribute State OptionSet.Options extra option differs system false: none
+attribute State OptionSet.Options none of the file differs system false: none
+attribute State OptionSet current none system false: none
+attribute State OptionSet file none system false: none
+attribute State DefaultFormValue differs system false: none
+attribute State DefaultFormValue current none system false: none
+attribute State DefaultFormValue file none system false: none
+attribute State same system true: none
+attribute State SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute State SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute State SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute State OptionSet.IsGlobal differs system true: none
+attribute State OptionSet.IsGlobal current none system true: none
+attribute State OptionSet.IsGlobal file none system true: none
+attribute State OptionSet.Name differs system true: none
+attribute State OptionSet.Name current none system true: none
+attribute State OptionSet.Name file none system true: none
+attribute State OptionSet.Options value differs system true: none
+attribute State OptionSet.Options value current none system true: none
+attribute State OptionSet.Options value file none system true: none
+attribute State OptionSet.Options label differs system true: none
+attribute State OptionSet.Options label current none system true: none
+attribute State OptionSet.Options label file none system true: none
+attribute State OptionSet.Options label language differs system true: none
+attribute State OptionSet.Options extra option differs system true: none
+attribute State OptionSet.Options none of the file differs system true: none
+attribute State OptionSet current none system true: none
+attribute State OptionSet file none system true: none
+attribute State DefaultFormValue differs system true: none
+attribute State DefaultFormValue current none system true: none
+attribute State DefaultFormValue file none system true: none
+attribute Status same system false: none
+attribute Status SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Status SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Status SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Status OptionSet.IsGlobal differs system false: none
+attribute Status OptionSet.IsGlobal current none system false: none
+attribute Status OptionSet.IsGlobal file none system false: none
+attribute Status OptionSet.Name differs system false: none
+attribute Status OptionSet.Name current none system false: none
+attribute Status OptionSet.Name file none system false: none
+attribute Status OptionSet.Options value differs system false: none
+attribute Status OptionSet.Options value current none system false: none
+attribute Status OptionSet.Options value file none system false: none
+attribute Status OptionSet.Options label differs system false: none
+attribute Status OptionSet.Options label current none system false: none
+attribute Status OptionSet.Options label file none system false: none
+attribute Status OptionSet.Options label language differs system false: none
+attribute Status OptionSet.Options extra option differs system false: none
+attribute Status OptionSet.Options none of the file differs system false: none
+attribute Status OptionSet current none system false: none
+attribute Status OptionSet file none system false: none
+attribute Status DefaultFormValue differs system false: none
+attribute Status DefaultFormValue current none system false: none
+attribute Status DefaultFormValue file none system false: none
+attribute Status same system true: none
+attribute Status SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Status SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Status SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Status OptionSet.IsGlobal differs system true: none
+attribute Status OptionSet.IsGlobal current none system true: none
+attribute Status OptionSet.IsGlobal file none system true: none
+attribute Status OptionSet.Name differs system true: none
+attribute Status OptionSet.Name current none system true: none
+attribute Status OptionSet.Name file none system true: none
+attribute Status OptionSet.Options value differs system true: none
+attribute Status OptionSet.Options value current none system true: none
+attribute Status OptionSet.Options value file none system true: none
+attribute Status OptionSet.Options label differs system true: none
+attribute Status OptionSet.Options label current none system true: none
+attribute Status OptionSet.Options label file none system true: none
+attribute Status OptionSet.Options label language differs system true: none
+attribute Status OptionSet.Options extra option differs system true: none
+attribute Status OptionSet.Options none of the file differs system true: none
+attribute Status OptionSet current none system true: none
+attribute Status OptionSet file none system true: none
+attribute Status DefaultFormValue differs system true: none
+attribute Status DefaultFormValue current none system true: none
+attribute Status DefaultFormValue file none system true: none
+attribute EntityName same system false: none
+attribute EntityName SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute EntityName SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute EntityName SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute EntityName OptionSet.IsGlobal differs system false: none
+attribute EntityName OptionSet.IsGlobal current none system false: none
+attribute EntityName OptionSet.IsGlobal file none system false: none
+attribute EntityName OptionSet.Name differs system false: none
+attribute EntityName OptionSet.Name current none system false: none
+attribute EntityName OptionSet.Name file none system false: none
+attribute EntityName OptionSet.Options value differs system false: none
+attribute EntityName OptionSet.Options value current none system false: none
+attribute EntityName OptionSet.Options value file none system false: none
+attribute EntityName OptionSet.Options label differs system false: none
+attribute EntityName OptionSet.Options label current none system false: none
+attribute EntityName OptionSet.Options label file none system false: none
+attribute EntityName OptionSet.Options label language differs system false: none
+attribute EntityName OptionSet.Options extra option differs system false: none
+attribute EntityName OptionSet.Options none of the file differs system false: none
+attribute EntityName OptionSet current none system false: none
+attribute EntityName OptionSet file none system false: none
+attribute EntityName DefaultFormValue differs system false: none
+attribute EntityName DefaultFormValue current none system false: none
+attribute EntityName DefaultFormValue file none system false: none
+attribute EntityName same system true: none
+attribute EntityName SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute EntityName SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute EntityName SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute EntityName OptionSet.IsGlobal differs system true: none
+attribute EntityName OptionSet.IsGlobal current none system true: none
+attribute EntityName OptionSet.IsGlobal file none system true: none
+attribute EntityName OptionSet.Name differs system true: none
+attribute EntityName OptionSet.Name current none system true: none
+attribute EntityName OptionSet.Name file none system true: none
+attribute EntityName OptionSet.Options value differs system true: none
+attribute EntityName OptionSet.Options value current none system true: none
+attribute EntityName OptionSet.Options value file none system true: none
+attribute EntityName OptionSet.Options label differs system true: none
+attribute EntityName OptionSet.Options label current none system true: none
+attribute EntityName OptionSet.Options label file none system true: none
+attribute EntityName OptionSet.Options label language differs system true: none
+attribute EntityName OptionSet.Options extra option differs system true: none
+attribute EntityName OptionSet.Options none of the file differs system true: none
+attribute EntityName OptionSet current none system true: none
+attribute EntityName OptionSet file none system true: none
+attribute EntityName DefaultFormValue differs system true: none
+attribute EntityName DefaultFormValue current none system true: none
+attribute EntityName DefaultFormValue file none system true: none
+attribute Lookup same system false: none
+attribute Lookup SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Lookup SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Lookup SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Lookup Targets differs system false: Targets (file: account,lead, xrmverse: account,contact)
+attribute Lookup Targets current none system false: Targets (file: account,contact, xrmverse: )
+attribute Lookup Targets file none system false: none
+attribute Lookup Targets order differs system false: none
+attribute Lookup Targets empty differs system false: none
+attribute Lookup same system true: none
+attribute Lookup SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Lookup SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Lookup SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Lookup Targets differs system true: Targets (file: account,lead, xrmverse: account,contact)
+attribute Lookup Targets current none system true: Targets (file: account,contact, xrmverse: )
+attribute Lookup Targets file none system true: none
+attribute Lookup Targets order differs system true: none
+attribute Lookup Targets empty differs system true: none
+attribute Customer same system false: none
+attribute Customer SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Customer SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Customer SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Customer Targets differs system false: Targets (file: account,lead, xrmverse: account,contact)
+attribute Customer Targets current none system false: Targets (file: account,contact, xrmverse: )
+attribute Customer Targets file none system false: none
+attribute Customer Targets order differs system false: none
+attribute Customer Targets empty differs system false: none
+attribute Customer same system true: none
+attribute Customer SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Customer SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Customer SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Customer Targets differs system true: Targets (file: account,lead, xrmverse: account,contact)
+attribute Customer Targets current none system true: Targets (file: account,contact, xrmverse: )
+attribute Customer Targets file none system true: none
+attribute Customer Targets order differs system true: none
+attribute Customer Targets empty differs system true: none
+attribute Owner same system false: none
+attribute Owner SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Owner SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Owner SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Owner Targets differs system false: Targets (file: lead,systemuser, xrmverse: systemuser,team)
+attribute Owner Targets current none system false: Targets (file: systemuser,team, xrmverse: )
+attribute Owner Targets file none system false: none
+attribute Owner Targets order differs system false: none
+attribute Owner Targets empty differs system false: none
+attribute Owner same system true: none
+attribute Owner SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Owner SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Owner SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Owner Targets differs system true: Targets (file: lead,systemuser, xrmverse: systemuser,team)
+attribute Owner Targets current none system true: Targets (file: systemuser,team, xrmverse: )
+attribute Owner Targets file none system true: none
+attribute Owner Targets order differs system true: none
+attribute Owner Targets empty differs system true: none
+attribute PartyList same system false: none
+attribute PartyList SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute PartyList SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute PartyList SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute PartyList Targets differs system false: Targets (file: account,lead, xrmverse: account,contact,lead,systemuser)
+attribute PartyList Targets current none system false: Targets (file: account,contact,lead,systemuser, xrmverse: )
+attribute PartyList Targets file none system false: none
+attribute PartyList Targets order differs system false: none
+attribute PartyList Targets empty differs system false: none
+attribute PartyList same system true: none
+attribute PartyList SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute PartyList SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute PartyList SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute PartyList Targets differs system true: Targets (file: account,lead, xrmverse: account,contact,lead,systemuser)
+attribute PartyList Targets current none system true: Targets (file: account,contact,lead,systemuser, xrmverse: )
+attribute PartyList Targets file none system true: none
+attribute PartyList Targets order differs system true: none
+attribute PartyList Targets empty differs system true: none
+attribute File same system false: none
+attribute File SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute File SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute File SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute File MaxSizeInKB differs system false: none
+attribute File MaxSizeInKB current none system false: none
+attribute File MaxSizeInKB file none system false: none
+attribute File same system true: none
+attribute File SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute File SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute File SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute File MaxSizeInKB differs system true: none
+attribute File MaxSizeInKB current none system true: none
+attribute File MaxSizeInKB file none system true: none
+attribute Image same system false: none
+attribute Image SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute Image SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute Image SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute Image MaxHeight differs system false: none
+attribute Image MaxHeight current none system false: none
+attribute Image MaxHeight file none system false: none
+attribute Image same system true: none
+attribute Image SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute Image SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute Image SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Image MaxHeight differs system true: none
+attribute Image MaxHeight current none system true: none
+attribute Image MaxHeight file none system true: none
+attribute UniqueIdentifier same system false: none
+attribute UniqueIdentifier SourceType differs system false: SourceType (file: 2, xrmverse: 1)
+attribute UniqueIdentifier SourceType current none system false: SourceType (file: 1, xrmverse: 0)
+attribute UniqueIdentifier SourceType file none system false: SourceType (file: 0, xrmverse: 1)
+attribute UniqueIdentifier same system true: none
+attribute UniqueIdentifier SourceType differs system true: SourceType (file: 2, xrmverse: 1)
+attribute UniqueIdentifier SourceType current none system true: SourceType (file: 1, xrmverse: 0)
+attribute UniqueIdentifier SourceType file none system true: SourceType (file: 0, xrmverse: 1)
+attribute Text type file Memo system false: type (file: Memo, xrmverse: String)
+attribute Memo type file Integer system false: type (file: Integer, xrmverse: Memo)
+attribute Integer type file BigInt system false: type (file: BigInt, xrmverse: Integer)
+attribute BigInt type file Decimal system false: type (file: Decimal, xrmverse: BigInt)
+attribute Decimal type file Double system false: type (file: Double, xrmverse: Decimal)
+attribute Double type file Money system false: type (file: Money, xrmverse: Double)
+attribute Money type file Boolean system false: type (file: Boolean, xrmverse: Money)
+attribute Boolean type file DateTime system false: type (file: DateTime, xrmverse: Boolean)
+attribute DateTime type file Picklist system false: type (file: Picklist, xrmverse: DateTime)
+attribute Picklist type file MultiPicklist system false: type (file: MultiSelectPicklist, xrmverse: Picklist)
+attribute MultiPicklist type file State system false: type (file: State, xrmverse: MultiSelectPicklist)
+attribute State type file Status system false: type (file: Status, xrmverse: State)
+attribute Status type file EntityName system false: type (file: EntityName, xrmverse: Status)
+attribute EntityName type file Lookup system false: type (file: Lookup, xrmverse: EntityName)
+attribute Lookup type file Customer system false: none
+attribute Customer type file Owner system false: Targets (file: systemuser,team, xrmverse: account,contact)
+attribute Owner type file PartyList system false: Targets (file: account,contact,lead,systemuser, xrmverse: systemuser,team)
+attribute PartyList type file File system false: type (file: File, xrmverse: Lookup)
+attribute File type file Image system false: type (file: Image, xrmverse: File)
+attribute Image type file UniqueIdentifier system false: type (file: UniqueIdentifier, xrmverse: Image)
+attribute UniqueIdentifier type file Text system false: type (file: String, xrmverse: UniqueIdentifier)
+attribute Text type file Integer system false: type (file: Integer, xrmverse: String)
+attribute Text type file Integer system true: type (file: Integer, xrmverse: String)
+attribute Integer type file Text system false: type (file: String, xrmverse: Integer)
+attribute Integer type file Text system true: type (file: String, xrmverse: Integer)
+attribute Picklist type file State system false: type (file: State, xrmverse: Picklist)
+attribute Picklist type file State system true: type (file: State, xrmverse: Picklist)
+attribute State type file Picklist system false: type (file: Picklist, xrmverse: State)
+attribute State type file Picklist system true: type (file: Picklist, xrmverse: State)
+attribute State type file Status system false: type (file: Status, xrmverse: State)
+attribute State type file Status system true: type (file: Status, xrmverse: State)
+attribute Status type file EntityName system false: type (file: EntityName, xrmverse: Status)
+attribute Status type file EntityName system true: type (file: EntityName, xrmverse: Status)
+attribute EntityName type file Picklist system false: type (file: Picklist, xrmverse: EntityName)
+attribute EntityName type file Picklist system true: type (file: Picklist, xrmverse: EntityName)
+attribute Picklist type file MultiPicklist system false: type (file: MultiSelectPicklist, xrmverse: Picklist)
+attribute Picklist type file MultiPicklist system true: type (file: MultiSelectPicklist, xrmverse: Picklist)
+attribute MultiPicklist type file Picklist system false: type (file: Picklist, xrmverse: MultiSelectPicklist)
+attribute MultiPicklist type file Picklist system true: type (file: Picklist, xrmverse: MultiSelectPicklist)
+attribute Lookup type file Customer system false: none
+attribute Lookup type file Customer system true: none
+attribute Customer type file Lookup system false: none
+attribute Customer type file Lookup system true: none
+attribute Owner type file PartyList system false: Targets (file: account,contact,lead,systemuser, xrmverse: systemuser,team)
+attribute Owner type file PartyList system true: Targets (file: account,contact,lead,systemuser, xrmverse: systemuser,team)
+attribute PartyList type file Owner system false: Targets (file: systemuser,team, xrmverse: account,contact,lead,systemuser)
+attribute PartyList type file Owner system true: Targets (file: systemuser,team, xrmverse: account,contact,lead,systemuser)
+attribute Lookup type file Owner system false: Targets (file: systemuser,team, xrmverse: account,contact)
+attribute Lookup type file Owner system true: Targets (file: systemuser,team, xrmverse: account,contact)
+attribute Image type file File system false: type (file: File, xrmverse: Image)
+attribute Image type file File system true: type (file: File, xrmverse: Image)
+attribute File type file Image system false: type (file: Image, xrmverse: File)
+attribute File type file Image system true: type (file: Image, xrmverse: File)
+attribute Picklist type file Boolean system false: type (file: Boolean, xrmverse: Picklist)
+attribute Picklist type file Boolean system true: type (file: Boolean, xrmverse: Picklist)
+attribute BigInt type file Integer system false: type (file: Integer, xrmverse: BigInt)
+attribute BigInt type file Integer system true: type (file: Integer, xrmverse: BigInt)
+attribute Integer type file BigInt system false: type (file: BigInt, xrmverse: Integer)
+attribute Integer type file BigInt system true: type (file: BigInt, xrmverse: Integer)
+entity same: none
+entity OwnershipType file UserOwned current UserOwned: none
+entity OwnershipType file OrganizationOwned current UserOwned: OwnershipType (file: OrganizationOwned, xrmverse: UserOwned)
+entity OwnershipType file TeamOwned current UserOwned: OwnershipType (file: TeamOwned, xrmverse: UserOwned)
+entity OwnershipType file None current UserOwned: OwnershipType (file: None, xrmverse: UserOwned)
+entity OwnershipType file null current UserOwned: none
+entity OwnershipType file UserOwned current OrganizationOwned: OwnershipType (file: UserOwned, xrmverse: OrganizationOwned)
+entity OwnershipType file OrganizationOwned current OrganizationOwned: none
+entity OwnershipType file TeamOwned current OrganizationOwned: OwnershipType (file: TeamOwned, xrmverse: OrganizationOwned)
+entity OwnershipType file None current OrganizationOwned: OwnershipType (file: None, xrmverse: OrganizationOwned)
+entity OwnershipType file null current OrganizationOwned: none
+entity OwnershipType file UserOwned current TeamOwned: OwnershipType (file: UserOwned, xrmverse: TeamOwned)
+entity OwnershipType file OrganizationOwned current TeamOwned: OwnershipType (file: OrganizationOwned, xrmverse: TeamOwned)
+entity OwnershipType file TeamOwned current TeamOwned: none
+entity OwnershipType file None current TeamOwned: OwnershipType (file: None, xrmverse: TeamOwned)
+entity OwnershipType file null current TeamOwned: none
+entity OwnershipType file UserOwned current None: OwnershipType (file: UserOwned, xrmverse: None)
+entity OwnershipType file OrganizationOwned current None: OwnershipType (file: OrganizationOwned, xrmverse: None)
+entity OwnershipType file TeamOwned current None: OwnershipType (file: TeamOwned, xrmverse: None)
+entity OwnershipType file None current None: none
+entity OwnershipType file null current None: none
+entity OwnershipType file UserOwned current null: OwnershipType (file: UserOwned, xrmverse: (none))
+entity OwnershipType file OrganizationOwned current null: OwnershipType (file: OrganizationOwned, xrmverse: (none))
+entity OwnershipType file TeamOwned current null: OwnershipType (file: TeamOwned, xrmverse: (none))
+entity OwnershipType file None current null: OwnershipType (file: None, xrmverse: (none))
+entity OwnershipType file null current null: none
+entity PrimaryIdAttribute other case: none
+entity PrimaryIdAttribute other name: PrimaryIdAttribute (file: new_other, xrmverse: new_pinid)
+entity PrimaryIdAttribute current none: PrimaryIdAttribute (file: new_pinid, xrmverse: (none))
+entity PrimaryIdAttribute file none: none
+entity PrimaryNameAttribute other case: none
+entity PrimaryNameAttribute other name: PrimaryNameAttribute (file: new_other, xrmverse: new_name)
+entity PrimaryNameAttribute current none: PrimaryNameAttribute (file: new_name, xrmverse: (none))
+entity PrimaryNameAttribute file none: none
+entity EntitySetName other case: EntitySetName (file: NEW_PINS, xrmverse: new_pins)
+entity EntitySetName other name: EntitySetName (file: new_other, xrmverse: new_pins)
+entity EntitySetName current none: EntitySetName (file: new_pins, xrmverse: (none))
+entity EntitySetName file none: none
+entity IsActivity file null current null: none
+entity IsActivity file false current null: none
+entity IsActivity file true current null: IsActivity (file: True, xrmverse: False)
+entity IsActivity file null current false: none
+entity IsActivity file false current false: none
+entity IsActivity file true current false: IsActivity (file: True, xrmverse: False)
+entity IsActivity file null current true: none
+entity IsActivity file false current true: IsActivity (file: False, xrmverse: True)
+entity IsActivity file true current true: none
+entity ActivityTypeMask differs both activities: ActivityTypeMask (file: 4201, xrmverse: 4200)
+entity ActivityTypeMask same both activities: none
+entity ActivityTypeMask file none both activities: none
+entity ActivityTypeMask current none both activities: ActivityTypeMask (file: 4201, xrmverse: (none))
+entity ActivityTypeMask differs file activity only: IsActivity (file: True, xrmverse: False)
+entity ActivityTypeMask differs current activity only: IsActivity (file: False, xrmverse: True)
+entity ActivityTypeMask differs neither activity: none
+relationship one-to-many same: none
+relationship one-to-many ReferencedEntity other case: none
+relationship one-to-many ReferencedEntity other name: ReferencedEntity (file: new_other, xrmverse: new_a)
+relationship one-to-many ReferencedEntity current none: ReferencedEntity (file: new_a, xrmverse: (none))
+relationship one-to-many ReferencedEntity file none: none
+relationship one-to-many ReferencingEntity other case: none
+relationship one-to-many ReferencingEntity other name: ReferencingEntity (file: new_other, xrmverse: new_b)
+relationship one-to-many ReferencingEntity current none: ReferencingEntity (file: new_b, xrmverse: (none))
+relationship one-to-many ReferencingEntity file none: none
+relationship one-to-many ReferencingAttribute other case: none
+relationship one-to-many ReferencingAttribute other name: ReferencingAttribute (file: new_other, xrmverse: new_aid)
+relationship one-to-many ReferencingAttribute current none: ReferencingAttribute (file: new_aid, xrmverse: (none))
+relationship one-to-many ReferencingAttribute file none: none
+relationship one-to-many IsHierarchical file null current null: none
+relationship one-to-many IsHierarchical file false current null: none
+relationship one-to-many IsHierarchical file true current null: IsHierarchical (file: true, xrmverse: false)
+relationship one-to-many IsHierarchical file null current false: none
+relationship one-to-many IsHierarchical file false current false: none
+relationship one-to-many IsHierarchical file true current false: IsHierarchical (file: true, xrmverse: false)
+relationship one-to-many IsHierarchical file null current true: none
+relationship one-to-many IsHierarchical file false current true: IsHierarchical (file: false, xrmverse: true)
+relationship one-to-many IsHierarchical file true current true: none
+relationship one-to-many cascade Assign differs: CascadeConfiguration.Assign (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Assign current configuration none: CascadeConfiguration.Assign (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Assign current action none: CascadeConfiguration.Assign (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Assign file no cascade current configuration none: none
+relationship one-to-many cascade Assign file action none: none
+relationship one-to-many cascade Delete differs: CascadeConfiguration.Delete (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Delete current configuration none: CascadeConfiguration.Delete (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Delete current action none: CascadeConfiguration.Delete (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Delete file no cascade current configuration none: none
+relationship one-to-many cascade Delete file action none: none
+relationship one-to-many cascade Merge differs: CascadeConfiguration.Merge (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Merge current configuration none: CascadeConfiguration.Merge (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Merge current action none: CascadeConfiguration.Merge (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Merge file no cascade current configuration none: none
+relationship one-to-many cascade Merge file action none: none
+relationship one-to-many cascade Reparent differs: CascadeConfiguration.Reparent (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Reparent current configuration none: CascadeConfiguration.Reparent (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Reparent current action none: CascadeConfiguration.Reparent (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Reparent file no cascade current configuration none: none
+relationship one-to-many cascade Reparent file action none: none
+relationship one-to-many cascade Share differs: CascadeConfiguration.Share (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Share current configuration none: CascadeConfiguration.Share (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Share current action none: CascadeConfiguration.Share (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Share file no cascade current configuration none: none
+relationship one-to-many cascade Share file action none: none
+relationship one-to-many cascade Unshare differs: CascadeConfiguration.Unshare (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade Unshare current configuration none: CascadeConfiguration.Unshare (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Unshare current action none: CascadeConfiguration.Unshare (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade Unshare file no cascade current configuration none: none
+relationship one-to-many cascade Unshare file action none: none
+relationship one-to-many cascade RollupView differs: CascadeConfiguration.RollupView (file: Restrict, xrmverse: Cascade)
+relationship one-to-many cascade RollupView current configuration none: CascadeConfiguration.RollupView (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade RollupView current action none: CascadeConfiguration.RollupView (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade RollupView file no cascade current configuration none: none
+relationship one-to-many cascade RollupView file action none: none
+relationship one-to-many cascade every action differs, current configuration none: CascadeConfiguration.Assign (file: Cascade, xrmverse: NoCascade) | CascadeConfiguration.Delete (file: Restrict, xrmverse: NoCascade) | CascadeConfiguration.Merge (file: Cascade, xrmverse: NoCascade) | CascadeConfiguration.Reparent (file: Active, xrmverse: NoCascade) | CascadeConfiguration.Share (file: UserOwned, xrmverse: NoCascade) | CascadeConfiguration.Unshare (file: RemoveLink, xrmverse: NoCascade) | CascadeConfiguration.RollupView (file: Cascade, xrmverse: NoCascade)
+relationship one-to-many cascade file configuration none: none
+relationship many-to-many same: none
+relationship many-to-many Entity1LogicalName other case: none
+relationship many-to-many Entity1LogicalName other name: Entity1LogicalName (file: new_other, xrmverse: new_a)
+relationship many-to-many Entity1LogicalName current none: Entity1LogicalName (file: new_a, xrmverse: (none))
+relationship many-to-many Entity1LogicalName file none: none
+relationship many-to-many Entity2LogicalName other case: none
+relationship many-to-many Entity2LogicalName other name: Entity2LogicalName (file: new_other, xrmverse: new_b)
+relationship many-to-many Entity2LogicalName current none: Entity2LogicalName (file: new_b, xrmverse: (none))
+relationship many-to-many Entity2LogicalName file none: none
+relationship many-to-many IntersectEntityName other case: none
+relationship many-to-many IntersectEntityName other name: IntersectEntityName (file: new_other, xrmverse: new_a_b)
+relationship many-to-many IntersectEntityName current none: IntersectEntityName (file: new_a_b, xrmverse: (none))
+relationship many-to-many IntersectEntityName file none: none
+relationship kind file many-to-many current one-to-many: RelationshipType (file: ManyToManyRelationshipMetadata, xrmverse: OneToManyRelationshipMetadata)
+relationship kind file one-to-many current many-to-many: RelationshipType (file: OneToManyRelationshipMetadata, xrmverse: ManyToManyRelationshipMetadata)
+labels both null: true
+labels file null: true
+labels current null: false
+labels same: true
+labels both empty: true
+labels subset: true
+labels superset: false
+labels another text: false
+labels another language: false
+labels another case: false
+labels file empty: true
+labels current empty: false
+labels file user localized label only: true
+labels current user localized label only: false
+labels file text none: true

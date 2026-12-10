@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
 
 namespace Xrmd.Solution;
 
@@ -32,7 +31,7 @@ public static class IncomingMailSettingsUpgrade
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(registerOutgoing);
-        if (store.GetEntity(ActivitySchema.Email)?.Attributes?.Any(a => a.LogicalName == "messageid") != true) return;
+        if (store.GetTable(ActivitySchema.Email)?.Attributes?.Any(a => a.LogicalName == "messageid") != true) return;
         await using var conn = await factory.OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
         var s = new DataSession(conn, tx);

@@ -5,6 +5,7 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
@@ -21,12 +22,14 @@ namespace Xrmd.Integration.Tests;
 [Collection("xrmd")]
 public sealed class SolutionTransferTwinTests(XrmdFixture fx)
 {
-    private static string SolutionSource(params string[] path)
+    private static string SolutionSource(params string[] path) => File.ReadAllText(SolutionPath(path));
+
+    private static string SolutionPath(params string[] path)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "xrmverse.sln"))) dir = dir.Parent;
         var root = dir?.FullName ?? throw new InvalidOperationException("xrmverse.sln not found above " + AppContext.BaseDirectory);
-        return File.ReadAllText(Path.Combine([root, "src", "Xrmd.Solution", .. path]));
+        return Path.Combine([root, "src", "Xrmd.Solution", .. path]);
     }
 
     [Fact]
@@ -145,6 +148,91 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     }
 
     /// <summary>
+    /// The importer's reads and checks on the model (S.2g2c): the parameters and return types of every overload of the methods that
+    /// read the package's and the store's metadata to check and plan an import name no SDK type, generic arguments included, nor the
+    /// package's SDK view; the SDK members that only tests still call are no longer in the main files. The helpers these methods
+    /// share with the metadata writes are not listed. <c>Import_calls_are_todays</c> (<see cref="SolutionImportProbeTests"/>) and
+    /// <c>Differences_are_todays</c> (<c>MetadataDifferencesTwinTests</c>) are the behaviour checks.
+    /// </summary>
+    [Fact]
+    public void Import_checks_name_no_sdk_type()
+    {
+        string[] methods =
+        [
+            "PrepareAsync", "PrepareRestoreAsync", "RestoreTargetsOf", "CheckRestoreDifferences", "CheckDependencies",
+            "CheckHierarchicalRelationships", "CheckPublisherPrefixes", "CheckReimportDifferences", "MaxLengthOf", "LogNotApplied",
+            "PlanFieldPermissions", "DemandFieldSecurityImportAsync", "SecuredAfterImport", "ResultingAttributes", "PlanRowsAsync",
+            "ResolveFilterAsync", "CheckFilteringAttributes", "PlanCustomApisAsync", "ManagedComponents", "DemandManagedPropertiesAsync",
+            "DemandNewRelationshipAllowedAsync", "ValidateEntityMap", "ApplyAppModuleLinksAsync", "ExistsAsync", "UnsupportedXml",
+            "CustomApiRowsAsync", "PlanActionMessagesAsync", "PlanCustomControlsAsync", "PlanEnvironmentVariablesAsync",
+        ];
+        const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        var found = new List<string>();
+        foreach (var name in methods)
+        {
+            var overloads = typeof(SolutionImporter).GetMethods(all).Where(m => m.Name == name).ToList();
+            overloads.Should().NotBeEmpty(name);
+            foreach (var method in overloads)
+            {
+                if (IsSdk(method.ReturnType)) found.Add($"{name}: {method.ReturnType}");
+                found.AddRange(method.GetParameters().Where(p => IsSdk(p.ParameterType)).Select(p => $"{name}({p.Name}): {p.ParameterType}"));
+            }
+        }
+        found.Should().BeEmpty();
+        File.Exists(SolutionPath("MetadataRequestRules.cs")).Should().BeFalse();
+        SolutionSource("Layers", "ManagedProperties.cs").Should().NotContain("Microsoft.Xrm").And.NotContain("Microsoft.Crm");
+    }
+
+    /// <summary>
+    /// The importer's metadata writes on the model (S.2g2c): the members of <see cref="SolutionImporter"/>, its nested types included,
+    /// name no SDK type but the SDK request reader (<c>ReadRequest(OrganizationRequest)</c>) and the process trigger rows of
+    /// <c>Sdk/SolutionImporter.ProcessTriggers.Sdk.cs</c> (<c>ProcessTriggersAsync</c>, <c>OwnerOf</c>: types of <c>Xrmd.Workflows</c>
+    /// until S.2h1); <see cref="MetadataDifferences"/> names none; the package's SDK view is gone. <c>Import_calls_are_todays</c>
+    /// (<see cref="SolutionImportProbeTests"/>) and <c>Differences_are_todays</c> (<c>MetadataDifferencesTwinTests</c>) are the
+    /// behaviour checks.
+    /// </summary>
+    [Fact]
+    public void Importer_names_no_sdk_type()
+    {
+        NoSdkType(typeof(SolutionImporter), "ReadRequest", "ProcessTriggersAsync", "OwnerOf").Should().BeEmpty();
+        NoSdkType(typeof(MetadataDifferences)).Should().BeEmpty();
+        typeof(SolutionImporter).Assembly.GetType("Xrmd.Solution.SdkPackage").Should().BeNull();
+    }
+
+    /// <summary>
+    /// The SDK use of <c>Xrmd.Solution</c> is under <c>Sdk/</c> (S.2g2c): no other source file of the project (bin and obj skipped) has,
+    /// outside comments and string literals, a using directive of an SDK namespace (<c>Microsoft.Xrm.Sdk</c>, <c>Microsoft.Crm.Sdk</c>,
+    /// <c>Microsoft.PowerPlatform.Dataverse</c>, <c>Xrmd.Metadata.Sdk</c>, whose extension methods return SDK views without naming a
+    /// type) or a name qualified by one (the rule of <c>SdkUsageTests</c>); and <c>Sdk/</c> holds
+    /// exactly the files kept until S.2h1 and S.2i.
+    /// </summary>
+    [Fact]
+    public void Solution_sdk_use_is_under_sdk()
+    {
+        const string sdkNamespace = @"(?:Microsoft\.(?:Xrm|Crm)\.Sdk|Microsoft\.PowerPlatform\.Dataverse|Xrmd\.Metadata\.Sdk)";
+        var sdkUsing = new Regex(@"^\s*(?:global\s+)?using\s+(?:static\s+)?(?:@?\w+\s*=\s*)?(?:global::)?" + sdkNamespace + @"\b",
+            RegexOptions.Multiline | RegexOptions.CultureInvariant);
+        var sdkQualifiedName = new Regex(@"\b" + sdkNamespace + @"\.[A-Z]", RegexOptions.CultureInvariant);
+        var root = SolutionPath();
+        var files = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
+            .Where(f => !f.StartsWith("bin/", StringComparison.Ordinal) && !f.StartsWith("obj/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        var outside = files.Where(f => !f.StartsWith("Sdk/", StringComparison.Ordinal))
+            .Where(f =>
+            {
+                var code = WithoutComments(File.ReadAllText(Path.Combine(root, f)));
+                return sdkUsing.IsMatch(code) || sdkQualifiedName.IsMatch(code);
+            })
+            .ToList();
+        outside.Should().BeEmpty();
+        files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEquivalentTo(
+            "Sdk/ExportedSettings.Sdk.cs", "Sdk/ManagedProperties.Sdk.cs", "Sdk/MetadataRequestRules.Sdk.cs",
+            "Sdk/SolutionImporter.ProcessTriggers.Sdk.cs", "Sdk/SolutionRequests.Sdk.cs");
+    }
+
+    /// <summary>
     /// The exporter on the model (S.2g2b, Decision 7): the members of <see cref="SolutionExporter"/>, its nested types included, name no
     /// SDK type but the request reader and the request export of <c>Sdk/SolutionRequests.Sdk.cs</c> (<c>ReadRequest(OrganizationRequest)</c>,
     /// <c>ExportAsync(Caller, OrganizationRequest, CancellationToken)</c>). <c>Exports_are_todays</c> (<see cref="SolutionExportProbeTests"/>)
@@ -228,17 +316,84 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     }
 
     /// <summary>
+    /// An import leaves the definitions the store had published as they were (S.2g2c): on an organization database of
+    /// its own, every table (and each of its columns), one-to-many and many-to-many relationship and choice set of the store is held
+    /// with its model JSON; <c>s2g2unmanaged</c> is imported and the objects the store publishes after it are held the same way; it
+    /// is imported again; then each held object, serialized again, has the JSON it was held with (an object held twice keeps the
+    /// first JSON). The store's objects are the ones its reads hand out, so a definition object changed in place shows.
+    /// </summary>
+    [Fact]
+    public async Task Import_leaves_the_published_definitions_as_they_were()
+    {
+        const string api = "/api/data/v9.2/";
+        await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
+        using var client = kit.CreateClient();
+        var org = new SolutionImportProbeTests.Org(fx, kit.Services, kit.ConnectionString, client, 0, 999);
+        await org.StartAsync();
+        async Task ImportAsync(int n)
+        {
+            var job = new Guid(string.Create(CultureInfo.InvariantCulture, $"d0d0d0d0-0000-4000-8000-000052c4{n:D4}"));
+            using var request = new HttpRequestMessage(HttpMethod.Post, api + "ImportSolution")
+            {
+                Content = new StringContent(new JsonObject
+                {
+                    ["CustomizationFile"] = Convert.ToBase64String(SolutionImportProbeTests.UnmanagedFile()), ["ImportJobId"] = job.ToString("D"),
+                }.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", DevTokenFactory.Create(fx.AdminObjectId, fx.BaseUrl));
+            using var response = await client.SendAsync(request);
+            var text = await response.Content.ReadAsStringAsync();
+            response.StatusCode.Should().BeOneOf([HttpStatusCode.OK, HttpStatusCode.NoContent], text);
+            org.Cache.Invalidate();
+        }
+
+        var held = new Dictionary<object, (string Name, Func<object, string> Serialize, string Json)>(ReferenceEqualityComparer.Instance);
+        void Hold<T>(string kind, T item, Func<T, string> name, Func<T, string> serialize) where T : class
+        {
+            if (held.ContainsKey(item)) return;
+            held[item] = ($"{kind} {name(item)}", o => serialize((T)o), serialize(item));
+        }
+        void HoldAll()
+        {
+            var store = kit.Store;
+            foreach (var table in store.GetAllTables())
+            {
+                Hold("table", table, t => t.LogicalName!, MetadataJson.Serialize);
+                foreach (var column in table.Attributes ?? [])
+                    Hold("column", column, c => $"{table.LogicalName}.{c.LogicalName}", MetadataJson.SerializeColumn);
+            }
+            foreach (var relationship in store.GetOneToManyDefinitions())
+                Hold("one-to-many", relationship, r => r.SchemaName!, MetadataJson.SerializeRelationship);
+            foreach (var relationship in store.GetManyToManyDefinitions())
+                Hold("many-to-many", relationship, r => r.SchemaName!, MetadataJson.SerializeRelationship);
+            foreach (var choiceSet in store.GetAllChoiceSets())
+                Hold("choice set", choiceSet, c => c.Name!, MetadataJson.SerializeChoiceSet);
+        }
+
+        HoldAll();
+        var seeded = held.Count;
+        seeded.Should().BeGreaterThan(0, "the organization starts with its seeded metadata");
+        await ImportAsync(0);
+        HoldAll();
+        held.Count.Should().BeGreaterThan(seeded, "s2g2unmanaged publishes definitions the store did not hold");
+        held.Values.Select(h => h.Name).Should().Contain("table new_s2g2item");
+        await ImportAsync(1);
+
+        held.Where(h => h.Value.Serialize(h.Key) != h.Value.Json).Select(h => h.Value.Name).Should()
+            .BeEmpty("an import never changes a definition object the store had published");
+    }
+
+    /// <summary>
     /// The members of <paramref name="type"/> that name a type of an SDK namespace (<c>Microsoft.Xrm.Sdk*</c>, <c>Microsoft.Crm.Sdk*</c>),
     /// generic arguments and element types included, as <c>Type.Member: type</c>: its fields, properties, constructor and method
     /// parameters and return types, and those of its nested types (compiler-generated types skipped). A member, nested type or
-    /// constructor parameter named in <paramref name="excluded"/> is not read.
+    /// constructor parameter named in <paramref name="excluded"/> is not read, nor is a compiler-generated method named
+    /// <c>&lt;X&gt;…</c> (a local function of <c>X</c>) when <c>X</c> is.
     /// </summary>
     private static List<string> NoSdkType(Type type, params string[] excluded)
     {
-        static bool IsSdk(Type t) =>
-            (t.Namespace is { } ns && (ns.StartsWith("Microsoft.Xrm.Sdk", StringComparison.Ordinal) || ns.StartsWith("Microsoft.Crm.Sdk", StringComparison.Ordinal)))
-            || (t.HasElementType && IsSdk(t.GetElementType()!))
-            || (t.IsGenericType && !t.IsGenericTypeDefinition && t.GetGenericArguments().Any(IsSdk));
+        bool Excluded(string name) => excluded.Contains(name)
+                                      || (name.StartsWith('<') && name.IndexOf('>') is > 1 and var end && excluded.Contains(name[1..end]));
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
         var types = new List<(string Member, Type Type)>();
         void Read(Type t)
@@ -249,7 +404,7 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
             types.AddRange(t.GetProperties(all).Where(p => !excluded.Contains(p.Name)).Select(p => ($"{name}.{p.Name}", p.PropertyType)));
             types.AddRange(t.GetConstructors(all).SelectMany(c => c.GetParameters().Where(p => !excluded.Contains(p.Name))
                 .Select(p => ($"{name}({p.Name})", p.ParameterType))));
-            foreach (var method in t.GetMethods(all).Where(m => !excluded.Contains(m.Name)))
+            foreach (var method in t.GetMethods(all).Where(m => !Excluded(m.Name)))
             {
                 types.Add(($"{name}.{method.Name}", method.ReturnType));
                 types.AddRange(method.GetParameters().Select(p => ($"{name}.{method.Name}({p.Name})", p.ParameterType)));
@@ -259,6 +414,85 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
         Read(type);
         return [.. types.Where(t => IsSdk(t.Type)).Select(t => $"{t.Member}: {t.Type}")];
     }
+
+    /// <summary>
+    /// <paramref name="text"/> (the rule of <c>SdkUsageTests</c>, copied) with every <c>//</c> (also <c>///</c>) and <c>/* */</c> comment and every string and character
+    /// literal blanked out (line breaks kept). A <c>//</c> inside a literal is not a comment.
+    /// </summary>
+    private static string WithoutComments(string text)
+    {
+        var result = new StringBuilder(text.Length);
+        var i = 0;
+        while (i < text.Length)
+        {
+            var c = text[i];
+            var next = i + 1 < text.Length ? text[i + 1] : '\0';
+            if (c == '/' && next == '/')
+            {
+                while (i < text.Length && text[i] != '\n') i++;
+            }
+            else if (c == '/' && next == '*')
+            {
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                end = end < 0 ? text.Length : end + 2;
+                Blank(result, text, i, end);
+                i = end;
+            }
+            else if (c == '"')
+            {
+                var start = i;
+                var quotes = 0;
+                while (i + quotes < text.Length && text[i + quotes] == '"') quotes++;
+                if (quotes >= 3)
+                {
+                    // Raw string literal: ends at the same number of quotes.
+                    var end = text.IndexOf(new string('"', quotes), i + quotes, StringComparison.Ordinal);
+                    i = end < 0 ? text.Length : end + quotes;
+                }
+                else
+                {
+                    var verbatim = false;
+                    for (var k = i - 1; k >= 0 && text[k] is '$' or '@'; k--) verbatim |= text[k] == '@';
+                    i++;
+                    while (i < text.Length)
+                    {
+                        if (verbatim && text[i] == '"' && i + 1 < text.Length && text[i + 1] == '"') { i += 2; continue; }
+                        if (!verbatim && text[i] == '\\') { i += 2; continue; }
+                        if (text[i] == '"' || !verbatim && text[i] == '\n') { i++; break; }
+                        i++;
+                    }
+                    i = Math.Min(i, text.Length);
+                }
+                Blank(result, text, start, i);
+            }
+            else if (c == '\'')
+            {
+                var start = i++;
+                while (i < text.Length && text[i] != '\'' && text[i] != '\n') i += text[i] == '\\' ? 2 : 1;
+                i = Math.Min(i + 1, text.Length);
+                Blank(result, text, start, i);
+            }
+            else
+            {
+                result.Append(c);
+                i++;
+            }
+        }
+        return result.ToString();
+    }
+
+    /// <summary>Appends a space for <c>text[start..end]</c>, keeping its line breaks.</summary>
+    private static void Blank(StringBuilder result, string text, int start, int end)
+    {
+        result.Append(' ');
+        foreach (var ch in text.AsSpan(start, end - start)) if (ch == '\n') result.Append('\n');
+    }
+
+    /// <summary>True for a type of an SDK namespace (<c>Microsoft.Xrm.Sdk*</c>, <c>Microsoft.Crm.Sdk*</c>), its element type and generic arguments included.</summary>
+    private static bool IsSdk(Type t) =>
+        (t.Namespace is { } ns && (ns.StartsWith("Microsoft.Xrm.Sdk", StringComparison.Ordinal) || ns.StartsWith("Microsoft.Crm.Sdk", StringComparison.Ordinal)))
+        || (t.HasElementType && IsSdk(t.GetElementType()!))
+        || (t.IsGenericType && !t.IsGenericTypeDefinition && t.GetGenericArguments().Any(IsSdk));
 
     private static string Flag(bool value) => value ? "true" : "false";
 
