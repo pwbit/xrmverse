@@ -13,6 +13,9 @@ const useStyles = makeStyles({
   section: { containerType: 'inline-size', containerName: 'xrmverse-section' },
   // An app form's section is drawn as its header card (the owner's choice, 2026-11-27): the same border, shadow and corners.
   card: { border: `1px solid ${tokens.colorNeutralStroke2}`, borderRadius: tokens.borderRadiusLarge, boxShadow: tokens.shadow4 },
+  // The card style of a coloured section (an xrmverse extension): a thick bar in the colour on its start side, the body on
+  // the normal surface; the title takes the colour (inline style).
+  accent: { borderInlineStartWidth: '4px', borderInlineStartColor: 'var(--xrmverse-section-accent)' },
   row: {
     display: 'grid',
     columnGap: tokens.spacingHorizontalL,
@@ -38,26 +41,27 @@ export function FormSection({ section, env, readOnly = false, renderControl }: {
   const label = section.showLabel ? (env.overlay?.element(section).label ?? labelFor(section.labels, env.lcid) ?? '') : '';
   const rows = section.rows.filter((row) => row.some((c) => isShown(env, c)));
   // The modern overlay's colours: the section's shows behind its cells; a field's own colour is drawn on its cell, over it.
-  const background = env.backgrounds?.section(section.name);
+  const paint = env.backgrounds?.section(section.name);
   const fieldBackground = (cell: Cell) => (cell.control?.kind === 'field' ? env.backgrounds?.field(cell.control.attribute) : undefined);
   return (
     <div
-      className={mergeClasses(surface.section, styles.card, styles.section)}
-      style={background ? { backgroundColor: background } : undefined}
-      data-background={background ? 'true' : undefined}
+      className={mergeClasses(surface.section, styles.card, styles.section, paint?.style === 'card' && styles.accent)}
+      style={paint?.style === 'fill' ? { backgroundColor: paint.background } : paint ? ({ '--xrmverse-section-accent': paint.bar } as CSSProperties) : undefined}
+      data-background={paint ? 'true' : undefined}
+      data-section-style={paint?.style}
       role="group"
       aria-label={label || undefined}
       data-columns={section.columns}
     >
       {label && (
-        <Subtitle2 as="h3" className={surface.sectionTitle}>
+        <Subtitle2 as="h3" className={surface.sectionTitle} style={paint?.style === 'card' ? { color: paint.title } : undefined}>
           {label}
         </Subtitle2>
       )}
       {rows.map((row, i) => (
         <div key={i} className={styles.row} data-testid="section-row" style={{ '--xrmverse-section-tracks': tracks(section) } as CSSProperties}>
           {row.map((cell) => (
-            <FormCell key={cell.id} cell={cell} env={env} labelPosition={section.labelPosition} readOnly={readOnly} renderControl={renderControl} background={fieldBackground(cell)} />
+            <FormCell key={cell.id} cell={cell} env={env} labelPosition={section.labelPosition} readOnly={readOnly} renderControl={renderControl} background={fieldBackground(cell)} span={Math.min(Math.max(cell.colSpan, 1), section.columns)} />
           ))}
         </div>
       ))}

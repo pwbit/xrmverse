@@ -46,7 +46,8 @@ export function cellLabel(cell: DesignCell, lcid: number, attributes: AttributeM
     const attr = attributes.find((a) => a.logicalName.toLowerCase() === cell.attribute?.toLowerCase());
     return labelOf(cell.labels, lcid, attr?.displayName || cell.attribute || '');
   }
-  const label = labelOf(cell.labels, lcid, '');
+  // A spacer never shows a label, whatever its `<labels>` hold.
+  const label = cell.kind === 'empty' ? '' : labelOf(cell.labels, lcid, '');
   return label ? t('forms.canvas.control', { label, kind: kindLabel(cell.kind) }) : kindLabel(cell.kind);
 }
 

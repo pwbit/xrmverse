@@ -395,6 +395,38 @@ describe('FormLookEditor', () => {
       expect(written(seen[0]).forms[FORM]).toEqual({ background: { sections: { main: '#a1b2c3' } } });
     });
 
+    it('Card draws a coloured section as a card; a new colour keeps it, No colour drops it', async () => {
+      const seen = install({ texts: { 'new_env.json': JSON.stringify({ version: 1 }) } });
+      const user = userEvent.setup();
+      const card = renderCard(FORM, fieldDesign());
+      await layoutSelect();
+      const styleName = `${en['forms.look.background.style']}: Main`;
+      expect(screen.queryByRole('radiogroup', { name: styleName })).not.toBeInTheDocument();
+      const sectionPicker = screen.getByRole('group', { name: `${en['forms.look.background.section']}: Main` });
+      await user.click(within(sectionPicker).getByRole('radio', { name: en['forms.look.background.yellow'] }));
+      const style = screen.getByRole('radiogroup', { name: styleName });
+      expect(within(style).getByRole('radio', { name: en['forms.look.background.style.fill'] })).toBeChecked();
+      await user.click(within(style).getByRole('radio', { name: en['forms.look.background.style.card'] }));
+      await user.click(within(sectionPicker).getByRole('radio', { name: en['forms.look.background.teal'] }));
+      expect(within(screen.getByRole('radiogroup', { name: styleName })).getByRole('radio', { name: en['forms.look.background.style.card'] })).toBeChecked();
+      await act(() => card.step()!(FORM));
+      expect(written(seen[0]).forms[FORM]).toEqual({ background: { sections: { main: { color: 'teal', style: 'card' } } } });
+      await user.click(within(sectionPicker).getByRole('button', { name: `${en['forms.look.background.clear']}: ${en['forms.look.background.section']}: Main` }));
+      expect(screen.queryByRole('radiogroup', { name: styleName })).not.toBeInTheDocument();
+    });
+
+    it('a stored card shows Card checked, and Background writes the colour alone', async () => {
+      const seen = install({ texts: { 'new_env.json': JSON.stringify({ version: 1, forms: { [FORM]: { background: { sections: { main: { color: 'red', style: 'card' } } } } } }) } });
+      const user = userEvent.setup();
+      const card = renderCard(FORM, fieldDesign());
+      await layoutSelect();
+      const style = screen.getByRole('radiogroup', { name: `${en['forms.look.background.style']}: Main` });
+      expect(within(style).getByRole('radio', { name: en['forms.look.background.style.card'] })).toBeChecked();
+      await user.click(within(style).getByRole('radio', { name: en['forms.look.background.style.fill'] }));
+      await act(() => card.step()!(FORM));
+      expect(written(seen[0]).forms[FORM]).toEqual({ background: { sections: { main: 'red' } } });
+    });
+
     it('the colour of a section deleted in the designer is removed on save', async () => {
       const seen = install({ texts: { 'new_env.json': JSON.stringify({ version: 1, forms: { [FORM]: { background: { sections: { main: 'yellow', side: 'red' } } } } }) } });
       const design = fieldDesign();

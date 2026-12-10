@@ -12,8 +12,11 @@ export interface TimelineAppearance {
 }
 
 /** The background colours of the modern form's overlay, as CSS values; undefined where none is set. */
+/** A coloured section: filled with `background`, or a card with an accent `bar` and its title in `title` (CSS colours). */
+export type SectionPaint = { style: 'fill'; background: string } | { style: 'card'; bar: string; title: string };
+
 export interface FormBackgrounds {
-  section(name: string): string | undefined;
+  section(name: string): SectionPaint | undefined;
   /** A field cell's, by its column. */
   field(attribute: string): string | undefined;
 }

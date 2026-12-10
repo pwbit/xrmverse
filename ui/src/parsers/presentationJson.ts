@@ -43,9 +43,26 @@ export type BackgroundName = (typeof BACKGROUND_NAMES)[number];
 /** A named colour, or a free colour as `#rrggbb` (lowercase; the same in light and dark). */
 export type BackgroundColor = BackgroundName | `#${string}`;
 
+/** How a section shows its colour: a filled background, or a card (an accent bar and the title in the colour, on the normal surface). */
+export type SectionStyle = 'fill' | 'card';
+
+/**
+ * A section's colour as the file writes it: the colour alone for the fill style (as before the card style existed), or
+ * `{ "color", "style": "card" }` (an xrmverse extension; a `"fill"` object is read as the colour alone).
+ */
+export type SectionBackground = BackgroundColor | { color: BackgroundColor; style: 'card' };
+
+/** The colour of a section entry. */
+export const sectionColor = (v: SectionBackground): BackgroundColor => (typeof v === 'string' ? v : v.color);
+/** The style of a section entry. */
+export const sectionStyle = (v: SectionBackground): SectionStyle => (typeof v === 'string' ? 'fill' : v.style);
+/** The entry of `color` drawn in `style`: the colour alone for a fill. */
+export const sectionBackground = (color: BackgroundColor, style: SectionStyle): SectionBackground =>
+  style === 'card' ? { color, style } : color;
+
 export interface FormBackground {
-  /** Section name → colour. */
-  sections: Record<string, BackgroundColor>;
+  /** Section name → colour and style. */
+  sections: Record<string, SectionBackground>;
   /** Column logical name → colour, for the field cells of the form's sections. */
   fields: Record<string, BackgroundColor>;
 }
@@ -422,10 +439,27 @@ function parseBackground(path: string, value: unknown, warnings: string[]): Form
       warnings.push(`${path}.${key} must be an object; it is ignored.`);
       continue;
     }
-    for (const [name, colour] of Object.entries(given)) {
-      const parsed = backgroundColorOf(colour);
-      if (parsed && name.trim()) background[key][key === 'fields' ? name.trim().toLowerCase() : name.trim()] = parsed;
-      else warnings.push(`${path}.${key}.${name} must be one of ${BACKGROUND_NAMES.join(', ')} or a colour as #rrggbb; it is ignored.`);
+    for (const [name, value] of Object.entries(given)) {
+      const at = `${path}.${key}.${name}`;
+      // A section may also be `{ "color", "style" }` (fill or card); a field takes the colour alone.
+      const entry = key === 'sections' && isObject(value) ? value : undefined;
+      if (entry) unknownKeys(entry, ['color', 'style'], at, warnings);
+      const parsed = backgroundColorOf(entry ? entry.color : value);
+      if (!parsed || !name.trim()) {
+        warnings.push(`${entry ? `${at}.color` : at} must be one of ${BACKGROUND_NAMES.join(', ')} or a colour as #rrggbb; it is ignored.`);
+        continue;
+      }
+      if (key === 'fields') {
+        background.fields[name.trim().toLowerCase()] = parsed;
+        continue;
+      }
+      let style: SectionStyle = 'fill';
+      if (entry?.style !== undefined) {
+        const given = typeof entry.style === 'string' ? entry.style.trim().toLowerCase() : '';
+        if (given === 'card' || given === 'fill') style = given;
+        else warnings.push(`${at}.style must be fill or card; fill is used.`);
+      }
+      background.sections[name.trim()] = sectionBackground(parsed, style);
     }
   }
   return background;

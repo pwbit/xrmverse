@@ -20,7 +20,9 @@ const useStyles = makeStyles({
   left: {
     '& .fui-Field': {
       display: 'grid',
-      gridTemplateColumns: 'minmax(6rem, 30%) minmax(0, 1fr)',
+      // A cell over n columns keeps its label as wide as a one-column cell's, so the labels of a section line up. Every cell
+      // sets the span, so a cell nested in a wide one (a quick view's) does not inherit it.
+      gridTemplateColumns: 'minmax(6rem, calc(30% / var(--xrmverse-cell-span, 1))) minmax(0, 1fr)',
       columnGap: tokens.spacingHorizontalM,
       alignItems: 'start',
     },
@@ -68,10 +70,12 @@ export interface FormCellProps {
   renderControl?: RenderControl;
   /** The colour of the field's control box (a CSS colour, the modern form's overlay); absent, the control keeps its own fill; the cell itself is never painted. */
   background?: string;
+  /** The columns the cell spans: its `colSpan` clamped to its section; absent, `colSpan` as written. */
+  span?: number;
 }
 
 /** One cell of a section, the header or the footer: its control, with its label. A cell without a control keeps its space. */
-export function FormCell({ cell, env, labelPosition, readOnly = false, renderControl, background }: FormCellProps) {
+export function FormCell({ cell, env, labelPosition, readOnly = false, renderControl, background, span }: FormCellProps) {
   const styles = useStyles();
   const ref = useRef<HTMLDivElement>(null);
   const own = env.overlay?.element(cell);
@@ -94,7 +98,7 @@ export function FormCell({ cell, env, labelPosition, readOnly = false, renderCon
       data-label-position={labelPosition}
       data-label-hidden={cell.showLabel ? undefined : 'true'}
       data-field-fill={background ? 'true' : undefined}
-      style={{ gridColumn: `span ${cell.colSpan}`, ...(background ? ({ '--xrmverse-field-fill': background } as CSSProperties) : {}) }}
+      style={{ gridColumn: `span ${span ?? cell.colSpan}`, ...({ '--xrmverse-cell-span': span ?? cell.colSpan } as CSSProperties), ...(background ? ({ '--xrmverse-field-fill': background } as CSSProperties) : {}) }}
     >
       {!control ? null : renderControl ? (
         renderControl(cell, control, cell.showLabel ? label : undefined)

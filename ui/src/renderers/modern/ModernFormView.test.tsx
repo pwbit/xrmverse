@@ -160,6 +160,7 @@ describe('ModernFormView', () => {
     it('colours the section, and a field with its own colour over it; the other field shows the section through', async () => {
       const { main, name: nameCell, note: noteCell } = await renderColoured(ModernFormView, overlay);
       expect(main.style.backgroundColor).toBe('var(--colorPaletteYellowBackground2)');
+      expect(main).toHaveAttribute('data-section-style', 'fill');
       // The colour fills the control box (through the custom property), never the cell itself.
       expect(noteCell.style.backgroundColor).toBe('');
       expect(noteCell.style.getPropertyValue('--xrmverse-field-fill')).toBe('#a1b2c3');
@@ -167,6 +168,22 @@ describe('ModernFormView', () => {
       expect(nameCell.style.backgroundColor).toBe('');
       expect(nameCell.style.getPropertyValue('--xrmverse-field-fill')).toBe('');
       expect(nameCell).not.toHaveAttribute('data-field-fill');
+    });
+
+    it('a card section keeps its surface, with the accent bar and the title in the colour', async () => {
+      const cards = model({ [FORM_ID.toLowerCase()]: { layout: 'tabs', grid: {}, background: { sections: { main: { color: 'teal', style: 'card' } }, fields: {} } } });
+      const { main } = await renderColoured(ModernFormView, cards);
+      expect(main).toHaveAttribute('data-section-style', 'card');
+      expect(main.style.backgroundColor).toBe('');
+      expect(main.style.getPropertyValue('--xrmverse-section-accent')).toBe('var(--colorPaletteLightTealBorderActive)');
+      expect(within(main).getByRole('heading', { name: 'Main' }).style.color).toBe('var(--colorPaletteLightTealForeground2)');
+    });
+
+    it('a free colour as a card is the bar and the title as it is', async () => {
+      const cards = model({ [FORM_ID.toLowerCase()]: { layout: 'tabs', grid: {}, background: { sections: { main: { color: '#aa3300', style: 'card' } }, fields: {} } } });
+      const { main } = await renderColoured(ModernFormView, cards);
+      expect(main.style.getPropertyValue('--xrmverse-section-accent')).toBe('#aa3300');
+      expect(within(main).getByRole('heading', { name: 'Main' }).style.color).toBe('rgb(170, 51, 0)');
     });
 
     it('never colours with the classic renderer', async () => {

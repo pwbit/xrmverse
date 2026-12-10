@@ -72,11 +72,42 @@ export function FormPropertiesPanel({ design, attributes, onChange, selection, r
   else if (cell!.control) caption = t('forms.props.controlName', { kind: kindLabel(cell!.kind), id: cell!.control.controlId });
   else caption = kindLabel(cell!.kind);
 
+  // A body cell spans 1..columns of its section (`colspan`); a header cell has no choice.
+  const home = cell ? sections.find((s) => s.cells.some((c) => c.key === cell!.key)) : undefined;
+  const width = cell && home && (
+    <Field label={t('forms.props.width')}>
+      <Select
+        value={String(Math.min(cell.colSpan, home.columns))}
+        disabled={readOnly}
+        onChange={(_, d) => onChange(setCell(design, cell!.key, { colSpan: Number(d.value) }))}
+      >
+        {Array.from({ length: home.columns }, (_, i) => i + 1).map((n) => (
+          <option key={n} value={String(n)}>
+            {n}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+
+  // A spacer has no label: only its width and whether it shows.
+  if (cell?.kind === 'empty') {
+    return (
+      <div className={styles.panel}>
+        <p className={styles.caption}>{caption}</p>
+        <p className={styles.hint}>{t('forms.props.spacer')}</p>
+        <Switch label={t('forms.props.visible')} checked={cell.visible} disabled={readOnly} onChange={(_, d) => patch({ visible: d.checked })} />
+        {width}
+      </div>
+    );
+  }
+
   if (cell && cell.kind !== 'field' && !cell.control) {
     return (
       <div className={styles.panel}>
         <p className={styles.caption}>{caption}</p>
         <p className={styles.hint}>{t('forms.props.control', { kind: kindLabel(cell.kind) })}</p>
+        {width}
       </div>
     );
   }
@@ -97,6 +128,7 @@ export function FormPropertiesPanel({ design, attributes, onChange, selection, r
         onChange={(_, d) => patch({ showLabel: d.checked })}
       />
       <Switch label={t('forms.props.visible')} checked={item.visible} disabled={readOnly} onChange={(_, d) => patch({ visible: d.checked })} />
+      {width}
       {tab && (
         <Field label={t('forms.props.layout')}>
           <Select value={layout} disabled={readOnly} onChange={(_, d) => d.value !== OTHER && onChange(setTabLayout(design, tab!.key, d.value as TabLayout))}>

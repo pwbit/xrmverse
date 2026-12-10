@@ -62,7 +62,21 @@ describe('FormView layout', () => {
     const cells = screen.getAllByTestId('form-cell');
     expect(cells[0]!.style.gridColumn).toBe('span 1');
     expect(cells[2]!.style.gridColumn).toBe('span 2');
+    // The label track of a wide cell is divided by its span, so the labels of the section line up.
+    expect(cells[2]!.style.getPropertyValue('--xrmverse-cell-span')).toBe('2');
+    expect(cells[0]!.style.getPropertyValue('--xrmverse-cell-span')).toBe('1');
     expect(screen.getByRole('group', { name: 'Project' })).toBeInTheDocument();
+  });
+
+  it('a_span_wider_than_its_section_is_clamped_and_a_spacer_keeps_its_slot', async () => {
+    const spacer = { id: '{s1}', labels: {}, showLabel: false, visible: true, colSpan: 3, rowSpan: 1 };
+    const form = simpleForm([]);
+    form.tabs[0]!.columns[0]!.sections = [section([[field('xv_name', { colSpan: 2 })], [spacer, field('xv_code')]], { columns: 1 })];
+    renderForm(form, contextOf([name, code], RECORD));
+    await screen.findByLabelText('xv_name label');
+    const cells = screen.getAllByTestId('form-cell');
+    expect(cells.map((c) => c.style.gridColumn)).toEqual(['span 1', 'span 1', 'span 1']);
+    expect(cells[1]!).toBeEmptyDOMElement();
   });
 
   it('section_columns_written_as_digits_keep_their_widths', async () => {

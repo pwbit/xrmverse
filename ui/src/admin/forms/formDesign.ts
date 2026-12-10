@@ -733,6 +733,8 @@ class Writer {
     let el = this.index.get(c.key);
     if (!el) {
       el = element(this.doc, 'cell', { id: c.id, showlabel: String(c.showLabel) });
+      // A new spacer is written as Dataverse writes one: `userspacer="true"`, no label shown, no control.
+      if (c.kind === 'empty') el.setAttribute('userspacer', 'true');
       // A subgrid cell is written as Dataverse writes it (G2).
       if (c.control?.kind === 'subgrid') {
         el.setAttribute('rowspan', String(c.rowSpan));
@@ -1120,6 +1122,19 @@ export function addField(d: FormDesign, sectionKey: string, attr: AttributeMeta)
 }
 
 /**
+ * Adds a spacer at the end of the section: an empty cell (`userspacer="true"`, no label, no control) that keeps its slot,
+ * placed like a new field. A no-op for an unknown section.
+ */
+export function addSpacer(d: FormDesign, sectionKey: string): FormDesign {
+  if (!bodySections(d.tabs).some((s) => s.key === sectionKey)) return d;
+  const id = newGuid();
+  const cell: DesignCell = {
+    key: id, id, kind: 'empty', labels: {}, showLabel: false, visible: true, disabled: false, colSpan: 1, rowSpan: 1,
+  };
+  return mapSections(d, (s) => (s.key === sectionKey ? { ...s, cells: [...s.cells, cell] } : s));
+}
+
+/**
  * Removes a body cell of any kind. When it was the column's last control on the form, the column's OnChange events go
  * too (ruling F7, see {@link changed}).
  */
@@ -1202,23 +1217,29 @@ export function moveCell(d: FormDesign, cellKey: string, to: 'up' | 'down' | 'pr
   });
 }
 
-type CellPatch = { label?: string; showLabel?: boolean; visible?: boolean; disabled?: boolean };
+type CellPatch = { label?: string; showLabel?: boolean; visible?: boolean; disabled?: boolean; colSpan?: number };
 
-const patchCell = (c: DesignCell, lcid: number, patch: CellPatch): DesignCell => ({
+/** `columns` is the cell's section's column count, which bounds `colSpan`; absent (a header cell), the span is kept. */
+const patchCell = (c: DesignCell, lcid: number, patch: CellPatch, columns?: number): DesignCell => ({
   ...c,
   labels: withLabel(c.labels, lcid, patch.label),
   showLabel: patch.showLabel ?? c.showLabel,
   visible: patch.visible ?? c.visible,
   disabled: patch.disabled ?? c.disabled,
+  colSpan: columns !== undefined && patch.colSpan !== undefined
+    ? Math.min(Math.max(Math.trunc(patch.colSpan) || 1, 1), columns) : c.colSpan,
 });
 
-/** Edits a body or header cell: label (UI language), show label, visible and read-only (`disabled` on the control). */
+/**
+ * Edits a body or header cell: label (UI language), show label, visible, read-only (`disabled` on the control) and, for a
+ * body cell, how many of its section's columns it spans (`colspan`, clamped to 1..columns; a header cell keeps its own).
+ */
 export function setCell(d: FormDesign, cellKey: string, patch: CellPatch): FormDesign {
   if (d.header.some((c) => c.key === cellKey)) {
     return changed(d, d.tabs, d.header.map((c) => (c.key === cellKey ? patchCell(c, d.lcid, patch) : c)));
   }
   return mapSections(d, (s) => (s.cells.some((c) => c.key === cellKey)
-    ? { ...s, cells: s.cells.map((c) => (c.key === cellKey ? patchCell(c, d.lcid, patch) : c)) } : s));
+    ? { ...s, cells: s.cells.map((c) => (c.key === cellKey ? patchCell(c, d.lcid, patch, s.columns) : c)) } : s));
 }
 
 /**

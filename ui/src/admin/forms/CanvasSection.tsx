@@ -1,7 +1,7 @@
 import { Button, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { t } from '../../shell/i18n/t';
 import {
-  DeleteIcon, DismissIcon, MoveDownIcon, MoveNextIcon, MovePreviousIcon, MoveUpIcon, NewIcon, NextPageIcon, PreviousPageIcon,
+  DeleteIcon, DismissIcon, MoveDownIcon, MoveNextIcon, MovePreviousIcon, MoveUpIcon, NewIcon, NextPageIcon, PreviousPageIcon, SpacerIcon,
 } from '../../shell/icons';
 import type { AttributeMeta } from '../tables/metadata';
 import { clampSpan } from './formCells';
@@ -30,12 +30,8 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusMedium,
     minWidth: 0,
   },
-  empty: {
-    padding: tokens.spacingHorizontalXS,
-    border: `1px dashed ${tokens.colorNeutralStroke2}`,
-    borderRadius: tokens.borderRadiusMedium,
-    color: tokens.colorNeutralForeground3,
-  },
+  // A spacer: a cell like the others (select, move, remove), drawn dashed and dimmed.
+  spacer: { borderTopStyle: 'dashed', borderRightStyle: 'dashed', borderBottomStyle: 'dashed', borderLeftStyle: 'dashed', color: tokens.colorNeutralForeground3 },
   label: { overflowWrap: 'anywhere', textAlign: 'start' },
   hint: { color: tokens.colorNeutralForeground3, margin: 0 },
   zone: { minHeight: tokens.spacingVerticalS, borderRadius: tokens.borderRadiusSmall },
@@ -67,12 +63,13 @@ export interface CanvasSectionProps {
   onRemoveCell: (cell: DesignCell) => void;
   onDelete: () => void;
   onAddField: () => void;
+  onAddSpacer: () => void;
 }
 
 /** One section of the canvas: its toolbar, its cells on the section's grid, and the drop zone at its end (F3, F4, F6, G1). */
 export function CanvasSection({
   section: s, column, index: si, design, attributes, readOnly, selection, onSelect, drag, order, rowOf, deletable,
-  onMove, onMoveCell, onRemoveCell, onDelete, onAddField,
+  onMove, onMoveCell, onRemoveCell, onDelete, onAddField, onAddSpacer,
 }: CanvasSectionProps) {
   const styles = useStyles();
   const lcid = design.lcid;
@@ -132,6 +129,7 @@ export function CanvasSection({
               onClick={() => onMove(`${s.key}:next`, moveSection(design, s.key, 'next-column'))}
             />
             <Button appearance="subtle" icon={<NewIcon />} aria-label={t('forms.canvas.addField', { section: label })} onClick={onAddField} />
+            <Button appearance="subtle" icon={<SpacerIcon />} aria-label={t('forms.canvas.addSpacer', { section: label })} onClick={onAddSpacer} />
             <Button
               appearance="subtle"
               icon={<DeleteIcon />}
@@ -149,20 +147,13 @@ export function CanvasSection({
             gridColumn: `span ${clampSpan(cell, s.columns).colSpan}`,
             gridRow: `${rowOf.get(cell.key) ?? 'auto'} / span ${cell.rowSpan}`,
           };
-          if (cell.kind === 'empty') {
-            return (
-              <div key={cell.key} className={styles.empty} style={span}>
-                {t('forms.kind.empty')}
-              </div>
-            );
-          }
           const name = cellLabel(cell, lcid, attributes);
           const chosen = selection?.kind === 'cell' && selection.key === cell.key;
           const before = { where: 'before', key: cell.key } as const;
           return (
             <div
               key={cell.key}
-              className={mergeClasses(styles.cell, drag.line(before, 'before'))}
+              className={mergeClasses(styles.cell, cell.kind === 'empty' && styles.spacer, drag.line(before, 'before'))}
               style={span}
               {...drag.source('cell', cell.key)}
               {...drag.target('cell', before)}

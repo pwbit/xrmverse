@@ -174,7 +174,8 @@ describe('ControlProperties', { timeout: PAGE_TEST_TIMEOUT }, () => {
     const panel = await select(user, name);
     expect(within(panel).getByText(en['forms.props.control'].replace('{kind}', kind))).toBeInTheDocument();
     expect(within(panel).queryByRole('textbox')).not.toBeInTheDocument();
-    expect(within(panel).queryByRole('combobox')).not.toBeInTheDocument();
+    // Only the cell's width (its column span) can change.
+    expect(within(panel).getAllByRole('combobox')).toEqual([combo(panel, en['forms.props.width'])]);
   });
 
   it.each([
@@ -191,7 +192,7 @@ describe('ControlProperties', { timeout: PAGE_TEST_TIMEOUT }, () => {
     const bars = await within(panel).findAllByText((text) => text.startsWith(prefix) && text.includes(message));
     expect(bars.length).toBeGreaterThan(0);
     if (field) expect(combo(panel, en[field])).toBeDisabled();
-    else for (const c of within(panel).getAllByRole('combobox')) expect(c).toBeDisabled();
+    else for (const c of within(panel).getAllByRole('combobox').filter((x) => x !== combo(panel, en['forms.props.width']))) expect(c).toBeDisabled();
   });
 
   it('a quick view target change never shows the forms of the previous target (H9)', async () => {

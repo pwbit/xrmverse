@@ -4,7 +4,7 @@ import invented from '../../parsers/__fixtures__/forms/invented-all-features.xml
 import type { AttributeMeta } from '../tables/metadata';
 import { CLASS_ID } from '../../parsers/controlClass';
 import {
-  addField, addHeaderField, addSection, addTab, bodyAttributes, FORM_TYPE, classIdFor, containerImpact, designable, fieldImpact, flowCells, HEADER_LIMIT, moveCell,
+  addField, addHeaderField, addSection, addSpacer, addTab, bodyAttributes, FORM_TYPE, classIdFor, containerImpact, designable, fieldImpact, flowCells, HEADER_LIMIT, moveCell,
   moveHeaderField, moveSection, moveTab, placeCell, placeHeaderField, placeSection, placeTab, newForm, newGuid, readForm, removeField, removeHeaderField, removeSection, removeTab,
   setCell, setSection, setTab, setTabLayout, uiLcid, writeForm, type FormDesign,
 } from './formDesign';
@@ -517,6 +517,46 @@ describe('fields', () => {
     expect(read(writeForm(next)).tabs[0].columns[0].sections[0].cells[0]).toMatchObject({ labels: { 1033: 'N' }, disabled: true });
     expect(setCell(d, name, { disabled: false })).toBe(d);
     expect(setCell(d, 'nope', { disabled: true })).toBe(d);
+  });
+
+  it('setCell sets how many columns a body cell spans and re-flows its rows', () => {
+    const d = read();
+    const name = cellOf(d, 'name');
+    const next = setCell(d, name.key, { colSpan: 2 });
+    const section = sectionEl(written(next), 'main');
+    const cell = Array.from(section.getElementsByTagName('cell')).find((c) => c.getAttribute('id') === name.id)!;
+    expect(cell.getAttribute('colspan')).toBe('2');
+    expect(rowsOf(section)[0]).toEqual([name.id]);
+    expect(sections(setCell(d, name.key, { colSpan: 5 }))[0].cells[0].colSpan).toBe(2);
+    expect(sections(setCell(d, name.key, { colSpan: 0 }))[0].cells[0].colSpan).toBe(1);
+    expect(setCell(d, name.key, { colSpan: 1 })).toBe(d);
+    expect(setCell(d, d.header[0].key, { colSpan: 3 })).toBe(d);
+  });
+
+  it('addSpacer writes a Dataverse spacer cell that reads back, moves and goes', () => {
+    const d = read();
+    const main = sections(d)[0];
+    const next = addSpacer(d, main.key);
+    expect(addSpacer(d, 'nope')).toBe(d);
+    const spacer = sections(next)[0].cells.at(-1)!;
+    expect(spacer).toMatchObject({ kind: 'empty', showLabel: false, colSpan: 1, labels: {} });
+    expect(spacer.id).toMatch(GUID);
+    const el = (x: FormDesign) => Array.from(written(x).getElementsByTagName('cell')).find((c) => c.getAttribute('id') === spacer.id);
+    const cellXml = el(next)!;
+    expect(cellXml.getAttribute('userspacer')).toBe('true');
+    expect(cellXml.getAttribute('showlabel')).toBe('false');
+    expect(cellXml.getElementsByTagName('control')).toHaveLength(0);
+    expect(read(writeForm(next)).tabs[0].columns[0].sections[0].cells.at(-1)).toMatchObject({ id: spacer.id, kind: 'empty' });
+    const target = sections(next)[1];
+    const moved = placeCell(next, spacer.key, target.key, 0);
+    const movedXml = el(moved)!;
+    expect(movedXml.getAttribute('userspacer')).toBe('true');
+    expect(sections(moved)[1].cells[0].id).toBe(spacer.id);
+    expect(el(removeField(next, spacer.key))).toBeUndefined();
+    // A spacer read from a form without `userspacer` keeps its XML.
+    const old = main.cells.find((c) => c.kind === 'empty')!;
+    const oldXml = (x: FormDesign) => Array.from(written(x).getElementsByTagName('cell')).find((c) => c.getAttribute('id') === old.id)!;
+    expect(oldXml(next).hasAttribute('userspacer')).toBe(false);
   });
 
   it('moves and removes non-field cells, keeping their XML byte-equal', () => {

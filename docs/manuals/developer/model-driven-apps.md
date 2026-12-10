@@ -554,6 +554,12 @@ in dark), or a free colour as `#rrggbb`, which is the same in both themes (pick 
 colour, or a name of a section or column the form does not have, is ignored (the first with a console warning). The
 header and the footer are never coloured.
 
+A section may also be given as an object, `{ "color": "teal", "style": "card" }`. `style` is `fill` (the default, the
+same as the colour alone) or `card`: the section keeps its normal surface and shows a 4 px bar in the colour on its
+leading edge, and its title in the colour (a named colour uses a strong shade of it that follows the theme, a free colour
+is used as it is, for the title too: pick one that reads on the light and the dark surface). An unknown `style` is read as `fill`, with a console warning. The card style is an xrmverse
+extension: Dataverse has no such option.
+
 Every problem in a `forms` entry is a console warning with the prefix `[xrmverse presentation]`; the form always opens.
 
 #### Classic look

@@ -9,7 +9,7 @@ import { CanvasSection, type CellMove } from './CanvasSection';
 import { bodyPickable, FieldPicker } from './FieldPicker';
 import { bodySections } from './formCells';
 import {
-  addField, addSection, addTab, bodyAttributes, containerImpact, fieldImpact, moveCell, moveTab, removeField, removeSection, removeTab,
+  addField, addSection, addSpacer, addTab, bodyAttributes, containerImpact, fieldImpact, moveCell, moveTab, removeField, removeSection, removeTab,
   sectionRows, type DesignCell, type DesignSection, type DesignTab, type FormDesign,
 } from './formDesign';
 import { cellLabel, labelOf, useRefocus, type FormDesignCardProps, type Selection } from './formDesignerSlots';
@@ -134,7 +134,8 @@ export function FormCanvas({ design, attributes, onChange, readOnly, selection, 
       const impact = fieldImpact(design, cell.key, attributes);
       if (impact.handlers > 0) lines.push(t('forms.removeField.handlers', { label, n: impact.handlers }));
       if (impact.required) lines.push(t('forms.removeField.required', { label }));
-    } else {
+    } else if (cell.kind !== 'empty') {
+      // A spacer holds nothing: it goes without asking.
       lines.push(t('forms.removeField.control', { label }));
     }
     if (lines.length === 0) {
@@ -252,6 +253,10 @@ export function FormCanvas({ design, attributes, onChange, readOnly, selection, 
                 onRemoveCell={remove}
                 onDelete={() => deleteSection(s)}
                 onAddField={() => setPicking(s.key)}
+                onAddSpacer={() => {
+                  const next = addSpacer(design, s.key);
+                  added(next, bodySections(next.tabs).find((x) => x.key === s.key)?.cells.at(-1)?.key);
+                }}
               />
             ))}
             {!readOnly && (

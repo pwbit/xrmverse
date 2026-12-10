@@ -342,6 +342,36 @@ describe('FormDesigner', () => {
     expect(control(xmlOf(stored('PATCH')[0]), 'name')!.getAttribute('disabled')).toBe('false');
   });
 
+  it('Width sets a cell\'s column span and Add spacer adds a spacer cell, both written as FormXML', async () => {
+    const user = userEvent.setup();
+    open();
+    await nameInput();
+    await user.click(within(section('Main')).getByRole('button', { name: 'Main' }));
+    await user.selectOptions(within(propsCard()).getByRole('combobox', { name: en['forms.props.columns'] }), '2');
+    await user.click(within(section('Main')).getByRole('button', { name: 'Main Phone' }));
+    const width = within(propsCard()).getByRole('combobox', { name: en['forms.props.width'] });
+    expect(within(width).getAllByRole('option').map((o) => o.textContent)).toEqual(['1', '2']);
+    await user.selectOptions(width, '2');
+    await user.click(within(section('Main')).getByRole('button', { name: 'Add spacer to Main' }));
+    // The new spacer is selected, as a new control is.
+    expect(within(section('Main')).getByRole('button', { name: en['forms.kind.empty'] })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(propsCard()).getByText(en['forms.props.spacer'])).toBeInTheDocument();
+    expect(within(propsCard()).queryByRole('textbox', { name: en['forms.props.label'] })).not.toBeInTheDocument();
+    expect(within(propsCard()).getByRole('combobox', { name: en['forms.props.width'] })).toHaveValue('1');
+    await user.click(saveButton());
+    await waitFor(() => expect(stored('PATCH')).toHaveLength(1));
+    const form = xmlOf(stored('PATCH')[0]);
+    expect((control(form, 'telephone1')!.parentNode as Element).getAttribute('colspan')).toBe('2');
+    const spacers = Array.from(form.getElementsByTagName('cell')).filter((c) => c.getAttribute('userspacer') === 'true');
+    expect(spacers).toHaveLength(1);
+    expect(spacers[0].getAttribute('showlabel')).toBe('false');
+    expect(spacers[0].getElementsByTagName('control')).toHaveLength(0);
+    // A spacer goes without a confirmation.
+    await user.click(within(section('Main')).getByRole('button', { name: `Remove ${en['forms.kind.empty']}` }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(section('Main')).queryByRole('button', { name: en['forms.kind.empty'] })).not.toBeInTheDocument();
+  });
+
   it('Remove on a field with handlers names them, and on a required field says so (F7)', async () => {
     const user = userEvent.setup();
     open();

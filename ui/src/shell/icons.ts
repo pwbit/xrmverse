@@ -2,6 +2,8 @@ import {
   bundleIcon,
   type FluentIcon,
   ChevronDownFilled,
+  BorderNoneFilled,
+  BorderNoneRegular,
   AttachFilled,
   DismissFilled,
   OpenFilled,
@@ -133,6 +135,8 @@ import {
 /** The modern renderer's navigation rail toggle. */
 export const NavMenuIcon = bundleIcon(NavigationFilled, NavigationRegular);
 export const NewIcon = bundleIcon(AddFilled, AddRegular);
+/** A spacer cell of a form section (a dashed, empty square). */
+export const SpacerIcon = bundleIcon(BorderNoneFilled, BorderNoneRegular);
 export const SaveIcon = bundleIcon(SaveFilled, SaveRegular);
 export const SaveCloseIcon = bundleIcon(SaveArrowRightFilled, SaveArrowRightRegular);
 export const DeleteIcon = bundleIcon(DeleteFilled, DeleteRegular);

@@ -371,8 +371,16 @@ libraries or events.
   shown, not edited. Removing a required field, or a field with `onchange` handlers, asks first and names what is lost;
   confirming also removes that field's `onchange` handlers, those added since the form was opened included, when it was
   the column's last control on the form (body, header or footer). Adding the column back does not restore them. Timelines and IFrames (a URL) show as read-only chips that can
-  be moved and removed but not created or configured; a spacer or other empty cell shows as an "Empty cell" placeholder
-  that stays where it is.
+  be moved and removed but not created or configured.
+- **Width.** A cell of a section (a field, a spacer or any other control) has a **Width (columns)**: how many of the
+  section's columns it spans, from 1 to the section's column count (written as the cell's `colspan`, as Dataverse does).
+  The rows it touches are re-flowed; a section that gets fewer columns narrows wider cells to fit. In the apps a wide
+  field keeps its label as wide as a one-column field's, so the labels of the section line up. Header cells keep
+  their width (no choice).
+- **Spacers.** **Add spacer** (in a section's toolbar) adds an empty cell at the end of the section, to leave a slot
+  free. It is written as Dataverse writes a spacer (`userspacer="true"`, no label, no control). A spacer, a new one or
+  one the form already had, is moved, dragged and removed like a field (removing it does not ask); its properties are
+  visible and its width.
 - **Drag and drop.** A field or control, a section, a tab and a header field can also be dragged with the mouse. A cell
   drops before another cell or at the end of a section, a section before another section or at the end of a tab column,
   both in the tab shown; a tab drops before another tab, a header field before another header field. A line shows where the
@@ -424,7 +432,9 @@ libraries or events.
   the grid placement of the sections of a tab, and the background colour of each section and of its fields, as the modern
   look of the model-driven apps reads them (see [Form layouts](../developer/model-driven-apps.md#form-layouts-modern-look)). A colour
   is picked from the named swatches (they follow the light and dark theme), from the browser's colour picker (**Custom
-  colour**), or removed with **No colour**; a field without its own colour shows its section's. They are kept in a
+  colour**), or removed with **No colour**; a field without its own colour shows its section's. A section with a colour has
+  a **Style**: **Background** fills the section with the colour; **Card** keeps the section's normal surface and draws a
+  bar in the colour on its leading edge, with the section title in the colour. They are kept in a
   presentation overlay, chosen and written like the view modes of a view. A placement that is not valid is shown as
   invalid and not saved; the stored one stays. Placements and colours of a section or field deleted in the designer are
   removed on save.

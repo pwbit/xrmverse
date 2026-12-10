@@ -1,7 +1,10 @@
-import { Button, Field, Input, makeStyles, MessageBar, MessageBarBody, Select, Spinner, Switch, tokens } from '@fluentui/react-components';
+import { Button, Field, Input, makeStyles, MessageBar, MessageBarBody, Radio, RadioGroup, Select, Spinner, Switch, tokens } from '@fluentui/react-components';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { GRID_COLUMNS, normaliseId, type BackgroundColor, type FormBackground, type FormPresentation, type GridPlacement, type ViewPresentation } from '../../parsers/presentationJson';
+import {
+  GRID_COLUMNS, normaliseId, sectionBackground, sectionColor, sectionStyle, type BackgroundColor, type FormBackground, type FormPresentation,
+  type GridPlacement, type SectionBackground, type SectionStyle, type ViewPresentation,
+} from '../../parsers/presentationJson';
 import { useAuth } from '../../shell/auth/AuthProvider';
 import { t } from '../../shell/i18n/t';
 import { useAfterSave, useDesignerHooks } from '../common/designerHooks';
@@ -349,7 +352,7 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
     else delete grid[tab.name];
     update({ ...look, grid });
   };
-  const colour = (key: keyof FormBackground, name: string, value: BackgroundColor | undefined) => {
+  const colour = <K extends keyof FormBackground>(key: K, name: string, value: FormBackground[K][string] | undefined) => {
     const background: FormBackground = { sections: { ...(look.background?.sections ?? {}) }, fields: { ...(look.background?.fields ?? {}) } };
     if (value) background[key][name] = value;
     else delete background[key][name];
@@ -357,6 +360,18 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
     if (Object.keys(background.sections).length === 0 && Object.keys(background.fields).length === 0) delete next.background;
     update(next);
   };
+  const sectionEntry = (name: string): SectionBackground | undefined =>
+    look.background && Object.hasOwn(look.background.sections, name) ? look.background.sections[name] : undefined;
+  function sectionValue(name: string, part: 'color'): BackgroundColor | undefined;
+  function sectionValue(name: string, part: 'style'): SectionStyle | undefined;
+  function sectionValue(name: string, part: 'color' | 'style') {
+    const entry = sectionEntry(name);
+    if (!entry) return undefined;
+    return part === 'color' ? sectionColor(entry) : sectionStyle(entry);
+  }
+  /** A section's colour or style: a new colour keeps the style chosen; no colour drops the entry (and its style). */
+  const sectionLook = (name: string, color: BackgroundColor | undefined, style: SectionStyle) =>
+    colour('sections', name, color ? sectionBackground(color, style) : undefined);
   const setSubgrid = (key: string, modes: ViewPresentation | undefined) => {
     const subgrids = { ...(look.subgrids ?? {}) };
     if (modes && anyMode(modes)) subgrids[key] = modes;
@@ -467,9 +482,21 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
                       <div className={styles.colours}>
                         <BackgroundPicker
                           label={`${t('forms.look.background.section')}: ${name}`}
-                          value={look.background?.sections[s.name]}
-                          onChange={(v) => colour('sections', s.name, v)}
+                          value={sectionValue(s.name, 'color')}
+                          onChange={(v) => sectionLook(s.name, v, sectionValue(s.name, 'style') ?? 'fill')}
                         />
+                        {sectionValue(s.name, 'color') && (
+                          <Field label={`${t('forms.look.background.style')}: ${name}`}>
+                            <RadioGroup
+                              layout="horizontal"
+                              value={sectionValue(s.name, 'style')}
+                              onChange={(_, d) => sectionLook(s.name, sectionValue(s.name, 'color'), d.value as SectionStyle)}
+                            >
+                              <Radio value="fill" label={t('forms.look.background.style.fill')} />
+                              <Radio value="card" label={t('forms.look.background.style.card')} />
+                            </RadioGroup>
+                          </Field>
+                        )}
                         <p className={styles.fieldsTitle}>{t('forms.look.background.fields')}</p>
                         {fieldCellsOf(s).length === 0 ? (
                           <p>{t('forms.look.background.noFields')}</p>

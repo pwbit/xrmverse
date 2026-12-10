@@ -327,6 +327,26 @@ describe('parsePresentation', () => {
       expect(r.model?.forms[ID].background).toEqual({ sections: { main: 'yellow', side: '#a1b2c3' }, fields: { xv_name: 'green' } });
     });
 
+    it('reads a section colour as an object: card, fill (the colour alone) and an unknown style (fill, with a warning)', () => {
+      const r = one({
+        background: {
+          sections: {
+            a: { color: '#AA3300', style: 'Card' },
+            b: { color: 'teal', style: 'fill' },
+            c: { color: 'teal' },
+            d: { color: 'blue', style: 'box', extra: 1 },
+            e: { color: 'nope', style: 'card' },
+          },
+        },
+      });
+      expect(r.model?.forms[ID].background?.sections).toEqual({ a: { color: '#aa3300', style: 'card' }, b: 'teal', c: 'teal', d: 'blue' });
+      expect(r.warnings).toEqual([
+        `Unknown key forms.${ID}.background.sections.d.extra`,
+        `forms.${ID}.background.sections.d.style must be fill or card; fill is used.`,
+        `forms.${ID}.background.sections.e.color must be one of yellow, orange, red, pink, purple, blue, teal, green, gray or a colour as #rrggbb; it is ignored.`,
+      ]);
+    });
+
     it('warns about and drops colours it does not know, and a background that is not an object', () => {
       const r = one({ background: { sections: { main: 'chartreuse', side: '#abc' }, fields: 'x', other: 1 } });
       expect(r.model?.forms[ID].background).toEqual({ sections: {}, fields: {} });

@@ -247,8 +247,9 @@ function formEntryFor(old: Record<string, unknown>, layout: FormPresentation): R
     entry.grid = grid;
   } else delete entry.grid;
   // background: written only when it changed; an empty one is dropped
-  const sameColours = (a: Record<string, string> = {}, b: Record<string, string> = {}) =>
-    Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
+  // A section entry is a colour or a `{ color, style }` object: compared by value.
+  const sameColours = (a: Record<string, unknown> = {}, b: Record<string, unknown> = {}) =>
+    Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => stableJson(b[k]) === stableJson(v));
   const wasBackground = was?.background;
   const background = layout.background;
   if (!sameColours(wasBackground?.sections, background?.sections) || !sameColours(wasBackground?.fields, background?.fields)) {
