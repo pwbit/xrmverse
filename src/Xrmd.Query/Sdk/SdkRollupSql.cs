@@ -11,7 +11,7 @@ namespace Xrmd.Query.Sql;
 /// </summary>
 /// <remarks>
 /// A table that is not a view of the store is converted to a fresh model, so a calculated column the rollup reads reaches
-/// <see cref="IComputedColumns"/> as the SDK view of that fresh model, not as the caller's own object. Production passes store
+/// <see cref="IComputedColumns"/> as that fresh model (S.2h1a, Decision 2), not as the caller's own object. Production passes store
 /// views (<c>store.GetEntity</c>), whose model is the store's own table.
 /// </remarks>
 public sealed partial class RollupSql
@@ -24,15 +24,4 @@ public sealed partial class RollupSql
     /// <summary>The SDK twin of <see cref="Measure(Xrmd.Model.Metadata.TableDefinition, Xrmd.Model.Metadata.ColumnDefinition, RollupDefinition, Guid, int)"/>.</summary>
     public RollupCommand Measure(EntityMetadata table, AttributeMetadata rollup, RollupDefinition definition, Guid id, int maxDepth) =>
         Measure(table?.ToModel()!, rollup?.ToModel()!, definition, id, maxDepth);
-
-    /// <summary>
-    /// Refuses every calculated column: used when the server has no calculated column translator. It implements the SDK-typed
-    /// <see cref="IComputedColumns"/> (Xrmd.Metadata's <c>Sdk/</c> until S.2h).
-    /// </summary>
-    private sealed class NoComputedColumns : IComputedColumns
-    {
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
-            throw new XrmdValidationException(
-                $"The column '{entity.LogicalName}.{attribute.LogicalName}' is calculated, and calculated columns are not available on this server.");
-    }
 }

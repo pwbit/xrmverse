@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Metadata.Computed;
 
@@ -16,6 +16,10 @@ public interface IRollupColumns
     /// </summary>
     /// <exception cref="Xrmd.Core.Errors.XrmdFaultException">400 with the rollup error code of the refused shape.</exception>
     /// <exception cref="Xrmd.Abstractions.XrmdValidationException">The definition is not valid.</exception>
-    RollupDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-        Func<string, OneToManyRelationshipMetadata?> relationships);
+    /// <remarks>
+    /// The tables, columns and relationships are the model objects themselves (S.2h1a, Decision 5): an implementation never changes
+    /// them.
+    /// </remarks>
+    RollupDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+        Func<string, OneToManyRelationship?> relationships);
 }

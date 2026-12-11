@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Tests.Shared;
 
@@ -31,8 +31,8 @@ internal sealed class FakeRollupColumns : IRollupColumns
             sourceFilter, sources.Distinct().ToList()));
     }
 
-    public RollupDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-        Func<string, OneToManyRelationshipMetadata?> relationships)
+    public RollupDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+        Func<string, OneToManyRelationship?> relationships)
     {
         var key = $"{entity.LogicalName}.{attribute.LogicalName}";
         return _definitions.TryGetValue(key, out var definition)

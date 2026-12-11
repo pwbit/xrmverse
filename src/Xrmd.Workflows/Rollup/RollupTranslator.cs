@@ -1,7 +1,9 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using System.Reflection;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model;
+using Xrmd.Model.Metadata;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Rollup;
@@ -34,15 +36,15 @@ internal static class RollupTranslator
     /// <param name="relationships">Finds a one-to-many relationship by SchemaName.</param>
     /// <exception cref="XrmdFaultException">400 with the rollup error code of the refused definition.</exception>
     /// <exception cref="XrmdValidationException">The definition does not fit together.</exception>
-    public static RollupDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, RollupXaml parsed,
-        Func<string, EntityMetadata?> entities, Func<string, OneToManyRelationshipMetadata?> relationships)
+    public static RollupDefinition Translate(TableDefinition entity, ColumnDefinition attribute, RollupXaml parsed,
+        Func<string, TableDefinition?> entities, Func<string, OneToManyRelationship?> relationships)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
         ArgumentNullException.ThrowIfNull(parsed);
         ArgumentNullException.ThrowIfNull(entities);
         ArgumentNullException.ThrowIfNull(relationships);
-        var table = entity.LogicalName;
+        var table = entity.LogicalName!;
         var where = $"'{table}.{attribute.LogicalName}'";
 
         var aggregate = parsed.Operator switch
@@ -101,10 +103,10 @@ internal static class RollupTranslator
     }
 
     /// <summary>The table of the related rows, once the relationship is checked (ruling R4).</summary>
-    private static EntityMetadata Related(EntityMetadata entity, string where, RollupXamlRelated related, Func<string, EntityMetadata?> entities,
-        Func<string, OneToManyRelationshipMetadata?> relationships)
+    private static TableDefinition Related(TableDefinition entity, string where, RollupXamlRelated related, Func<string, TableDefinition?> entities,
+        Func<string, OneToManyRelationship?> relationships)
     {
-        var table = entity.LogicalName;
+        var table = entity.LogicalName!;
         if (related.Entity == table)
             throw Fault(ErrorCodes.RollupFieldsTargetSameAsSourceEntity,
                 $"The rollup column {where} aggregates rows of its own table '{table}' through '{related.Relationship}': use the hierarchy instead.");
@@ -122,7 +124,7 @@ internal static class RollupTranslator
                 $"through '{relationship.ReferencingAttribute}'");
         var relatedTable = entities(related.Entity)
             ?? throw NotOneToMany($"aggregates rows of '{related.Entity}', which does not exist");
-        if (relatedTable.Attributes?.FirstOrDefault(a => a.LogicalName == related.Lookup) is not LookupAttributeMetadata)
+        if (relatedTable.Attributes?.FirstOrDefault(a => a.LogicalName == related.Lookup) is not LookupColumn)
             throw NotOneToMany($"follows '{related.Entity}.{related.Lookup}', which is not a lookup column");
         return relatedTable;
 
@@ -131,9 +133,9 @@ internal static class RollupTranslator
     }
 
     /// <summary>The lookup of the table's hierarchical relationship <paramref name="name"/>, once it is checked (ruling R4).</summary>
-    private static string Hierarchy(EntityMetadata entity, string where, string name, Func<string, OneToManyRelationshipMetadata?> relationships)
+    private static string Hierarchy(TableDefinition entity, string where, string name, Func<string, OneToManyRelationship?> relationships)
     {
-        var table = entity.LogicalName;
+        var table = entity.LogicalName!;
         var relationship = relationships(name);
         if (relationship is not { IsHierarchical: true, ReferencingAttribute: { } lookup }
             || relationship.ReferencedEntity != table || relationship.ReferencingEntity != table)
@@ -144,8 +146,12 @@ internal static class RollupTranslator
 
     private static XrmdFaultException Fault(int code, string message) => new(code, message, 400);
 
+    /// <summary>The wire name of the type of <paramref name="column"/> (<c>AttributeMetadata</c> for a plain column) (S.2h1a, Decision 3).</summary>
+    private static string WireName(ColumnDefinition column) =>
+        column.GetType().GetCustomAttribute<WireTypeAttribute>()?.Name ?? column.GetType().Name;
+
     /// <summary>The conditions of one filter: a column of the filtered row (of <paramref name="table"/>) compared with a constant.</summary>
-    private sealed class Filter(EntityMetadata table, string where, string rows, int code)
+    private sealed class Filter(TableDefinition table, string where, string rows, int code)
     {
         private XrmdFaultException Refuse(string reason) => Fault(code, $"The filter of the rollup column {where} on {rows} {reason}.");
 
@@ -184,18 +190,18 @@ internal static class RollupTranslator
 
             var fits = column switch
             {
-                StringAttributeMetadata or MemoAttributeMetadata => literal.Type == "String",
-                IntegerAttributeMetadata or BigIntAttributeMetadata or DecimalAttributeMetadata or DoubleAttributeMetadata or MoneyAttributeMetadata
+                TextColumn or MemoColumn => literal.Type == "String",
+                IntegerColumn or BigIntColumn or DecimalColumn or DoubleColumn or MoneyColumn
                     => literal.Type is "Integer" or "Decimal" or "Double" or "Money",
-                DateTimeAttributeMetadata => literal.Type == "DateTime",
-                BooleanAttributeMetadata => literal.Type == "Boolean" && op is "Equal" or "NotEqual",
-                PicklistAttributeMetadata or StateAttributeMetadata or StatusAttributeMetadata =>
+                DateTimeColumn => literal.Type == "DateTime",
+                BooleanColumn => literal.Type == "Boolean" && op is "Equal" or "NotEqual",
+                ChoiceColumn or StateColumn or StatusColumn =>
                     literal.Type == "OptionSetValue" && op is "Equal" or "NotEqual",
                 _ => false,
             };
             if (!fits || (TextOperators.Contains(op) && literal.Type != "String"))
-                throw Refuse($"uses {op} on {label} ({column.AttributeType?.ToString() ?? column.GetType().Name}) with a constant of type {literal.Type}");
-            if (column is EnumAttributeMetadata options && (literal.Value is not int option || options.OptionSet?.Options?.Any(o => o.Value == option) != true))
+                throw Refuse($"uses {op} on {label} ({column.AttributeType?.ToString() ?? WireName(column)}) with a constant of type {literal.Type}");
+            if (column is ChoiceColumnBase options && (literal.Value is not int option || options.OptionSet?.Options?.Any(o => o.Value == option) != true))
                 throw Refuse($"compares {label} with {literal.Value}, which is not one of its choices");
             return new ComputedCondition.Compare(op, left, new ComputedExpr.Literal(literal.Value));
         }

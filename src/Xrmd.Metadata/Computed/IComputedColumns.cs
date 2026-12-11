@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Metadata.Computed;
 
@@ -14,7 +14,8 @@ public interface IComputedColumns
     /// finds a table by logical name (the table being changed included). Implementations cache by (entity, attribute, definition text).
     /// </summary>
     /// <exception cref="Xrmd.Abstractions.XrmdValidationException">The definition is not valid.</exception>
-    ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities);
+    /// <remarks>The tables and columns are the model objects themselves (S.2h1a, Decision 5): an implementation never changes them.</remarks>
+    ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities);
 
     /// <summary>
     /// <see cref="Translate"/> when a column is defined (created, updated or imported), with the checks too costly for every read: for
@@ -22,6 +23,6 @@ public interface IComputedColumns
     /// The default is <see cref="Translate"/>.
     /// </summary>
     /// <exception cref="Xrmd.Abstractions.XrmdValidationException">The definition is not valid.</exception>
-    ComputedDefinition Check(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
+    ComputedDefinition Check(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
         Translate(entity, attribute, entities);
 }

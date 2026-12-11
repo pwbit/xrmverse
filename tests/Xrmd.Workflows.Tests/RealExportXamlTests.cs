@@ -245,7 +245,7 @@ public class RealExportXamlTests
             workflowSdkAvailable: false)).ToHashSet();
         foreach (var (column, make) in RealCalculatedXamlTests.CalculatedColumns)
             used.UnionWith(XamlWorkflowParser.CatalogEntriesUsed(RealCalculatedXamlTests.Real(column), XamlWorkflowParser.CalculatedCategory,
-                workflowSdkAvailable: false, Xrmd.Workflows.Calculated.CalculatedColumns.TargetTypeOf(make())));
+                workflowSdkAvailable: false, Xrmd.Workflows.Calculated.CalculatedColumns.TargetTypeOf(Xrmd.Metadata.SdkMetadataBridge.ToModel(make()))));
         // Plan 2.12b, Task 2: the rollup column definitions of the 2.12a parity export (tests/fixtures/rollup/real).
         foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "rollup", "real"), "*.xaml"))
             used.UnionWith(XamlWorkflowParser.CatalogEntriesUsed(File.ReadAllText(file), XamlWorkflowParser.RollupCategory, workflowSdkAvailable: false));

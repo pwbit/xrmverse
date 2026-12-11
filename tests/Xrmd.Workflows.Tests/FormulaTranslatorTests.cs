@@ -4,6 +4,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Calculated;
 using Xrmd.Workflows.Formula;
 using static Xrmd.Metadata.Computed.ComputedExpr;
@@ -17,12 +18,12 @@ namespace Xrmd.Workflows.Tests;
 /// </summary>
 public class FormulaTranslatorTests
 {
-    private const string Order = "xrmv_calcorder";
+    internal const string Order = "xrmv_calcorder";
 
     private static void Set(object target, string property, object? value) =>
         target.GetType().GetProperty(property)!.GetSetMethod(nonPublic: true)!.Invoke(target, [value]);
 
-    private static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
+    internal static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
     {
         attribute.SourceType = 3;
         ComputedColumnRules.SetFormula(attribute, formula);
@@ -54,7 +55,7 @@ public class FormulaTranslatorTests
         ];
     }
 
-    private sealed class Model
+    internal sealed class Model
     {
         public Dictionary<string, EntityMetadata> Tables { get; } = new(StringComparer.Ordinal);
 
@@ -78,9 +79,9 @@ public class FormulaTranslatorTests
         return new Model(Formula(column, formula)).Translate("xrmv_fx");
     }
 
-    private static StringAttributeMetadata Text() => new() { MaxLength = 200 };
+    internal static StringAttributeMetadata Text() => new() { MaxLength = 200 };
 
-    private static DecimalAttributeMetadata Number() => new() { Precision = 2 };
+    internal static DecimalAttributeMetadata Number() => new() { Precision = 2 };
 
     private static Column Own(string attribute) => new(null, attribute);
 
@@ -151,7 +152,7 @@ public class FormulaTranslatorTests
     {
         var model = new Model(Formula(new DecimalAttributeMetadata { LogicalName = "xrmv_fx", Precision = 2 }, "unused"));
         var entity = model.Tables[Order];
-        var d = FormulaTranslator.Translate(entity, entity.Attributes.Single(a => a.LogicalName == "xrmv_fx"), "=xrmv_qty * 2 - 10%",
+        var d = SdkComputedTestCalls.TranslateFormula(entity, entity.Attributes.Single(a => a.LogicalName == "xrmv_fx"), "=xrmv_qty * 2 - 10%",
             model.Find, (_, _) => throw new InvalidOperationException("no chain"));
 
         Same(d.Body, new Binary("Subtract", new Binary("Multiply", F("fx.Zero", Own("xrmv_qty")), new Literal(2m)),
@@ -533,7 +534,7 @@ public class FormulaTranslatorTests
     }
 
     /// <summary>xrmv_f1 = xrmv_f2 + 1, ..., xrmv_f{n} = xrmv_qty: a chain of <paramref name="n"/> formula columns.</summary>
-    private static Model ChainOf(int n) => new(Enumerable.Range(1, n).Select(i => (AttributeMetadata)Formula(
+    internal static Model ChainOf(int n) => new(Enumerable.Range(1, n).Select(i => (AttributeMetadata)Formula(
         new DecimalAttributeMetadata { LogicalName = $"xrmv_f{i}", Precision = 2 }, i == n ? "xrmv_qty" : $"xrmv_f{i + 1} + 1")).ToArray());
 
     [Fact]

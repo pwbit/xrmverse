@@ -4,6 +4,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Calculated;
 using Xrmd.Workflows.Xaml;
 using static Xrmd.Metadata.Computed.ComputedExpr;

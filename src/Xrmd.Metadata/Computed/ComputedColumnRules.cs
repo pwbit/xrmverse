@@ -206,7 +206,7 @@ public static partial class ComputedColumnRules
                 IReadOnlyList<ComputedExpr.Column> sources;
                 try
                 {
-                    sources = computed.TranslatePublished(table, column, Find).Sources;
+                    sources = computed.Translate(table, column, Find).Sources;
                 }
                 catch (XrmdValidationException ex)
                 {

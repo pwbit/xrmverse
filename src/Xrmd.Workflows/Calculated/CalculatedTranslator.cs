@@ -1,7 +1,7 @@
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Calculated;
@@ -24,7 +24,10 @@ internal static class CalculatedTranslator
     /// A translated value. <paramref name="Behavior"/> is the <c>DateTimeBehavior</c> of a date read from a column (null when
     /// unknown); <paramref name="Options"/> the column whose choices an option value must be one of.
     /// </summary>
-    private sealed record Typed(ComputedExpr Expr, Kind Kind, string? Behavior = null, EnumAttributeMetadata? Options = null, string? Name = null);
+    private sealed record Typed(ComputedExpr Expr, Kind Kind, string? Behavior = null, ChoiceColumnBase? Options = null, string? Name = null);
+
+    /// <summary>The <c>DateTimeBehavior</c> values the checks name, as text (S.2h1a, Decision 3).</summary>
+    private const string UserLocal = "UserLocal", DateOnly = "DateOnly";
 
     private static readonly string[] DateShifts = ["HOURS", "DAYS", "WEEKS", "MONTHS", "YEARS"];
 
@@ -41,8 +44,8 @@ internal static class CalculatedTranslator
     /// <param name="entities">Finds a table by logical name.</param>
     /// <param name="nested">The definition of another calculated column this one reads (checks the chain depth and cycles).</param>
     /// <exception cref="XrmdValidationException">The definition is not valid.</exception>
-    public static ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, WorkflowDefinition parsed,
-        Func<string, EntityMetadata?> entities, Func<EntityMetadata, AttributeMetadata, ComputedDefinition> nested)
+    public static ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, WorkflowDefinition parsed,
+        Func<string, TableDefinition?> entities, Func<TableDefinition, ColumnDefinition, ComputedDefinition> nested)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
@@ -58,8 +61,8 @@ internal static class CalculatedTranslator
     /// <summary>An empty (null) constant: the value of a branch that sets nothing.</summary>
     private static bool IsEmpty(ComputedExpr value) => value is ComputedExpr.Literal { Value: null };
 
-    private sealed class Context(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-        Func<EntityMetadata, AttributeMetadata, ComputedDefinition> nested)
+    private sealed class Context(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+        Func<TableDefinition, ColumnDefinition, ComputedDefinition> nested)
     {
         private readonly List<ComputedExpr.Column> _sources = [];
 
@@ -115,16 +118,16 @@ internal static class CalculatedTranslator
         {
             var fits = attribute switch
             {
-                StringAttributeMetadata => value.Kind is Kind.Text,
-                IntegerAttributeMetadata or DecimalAttributeMetadata or MoneyAttributeMetadata => IsNumber(value.Kind),
-                DateTimeAttributeMetadata => value.Kind is Kind.Date,
-                BooleanAttributeMetadata => value.Kind is Kind.Boolean,
-                PicklistAttributeMetadata picklist => value.Kind is Kind.Option && value.Expr is ComputedExpr.Literal
+                TextColumn => value.Kind is Kind.Text,
+                IntegerColumn or DecimalColumn or MoneyColumn => IsNumber(value.Kind),
+                DateTimeColumn => value.Kind is Kind.Date,
+                BooleanColumn => value.Kind is Kind.Boolean,
+                ChoiceColumn picklist => value.Kind is Kind.Option && value.Expr is ComputedExpr.Literal
                     && CheckOption(picklist, value, $"the column {Where}"),
                 _ => throw Refuse($"has the type {attribute.AttributeType}, which cannot be calculated"),
             };
             if (value.Kind is not Kind.Null && !fits)
-                throw Refuse(attribute is PicklistAttributeMetadata
+                throw Refuse(attribute is ChoiceColumn
                     ? $"can only take a constant option value, not {Describe(value)}"
                     : $"of type {attribute.AttributeType} cannot take {Describe(value)}");
             return value.Expr;
@@ -162,7 +165,7 @@ internal static class CalculatedTranslator
 
         private Typed Column(RecordRef record, string name)
         {
-            EntityMetadata owner;
+            TableDefinition owner;
             string? lookup = null;
             switch (record)
             {
@@ -189,7 +192,7 @@ internal static class CalculatedTranslator
                 if (lookup is not null)
                     OwnRecordOnly(owner, column, definition);
             }
-            else if (column is not MoneyAttributeMetadata { IsBaseCurrency: true } && TypeMapping.ToColumns(column).Count == 0)
+            else if (column is not MoneyColumn { IsBaseCurrency: true } && TypeMapping.ToColumns(column).Count == 0)
             {
                 // A companion stored by another column (the name of a lookup, an EntityName), a party list, a note body: the query
                 // has no value to read. A money's _base is stored with its money column and is read from it.
@@ -202,24 +205,24 @@ internal static class CalculatedTranslator
             var label = $"'{owner.LogicalName}.{name}'";
             return column switch
             {
-                StringAttributeMetadata or MemoAttributeMetadata => new Typed(source, Kind.Text, Name: label),
-                IntegerAttributeMetadata or BigIntAttributeMetadata => new Typed(source, Kind.Whole, Name: label),
-                DecimalAttributeMetadata or DoubleAttributeMetadata => new Typed(source, Kind.Decimal, Name: label),
-                MoneyAttributeMetadata => new Typed(source, Kind.Money, Name: label),
-                DateTimeAttributeMetadata date => new Typed(source, Kind.Date, date.DateTimeBehavior?.Value ?? DateTimeBehavior.UserLocal.Value, Name: label),
-                BooleanAttributeMetadata => new Typed(source, Kind.Boolean, Name: label),
-                PicklistAttributeMetadata or StateAttributeMetadata or StatusAttributeMetadata =>
-                    new Typed(source, Kind.Option, Options: (EnumAttributeMetadata)column, Name: label),
+                TextColumn or MemoColumn => new Typed(source, Kind.Text, Name: label),
+                IntegerColumn or BigIntColumn => new Typed(source, Kind.Whole, Name: label),
+                DecimalColumn or DoubleColumn => new Typed(source, Kind.Decimal, Name: label),
+                MoneyColumn => new Typed(source, Kind.Money, Name: label),
+                DateTimeColumn date => new Typed(source, Kind.Date, date.DateTimeBehavior?.Value ?? UserLocal, Name: label),
+                BooleanColumn => new Typed(source, Kind.Boolean, Name: label),
+                ChoiceColumn or StateColumn or StatusColumn =>
+                    new Typed(source, Kind.Option, Options: (ChoiceColumnBase)column, Name: label),
                 _ => throw Refuse($"reads the column {label} of type {column.AttributeType}, which a calculated column cannot use"),
             };
         }
 
         /// <summary>The parent table a lookup of the column's own table points to: a lookup with a single target, not a Customer one.</summary>
-        private EntityMetadata Parent(string lookup)
+        private TableDefinition Parent(string lookup)
         {
             var column = entity.Attributes?.FirstOrDefault(a => a.LogicalName == lookup)
                 ?? throw Refuse($"reads a parent record through '{lookup}', which is not a column of '{entity.LogicalName}'");
-            if (column is not LookupAttributeMetadata l || l.AttributeType is not (null or AttributeTypeCode.Lookup))
+            if (column is not LookupColumn l || l.AttributeType is not (null or ColumnTypeCode.Lookup))
                 throw Refuse($"reads a parent record through '{lookup}', which is not a lookup to one table ({column.AttributeType})");
             if (l.Targets is not [var target])
                 throw Refuse($"reads a parent record through '{lookup}', which can point to several tables");
@@ -230,7 +233,7 @@ internal static class CalculatedTranslator
         /// A calculated column of the parent record reads only its own record, directly or through its own calculated columns (two
         /// tables at most).
         /// </summary>
-        private void OwnRecordOnly(EntityMetadata parent, AttributeMetadata column, ComputedDefinition definition)
+        private void OwnRecordOnly(TableDefinition parent, ColumnDefinition column, ComputedDefinition definition)
         {
             foreach (var source in definition.Sources)
             {
@@ -242,7 +245,7 @@ internal static class CalculatedTranslator
             }
         }
 
-        private static string KindOf(AttributeMetadata column) => column.SourceType == ComputedColumnRules.Formula ? "formula" : "calculated";
+        private static string KindOf(ColumnDefinition column) => column.SourceType == ComputedColumnRules.Formula ? "formula" : "calculated";
 
         private Typed Arithmetic(string op, IReadOnlyList<ValueExpr> operands)
         {
@@ -276,7 +279,7 @@ internal static class CalculatedTranslator
                 Expect(name, args, 0, "a whole number", Kind.Whole);
                 Expect(name, args, 1, "a date", Kind.Date);
                 // A Date only value is a date without a time: SQL Server cannot add hours to it (final review I2).
-                if (shift == "HOURS" && args[1].Behavior == DateTimeBehavior.DateOnly.Value)
+                if (shift == "HOURS" && args[1].Behavior == DateOnly)
                     throw Refuse($"uses {name} on a date only value{(args[1].Name is { } label ? $" ({label})" : "")}: hours can only be added to or subtracted from a date and time");
                 return new Typed(new ComputedExpr.Function(name, args.Select(a => a.Expr).ToList()), Kind.Date, args[1].Behavior);
             }
@@ -377,7 +380,7 @@ internal static class CalculatedTranslator
         private static bool IsEmptyConstant(Typed value) => value.Expr is ComputedExpr.Literal { Value: null };
 
         /// <summary>An option value literal is one of the choices of <paramref name="column"/>.</summary>
-        private bool CheckOption(EnumAttributeMetadata column, Typed value, string what)
+        private bool CheckOption(ChoiceColumnBase column, Typed value, string what)
         {
             if (value.Expr is not ComputedExpr.Literal { Value: int option })
                 throw Refuse($"compares {what} with {Describe(value)}, not an option value");

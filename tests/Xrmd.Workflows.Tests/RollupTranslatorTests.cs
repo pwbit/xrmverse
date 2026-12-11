@@ -5,6 +5,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Rollup;
 using Xrmd.Workflows.Xaml;
 using static Xrmd.Metadata.Computed.ComputedExpr;
@@ -18,15 +19,15 @@ namespace Xrmd.Workflows.Tests;
 /// </summary>
 public class RollupTranslatorTests
 {
-    private const string Order = "xrmv_calcorder";
-    private const string OrderRelationship = "xrmv_calcorder_AccountId_account";
-    private const string OrderLink = "xrmv_calcorder.xrmv_accountid.xrmv_calcorder_AccountId_account";
-    private const string OrderKey = "relatedlinked_xrmv_calcorder_AccountId_account#xrmv_accountid#xrmv_calcorder#Temp";
+    internal const string Order = "xrmv_calcorder";
+    internal const string OrderRelationship = "xrmv_calcorder_AccountId_account";
+    internal const string OrderLink = "xrmv_calcorder.xrmv_accountid.xrmv_calcorder_AccountId_account";
+    internal const string OrderKey = "relatedlinked_xrmv_calcorder_AccountId_account#xrmv_accountid#xrmv_calcorder#Temp";
 
-    private static string Real(string column) =>
+    internal static string Real(string column) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "rollup", "real", $"account-{column}.xaml"));
 
-    private static string Fixture(string name) =>
+    internal static string Fixture(string name) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "rollup", name + ".xaml"));
 
     private static readonly string[] RealColumns = ["xrmv_ordertotal", "xrmv_ordercount", "xrmv_lastorder", "xrmv_treebudget",
@@ -43,7 +44,7 @@ public class RollupTranslatorTests
     }
 
     /// <summary>The tables and relationships of the parity export, as far as the definitions read them.</summary>
-    private sealed class Model
+    internal sealed class Model
     {
         public Dictionary<string, EntityMetadata> Tables { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, OneToManyRelationshipMetadata> Relationships { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -94,7 +95,7 @@ public class RollupTranslatorTests
         }
     }
 
-    private static T Rollup<T>(T attribute, string xaml) where T : AttributeMetadata
+    internal static T Rollup<T>(T attribute, string xaml) where T : AttributeMetadata
     {
         attribute.SourceType = RollupColumns.Rollup;
         ComputedColumnRules.SetFormula(attribute, xaml);
@@ -221,7 +222,7 @@ public class RollupTranslatorTests
         tree.SourceFilter.Should().BeNull();
     }
 
-    private static string Designer(string column) =>
+    internal static string Designer(string column) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "rollup", "real", "designer", $"account-{column}.xaml"));
 
     [Fact]

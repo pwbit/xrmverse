@@ -11,7 +11,7 @@ namespace Xrmd.Query.Sql;
 
 /// <summary>
 /// Translates the definition of the computed column <paramref name="column"/> of <paramref name="table"/> (an
-/// <see cref="IComputedColumns"/> called at the SDK edge, <c>Sdk/SdkQueryCallbacks</c>).
+/// <see cref="IComputedColumns"/> called on the model; S.2h1a, Decision 2).
 /// </summary>
 /// <exception cref="XrmdValidationException">The definition is not valid.</exception>
 internal delegate ComputedDefinition ComputedTranslation(TableDefinition table, ColumnDefinition column);

@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Xml;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Workflows.Xaml;
 
 namespace Xrmd.Workflows.Rollup;
@@ -31,8 +31,8 @@ public sealed class RollupColumnsService : IRollupColumns
     private sealed record Parsed(RollupXaml? Definition, string? Error, XamlRollupConditionException? Condition);
 
     /// <inheritdoc/>
-    public RollupDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-        Func<string, OneToManyRelationshipMetadata?> relationships)
+    public RollupDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+        Func<string, OneToManyRelationship?> relationships)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
@@ -41,16 +41,16 @@ public sealed class RollupColumnsService : IRollupColumns
         return RollupTranslator.Translate(entity, attribute, Parse(entity, attribute), entities, relationships);
     }
 
-    private static string Key(EntityMetadata entity, AttributeMetadata attribute) => $"'{entity.LogicalName}.{attribute.LogicalName}'";
+    private static string Key(TableDefinition entity, ColumnDefinition attribute) => $"'{entity.LogicalName}.{attribute.LogicalName}'";
 
     /// <summary>The parsed definition of a column, from the cache when its text was read before.</summary>
-    private RollupXaml Parse(EntityMetadata entity, AttributeMetadata attribute)
+    private RollupXaml Parse(TableDefinition entity, ColumnDefinition attribute)
     {
         var xaml = ComputedColumnRules.FormulaOf(attribute);
         if (string.IsNullOrWhiteSpace(xaml))
             throw new XrmdValidationException($"The rollup column {Key(entity, attribute)} has no FormulaDefinition.");
 
-        var key = (entity.LogicalName, attribute.LogicalName, xaml);
+        var key = (entity.LogicalName!, attribute.LogicalName!, xaml);
         if (!_parsed.TryGetValue(key, out var parsed))
         {
             Interlocked.Increment(ref _parses);

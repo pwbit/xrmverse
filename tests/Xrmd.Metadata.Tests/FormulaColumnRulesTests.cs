@@ -4,6 +4,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Calculated;
 
@@ -101,10 +102,10 @@ public class FormulaColumnRulesTests
     {
         private readonly CalculatedColumns _inner = new(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance);
 
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
             _inner.Translate(entity, attribute, entities);
 
-        public ComputedDefinition Check(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
+        public ComputedDefinition Check(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
             throw new XrmdValidationException("too complex");
     }
 

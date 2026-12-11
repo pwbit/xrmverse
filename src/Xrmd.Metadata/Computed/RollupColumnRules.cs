@@ -20,7 +20,8 @@ public static partial class RollupColumnRules
     /// The translated definition of <paramref name="rollup"/>, a published column of <paramref name="table"/> held by
     /// <paramref name="store"/> (S.2e4a, Decision 4): the translator finds the tables with <see cref="IMetadataStore.GetTable(string)"/>
     /// and a one-to-many relationship by its SchemaName (exact, else in any case). The store's definitions are never changed once
-    /// published, so the translator gets their cached views and its cache by (entity, attribute, text) holds across calls.
+    /// published, so the translator gets them themselves (S.2h1a, Decision 5) and its cache by (entity, attribute, text) holds across
+    /// calls.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 with the rollup error code of the refused shape.</exception>
     /// <exception cref="XrmdValidationException">The definition is not valid.</exception>
@@ -30,7 +31,7 @@ public static partial class RollupColumnRules
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(rollup);
-        return rollups.TranslatePublished(table, rollup, store.GetTable, name =>
+        return rollups.Translate(table, rollup, store.GetTable, name =>
             store.GetRelationshipDefinition(name) as OneToManyRelationship
             ?? store.GetOneToManyDefinitions().FirstOrDefault(r => string.Equals(r.SchemaName, name, StringComparison.OrdinalIgnoreCase)));
     }
@@ -152,7 +153,7 @@ public static partial class RollupColumnRules
                 RollupDefinition definition;
                 try
                 {
-                    definition = rollups.TranslatePublished(table, column, FindTable, relationships);
+                    definition = rollups.Translate(table, column, FindTable, relationships);
                 }
                 catch (Exception ex) when (ex is XrmdValidationException or XrmdFaultException)
                 {

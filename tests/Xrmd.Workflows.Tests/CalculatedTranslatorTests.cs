@@ -5,6 +5,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Calculated;
 using Xrmd.Workflows.Xaml;
 using static Xrmd.Metadata.Computed.ComputedExpr;
@@ -18,25 +19,25 @@ namespace Xrmd.Workflows.Tests;
 /// </summary>
 public class CalculatedTranslatorTests
 {
-    private const string Order = "xrmv_calcorder";
+    internal const string Order = "xrmv_calcorder";
 
-    private static string Xaml(string name) =>
+    internal static string Xaml(string name) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "calculated", name + ".xaml"));
 
-    private static string RealWorkflow(string prefix) =>
+    internal static string RealWorkflow(string prefix) =>
         File.ReadAllText(Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "workflows", "real"), prefix + "-*.xaml").Single());
 
-    private static void Set(object target, string property, object? value) =>
+    internal static void Set(object target, string property, object? value) =>
         target.GetType().GetProperty(property)!.GetSetMethod(nonPublic: true)!.Invoke(target, [value]);
 
-    private static T Calculated<T>(T attribute, string xaml) where T : AttributeMetadata
+    internal static T Calculated<T>(T attribute, string xaml) where T : AttributeMetadata
     {
         attribute.SourceType = 1;
         ComputedColumnRules.SetFormula(attribute, xaml);
         return attribute;
     }
 
-    private static OptionSetMetadata Options(params int[] values) =>
+    internal static OptionSetMetadata Options(params int[] values) =>
         new(new OptionMetadataCollection(values.Select(v => new OptionMetadata(new Label(), v)).ToList()));
 
     private static EntityMetadata Table(string name, params AttributeMetadata[] attributes)
@@ -47,7 +48,7 @@ public class CalculatedTranslatorTests
     }
 
     /// <summary>The simple columns of <c>xrmv_calcorder</c> the fixtures read.</summary>
-    private static List<AttributeMetadata> OrderColumns() =>
+    internal static List<AttributeMetadata> OrderColumns() =>
     [
         new StringAttributeMetadata { LogicalName = "xrmv_name", MaxLength = 100 },
         new MoneyAttributeMetadata { LogicalName = "xrmv_amount" },
@@ -60,7 +61,7 @@ public class CalculatedTranslatorTests
     ];
 
     /// <summary>A model: <c>xrmv_calcorder</c> with <paramref name="extra"/> columns, and <c>account</c> with <paramref name="accountExtra"/>.</summary>
-    private sealed class Model
+    internal sealed class Model
     {
         public Dictionary<string, EntityMetadata> Tables { get; } = new(StringComparer.Ordinal);
 
@@ -193,7 +194,7 @@ public class CalculatedTranslatorTests
     // ---- chains ------------------------------------------------------------------------------------------------------
 
     /// <summary>chained.xaml with its target and the calculated column it reads renamed: <paramref name="target"/> = <paramref name="source"/> / 2.</summary>
-    private static string Chain(string target, string source) =>
+    internal static string Chain(string target, string source) =>
         Xaml("chained").Replace("xrmv_double", target).Replace("\"xrmv_total\"", $"\"{source}\"");
 
     [Fact]
@@ -208,7 +209,7 @@ public class CalculatedTranslatorTests
     }
 
     /// <summary>xrmv_c1 reads xrmv_c2 ... xrmv_c{n} reads xrmv_amount: a chain of <paramref name="n"/> calculated columns.</summary>
-    private static Model ChainOf(int n)
+    internal static Model ChainOf(int n)
     {
         var columns = Enumerable.Range(1, n).Select(i => (AttributeMetadata)Calculated(new DecimalAttributeMetadata { LogicalName = $"xrmv_c{i}", Precision = 2 },
             Chain($"xrmv_c{i}", i == n ? "xrmv_amount" : $"xrmv_c{i + 1}"))).ToList();
@@ -240,7 +241,7 @@ public class CalculatedTranslatorTests
     }
 
     /// <summary>concat-related.xaml as a column of <c>account</c> reading its own parent account (<c>parentaccountid</c>).</summary>
-    private static string AccountReadingItsParent() => Xaml("concat-related")
+    internal static string AccountReadingItsParent() => Xaml("concat-related")
         .Replace("xrmv_calcorder", "account").Replace("related_xrmv_accountid#account", "related_parentaccountid#account")
         .Replace("\"xrmv_name\"", "\"name\"").Replace("xrmv_label", "xrmv_pcalc");
 
@@ -260,7 +261,7 @@ public class CalculatedTranslatorTests
 
     // ---- calculated columns reading formula columns (plan 2.12c: Learn advises against it but allows it) ---------------------
 
-    private static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
+    internal static T Formula<T>(T attribute, string formula) where T : AttributeMetadata
     {
         attribute.SourceType = ComputedColumnRules.Formula;
         ComputedColumnRules.SetFormula(attribute, formula);
@@ -281,7 +282,7 @@ public class CalculatedTranslatorTests
     /// xrmv_c1 ... xrmv_c{calculated} (calculated, each reading the next) then xrmv_f1 ... xrmv_f{formulas} (formula, the last reading
     /// xrmv_quantity).
     /// </summary>
-    private static Model MixedChainOf(int calculated, int formulas)
+    internal static Model MixedChainOf(int calculated, int formulas)
     {
         var columns = Enumerable.Range(1, calculated).Select(i => (AttributeMetadata)Calculated(
             new DecimalAttributeMetadata { LogicalName = $"xrmv_c{i}", Precision = 2 },
@@ -358,7 +359,7 @@ public class CalculatedTranslatorTests
 
     // ---- empty constants and date-only hours (final review I2: refused at definition, K6) ------------------------------------
 
-    private static PicklistAttributeMetadata Tier() =>
+    internal static PicklistAttributeMetadata Tier() =>
         new() { LogicalName = "xrmv_tier", OptionSet = Options(100000000, 100000001, 100000002) };
 
     [Fact]

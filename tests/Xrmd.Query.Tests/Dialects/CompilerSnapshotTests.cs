@@ -8,6 +8,7 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Query.FetchXml;
 using Xrmd.Query.Model;
@@ -45,7 +46,7 @@ public sealed class CompilerSnapshotTests
             return this;
         }
 
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
             _bodies.TryGetValue($"{entity.LogicalName}.{attribute.LogicalName}", out var body)
                 ? new ComputedDefinition(body, [], entity.LogicalName == "xrmv_rollacct" ? 1 : 0)
                 : throw new XrmdValidationException($"No definition for '{entity.LogicalName}.{attribute.LogicalName}'.");

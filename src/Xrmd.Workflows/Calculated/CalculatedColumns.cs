@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Xml;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Query.Sql;
 using Xrmd.Workflows.Formula;
 using Xrmd.Workflows.Xaml;
@@ -33,7 +33,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
     private sealed record Parsed(WorkflowDefinition? Definition, string? Error);
 
     /// <inheritdoc/>
-    public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities)
+    public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities)
     {
         ArgumentNullException.ThrowIfNull(entity);
         ArgumentNullException.ThrowIfNull(attribute);
@@ -46,7 +46,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
     /// A formula column is also compiled to the SQL a query reading it would hold (<see cref="FormulaSqlCheck"/>), refused when it
     /// is too large or nests too deeply (plan 2.12c, final review C1, I1).
     /// </remarks>
-    public ComputedDefinition Check(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities)
+    public ComputedDefinition Check(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities)
     {
         var definition = Translate(entity, attribute, entities);
         if (attribute.SourceType == ComputedColumnRules.Formula)
@@ -54,7 +54,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
         return definition;
     }
 
-    private static string Key(EntityMetadata entity, AttributeMetadata attribute) => $"{entity.LogicalName}.{attribute.LogicalName}";
+    private static string Key(TableDefinition entity, ColumnDefinition attribute) => $"{entity.LogicalName}.{attribute.LogicalName}";
 
     /// <summary>
     /// Translates one column, calculated (<c>SourceType</c> 1, XAML) or formula (<c>SourceType</c> 3, Power Fx). <paramref name="chain"/>
@@ -65,7 +65,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
     /// chain length and kind of chain, so that a column read several times (by one formula, or by several columns of the chain) is
     /// translated once (final review C1: a chain whose links read the previous one 4 times was translated 4^n times).
     /// </summary>
-    private ComputedDefinition Resolve(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
+    private ComputedDefinition Resolve(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
         ImmutableArray<string> chain, string? root, bool formulas,
         Dictionary<(string Column, int Length, bool Formulas), ComputedDefinition> resolved)
     {
@@ -74,7 +74,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
         root ??= isFormula ? "formula" : "calculated";
         formulas |= isFormula;
 
-        ComputedDefinition Nested(EntityMetadata e, AttributeMetadata a)
+        ComputedDefinition Nested(TableDefinition e, ColumnDefinition a)
         {
             var next = Key(e, a);
             var mixed = formulas || a.SourceType == ComputedColumnRules.Formula;
@@ -123,32 +123,32 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
     /// The CLR type a definition writes as the <c>TargetType</c> of the steps that compute a column of the type of
     /// <paramref name="attribute"/> (2.12a parity export); null for a type that cannot be calculated.
     /// </summary>
-    public static string? TargetTypeOf(AttributeMetadata attribute) => attribute switch
+    public static string? TargetTypeOf(ColumnDefinition attribute) => attribute switch
     {
-        StringAttributeMetadata => "System.String",
-        IntegerAttributeMetadata => "System.Int32",
-        DecimalAttributeMetadata => "System.Decimal",
-        MoneyAttributeMetadata => "Microsoft.Xrm.Sdk.Money",
-        BooleanAttributeMetadata => "System.Boolean",
-        DateTimeAttributeMetadata => "System.DateTime",
-        PicklistAttributeMetadata => "Microsoft.Xrm.Sdk.OptionSetValue",
+        TextColumn => "System.String",
+        IntegerColumn => "System.Int32",
+        DecimalColumn => "System.Decimal",
+        MoneyColumn => "Microsoft.Xrm.Sdk.Money",
+        BooleanColumn => "System.Boolean",
+        DateTimeColumn => "System.DateTime",
+        ChoiceColumn => "Microsoft.Xrm.Sdk.OptionSetValue",
         _ => null,
     };
 
     /// <summary>The parsed definition of a column, from the cache when its text was read before.</summary>
-    private WorkflowDefinition Parse(EntityMetadata entity, AttributeMetadata attribute)
+    private WorkflowDefinition Parse(TableDefinition entity, ColumnDefinition attribute)
     {
         var xaml = ComputedColumnRules.FormulaOf(attribute);
         if (string.IsNullOrWhiteSpace(xaml))
             throw new XrmdValidationException($"The calculated column '{Key(entity, attribute)}' has no FormulaDefinition.");
 
         var type = TargetTypeOf(attribute);
-        var key = (entity.LogicalName, attribute.LogicalName, type, xaml);
+        var key = (entity.LogicalName!, attribute.LogicalName!, type, xaml);
         if (!_parsed.TryGetValue(key, out var parsed))
         {
             try
             {
-                parsed = new Parsed(XamlWorkflowParser.ParseCalculated(xaml, entity.LogicalName, attribute.LogicalName, type), null);
+                parsed = new Parsed(XamlWorkflowParser.ParseCalculated(xaml, entity.LogicalName!, attribute.LogicalName!, type), null);
             }
             catch (Exception ex) when (IsDefinitionError(ex))
             {
@@ -168,7 +168,7 @@ public sealed class CalculatedColumns(ISqlDialect dialect) : IComputedColumns
     private static bool IsDefinitionError(Exception ex) =>
         ex is XamlWorkflowException or XmlException or FormatException or OverflowException or ArgumentException or InvalidOperationException;
 
-    private static XrmdValidationException Invalid(EntityMetadata entity, AttributeMetadata attribute, string reason, Exception? inner)
+    private static XrmdValidationException Invalid(TableDefinition entity, ColumnDefinition attribute, string reason, Exception? inner)
     {
         var message = $"The calculated column '{Key(entity, attribute)}' has a definition that is not valid: {XamlWorkflowParser.Clip(reason.TrimEnd('.'), 600)}.";
         return inner is null ? new XrmdValidationException(message) : new XrmdValidationException(message, inner);

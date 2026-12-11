@@ -7,7 +7,6 @@ using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Model.Metadata;
-using Xrmd.Query.Sdk;
 
 namespace Xrmd.Query.Sql;
 
@@ -101,7 +100,9 @@ public sealed partial class RollupSql(IMetadataStore store, ISqlDialect dialect,
             _table = table;
             _rollup = rollup;
             _definition = definition;
-            _computed = new ComputedSql(_parameters, store.GetTable, SdkQueryCallbacks.Published(computed ?? new NoComputedColumns(), store), dialect);
+            // The store's own tables and columns reach the translator (S.2h1a, Decision 2).
+            var translator = computed ?? new NoComputedColumns();
+            _computed = new ComputedSql(_parameters, store.GetTable, (t, c) => translator.Translate(t, c, store.GetTable), dialect);
             _kind = rollup switch
             {
                 IntegerColumn => Kind.Whole,
@@ -463,5 +464,15 @@ public sealed partial class RollupSql(IMetadataStore store, ISqlDialect dialect,
             Parameter("@id", id);
             return new RollupCommand(sql.ToString(), _parameters.All);
         }
+    }
+
+    /// <summary>
+    /// Refuses every calculated column: used when the server has no calculated column translator (S.2h1a, Decision 2).
+    /// </summary>
+    private sealed class NoComputedColumns : IComputedColumns
+    {
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
+            throw new XrmdValidationException(
+                $"The column '{entity.LogicalName}.{attribute.LogicalName}' is calculated, and calculated columns are not available on this server.");
     }
 }

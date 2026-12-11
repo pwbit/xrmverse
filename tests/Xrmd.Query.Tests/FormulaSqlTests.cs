@@ -4,6 +4,7 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata.Computed;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Query.Model;
 using Xrmd.Query.Sql;
 using static Xrmd.Metadata.Computed.ComputedExpr;
@@ -34,8 +35,8 @@ public sealed class FormulaSqlTests
             return this;
         }
 
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
-            _bodies.TryGetValue(attribute.LogicalName, out var body)
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
+            _bodies.TryGetValue(attribute.LogicalName!, out var body)
                 ? new ComputedDefinition(body, [], 0)
                 : throw new XrmdValidationException($"No definition for '{entity.LogicalName}.{attribute.LogicalName}'.");
     }

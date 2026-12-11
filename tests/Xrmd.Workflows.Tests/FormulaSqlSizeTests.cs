@@ -6,6 +6,7 @@ using Xrmd.Query;
 using Xrmd.Query.Model;
 using Xrmd.Query.Sql;
 using Xrmd.Query.Tests;
+using Xrmd.Tests.Shared;
 using Xrmd.Workflows.Calculated;
 
 namespace Xrmd.Workflows.Tests;
@@ -17,9 +18,10 @@ namespace Xrmd.Workflows.Tests;
 /// chained formula column) is computed once, so that the SQL grows with the formula, not exponentially; and no expression nests
 /// <c>CASE</c> (<c>COALESCE</c>, <c>IIF</c> and <c>NULLIF</c> count as one) more than 10 deep (SQL Server error 125).
 /// </summary>
+[Collection(nameof(FormulaSqlSizeTests))]
 public sealed class FormulaSqlSizeTests
 {
-    private const string Order = "xrmv_fxorder";
+    internal const string Order = "xrmv_fxorder";
 
     /// <summary>A compilation that takes longer is taken as a blow-up (the shapes below compile in milliseconds).</summary>
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
@@ -28,8 +30,15 @@ public sealed class FormulaSqlSizeTests
 
     private readonly CalculatedColumns _computed = new(Xrmd.Abstractions.Storage.SqlServer.SqlServerDialect.Instance);
 
-    private static void Define(string column, string formula) =>
+    /// <summary>
+    /// Sets the formula of <paramref name="column"/> on the SDK fixture and on its model: a query compilation hands the translator
+    /// the store's model itself (S.2h1a, Decision 5), and the SDK calls of these tests convert the fixture.
+    /// </summary>
+    private static void Define(string column, string formula)
+    {
         ComputedColumnRules.SetFormula(TestMetadata.Attribute(Order, column), formula);
+        ComputedColumnRules.SetFormula(TestMetadata.Instance.GetTable(Order)!.Attributes!.Single(a => a.LogicalName == column), formula);
+    }
 
     /// <summary>The SQL of a query reading <paramref name="column"/> with the formula <paramref name="formula"/>, within <see cref="Limit"/>.</summary>
     private string Sql(string column, string? formula = null)
@@ -102,7 +111,7 @@ public sealed class FormulaSqlSizeTests
     // ---- C1: SQL grows with the formula ------------------------------------------------------------------------------
 
     /// <summary><c>If(If(…(x = x, x) = x, x) …)</c>: the blank-safe <c>=</c> of two nullable values, nested <paramref name="depth"/> deep.</summary>
-    private static string NestedIfEqual(int depth)
+    internal static string NestedIfEqual(int depth)
     {
         var formula = "If(xrmv_amount=xrmv_amount,xrmv_amount)";
         for (var i = 1; i < depth; i++) formula = $"If({formula}=xrmv_amount,xrmv_amount)";
@@ -179,7 +188,7 @@ public sealed class FormulaSqlSizeTests
     // ---- I1: CASE nested at most 10 deep ---------------------------------------------------------------------------------
 
     /// <summary><c>If(qty > n-1, If(qty > n-2, … If(qty > 0, 0, 1) …, 1), 1)</c> with <paramref name="depth"/> nested <c>If</c>.</summary>
-    private static string NestedIf(int depth, string inner = "0", string otherwise = "1")
+    internal static string NestedIf(int depth, string inner = "0", string otherwise = "1")
     {
         var formula = $"If(xrmv_qty>0,{inner},{otherwise})";
         for (var i = 1; i < depth; i++) formula = $"If(xrmv_qty>{i},{formula},{otherwise})";

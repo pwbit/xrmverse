@@ -1,6 +1,6 @@
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Tests.Shared;
 
@@ -29,7 +29,7 @@ internal sealed class FakeComputedColumns : IComputedColumns
     private readonly Dictionary<string, (string Message, string? Formula)> _failures = new(StringComparer.Ordinal);
 
     /// <summary>The configured definition, its mask computed from its sources as a translator does; throws for an unconfigured column.</summary>
-    public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities)
+    public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities)
     {
         var key = $"{entity.LogicalName}.{attribute.LogicalName}";
         if (_failures.TryGetValue(key, out var failure) && (failure.Formula is null || failure.Formula == ComputedColumnRules.FormulaOf(attribute)))

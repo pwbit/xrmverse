@@ -9,8 +9,10 @@ namespace Xrmd.Metadata.Computed;
 /// The SDK twins of <see cref="ComputedColumnRules"/> (S.2b2; removed with the SDK view, S.2i). The helpers that change their argument
 /// (<see cref="ApplyMask(EntityMetadata, AttributeMetadata, Func{string, EntityMetadata?}, IComputedColumns?)"/>,
 /// <see cref="WithoutMask(AttributeMetadata)"/>, <see cref="SetFormula(AttributeMetadata, string?)"/>) keep their SDK bodies, and so do
-/// the reads that run for every column or every translation (<see cref="IsComputed(AttributeMetadata?)"/>,
-/// <see cref="SourceTypeMask(EntityMetadata, ComputedDefinition, Func{string, EntityMetadata?})"/>): they do not convert.
+/// the plain reads (<see cref="IsComputed(AttributeMetadata?)"/>,
+/// <see cref="SourceTypeMask(EntityMetadata, ComputedDefinition, Func{string, EntityMetadata?})"/>); no translation calls the SDK
+/// <c>SourceTypeMask</c> any more, it stays for its test callers (S.2h1a, Decision 7). Only the translation <c>ApplyMask</c> asks for
+/// is made on a fresh model (S.2h1a, Decision 2).
 /// </summary>
 public static partial class ComputedColumnRules
 {
@@ -43,13 +45,23 @@ public static partial class ComputedColumnRules
     }
 
     /// <summary>The SDK twin of <see cref="ApplyMask(TableDefinition, ColumnDefinition, Func{string, TableDefinition?}, IComputedColumns?)"/>.</summary>
+    /// <remarks>
+    /// The translator gets a fresh model of <paramref name="entity"/> and <paramref name="a"/>, and of each table
+    /// <paramref name="entities"/> finds, once per call; the mask is written into <paramref name="a"/> (S.2h1a, Decision 2).
+    /// </remarks>
     public static void ApplyMask(EntityMetadata entity, AttributeMetadata a, Func<string, EntityMetadata?> entities, IComputedColumns? computed)
     {
         if (a.GetType().GetProperty("SourceTypeMask") is null) return;
         if (!IsComputed(a)) { SetMask(a, 0); return; }
         try
         {
-            SetMask(a, computed?.Translate(entity, a, entities).SourceTypeMask);
+            if (computed is null)
+            {
+                SetMask(a, null);
+                return;
+            }
+            var (table, column) = SdkTwin.FreshModel(entity, a);
+            SetMask(a, computed.Translate(table, column, SdkTwin.Memo(entities, (entity, table))).SourceTypeMask);
         }
         catch (XrmdValidationException)
         {

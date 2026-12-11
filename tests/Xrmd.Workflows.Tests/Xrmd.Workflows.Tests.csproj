@@ -35,6 +35,8 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\GoldenXaml.cs" Link="Shared\GoldenXaml.cs" />
+    <Compile Include="..\Shared\SdkComputedTestCalls.cs" Link="Shared\SdkComputedTestCalls.cs" />
+    <Compile Include="..\Shared\SdkComputedTestCalls.Formula.cs" Link="Shared\SdkComputedTestCalls.Formula.cs" />
     <!-- The metadata of the Query tests: FormulaSqlSizeTests compiles formula columns of xrmv_fxorder to SQL. -->
     <Compile Include="..\Xrmd.Query.Tests\TestMetadata.cs" Link="Shared\TestMetadata.cs" />
     <None Include="..\fixtures\workflows\*.xaml" LinkBase="fixtures\workflows" CopyToOutputDirectory="PreserveNewest" />

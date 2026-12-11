@@ -35,7 +35,7 @@ public sealed class ComputedSqlTests
             return this;
         }
 
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
             _bodies.TryGetValue($"{entity.LogicalName}.{attribute.LogicalName}", out var body)
                 ? new ComputedDefinition(body, [], 0)
                 : throw new XrmdValidationException($"No definition for '{entity.LogicalName}.{attribute.LogicalName}'.");

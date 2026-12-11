@@ -2,6 +2,7 @@ using FluentAssertions;
 using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Metadata.Tests;
 
@@ -16,8 +17,8 @@ public class ComputedOrderTests
     /// <summary>Each calculated column reads the columns <see cref="Reads"/> gives for it.</summary>
     private sealed class FakeComputed(Dictionary<string, string[]> reads) : IComputedColumns
     {
-        public ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities) =>
-            new(new ComputedExpr.Literal(null), [.. reads[attribute.LogicalName].Select(c => new ComputedExpr.Column(null, c))], 1);
+        public ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities) =>
+            new(new ComputedExpr.Literal(null), [.. reads[attribute.LogicalName!].Select(c => new ComputedExpr.Column(null, c))], 1);
     }
 
     private static AttributeMetadata Calculated(string name) =>

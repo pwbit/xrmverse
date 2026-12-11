@@ -3,7 +3,6 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata.Computed;
 using Xrmd.Model.Metadata;
-using Xrmd.Query.Sdk;
 
 namespace Xrmd.Query.Sql;
 
@@ -22,7 +21,7 @@ public static partial class FormulaSqlCheck
     /// <param name="computed">Translates the column and the computed columns it reads.</param>
     /// <param name="dialect">The SQL the column is compiled in (plan 2.7a).</param>
     /// <exception cref="XrmdValidationException">The SQL of the column is too large, holds too many applies or nests too deeply.</exception>
-    /// <remarks>Each table is passed to <paramref name="computed"/> as a fresh SDK conversion, once per call: the tables may still change.</remarks>
+    /// <remarks>The tables are passed to <paramref name="computed"/> as they are (S.2h1a, Decision 2).</remarks>
     public static void Check(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities, IComputedColumns computed,
         ISqlDialect dialect)
     {
@@ -30,7 +29,7 @@ public static partial class FormulaSqlCheck
         ArgumentNullException.ThrowIfNull(attribute);
         ArgumentNullException.ThrowIfNull(entities);
         ArgumentNullException.ThrowIfNull(computed);
-        Run(entity, attribute, entities, SdkQueryCallbacks.Fresh(computed, entities), dialect);
+        Run(entity, attribute, entities, (table, column) => computed.Translate(table, column, entities), dialect);
     }
 
     /// <summary><see cref="Check(TableDefinition, ColumnDefinition, Func{string, TableDefinition?}, IComputedColumns, ISqlDialect)"/> with a translation of the computed columns.</summary>

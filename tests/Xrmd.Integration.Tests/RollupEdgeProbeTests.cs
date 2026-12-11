@@ -506,11 +506,11 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     }
 
     /// <summary>
-    /// <see cref="RollupColumnRules.Definition"/> hands the translator the store's cached views (Review Focus 4): the table, its column,
-    /// the tables it finds and the one-to-many relationships it finds by SchemaName, in any case.
+    /// <see cref="RollupColumnRules.Definition"/> hands the translator the store's published definitions themselves (S.2h1a,
+    /// Decision 9): the table, its column, the tables it finds and the one-to-many relationships it finds by SchemaName, in any case.
     /// </summary>
     [Fact]
-    public async Task Definition_passes_the_published_views()
+    public async Task Definition_passes_the_published_definitions()
     {
         await using var kit = await CoreScenarioKit.StartAsync(fx, ownDatabase: true);
         await kit.RollupAsync();
@@ -521,15 +521,14 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
         var definition = RollupColumnRules.Definition(fake, kit.Store, table, column);
 
         definition.Should().BeSameAs(RecordingRollups.Answer);
-        var entity = kit.Store.GetEntity(Account)!;
-        fake.Entity.Should().BeSameAs(entity);
-        fake.Attribute.Should().BeSameAs(entity.Attributes.Single(a => a.LogicalName == Total));
-        fake.Entities!(Order).Should().BeSameAs(kit.Store.GetEntity(Order));
+        fake.Entity.Should().BeSameAs(table);
+        fake.Attribute.Should().BeSameAs(column);
+        fake.Entities!(Order).Should().BeSameAs(kit.Store.GetTable(Order));
         fake.Entities!("xrmv_nosuchtable").Should().BeNull();
-        var relationship = kit.Store.GetOneToManyRelationships()
+        var relationship = kit.Store.GetOneToManyDefinitions()
             .Single(r => r.ReferencingEntity == Order && r.ReferencedEntity == Account && r.ReferencingAttribute == "xrmv_accountid");
-        var name = relationship.SchemaName;
-        kit.Store.GetRelationship(name).Should().BeSameAs(relationship);
+        var name = relationship.SchemaName!;
+        kit.Store.GetRelationshipDefinition(name).Should().BeSameAs(relationship);
         fake.Relationships!(name).Should().BeSameAs(relationship);
         fake.Relationships!(name.ToUpperInvariant()).Should().BeSameAs(relationship);
         fake.Relationships!("xrmv_nosuchrelationship").Should().BeNull();
@@ -848,13 +847,13 @@ public sealed class RollupEdgeProbeTests(XrmdFixture fx)
     {
         public static readonly RollupDefinition Answer = new(RollupAggregate.Count, "xrmv_amount", null, null, null, []);
 
-        public EntityMetadata? Entity { get; private set; }
-        public AttributeMetadata? Attribute { get; private set; }
-        public Func<string, EntityMetadata?>? Entities { get; private set; }
-        public Func<string, OneToManyRelationshipMetadata?>? Relationships { get; private set; }
+        public TableDefinition? Entity { get; private set; }
+        public ColumnDefinition? Attribute { get; private set; }
+        public Func<string, TableDefinition?>? Entities { get; private set; }
+        public Func<string, OneToManyRelationship?>? Relationships { get; private set; }
 
-        public RollupDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-            Func<string, OneToManyRelationshipMetadata?> relationships)
+        public RollupDefinition Translate(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+            Func<string, OneToManyRelationship?> relationships)
         {
             (Entity, Attribute, Entities, Relationships) = (entity, attribute, entities, relationships);
             return Answer;

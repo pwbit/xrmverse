@@ -9,7 +9,6 @@ using Xrmd.Model.Metadata;
 using Xrmd.Model.Query;
 using Xrmd.Query.FetchXml;
 using Xrmd.Query.Model;
-using Xrmd.Query.Sdk;
 
 namespace Xrmd.Query.Sql;
 
@@ -114,12 +113,15 @@ public sealed class SqlQueryCompiler(IMetadataStore store, ISqlDialect dialect, 
 
         private ComputedTranslation? _translate;
 
-        /// <summary>The translation of the calculated columns of the store's tables (<see cref="Translator"/>, at the SDK edge).</summary>
-        /// <exception cref="XrmdValidationException">The server has no translator: calculated columns cannot be read.</exception>
-        private ComputedTranslation Translate => _translate ??= SdkQueryCallbacks.Published(Translator, store);
+        /// <summary>
+        /// The translation of the calculated columns of the store's tables (<see cref="Translator"/>): the store's own tables and
+        /// columns, the other tables as <c>store.GetTable</c> finds them (S.2h1a, Decision 2). The translator is read when the returned
+        /// translation is called, not here.
+        /// </summary>
+        private ComputedTranslation Translate => _translate ??= (table, column) => Translator.Translate(table, column, store.GetTable);
 
         /// <summary>The translator of calculated column definitions.</summary>
-        /// <exception cref="XrmdValidationException">The server has none: calculated columns cannot be read.</exception>
+        /// <exception cref="XrmdValidationException">The server has none: calculated columns cannot be read (thrown when a translation is called).</exception>
         private IComputedColumns Translator =>
             computed ?? throw new XrmdValidationException("Calculated columns are not available on this server.");
 

@@ -3,10 +3,10 @@ using System.Text;
 using Microsoft.PowerFx;
 using Microsoft.PowerFx.Syntax;
 using Microsoft.PowerFx.Types;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
+using Xrmd.Model.Metadata;
 using Xrmd.Workflows.Xaml;
 using static Xrmd.Workflows.Formula.FormulaFunctions;
 
@@ -84,8 +84,8 @@ internal static class FormulaTranslator
     /// which depends on the metadata passed in, runs on each call.
     /// </param>
     /// <exception cref="XrmdValidationException">The formula is not valid for the column.</exception>
-    public static ComputedDefinition Translate(EntityMetadata entity, AttributeMetadata attribute, string formula,
-        Func<string, EntityMetadata?> entities, Func<EntityMetadata, AttributeMetadata, ComputedDefinition> chained,
+    public static ComputedDefinition Translate(TableDefinition entity, ColumnDefinition attribute, string formula,
+        Func<string, TableDefinition?> entities, Func<TableDefinition, ColumnDefinition, ComputedDefinition> chained,
         FormulaCache? cache = null)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -148,16 +148,15 @@ internal static class FormulaTranslator
     }
 
     /// <summary>The types a formula column can have (Global Constraints); Money and Choice have their own texts.</summary>
-    private static void CheckColumnType(AttributeMetadata attribute, string where)
+    private static void CheckColumnType(ColumnDefinition attribute, string where)
     {
         switch (attribute)
         {
-            case MoneyAttributeMetadata:
+            case MoneyColumn:
                 throw new XrmdValidationException($"A formula column cannot be of type Money: {where}.");
-            case PicklistAttributeMetadata:
+            case ChoiceColumn:
                 throw new XrmdValidationException($"Choice formula columns are not supported yet: {where}.");
-            case StringAttributeMetadata or IntegerAttributeMetadata or DecimalAttributeMetadata or DoubleAttributeMetadata
-                or BooleanAttributeMetadata or DateTimeAttributeMetadata:
+            case TextColumn or IntegerColumn or DecimalColumn or DoubleColumn or BooleanColumn or DateTimeColumn:
                 return;
             default:
                 throw new XrmdValidationException($"A formula column cannot be of type {attribute.AttributeType}: {where}.");
@@ -210,7 +209,7 @@ internal static class FormulaTranslator
     /// is unique (F4); Currency columns as Decimal; with <paramref name="lookups"/>, each single-target lookup as the record of its
     /// target's columns (one level).
     /// </summary>
-    private static RecordType RecordOf(EntityMetadata entity, Func<string, EntityMetadata?> entities, bool lookups)
+    private static RecordType RecordOf(TableDefinition entity, Func<string, TableDefinition?> entities, bool lookups)
     {
         var record = RecordType.Empty();
         var displays = DisplayNames(entity);
@@ -221,7 +220,7 @@ internal static class FormulaTranslator
             if (type is null && lookups && SingleTarget(a) is { } target && entities(target) is { } parent)
             {
                 // A related record is named by the lookup's navigation property (Dataverse, Q1 2026-11-19, finding 5).
-                record = record.Add(NavigationOf(entity, (LookupAttributeMetadata)a), RecordOf(parent, entities, lookups: false));
+                record = record.Add(NavigationOf(entity, (LookupColumn)a), RecordOf(parent, entities, lookups: false));
                 continue;
             }
             if (type is null) continue;
@@ -233,13 +232,13 @@ internal static class FormulaTranslator
         return record;
     }
 
-    private static FormulaType? TypeOf(AttributeMetadata a) => a switch
+    private static FormulaType? TypeOf(ColumnDefinition a) => a switch
     {
-        StringAttributeMetadata or MemoAttributeMetadata => FormulaType.String,
-        IntegerAttributeMetadata or BigIntAttributeMetadata or DecimalAttributeMetadata or MoneyAttributeMetadata => FormulaType.Decimal,
-        DoubleAttributeMetadata => FormulaType.Number,
-        BooleanAttributeMetadata => FormulaType.Boolean,
-        DateTimeAttributeMetadata d => BehaviorOf(d) switch
+        TextColumn or MemoColumn => FormulaType.String,
+        IntegerColumn or BigIntColumn or DecimalColumn or MoneyColumn => FormulaType.Decimal,
+        DoubleColumn => FormulaType.Number,
+        BooleanColumn => FormulaType.Boolean,
+        DateTimeColumn d => BehaviorOf(d) switch
         {
             Behaviors.DateOnly => FormulaType.Date,
             Behaviors.TimeZoneIndependent => FormulaType.DateTimeNoTimeZone,
@@ -254,19 +253,19 @@ internal static class FormulaTranslator
     /// <paramref name="entity"/> when it carries them, otherwise the default: the SchemaName of a custom lookup, the logical name of a
     /// system one.
     /// </summary>
-    private static string NavigationOf(EntityMetadata entity, LookupAttributeMetadata lookup) =>
+    private static string NavigationOf(TableDefinition entity, LookupColumn lookup) =>
         EntityMetadataExtensions.ReferencingNavigationName(entity, lookup, entity.ManyToOneRelationships);
 
     /// <summary>The target of a lookup to one table (not a Customer or Owner lookup); null otherwise.</summary>
-    private static string? SingleTarget(AttributeMetadata a) =>
-        a is LookupAttributeMetadata { Targets: [var target] } l && l.AttributeType is null or AttributeTypeCode.Lookup ? target : null;
+    private static string? SingleTarget(ColumnDefinition a) =>
+        a is LookupColumn { Targets: [var target] } l && l.AttributeType is null or ColumnTypeCode.Lookup ? target : null;
 
-    private static string? DisplayOf(AttributeMetadata a) =>
+    private static string? DisplayOf(ColumnDefinition a) =>
         a.DisplayName?.UserLocalizedLabel?.Label is { Length: > 0 } user ? user
         : a.DisplayName?.LocalizedLabels?.FirstOrDefault(l => !string.IsNullOrEmpty(l.Label))?.Label;
 
     /// <summary>The display names of the columns of <paramref name="entity"/> that name one column and are no column's logical name.</summary>
-    private static Dictionary<string, string> DisplayNames(EntityMetadata entity)
+    private static Dictionary<string, string> DisplayNames(TableDefinition entity)
     {
         var attributes = entity.Attributes ?? [];
         var logicals = attributes.Select(a => a.LogicalName).Where(n => n is not null).ToHashSet(StringComparer.Ordinal);
@@ -274,7 +273,7 @@ internal static class FormulaTranslator
             .Where(a => a.LogicalName is not null && DisplayOf(a) is { } d && !logicals.Contains(d))
             .GroupBy(a => DisplayOf(a)!, StringComparer.Ordinal)
             .Where(g => g.Count() == 1)
-            .ToDictionary(g => g.Key, g => g.Single().LogicalName, StringComparer.Ordinal);
+            .ToDictionary(g => g.Key, g => g.Single().LogicalName!, StringComparer.Ordinal);
     }
 
     private static class Behaviors
@@ -289,7 +288,7 @@ internal static class FormulaTranslator
         };
     }
 
-    private static string BehaviorOf(DateTimeAttributeMetadata d) => d.DateTimeBehavior?.Value ?? Behaviors.UserLocal;
+    private static string BehaviorOf(DateTimeColumn d) => d.DateTimeBehavior?.Value ?? Behaviors.UserLocal;
 
     // ---- the translation -------------------------------------------------------------------------------------------------
 
@@ -325,8 +324,8 @@ internal static class FormulaTranslator
     /// <summary>A yes/no value as a condition: <paramref name="When"/> true only when it is true, <paramref name="Error"/> when it is an error.</summary>
     private readonly record struct Test(ComputedCondition When, ComputedCondition? Error);
 
-    private sealed class Context(EntityMetadata entity, AttributeMetadata attribute, Func<string, EntityMetadata?> entities,
-        Func<EntityMetadata, AttributeMetadata, ComputedDefinition> chained) : TexlFunctionalVisitor<Typed, object?>
+    private sealed class Context(TableDefinition entity, ColumnDefinition attribute, Func<string, TableDefinition?> entities,
+        Func<TableDefinition, ColumnDefinition, ComputedDefinition> chained) : TexlFunctionalVisitor<Typed, object?>
     {
         private readonly List<ComputedExpr.Column> _sources = [];
 
@@ -355,11 +354,11 @@ internal static class FormulaTranslator
         {
             var fits = attribute switch
             {
-                StringAttributeMetadata => value.Kind is Kind.Text,
-                IntegerAttributeMetadata or DecimalAttributeMetadata => value.Kind is Kind.Decimal,
-                DoubleAttributeMetadata => value.Kind is Kind.Float,
-                BooleanAttributeMetadata => value.Kind is Kind.Boolean,
-                DateTimeAttributeMetadata => value.Kind is Kind.Date,
+                TextColumn => value.Kind is Kind.Text,
+                IntegerColumn or DecimalColumn => value.Kind is Kind.Decimal,
+                DoubleColumn => value.Kind is Kind.Float,
+                BooleanColumn => value.Kind is Kind.Boolean,
+                DateTimeColumn => value.Kind is Kind.Date,
                 _ => false,
             };
             if (!fits)
@@ -447,14 +446,14 @@ internal static class FormulaTranslator
                 case [var lookupName, var name]:
                 {
                     // A related record is read through the lookup's navigation property (Dataverse refuses the logical name, Q1).
-                    var lookup = (AttributeMetadata?)(entity.Attributes ?? []).OfType<LookupAttributeMetadata>()
+                    var lookup = (ColumnDefinition?)(entity.Attributes ?? []).OfType<LookupColumn>()
                                      .FirstOrDefault(l => SingleTarget(l) is not null && NavigationOf(entity, l) == lookupName)
                                  ?? Find(entity, lookupName)
-                                 ?? (entity.Attributes ?? []).OfType<LookupAttributeMetadata>().FirstOrDefault(l =>
+                                 ?? (entity.Attributes ?? []).OfType<LookupColumn>().FirstOrDefault(l =>
                                      string.Equals(l.LogicalName, lookupName, StringComparison.OrdinalIgnoreCase)
                                      || string.Equals(l.SchemaName, lookupName, StringComparison.OrdinalIgnoreCase))
                                  ?? throw Refuse($"reads '{written}', but '{lookupName}' is not a column of '{entity.LogicalName}'");
-                    if (lookup is not LookupAttributeMetadata single)
+                    if (lookup is not LookupColumn single)
                         throw Refuse($"reads '{written}', but '{entity.LogicalName}.{lookup.LogicalName}' is not a lookup");
                     var target = SingleTarget(lookup)
                         ?? throw Refuse($"reads '{written}' through '{lookup.LogicalName}', a lookup that can point to several tables: " +
@@ -474,41 +473,41 @@ internal static class FormulaTranslator
         }
 
         /// <summary>A column of <paramref name="table"/> by logical name, or by a display name that names one column (F4).</summary>
-        private static AttributeMetadata? Find(EntityMetadata table, string name)
+        private static ColumnDefinition? Find(TableDefinition table, string name)
         {
             var attributes = table.Attributes ?? [];
             return attributes.FirstOrDefault(a => a.LogicalName == name)
                 ?? (DisplayNames(table).TryGetValue(name, out var logical) ? attributes.First(a => a.LogicalName == logical) : null);
         }
 
-        private Typed Column(EntityMetadata owner, AttributeMetadata column, string? lookup)
+        private Typed Column(TableDefinition owner, ColumnDefinition column, string? lookup)
         {
             var label = $"'{owner.LogicalName}.{column.LogicalName}'";
             if (lookup is null && column.LogicalName == attribute.LogicalName)
                 throw Refuse("reads itself");
-            if (column is MoneyAttributeMetadata { IsBaseCurrency: true })
+            if (column is MoneyColumn { IsBaseCurrency: true })
                 throw Refuse($"reads the base currency column {label}, which formula columns cannot read");
             if (RollupColumns.IsCompanion(column))
                 throw Refuse($"reads {label}, a companion column of a rollup column, which formula columns cannot read");
-            if (lookup is not null && column is MoneyAttributeMetadata)
+            if (lookup is not null && column is MoneyColumn)
                 throw Refuse($"reads the currency column {label} of a related record, which formula columns cannot read");
             if (column.SourceType == ComputedColumnRules.Prompt)
                 throw Refuse($"reads the prompt column {label}, which formula columns cannot read");
             if (column.SourceType is ComputedColumnRules.Calculated or ComputedColumnRules.Formula)
                 chained(owner, column);
-            else if (column is not (LookupAttributeMetadata or MoneyAttributeMetadata) && TypeMapping.ToColumns(column).Count == 0)
+            else if (column is not (LookupColumn or MoneyColumn) && TypeMapping.ToColumns(column).Count == 0)
                 throw Refuse($"reads {label}, which has no value of its own");
 
-            var source = new ComputedExpr.Column(lookup, column.LogicalName);
+            var source = new ComputedExpr.Column(lookup, column.LogicalName!);
             Typed typed = column switch
             {
-                StringAttributeMetadata or MemoAttributeMetadata => new(source, Kind.Text, true, Name: label),
-                IntegerAttributeMetadata or BigIntAttributeMetadata or DecimalAttributeMetadata => new(source, Kind.Decimal, true, Name: label),
-                DoubleAttributeMetadata => new(source, Kind.Float, true, Name: label),
-                MoneyAttributeMetadata => new(source, Kind.Currency, true, Name: label),
-                DateTimeAttributeMetadata date => new(source, Kind.Date, true, BehaviorOf(date), label),
-                BooleanAttributeMetadata => new(source, Kind.Boolean, true, Name: label, Condition: Truthy(source, true)),
-                LookupAttributeMetadata l => throw Refuse($"reads the lookup {label} as a value: read one of its record's columns " +
+                TextColumn or MemoColumn => new(source, Kind.Text, true, Name: label),
+                IntegerColumn or BigIntColumn or DecimalColumn => new(source, Kind.Decimal, true, Name: label),
+                DoubleColumn => new(source, Kind.Float, true, Name: label),
+                MoneyColumn => new(source, Kind.Currency, true, Name: label),
+                DateTimeColumn date => new(source, Kind.Date, true, BehaviorOf(date), label),
+                BooleanColumn => new(source, Kind.Boolean, true, Name: label, Condition: Truthy(source, true)),
+                LookupColumn l => throw Refuse($"reads the lookup {label} as a value: read one of its record's columns " +
                     $"({NavigationOf(owner, l)}.<column>)"),
                 _ => throw Refuse($"reads the column {label} of type {column.AttributeType}, which formula columns cannot read"),
             };

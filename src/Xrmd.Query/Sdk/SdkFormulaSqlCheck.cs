@@ -2,14 +2,15 @@ using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Metadata.Computed;
-using Xrmd.Query.Sdk;
+using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Query.Sql;
 
 /// <summary>
-/// The SDK twin of <see cref="FormulaSqlCheck.Check(Xrmd.Model.Metadata.TableDefinition, Xrmd.Model.Metadata.ColumnDefinition, Func{string, Xrmd.Model.Metadata.TableDefinition?}, IComputedColumns, ISqlDialect)"/>
-/// (S.2c, R1, R2): the SDK arguments become their models (a view is looked up, any other object converted afresh), and
-/// <paramref name="computed"/> is called with the caller's own SDK instances, as before. Transitional: removed with the SDK view (S.2i).
+/// The SDK twin of <see cref="FormulaSqlCheck.Check(TableDefinition, ColumnDefinition, Func{string, TableDefinition?}, IComputedColumns, ISqlDialect)"/>
+/// (S.2c, R1, R2): the SDK arguments become their models, each SDK table converted once per call and paired with its model by
+/// instance, the column taken at its position (S.2h1a, Decision 2). Transitional: removed with the SDK view (S.2i).
 /// </summary>
 public static partial class FormulaSqlCheck
 {
@@ -25,7 +26,15 @@ public static partial class FormulaSqlCheck
         ArgumentNullException.ThrowIfNull(attribute);
         ArgumentNullException.ThrowIfNull(entities);
         ArgumentNullException.ThrowIfNull(computed);
-        var (table, column, tables, translate) = SdkQueryCallbacks.Models(computed, entity, attribute, entities);
-        Run(table, column, tables, translate, dialect);
+        var models = new Dictionary<EntityMetadata, TableDefinition>(ReferenceEqualityComparer.Instance);
+        TableDefinition Model(EntityMetadata sdk)
+        {
+            if (models.TryGetValue(sdk, out var model)) return model;
+            return models[sdk] = sdk.ToModel();
+        }
+        var table = Model(entity);
+        var index = entity.Attributes is { } attributes ? Array.IndexOf(attributes, attribute) : -1;
+        var column = index >= 0 && table.Attributes is { } columns && index < columns.Count ? columns[index] : attribute.ToModel();
+        Check(table, column, name => entities(name) is { } e ? Model(e) : null, computed, dialect);
     }
 }
