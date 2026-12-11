@@ -2,14 +2,18 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
+using System.Data;
 using FluentAssertions;
 using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
+using Xrmd.Core.EnvironmentVariables;
 using Xrmd.Core.Errors;
+using Xrmd.Core.Secrets;
 using Xrmd.Metadata;
 using Xrmd.Solution;
 using Xrmd.TestSupport;
@@ -24,8 +28,9 @@ namespace Xrmd.Integration.Tests;
 /// <param name="Default">The <c>defaultvalue</c>; null for none.</param>
 /// <param name="Value">The value of <c>environmentvariablevalues.json</c>; null for no value file.</param>
 /// <param name="DisplayName">The base-language display name; null for no <c>displayname</c> element.</param>
+/// <param name="SecretStore">The <c>secretstore</c> choice (0 Key Vault, 1 xrmverse).</param>
 public sealed record TestVariable(string SchemaName, int Type = (int)VariableType.String, string? Default = null, string? Value = null,
-    string? DisplayName = null);
+    string? DisplayName = null, int SecretStore = 0);
 
 /// <summary>
 /// #167, task 3 (rulings E3 and E4): the solution import writes the definitions of <c>environmentvariabledefinitions/</c> as
@@ -53,7 +58,7 @@ public sealed class EnvironmentVariableImportTests(XrmdFixture fx) : IAsyncLifet
     /// A solution file holding only <paramref name="variables"/>, without <c>RootComponent</c> for them (as the OpenProject365
     /// export); <paramref name="files"/> may add or change archive entries.
     /// </summary>
-    private static byte[] Build(IReadOnlyList<TestVariable> variables, string version = "1.0.0.0", bool managed = false,
+    internal static byte[] Build(IReadOnlyList<TestVariable> variables, string version = "1.0.0.0", bool managed = false,
         Action<IDictionary<string, byte[]>>? files = null, string solution = Solution)
     {
         var entries = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
@@ -87,7 +92,7 @@ public sealed class EnvironmentVariableImportTests(XrmdFixture fx) : IAsyncLifet
         return stream.ToArray();
     }
 
-    private static XElement Definition(TestVariable variable) => new("environmentvariabledefinition",
+    internal static XElement Definition(TestVariable variable) => new("environmentvariabledefinition",
         new XAttribute("schemaname", variable.SchemaName),
         variable.Default is null ? null : new XElement("defaultvalue", variable.Default),
         Labels("description", $"The test variable {variable.SchemaName}"),
@@ -95,7 +100,7 @@ public sealed class EnvironmentVariableImportTests(XrmdFixture fx) : IAsyncLifet
         new XElement("introducedversion", "1.0.0.0"),
         new XElement("iscustomizable", 1),
         new XElement("isrequired", 0),
-        new XElement("secretstore", 0),
+        new XElement("secretstore", variable.SecretStore),
         new XElement("type", variable.Type));
 
     private static XElement Labels(string name, string text) => new(name, new XAttribute("default", text),
@@ -450,5 +455,135 @@ public sealed class EnvironmentVariableImportTests(XrmdFixture fx) : IAsyncLifet
         var source = await RowsAsync(Admin);
         source.Should().HaveCount(3);
         (await RowsAsync(other)).Should().Equal(source, "definitions and current values round-trip unchanged");
+    }
+}
+
+/// <summary>
+/// Plan X.18, task 5: the value of a store-1 secret environment variable never travels in a solution. The export writes the
+/// definition without <c>environmentvariablevalues.json</c>; an import carrying that file beside a store-1 Secret definition is
+/// refused (400, T-Import) before anything is written; a value file beside a Key Vault (store 0) definition still imports as text.
+/// </summary>
+public sealed class EnvironmentVariableImportSecretTests(GitKeyedFixture fx) : IClassFixture<GitKeyedFixture>
+{
+    private const string Plain = "s3cret-EVI-NEVER-LEAK-0123456789";
+    private const int Secret = (int)VariableType.Secret;
+
+    private readonly string _tag = "evi" + Guid.NewGuid().ToString("N")[..8];
+
+    private IServiceProvider Services => fx.Keyed.Services;
+    private OrganizationService Admin => TestServices.NewOrganizationService(Services, fx.Inner.AdminObjectId);
+    private string Solution => "Xv" + _tag;
+    private string Name(string suffix) => $"xv_{_tag}_{suffix}";
+
+    private async Task<T> InSessionAsync<T>(Func<DataSession, Task<T>> work)
+    {
+        await using var conn = await Services.GetRequiredService<IDbConnectionFactory>().OpenAsync(default);
+        return await work(new DataSession(conn, null));
+    }
+
+    private Task<object?> ScalarAsync(string sql, params (string Name, object Value)[] parameters) => InSessionAsync<object?>(async s =>
+    {
+        await using var cmd = s.Command(sql);
+        foreach (var (name, value) in parameters) cmd.AddParameter(name, value is Guid ? DbType.Guid : DbType.String, value);
+        var result = await cmd.ExecuteScalarAsync(default);
+        return result is DBNull ? null : result;
+    });
+
+    private async Task<Guid> DefinitionIdAsync(string name) =>
+        (Guid)(await ScalarAsync("SELECT environmentvariabledefinitionid FROM data.environmentvariabledefinition WHERE schemaname = @n", ("@n", name)))!;
+
+    private async Task<Guid?> ValueIdAsync(string name) => (Guid?)await ScalarAsync("""
+        SELECT v.environmentvariablevalueid FROM data.environmentvariablevalue v
+        JOIN data.environmentvariabledefinition d ON d.environmentvariabledefinitionid = v.environmentvariabledefinitionid
+        WHERE d.schemaname = @n
+        """, ("@n", name));
+
+    private async Task<string?> SecretAsync(Guid valueId) => await InSessionAsync(async s =>
+    {
+        var protector = SecretProtector.FromEnvironment(GitKeyedFixture.Key)!;
+        var organization = Guid.Parse(await Xrmd.Admin.Git.GitEndpoints.OrganizationIdAsync(s, default));
+        return await EnvironmentVariableSecrets.ReadAsync(s, protector, organization, valueId, "x", default);
+    });
+
+    private Task ImportAsync(byte[] zip) =>
+        Admin.ExecuteAsync(new ImportSolutionRequest { CustomizationFile = zip, ImportJobId = Guid.NewGuid() });
+
+    private TestVariable SecretVariable(string suffix, string? value = null, int store = 1) =>
+        new(Name(suffix), Secret, Value: value, SecretStore: store);
+
+    private async Task<Guid> SetSecretAsync(string name)
+    {
+        var definition = await DefinitionIdAsync(name);
+        return await Admin.CreateAsync(new Entity(EnvironmentVariableSchema.Value)
+        {
+            [EnvironmentVariableSchema.ValueColumn] = Plain,
+            [EnvironmentVariableSchema.DefinitionLookup] = new EntityReference(EnvironmentVariableSchema.Definition, definition),
+        });
+    }
+
+    [Fact]
+    public async Task Export_omits_store1_secret_value()
+    {
+        var secret = SecretVariable("Export");
+        var plain = new TestVariable(Name("Plain"), Value: "visible");
+        await ImportAsync(EnvironmentVariableImportTests.Build([secret, plain], solution: Solution));
+        var valueId = await SetSecretAsync(secret.SchemaName);
+        (await SecretAsync(valueId)).Should().Be(Plain);
+
+        var (_, _, files) = SolutionZip.Read(((ExportSolutionResponse)await Admin.ExecuteAsync(
+            new ExportSolutionRequest { SolutionName = Solution, Managed = false })).ExportSolutionFile);
+
+        files.Should().ContainKey($"environmentvariabledefinitions/{secret.SchemaName}/environmentvariabledefinition.xml");
+        files.Should().NotContainKey($"environmentvariabledefinitions/{secret.SchemaName}/environmentvariablevalues.json");
+        files.Should().ContainKey($"environmentvariabledefinitions/{plain.SchemaName}/environmentvariablevalues.json");
+        files.Values.Select(Encoding.UTF8.GetString).Should().NotContain(t => t.Contains(Plain));
+    }
+
+    [Fact]
+    public async Task Import_with_store1_secret_value_file_is_T_Import()
+    {
+        var secret = SecretVariable("Refused", value: "from-file");
+        var fault = (await ((Func<Task>)(() => ImportAsync(EnvironmentVariableImportTests.Build([secret], solution: Solution + "r"))))
+            .Should().ThrowAsync<XrmdFaultException>()).Which;
+
+        fault.HttpStatus.Should().Be(400);
+        fault.Message.Should().Be($"environmentvariabledefinitions/{secret.SchemaName}/environmentvariablevalues.json: the value of the " +
+            $"secret environment variable '{secret.SchemaName}' cannot travel in a solution; set it in each organization.");
+        (await ScalarAsync("SELECT COUNT(*) FROM data.environmentvariabledefinition WHERE schemaname = @n", ("@n", secret.SchemaName)))
+            .Should().Be(0, "nothing is written");
+        (await ScalarAsync("SELECT COUNT(*) FROM data.solution WHERE uniquename = @n", ("@n", Solution + "r"))).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Import_store1_secret_definition_without_value_keeps_existing_secret()
+    {
+        var secret = SecretVariable("Keep");
+        await ImportAsync(EnvironmentVariableImportTests.Build([secret], solution: Solution + "k"));
+        var valueId = await SetSecretAsync(secret.SchemaName);
+
+        await ImportAsync(EnvironmentVariableImportTests.Build([secret], version: "1.0.0.1", solution: Solution + "k"));
+
+        (await ValueIdAsync(secret.SchemaName)).Should().Be(valueId);
+        (await SecretAsync(valueId)).Should().Be(Plain);
+        (await ScalarAsync("SELECT value FROM data.environmentvariablevalue WHERE environmentvariablevalueid = @id", ("@id", valueId)))
+            .Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Key_vault_value_still_imports_as_text()
+    {
+        var vault = SecretVariable("Vault", value: "vault-reference", store: 0);
+        await ImportAsync(EnvironmentVariableImportTests.Build([vault], solution: Solution + "v"));
+
+        (await ScalarAsync("""
+            SELECT v.value FROM data.environmentvariablevalue v
+            JOIN data.environmentvariabledefinition d ON d.environmentvariabledefinitionid = v.environmentvariabledefinitionid
+            WHERE d.schemaname = @n
+            """, ("@n", vault.SchemaName))).Should().Be("vault-reference");
+
+        var (_, _, files) = SolutionZip.Read(((ExportSolutionResponse)await Admin.ExecuteAsync(
+            new ExportSolutionRequest { SolutionName = Solution + "v", Managed = false })).ExportSolutionFile);
+        Encoding.UTF8.GetString(files[$"environmentvariabledefinitions/{vault.SchemaName}/environmentvariablevalues.json"])
+            .Should().Contain("vault-reference");
     }
 }

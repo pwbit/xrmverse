@@ -267,6 +267,8 @@ describe('FormDesigner', () => {
       open('new', '?type=6');
       await user.type(await nameInput(), 'First');
       await act(() => router.navigate('/manage/tables/account/forms/new?type=7'));
+      // Unsaved changes: leaving asks first.
+      await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: en['forms.designer.leave.confirm'] }));
       await waitFor(() => expect(screen.getByText(en['forms.designer.newTitle.quickCreate'])).toBeInTheDocument());
       await waitFor(() => expect(screen.getByRole('textbox', { name: en['forms.designer.name'] })).toHaveValue(''));
       // Quick create (7) has the Events card that Quick view (6) does not: the design itself is type 7.
@@ -640,12 +642,26 @@ describe('FormDesigner', () => {
     open();
     await user.type(await nameInput(), ' A');
     await act(() => router.navigate(`/manage/tables/account/forms/${OTHER}`));
+    // Unsaved changes: leaving asks first.
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: en['forms.designer.leave.confirm'] }));
     await waitFor(() => expect(screen.getByRole('textbox', { name: en['forms.designer.name'] })).toHaveValue('Other form'));
     await user.type(screen.getByRole('textbox', { name: en['forms.designer.name'] }), ' B');
     await user.click(saveButton());
     await waitFor(() => expect(publishes()).toHaveLength(1));
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([`PATCH systemforms(${OTHER})`, 'POST PublishXml']);
     expect(stored('PATCH')[0].body?.name).toBe('Other form B');
+  }, TWO_PAGES);
+
+  it('leaving through the router with unsaved changes asks; Cancel keeps the form and its changes', async () => {
+    const user = userEvent.setup();
+    open();
+    await user.type(await nameInput(), ' A');
+    await act(() => router.navigate('/manage/tables'));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent(en['forms.designer.leave.title']);
+    await user.click(within(dialog).getByRole('button', { name: en['common.cancel'] }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('textbox', { name: en['forms.designer.name'] })).toHaveValue('Information A');
   }, TWO_PAGES);
 
   it.each([

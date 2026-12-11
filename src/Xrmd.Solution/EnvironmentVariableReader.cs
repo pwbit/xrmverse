@@ -83,13 +83,19 @@ internal static class EnvironmentVariableReader
                 throw Invalid(path, $"has the schemaname '{name}' of '{other.Path}' (ignoring case): two environment variables cannot share it");
 
             var valuePath = values.FirstOrDefault(v => Is(v.Folder, folder)).Path;
+            var type = Choice<VariableType>(root, EnvironmentVariableSchema.Type, path) ?? (int)VariableType.String;
+            var store = SecretStore(root, path);
+            // X.18: the value of a store-1 secret never travels in a solution; refused before anything is written.
+            if (valuePath is not null && type == (int)VariableType.Secret && store == 1)
+                throw XrmdFaultException.InvalidArgument(
+                    $"{valuePath}: the value of the secret environment variable '{name}' cannot travel in a solution; set it in each organization.");
             var (value, customizable) = valuePath is null ? (null, null) : Value(files[valuePath], valuePath);
             read.Add((new PackageEnvironmentVariable(
                 name,
-                Choice<VariableType>(root, EnvironmentVariableSchema.Type, path) ?? (int)VariableType.String,
+                type,
                 Text(root, EnvironmentVariableSchema.DefaultValue),
                 Flag(root, EnvironmentVariableSchema.IsRequired, path) ?? false,
-                SecretStore(root, path),
+                store,
                 Text(root, EnvironmentVariableSchema.ValueSchema),
                 Text(root, EnvironmentVariableSchema.IntroducedVersion),
                 Text(root, EnvironmentVariableSchema.Hint),

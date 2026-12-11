@@ -19,6 +19,7 @@ using Xrmd.Model.Serialization;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.Bulk;
 using Xrmd.Pipeline.CustomApis;
+using Xrmd.Pipeline.EnvironmentVariables;
 using Xrmd.Pipeline.Mail;
 using Xrmd.Pipeline.Merge;
 using Xrmd.Pipeline.Registration;
@@ -331,7 +332,10 @@ public sealed partial class PipelineExecutor
         if (inner is not null) InnerExecution.Mark(model, inner.Kind);
         // Decision 6: the mail secrets an Upsert's stage 20 took out of its model Target belong to its inner Create or Update.
         if (inner?.SecretsFrom is { } secretsFrom && model.Parameters.TryGetValue(Target, out var innerTarget) && innerTarget is Record carried)
+        {
             PendingMailSecrets.Carry(secretsFrom, carried);
+            PendingEnvironmentVariableSecrets.Carry(secretsFrom, carried); // X.18: likewise a secret environment variable value
+        }
         // S.2e3a: the model request carries its chain mirror, so the core converts with it (twins and typed responses keep their identity).
         SdkMirror.Register(model, mirror);
         // The request's own collection is the SDK side of its parameters: every view's InputParameters is that collection. A request
@@ -443,7 +447,8 @@ public sealed partial class PipelineExecutor
 
     /// <summary>
     /// The start of the boundary (Decision 4), after the pre-operation steps: the internal checks of stage 20 run on the model request
-    /// (custom API authoring, registration, process writes, service endpoints, then the mail secrets leave it), then the window of a
+    /// (custom API authoring, registration, process writes, service endpoints, then the mail secrets and, X.18, a secret
+    /// environment variable value leave it), then the window of a
     /// message the core does not answer on the model opens: the model request is written into the SDK request once, which the core holds
     /// from here.
     /// </summary>
@@ -494,6 +499,9 @@ public sealed partial class PipelineExecutor
             changed |= await CheckWorkflowWriteAsync(run, ct);
             changed |= await AuthorServiceEndpointAsync(run, ct);
             changed |= StripMailSecrets(run);
+            changed |= run.EntityName == EnvironmentVariableSchema.Value
+                       && await PendingEnvironmentVariableSecrets.StripRequestAsync(run.Request, run.Session, ct,
+                           PendingEnvironmentVariableSecrets.EffectiveMaxLength(metadata.GetTable(run.Session, EnvironmentVariableSchema.Value)));
         }
         catch (Exception) when (StageCheckTables.Contains(run.EntityName))
         {
@@ -518,7 +526,8 @@ public sealed partial class PipelineExecutor
     /// The tables whose internal checks of stage 20 may change the Target (Decision 4, pre-flight ruling P5): the custom API tables
     /// (<see cref="AuthorCustomApiAsync"/>), the registration entities (<see cref="ValidateRegistrationAsync"/>), <c>workflow</c> and
     /// <c>processtrigger</c> (<see cref="CheckWorkflowWriteAsync"/>), <c>serviceendpoint</c> (<see cref="AuthorServiceEndpointAsync"/>)
-    /// and every table with mail secret columns (<see cref="StripMailSecrets"/>). A refusal of a write of one of them writes the model out
+    /// every table with mail secret columns (<see cref="StripMailSecrets"/>) and <c>environmentvariablevalue</c> (X.18,
+    /// <see cref="PendingEnvironmentVariableSecrets"/>). A refusal of a write of one of them writes the model out
     /// (a check may change the Target before it refuses); the other checks only read the request.
     /// </summary>
     private static class StageCheckTables
@@ -527,6 +536,7 @@ public sealed partial class PipelineExecutor
             entityName is not null
             && (CustomApiTables.All.Contains(entityName) || StepRegistry.RegistrationEntities.Contains(entityName)
                 || entityName is WorkflowSchema.Table or WorkflowSchema.TriggerTable or ServiceEndpointSchema.Table
+                    or EnvironmentVariableSchema.Value
                 || MailSchema.SecretColumns.Keys.Any(k => k.StartsWith(entityName + ".", StringComparison.Ordinal)));
     }
 

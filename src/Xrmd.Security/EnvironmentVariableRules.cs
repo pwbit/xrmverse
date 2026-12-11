@@ -47,7 +47,11 @@ public static class EnvironmentVariableRules
 
     private static async Task DefinitionAsync(DataSession s, Record row, bool isCreate, Guid id, CancellationToken ct)
     {
-        if (!isCreate && !row.Contains(SchemaName)) return;
+        if (!isCreate && !row.Contains(SchemaName))
+        {
+            await SecretDefinitionAsync(s, row, id, ct);
+            return;
+        }
         var name = row.SdkValue<string>(SchemaName);
         if (isCreate)
         {
@@ -64,6 +68,7 @@ public static class EnvironmentVariableRules
             if (await cmd.ExecuteScalarAsync(ct) is string existing)
                 throw XrmdFaultException.InvalidArgument(
                     $"An environment variable definition named '{existing}' already exists, so '{name}' cannot be created: schema names are compared without regard to case.");
+            await SecretDefinitionAsync(s, row, id, ct);
             return;
         }
 
@@ -71,11 +76,77 @@ public static class EnvironmentVariableRules
         if (stored is not null && !string.Equals(stored, name, StringComparison.Ordinal))
             throw XrmdFaultException.InvalidArgument(
                 $"The {SchemaName} of the environment variable definition '{stored}' cannot change once it is created.");
+        await SecretDefinitionAsync(s, row, id, ct);
     }
+
+    /// <summary>
+    /// X.18, on the final row of a definition: a Secret (either store) has no default value (T-Default), and a definition that has a
+    /// value row keeps its type's secret-ness and its secret store (T-Change; an Update that sets the stored values is no change).
+    /// An Update that touches none of <c>type</c>, <c>secretstore</c> and <c>defaultvalue</c> is not checked.
+    /// </summary>
+    private static async Task SecretDefinitionAsync(DataSession s, Record row, Guid id, CancellationToken ct)
+    {
+        var typeGiven = row.Contains(EnvironmentVariableSchema.Type);
+        var storeGiven = row.Contains(SecretStore);
+        var defaultGiven = row.Contains(DefaultValue);
+        if (!typeGiven && !storeGiven && !defaultGiven) return;
+
+        // The stored row (Create: none yet), locked like the other reads of the rules.
+        string? name = null, storedDefault = null;
+        int? storedType = null, storedStore = null;
+        var found = false;
+        await using (var cmd = s.Command($"""
+                         SELECT {s.Quote(SchemaName)}, {s.Quote(EnvironmentVariableSchema.Type)}, {s.Quote(SecretStore)}, {s.Quote(DefaultValue)}
+                         FROM {s.DataTable(Definition)}{s.Dialect.LockHint(RowLock.UpdateRange)} WHERE {s.Quote(Definition + "id")} = @_id{s.Dialect.LockClause(RowLock.UpdateRange)}
+                         """))
+        {
+            cmd.AddParameter("@_id", DbType.Guid, id);
+            await using var rd = await cmd.ExecuteReaderAsync(ct);
+            if (found = await rd.ReadAsync(ct))
+            {
+                name = rd.IsDBNull(0) ? null : rd.GetString(0);
+                storedType = rd.IsDBNull(1) ? null : Convert.ToInt32(rd.GetValue(1));
+                storedStore = rd.IsDBNull(2) ? null : Convert.ToInt32(rd.GetValue(2));
+                storedDefault = rd.IsDBNull(3) ? null : rd.GetString(3);
+            }
+        }
+        name = row.Contains(SchemaName) ? row.SdkValue<string>(SchemaName) ?? name : name;
+
+        var type = typeGiven ? ChoiceOf(row[EnvironmentVariableSchema.Type]) : storedType;
+        var store = storeGiven ? ChoiceOf(row[SecretStore]) : storedStore;
+        var defaultValue = defaultGiven ? row.SdkValue<string>(DefaultValue) : storedDefault;
+        var isSecret = type == (int)VariableType.Secret;
+        if (isSecret && !string.IsNullOrEmpty(defaultValue))
+            throw XrmdFaultException.InvalidArgument($"Environment variable '{name}' is a secret: a secret cannot have a default value.");
+
+        if (!found) return; // Create: no value row can exist yet
+        var changed = (storedType == (int)VariableType.Secret) != isSecret || (storedStore ?? 0) != (store ?? 0);
+        if ((typeGiven || storeGiven) && changed && await HasValueRowAsync(s, id, ct))
+            throw XrmdFaultException.InvalidArgument($"Environment variable '{name}' has a value: remove the value before changing its type or secret store.");
+    }
+
+    private static async Task<bool> HasValueRowAsync(DataSession s, Guid definitionId, CancellationToken ct)
+    {
+        await using var cmd = s.Command($"SELECT COUNT(*) FROM {s.DataTable(Value)}{s.Dialect.LockHint(RowLock.UpdateRange)} WHERE {s.Quote(DefinitionLookup)} = @_definition");
+        cmd.AddParameter("@_definition", DbType.Guid, definitionId);
+        return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) > 0;
+    }
+
+    private static int? ChoiceOf(object? value) => value switch
+    {
+        ChoiceValue c => c.Value,
+        null => null,
+        _ => Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture),
+    };
 
     private static async Task ValueAsync(DataSession s, Record row, bool isCreate, Guid id, CancellationToken ct)
     {
-        if (!isCreate && !row.Contains(DefinitionLookup)) return;
+        if (!isCreate && !row.Contains(DefinitionLookup))
+        {
+            // X.18: a plain value written to a row that already belongs to a store-1 Secret definition.
+            if (row.SdkValue<string>(ValueColumn) is not null) await DemandNoPlainValueAsync(s, id, ct);
+            return;
+        }
         var definitionId = DefinitionId(row);
         var name = await StoredDefinitionNameAsync(s, definitionId, ct) ?? throw MissingDefinition(definitionId);
 
@@ -92,7 +163,55 @@ public static class EnvironmentVariableRules
                     $"The environment variable '{name}' already has a value: change that value row instead of adding another (one value per definition).");
         }
 
+        // X.18: after the strip of the core write, a non-null value of a store-1 Secret is a bypass (T-Bypass). That covers a Create,
+        // an Update that writes the value, and one that re-points a row holding a plain value to such a definition.
+        if (await DefinitionKindAsync(s, definitionId, ct) is { IsSecret: true, Store: 1 })
+        {
+            var plain = row.Contains(ValueColumn) ? row.SdkValue<string>(ValueColumn) is not null : !isCreate && await StoredValueIsPlainAsync(s, id, ct);
+            if (plain) throw Bypass(name);
+        }
+
         if (isCreate && string.IsNullOrEmpty(row.SdkValue<string>(SchemaName))) row[SchemaName] = name;
+    }
+
+    /// <summary>X.18: T-Bypass when the stored value row (or the definition it is given) makes a plain <c>value</c> a secret's.</summary>
+    private static async Task DemandNoPlainValueAsync(DataSession s, Guid valueId, CancellationToken ct)
+    {
+        Guid? definitionId;
+        {
+            await using var cmd = s.Command($"SELECT {s.Quote(DefinitionLookup)} FROM {s.DataTable(Value)}{s.Dialect.LockHint(RowLock.UpdateRange)} WHERE {s.Quote(Value + "id")} = @_id{s.Dialect.LockClause(RowLock.UpdateRange)}");
+            cmd.AddParameter("@_id", DbType.Guid, valueId);
+            definitionId = await cmd.ExecuteScalarAsync(ct) as Guid?;
+        }
+        if (definitionId is { } d && await DefinitionKindAsync(s, d, ct) is { IsSecret: true, Store: 1 } kind)
+            throw Bypass(kind.Name);
+    }
+
+    private static async Task<bool> StoredValueIsPlainAsync(DataSession s, Guid valueId, CancellationToken ct)
+    {
+        await using var cmd = s.Command($"SELECT {s.Quote(ValueColumn)} FROM {s.DataTable(Value)}{s.Dialect.LockHint(RowLock.UpdateRange)} WHERE {s.Quote(Value + "id")} = @_id{s.Dialect.LockClause(RowLock.UpdateRange)}");
+        cmd.AddParameter("@_id", DbType.Guid, valueId);
+        return await cmd.ExecuteScalarAsync(ct) is string;
+    }
+
+    private static XrmdFaultException Bypass(string name) => XrmdFaultException.InvalidArgument(
+        $"The value of the secret environment variable '{name}' can only be written by a Create, Update or Upsert of environmentvariablevalue.");
+
+    /// <summary>
+    /// X.18: the name, whether the type is Secret, and the secret store (null when unset, which is Key Vault) of a definition, read
+    /// with the same lock as <see cref="StoredDefinitionNameAsync"/>; null when the definition does not exist.
+    /// </summary>
+    public static async Task<(string Name, bool IsSecret, int? Store)?> DefinitionKindAsync(DataSession s, Guid definitionId, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        await using var cmd = s.Command(
+            $"SELECT {s.Quote(SchemaName)}, {s.Quote(EnvironmentVariableSchema.Type)}, {s.Quote(SecretStore)} FROM {s.DataTable(Definition)}{s.Dialect.LockHint(RowLock.UpdateRange)} WHERE {s.Quote(Definition + "id")} = @_id{s.Dialect.LockClause(RowLock.UpdateRange)}");
+        cmd.AddParameter("@_id", DbType.Guid, definitionId);
+        await using var rd = await cmd.ExecuteReaderAsync(ct);
+        if (!await rd.ReadAsync(ct)) return null;
+        return (rd.IsDBNull(0) ? "" : rd.GetString(0),
+            !rd.IsDBNull(1) && Convert.ToInt32(rd.GetValue(1)) == (int)VariableType.Secret,
+            rd.IsDBNull(2) ? null : Convert.ToInt32(rd.GetValue(2)));
     }
 
     /// <summary>The definition a value row names; 400 when it names none.</summary>

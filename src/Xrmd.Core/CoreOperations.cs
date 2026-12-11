@@ -49,7 +49,8 @@ namespace Xrmd.Core;
 public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor queryExecutor, SecurityAdministration security,
     SolutionComponentTracker tracker, FileColumnService files, AuditWriter audit, AuditMessages auditMessages,
     DuplicateRulePublisher duplicates, ICurrencyCatalog currencies, AccessMessages accessMessages, ILogger<CoreOperations>? logger = null,
-    IRecordWriteObserver? writes = null, Rollups.RollupCalculator? rollups = null) : IPipelineCore
+    IRecordWriteObserver? writes = null, Rollups.RollupCalculator? rollups = null, Secrets.SecretProtectorHolder? secrets = null,
+    SecurityGuard? guard = null) : IPipelineCore
 {
     private const string SystemUser = "systemuser";
     private const string SystemUserIdColumn = "systemuserid";
@@ -164,6 +165,7 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// messages (<see cref="MetadataOperations"/>) and the audit messages (<see cref="AuditMessages"/>).</summary>
     internal static readonly HashSet<string> NonPipelineMessages = new(
         ["WhoAmI", "RetrieveUserPrivileges", RetrieveAppComponents, RetrieveUnpublished, InitializeFrom.MessageName, "RetrieveEntity", "RetrieveAttribute", "ImportSolution", "RetrieveFormattedImportJobResults",
+            RetrieveEnvironmentVariableSecretValue,
             AccessMessages.RetrievePrincipalAccess, AccessMessages.RetrieveSharedPrincipalsAndAccess, .. CallerOnlyMessages,
             .. MetadataOperations.Messages, .. AuditMessages.Messages], StringComparer.OrdinalIgnoreCase);
 

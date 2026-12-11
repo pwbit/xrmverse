@@ -161,7 +161,11 @@ public static class TestServices
             new Xrmd.Workflows.Background.WorkflowWriteObserver(sp.GetRequiredService<Xrmd.Workflows.Background.WorkflowWaits>(),
                 () => NewWorkflowJobs(sp, ops), () => new Xrmd.Workflows.Actions.ActionMessages(ops, store)),
             // Plan 2.12b (R7): the initial values of the rollups of a new row.
-            sp.GetService<Xrmd.Core.Rollups.RollupCalculator>());
+            sp.GetService<Xrmd.Core.Rollups.RollupCalculator>(),
+            // X.18: the installation key, for the secret environment variable values.
+            sp.GetService<Xrmd.Core.Secrets.SecretProtectorHolder>(),
+            // X.18: the caller checks of RetrieveEnvironmentVariableSecretValue.
+            sp.GetRequiredService<SecurityGuard>());
         var executor = new PipelineExecutor(ops, sp.GetRequiredService<StepRegistry>(), sp.GetRequiredService<PluginAssemblyLoader>(),
             runner ?? sp.GetRequiredService<PluginRunner>(), sp.GetRequiredService<PluginTraceWriter>(), sp.GetRequiredService<AsyncOperationQueue>(),
             factory, sp.GetRequiredService<IOptions<PipelineOptions>>(),

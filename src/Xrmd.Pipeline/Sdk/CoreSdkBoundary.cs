@@ -368,6 +368,8 @@ internal static class CoreResponses
             "RetrieveUnpublished" => new RetrieveUnpublishedResponse(),
             "InitializeFrom" => new InitializeFromResponse(),
             "RetrieveFormattedImportJobResults" => new RetrieveFormattedImportJobResultsResponse(),
+            // X.18: the read of a secret environment variable (the SDK has no typed response of that name).
+            "RetrieveEnvironmentVariableSecretValue" => new OrganizationResponse(),
             // S.2e3c3b2b2 Task 4: the six metadata reads.
             "RetrieveEntity" => new RetrieveEntityResponse(),
             "RetrieveAttribute" => new RetrieveAttributeResponse(),

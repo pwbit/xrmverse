@@ -229,7 +229,7 @@ public class ActionRoutingTests
              "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue", "RetrieveExchangeRate", "CloneAsPatch", "CloneAsSolution",
              "UnpublishDuplicateRule", "RetrieveDuplicates", "BulkDetectDuplicates",
              "RetrieveSharedPrincipalsAndAccess", "GrantAccess", "ModifyAccess", "RevokeAccess", "CalculateRollupField",
-             "InsertOptionValue", "UpdateOptionValue", "GetTrackingTokenEmail"]);
+             "InsertOptionValue", "UpdateOptionValue", "GetTrackingTokenEmail", "RetrieveEnvironmentVariableSecretValue"]);
         foreach (var name in ActionController.OperationNames)
             LogicalNameValidator.ReservedEntitySetNames.Contains(name.ToLowerInvariant()).Should().BeTrue($"'{name}' is reserved, ignoring case");
     }
@@ -273,6 +273,15 @@ public class ActionRoutingTests
         function.IsFunction().Should().BeTrue();
         model.EntityContainer.FindOperationImports("RetrieveFormattedImportJobResults").Should().ContainSingle();
         model.EntityContainer.FindOperationImports("PublishAllXml").Should().ContainSingle();
+
+        // X.18: the read of a secret environment variable, an unbound action.
+        var secret = model.FindDeclaredOperations("Microsoft.Dynamics.CRM.RetrieveEnvironmentVariableSecretValue").Single();
+        secret.IsAction().Should().BeTrue();
+        secret.Parameters.Select(p => (p.Name, p.Type.FullName(), p.Type.IsNullable)).Should().Equal(("EnvironmentVariableName", "Edm.String", false));
+        secret.GetReturn().Type.FullName().Should().Be("Microsoft.Dynamics.CRM.RetrieveEnvironmentVariableSecretValueResponse");
+        ((IEdmComplexType)model.FindDeclaredType("Microsoft.Dynamics.CRM.RetrieveEnvironmentVariableSecretValueResponse")).DeclaredProperties
+            .Select(p => (p.Name, p.Type.FullName())).Should().Equal(("EnvironmentVariableSecretValue", "Edm.String"));
+        model.EntityContainer.FindOperationImports("RetrieveEnvironmentVariableSecretValue").Should().ContainSingle();
 
         // The file messages (Learn Web API reference): parameters and response complex types.
         var upload = model.FindDeclaredOperations("Microsoft.Dynamics.CRM.InitializeFileBlocksUpload").Single();

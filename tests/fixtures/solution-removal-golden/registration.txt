@@ -333,7 +333,7 @@
 < {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader a}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
   rows:
     assembly Xrmd.TestPlugins.EarlyBound: name "Xrmd.TestPlugins.EarlyBound", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 10240 characters
-    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 82604 characters
+    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 83288 characters
     assembly Xrmd.TestWorkflowActivities: name "Xrmd.TestWorkflowActivities", version "1.0.0.0", culture "neutral", publickeytoken "a15f04ad73430aaf", content 15020 characters
     type activity flagged: typename "Xrmd.TestWorkflowActivities.DerivedActivity", name "Xrmd.TestWorkflowActivities.DerivedActivity", isworkflowactivity true, assembly assembly Xrmd.TestWorkflowActivities
     type activity: typename "Xrmd.TestWorkflowActivities.CreateTaskActivity", name "Xrmd.TestWorkflowActivities.CreateTaskActivity", isworkflowactivity true, assembly assembly Xrmd.TestWorkflowActivities
@@ -556,6 +556,6 @@
 < {"error":{"code":"0x80040220","message":"Principal user (Id={a:s2g1 registration reader b}, type=8) is missing prvWriteplugintype privilege (Id={id3}) on OTC=4602 for entity \u0027plugintype\u0027. Consider adding missing privilege to one of the principal (user/team) roles for the request to succeed."}}
   rows:
     assembly Xrmd.TestPlugins.EarlyBound: name "Xrmd.TestPlugins.EarlyBound", version null, culture null, publickeytoken null, content 10240 characters
-    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version null, culture null, publickeytoken null, content 82604 characters
+    assembly Xrmd.TestPlugins: name "Xrmd.TestPlugins", version null, culture null, publickeytoken null, content 83288 characters
     assembly Xrmd.TestWorkflowActivities: name "Xrmd.TestWorkflowActivities", version null, culture null, publickeytoken null, content 15020 characters
     type sql type: typename "Xrmd.TestPlugins.ContextRecorderPlugin", name "s2g1 renamed", isworkflowactivity null, assembly assembly Xrmd.TestPlugins

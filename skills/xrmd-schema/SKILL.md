@@ -111,9 +111,13 @@ xrmd currency pricing-precision 3
 ```bash
 xrmd envvar list
 xrmd envvar get ac_ServiceUrl        # definition, default, current value and the value in effect
-xrmd envvar set ac_ServiceUrl https://api.example.com   # not checked against the type; Secret variables are refused
+xrmd envvar set ac_ServiceUrl https://api.example.com   # not checked against the type
+printf '%s' "$TOKEN" | xrmd envvar set ac_ApiToken --stdin   # a Secret variable: hidden prompt or --stdin, never an argument
 xrmd envvar unset ac_ServiceUrl      # back to the default value
 ```
+
+A Secret variable (`secretstore` 1) is stored encrypted: `list` and `get` show only `(secret, set)`, a secret has no default
+value, it never travels in a solution, and Azure Key Vault (`secretstore` 0) is refused. Never echo a secret back.
 
 **Change tracking** (delta queries for integrations):
 

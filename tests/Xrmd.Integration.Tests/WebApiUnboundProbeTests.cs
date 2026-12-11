@@ -1564,7 +1564,9 @@ public sealed class WebApiUnboundProbeTests(XrmdFixture fx, Xunit.Abstractions.I
         enumType.Should().NotBeNull("ActionController names its door messages in one enum");
         enumType!.IsEnum.Should().BeTrue();
         Enum.GetNames(enumType).Should().Equal(Messages.Concat(WebApiComponentProbeTests.Messages).Concat(WebApiOptionValueProbeTests.Messages)
-            .Concat(WebApiSolutionProbeTests.Messages), "ActionController sends these through ExecuteAsync(Request)");
+            .Concat(WebApiSolutionProbeTests.Messages)
+            // X.18: the read of a secret environment variable (EnvironmentVariableSecretReadTests).
+            .Append("RetrieveEnvironmentVariableSecretValue"), "ActionController sends these through ExecuteAsync(Request)");
         var service = TestServices.NewOrganizationService(fx.App.Services, fx.AdminObjectId);
         // PublishXml and PublishAllXml run with no parameter: the four names of WebApiComponentProbeTests are checked there (S.2f6c5b1, Decision 6).
         foreach (var name in Messages)

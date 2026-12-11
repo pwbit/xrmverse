@@ -346,7 +346,7 @@ public static class MailboxCommands
     /// One line from the real console without echoing it. It waits for a key without blocking, so Ctrl+C (which cancels
     /// <paramref name="ct"/>) ends the prompt with <see cref="OperationCanceledException"/>; Escape cancels it too.
     /// </summary>
-    private static string ReadHidden(CancellationToken ct)
+    internal static string ReadHidden(CancellationToken ct)
     {
         var text = new StringBuilder();
         while (true)

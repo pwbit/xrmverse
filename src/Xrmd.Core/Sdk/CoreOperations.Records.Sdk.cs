@@ -252,6 +252,20 @@ public sealed partial class CoreOperations
             await RetrieveAppComponentsAsync(mirror.In(request)!, caller, session, ct));
     }
 
+    /// <summary>
+    /// The SDK twin of <see cref="RetrieveEnvironmentVariableSecretValueAsync(Xrmd.Model.Messages.Request, Caller, DataSession, CancellationToken)"/>
+    /// (X.18; the organization service calls it): the request read in through a mirror of the call, the answer a plain
+    /// <see cref="OrganizationResponse"/> (the SDK has no typed response of that name).
+    /// </summary>
+    /// <exception cref="Errors.XrmdFaultException">As the model member.</exception>
+    public async Task<OrganizationResponse> RetrieveEnvironmentVariableSecretValueAsync(OrganizationRequest request, Caller caller,
+        DataSession session, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var mirror = new SdkMirror();
+        return Typed(mirror, await RetrieveEnvironmentVariableSecretValueAsync(mirror.In(request)!, caller, session, ct));
+    }
+
     /// <summary>The SDK twin of <see cref="WhoAmIOf"/> (the organization service calls it): today's typed response.</summary>
     public static Microsoft.Crm.Sdk.Messages.WhoAmIResponse WhoAmI(Caller caller, Guid organizationId) =>
         (Microsoft.Crm.Sdk.Messages.WhoAmIResponse)Typed(new SdkMirror(), WhoAmIOf(caller, organizationId));

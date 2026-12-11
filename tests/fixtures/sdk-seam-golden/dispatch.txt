@@ -65,6 +65,7 @@ RetrieveAuditDetails: core=False nonpipeline=True
 RetrieveDuplicates: core=True nonpipeline=False
 RetrieveEntity: core=False nonpipeline=True
 RetrieveEntityChanges: core=True nonpipeline=False
+RetrieveEnvironmentVariableSecretValue: core=False nonpipeline=True
 RetrieveExchangeRate: core=True nonpipeline=False
 RetrieveFormattedImportJobResults: core=False nonpipeline=True
 RetrieveMultiple: core=True nonpipeline=False

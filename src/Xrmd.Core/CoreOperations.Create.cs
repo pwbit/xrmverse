@@ -3,12 +3,14 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core.Elastic;
+using Xrmd.Core.EnvironmentVariables;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
+using Xrmd.Pipeline.EnvironmentVariables;
 using Xrmd.Security;
 using Xrmd.Solution;
 using Xrmd.Solution.Layers;
@@ -61,6 +63,9 @@ public sealed partial class CoreOperations
         IReadOnlyDictionary<string, object?>? serverSetValues)
     {
         var validated = record;
+        // X.18: the secret value the pipeline took out of this Target (the model Target itself), refused at once without a key (T-NoKey).
+        var environmentSecret = PendingEnvironmentVariableSecrets.Claim(record);
+        if (environmentSecret is not null) EnvironmentVariableSecrets.DemandProtector(secrets?.Protector, environmentSecret);
         // Plan 3.5 UI-1g: the refusals of the post tables, on the values after the plug-ins.
         PostRules.DemandWritable(m, record, isCreate: true);
         if (!ManagedProperties.Bypassed(caller) && ComponentChildren.TryGetValue(m.LogicalName!, out var parentOfNew)
@@ -99,6 +104,10 @@ public sealed partial class CoreOperations
         await DuplicateRuleRules.ApplyServerColumnsAsync(s, store, m.LogicalName!, row, isCreate: true, id, ct);
         // #167 (ruling E2): unique and fixed definition names, one value per definition, the value's default name.
         await EnvironmentVariableRules.ApplyRowAsync(s, m.LogicalName!, row, isCreate: true, id, ct);
+        // X.18 (final review): a value row of a store-1 Secret is created with its secret (T-Blank otherwise). A migration writes
+        // the rows of its source as they come: a source row without text arrives with no secret (one with text is T-Bypass above).
+        if (m.LogicalName == EnvironmentVariableSchema.Value && environmentSecret is null && !MigrationScope.IsActive)
+            await EnvironmentVariableSecrets.DemandSecretOnCreateAsync(s, row, ct);
         await OrganizationSettingRules.ApplyRowAsync(s, m.LogicalName!, row, isCreate: true, id, ct);
         var now = DateTime.UtcNow;
         var callerRef = Reference(SystemUser, caller.UserId);
@@ -169,6 +178,8 @@ public sealed partial class CoreOperations
             throw DuplicateUniqueValue(m.LogicalName!, row);
         }
         await MailSecrets.StoreAsync(s, id, mailSecrets, ct);
+        if (m.LogicalName == EnvironmentVariableSchema.Value)
+            await EnvironmentVariableSecrets.AfterWriteAsync(s, secrets?.Protector, id, row, environmentSecret, isCreate: true, null, ct);
         // Plan 4.1b, task 7: testemailconfigurationscheduled true queues the mailbox's test, in this transaction.
         if (!MigrationScope.IsActive) await MailboxTestJob.EnqueueIfScheduledAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
         // Plan 2.15: the row's match codes, in this transaction (nothing is read when no rule matches the table).

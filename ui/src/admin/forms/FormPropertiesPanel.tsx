@@ -5,6 +5,7 @@ import {
   FORM_TYPE, setCell, setSection, setTab, setTabLayout, type DesignCell, type DesignSection, type DesignTab, type TabLayout,
 } from './formDesign';
 import { ControlProperties } from './ControlProperties';
+import { FieldLook, SectionLook, SubgridLook } from './FormLookEditor';
 import { canBindPcf, type PcfControlRow } from './formPcf';
 import { HandlerList } from './HandlerList';
 import { PcfPanel } from './PcfPanel';
@@ -172,6 +173,7 @@ export function FormPropertiesPanel({ design, attributes, onChange, selection, r
           </Select>
         </Field>
       )}
+      {section && !readOnly && <SectionLook design={design} section={section} />}
       {cell?.control && (
         <ControlProperties
           key={cell.key}
@@ -191,6 +193,7 @@ export function FormPropertiesPanel({ design, attributes, onChange, selection, r
             onChange={(_, d) => onChange(setCell(design, cell!.key, { disabled: d.checked }))}
           />
           <p className={styles.hint}>{t('forms.props.requirement', { level: requirement(attr?.requiredLevel) })}</p>
+          {!readOnly && home && <FieldLook design={design} cell={cell} />}
           {/* A Quick view form has no events (Dataverse offers none there). */}
           {cell.attribute && design.type !== FORM_TYPE.quickView && (
             <>
@@ -208,6 +211,7 @@ export function FormPropertiesPanel({ design, attributes, onChange, selection, r
           )}
         </>
       )}
+      {cell?.kind === 'subgrid' && !readOnly && <SubgridLook cell={cell} />}
       {cell && canBindPcf(cell) && (
         <PcfPanel
           key={`pcf-${cell.key}`}

@@ -100,6 +100,13 @@ public static partial class PrivilegeNames
     public const string GitSession = "prvXrmvGitSession";
 
     /// <summary>
+    /// X.18: privilege to read the plain value of a secret environment variable kept by xrmverse (RetrieveEnvironmentVariableSecretValue);
+    /// not tied to an entity (Global only). Granted to no standard role: System Administrator holds it by its template, any other role
+    /// is given it through the role privilege messages. Its id is derived as every xrmverse privilege id (<see cref="IdOf"/>).
+    /// </summary>
+    public const string ReadEnvironmentVariableSecret = "prvXrmvReadEnvironmentVariableSecret";
+
+    /// <summary>
     /// The audit privileges (granted to System Administrator only, which holds every privilege by its template; any other role
     /// can be given them through the role privilege messages).
     /// </summary>
@@ -120,7 +127,7 @@ public static partial class PrivilegeNames
     public static readonly IReadOnlyList<string> NonEntity =
         [
             ActOnBehalfOfAnotherUser, .. Metadata, .. Solution, .. Audit, WorkflowExecution, ActivateSynchronousWorkflow, ActivateBusinessRule,
-            OverrideCreatedOnCreatedBy, GitSession,
+            OverrideCreatedOnCreatedBy, GitSession, ReadEnvironmentVariableSecret,
         ];
 
     /// <summary>The verbs, in the order privileges are created; each has a single-bit <see cref="AccessMask"/> value.</summary>

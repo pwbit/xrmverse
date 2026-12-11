@@ -1078,9 +1078,12 @@ public sealed partial class SolutionExporter(IMetadataStore store, IDbConnection
                 if (value is not null && source.Element(child) is null) source = WithMarkerInOrder(source, child);
             RefreshLabels(source, EnvironmentVariableSchema.DisplayName, Text(rd, 8), language);
             RefreshLabels(source, EnvironmentVariableSchema.Description, Text(rd, 9), language);
-            var hasValue = rd.GetBoolean(12);
-            variables.Add((id, new PackageEnvironmentVariable(name, Int(rd, 1) ?? (int)VariableType.String, defaultValue,
-                !rd.IsDBNull(3) && rd.GetBoolean(3), Int(rd, 4) ?? 0, valueSchema, introducedVersion, hint, Text(rd, 11), hasValue, source)
+            var type = Int(rd, 1) ?? (int)VariableType.String;
+            var store = Int(rd, 4) ?? 0;
+            // X.18: the value of a store-1 secret never travels in a solution: no value file, whatever the value row holds.
+            var hasValue = rd.GetBoolean(12) && !(type == (int)VariableType.Secret && store == 1);
+            variables.Add((id, new PackageEnvironmentVariable(name, type, defaultValue,
+                !rd.IsDBNull(3) && rd.GetBoolean(3), store, valueSchema, introducedVersion, hint, hasValue ? Text(rd, 11) : null, hasValue, source)
             {
                 ValueIsCustomizable = hasValue ? "1" : null,
             }));

@@ -48,6 +48,7 @@ RetrieveEntity: unchanged
 RetrieveAttribute: unchanged
 ImportSolution: unchanged (fault)
 RetrieveFormattedImportJobResults: unchanged
+RetrieveEnvironmentVariableSecretValue: unchanged (fault)
 RetrievePrincipalAccess: unchanged
 RetrieveSharedPrincipalsAndAccess: unchanged
 ImportSolutionAsync: unchanged (fault)

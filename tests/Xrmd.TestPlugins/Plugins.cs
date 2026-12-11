@@ -1042,6 +1042,34 @@ namespace Xrmd.TestPlugins
     }
 
     /// <summary>
+    /// X.18 R5: executes RetrieveEnvironmentVariableSecretValue for the variable named in the config <c>"name|system"</c> (SYSTEM,
+    /// <c>CreateOrganizationService(null)</c>) or <c>"name|user"</c> (the step's user). A fault is not caught.
+    /// </summary>
+    public class ReadSecretPlugin : IPlugin
+    {
+        private readonly string _name;
+        private readonly bool _system;
+
+        public ReadSecretPlugin(string unsecure, string secure)
+        {
+            var parts = unsecure.Split('|');
+            _name = parts[0];
+            _system = parts.Length > 1 && parts[1] == "system";
+        }
+
+        public void Execute(IServiceProvider serviceProvider)
+        {
+            var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
+            var factory = (IOrganizationServiceFactory)serviceProvider.GetService(typeof(IOrganizationServiceFactory));
+            var service = factory.CreateOrganizationService(_system ? null : (Guid?)context.UserId);
+            var request = new OrganizationRequest("RetrieveEnvironmentVariableSecretValue");
+            request["EnvironmentVariableName"] = _name;
+            var response = service.Execute(request);
+            ((Entity)context.InputParameters["Target"])["pb_data"] = (string)response["EnvironmentVariableSecretValue"];
+        }
+    }
+
+    /// <summary>
     /// S.2e3c3a merge goldens. Records, into a record of the configured entity named <c>Message|Stage|Mode|Depth</c>, what the step
     /// sees of the merged messages: its <c>Target</c> or <c>Targets</c> (each entity with its columns and values in their own order),
     /// the other input parameters, the single images and the image collections of <c>IPluginExecutionContext4</c>, and the

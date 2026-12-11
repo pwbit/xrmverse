@@ -103,7 +103,7 @@ public sealed class EnvironmentVariablePluginTests(XrmdFixture fx) : IAsyncLifet
     }
 
     [Fact]
-    public async Task Secret_value_is_refused()
+    public async Task Plugin_service_refuses_with_T_Plugin()
     {
         var name = NewName();
         await CreateDefinitionAsync(name, type: VariableType.Secret);
@@ -111,7 +111,27 @@ public sealed class EnvironmentVariablePluginTests(XrmdFixture fx) : IAsyncLifet
         var act = () => RunAsync(Admin);
         var fault = (await act.Should().ThrowAsync<XrmdFaultException>()).Which;
         fault.HttpStatus.Should().Be(400);
-        fault.Message.Should().Be("Secret environment variables need Azure Key Vault, which xrmverse does not support.");
+        fault.Message.Should().Be(
+            "Secret environment variables cannot be read by plug-ins in xrmverse; callers with the right privilege use RetrieveEnvironmentVariableSecretValue.");
+    }
+
+    [Theory]
+    [InlineData("system")]
+    [InlineData("user")]
+    public async Task Plugin_cannot_execute_RetrieveEnvironmentVariableSecretValue(string acts)
+    {
+        var name = NewName();
+        await CreateValueAsync(await CreateDefinitionAsync(name, type: VariableType.Secret), "s3cret");
+        await PluginTestHelper.ClearAsync(fx);
+        var assembly = await PluginTestHelper.RegisterAssemblyAsync(Admin, PluginTestHelper.TestPluginBytes);
+        var type = await PluginTestHelper.RegisterTypeAsync(Admin, assembly, "Xrmd.TestPlugins.ReadSecretPlugin");
+        await PluginTestHelper.RegisterStepAsync(Admin, type, "Create", PipeLog, 20, config: $"{name}|{acts}");
+        var act = () => RunAsync(Admin);
+        var fault = (await act.Should().ThrowAsync<XrmdFaultException>()).Which;
+        fault.HttpStatus.Should().Be(400);
+        fault.Message.Should().Be(
+            "Secret environment variables cannot be read by plug-ins in xrmverse; callers with the right privilege use RetrieveEnvironmentVariableSecretValue.");
+        fault.Message.Should().NotContain("s3cret");
     }
 
     [Fact]

@@ -432,27 +432,32 @@ libraries or events.
 - **Names stay.** The `name` of a tab or section is never changed or reused, because scripts and the modern look's grid
   placements refer to it; only labels are edited. A label is written for the language of the web admin (English or Italian)
   and the labels of other languages stay as they are.
-- **Modern look.** This form's layout (tabs or wizard), the timeline's appearance and density (when the form has a timeline)
-  the grid placement of the sections of a tab, and the background colour of each section and of its fields, as the modern
-  look of the model-driven apps reads them (see [Form layouts](../developer/model-driven-apps.md#form-layouts-modern-look)). A colour
-  is picked from the named swatches (they follow the light and dark theme), from the browser's colour picker (**Custom
-  colour**), or removed with **No colour**; a field without its own colour shows its section's. A section with a colour has
-  a **Style**: **Background** fills the section with the colour; **Card** keeps the section's normal surface and draws a
-  bar in the colour on its leading edge, with the section title in the colour. They are kept in a
-  presentation overlay, chosen and written like the view modes of a view. A placement that is not valid is shown as
-  invalid and not saved; the stored one stays. Placements and colours of a section or field deleted in the designer are
-  removed on save.
-- **Subgrids** (in the Modern look card). One block per subgrid of the form, with its label and table, to choose which
-  view modes the subgrid offers in the modern look: **Board** (the column to group by), **Calendar**, **Calendar end** and **Calendar layout**,
-  **Cards** and the **Default mode**, the same fields as the view modes of a view, listing the columns of the subgrid's
-  table. **Use the view's modes** (shown when the subgrid's view has view modes) copies them into the block. A subgrid
-  replaced by a custom control keeps its own layout and has no fields. The setting of a subgrid deleted in the designer is
-  removed on save. See [Subgrids](../developer/model-driven-apps.md#subgrids).
+- **Modern look.** The **Modern look** card holds what applies to the whole form: the presentation overlay, the layout
+  (tabs or wizard) and the timeline's appearance and density (when the form has a timeline), as the modern look of the
+  model-driven apps reads them (see [Form layouts](../developer/model-driven-apps.md#form-layouts-modern-look)). What
+  applies to one item is in the **Selected item** panel when that item is selected:
+  - a **section**: its **Grid placement of the sections** in its tab (**Default flow**, or column, width, row and height on
+    the 12-column grid), its background colour and, with a colour, its **Style**: **Background** fills the section with the
+    colour; **Card** keeps the section's normal surface and draws a bar in the colour on its leading edge, with the section
+    title in the colour;
+  - a **field** in a section: its background colour (shared by every cell of the same column; a field without its own
+    colour shows its section's);
+  - a **subgrid**: the **View modes** it offers in the modern look: **Board** (the column to group by), **Calendar**,
+    **Calendar end** and **Calendar layout**, **Cards** and the **Default mode**, the same fields as the view modes of a view,
+    listing the columns of the subgrid's table. **Use the view's modes** (shown when the subgrid's view has view modes)
+    copies them. A subgrid replaced by a custom control keeps its own layout and has no fields.
+
+  A colour is picked from the named swatches (they follow the light and dark theme), from the browser's colour picker
+  (**Custom colour**), or removed with **No colour**. Everything is kept in a presentation overlay, chosen in the Modern look
+  card and written by the form's **Save** like the view modes of a view. A placement that is not valid is shown as invalid
+  and not saved; the stored one stays. Placements, colours and subgrid settings of an item deleted in the designer are
+  removed on save. See also [Subgrids](../developer/model-driven-apps.md#subgrids).
 
 **Save** creates or updates the form and publishes the table (`PublishXml`); the model-driven apps show the change the next
 time they load the form. **Save as** saves a copy named "{name} (copy)" with the same type and FormXML, not the default and
-active, and opens it; the modern look entry goes with the copy. **Back** asks for confirmation when there are unsaved
-changes. Everything the designer does not model (other events, navigation, display conditions, footer, other attributes
+active, and opens it; the modern look entry goes with the copy. Leaving the designer with unsaved changes asks for
+confirmation first: **Back**, the navigation, links and the browser's Back button show a dialog, and closing or reloading
+the tab shows the browser's own prompt. Everything the designer does not model (other events, navigation, display conditions, footer, other attributes
 and elements, a control's parameters it does not edit) is kept exactly as it was: a form that is loaded and saved without
 an edit is unchanged. Save as keeps the custom controls, libraries and handlers with their ids. Any
 `/manage` user can open the designer; the server decides who may save. A form from a managed solution shows "This form comes

@@ -628,8 +628,16 @@ xrmd envvar unset new_ServiceUrl                   # deletes the value row, so t
 ```
 
 - The schema name is matched by the server's `eq` filter. A name that does not exist exits 4.
-- `set` stores the text as given: it is not checked against the variable's type. A Secret variable is refused with exit 2,
-  since its value would live in Azure Key Vault, which xrmverse does not support.
+- `set` stores the text as given: it is not checked against the variable's type.
+- A **Secret** variable kept in xrmverse (`secretstore` 1) takes its value from a hidden prompt, or from `--stdin` (all of
+  standard input, one trailing newline removed, nothing else): `printf '%s' "$TOKEN" | xrmd envvar set new_ApiToken --stdin`.
+  A value given as an argument is refused with exit 2, and so is an empty one or a missing terminal without `--stdin`. A
+  secret kept in Azure Key Vault (`secretstore` 0) is refused with exit 2: xrmverse does not support it. The server refuses
+  a secret when the installation has no `XRMD_SECRETS_KEY` (exit 5; run `xrmd server upgrade`).
+- `list` and `get` show `(secret, set)` or `(secret, not set)` for a Secret variable, never its value (with `-o json`,
+  `value` and `effective` are null and `secret: true` and `set: true|false` tell the state); there is no command
+  that prints one (see [Reading a secret](../developer/environment-variables.md#reading-a-secret)). `server doctor` has the
+  checks `envvarSecrets` and `envvarPlainSecrets` (values written as plain text by an earlier version: set them again).
 - `unset` on a variable that has no value changes nothing and exits 0.
 - `-o json` is available on every command. A refusal of the server exits 5, a missing privilege 3 (see [Exit codes](#exit-codes)).
 

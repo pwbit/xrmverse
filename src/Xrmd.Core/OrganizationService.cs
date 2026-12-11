@@ -354,6 +354,8 @@ public sealed partial class OrganizationService(
                 or TimeZoneMessages.LocalTimeFromUtcTime
             // The job read, the patch refusals and the three autonumber messages, compared ordinal (S.2f6c5a, Decision 4).
             || request.Name is RetrieveFormattedImportJobResults or "CloneAsPatch" or "CloneAsSolution"
+            // X.18: the read of a secret environment variable, compared ordinal.
+            || request.Name is CoreOperations.RetrieveEnvironmentVariableSecretValue
             || (request.Name is { } seeded && AutoNumberMessages.Messages.Contains(seeded, StringComparer.Ordinal))
             // The publish and solution component messages, compared ordinal (S.2f6c5b1, Decision 4).
             || request.Name is "PublishXml" or "PublishAllXml" or "AddSolutionComponent" or "RemoveSolutionComponent"
@@ -485,6 +487,12 @@ public sealed partial class OrganizationService(
                 };
                 return CoreOperations.FormattedImportJobResults((Record)(await RunDoorAsync(read, ct)).Results["Entity"]!);
             }
+            case CoreOperations.RetrieveEnvironmentVariableSecretValue:
+                // X.18: as RetrieveUserPrivileges, the SDK member's arm without the mirror: the core's model member in a connection of
+                // its own, the model response returned as it is.
+                await using (var secretConn = await factory.OpenAsync(ct))
+                    return await ops.RetrieveEnvironmentVariableSecretValueAsync(request, await callerResolver.ResolveAsync(ct),
+                        new DataSession(secretConn, null), ct);
             case "CloneAsPatch" or "CloneAsSolution":
                 // The SDK member's arm: solution patches are deferred (plan 2.6, ruling M12), refused with the same checks and the same
                 // fault as the SDK edge (S.2f6c5a, Decision 4).

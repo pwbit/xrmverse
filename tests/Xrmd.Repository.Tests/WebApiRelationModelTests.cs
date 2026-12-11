@@ -37,7 +37,9 @@ public sealed class WebApiRelationModelTests
             "InsertOptionValue", "UpdateOptionValue",
             // The eight names of the solution actions (S.2f6c5c, Decision 8).
             "ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync",
-            "DeleteAndPromote", "DeleteAndPromoteAsync"];
+            "DeleteAndPromote", "DeleteAndPromoteAsync",
+            // X.18: the read of a secret environment variable.
+            "RetrieveEnvironmentVariableSecretValue"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

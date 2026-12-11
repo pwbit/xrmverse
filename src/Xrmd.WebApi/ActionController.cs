@@ -41,11 +41,13 @@ namespace Xrmd.WebApi;
 /// <item>The autonumber seed messages: <c>POST SetAutoNumberSeed</c> (<c>EntityName</c>, <c>AttributeName</c>, <c>Value</c>):
 /// 204; <c>GET GetAutoNumberSeed(EntityName='…',AttributeName='…')</c> → <c>{ AutoNumberSeedValue }</c> and
 /// <c>GET GetNextAutoNumberValue(…)</c> → <c>{ NextAutoNumberValue }</c>: 200.</item>
+/// <item><c>POST RetrieveEnvironmentVariableSecretValue</c> (<c>EnvironmentVariableName</c>) →
+/// <c>{ EnvironmentVariableSecretValue }</c>: 200 (X.18).</item>
 /// </list>
 /// The file block actions, DeleteFile, the autonumber seed messages, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
 /// GetTrackingTokenEmail, the patch actions, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent, InsertOptionValue,
-/// UpdateOptionValue and the eight solution actions ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync,
-/// StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync (<see cref="DoorMessage"/>; PublishXml to
+/// UpdateOptionValue, the eight solution actions ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync,
+/// StageAndUpgrade, StageAndUpgradeAsync, DeleteAndPromote and DeleteAndPromoteAsync and RetrieveEnvironmentVariableSecretValue (X.18) (<see cref="DoorMessage"/>; PublishXml to
 /// RemoveSolutionComponent joined them (S.2f6c5b1, Decision 5), the two option value messages after them (S.2f6c5b2, Decision 7), the
 /// eight solution actions last (S.2f6c5c, Decision 6)) are sent through the organization service's model door
 /// (<see cref="ToDoorRequest"/>, <see cref="DoorRequest"/>), so the checks and the faults are the SDK path's, with its status and
@@ -92,7 +94,7 @@ public static partial class ActionController
         SetAutoNumberSeed, GetAutoNumberSeed, GetNextAutoNumberValue, RetrieveFormattedImportJobResults, RetrieveExchangeRate,
         GetTrackingTokenEmail, CloneAsPatch, CloneAsSolution, PublishXml, PublishAllXml, AddSolutionComponent, RemoveSolutionComponent,
         InsertOptionValue, UpdateOptionValue, ImportSolution, ImportSolutionAsync, ExportSolution, UninstallSolutionAsync, StageAndUpgrade,
-        StageAndUpgradeAsync, DeleteAndPromote, DeleteAndPromoteAsync,
+        StageAndUpgradeAsync, DeleteAndPromote, DeleteAndPromoteAsync, RetrieveEnvironmentVariableSecretValue,
     }
 
     /// <summary>The <see cref="DoorMessage"/> members by name (ordinal): the one test of whether an operation is on the door (S.2f6c5a, Decision 6).</summary>
@@ -272,6 +274,9 @@ public static partial class ActionController
         // The next tracking token of the organization (plan 4.1b, task 7; Learn: an unbound action with an optional Subject).
         new("GetTrackingTokenEmail", false, [new("Subject", Kind.String, true)], "GetTrackingTokenEmailResponse",
             [new("TrackingToken", EdmPrimitiveTypeKind.String)]),
+        // X.18: the plain value of a secret environment variable kept by xrmverse (Dataverse's names; a POST action).
+        new("RetrieveEnvironmentVariableSecretValue", false, [new("EnvironmentVariableName", Kind.String, false)],
+            "RetrieveEnvironmentVariableSecretValueResponse", [new("EnvironmentVariableSecretValue", EdmPrimitiveTypeKind.String)]),
     ];
 
     /// <summary>The parameters of the two autonumber functions: the table and the column, both strings.</summary>

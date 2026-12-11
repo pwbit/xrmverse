@@ -1,5 +1,5 @@
 import { Button, Field, Input, makeStyles, MessageBar, MessageBarBody, Radio, RadioGroup, Select, Spinner, Switch, tokens } from '@fluentui/react-components';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   GRID_COLUMNS, normaliseId, sectionBackground, sectionColor, sectionStyle, type BackgroundColor, type FormBackground, type FormPresentation,
@@ -29,19 +29,20 @@ import type { SubgridSpec } from './formControls';
 import type { DesignCell, DesignSection, FormDesign } from './formDesign';
 import { labelOf, type FormDesignCardProps } from './formDesignerSlots';
 
-export interface FormLookEditorProps extends Pick<FormDesignCardProps, 'design'> {
+export interface FormLookProviderProps extends Pick<FormDesignCardProps, 'design'> {
   /**
    * The saved form's id when the card mounts; undefined for a new form (its entry is written under the id the create
    * returns). Later ids come from the after-save step: a save under another id (Save as) copies the entry to it.
    */
   formId: string | undefined;
+  children: ReactNode;
 }
 
 const useStyles = makeStyles({
   form: { display: 'flex', flexDirection: 'column', rowGap: tokens.spacingVerticalM, maxWidth: '640px' },
   placement: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))',
     columnGap: tokens.spacingHorizontalM,
     rowGap: tokens.spacingVerticalS,
     alignItems: 'end',
@@ -53,9 +54,7 @@ const useStyles = makeStyles({
   legend: { fontWeight: tokens.fontWeightSemibold, gridColumn: '1 / -1', padding: 0 },
   invalid: { gridColumn: '1 / -1', margin: 0, color: tokens.colorPaletteRedForeground1 },
   colours: { gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', rowGap: tokens.spacingVerticalXS },
-  fieldsTitle: { margin: 0, fontWeight: tokens.fontWeightSemibold },
-  fields: { display: 'flex', flexDirection: 'column', rowGap: tokens.spacingVerticalXS, paddingInlineStart: tokens.spacingHorizontalM },
-  subgridsTitle: { margin: 0, fontWeight: tokens.fontWeightSemibold, fontSize: tokens.fontSizeBase400 },
+  hint: { margin: 0, color: tokens.colorNeutralForeground3 },
   subgrid: {
     display: 'flex',
     flexDirection: 'column',
@@ -81,16 +80,6 @@ export function validPlacement(p: GridPlacement): boolean {
 }
 
 const sectionsOf = (tab: FormDesign['tabs'][number]): DesignSection[] => tab.columns.flatMap((c) => c.sections);
-/** The field cells of a section that can take a colour (one per column). */
-const fieldCellsOf = (section: DesignSection): DesignCell[] => {
-  const seen = new Set<string>();
-  return section.cells.filter((c) => {
-    const key = c.kind === 'field' ? c.attribute?.toLowerCase() : undefined;
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-};
 const allSections = (d: FormDesign) => d.tabs.flatMap(sectionsOf);
 const sectionNames = (d: FormDesign) => new Set(allSections(d).map((s) => s.name));
 const fieldNames = (d: FormDesign) => new Set(allSections(d).flatMap((s) => s.cells.filter((c) => c.kind === 'field' && c.attribute).map((c) => c.attribute!.toLowerCase())));
@@ -184,23 +173,38 @@ type Read =
 /** The columns of a subgrid's table, by table (lowercase). */
 type Columns = { state: 'ready'; attributes: AttributeMeta[] } | { state: 'failed'; detail: string };
 
+/** What the look cards share: the overlay read, this form's entry and how to change it. */
+interface FormLookState {
+  overlays: OverlayChoice[] | undefined;
+  listError: string | undefined;
+  selected: string | undefined;
+  choose: (name: string) => void;
+  read: Read;
+  look: FormPresentation;
+  update: (next: FormPresentation) => void;
+  saveError: string | undefined;
+  columns: Record<string, Columns>;
+}
+
+const FormLookContext = createContext<FormLookState | undefined>(undefined);
+
 /**
- * Modern look (F11): this form's entry in a presentation overlay's `forms` (UI-2c shape): tabs or a wizard, the timeline's
- * appearance and density (when the form has a timeline), and the grid placement of the sections of a tab. Changes are
- * written after the form's save, and only when this card changed (or a section it places was deleted); the overlay is read
- * again just before it is written, so nothing else in it is lost.
+ * Modern look (F11): this form's entry in a presentation overlay's `forms` (UI-2c shape). The provider holds the entry for
+ * the whole page: the Modern look card edits what applies to the form (overlay, tabs or wizard, the timeline) and the
+ * Selected item panel what applies to the selected section, field or subgrid ({@link SectionLook}, {@link FieldLook},
+ * {@link SubgridLook}). Changes are written after the form's save (the form's Save is the only save), and only when the
+ * entry changed (or a section it places was deleted); the overlay is read again just before it is written, so nothing else
+ * in it is lost.
  */
-export function FormLookEditor({ design, formId }: FormLookEditorProps) {
+export function FormLookProvider({ design, formId, children }: FormLookProviderProps) {
   const { api } = useAuth();
   const { markDirty } = useDesignerHooks();
-  const styles = useStyles();
   const [overlays, setOverlays] = useState<OverlayChoice[]>();
   const [listError, setListError] = useState<string>();
   const [selected, setSelected] = useState<string>();
   const [read, setRead] = useState<Read>({ state: 'loading' });
   const [look, setLook] = useState<FormPresentation>(EMPTY);
   const [saveError, setSaveError] = useState<string>();
-  const [tabKey, setTabKey] = useState<string>();
   const [columns, setColumns] = useState<Record<string, Columns>>({});
   /** The tables whose columns were asked for (each is read once). */
   const asked = useRef(new Set<string>());
@@ -210,7 +214,7 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
   latest.current = look;
   const latestDesign = useRef(design);
   latestDesign.current = design;
-  /** The form whose entry the card holds; it moves to a saved id only in the after-save step (so a Save as copies). */
+  /** The form whose entry the page holds; it moves to a saved id only in the after-save step (so a Save as copies). */
   const shownFor = useRef(formId);
 
   useEffect(() => {
@@ -292,7 +296,7 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
       if (latest.current === writing) changed.current = false;
       setRead({ state: 'ready', doc: next });
     } catch (e) {
-      // The entry is not written: the page stays changed, so Back still asks.
+      // The entry is not written: the page stays changed, so leaving still asks.
       markDirty();
       if (e instanceof OverlayUnreadable) setRead({ state: 'unreadable', reason: e.reason });
       else setSaveError(t('forms.look.saveFailed', { detail: message(e) }));
@@ -309,6 +313,41 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
     setSaveError(undefined);
     setSelected(name);
   };
+
+  return (
+    <FormLookContext.Provider value={{ overlays, listError, selected, choose, read, look, update, saveError, columns }}>
+      {children}
+    </FormLookContext.Provider>
+  );
+}
+
+/** The look of the form when an overlay is read and can be edited; undefined otherwise (outside a provider too). */
+function useReadyLook(): (FormLookState & { doc: OverlayDoc }) | undefined {
+  const state = useContext(FormLookContext);
+  return state && state.read.state === 'ready' ? { ...state, doc: state.read.doc } : undefined;
+}
+
+/** Changes one colour of `look`: a section's (entry) or a field's; none drops it. */
+function withColour<K extends keyof FormBackground>(look: FormPresentation, key: K, name: string, value: FormBackground[K][string] | undefined): FormPresentation {
+  const background: FormBackground = { sections: { ...(look.background?.sections ?? {}) }, fields: { ...(look.background?.fields ?? {}) } };
+  if (value) background[key][name] = value;
+  else delete background[key][name];
+  const next: FormPresentation = { ...look, background };
+  if (Object.keys(background.sections).length === 0 && Object.keys(background.fields).length === 0) delete next.background;
+  return next;
+}
+
+export type FormLookEditorProps = Pick<FormDesignCardProps, 'design'>;
+
+/**
+ * The Modern look card: the overlay, tabs or wizard and the timeline (when the form has one). Placement and colours of a
+ * section, the colour of a field and the view modes of a subgrid are in the Selected item panel.
+ */
+export function FormLookEditor({ design }: FormLookEditorProps) {
+  const styles = useStyles();
+  const state = useContext(FormLookContext);
+  if (!state) return null;
+  const { overlays, listError, selected, choose, read, look, update, saveError } = state;
 
   const saveBar = saveError && (
     <MessageBar intent="error">
@@ -338,61 +377,7 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
       </p>
     );
 
-  const tab = design.tabs.find((x) => x.key === tabKey) ?? design.tabs[0];
-  const sections = tab ? sectionsOf(tab) : [];
-  const placed = (tab && look.grid[tab.name]) || {};
   const timeline = look.timeline ?? { appearance: 'list' as const, density: 'comfortable' as const };
-
-  const place = (section: DesignSection, placement: GridPlacement | undefined) => {
-    const grid = { ...look.grid };
-    const tabPlacements = { ...(grid[tab.name] ?? {}) };
-    if (placement) tabPlacements[section.name] = placement;
-    else delete tabPlacements[section.name];
-    if (Object.keys(tabPlacements).length > 0) grid[tab.name] = tabPlacements;
-    else delete grid[tab.name];
-    update({ ...look, grid });
-  };
-  const colour = <K extends keyof FormBackground>(key: K, name: string, value: FormBackground[K][string] | undefined) => {
-    const background: FormBackground = { sections: { ...(look.background?.sections ?? {}) }, fields: { ...(look.background?.fields ?? {}) } };
-    if (value) background[key][name] = value;
-    else delete background[key][name];
-    const next: FormPresentation = { ...look, background };
-    if (Object.keys(background.sections).length === 0 && Object.keys(background.fields).length === 0) delete next.background;
-    update(next);
-  };
-  const sectionEntry = (name: string): SectionBackground | undefined =>
-    look.background && Object.hasOwn(look.background.sections, name) ? look.background.sections[name] : undefined;
-  function sectionValue(name: string, part: 'color'): BackgroundColor | undefined;
-  function sectionValue(name: string, part: 'style'): SectionStyle | undefined;
-  function sectionValue(name: string, part: 'color' | 'style') {
-    const entry = sectionEntry(name);
-    if (!entry) return undefined;
-    return part === 'color' ? sectionColor(entry) : sectionStyle(entry);
-  }
-  /** A section's colour or style: a new colour keeps the style chosen; no colour drops the entry (and its style). */
-  const sectionLook = (name: string, color: BackgroundColor | undefined, style: SectionStyle) =>
-    colour('sections', name, color ? sectionBackground(color, style) : undefined);
-  const setSubgrid = (key: string, modes: ViewPresentation | undefined) => {
-    const subgrids = { ...(look.subgrids ?? {}) };
-    if (modes && anyMode(modes)) subgrids[key] = modes;
-    else delete subgrids[key];
-    const next: FormPresentation = { ...look, subgrids };
-    if (Object.keys(subgrids).length === 0) delete next.subgrids;
-    update(next);
-  };
-  const subgridCells = subgridCellsOf(design);
-  const number = (section: DesignSection, key: keyof GridPlacement, label: string) => {
-    const p = placed[section.name];
-    return (
-      <Field label={label}>
-        <Input
-          type="number"
-          value={Number.isNaN(p[key]) ? '' : String(p[key])}
-          onChange={(_, d) => place(section, { ...p, [key]: d.value.trim() === '' ? NaN : Number(d.value) })}
-        />
-      </Field>
-    );
-  };
 
   return (
     <div className={styles.form}>
@@ -442,135 +427,151 @@ export function FormLookEditor({ design, formId }: FormLookEditorProps) {
               </Field>
             </>
           )}
-          {tab && (
-            <>
-              <Field label={t('forms.look.grid.tab')} hint={t('forms.look.grid.title')}>
-                <Select value={tab.key} onChange={(_, d) => setTabKey(d.value)}>
-                  {design.tabs.map((x) => (
-                    <option key={x.key} value={x.key}>
-                      {labelOf(x.labels, design.lcid, x.name)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              {sections.length === 0 && <p>{t('forms.look.grid.noSections')}</p>}
-              {sections.map((s) => {
-                const p = placed[s.name];
-                const name = labelOf(s.labels, design.lcid, s.name);
-                return (
-                  <fieldset key={s.key} className={styles.placement} aria-label={name}>
-                    <legend className={styles.legend}>{name}</legend>
-                    <Switch
-                      label={t('forms.look.grid.default')}
-                      checked={!p}
-                      onChange={(_, d) => place(s, d.checked ? undefined : STARTING)}
-                    />
-                    {p && (
-                      <>
-                        {number(s, 'col', t('forms.look.grid.col'))}
-                        {number(s, 'span', t('forms.look.grid.span'))}
-                        {number(s, 'row', t('forms.look.grid.row'))}
-                        {number(s, 'rowSpan', t('forms.look.grid.rowSpan'))}
-                        {!validPlacement(p) && (
-                          <p role="alert" className={styles.invalid}>
-                            {t('forms.look.grid.invalid')}
-                          </p>
-                        )}
-                      </>
-                    )}
-                    {s.name && (
-                      <div className={styles.colours}>
-                        <BackgroundPicker
-                          label={`${t('forms.look.background.section')}: ${name}`}
-                          value={sectionValue(s.name, 'color')}
-                          onChange={(v) => sectionLook(s.name, v, sectionValue(s.name, 'style') ?? 'fill')}
-                        />
-                        {sectionValue(s.name, 'color') && (
-                          <Field label={`${t('forms.look.background.style')}: ${name}`}>
-                            <RadioGroup
-                              layout="horizontal"
-                              value={sectionValue(s.name, 'style')}
-                              onChange={(_, d) => sectionLook(s.name, sectionValue(s.name, 'color'), d.value as SectionStyle)}
-                            >
-                              <Radio value="fill" label={t('forms.look.background.style.fill')} />
-                              <Radio value="card" label={t('forms.look.background.style.card')} />
-                            </RadioGroup>
-                          </Field>
-                        )}
-                        <p className={styles.fieldsTitle}>{t('forms.look.background.fields')}</p>
-                        {fieldCellsOf(s).length === 0 ? (
-                          <p>{t('forms.look.background.noFields')}</p>
-                        ) : (
-                          <div className={styles.fields}>
-                            <span>{t('forms.look.background.inherited')}</span>
-                            {fieldCellsOf(s).map((c) => {
-                              const attribute = c.attribute!.toLowerCase();
-                              return (
-                                <BackgroundPicker
-                                  key={c.key}
-                                  label={labelOf(c.labels, design.lcid, c.attribute!)}
-                                  value={look.background?.fields[attribute]}
-                                  onChange={(v) => colour('fields', attribute, v)}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </fieldset>
-                );
-              })}
-            </>
-          )}
-          <p className={styles.subgridsTitle}>{t('forms.look.subgrids')}</p>
-          {subgridCells.length === 0 ? (
-            <p>{t('forms.look.subgridsNone')}</p>
-          ) : (
-            <>
-              <p>{t('forms.look.subgridsIntro')}</p>
-              {subgridCells.map(({ key, cell, spec }) => {
-                const name = labelOf(cell.labels, design.lcid, spec.controlId);
-                const table = spec.targetEntity.trim().toLowerCase();
-                // A subgrid that names no table cannot list its columns (and stays a grid at runtime).
-                const cols: Columns | undefined = table ? columns[table] : { state: 'failed', detail: t('record.subgrid.noTarget') };
-                const fromView = spec.viewId ? modesOnly(viewModesOf(read.doc, spec.viewId)) : undefined;
-                return (
-                  <fieldset key={key} className={styles.subgrid} aria-label={name}>
-                    <legend className={styles.legend}>
-                      {name}
-                      <span className={styles.table}>{spec.targetEntity}</span>
-                    </legend>
-                    {cell.pcf ? (
-                      <p>{t('forms.look.subgridPcf')}</p>
-                    ) : !cols ? (
-                      <Spinner size="tiny" label={t('common.loading')} />
-                    ) : cols.state === 'failed' ? (
-                      <MessageBar intent="error">
-                        <MessageBarBody>{t('forms.look.subgridTableFailed', { table: spec.targetEntity, detail: cols.detail })}</MessageBarBody>
-                      </MessageBar>
-                    ) : (
-                      <>
-                        {anyMode(fromView) && (
-                          <Button className={styles.useView} size="small" onClick={() => setSubgrid(key, { ...fromView })}>
-                            {t('forms.look.useViewModes')}
-                          </Button>
-                        )}
-                        <ModeFields
-                          attributes={cols.attributes}
-                          value={look.subgrids?.[key] ?? {}}
-                          onChange={(next) => setSubgrid(key, next)}
-                          idPrefix={`subgrid-${key}`}
-                        />
-                      </>
-                    )}
-                  </fieldset>
-                );
-              })}
-            </>
-          )}
+          <p className={styles.hint}>{t('forms.look.inPanel')}</p>
         </>
       )}
     </div>
+  );
+}
+
+/** The modern look of the selected section, in the Selected item panel: its grid placement in its tab, its colour and style. */
+export function SectionLook({ design, section }: Pick<FormDesignCardProps, 'design'> & { section: DesignSection }) {
+  const styles = useStyles();
+  const state = useReadyLook();
+  const tab = design.tabs.find((x) => sectionsOf(x).some((s) => s.key === section.key));
+  if (!state || !tab) return null;
+  const { look, update } = state;
+  const name = labelOf(section.labels, design.lcid, section.name);
+  const p = look.grid[tab.name]?.[section.name];
+
+  const place = (placement: GridPlacement | undefined) => {
+    const grid = { ...look.grid };
+    const tabPlacements = { ...(grid[tab.name] ?? {}) };
+    if (placement) tabPlacements[section.name] = placement;
+    else delete tabPlacements[section.name];
+    if (Object.keys(tabPlacements).length > 0) grid[tab.name] = tabPlacements;
+    else delete grid[tab.name];
+    update({ ...look, grid });
+  };
+  const number = (key: keyof GridPlacement, label: string) => (
+    <Field label={label}>
+      <Input
+        type="number"
+        value={Number.isNaN(p![key]) ? '' : String(p![key])}
+        onChange={(_, d) => place({ ...p!, [key]: d.value.trim() === '' ? NaN : Number(d.value) })}
+      />
+    </Field>
+  );
+  const entry: SectionBackground | undefined =
+    look.background && Object.hasOwn(look.background.sections, section.name) ? look.background.sections[section.name] : undefined;
+  const color: BackgroundColor | undefined = entry ? sectionColor(entry) : undefined;
+  const style: SectionStyle | undefined = entry ? sectionStyle(entry) : undefined;
+  /** A new colour keeps the style chosen; no colour drops the entry (and its style). */
+  const sectionLook = (c: BackgroundColor | undefined, st: SectionStyle) =>
+    update(withColour(look, 'sections', section.name, c ? sectionBackground(c, st) : undefined));
+
+  return (
+    <>
+      <fieldset className={styles.placement} aria-label={t('forms.look.grid.title')}>
+        <legend className={styles.legend}>{t('forms.look.grid.title')}</legend>
+        <Switch label={t('forms.look.grid.default')} checked={!p} onChange={(_, d) => place(d.checked ? undefined : STARTING)} />
+        {p && (
+          <>
+            {number('col', t('forms.look.grid.col'))}
+            {number('span', t('forms.look.grid.span'))}
+            {number('row', t('forms.look.grid.row'))}
+            {number('rowSpan', t('forms.look.grid.rowSpan'))}
+            {!validPlacement(p) && (
+              <p role="alert" className={styles.invalid}>
+                {t('forms.look.grid.invalid')}
+              </p>
+            )}
+          </>
+        )}
+      </fieldset>
+      {section.name && (
+        <div className={styles.colours}>
+          <BackgroundPicker label={`${t('forms.look.background.section')}: ${name}`} value={color} onChange={(v) => sectionLook(v, style ?? 'fill')} />
+          {color && (
+            <Field label={`${t('forms.look.background.style')}: ${name}`}>
+              <RadioGroup layout="horizontal" value={style} onChange={(_, d) => sectionLook(color, d.value as SectionStyle)}>
+                <Radio value="fill" label={t('forms.look.background.style.fill')} />
+                <Radio value="card" label={t('forms.look.background.style.card')} />
+              </RadioGroup>
+            </Field>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The modern look of the selected field, in the Selected item panel: its background (every cell of the column shares it). */
+export function FieldLook({ design, cell }: Pick<FormDesignCardProps, 'design'> & { cell: DesignCell }) {
+  const styles = useStyles();
+  const state = useReadyLook();
+  if (!state || cell.kind !== 'field' || !cell.attribute) return null;
+  const { look, update } = state;
+  const attribute = cell.attribute.toLowerCase();
+  return (
+    <div className={styles.colours}>
+      <BackgroundPicker
+        label={`${t('forms.look.background.field')}: ${labelOf(cell.labels, design.lcid, cell.attribute)}`}
+        value={look.background?.fields[attribute]}
+        onChange={(v) => update(withColour(look, 'fields', attribute, v))}
+      />
+      <p className={styles.hint}>{t('forms.look.background.inherited')}</p>
+    </div>
+  );
+}
+
+/** The modern look of the selected subgrid, in the Selected item panel: the view modes it offers. */
+export function SubgridLook({ cell }: { cell: DesignCell }) {
+  const styles = useStyles();
+  const state = useReadyLook();
+  if (!state || cell.kind !== 'subgrid' || cell.control?.kind !== 'subgrid') return null;
+  const spec = cell.control;
+  const key = spec.controlId.trim().toLowerCase();
+  if (!key) return null;
+  const { look, update, columns, doc } = state;
+  const table = spec.targetEntity.trim().toLowerCase();
+  // A subgrid that names no table cannot list its columns (and stays a grid at runtime).
+  const cols: Columns | undefined = table ? columns[table] : { state: 'failed', detail: t('record.subgrid.noTarget') };
+  const fromView = spec.viewId ? modesOnly(viewModesOf(doc, spec.viewId)) : undefined;
+  const setSubgrid = (modes: ViewPresentation | undefined) => {
+    const subgrids = { ...(look.subgrids ?? {}) };
+    if (modes && anyMode(modes)) subgrids[key] = modes;
+    else delete subgrids[key];
+    const next: FormPresentation = { ...look, subgrids };
+    if (Object.keys(subgrids).length === 0) delete next.subgrids;
+    update(next);
+  };
+  const value = look.subgrids?.[key] ?? {};
+
+  return (
+    <fieldset className={styles.subgrid} aria-label={t('forms.look.subgridModes')}>
+      <legend className={styles.legend}>
+        {t('forms.look.subgridModes')}
+        <span className={styles.table}>{spec.targetEntity}</span>
+      </legend>
+      {cell.pcf ? (
+        <p>{t('forms.look.subgridPcf')}</p>
+      ) : !cols ? (
+        <Spinner size="tiny" label={t('common.loading')} />
+      ) : cols.state === 'failed' ? (
+        <MessageBar intent="error">
+          <MessageBarBody>{t('forms.look.subgridTableFailed', { table: spec.targetEntity, detail: cols.detail })}</MessageBarBody>
+        </MessageBar>
+      ) : (
+        <>
+          {anyMode(fromView) && (
+            <Button className={styles.useView} size="small" onClick={() => setSubgrid({ ...fromView })}>
+              {t('forms.look.useViewModes')}
+            </Button>
+          )}
+          <ModeFields attributes={cols.attributes} value={value} onChange={(next) => setSubgrid(next)} idPrefix={`subgrid-${key}`} />
+        </>
+      )}
+    </fieldset>
   );
 }

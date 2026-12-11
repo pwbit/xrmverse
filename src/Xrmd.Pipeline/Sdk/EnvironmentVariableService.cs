@@ -10,8 +10,9 @@ namespace Xrmd.Pipeline;
 /// (<c>environmentvariablevalue.value</c>), else the definition's <c>defaultvalue</c>, else null.
 /// </summary>
 /// <remarks>
-/// A secret variable (type Secret) lives in Azure Key Vault on Dataverse, which xrmverse does not replicate: reading one fails
-/// explicitly instead of returning its stored text. The 1.2.27 SDK reference declares only
+/// A secret variable (type Secret) is never read here: one kept in Azure Key Vault cannot be resolved by xrmverse, and one kept by
+/// xrmverse (X.18, secret store 1) is read only by RetrieveEnvironmentVariableSecretValue, for a System Administrator or a holder of
+/// prvXrmvReadEnvironmentVariableSecret. Reading one fails explicitly instead of returning its stored text. The 1.2.27 SDK reference declares only
 /// <see cref="IEnvironmentVariableService.RetrieveEnvironmentVariableValue"/>, so that is where the refusal happens.
 /// </remarks>
 internal sealed class EnvironmentVariableService(IOrganizationService system) : IEnvironmentVariableService
@@ -19,7 +20,8 @@ internal sealed class EnvironmentVariableService(IOrganizationService system) : 
     private const string ValueAlias = "v";
 
     /// <summary>The message of the failure for a secret variable.</summary>
-    internal const string SecretMessage = "Secret environment variables need Azure Key Vault, which xrmverse does not support.";
+    internal const string SecretMessage =
+        "Secret environment variables cannot be read by plug-ins in xrmverse; callers with the right privilege use RetrieveEnvironmentVariableSecretValue.";
 
     /// <inheritdoc />
     /// <exception cref="InvalidPluginExecutionException">No definition has that schema name, or the variable is a secret.</exception>

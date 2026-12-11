@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
+using Xrmd.Core.EnvironmentVariables;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
@@ -118,6 +119,8 @@ public sealed partial class CoreOperations
             if (table == CustomControlSchema.Table) await CustomControlFiles.DeleteRowsAsync(s, id, ct);
             // Plan 4.1b: the write-only mail secrets go with their record, in this transaction.
             if (MailSecrets.HasSecrets(table)) await MailSecrets.DeleteAsync(s, id, ct);
+            // Plan X.18: a secret environment variable's encrypted value goes with its value row (a definition's Delete cascades here).
+            if (table == EnvironmentVariableSchema.Value) await EnvironmentVariableSecrets.DeleteAsync(s, id, ct);
             // Plan 4.1c: an email's message keys go with it, in this transaction.
             if (table == ActivitySchema.Email) await MailMessageKeys.DeleteAsync(s, id, ct);
             // Plan 4.1c, task 9: a mailbox's sync state goes with it (its sync job ends at its next run).

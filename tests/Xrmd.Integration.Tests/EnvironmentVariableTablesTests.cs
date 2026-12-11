@@ -6,6 +6,7 @@ using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
@@ -199,5 +200,205 @@ public sealed class EnvironmentVariableTablesTests(XrmdFixture fx)
         var b = rows.Single(r => r.GetAttributeValue<string>(EnvironmentVariableSchema.SchemaName) == withoutValue);
         b.GetAttributeValue<string>(EnvironmentVariableSchema.DefaultValue).Should().Be("default-b");
         b.Contains("v.value").Should().BeFalse();
+    }
+
+    // ---- X.18 task 2: the rules for Secret definitions and their value rows ----------------------------------------------
+
+    private const string DefaultRefused = "is a secret: a secret cannot have a default value.";
+    private const string ChangeRefused = "has a value: remove the value before changing its type or secret store.";
+    private const string BypassRefused = "can only be written by a Create, Update or Upsert of environmentvariablevalue.";
+
+    private Task<Guid> CreateTypedDefinitionAsync(string schemaName, VariableType type, int? store = null, string? defaultValue = null)
+    {
+        var definition = new Entity(EnvironmentVariableSchema.Definition)
+        {
+            [EnvironmentVariableSchema.SchemaName] = schemaName,
+            [EnvironmentVariableSchema.DisplayName] = schemaName,
+            [EnvironmentVariableSchema.Type] = new OptionSetValue((int)type),
+        };
+        if (store is not null) definition[EnvironmentVariableSchema.SecretStore] = new OptionSetValue(store.Value);
+        if (defaultValue is not null) definition[EnvironmentVariableSchema.DefaultValue] = defaultValue;
+        return ServiceFor(fx, fx.AdminObjectId).CreateAsync(definition);
+    }
+
+    private static async Task Refused(Func<Task> act, params string[] contains)
+    {
+        var fault = (await act.Should().ThrowAsync<XrmdFaultException>()).Which;
+        fault.HttpStatus.Should().Be(400);
+        foreach (var text in contains) fault.Message.Should().Contain(text);
+    }
+
+    private Task UpdateDefinitionAsync(Guid id, params (string Column, object? Value)[] columns)
+    {
+        var e = new Entity(EnvironmentVariableSchema.Definition, id);
+        foreach (var (column, value) in columns) e[column] = value;
+        return ServiceFor(fx, fx.AdminObjectId).UpdateAsync(e);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task Secret_definition_with_default_is_refused(int store)
+    {
+        var name = NewName();
+        await Refused(() => CreateTypedDefinitionAsync(name, VariableType.Secret, store, "clear"), $"'{name}'", DefaultRefused);
+
+        // Update: a default given to a Secret, and a Secret type given to a definition that has a default.
+        var secret = NewName();
+        var secretId = await CreateTypedDefinitionAsync(secret, VariableType.Secret, store);
+        await Refused(() => UpdateDefinitionAsync(secretId, (EnvironmentVariableSchema.DefaultValue, "clear")), $"'{secret}'", DefaultRefused);
+        var plain = NewName();
+        var plainId = await CreateTypedDefinitionAsync(plain, VariableType.String, null, "d");
+        await Refused(() => UpdateDefinitionAsync(plainId, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.Secret))), $"'{plain}'", DefaultRefused);
+        // An empty default is no default.
+        await UpdateDefinitionAsync(secretId, (EnvironmentVariableSchema.DefaultValue, ""));
+    }
+
+    [Fact]
+    public async Task Type_change_with_value_is_refused()
+    {
+        var toSecret = NewName();
+        var toSecretId = await CreateTypedDefinitionAsync(toSecret, VariableType.String);
+        await CreateValueAsync(toSecretId, "v");
+        await Refused(() => UpdateDefinitionAsync(toSecretId, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.Secret))),
+            $"'{toSecret}'", ChangeRefused);
+
+        var fromSecret = NewName();
+        var fromSecretId = await CreateTypedDefinitionAsync(fromSecret, VariableType.Secret);
+        await CreateValueAsync(fromSecretId, "v"); // store 0 keeps the text
+        await Refused(() => UpdateDefinitionAsync(fromSecretId, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.String))),
+            $"'{fromSecret}'", ChangeRefused);
+
+        // Setting the same values is no change.
+        await UpdateDefinitionAsync(fromSecretId, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.Secret)),
+            (EnvironmentVariableSchema.SecretStore, new OptionSetValue(0)));
+        // A change between two non-secret types is allowed.
+        await UpdateDefinitionAsync(toSecretId, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.Json)));
+    }
+
+    [Fact]
+    public async Task Store_change_with_value_is_refused()
+    {
+        var name = NewName();
+        var id = await CreateTypedDefinitionAsync(name, VariableType.Secret, 0);
+        await CreateValueAsync(id, "v");
+        await Refused(() => UpdateDefinitionAsync(id, (EnvironmentVariableSchema.SecretStore, new OptionSetValue(1))), $"'{name}'", ChangeRefused);
+        await UpdateDefinitionAsync(id, (EnvironmentVariableSchema.SecretStore, new OptionSetValue(0)));
+    }
+
+    [Fact]
+    public async Task Type_change_without_value_is_allowed()
+    {
+        var id = await CreateTypedDefinitionAsync(NewName(), VariableType.String);
+        await UpdateDefinitionAsync(id, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.Secret)),
+            (EnvironmentVariableSchema.SecretStore, new OptionSetValue(1)));
+        await UpdateDefinitionAsync(id, (EnvironmentVariableSchema.SecretStore, new OptionSetValue(0)));
+        await UpdateDefinitionAsync(id, (EnvironmentVariableSchema.Type, new OptionSetValue((int)VariableType.String)));
+    }
+
+    [Fact]
+    public async Task Plain_value_repointed_to_store1_secret_is_refused()
+    {
+        var plainId = await CreateTypedDefinitionAsync(NewName(), VariableType.String);
+        var valueId = await CreateValueAsync(plainId, "clear text");
+        var secret = NewName();
+        var secretId = await CreateTypedDefinitionAsync(secret, VariableType.Secret, 1);
+        // The update only moves the lookup, but the row still holds plain text.
+        await Refused(() => ServiceFor(fx, fx.AdminObjectId).UpdateAsync(new Entity(EnvironmentVariableSchema.Value, valueId)
+        {
+            [EnvironmentVariableSchema.DefinitionLookup] = new EntityReference(EnvironmentVariableSchema.Definition, secretId),
+        }), $"'{secret}'", BypassRefused);
+        // A plain value written to the row of a store-0 secret keeps today's behaviour.
+        var keyVaultId = await CreateTypedDefinitionAsync(NewName(), VariableType.Secret, 0);
+        await ServiceFor(fx, fx.AdminObjectId).UpdateAsync(new Entity(EnvironmentVariableSchema.Value, valueId)
+        {
+            [EnvironmentVariableSchema.DefinitionLookup] = new EntityReference(EnvironmentVariableSchema.Definition, keyVaultId),
+        });
+    }
+
+    [Fact]
+    public async Task Value_column_written_for_store1_secret_outside_strip_is_refused()
+    {
+        // The rule is called directly on a final row, as a path that skipped Task 3's strip would reach it (the pipeline strips first).
+        var name = NewName();
+        var secretId = await CreateTypedDefinitionAsync(name, VariableType.Secret, 1);
+        var keyVaultId = await CreateTypedDefinitionAsync(NewName(), VariableType.Secret, 0);
+        var factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
+
+        async Task ApplyAsync(Guid definitionId, string? value)
+        {
+            await using var conn = await factory.OpenAsync();
+            await using var tx = await conn.BeginTransactionAsync();
+            var row = new Xrmd.Model.Records.Record(EnvironmentVariableSchema.Value);
+            row[EnvironmentVariableSchema.DefinitionLookup] = definitionId;
+            row[EnvironmentVariableSchema.ValueColumn] = value;
+            try { await EnvironmentVariableRules.ApplyRowAsync(new DataSession(conn, tx), EnvironmentVariableSchema.Value, row, isCreate: true, Guid.NewGuid(), default); }
+            finally { await tx.RollbackAsync(); }
+        }
+
+        await Refused(() => ApplyAsync(secretId, "clear"), $"'{name}'", BypassRefused);
+        await ApplyAsync(secretId, null);
+        await ApplyAsync(keyVaultId, "clear");
+    }
+
+    [Fact]
+    public async Task Value_column_updated_for_store1_secret_outside_strip_is_refused()
+    {
+        // X.18, task 3 (carried from task 2's review): an Update's final row, as a path that skipped the strip would reach the rule.
+        var name = NewName();
+        var secretId = await CreateTypedDefinitionAsync(name, VariableType.Secret, 1);
+        // A value row of the secret without text (a Create refuses it since the final review: T-Blank), made from a row of a plain
+        // definition whose lookup is then moved with raw SQL.
+        var carrierId = await CreateTypedDefinitionAsync(NewName(), VariableType.String);
+        var secretValueId = await ServiceFor(fx, fx.AdminObjectId).CreateAsync(new Entity(EnvironmentVariableSchema.Value)
+        {
+            [EnvironmentVariableSchema.DefinitionLookup] = new EntityReference(EnvironmentVariableSchema.Definition, carrierId),
+        });
+        var factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
+        await using (var conn = await factory.OpenAsync())
+        {
+            var s = new DataSession(conn, null);
+            await using var move = s.Command(
+                $"UPDATE {s.DataTable(EnvironmentVariableSchema.Value)} SET {s.Quote(EnvironmentVariableSchema.DefinitionLookup)} = @d WHERE {s.Quote(EnvironmentVariableSchema.Value + "id")} = @id");
+            move.AddParameter("@d", System.Data.DbType.Guid, secretId);
+            move.AddParameter("@id", System.Data.DbType.Guid, secretValueId);
+            (await move.ExecuteNonQueryAsync()).Should().Be(1);
+        }
+        var plainId = await CreateTypedDefinitionAsync(NewName(), VariableType.String);
+        var plainValueId = await CreateValueAsync(plainId, "clear");
+
+        async Task ApplyAsync(Guid valueId, Guid? definitionId, string? value)
+        {
+            await using var conn = await factory.OpenAsync();
+            await using var tx = await conn.BeginTransactionAsync();
+            var row = new Xrmd.Model.Records.Record(EnvironmentVariableSchema.Value);
+            if (definitionId is { } d) row[EnvironmentVariableSchema.DefinitionLookup] = d;
+            row[EnvironmentVariableSchema.ValueColumn] = value;
+            try { await EnvironmentVariableRules.ApplyRowAsync(new DataSession(conn, tx), EnvironmentVariableSchema.Value, row, isCreate: false, valueId, default); }
+            finally { await tx.RollbackAsync(); }
+        }
+
+        await Refused(() => ApplyAsync(secretValueId, null, "clear"), $"'{name}'", BypassRefused);
+        await Refused(() => ApplyAsync(secretValueId, secretId, "clear"), $"'{name}'", BypassRefused);
+        await ApplyAsync(secretValueId, null, null);
+        await ApplyAsync(secretValueId, secretId, null);
+        await ApplyAsync(plainValueId, null, "changed");
+        await ApplyAsync(plainValueId, plainId, "changed");
+    }
+
+    [Fact]
+    public async Task DefinitionKind_reads_name_secret_and_store()
+    {
+        var name = NewName();
+        var id = await CreateTypedDefinitionAsync(name, VariableType.Secret, 1);
+        var plain = await CreateTypedDefinitionAsync(NewName(), VariableType.String);
+        var factory = fx.App.Services.GetRequiredService<IDbConnectionFactory>();
+        await using var conn = await factory.OpenAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        var s = new DataSession(conn, tx);
+        (await EnvironmentVariableRules.DefinitionKindAsync(s, id, default))!.Value.Should().Be((name, true, (int?)1));
+        (await EnvironmentVariableRules.DefinitionKindAsync(s, plain, default))!.Value.IsSecret.Should().BeFalse();
+        (await EnvironmentVariableRules.DefinitionKindAsync(s, Guid.NewGuid(), default)).Should().BeNull();
+        await tx.RollbackAsync();
     }
 }

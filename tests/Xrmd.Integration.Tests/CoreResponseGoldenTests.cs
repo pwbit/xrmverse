@@ -372,6 +372,9 @@ internal static class CoreScenarios
         }),
         NonPipeline("ImportSolution", _ => Task.FromResult(new OrganizationRequest("ImportSolution"))),
         NonPipeline("RetrieveFormattedImportJobResults", async k => new OrganizationRequest("RetrieveFormattedImportJobResults") { ["ImportJobId"] = await k.ImportJobAsync() }),
+        // X.18: a secret of store 1 with no value row (the shared organization has no secrets key, and none is needed to answer null).
+        NonPipeline("RetrieveEnvironmentVariableSecretValue", async k =>
+            new OrganizationRequest("RetrieveEnvironmentVariableSecretValue") { ["EnvironmentVariableName"] = await k.SecretVariableAsync() }),
         NonPipeline("RetrievePrincipalAccess", async k =>
         {
             var (project, user) = await k.SharedProjectAsync();
@@ -816,6 +819,35 @@ internal sealed class CoreScenarioKit : IAsyncDisposable
         await NameAsync("audit-create", $"SELECT auditid FROM data.audit WHERE objectid = '{id}' AND action = 1");
         var update = await NameAsync("audit-update", $"SELECT auditid FROM data.audit WHERE objectid = '{id}' AND action = 2");
         return (new EntityReference("new_crgaudited", id), update);
+    }
+
+    /// <summary>
+    /// The environment variable <c>crg_secretread</c>, a secret of store 1 with no value row, made afresh (an earlier one deleted) and
+    /// deleted when the kit is disposed; returns its schema name.
+    /// </summary>
+    public async Task<string> SecretVariableAsync()
+    {
+        const string name = "crg_secretread";
+        var earlier = await Admin.RetrieveMultipleAsync(new QueryExpression(EnvironmentVariableSchema.Definition)
+        {
+            Criteria = { Conditions = { new ConditionExpression(EnvironmentVariableSchema.SchemaName, ConditionOperator.Equal, name) } },
+        });
+        foreach (var row in earlier.Entities) await Admin.DeleteAsync(EnvironmentVariableSchema.Definition, row.Id);
+        var id = await Admin.CreateAsync(new Entity(EnvironmentVariableSchema.Definition)
+        {
+            [EnvironmentVariableSchema.SchemaName] = name, [EnvironmentVariableSchema.DisplayName] = name,
+            [EnvironmentVariableSchema.Type] = new OptionSetValue((int)VariableType.Secret),
+            [EnvironmentVariableSchema.SecretStore] = new OptionSetValue(1),
+        });
+        OnCleanup(async () =>
+        {
+            if ((await Admin.RetrieveMultipleAsync(new QueryExpression(EnvironmentVariableSchema.Definition)
+                {
+                    Criteria = { Conditions = { new ConditionExpression(EnvironmentVariableSchema.Definition + "id", ConditionOperator.Equal, id) } },
+                })).Entities.Count > 0)
+                await Admin.DeleteAsync(EnvironmentVariableSchema.Definition, id);
+        });
+        return name;
     }
 
     /// <summary>An <c>importjob</c> with a one-result log in <c>data</c>, written through the core as the solution import writes it.</summary>

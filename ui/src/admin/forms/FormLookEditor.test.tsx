@@ -12,8 +12,9 @@ import { DesignerContext, type AfterSave, type DesignerHooks } from '../common/d
 import { rawAttr, rawEntity } from '../tables/tableTestSupport';
 import { decodeContent, encodeContent } from '../views/overlayApi';
 import { readForm, removeSection, type FormDesign } from './formDesign';
+import { labelOf } from './formDesignerSlots';
 import { formRow } from './formDesignTestSupport';
-import { FormLookEditor } from './FormLookEditor';
+import { FieldLook, FormLookEditor, FormLookProvider, SectionLook, SubgridLook } from './FormLookEditor';
 
 const ROOT = '/api/data/v9.2';
 const DEF = 'dddddddd-0000-0000-0000-000000000001';
@@ -107,7 +108,27 @@ function renderCard(formId: string | null = FORM, design: FormDesign = designOf(
   function Host() {
     const [d, set] = useState(design);
     setDesign = set;
-    return <FormLookEditor design={d} formId={formId ?? undefined} />;
+    // Every section, field and subgrid as if it were selected: each in a group named after it, as the panel shows it.
+    const sections = d.tabs.flatMap((x) => x.columns.flatMap((c) => c.sections));
+    return (
+      <FormLookProvider design={d} formId={formId ?? undefined}>
+        <FormLookEditor design={d} />
+        {sections.map((s) => (
+          <div key={s.key} role="group" aria-label={labelOf(s.labels, d.lcid, s.name)}>
+            <SectionLook design={d} section={s} />
+            {s.cells.map((c) =>
+              c.kind === 'field' ? (
+                <FieldLook key={c.key} design={d} cell={c} />
+              ) : c.kind === 'subgrid' && c.control ? (
+                <div key={c.key} role="group" aria-label={labelOf(c.labels, d.lcid, c.control.controlId)}>
+                  <SubgridLook cell={c} />
+                </div>
+              ) : null,
+            )}
+          </div>
+        ))}
+      </FormLookProvider>
+    );
   }
   render(
     <Providers>
@@ -143,15 +164,21 @@ describe('FormLookEditor', () => {
     expect(within(group('Side')).queryByRole('spinbutton')).not.toBeInTheDocument();
   });
 
-  it('shows the sections of the selected tab only', async () => {
-    install();
+  it('a section of another tab is placed under its own tab', async () => {
+    const seen = install({ texts: { 'new_env.json': JSON.stringify({ version: 1 }) } });
     const user = userEvent.setup();
+    const card = renderCard();
+    await layoutSelect();
+    await user.click(within(group('Extra')).getByRole('switch', { name: en['forms.look.grid.default'] }));
+    await act(() => card.step()!(FORM));
+    expect(written(seen[0]).forms[FORM]).toEqual({ grid: { more: { extra: { col: 1, span: 1, row: 1, rowSpan: 1 } } } });
+  });
+
+  it('the card points to the Selected item panel for sections, fields and subgrids', async () => {
+    install();
     renderCard();
     await layoutSelect();
-    expect(screen.queryByRole('group', { name: 'Extra' })).not.toBeInTheDocument();
-    await user.selectOptions(select(en['forms.look.grid.tab']), 'More');
-    expect(group('Extra')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Main' })).not.toBeInTheDocument();
+    expect(screen.getByText(en['forms.look.inPanel'])).toBeInTheDocument();
   });
 
   it('the timeline fields show only when the form has a timeline', async () => {
@@ -373,7 +400,7 @@ describe('FormLookEditor', () => {
       await layoutSelect();
       const sectionPicker = screen.getByRole('group', { name: `${en['forms.look.background.section']}: Main` });
       await user.click(within(sectionPicker).getByRole('radio', { name: en['forms.look.background.yellow'] }));
-      const fieldPicker = screen.getByRole('group', { name: 'Account name' });
+      const fieldPicker = screen.getByRole('group', { name: `${en['forms.look.background.field']}: Account name` });
       await user.click(within(fieldPicker).getByRole('radio', { name: en['forms.look.background.green'] }));
       expect(card.dirty()).toBeGreaterThan(0);
       await act(() => card.step()!(FORM));
@@ -388,9 +415,9 @@ describe('FormLookEditor', () => {
       await layoutSelect();
       const sectionPicker = screen.getByRole('group', { name: `${en['forms.look.background.section']}: Main` });
       expect(within(sectionPicker).getByRole('radio', { name: en['forms.look.background.custom'] })).toBeChecked();
-      const fieldPicker = screen.getByRole('group', { name: 'Account name' });
+      const fieldPicker = screen.getByRole('group', { name: `${en['forms.look.background.field']}: Account name` });
       expect(within(fieldPicker).getByRole('radio', { name: en['forms.look.background.blue'] })).toBeChecked();
-      await user.click(within(fieldPicker).getByRole('button', { name: `${en['forms.look.background.clear']}: Account name` }));
+      await user.click(within(fieldPicker).getByRole('button', { name: `${en['forms.look.background.clear']}: ${en['forms.look.background.field']}: Account name` }));
       await act(() => card.step()!(FORM));
       expect(written(seen[0]).forms[FORM]).toEqual({ background: { sections: { main: '#a1b2c3' } } });
     });
@@ -468,19 +495,12 @@ describe('FormLookEditor', () => {
     const contacts = () => subgridDesign(subgrid('Contacts', 'Contacts', 'contact'));
     const boardOf = (name: string) => within(group(name)).findByRole('combobox', { name: en['views.modes.board'] });
 
-    it('a form without subgrid says so', async () => {
-      install();
-      renderCard();
-      await layoutSelect();
-      expect(screen.getByText(en['forms.look.subgridsNone'])).toBeInTheDocument();
-    });
-
     it('lists a subgrid with its label and table; a board picked is written under its lowercase control id', async () => {
       const seen = install({ texts: { 'new_env.json': JSON.stringify({ version: 1 }) }, entities: { contact: CONTACT } });
       const user = userEvent.setup();
       const card = renderCard(FORM, contacts());
       await layoutSelect();
-      expect(screen.getByText(en['forms.look.subgrids'])).toBeInTheDocument();
+      expect(within(group('Contacts')).getByRole('group', { name: en['forms.look.subgridModes'] })).toBeInTheDocument();
       expect(within(group('Contacts')).getByText('contact')).toBeInTheDocument();
       await user.selectOptions(await boardOf('Contacts'), 'statuscode');
       expect(card.dirty()).toBeGreaterThan(0);

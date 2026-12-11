@@ -11,6 +11,7 @@ import { t } from '../../shell/i18n/t';
 import { SaveIcon } from '../../shell/icons';
 import { PageHeader } from '../../shell/layout/PageHeader';
 import { useSurfaceStyles } from '../../shell/layout/surface';
+import { useUnsavedGuard } from '../../apps/record/useUnsavedGuard';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { DesignerContext, useAfterSave, useDesignerHooks, type AfterSave, type DesignerHooks } from '../common/designerHooks';
 import { loadEntity } from '../tables/tableApi';
@@ -24,7 +25,7 @@ import { FORM_TYPE, newForm, readForm, uiLcid, type FormDesign, type NewFormType
 import { cellLabel, type FormDesignCardProps, type Selection } from './formDesignerSlots';
 import { canBindPcf, pcfMissing } from './formPcf';
 import { FormPropertiesPanel } from './FormPropertiesPanel';
-import { FormLookEditor } from './FormLookEditor';
+import { FormLookEditor, FormLookProvider } from './FormLookEditor';
 import { LockBanner } from '../git/LockBanner';
 import { LOCK_TYPE } from '../git/gitApi';
 import { useLock } from '../git/useLock';
@@ -153,6 +154,17 @@ const useStyles = makeStyles({
   properties: { flex: '1 1 240px', minWidth: 0 },
 });
 
+/** The Modern look entry of the form, shared by its card and the Selected item panel; only Main forms that can be edited have one. */
+function LookScope({ design, formId, enabled, children }: { design: FormDesign; formId: string | undefined; enabled: boolean; children: ReactNode }) {
+  return enabled ? (
+    <FormLookProvider design={design} formId={formId}>
+      {children}
+    </FormLookProvider>
+  ) : (
+    <>{children}</>
+  );
+}
+
 /** A titled card of the designer page; its title names the region. */
 function Card({ id, title, className, children }: { id: string; title: string; className?: string; children: ReactNode }) {
   const surface = useSurfaceStyles();
@@ -213,7 +225,6 @@ export function FormDesigner() {
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [failure, setFailure] = useState<string>();
-  const [leaving, setLeaving] = useState(false);
   const [selection, setSelection] = useState<Selection>();
   const afterSave = useRef(new Map<string, AfterSave>());
   /**
@@ -369,7 +380,7 @@ export function FormDesigner() {
     const ok = await write(design, existing, (saved) => {
       if (existing) return;
       target.current = saved;
-      navigate(`${tablePath}/forms/${saved}`, { replace: true });
+      navigateAnyway(() => navigate(`${tablePath}/forms/${saved}`, { replace: true }));
     });
     if (ok && edits.current === before) setDirty(false);
   }
@@ -383,12 +394,17 @@ export function FormDesigner() {
       target.current = saved;
       setDesign((d) => d && { ...d, name, isDefault: false, active: true });
       setManaged(false);
-      navigate(`${tablePath}/forms/${saved}`);
+      navigateAnyway(() => navigate(`${tablePath}/forms/${saved}`));
     });
     if (ok && edits.current === before) setDirty(false);
   }
 
-  const back = () => (dirty ? setLeaving(true) : navigate(tablePath));
+  /**
+   * Leaving the page with unsaved changes (Back, the navigation, a link, the browser's back button or closing the tab) asks
+   * first; the browser asks with its own prompt.
+   */
+  const { blocker, navigateAnyway } = useUnsavedGuard(dirty);
+  const back = () => navigate(tablePath);
 
   const designable = design !== undefined && DESIGNED.has(design.type);
   const editable = designable && !lock.readOnly;
@@ -493,6 +509,7 @@ export function FormDesigner() {
       {design && card && (
         <DesignerContext.Provider value={hooks}>
           <Fragment key={generation}>
+            <LookScope design={design} formId={heldId?.startsWith(`${NEW}:`) ? undefined : heldId} enabled={editable && !QUICK.has(design.type)}>
             {/* Saves the subgrid filters (X.11) after the form; shows only why they cannot be edited, when they cannot. */}
             {editable && (
               <SubgridFiltersSave design={design} formId={heldId?.startsWith(`${NEW}:`) ? undefined : heldId} stored={storedFilters} />
@@ -513,7 +530,7 @@ export function FormDesigner() {
             )}
             {editable && !QUICK.has(design.type) && (
               <Card id="form-look" title={t('forms.look.title')}>
-                <FormLookEditor design={design} formId={heldId?.startsWith(`${NEW}:`) ? undefined : heldId} />
+                <FormLookEditor design={design} />
               </Card>
             )}
             {/* Dataverse offers no form libraries or events on a Quick view form. */}
@@ -530,20 +547,18 @@ export function FormDesigner() {
                 <FormPropertiesPanel {...card} readOnly={readOnly} selection={selection} customControls={customControls} />
               </Card>
             </div>
+            </LookScope>
           </Fragment>
         </DesignerContext.Provider>
       )}
       <ConfirmDialog
-        open={leaving}
+        open={blocker.state === 'blocked'}
         title={t('forms.designer.leave.title')}
         body={t('forms.designer.leave.body')}
         confirmLabel={t('forms.designer.leave.confirm')}
         cancelLabel={t('common.cancel')}
-        onConfirm={() => {
-          setLeaving(false);
-          navigate(tablePath);
-        }}
-        onCancel={() => setLeaving(false)}
+        onConfirm={() => blocker.state === 'blocked' && blocker.proceed()}
+        onCancel={() => blocker.state === 'blocked' && blocker.reset()}
       />
     </section>
   );

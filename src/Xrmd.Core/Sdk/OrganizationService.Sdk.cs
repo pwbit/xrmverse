@@ -412,6 +412,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// ImportSolutionAsync and ExecuteAsync (of ImportSolution, StageAndUpgrade or DeleteAndPromote; any other request is a 400) queue the import as a system
     /// job (<see cref="SolutionImporter.EnqueueAsync"/>); ExportSolution goes to the <see cref="SolutionExporter"/> (unmanaged
     /// only, a data read); RetrieveFormattedImportJobResults returns the <c>importjob</c> log as an Excel workbook;
+    /// RetrieveEnvironmentVariableSecretValue returns the plain value of a secret environment variable (X.18);
     /// LocalTimeFromUtcTime and UtcTimeFromLocalTime go to <see cref="TimeZoneMessages"/> (#131);
     /// RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and
     /// DeleteAuditData go to <see cref="AuditMessages"/>; UninstallSolutionAsync queues the uninstall of a managed solution as a
@@ -604,6 +605,11 @@ public sealed partial class OrganizationService : IOrganizationService
                 throw XrmdFaultException.InvalidArgument($"{request.RequestName} is not supported: {PatchDetector.NotSupported}.");
             case "RetrieveFormattedImportJobResults":
                 return await RetrieveFormattedImportJobResultsAsync(request, ct);
+            case CoreOperations.RetrieveEnvironmentVariableSecretValue:
+                // X.18: outside the pipeline, in a connection of its own (no SDK type: a plain OrganizationResponse).
+                await using (var secretConn = await factory.OpenAsync(ct))
+                    return await ops.RetrieveEnvironmentVariableSecretValueAsync(request, await callerResolver.ResolveAsync(ct),
+                        new DataSession(secretConn, null), ct);
             case var name when AuditMessages.IsAuditMessage(name):
                 // Outside the pipeline, as in Dataverse; each in a connection of its own.
                 return await ExecuteAuditSdkAsync(request, ct);

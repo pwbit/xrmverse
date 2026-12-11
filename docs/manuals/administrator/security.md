@@ -598,7 +598,8 @@ on every table that has a hierarchical relationship (`account` through `account_
 ## Secrets key and Git credentials
 
 An installation has one secrets key, `XRMD_SECRETS_KEY` (32 random bytes, base64), that encrypts the credentials the
-server stores for Git bindings ([Git-connected solutions](../developer/solutions.md#git-connected-solutions)).
+server stores for Git bindings ([Git-connected solutions](../developer/solutions.md#git-connected-solutions)) and the values of
+secret environment variables ([Secret variables](../developer/environment-variables.md#secret-variables)).
 Each value is protected with AES-256-GCM (a random nonce each time), bound to its purpose and to the organization's
 id (which never changes), so a value copied to another organization or tampered with does not decrypt.
 
@@ -608,12 +609,23 @@ id (which never changes), so a value copied to another organization or tampered 
   other is useless. If the key is lost or changed, the stored credentials cannot be decrypted: `xrmd server doctor`
   reports each binding with "credential cannot be decrypted (key changed?)", and the fix is `xrmd solution git
   credential <solution>` for each binding.
+- Secret environment variable values are encrypted the same way (their own purpose, the organization's id). The database
+  alone does not hold them in clear, and the key alone opens nothing: back both up together. If the key changes,
+  `xrmd server doctor` (check `envvarSecrets`) names the variables that cannot be decrypted: restore the key that
+  encrypted them, or set each again with `xrmd envvar set`. The check `envvarPlainSecrets` names the Secret variables
+  whose value an earlier version left as plain text in the `value` column; `xrmd envvar set` encrypts it and clears the
+  column.
 - **Without the key** (an installation that did not run `upgrade`), binding and changing a credential are refused with a
   409 and nothing is stored. A key that is not valid base64 of 32 bytes stops the server at startup, naming the variable.
 - A credential is never returned by an endpoint and never written to a log, a fault or an export; the status of a binding
   shows only its kind, whether it is set and the key id (the first 8 hex digits of the key's SHA-256).
 - Other stored secrets (webhook authentication values, email passwords, flow callback URLs) are not yet protected with this key; see
   [Known issues and limitations](../../known-issues.md#pipeline-workflows-and-integrations).
+
+The privilege **`prvXrmvReadEnvironmentVariableSecret`** (Global, not tied to a table) is granted to no role by default;
+System Administrator holds it through its template. It allows reading the value of a secret environment variable with
+`RetrieveEnvironmentVariableSecretValue`; any other caller gets 403 for every name. Give it to the role of a service
+account with `AddPrivilegesRole`.
 
 The privilege **`prvXrmvGitSession`** (Global) is granted to no role by default; System Administrator holds it through
 its template. It lets a user who is not an administrator read the status of Git bindings and **start an edit session**

@@ -30,14 +30,15 @@ public static partial class LogicalNameValidator
     /// (<c>RetrieveRecordChangeHistory</c>, <c>RetrieveAttributeChangeHistory</c>, <c>DeleteRecordChangeHistory</c>,
     /// <c>DeleteAuditData</c>), the currency function <c>RetrieveExchangeRate</c> (plan 2.10), the elastic function
     /// <c>ExecuteCosmosSqlQuery</c> (plan #78), the rollup function <c>CalculateRollupField</c> (plan 2.12b), the option value
-    /// actions <c>InsertOptionValue</c> and <c>UpdateOptionValue</c> and the refused activity and note
+    /// actions <c>InsertOptionValue</c> and <c>UpdateOptionValue</c>, the secret environment variable read
+    /// <c>RetrieveEnvironmentVariableSecretValue</c> (X.18) and the refused activity and note
     /// messages (plan 2.11, <see cref="ActivitySchema.RefusedMessages"/>) and the queue messages (plan 4.1a, <see cref="QueueSchema.Messages"/>).
     /// </summary>
     public static IReadOnlySet<string> ReservedEntitySetNames { get; } = new HashSet<string>(
     [
         "EntityDefinitions", "GlobalOptionSetDefinitions", "RelationshipDefinitions", "WhoAmI", "RetrieveCurrentOrganization",
         "ImportSolution", "ImportSolutionAsync", "ExportSolution", "AddSolutionComponent", "RemoveSolutionComponent",
-        "PublishXml", "PublishAllXml", "RetrieveFormattedImportJobResults",
+        "PublishXml", "PublishAllXml", "RetrieveFormattedImportJobResults", "RetrieveEnvironmentVariableSecretValue",
         "InitializeFileBlocksUpload", "UploadBlock", "CommitFileBlocksUpload", "InitializeFileBlocksDownload", "DownloadBlock", "DeleteFile",
         "RetrieveRecordChangeHistory", "RetrieveAttributeChangeHistory", "DeleteRecordChangeHistory", "DeleteAuditData",
         "SetAutoNumberSeed", "GetAutoNumberSeed", "GetNextAutoNumberValue", "CloneAsPatch", "CloneAsSolution",

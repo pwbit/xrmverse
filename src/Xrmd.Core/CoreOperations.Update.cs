@@ -4,11 +4,13 @@ using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Audit;
 using Xrmd.Core.Elastic;
+using Xrmd.Core.EnvironmentVariables;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Mail;
 using Xrmd.Metadata;
 using Xrmd.Model.Metadata;
 using Xrmd.Model.Records;
+using Xrmd.Pipeline.EnvironmentVariables;
 using Xrmd.Security;
 using Xrmd.Solution;
 
@@ -71,6 +73,9 @@ public sealed partial class CoreOperations
         CancellationToken ct, bool detectDuplicates = false)
     {
         ArgumentNullException.ThrowIfNull(record);
+        // X.18: the secret value the pipeline took out of this Target (before any copy of it), refused at once without a key (T-NoKey).
+        var environmentSecret = PendingEnvironmentVariableSecrets.Claim(record);
+        if (environmentSecret is not null) EnvironmentVariableSecrets.DemandProtector(secrets?.Protector, environmentSecret);
         // The Update of a CommitFileBlocksUpload carries the new file id: the only value a file column takes (ruling F4).
         var commit = files.PendingCommit(s, record.LogicalName, record.Id);
         if (commit is not null) record = Without(record, commit.Attribute);
@@ -96,6 +101,9 @@ public sealed partial class CoreOperations
         var noteBody = ExtractNoteBody(m, ref record);
         var mailSecrets = MailSecrets.Take(m, ref record, claimedSecrets);
         var row = WritableValues(record, attrs, isCreate: false);
+        // X.18: a row whose secret is set keeps no text in its value column (a row re-pointed from a plain definition, or written
+        // before X.18), so the rules of EnvironmentVariableRules see no plain value.
+        if (environmentSecret is not null) row[EnvironmentVariableSchema.ValueColumn] = null;
         if (server is not null)
             foreach (var (name, value) in server.Attributes)
                 if (attrs.ContainsKey(name)) row[name] = value; // null clears the column
@@ -173,6 +181,11 @@ public sealed partial class CoreOperations
             if (audited.Length > 0 && await LockRowAsync(s, m, id, ct)) before = await AuditImageAsync(s, m, id, audited, ct);
         }
 
+        // X.18 (final review): the definition the value row leaves, when the Update gives the lookup without a new secret.
+        var previousDefinition = m.LogicalName == EnvironmentVariableSchema.Value && environmentSecret is null
+                                 && row.Contains(EnvironmentVariableSchema.DefinitionLookup)
+            ? await EnvironmentVariableSecrets.StoredDefinitionAsync(s, id, ct)
+            : null;
         var parameters = EntityRowMapper.ToParameters(row, attrs, store.GetTable).ToList();
         var sql = $"UPDATE {s.DataTable(m.LogicalName!)} " +
                   $"SET {string.Join(", ", parameters.Select(p => $"{s.Quote(p.ParameterName[1..])} = {p.ParameterName}"))} " +
@@ -189,6 +202,8 @@ public sealed partial class CoreOperations
         }
         if (updated == 0) throw XrmdFaultException.ObjectDoesNotExist(m.LogicalName!, id);
         await MailSecrets.StoreAsync(s, id, mailSecrets, ct);
+        if (m.LogicalName == EnvironmentVariableSchema.Value)
+            await EnvironmentVariableSecrets.AfterWriteAsync(s, secrets?.Protector, id, row, environmentSecret, isCreate: false, previousDefinition, ct);
         // Plan 4.1b, task 7: testemailconfigurationscheduled true queues the mailbox's test, in this transaction.
         if (!MigrationScope.IsActive) await MailboxTestJob.EnqueueIfScheduledAsync(s, caller, JobQueue, m.LogicalName!, id, row, ct);
         // Plan 4.1c, task 9: another server or account may be read now: the next sync starts again from processemailreceivedafter (the

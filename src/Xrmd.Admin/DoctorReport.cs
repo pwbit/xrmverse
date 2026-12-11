@@ -10,6 +10,7 @@ using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Admin.Git;
 using Xrmd.Admin.Git.Hosts;
+using Xrmd.Core.EnvironmentVariables;
 using Xrmd.Core.Errors;
 using Xrmd.Core.Secrets;
 using Xrmd.Metadata;
@@ -81,6 +82,57 @@ public sealed class DoctorReport(HealthReport health, IServiceProvider services,
         checks.Add(await FileStoreCheckAsync(ct));
         if (reachable) checks.AddRange(await PluginAssembliesAsync(ct));
         if (reachable) checks.AddRange(await GitBindingCheckAsync(ct));
+        if (reachable) checks.AddRange(await EnvironmentVariableSecretsCheckAsync(ct));
+        return checks;
+    }
+
+    /// <summary>
+    /// The secret environment variables (plan X.18), check <c>envvarSecrets</c>: a <c>warning</c> when <c>XRMD_SECRETS_KEY</c> is not set and
+    /// secrets are stored; an <c>error</c> naming the variables (schema names) whose secret cannot be decrypted with the installation's key
+    /// (key changed?). No check at all without stored secrets; <c>ok</c> when every one decrypts. Each secret is decrypted to prove it can
+    /// be and dropped: no detail carries a value, a ciphertext or a key id. Then check <c>envvarPlainSecrets</c> (final review): a
+    /// <c>warning</c> naming the Secret variables of store 1 whose value row still holds text in its <c>value</c> column (written before
+    /// X.18), never the text; no check when there are none.
+    /// </summary>
+    public async Task<IReadOnlyList<DoctorCheck>> EnvironmentVariableSecretsCheckAsync(CancellationToken ct)
+    {
+        var checks = new List<DoctorCheck>();
+        try
+        {
+            await using var conn = await services.GetRequiredService<IDbConnectionFactory>().OpenAsync(ct);
+            var session = new DataSession(conn, null);
+            var plain = await EnvironmentVariableSecrets.PlainValueNamesAsync(session, ct);
+            if (plain.Count > 0)
+                checks.Add(new("envvarPlainSecrets", Warning,
+                    "These secret environment variables still hold their value as plain text, written before secrets were encrypted: set each again with 'xrmd envvar set <name>', which encrypts it and clears the text: "
+                    + string.Join(", ", plain)));
+            var count = await EnvironmentVariableSecrets.CountAsync(session, ct);
+            if (count == 0) return checks;
+            var protector = services.GetRequiredService<SecretProtectorHolder>().Protector;
+            if (protector is null)
+            {
+                checks.Add(new("envvarSecrets", Warning,
+                    $"{SecretProtector.KeySetting} is not set but {count.ToString(CultureInfo.InvariantCulture)} secret environment variable value(s) are stored: they cannot be read. Restore the key that encrypted them; with a new key, each secret must be set again with 'xrmd envvar set'."));
+                return checks;
+            }
+
+            var organization = await EnvironmentVariableSecrets.OrganizationIdAsync(session, ct);
+            var broken = await EnvironmentVariableSecrets.UndecryptableAsync(session, protector, organization, ct);
+            checks.Add(broken.Count > 0
+                ? new("envvarSecrets", Error,
+                    "The secret of these environment variables cannot be decrypted (key changed?): set them again: "
+                    + string.Join(", ", await EnvironmentVariableSecrets.SchemaNamesAsync(session, broken, ct)))
+                : new("envvarSecrets", Ok, $"{count.ToString(CultureInfo.InvariantCulture)} secret environment variable value(s) decrypt."));
+        }
+        catch (DbException ex)
+        {
+            checks.Add(new("envvarSecrets", Error, "Cannot read the secret environment variables: " + ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            checks.Add(new("envvarSecrets", Error, ex.Message));
+        }
+
         return checks;
     }
 

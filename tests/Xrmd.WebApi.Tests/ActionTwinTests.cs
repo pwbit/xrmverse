@@ -37,7 +37,7 @@ public class ActionTwinTests
     /// <summary>
     /// The operations sent through the organization service's model door, in the enum's order: the fourteen of S.2f6c5a (Decision 6) and
     /// the publish and solution component actions (S.2f6c5b1, Decision 6), then the option value actions (S.2f6c5b2, Decision 8), then the
-    /// eight solution actions (S.2f6c5c, Decision 8).
+    /// eight solution actions (S.2f6c5c, Decision 8), then RetrieveEnvironmentVariableSecretValue (X.18).
     /// </summary>
     private static readonly string[] DoorNames =
     [
@@ -48,6 +48,8 @@ public class ActionTwinTests
         "InsertOptionValue", "UpdateOptionValue",
         "ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync",
         "DeleteAndPromote", "DeleteAndPromoteAsync",
+        // X.18: the read of a secret environment variable.
+        "RetrieveEnvironmentVariableSecretValue",
     ];
 
     /// <summary>The parameter kinds whose model value is of a type of its own: read as <see cref="ActionRequestsAsBefore.DoorValueOf"/> maps the SDK value (S.2f6c5c, Decision 6).</summary>
@@ -361,7 +363,7 @@ public class ActionTwinTests
         DoorNames.Should().BeSubsetOf(Operations.Select(o => o.Name).Concat(PatchActions));
 
         var doorOperations = Operations.Where(o => DoorNames.Contains(o.Name)).ToList();
-        doorOperations.Should().HaveCount(26, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
+        doorOperations.Should().HaveCount(27, "CloneAsPatch and CloneAsSolution have no parameter and are not operations of the table");
 
         foreach (var operation in Operations.Where(o => !o.IsFunction))
         {
