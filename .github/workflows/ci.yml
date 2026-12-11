@@ -6,16 +6,22 @@ name: ci
 # - changes to documentation and the website only (docs/, site/, *.md) start no run; the nightly run covers them;
 # - a new push to a pull request cancels the run of the previous one;
 # - a push to main (code already tested by its pull request) builds and runs the unit tests only;
-#   the integration tests run on pull requests, every night (when main changed) and on demand;
-# - the integration tests on PostgreSQL (plan 2.7a) run every night (when main changed) and on demand only;
+# - the integration tests (SQL Server) run on pull requests that are ready for review (when a draft is marked ready, and
+#   on every later push) and on demand; a draft pull request runs the build, the unit tests and the web admin only (its
+#   frequent pushes cancelled most integration runs before they ended). To test a draft fully, start this workflow on its
+#   branch by hand (workflow_dispatch, "postgres" unchecked for SQL Server only);
+# - the integration tests on PostgreSQL (plan 2.7a) run every night (when main changed) and on demand; the nightly run
+#   does not repeat the SQL Server integration tests, which every pull request ran before its merge;
 # - the integration tests run as parallel shards (eng/test-shard.sh), split by the measured time of each test class
 #   (eng/test-timings/) so the shards end together;
-# - the web admin is rebuilt only when ui/ changes (its build output is cached by the hash of ui/);
+# - the web admin is built (ui/dist, which the integration tests need) apart from its tests, so the integration tests do
+#   not wait for them; both are skipped when this ui/ was already built and tested (cached by the hash of ui/);
 # - the license check runs when dependencies change and every night; the vulnerability gate on every pull request
 #   (legal guardrails L.6), every night, and on pushes to main that change dependencies.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ["docs/**", "site/**", "**/*.md"]
   push:
     branches: [main]
@@ -23,6 +29,11 @@ on:
   schedule:
     - cron: "30 2 * * *"   # every night, 02:30 UTC
   workflow_dispatch:
+    inputs:
+      postgres:
+        description: Also run the integration tests on PostgreSQL
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -49,11 +60,14 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           deps=true
           integration=true
           case "$EVENT" in
             pull_request)
+              # A draft runs no integration tests (see the top of this file).
+              if [[ "$DRAFT" == true ]]; then integration=false; fi
               # The merge commit's first parent is the base branch: the diff is the pull request's.
               changed="$(git diff --name-only HEAD^1 HEAD)" ;;
             push)
@@ -80,10 +94,11 @@ jobs:
           echo "integration=$integration" >> "$GITHUB_OUTPUT"
           echo "event=$EVENT deps=$deps integration=$integration"
 
-  # The web admin: tests, type check and build, skipped when the build of this ui/ is already cached.
-  # Its build output (ui/dist) is linked into the host, and HostStaticWebAssetsTests needs it.
-  ui:
-    name: web admin
+  # The web admin's build output (ui/dist), skipped when this ui/ is already built (cached). It is linked into the host,
+  # and the integration tests (HostStaticWebAssetsTests) need it: they wait for this job only, not for the web admin tests.
+  # The type check runs in the web admin job.
+  ui-build:
+    name: web admin build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,13 +118,41 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: ui/pnpm-lock.yaml
-      - name: Web admin
+      - name: Web admin build
         if: steps.dist.outputs.cache-hit != 'true'
+        run: |
+          pnpm -C ui install --frozen-lockfile
+          pnpm -C ui exec vite build
+
+  # The web admin: tests and type check, skipped when this ui/ already passed them (an empty marker cached by the hash of ui/).
+  ui:
+    name: web admin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: This web admin already tested
+        id: tested
+        uses: actions/cache@v4
+        with:
+          path: ui/.tested
+          key: ui-tested-${{ hashFiles('ui/**') }}
+      - uses: pnpm/action-setup@v4
+        if: steps.tested.outputs.cache-hit != 'true'
+        with:
+          package_json_file: ui/package.json   # version from "packageManager" (pnpm 10)
+      - uses: actions/setup-node@v4
+        if: steps.tested.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - name: Web admin tests and type check
+        if: steps.tested.outputs.cache-hit != 'true'
         run: |
           pnpm -C ui install --frozen-lockfile
           pnpm -C ui test
           pnpm -C ui typecheck
-          pnpm -C ui build
+          touch ui/.tested
 
   # Build and every test project except the integration tests (they run in the integration job).
   build-test:
@@ -147,14 +190,14 @@ jobs:
 
   # The integration tests (SQL Server with Testcontainers), split over parallel shards.
   integration:
-    name: integration tests (${{ matrix.shard }}/4)
-    needs: [scope, ui]
-    if: needs.scope.outputs.integration == 'true'
+    name: integration tests (${{ matrix.shard }}/6)
+    needs: [scope, ui-build]
+    if: needs.scope.outputs.integration == 'true' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       # The integration tests (SQL Server container, backups, one database per test host) ran the hosted
       # runner out of disk; drop preinstalled toolchains this job never uses (Android SDK, GHC, CodeQL).
@@ -185,7 +228,7 @@ jobs:
         run: |
           while [[ ! -f /tmp/disk-freed ]]; do sleep 2; done
           df -h /
-          shard="$(eng/test-shard.sh tests/Xrmd.Integration.Tests ${{ matrix.shard }} 4)"
+          shard="$(eng/test-shard.sh tests/Xrmd.Integration.Tests ${{ matrix.shard }} 6)"
           dotnet test tests/Xrmd.Integration.Tests --no-build --filter "Category!=Acceptance&Category!=Timing&($shard)" \
             --logger "trx;LogFileName=shard.trx" --results-directory TestResults
       # Seconds per test class of this shard, to refresh eng/test-timings/ (see eng/test-timings.py).
@@ -201,8 +244,8 @@ jobs:
   # on demand only, never on pull requests or pushes: the same shards and the same tests (since plan 2.7b PostgreSQL runs every feature).
   postgres:
     name: postgres integration tests (${{ matrix.shard }}/4)
-    needs: [scope, ui]
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.scope.outputs.integration == 'true'
+    needs: [scope, ui-build]
+    if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.postgres)) && needs.scope.outputs.integration == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

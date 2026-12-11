@@ -471,8 +471,7 @@ public sealed class SqlServerOrgProvisioner(IConfiguration configuration, ILogge
     /// </summary>
     private async Task StampRestoreAsync(string database)
     {
-        await using var conn = new SqlConnection(ConnectionStringOf(database));
-        await conn.OpenAsync(CancellationToken.None);
+        await using var conn = await OpenRestoredAsync(database);
         // Dynamic SQL: the column is resolved only when it exists, so the batch compiles on an older schema.
         await using var cmd = new SqlCommand("""
             IF COL_LENGTH(N'meta.change_tracking_state', N'restored_at') IS NOT NULL
@@ -482,11 +481,43 @@ public sealed class SqlServerOrgProvisioner(IConfiguration configuration, ILogge
         logger.LogInformation("Restore of {Database}: change tracking tokens issued before the restore are expired", database);
     }
 
+    /// <summary>
+    /// A connection to the database just restored. Right after RESTORE and the switch back to MULTI_USER, SQL Server can refuse
+    /// a login to it for a moment ("Login failed", 18456, or "Cannot open database", 4060) while it brings the database online:
+    /// the open is retried for a few seconds, with the pool of the replaced database cleared first, before the failure is reported.
+    /// </summary>
+    private async Task<SqlConnection> OpenRestoredAsync(string database)
+    {
+        SqlConnection.ClearPool(new SqlConnection(ConnectionStringOf(database)));
+        for (var attempt = 1; ; attempt++)
+        {
+            var conn = new SqlConnection(ConnectionStringOf(database));
+            try
+            {
+                await conn.OpenAsync(CancellationToken.None);
+                return conn;
+            }
+            catch (SqlException ex) when (ex.Number is 18456 or 4060 && attempt < RestoredOpenAttempts)
+            {
+                await conn.DisposeAsync();
+                logger.LogWarning("Restore of {Database}: the database refused a login ({Number}), attempt {Attempt} of {Attempts}; retrying",
+                    database, ex.Number, attempt, RestoredOpenAttempts);
+                await Task.Delay(TimeSpan.FromMilliseconds(500 * attempt));
+            }
+            catch
+            {
+                await conn.DisposeAsync();
+                throw;
+            }
+        }
+    }
+
+    private const int RestoredOpenAttempts = 6;
+
     /// <summary>The check of the restored database's <c>fileattachment</c> rows against the store (<see cref="OrgBackupFiles.CheckFilesAsync"/>).</summary>
     private async Task<RestoreResult> CheckFilesAsync(string database)
     {
-        await using var conn = new SqlConnection(ConnectionStringOf(database));
-        await conn.OpenAsync(CancellationToken.None);
+        await using var conn = await OpenRestoredAsync(database);
         await using (var exists = new SqlCommand("SELECT OBJECT_ID(N'data.fileattachment')", conn))
             if (await exists.ExecuteScalarAsync(CancellationToken.None) is null or DBNull) return RestoreResult.Complete;
         return await Files.CheckFilesAsync(database, conn);

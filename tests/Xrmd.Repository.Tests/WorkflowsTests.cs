@@ -143,18 +143,18 @@ public sealed class WorkflowsTests
         var build = Runs(Job(ci, "build-test"));
         build.Should().Contain("dotnet build").And.Contain("dotnet test \"$project\" --no-build --filter \"Category!=Acceptance&Category!=Timing\"");
         var ui = Runs(Job(ci, "ui"));
-        foreach (var command in new[]
-                 {
-                     "pnpm -C ui install --frozen-lockfile", "pnpm -C ui test", "pnpm -C ui typecheck", "pnpm -C ui build",
-                 })
+        foreach (var command in new[] { "pnpm -C ui install --frozen-lockfile", "pnpm -C ui test", "pnpm -C ui typecheck" })
         {
             ui.Should().Contain(command);
         }
 
+        Runs(Job(ci, "ui-build")).Should().Contain("pnpm -C ui install --frozen-lockfile").And.Contain("pnpm -C ui exec vite build");
+
         var integration = Runs(Job(ci, "integration"));
         integration.Should().Contain("eng/test-shard.sh tests/Xrmd.Integration.Tests")
             .And.Contain("dotnet test tests/Xrmd.Integration.Tests --no-build --filter \"Category!=Acceptance&Category!=Timing&($shard)\"");
-        Needs(ci, "integration").Should().Contain("ui", "the integration tests need the web admin build (HostStaticWebAssetsTests)");
+        Needs(ci, "integration").Should().Contain("ui-build", "the integration tests need the web admin build (HostStaticWebAssetsTests)")
+            .And.NotContain("ui", "they do not wait for the web admin tests");
 
         Runs(Job(ci, "licenses")).Should().Contain($"eng/licenses.sh check --notices {Notices}");
         Runs(Job(ci, "vulnerabilities")).Should().Contain("eng/licenses.sh vulnerabilities");
@@ -164,13 +164,34 @@ public sealed class WorkflowsTests
     /// Plan 2.7a, Task 8: the integration tests on PostgreSQL run every night and on demand only (never on a pull request or a push),
     /// in the shards of the SQL Server job, with the same filter (plan 2.7b: PostgreSQL runs every feature).
     /// </summary>
+    /// <summary>
+    /// A draft pull request runs no SQL Server integration tests (its pushes cancelled most of those runs); marking it ready for
+    /// review starts them. The nightly run leaves them to the pull requests and runs PostgreSQL only.
+    /// </summary>
+    [Fact]
+    public void Sql_server_integration_tests_run_on_ready_pull_requests_and_on_demand()
+    {
+        var ci = Load("ci.yml");
+        var pr = (YamlMappingNode)((YamlMappingNode)ci["on"])["pull_request"];
+        ((YamlSequenceNode)pr["types"]).Select(t => t.ToString()).Should().Contain("ready_for_review");
+        var scope = Steps(Job(ci, "scope")).Single(s => Run(s).Contains("integration=true", StringComparison.Ordinal));
+        ((YamlMappingNode)scope["env"])["DRAFT"].ToString().Should().Be("${{ github.event.pull_request.draft }}");
+        Run(scope).Should().Contain("if [[ \"$DRAFT\" == true ]]; then integration=false; fi");
+        var job = Job(ci, "integration");
+        job["if"].ToString().Should().Be("needs.scope.outputs.integration == 'true' && github.event_name != 'schedule'");
+        ((YamlSequenceNode)((YamlMappingNode)((YamlMappingNode)job["strategy"])["matrix"])["shard"]).Select(n => n.ToString())
+            .Should().Equal("1", "2", "3", "4", "5", "6");
+        Run(Steps(job).Single(s => Run(s).Contains("dotnet test", StringComparison.Ordinal))).Should()
+            .Contain("eng/test-shard.sh tests/Xrmd.Integration.Tests ${{ matrix.shard }} 6");
+    }
+
     [Fact]
     public void Postgres_integration_tests_run_nightly_and_on_demand_only()
     {
         var ci = Load("ci.yml");
         var job = Job(ci, "postgres");
-        job["if"].ToString().Should().StartWith("(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')");
-        Needs(ci, "postgres").Should().Contain("ui", "the integration tests need the web admin build (HostStaticWebAssetsTests)");
+        job["if"].ToString().Should().StartWith("(github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.postgres))");
+        Needs(ci, "postgres").Should().Contain("ui-build", "the integration tests need the web admin build (HostStaticWebAssetsTests)");
         ((YamlSequenceNode)((YamlMappingNode)((YamlMappingNode)job["strategy"])["matrix"])["shard"]).Select(n => n.ToString())
             .Should().Equal("1", "2", "3", "4");
         var test = Steps(job).Single(s => Run(s).Contains("dotnet test", StringComparison.Ordinal));

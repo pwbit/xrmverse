@@ -628,9 +628,12 @@ describe('RecordPage commands', { timeout: RECORD_PAGE_TIMEOUT }, () => {
     const dialog = await screen.findByRole('dialog', { hidden: true });
     await userEvent.click(await within(dialog).findByRole('option', { name: 'Olga Owner', hidden: true }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Assign', hidden: true }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull());
-    expect(screen.queryByRole('button', { name: 'Assign' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    // The command bar drops the commands as the rights refresh lands, not all in one render: wait for the three.
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Assign' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    });
     expect(await screen.findByText('You do not have permission to edit this record.')).toBeInTheDocument();
     expect(screen.getByLabelText('Name')).toBeDisabled();
   });
