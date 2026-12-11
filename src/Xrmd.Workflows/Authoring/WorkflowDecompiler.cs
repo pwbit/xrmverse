@@ -622,7 +622,7 @@ public static partial class WorkflowDecompiler
                     return new FieldNode(attribute.Attribute, Record(step, attribute.Record));
                 // A reference to a record: its key read as a reference (export OnCreate, OnUpdate).
                 case ValueExpr.Conversion { From: "System.Guid", To: "Microsoft.Xrm.Sdk.EntityReference", Operand: ValueExpr.AttributeOf key, Entity: { } entity }
-                    when env.GetEntity(entity)?.PrimaryIdAttribute == key.Attribute:
+                    when env.GetTable(entity)?.PrimaryIdAttribute == key.Attribute:
                     return new RecordValueNode(Record(step, key.Record));
                 // A lookup set into a party list (export OnUpdate).
                 case ValueExpr.Conversion { From: "Microsoft.Xrm.Sdk.EntityReference", To: "Microsoft.Xrm.Sdk.EntityCollection", Operand: ValueExpr.AttributeOf read }:

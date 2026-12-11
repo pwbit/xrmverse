@@ -1,5 +1,5 @@
 using System.Globalization;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Workflows.Authoring;
 
@@ -42,19 +42,20 @@ public sealed record PropertyType(string Name, string? Member, string? Label, st
 public static class PropertyTypes
 {
     /// <summary>The type of a column, or null when the designer has no value of that column type (multi-select, file, ...).</summary>
-    public static PropertyType? Of(AttributeMetadata column) => column.AttributeType switch
+    /// <remarks>Read on the model column (S.2h1b, Decision 2).</remarks>
+    public static PropertyType? Of(ColumnDefinition column) => column.AttributeType switch
     {
-        AttributeTypeCode.String or AttributeTypeCode.Memo => PropertyType.String,
-        AttributeTypeCode.Picklist or AttributeTypeCode.State or AttributeTypeCode.Status => PropertyType.OptionSet,
-        AttributeTypeCode.Boolean => PropertyType.Boolean,
-        AttributeTypeCode.Decimal => PropertyType.Decimal,
-        AttributeTypeCode.Integer => PropertyType.Integer,
-        AttributeTypeCode.Double => PropertyType.Double,
-        AttributeTypeCode.Money => PropertyType.Money,
-        AttributeTypeCode.DateTime => PropertyType.DateTime,
-        AttributeTypeCode.Lookup or AttributeTypeCode.Owner or AttributeTypeCode.Customer => PropertyType.EntityReference,
-        AttributeTypeCode.PartyList => PropertyType.EntityCollection,
-        AttributeTypeCode.Uniqueidentifier => PropertyType.Guid,
+        ColumnTypeCode.String or ColumnTypeCode.Memo => PropertyType.String,
+        ColumnTypeCode.Picklist or ColumnTypeCode.State or ColumnTypeCode.Status => PropertyType.OptionSet,
+        ColumnTypeCode.Boolean => PropertyType.Boolean,
+        ColumnTypeCode.Decimal => PropertyType.Decimal,
+        ColumnTypeCode.Integer => PropertyType.Integer,
+        ColumnTypeCode.Double => PropertyType.Double,
+        ColumnTypeCode.Money => PropertyType.Money,
+        ColumnTypeCode.DateTime => PropertyType.DateTime,
+        ColumnTypeCode.Lookup or ColumnTypeCode.Owner or ColumnTypeCode.Customer => PropertyType.EntityReference,
+        ColumnTypeCode.PartyList => PropertyType.EntityCollection,
+        ColumnTypeCode.Uniqueidentifier => PropertyType.Guid,
         _ => null,
     };
 
@@ -83,11 +84,12 @@ public static class PropertyTypes
     };
 
     /// <summary>The option values of a choice, state or status column (empty for any other column).</summary>
-    public static IReadOnlyList<int> Options(AttributeMetadata column)
+    /// <remarks>Read on the model column (S.2h1b, Decision 2).</remarks>
+    public static IReadOnlyList<int> Options(ColumnDefinition column)
     {
         var options = column switch
         {
-            EnumAttributeMetadata { OptionSet.Options: { } list } => list,
+            ChoiceColumnBase { OptionSet.Options: { } list } => list,
             _ => null,
         };
         return options?.Where(o => o.Value is not null).Select(o => o.Value!.Value).ToList() ?? [];

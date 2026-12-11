@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Workflows.Authoring;
 
@@ -10,7 +10,8 @@ namespace Xrmd.Workflows.Authoring;
 public interface IAuthoringEnvironment
 {
     /// <summary>The metadata of a table, or null when the organization has no table of that logical name.</summary>
-    EntityMetadata? GetEntity(string logicalName);
+    /// <remarks>The model table (S.2h1b, Decision 2).</remarks>
+    TableDefinition? GetTable(string logicalName);
 
     /// <summary>The primary name of a record, or null when the record does not exist (or, on the server, the caller cannot read it).</summary>
     Task<string?> PrimaryNameAsync(string entity, Guid id, CancellationToken ct);

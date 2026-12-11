@@ -1218,7 +1218,7 @@ public sealed class ComputedTranslationTwinTests
         order.SetAttributes([.. order.Attributes.Where(a => a.LogicalName != column.LogicalName), column]);
     }
 
-    // ---- the column types (Review Focus 1–3) -----------------------------------------------------------------------------
+    // ---- the column types (S.2h1a, Decisions 3 and 6) --------------------------------------------------------------------
 
     /// <summary>The option values (declared before <see cref="ColumnTypes"/>, which reads them) of the choice columns: those the definitions compare with and set (<c>picklist-branches</c>).</summary>
     private static readonly int[] ChoiceValues = [100000000, 100000001, 100000002];
@@ -1444,7 +1444,7 @@ public sealed class ComputedTranslationTwinTests
             yield return RollNew($"{g} rollup through {type}", RollTests.Real("xrmv_ordercount"), change: m => ReplaceOrderColumn(m, make("xrmv_accountid")));
         }
 
-        // A table without columns, and one without relationships (Review Focus 1).
+        // A table without columns, and one without relationships (S.2h1a, Decision 6).
         yield return Calc($"{g} calculated column reading a parent table without columns", () =>
         {
             var model = new CalcTests.Model([CalcTests.Calculated(new StringAttributeMetadata { LogicalName = "xrmv_label", MaxLength = 200 }, Xaml("concat-related"))]);

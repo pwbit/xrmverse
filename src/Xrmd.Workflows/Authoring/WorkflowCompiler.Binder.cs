@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Schema;
 using D = Xrmd.Workflows.Authoring.DesignerXaml;
 
@@ -8,7 +8,8 @@ public static partial class WorkflowCompiler
 {
     /// <summary>
     /// Resolves and types a document against the organization (A6, A7, A10, A11): each problem becomes a <see cref="CompileError"/> at
-    /// its YAML position and resolution goes on, so every error of the file is reported together.
+    /// its YAML position and resolution goes on, so every error of the file is reported together. It reads the model tables and
+    /// columns of the environment (S.2h1b, Decision 2).
     /// </summary>
     private sealed class Binder(WorkflowDocument d, IAuthoringEnvironment env, CancellationToken ct)
     {
@@ -22,12 +23,12 @@ public static partial class WorkflowCompiler
         /// Where a value goes: its type, the column (choice values, lookup targets), what it is in messages, and whether the empty
         /// value is allowed (it clears a column).
         /// </summary>
-        private sealed record Destination(PropertyType Type, AttributeMetadata? Column, string What, bool AllowEmpty = false);
+        private sealed record Destination(PropertyType Type, ColumnDefinition? Column, string What, bool AllowEmpty = false);
 
         private readonly Dictionary<string, Declared> _declared = new(StringComparer.Ordinal);
 
         /// <summary>The primary table; null for a global action (<c>entity: none</c>), which has no primary record.</summary>
-        private EntityMetadata? _primary;
+        private TableDefinition? _primary;
 
         /// <summary>The arguments of an action, by name (A15), in the file's order.</summary>
         private readonly Dictionary<string, D.ProcessArgument> _arguments = new(StringComparer.Ordinal);
@@ -45,7 +46,7 @@ public static partial class WorkflowCompiler
         {
             if (!IsGlobalAction)
             {
-                if (env.GetEntity(d.Entity) is not { } primary)
+                if (env.GetTable(d.Entity) is not { } primary)
                 {
                     Error(d.Span, $"The table '{d.Entity}' does not exist.");
                     return null;
@@ -131,19 +132,19 @@ public static partial class WorkflowCompiler
 
         // ---- metadata --------------------------------------------------------------------------------------------------------
 
-        private static AttributeMetadata? Column(EntityMetadata table, string name) =>
+        private static ColumnDefinition? Column(TableDefinition table, string name) =>
             table.Attributes?.FirstOrDefault(a => string.Equals(a.LogicalName, name, StringComparison.Ordinal));
 
-        private EntityMetadata? Table(string name, SourceSpan at)
+        private TableDefinition? Table(string name, SourceSpan at)
         {
-            if (env.GetEntity(name) is { } table)
+            if (env.GetTable(name) is { } table)
                 return table;
             Error(at, $"The table '{name}' does not exist.");
             return null;
         }
 
         /// <summary>The column of a table a value is read from or set into, with its type; null (and an error) when there is none.</summary>
-        private (AttributeMetadata Column, PropertyType Type)? TypedColumn(EntityMetadata table, string name, SourceSpan at)
+        private (ColumnDefinition Column, PropertyType Type)? TypedColumn(TableDefinition table, string name, SourceSpan at)
         {
             if (Column(table, name) is not { } column)
             {
@@ -158,8 +159,8 @@ public static partial class WorkflowCompiler
             return (column, type);
         }
 
-        private static string Targets(AttributeMetadata column) =>
-            column is LookupAttributeMetadata { Targets: { Length: > 0 } targets } ? string.Join(", ", targets) : "";
+        private static string Targets(ColumnDefinition column) =>
+            column is LookupColumn { Targets: { Count: > 0 } targets } ? string.Join(", ", targets) : "";
 
         // ---- records ---------------------------------------------------------------------------------------------------------
 
@@ -174,12 +175,12 @@ public static partial class WorkflowCompiler
             switch (record)
             {
                 case RecordNode.Primary:
-                    return D.RecordKey.Primary(_primary!.LogicalName);
+                    return D.RecordKey.Primary(d.Entity);
                 case RecordNode.Related related:
                 {
                     if (TypedColumn(_primary!, related.Lookup, at) is not { } lookup)
                         return null;
-                    if (lookup.Column is not LookupAttributeMetadata { Targets: [var target] } || lookup.Type != PropertyType.EntityReference)
+                    if (lookup.Column is not LookupColumn { Targets: [var target] } || lookup.Type != PropertyType.EntityReference)
                     {
                         Error(at, $"The column '{related.Lookup}' of '{_primary!.LogicalName}' is not a lookup to one table, so it names no related record.");
                         return null;
@@ -246,7 +247,7 @@ public static partial class WorkflowCompiler
                         Error(node.Span, $"{Capital(to.What)} is {Article(to.Type)}: a reference to a record cannot be set into it.");
                         return null;
                     }
-                    if (to.Column is LookupAttributeMetadata { Targets: { Length: > 0 } targets } && !targets.Contains(read.Record.Entity, StringComparer.Ordinal))
+                    if (to.Column is LookupColumn { Targets: { Count: > 0 } targets } && !targets.Contains(read.Record.Entity, StringComparer.Ordinal))
                     {
                         Error(node.Span, $"{Capital(to.What)} refers to {Targets(to.Column)}, not to '{read.Record.Entity}'.");
                         return null;
@@ -262,7 +263,7 @@ public static partial class WorkflowCompiler
                         Error(node.Span, $"{Capital(to.What)} takes a {to.Type} value; the argument '{arg.Name}' is {argument.Type}.");
                         return null;
                     }
-                    if (argument.Entity is { } entity && to.Column is LookupAttributeMetadata { Targets: { Length: > 0 } targets } && !targets.Contains(entity, StringComparer.Ordinal))
+                    if (argument.Entity is { } entity && to.Column is LookupColumn { Targets: { Count: > 0 } targets } && !targets.Contains(entity, StringComparer.Ordinal))
                     {
                         Error(node.Span, $"{Capital(to.What)} refers to {Targets(to.Column)}, not to '{entity}' (the table of the argument '{arg.Name}').");
                         return null;
@@ -345,7 +346,7 @@ public static partial class WorkflowCompiler
             }
             if (Table(lookup.Entity, lookup.Span) is null)
                 return null;
-            if (to.Column is LookupAttributeMetadata { Targets: { Length: > 0 } targets } && !targets.Contains(lookup.Entity, StringComparer.Ordinal))
+            if (to.Column is LookupColumn { Targets: { Count: > 0 } targets } && !targets.Contains(lookup.Entity, StringComparer.Ordinal))
             {
                 Error(lookup.Span, $"{Capital(to.What)} refers to {Targets(to.Column)}, not to '{lookup.Entity}'.");
                 return null;
@@ -366,10 +367,10 @@ public static partial class WorkflowCompiler
         }
 
         /// <summary>A column read of a record, with the column's own type (the destination's type is set by the caller).</summary>
-        private (D.Read Read, PropertyType Type, AttributeMetadata Column)? Read(FieldNode field)
+        private (D.Read Read, PropertyType Type, ColumnDefinition Column)? Read(FieldNode field)
         {
             if (Record(field.Record, field.Span) is { } record
-                && env.GetEntity(record.Entity) is { } table
+                && env.GetTable(record.Entity) is { } table
                 && TypedColumn(table, field.Field, field.Span) is { } column)
                 return (new D.Read(record, field.Field, column.Type), column.Type, column.Column);
             return null;
@@ -378,7 +379,7 @@ public static partial class WorkflowCompiler
         /// <summary>A reference to a record: its key read as an <c>EntityReference</c> (export OnCreate, OnUpdate).</summary>
         private D.Read? RecordReference(RecordValueNode node, SourceSpan at)
         {
-            if (Record(node.Record, at) is not { } record || env.GetEntity(record.Entity) is not { } table)
+            if (Record(node.Record, at) is not { } record || env.GetTable(record.Entity) is not { } table)
                 return null;
             // The 2.14 parser reads a record reference from the key named "{table}id", or "activityid" of an activity table.
             if (table.PrimaryIdAttribute != record.Entity + "id" && table.PrimaryIdAttribute != "activityid")
@@ -549,7 +550,7 @@ public static partial class WorkflowCompiler
             var op = Operators[compare.Op];
             D.Value? left;
             PropertyType? type;
-            AttributeMetadata? column = null;
+            ColumnDefinition? column = null;
             string what;
             switch (compare.Left)
             {
@@ -640,15 +641,15 @@ public static partial class WorkflowCompiler
                 case UpdateNode update:
                 {
                     var record = Record(update.Record, update.Span);
-                    var set = record is null || env.GetEntity(record.Entity) is not { } table ? null : await Columns(table, update.Set, create: false);
+                    var set = record is null || env.GetTable(record.Entity) is not { } table ? null : await Columns(table, update.Set, create: false);
                     return set is null ? null : new D.Update(record!, set, update.Description);
                 }
                 case AssignNode assign:
                 {
                     var record = Record(assign.Record, assign.Span);
-                    if (record is null || env.GetEntity(record.Entity) is not { } table)
+                    if (record is null || env.GetTable(record.Entity) is not { } table)
                         return null;
-                    if (Column(table, "ownerid") is not { AttributeType: AttributeTypeCode.Owner } owner)
+                    if (Column(table, "ownerid") is not { AttributeType: ColumnTypeCode.Owner } owner)
                     {
                         Error(assign.Span, $"The table '{record.Entity}' has no owner, so its records cannot be assigned.");
                         return null;
@@ -747,7 +748,7 @@ public static partial class WorkflowCompiler
         }
 
         /// <summary>The columns of a create, update or send email step, each valid for that write and typed (A10, A11).</summary>
-        private async Task<List<D.Assignment>?> Columns(EntityMetadata table, IReadOnlyList<(string Column, ValueNode Value)> set, bool create)
+        private async Task<List<D.Assignment>?> Columns(TableDefinition table, IReadOnlyList<(string Column, ValueNode Value)> set, bool create)
         {
             var result = new List<D.Assignment>();
             var ok = true;
@@ -776,9 +777,9 @@ public static partial class WorkflowCompiler
         private D.Step? SetState(SetStateNode node)
         {
             var record = Record(node.Record, node.Span);
-            if (record is null || env.GetEntity(record.Entity) is not { } table)
+            if (record is null || env.GetTable(record.Entity) is not { } table)
                 return null;
-            if (Column(table, "statecode") is not StateAttributeMetadata state || Column(table, "statuscode") is not StatusAttributeMetadata status)
+            if (Column(table, "statecode") is not StateColumn state || Column(table, "statuscode") is not StatusColumn status)
             {
                 Error(node.Span, $"The table '{record.Entity}' has no state and status.");
                 return null;
@@ -789,7 +790,7 @@ public static partial class WorkflowCompiler
                 Error(node.Span, $"The state {node.State} is not a state of '{record.Entity}' (values: {string.Join(", ", PropertyTypes.Options(state))}).");
                 ok = false;
             }
-            var statuses = status.OptionSet?.Options.OfType<StatusOptionMetadata>().Where(o => o.State == node.State).Select(o => o.Value!.Value).ToList() ?? [];
+            var statuses = status.OptionSet?.Options?.OfType<StatusOption>().Where(o => o.State == node.State).Select(o => o.Value!.Value).ToList() ?? [];
             if (ok && !statuses.Contains(node.Status))
             {
                 Error(node.Span, $"The status {node.Status} is not a status of the state {node.State} of '{record.Entity}' (values: {string.Join(", ", statuses)}).");
@@ -968,7 +969,7 @@ public static partial class WorkflowCompiler
         // ---- business rule actions (A5) --------------------------------------------------------------------------------------
 
         /// <summary>A column of the primary table a business rule action sets or clears: one the server can update (A10).</summary>
-        private (AttributeMetadata Column, PropertyType Type)? RuleColumn(string field, SourceSpan at, string action)
+        private (ColumnDefinition Column, PropertyType Type)? RuleColumn(string field, SourceSpan at, string action)
         {
             if (TypedColumn(_primary!, field, at) is not { } column)
                 return null;

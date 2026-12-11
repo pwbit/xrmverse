@@ -1,6 +1,8 @@
 using System.Reflection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Workflows.Authoring;
 
 namespace Xrmd.Workflows.Tests.Authoring;
@@ -21,11 +23,12 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
     public static readonly Guid Ada = new("5e1f0000-0000-4000-8000-000000000001");
     public static readonly Guid Contoso = new("5e1f0000-0000-4000-8000-000000000002");
 
-    private readonly Dictionary<string, EntityMetadata> _entities;
+    /// <summary>The tables, built with the SDK builders and converted once to the model (S.2h1b, Decision 9).</summary>
+    private readonly Dictionary<string, TableDefinition> _tables;
 
     public FakeAuthoringEnvironment()
     {
-        _entities = new[]
+        _tables = new[]
         {
             Entity("xrmv_order", "xrmv_orderid", "xrmv_name",
                 Str("xrmv_name"),
@@ -76,7 +79,13 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
             Entity("transactioncurrency", "transactioncurrencyid", "currencyname", Str("currencyname"), Str("isocurrencycode")),
             Entity("systemuser", "systemuserid", "fullname", Str("fullname")),
             Entity("team", "teamid", "name", Str("name")),
-        }.ToDictionary(e => e.LogicalName, StringComparer.Ordinal);
+        }.ToDictionary(e => e.LogicalName, e => SdkMetadataBridge.ToModel(e), StringComparer.Ordinal);
+    }
+
+    /// <summary>The organization of the parity export with <paramref name="extraTables"/> added (SDK-built, S.2h1b, Decision 7).</summary>
+    public FakeAuthoringEnvironment(IEnumerable<EntityMetadata> extraTables) : this()
+    {
+        foreach (var table in extraTables) _tables.Add(table.LogicalName, SdkMetadataBridge.ToModel(table));
     }
 
     /// <summary>The records lookup literals may name: (table, id) to primary name.</summary>
@@ -135,7 +144,7 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
     public Task<string?> SolutionVersionAsync(string solution, CancellationToken ct) =>
         Task.FromResult(Solutions.TryGetValue(solution, out var version) ? version : null);
 
-    public EntityMetadata? GetEntity(string logicalName) => _entities.GetValueOrDefault(logicalName);
+    public TableDefinition? GetTable(string logicalName) => _tables.GetValueOrDefault(logicalName);
 
     public Task<string?> PrimaryNameAsync(string entity, Guid id, CancellationToken ct) =>
         Task.FromResult(Records.TryGetValue((entity, id), out var name) ? name : null);
@@ -155,7 +164,7 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
 
     // ---- metadata builders ---------------------------------------------------------------------------------------------
 
-    private static EntityMetadata Entity(string name, string primaryId, string primaryName, params AttributeMetadata[] columns)
+    internal static EntityMetadata Entity(string name, string primaryId, string primaryName, params AttributeMetadata[] columns)
     {
         var entity = new EntityMetadata { LogicalName = name, SchemaName = name };
         Set(entity, nameof(EntityMetadata.PrimaryIdAttribute), primaryId);
@@ -172,26 +181,26 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
         return entity;
     }
 
-    private static StringAttributeMetadata Str(string name) => new() { LogicalName = name, MaxLength = 200 };
+    internal static StringAttributeMetadata Str(string name) => new() { LogicalName = name, MaxLength = 200 };
 
-    private static PicklistAttributeMetadata Choice(string name, params (int Value, string Label)[] options) => new()
+    internal static PicklistAttributeMetadata Choice(string name, params (int Value, string Label)[] options) => new()
     {
         LogicalName = name,
         OptionSet = new OptionSetMetadata(new OptionMetadataCollection(options.Select(o => new OptionMetadata(new Label(o.Label, 1033), o.Value)).ToList())),
     };
 
-    private static LookupAttributeMetadata Lookup(string name, params string[] targets) => new() { LogicalName = name, Targets = targets };
+    internal static LookupAttributeMetadata Lookup(string name, params string[] targets) => new() { LogicalName = name, Targets = targets };
 
-    private static LookupAttributeMetadata Party(string name) =>
+    internal static LookupAttributeMetadata Party(string name) =>
         Typed(new LookupAttributeMetadata { LogicalName = name, Targets = ["account", "contact", "systemuser"] }, AttributeTypeCode.PartyList);
 
-    private static LookupAttributeMetadata Owner()
+    internal static LookupAttributeMetadata Owner()
     {
         var owner = Typed(new LookupAttributeMetadata { LogicalName = "ownerid", Targets = ["systemuser", "team"] }, AttributeTypeCode.Owner);
         return owner;
     }
 
-    private static StateAttributeMetadata State()
+    internal static StateAttributeMetadata State()
     {
         var state = new StateAttributeMetadata { LogicalName = "statecode" };
         state.OptionSet = new OptionSetMetadata(new OptionMetadataCollection(
@@ -204,7 +213,7 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
         return state;
     }
 
-    private static StatusAttributeMetadata Status()
+    internal static StatusAttributeMetadata Status()
     {
         var status = new StatusAttributeMetadata { LogicalName = "statuscode" };
         status.OptionSet = new OptionSetMetadata(new OptionMetadataCollection(
@@ -215,7 +224,7 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
         return status;
     }
 
-    private static DateTimeAttributeMetadata CreatedOn()
+    internal static DateTimeAttributeMetadata CreatedOn()
     {
         var created = new DateTimeAttributeMetadata { LogicalName = "createdon" };
         Set(created, nameof(AttributeMetadata.IsValidForCreate), (bool?)false);
@@ -223,13 +232,13 @@ internal sealed class FakeAuthoringEnvironment : IAuthoringEnvironment
         return created;
     }
 
-    private static T Typed<T>(T attribute, AttributeTypeCode type) where T : AttributeMetadata
+    internal static T Typed<T>(T attribute, AttributeTypeCode type) where T : AttributeMetadata
     {
         Set(attribute, nameof(AttributeMetadata.AttributeType), (AttributeTypeCode?)type);
         return attribute;
     }
 
-    private static void Set(object target, string property, object? value)
+    internal static void Set(object target, string property, object? value)
     {
         var p = target.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance)!;
         var setter = p.GetSetMethod(nonPublic: true)

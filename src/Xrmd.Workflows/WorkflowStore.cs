@@ -3,9 +3,11 @@ using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using S = Xrmd.Metadata.WorkflowSchema;
 
@@ -195,6 +197,10 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
             [StatusCode] = new OptionSetValue(row.StateCode == S.ActivatedState ? S.ActivatedStatus : S.DraftStatus),
         };
     }
+
+    /// <summary>The row of a retrieved <c>workflow</c> model record, as <see cref="FromEntity"/> reads it.</summary>
+    /// <remarks>(S.2h1b, Decision 6): until S.2h1c puts the row on the model.</remarks>
+    internal static WorkflowRow FromRecord(Record record) => FromEntity(record.ToSdk());
 
     /// <summary>The row of a retrieved <c>workflow</c> record; an empty <c>triggeronupdateattributelist</c> reads as null (no update trigger).</summary>
     internal static WorkflowRow FromEntity(Entity e)

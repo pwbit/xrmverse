@@ -1,14 +1,13 @@
 using System.Data;
 using System.Data.Common;
 using System.Globalization;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Pipeline.CustomApis;
@@ -90,6 +89,7 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
 
     public const string DraftState = "draft", ActivatedState = "activated";
     private const int WorkflowComponent = 29;
+    private const string Create = "Create", Update = "Update", SetState = "SetState", Retrieve = "Retrieve", RetrieveMultiple = "RetrieveMultiple";
 
     /// <summary>The kinds of the YAML by category (A3); the authoring API knows no other category.</summary>
     private static readonly IReadOnlyDictionary<int, string> Kinds = new Dictionary<int, string>
@@ -181,11 +181,12 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
         if (options.DryRun) return result;
 
         var invocation = new InvocationContext(caller, caller.UserId, 1, null, s, Guid.NewGuid());
+        // Every request goes through the pipeline's model entry, with today's invocation (S.2h1b, Decision 5).
         if (existing is null)
         {
-            var create = new CreateRequest { Target = NewEntity(row) };
+            var create = new Request { Name = Create, Parameters = { ["Target"] = NewRecord(row) } };
             if (options.Solution is { } solution) create.Parameters["SolutionUniqueName"] = solution;
-            await executor.ExecuteAsync(create, invocation, ct);
+            await executor.ExecuteModelAsync(create, invocation, ct);
         }
         else
         {
@@ -193,9 +194,9 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
             {
                 // A14: an Activated definition is deactivated, updated and activated again, as three requests (Task 5).
                 if (wasActivated) await SetStateAsync(row.Id, activate: false, invocation, ct);
-                var update = new Entity(S.Table, row.Id);
-                foreach (var (column, value) in changes) update[column] = value;
-                await executor.ExecuteAsync(new UpdateRequest { Target = update }, invocation, ct);
+                var update = new Record { LogicalName = S.Table, Id = row.Id };
+                foreach (var (column, value) in changes) update.Attributes[column] = value;
+                await executor.ExecuteModelAsync(new Request { Name = Update, Parameters = { ["Target"] = update } }, invocation, ct);
                 if (wasActivated) await SetStateAsync(row.Id, activate: true, invocation, ct);
             }
             if (options.Solution is { } solution && !await InSolutionAsync(s, solution, row.Id, ct))
@@ -220,12 +221,17 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
         await new ActionMessages(core, metadata).EnsureAsync(s, stored, await ActionMessages.PrefixAsync(s, id, ct), null, ct);
     }
 
+    /// <summary>A SetState of the process through the pipeline's model entry (S.2h1b, Decision 5); its answer is not read.</summary>
     private Task SetStateAsync(Guid id, bool activate, InvocationContext invocation, CancellationToken ct) =>
-        executor.ExecuteAsync(new SetStateRequest
+        executor.ExecuteModelAsync(new Request
         {
-            EntityMoniker = new EntityReference(S.Table, id),
-            State = new OptionSetValue(activate ? S.ActivatedState : S.DraftState),
-            Status = new OptionSetValue(activate ? S.ActivatedStatus : S.DraftStatus),
+            Name = SetState,
+            Parameters =
+            {
+                ["EntityMoniker"] = new RecordReference { LogicalName = S.Table, Id = id },
+                ["State"] = new ChoiceValue(activate ? S.ActivatedState : S.DraftState),
+                ["Status"] = new ChoiceValue(activate ? S.ActivatedStatus : S.DraftStatus),
+            },
         }, invocation with { CorrelationId = Guid.NewGuid() }, ct);
 
     /// <summary>The id and name of a document that does not compile, when it can be read; an empty id and name otherwise.</summary>
@@ -347,11 +353,11 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     /// <summary>
     /// The columns an apply writes, with their value in the compiled row: what the YAML holds (A3, A4), the XAML and the constants of the
     /// kind. The category, table, type and uniquename are written on Create only (they cannot change). Option values are
-    /// <see cref="OptionSetValue"/>s; an absent value is null.
+    /// <see cref="ChoiceValue"/>s (S.2h1b, Decision 5); an absent value is null.
     /// </summary>
     private static List<(string Column, object? Value)> Columns(WorkflowRow row)
     {
-        static OptionSetValue? Option(int? value) => value is { } v ? new OptionSetValue(v) : null;
+        static ChoiceValue? Option(int? value) => value is { } v ? new ChoiceValue(v) : null;
         return
         [
             (S.Name, row.Name), (S.Description, row.Description), (S.ModeColumn, Option(row.Mode)), (S.ScopeColumn, Option(row.Scope)),
@@ -364,21 +370,26 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     }
 
     /// <summary>The Create's Target: every column of <see cref="Columns"/> that has a value, the identity, the introduced version and the rank.</summary>
-    private static Entity NewEntity(WorkflowRow row)
+    private static Record NewRecord(WorkflowRow row)
     {
-        var entity = new Entity(S.Table, row.Id)
+        var record = new Record
         {
-            [S.CategoryColumn] = new OptionSetValue(row.Category),
-            [S.TypeColumn] = new OptionSetValue(row.Type),
-            [S.PrimaryEntity] = row.PrimaryEntity,
-            [S.IntroducedVersion] = row.IntroducedVersion,
-            [S.IsCustomizable] = row.IsCustomizable,
-            [S.Rank] = row.Rank,
+            LogicalName = S.Table,
+            Id = row.Id,
+            Attributes =
+            {
+                [S.CategoryColumn] = new ChoiceValue(row.Category),
+                [S.TypeColumn] = new ChoiceValue(row.Type),
+                [S.PrimaryEntity] = row.PrimaryEntity,
+                [S.IntroducedVersion] = row.IntroducedVersion,
+                [S.IsCustomizable] = row.IsCustomizable,
+                [S.Rank] = row.Rank,
+            },
         };
-        if (row.UniqueName is { } uniqueName) entity[S.UniqueName] = uniqueName;
+        if (row.UniqueName is { } uniqueName) record.Attributes[S.UniqueName] = uniqueName;
         foreach (var (column, value) in Columns(row))
-            if (value is not null) entity[column] = value;
-        return entity;
+            if (value is not null) record.Attributes[column] = value;
+        return record;
     }
 
     /// <summary>
@@ -402,11 +413,14 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     private static bool Same(object? a, object? b) => (a, b) switch
     {
         (null or "", null or "") => true,
-        (OptionSetValue x, OptionSetValue y) => x.Value == y.Value,
+        (ChoiceValue x, ChoiceValue y) => x.Value == y.Value,
         _ => Equals(a, b),
     };
 
-    /// <summary>The stored definition (any row of that id), read without security; with <paramref name="lockRow"/> update-locked to the end of the transaction.</summary>
+    /// <summary>
+    /// The stored definition (any row of that id), read with the core's image read; with
+    /// <paramref name="lockRow"/> it is update-locked to the end of the transaction (S.2h1b, Decision 5).
+    /// </summary>
     private async Task<WorkflowRow?> ReadAsync(DataSession s, Guid id, bool lockRow, CancellationToken ct)
     {
         if (lockRow)
@@ -418,7 +432,9 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
             cmd.AddParameter("@id", DbType.Guid, id);
             if (await cmd.ExecuteScalarAsync(ct) is null) return null;
         }
-        return await CoreSdkBoundary.RetrieveImageAsync(core, new EntityReference(S.Table, id), null, s, ct) is { } entity ? WorkflowStore.FromEntity(entity) : null;
+        return await core.RetrieveImageAsync(new RecordReference { LogicalName = S.Table, Id = id }, null, s, ct) is { } record
+            ? WorkflowStore.FromRecord(record)
+            : null;
     }
 
     private static async Task<bool> InSolutionAsync(DataSession s, string solution, Guid id, CancellationToken ct)
@@ -476,22 +492,27 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
             : [Kinds.FirstOrDefault(k => string.Equals(k.Value, kind.Trim(), StringComparison.OrdinalIgnoreCase)) is { Value: not null } found
                 ? found.Key
                 : throw XrmdFaultException.InvalidArgument($"The kind '{kind}' is not known: it is workflow, businessRule or action.")];
-        var query = new QueryExpression(S.Table)
+        var criteria = new QueryFilter
         {
-            ColumnSet = new ColumnSet(S.Name, S.CategoryColumn, S.PrimaryEntity, S.ModeColumn, "statecode", S.Xaml, S.UnsupportedStepsColumn, S.TypeColumn),
-            Criteria =
+            Logic = FilterLogic.And,
+            Conditions =
             {
-                Conditions =
-                {
-                    new ConditionExpression(S.TypeColumn, ConditionOperator.Equal, (int)S.Type.Definition),
-                    new ConditionExpression(S.CategoryColumn, ConditionOperator.In, categories.Cast<object>().ToArray()),
-                },
+                Condition(S.TypeColumn, FilterOperator.Equal, (int)S.Type.Definition),
+                Condition(S.CategoryColumn, FilterOperator.In, [.. categories.Cast<object?>()]),
             },
-            Orders = { new OrderExpression(S.Name, OrderType.Ascending) },
         };
-        if (!string.IsNullOrWhiteSpace(entity)) query.Criteria.AddCondition(S.PrimaryEntity, ConditionOperator.Equal, entity.Trim());
-        var response = await executor.ExecuteAsync(new RetrieveMultipleRequest { Query = query }, Invocation(caller, null), ct);
-        return ((EntityCollection)response.Results["EntityCollection"]).Entities.Select(e => Summary(WorkflowStore.FromEntity(e))).ToList();
+        if (!string.IsNullOrWhiteSpace(entity)) criteria.Conditions.Add(Condition(S.PrimaryEntity, FilterOperator.Equal, entity.Trim()));
+        var query = new RecordQuery
+        {
+            EntityName = S.Table,
+            Columns = new ColumnSelection
+            {
+                Columns = { S.Name, S.CategoryColumn, S.PrimaryEntity, S.ModeColumn, "statecode", S.Xaml, S.UnsupportedStepsColumn, S.TypeColumn },
+            },
+            Criteria = criteria,
+            Orders = { new QueryOrder { AttributeName = S.Name, Direction = SortDirection.Ascending } },
+        };
+        return (await RetrieveMultipleAsync(query, Invocation(caller, null), ct)).Select(r => Summary(WorkflowStore.FromRecord(r))).ToList();
     }
 
     /// <summary>Activates or deactivates the definition <paramref name="nameOrId"/> as <paramref name="caller"/> (A17); nothing when it is already in that state.</summary>
@@ -531,23 +552,24 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
                 ? row
                 : throw new XrmdFaultException(ErrorCodes.ObjectDoesNotExist, $"No process definition has the id {id:D}.", 404);
         }
-        var query = new QueryExpression(S.Table)
+        var query = new RecordQuery
         {
-            ColumnSet = new ColumnSet(S.Name),
-            Criteria =
+            EntityName = S.Table,
+            Columns = new ColumnSelection { Columns = { S.Name } },
+            Criteria = new QueryFilter
             {
+                Logic = FilterLogic.And,
                 Conditions =
                 {
-                    new ConditionExpression(S.TypeColumn, ConditionOperator.Equal, (int)S.Type.Definition),
-                    new ConditionExpression(S.Name, ConditionOperator.Equal, nameOrId),
+                    Condition(S.TypeColumn, FilterOperator.Equal, (int)S.Type.Definition),
+                    Condition(S.Name, FilterOperator.Equal, nameOrId),
                 },
             },
-            Orders = { new OrderExpression(S.WorkflowId, OrderType.Ascending) },
+            Orders = { new QueryOrder { AttributeName = S.WorkflowId, Direction = SortDirection.Ascending } },
         };
-        var response = await executor.ExecuteAsync(new RetrieveMultipleRequest { Query = query }, Invocation(caller, s), ct);
-        var found = ((EntityCollection)response.Results["EntityCollection"]).Entities
-            .Where(e => string.Equals(e.GetAttributeValue<string>(S.Name), nameOrId, StringComparison.Ordinal))
-            .Select(e => e.Id)
+        var found = (await RetrieveMultipleAsync(query, Invocation(caller, s), ct))
+            .Where(r => string.Equals(r.Attributes.GetValueOrDefault(S.Name) as string, nameOrId, StringComparison.Ordinal))
+            .Select(r => r.Id)
             .ToList();
         return found.Count switch
         {
@@ -561,9 +583,30 @@ public sealed class WorkflowAuthoring(IDbConnectionFactory factory, PipelineExec
     /// <summary>The definition, retrieved as <paramref name="caller"/> through the pipeline (Read on it).</summary>
     private async Task<WorkflowRow> RetrieveAsync(DataSession s, Caller caller, Guid id, CancellationToken ct)
     {
-        var response = await executor.ExecuteAsync(new RetrieveRequest { Target = new EntityReference(S.Table, id), ColumnSet = new ColumnSet(true) },
-            Invocation(caller, s), ct);
-        return WorkflowStore.FromEntity((Entity)response.Results["Entity"]);
+        var response = await executor.ExecuteModelAsync(new Request
+        {
+            Name = Retrieve,
+            Parameters =
+            {
+                ["Target"] = new RecordReference { LogicalName = S.Table, Id = id },
+                ["ColumnSet"] = new ColumnSelection { AllColumns = true },
+            },
+        }, Invocation(caller, s), ct);
+        return WorkflowStore.FromRecord(AuthoringEnvironment.Answer<Record>(response, Retrieve, "Entity"));
+    }
+
+    /// <summary>The records a RetrieveMultiple of <paramref name="query"/> answers, through the pipeline's model entry (S.2h1b, Decision 5).</summary>
+    private async Task<IList<Record>> RetrieveMultipleAsync(RecordQuery query, InvocationContext invocation, CancellationToken ct)
+    {
+        var response = await executor.ExecuteModelAsync(new Request { Name = RetrieveMultiple, Parameters = { ["Query"] = query } }, invocation, ct);
+        return AuthoringEnvironment.Answer<RecordCollection>(response, RetrieveMultiple, "EntityCollection").Records;
+    }
+
+    private static QueryCondition Condition(string column, FilterOperator op, params object?[] values)
+    {
+        var condition = new QueryCondition { AttributeName = column, Operator = op };
+        condition.Values.AddRange(values);
+        return condition;
     }
 
     private static InvocationContext Invocation(Caller caller, DataSession? s) => new(caller, caller.UserId, 1, null, s, Guid.NewGuid());

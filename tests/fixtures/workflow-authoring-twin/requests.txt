@@ -1,0 +1,2421 @@
+=== apply a new workflow with a solution, dry run ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: none
+audit:
+steps:
+=== apply a new workflow with a solution ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:73e12c0deeb5b0b980545e6eb00981a2863f56972f4c42f7432b01b41783e77c (7363 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"createstage":{"$option":40},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Authoring twin workflow","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_order","rank":0,"runas":{"$option":1},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":true,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:05c7eb851d9631de5b9a2f0559f138b120d0fc797df3ffdeca2a99db7e5f315b (6787 chars)"}}
+steps:
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @1
+      SolutionUniqueName: String:"xrmv_authoringtwin"
+      Target: Entity(workflow) @2
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[19] @3
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @4
+            Value: Int32:0
+          createstage: OptionSetValue @5
+            Value: Int32:40
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @6
+            Value: Int32:1
+          name: String:"Authoring twin workflow"
+          ondemand: Boolean:False
+          primaryentity: String:"xrmv_order"
+          rank: Int32:0
+          runas: OptionSetValue @7
+            Value: Int32:1
+          scope: OptionSetValue @8
+            Value: Int32:1
+          subprocess: Boolean:False
+          syncworkflowlogonfailure: Boolean:True
+          triggeroncreate: Boolean:True
+          triggerondelete: Boolean:False
+          type: OptionSetValue @9
+            Value: Int32:1
+          xaml: String:sha256:0a9f3d18c5786cc656b0319c6ed90cf8654f6d9856acfce133593697d0e3eab7 (7529 chars)
+        FormattedValues: FormattedValueCollection[0] @10
+        KeyAttributes: KeyAttributeCollection[0] @11
+        RelatedEntities: RelatedEntityCollection[0] @12
+=== apply it unchanged ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Unchanged
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:73e12c0deeb5b0b980545e6eb00981a2863f56972f4c42f7432b01b41783e77c (7363 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @13
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @14
+      Target: EntityReference @15
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @16
+        RowVersion: null
+=== apply a change to the Draft ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"xaml":"sha256:05c7eb851d9631de5b9a2f0559f138b120d0fc797df3ffdeca2a99db7e5f315b (6787 chars)"},"new":{"xaml":"sha256:1f06173778b46852d08e8792e3882bfa9987d9a7583a742d34b64f39d7ff7d61 (6787 chars)"}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @17
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @18
+      Target: EntityReference @19
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @20
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @21
+      Target: Entity(workflow) @22
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @23
+          xaml: String:sha256:dbef0f708a0dc37cd4083572e2bcd674e342b50f40c45ca9c45effc7354d2b61 (7534 chars)
+        FormattedValues: FormattedValueCollection[0] @24
+        KeyAttributes: KeyAttributeCollection[0] @25
+        RelatedEntities: RelatedEntityCollection[0] @26
+=== apply a description and an update trigger ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: String:"Described"
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: String:"xrmv_name"
+  createstage: OptionSetValue:40
+  updatestage: OptionSetValue:40
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"description":null,"triggeronupdateattributelist":null,"updatestage":null},"new":{"description":"Described","triggeronupdateattributelist":"xrmv_name","updatestage":{"$option":40}}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @27
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @28
+      Target: EntityReference @29
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @30
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @31
+      Target: Entity(workflow) @32
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @33
+          description: String:"Described"
+          triggeronupdateattributelist: String:"xrmv_name"
+          updatestage: OptionSetValue @34
+            Value: Int32:40
+        FormattedValues: FormattedValueCollection[0] @35
+        KeyAttributes: KeyAttributeCollection[0] @36
+        RelatedEntities: RelatedEntityCollection[0] @37
+=== apply without the description and the update trigger ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"description":"Described","triggeronupdateattributelist":"xrmv_name","updatestage":{"$option":40}},"new":{"description":null,"triggeronupdateattributelist":null,"updatestage":null}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @38
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @39
+      Target: EntityReference @40
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @41
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @42
+      Target: Entity(workflow) @43
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @44
+          description: null
+          triggeronupdateattributelist: null
+          updatestage: null
+        FormattedValues: FormattedValueCollection[0] @45
+        KeyAttributes: KeyAttributeCollection[0] @46
+        RelatedEntities: RelatedEntityCollection[0] @47
+=== apply a change of mode to background ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:0
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: absent
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:False
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"createstage":{"$option":40},"mode":{"$option":1},"syncworkflowlogonfailure":true},"new":{"createstage":null,"mode":{"$option":0},"syncworkflowlogonfailure":false}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @48
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @49
+      Target: EntityReference @50
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @51
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @52
+      Target: Entity(workflow) @53
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @54
+          createstage: null
+          mode: OptionSetValue @55
+            Value: Int32:0
+          syncworkflowlogonfailure: Boolean:False
+        FormattedValues: FormattedValueCollection[0] @56
+        KeyAttributes: KeyAttributeCollection[0] @57
+        RelatedEntities: RelatedEntityCollection[0] @58
+=== apply a change of mode back to realtime ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"createstage":null,"mode":{"$option":0},"syncworkflowlogonfailure":false},"new":{"createstage":{"$option":40},"mode":{"$option":1},"syncworkflowlogonfailure":true}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @59
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @60
+      Target: EntityReference @61
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @62
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @63
+      Target: Entity(workflow) @64
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[3] @65
+          createstage: OptionSetValue @66
+            Value: Int32:40
+          mode: OptionSetValue @67
+            Value: Int32:1
+          syncworkflowlogonfailure: Boolean:True
+        FormattedValues: FormattedValueCollection[0] @68
+        KeyAttributes: KeyAttributeCollection[0] @69
+        RelatedEntities: RelatedEntityCollection[0] @70
+=== activate it ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Unchanged
+  State: activated
+  StateChanged: True
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:395a8adee6413090979cb94ab38e9d469cc1fa02d9b52aaf350ceab5e2746970 (7368 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id3}","logicalName":"workflow","name":"Authoring twin workflow"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @71
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @72
+      Target: EntityReference @73
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @74
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @75
+      Target: Entity(workflow) @76
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @77
+          statecode: OptionSetValue @78
+            Value: Int32:1
+          statuscode: OptionSetValue @79
+            Value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @80
+        KeyAttributes: KeyAttributeCollection[0] @81
+        RelatedEntities: RelatedEntityCollection[0] @82
+=== apply a change to the Activated one ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Updated
+  State: activated
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{id3}","logicalName":"workflow","name":"Authoring twin workflow"}},"statecode":{"$option":1},"statuscode":{"$option":2}},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}}}
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"xaml":"sha256:1f06173778b46852d08e8792e3882bfa9987d9a7583a742d34b64f39d7ff7d61 (6787 chars)"},"new":{"xaml":"sha256:1988503fb851f77b98ae5eb42fb35ad003a365b6d75dde9b773d487bbb84828f (6775 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id4}","logicalName":"workflow","name":"Authoring twin workflow"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @83
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @84
+      Target: EntityReference @85
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @86
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @87
+      Target: Entity(workflow) @88
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @89
+          statecode: OptionSetValue @90
+            Value: Int32:0
+          statuscode: OptionSetValue @91
+            Value: Int32:1
+        FormattedValues: FormattedValueCollection[0] @92
+        KeyAttributes: KeyAttributeCollection[0] @93
+        RelatedEntities: RelatedEntityCollection[0] @94
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @95
+      Target: Entity(workflow) @96
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[1] @97
+          xaml: String:sha256:f6deaa351bea7a1ab2f924ca57a070cf7f998fba4bb728193a6867c250ce88ae (7540 chars)
+        FormattedValues: FormattedValueCollection[0] @98
+        KeyAttributes: KeyAttributeCollection[0] @99
+        RelatedEntities: RelatedEntityCollection[0] @100
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @101
+      Target: Entity(workflow) @102
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @103
+          statecode: OptionSetValue @104
+            Value: Int32:1
+          statuscode: OptionSetValue @105
+            Value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @106
+        KeyAttributes: KeyAttributeCollection[0] @107
+        RelatedEntities: RelatedEntityCollection[0] @108
+=== apply a business rule ===
+apply:
+  Id: {id5}
+  Name: Authoring twin rule
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: [ruleCondition:noDescription]
+  Errors:
+row: {id5}
+  name: String:"Authoring twin rule"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:4
+  xaml: sha256:329d311330bf5f3cdfa876d76cce4d6cc50800efbe161f353d2ad9fd137a7438 (6605 chars)
+  triggeroncreate: Boolean:False
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: absent
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: OptionSetValue:2
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:False
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Authoring twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_order","processtriggerscope":{"$option":2},"rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:3f61ff6d22ef7955e2c4dabe200e02f4c3146fda67a97e8028e124010ad0f162 (6409 chars)"}}
+steps:
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @109
+      Target: Entity(workflow) @110
+        Id: Guid:{id5}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[19] @111
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @112
+            Value: Int32:2
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @113
+            Value: Int32:1
+          name: String:"Authoring twin rule"
+          ondemand: Boolean:False
+          primaryentity: String:"xrmv_order"
+          processtriggerscope: OptionSetValue @114
+            Value: Int32:2
+          rank: Int32:0
+          runas: OptionSetValue @115
+            Value: Int32:1
+          scope: OptionSetValue @116
+            Value: Int32:4
+          subprocess: Boolean:False
+          syncworkflowlogonfailure: Boolean:False
+          triggeroncreate: Boolean:False
+          triggerondelete: Boolean:False
+          type: OptionSetValue @117
+            Value: Int32:1
+          xaml: String:sha256:6ee8ac9a67e4a4d70b0cd4f18ea3bad6302d3c259f60aaa76f21399af510625a (6741 chars)
+        FormattedValues: FormattedValueCollection[0] @118
+        KeyAttributes: KeyAttributeCollection[0] @119
+        RelatedEntities: RelatedEntityCollection[0] @120
+=== apply an action with a solution ===
+apply:
+  Id: {id7}
+  Name: Authoring twin action
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id7}
+  name: String:"Authoring twin action"
+  description: absent
+  mode: OptionSetValue:0
+  scope: OptionSetValue:4
+  xaml: sha256:eaee6d3d5027d3999d71cc81efbceae3cff0a6bbdc36f5410a1dd95c2ce9b15a (4856 chars)
+  triggeroncreate: Boolean:False
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: String:"AuthoringTwin"
+  sdkmessageid: EntityReference:sdkmessage:{id8}
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"createstage":{"$option":40},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Authoring twin action","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_order","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":true,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"uniquename":"AuthoringTwin","xaml":"sha256:1160b9b85bb8185df623bbd445d997cd67d79bc7572ca58972b4aa311a059ea2 (6576 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"sdkmessageid":null},"new":{"sdkmessageid":{"$lookup":{"id":"{id8}","logicalName":"sdkmessage","name":"xrmv_AuthoringTwin"}}}}
+steps:
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @121
+      SolutionUniqueName: String:"xrmv_authoringtwin"
+      Target: Entity(workflow) @122
+        Id: Guid:{id7}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[20] @123
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @124
+            Value: Int32:3
+          createstage: OptionSetValue @125
+            Value: Int32:40
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @126
+            Value: Int32:0
+          name: String:"Authoring twin action"
+          ondemand: Boolean:False
+          primaryentity: String:"xrmv_order"
+          rank: Int32:0
+          runas: OptionSetValue @127
+            Value: Int32:1
+          scope: OptionSetValue @128
+            Value: Int32:4
+          subprocess: Boolean:False
+          syncworkflowlogonfailure: Boolean:True
+          triggeroncreate: Boolean:False
+          triggerondelete: Boolean:False
+          type: OptionSetValue @129
+            Value: Int32:1
+          uniquename: String:"AuthoringTwin"
+          xaml: String:sha256:b21f1673999d85fd1b794888edcfcad2c3597c422f8721b66cbfa1e2433f1e8e (4960 chars)
+        FormattedValues: FormattedValueCollection[0] @130
+        KeyAttributes: KeyAttributeCollection[0] @131
+        RelatedEntities: RelatedEntityCollection[0] @132
+=== apply a child workflow ===
+apply:
+  Id: {id9}
+  Name: Authoring twin child
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+row: {id9}
+  name: String:"Authoring twin child"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:6b8d1506def1079b8deca5902b9efb245cd07cc380269792cc475aa27b55145c (3667 chars)
+  triggeroncreate: Boolean:False
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:True
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"createstage":{"$option":40},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Authoring twin child","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_order","rank":0,"runas":{"$option":1},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":true,"syncworkflowlogonfailure":true,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:ae79fc42afa04399979086c4ba81ca505ecaf35183d5c1df15cfeff0ed637aa9 (4871 chars)"}}
+steps:
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @133
+      Target: Entity(workflow) @134
+        Id: Guid:{id9}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[19] @135
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @136
+            Value: Int32:0
+          createstage: OptionSetValue @137
+            Value: Int32:40
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @138
+            Value: Int32:1
+          name: String:"Authoring twin child"
+          ondemand: Boolean:False
+          primaryentity: String:"xrmv_order"
+          rank: Int32:0
+          runas: OptionSetValue @139
+            Value: Int32:1
+          scope: OptionSetValue @140
+            Value: Int32:1
+          subprocess: Boolean:True
+          syncworkflowlogonfailure: Boolean:True
+          triggeroncreate: Boolean:False
+          triggerondelete: Boolean:False
+          type: OptionSetValue @141
+            Value: Int32:1
+          xaml: String:sha256:afaa43051f964d974d93360c304ef05f5c5df288ae4771af95128819c1615363 (3741 chars)
+        FormattedValues: FormattedValueCollection[0] @142
+        KeyAttributes: KeyAttributeCollection[0] @143
+        RelatedEntities: RelatedEntityCollection[0] @144
+=== apply a workflow that reads a record, two messages and the child ===
+apply:
+  Id: {id11}
+  Name: Authoring twin reader
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: [Microsoft.Crm.Workflow.Activities.ExecuteAction]
+  Errors:
+stored xaml holds "Test Admin": True
+row: {id11}
+  name: String:"Authoring twin reader"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:fe4127bbd73a4fe841dd231a3e80812afb82475b9370a856499ad9d9c9a010d5 (7062 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"createstage":{"$option":40},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Authoring twin reader","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_order","rank":0,"runas":{"$option":1},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":true,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:a82e0c080829fa36973edbfbb95178949b8b9d598bd5c7118f0aecd84ae7183e (6693 chars)"}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @145
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @146
+      Target: EntityReference @147
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @148
+        RowVersion: null
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @149
+      Target: Entity(workflow) @150
+        Id: Guid:{id11}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[19] @151
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @152
+            Value: Int32:0
+          createstage: OptionSetValue @153
+            Value: Int32:40
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @154
+            Value: Int32:1
+          name: String:"Authoring twin reader"
+          ondemand: Boolean:False
+          primaryentity: String:"xrmv_order"
+          rank: Int32:0
+          runas: OptionSetValue @155
+            Value: Int32:1
+          scope: OptionSetValue @156
+            Value: Int32:1
+          subprocess: Boolean:False
+          syncworkflowlogonfailure: Boolean:True
+          triggeroncreate: Boolean:True
+          triggerondelete: Boolean:False
+          type: OptionSetValue @157
+            Value: Int32:1
+          xaml: String:sha256:f4e14aef1702c439c510684730315122eaf4d1650f41560de55e289893944b90 (7214 chars)
+        FormattedValues: FormattedValueCollection[0] @158
+        KeyAttributes: KeyAttributeCollection[0] @159
+        RelatedEntities: RelatedEntityCollection[0] @160
+=== apply it unchanged, with what it reads ===
+apply:
+  Id: {id11}
+  Name: Authoring twin reader
+  Action: Unchanged
+  State: draft
+  StateChanged: False
+  AssumedShapes: [Microsoft.Crm.Workflow.Activities.ExecuteAction]
+  Errors:
+row: {id11}
+  name: String:"Authoring twin reader"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:fe4127bbd73a4fe841dd231a3e80812afb82475b9370a856499ad9d9c9a010d5 (7062 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @161
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @162
+      Target: EntityReference @163
+        LogicalName: String:"workflow"
+        Id: Guid:{id11}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @164
+        RowVersion: null
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @165
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @166
+      Target: EntityReference @167
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @168
+        RowVersion: null
+=== export the reading workflow as yaml ===
+export:
+  kind: workflow
+  id: {id11}
+  name: Authoring twin reader
+  entity: xrmv_order
+  mode: realtime
+  trigger:
+    create: true
+  steps:
+    - performAction:
+        message: Assign
+        target: primary
+        inputs:
+          Assignee: { lookup: systemuser, id: {user}, name: Test Admin }
+    - performAction:
+        message: new_AuthoringTwinScore
+        inputs:
+          Factor: 2.5
+    - startChild: { workflow: Authoring twin child }
+row: {id11}
+  name: String:"Authoring twin reader"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:fe4127bbd73a4fe841dd231a3e80812afb82475b9370a856499ad9d9c9a010d5 (7062 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @169
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @170
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @171
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @172
+                [0]: String:"Authoring twin reader"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @173
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @174
+      Target: EntityReference @175
+        LogicalName: String:"workflow"
+        Id: Guid:{id11}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @176
+        RowVersion: null
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @177
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @178
+      Target: EntityReference @179
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @180
+        RowVersion: null
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @181
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @182
+      Target: EntityReference @183
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @184
+        RowVersion: null
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @185
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @186
+      Target: EntityReference @187
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @188
+        RowVersion: null
+=== set state by name ===
+set state:
+  {id1} | Authoring twin workflow | workflow | xrmv_order | realtime | draft | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{id4}","logicalName":"workflow","name":"Authoring twin workflow"}},"statecode":{"$option":1},"statuscode":{"$option":2}},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}}}
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @189
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @190
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @191
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @192
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @193
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @194
+      Target: EntityReference @195
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @196
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @197
+      Target: Entity(workflow) @198
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @199
+          statecode: OptionSetValue @200
+            Value: Int32:0
+          statuscode: OptionSetValue @201
+            Value: Int32:1
+        FormattedValues: FormattedValueCollection[0] @202
+        KeyAttributes: KeyAttributeCollection[0] @203
+        RelatedEntities: RelatedEntityCollection[0] @204
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @205
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @206
+      Target: EntityReference @207
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @208
+        RowVersion: null
+=== set state by id ===
+set state:
+  {id1} | Authoring twin workflow | workflow | xrmv_order | realtime | activated | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 2 operation 2 objecttypecode workflow userid {id2} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id12}","logicalName":"workflow","name":"Authoring twin workflow"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @209
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @210
+      Target: EntityReference @211
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @212
+        RowVersion: null
+  --- String:"Update" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @213
+      Target: Entity(workflow) @214
+        Id: Guid:{id1}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[2] @215
+          statecode: OptionSetValue @216
+            Value: Int32:1
+          statuscode: OptionSetValue @217
+            Value: Int32:2
+        FormattedValues: FormattedValueCollection[0] @218
+        KeyAttributes: KeyAttributeCollection[0] @219
+        RelatedEntities: RelatedEntityCollection[0] @220
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @221
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @222
+      Target: EntityReference @223
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @224
+        RowVersion: null
+=== set state to the state it has ===
+set state:
+  {id1} | Authoring twin workflow | workflow | xrmv_order | realtime | activated | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @225
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @226
+      Target: EntityReference @227
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @228
+        RowVersion: null
+=== list all ===
+list (the processes of this test):
+  {id7} | Authoring twin action | action | xrmv_order | null | draft | 0
+  {id9} | Authoring twin child | workflow | xrmv_order | realtime | draft | 0
+  {id11} | Authoring twin reader | workflow | xrmv_order | realtime | draft | 0
+  {id5} | Authoring twin rule | businessRule | xrmv_order | null | draft | 0
+  {id1} | Authoring twin workflow | workflow | xrmv_order | realtime | activated | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @229
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[8] @230
+            [0]: String:"name"
+            [1]: String:"category"
+            [2]: String:"primaryentity"
+            [3]: String:"mode"
+            [4]: String:"statecode"
+            [5]: String:"xaml"
+            [6]: String:"xrmverse_unsupportedsteps"
+            [7]: String:"type"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @231
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"category"
+              Operator: ConditionOperator:In
+              Values: DataCollection[3] @232
+                [0]: Int32:0
+                [1]: Int32:2
+                [2]: Int32:3
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"name"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== list by kind ===
+list (the processes of this test):
+  {id5} | Authoring twin rule | businessRule | xrmv_order | null | draft | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @233
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[8] @234
+            [0]: String:"name"
+            [1]: String:"category"
+            [2]: String:"primaryentity"
+            [3]: String:"mode"
+            [4]: String:"statecode"
+            [5]: String:"xaml"
+            [6]: String:"xrmverse_unsupportedsteps"
+            [7]: String:"type"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @235
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"category"
+              Operator: ConditionOperator:In
+              Values: DataCollection[1] @236
+                [0]: Int32:2
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"name"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== list by table ===
+list (the processes of this test):
+  {id7} | Authoring twin action | action | xrmv_order | null | draft | 0
+  {id9} | Authoring twin child | workflow | xrmv_order | realtime | draft | 0
+  {id11} | Authoring twin reader | workflow | xrmv_order | realtime | draft | 0
+  {id5} | Authoring twin rule | businessRule | xrmv_order | null | draft | 0
+  {id1} | Authoring twin workflow | workflow | xrmv_order | realtime | activated | 0
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @237
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[8] @238
+            [0]: String:"name"
+            [1]: String:"category"
+            [2]: String:"primaryentity"
+            [3]: String:"mode"
+            [4]: String:"statecode"
+            [5]: String:"xaml"
+            [6]: String:"xrmverse_unsupportedsteps"
+            [7]: String:"type"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [3]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @239
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"category"
+              Operator: ConditionOperator:In
+              Values: DataCollection[3] @240
+                [0]: Int32:0
+                [1]: Int32:2
+                [2]: Int32:3
+            [2]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"primaryentity"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @241
+                [0]: String:"xrmv_order"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"name"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== export as yaml by name ===
+export:
+  kind: workflow
+  id: {id1}
+  name: Authoring twin workflow
+  entity: xrmv_order
+  mode: realtime
+  trigger:
+    create: true
+  steps:
+    - create:
+        entity: task
+        set:
+          subject: Changed again
+          regardingobjectid: { record: primary }
+          prioritycode: 2
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @242
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @243
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @244
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @245
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @246
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @247
+      Target: EntityReference @248
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @249
+        RowVersion: null
+=== export as yaml by id ===
+export:
+  kind: workflow
+  id: {id1}
+  name: Authoring twin workflow
+  entity: xrmv_order
+  mode: realtime
+  trigger:
+    create: true
+  steps:
+    - create:
+        entity: task
+        set:
+          subject: Changed again
+          regardingobjectid: { record: primary }
+          prioritycode: 2
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @250
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @251
+      Target: EntityReference @252
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @253
+        RowVersion: null
+=== export as xaml by name ===
+export:
+  sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @254
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @255
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @256
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @257
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @258
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @259
+      Target: EntityReference @260
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @261
+        RowVersion: null
+=== export as xaml by id ===
+export:
+  sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @262
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:True
+        Columns: DataCollection[0] @263
+      Target: EntityReference @264
+        LogicalName: String:"workflow"
+        Id: Guid:{id1}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @265
+        RowVersion: null
+=== second user: apply ===
+apply:
+  Id: {id1}
+  Name: Authoring twin workflow
+  Action: Unchanged
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+    -:-: The process with id {id1} cannot be read or changed by you.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+=== second user: export by name ===
+fault: XrmdFaultException code=0x80040217 status=404 message=No process definition is named 'Authoring twin workflow'.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @266
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @267
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @268
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @269
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== second user: export by id ===
+fault: XrmdFaultException code=0x80048306 status=403 message=Principal user with id {seconduser} does not have ReadAccess right(s) for record with id {id1} of entity workflow.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+=== second user: list ===
+list (the processes of this test):
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @270
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[8] @271
+            [0]: String:"name"
+            [1]: String:"category"
+            [2]: String:"primaryentity"
+            [3]: String:"mode"
+            [4]: String:"statecode"
+            [5]: String:"xaml"
+            [6]: String:"xrmverse_unsupportedsteps"
+            [7]: String:"type"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @272
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"category"
+              Operator: ConditionOperator:In
+              Values: DataCollection[3] @273
+                [0]: Int32:0
+                [1]: Int32:2
+                [2]: Int32:3
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"name"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== second user: set state by name ===
+fault: XrmdFaultException code=0x80040217 status=404 message=No process definition is named 'Authoring twin workflow'.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @274
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @275
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @276
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @277
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== second user: set state by id ===
+fault: XrmdFaultException code=0x80048306 status=403 message=Principal user with id {seconduser} does not have ReadAccess right(s) for record with id {id1} of entity workflow.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+=== third user: apply the reading workflow under its own name ===
+apply:
+  Id: {id13}
+  Name: Authoring twin reader of the third user
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: []
+  Errors:
+    8:76: No systemuser record has the id {user}.
+stored xaml holds "Test Admin": no row
+row: none
+audit:
+steps:
+  --- String:"Retrieve" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[2] @278
+      ColumnSet: ColumnSet
+        AllColumns: Boolean:False
+        Columns: DataCollection[0] @279
+      Target: EntityReference @280
+        LogicalName: String:"workflow"
+        Id: Guid:{id9}
+        Name: null
+        KeyAttributes: KeyAttributeCollection[0] @281
+        RowVersion: null
+=== export of an unknown name ===
+fault: XrmdFaultException code=0x80040217 status=404 message=No process definition is named 'Authoring twin nothing'.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @282
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @283
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @284
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @285
+                [0]: String:"Authoring twin nothing"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== apply a business rule of the workflow's name ===
+apply:
+  Id: {id14}
+  Name: Authoring twin workflow
+  Action: Created
+  State: draft
+  StateChanged: False
+  AssumedShapes: [ruleCondition:noDescription]
+  Errors:
+row: {id14}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:4
+  xaml: sha256:452dede6ed512849a4e392da71348eaa7b678fae4ba9cefe634058dd25a8830b (6590 chars)
+  triggeroncreate: Boolean:False
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: absent
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: OptionSetValue:2
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:False
+  istransacted: Boolean:True
+  statecode: OptionSetValue:0
+  statuscode: OptionSetValue:1
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Authoring twin workflow","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"task","processtriggerscope":{"$option":2},"rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:599a22d24907c54785148eddea95aa3bd9d53c11da571b32618b4c7da25b9781 (6409 chars)"}}
+steps:
+  --- String:"Create" | Int32:20 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @286
+      Target: Entity(workflow) @287
+        Id: Guid:{id14}
+        EntityState: null
+        RowVersion: null
+        Attributes: AttributeCollection[19] @288
+          asyncautodelete: Boolean:False
+          category: OptionSetValue @289
+            Value: Int32:2
+          introducedversion: String:"1.0.0.0"
+          iscustomizable: Boolean:True
+          istransacted: Boolean:True
+          mode: OptionSetValue @290
+            Value: Int32:1
+          name: String:"Authoring twin workflow"
+          ondemand: Boolean:False
+          primaryentity: String:"task"
+          processtriggerscope: OptionSetValue @291
+            Value: Int32:2
+          rank: Int32:0
+          runas: OptionSetValue @292
+            Value: Int32:1
+          scope: OptionSetValue @293
+            Value: Int32:4
+          subprocess: Boolean:False
+          syncworkflowlogonfailure: Boolean:False
+          triggeroncreate: Boolean:False
+          triggerondelete: Boolean:False
+          type: OptionSetValue @294
+            Value: Int32:1
+          xaml: String:sha256:45b6546a1e1dd04b5361ebd6ad0f8a9de0c20b8eb69a13d0d692b6eb4cd10c8b (6726 chars)
+        FormattedValues: FormattedValueCollection[0] @295
+        KeyAttributes: KeyAttributeCollection[0] @296
+        RelatedEntities: RelatedEntityCollection[0] @297
+=== export of an ambiguous name ===
+fault: XrmdFaultException code=0x80040203 status=400 message=2 process definitions are named 'Authoring twin workflow': name one by its id ({id1}, {id14}).
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @298
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @299
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @300
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @301
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== set state of an ambiguous name ===
+fault: XrmdFaultException code=0x80040203 status=400 message=2 process definitions are named 'Authoring twin workflow': name one by its id ({id1}, {id14}).
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:
+  --- String:"RetrieveMultiple" | Int32:40 | String:"workflow" ---
+    InputParameters: ParameterCollection[1] @302
+      Query: QueryExpression
+        EntityName: String:"workflow"
+        ColumnSet: ColumnSet
+          AllColumns: Boolean:False
+          Columns: DataCollection[1] @303
+            [0]: String:"name"
+        Criteria: FilterExpression
+          FilterOperator: LogicalOperator:And
+          Conditions: [2]
+            [0]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"type"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @304
+                [0]: Int32:1
+            [1]: ConditionExpression
+              EntityName: null
+              AttributeName: String:"name"
+              Operator: ConditionOperator:Equal
+              Values: DataCollection[1] @305
+                [0]: String:"Authoring twin workflow"
+          Filters: [0]
+        Orders: [1]
+          [0]: OrderExpression
+            AttributeName: String:"workflowid"
+            OrderType: OrderType:Ascending
+        LinkEntities: [0]
+        TopCount: null
+        Distinct: Boolean:False
+        NoLock: Boolean:False
+        PageInfo: PagingInfo
+          Count: Int32:0
+          PageNumber: Int32:0
+          PagingCookie: null
+          ReturnTotalRecordCount: Boolean:False
+=== export in an unknown format ===
+fault: XrmdFaultException code=0x80040203 status=400 message=The format 'json' is not known: it is yaml or xaml.
+row: {id1}
+  name: String:"Authoring twin workflow"
+  description: absent
+  mode: OptionSetValue:1
+  scope: OptionSetValue:1
+  xaml: sha256:4ab8d6bbc52e14855be9c75155f4132487de0c2ca1a5862db327ff6b9e6cc263 (7374 chars)
+  triggeroncreate: Boolean:True
+  triggerondelete: Boolean:False
+  triggeronupdateattributelist: absent
+  createstage: OptionSetValue:40
+  updatestage: absent
+  deletestage: absent
+  runas: OptionSetValue:1
+  processtriggerscope: absent
+  ondemand: Boolean:False
+  subprocess: Boolean:False
+  asyncautodelete: Boolean:False
+  syncworkflowlogonfailure: Boolean:True
+  istransacted: Boolean:True
+  statecode: OptionSetValue:1
+  statuscode: OptionSetValue:2
+  type: OptionSetValue:1
+  uniquename: absent
+  sdkmessageid: absent
+audit:
+steps:

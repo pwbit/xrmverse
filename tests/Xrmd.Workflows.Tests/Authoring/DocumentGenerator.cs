@@ -1,5 +1,5 @@
 using System.Globalization;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 using Xrmd.Schema;
 using Xrmd.Workflows.Authoring;
 
@@ -123,7 +123,7 @@ internal sealed class DocumentGenerator
         UpdateTrigger? update = null;
         if (Chance(0.4))
         {
-            var columns = Shuffle(Table(_entity).Attributes.Select(a => a.LogicalName!).ToList()).Take(_r.Next(1, 4)).ToList();
+            var columns = Shuffle(Columns(_entity).Select(a => a.LogicalName!).ToList()).Take(_r.Next(1, 4)).ToList();
             update = new UpdateTrigger(columns, !_background && Chance(0.3) ? "pre" : null);
         }
         var delete = Chance(0.2) ? new DeleteTrigger() : null;
@@ -338,8 +338,8 @@ internal sealed class DocumentGenerator
     private StepNode RuleAction()
     {
         var table = Table(_entity);
-        var updatable = table.Attributes.Where(a => a.IsValidForUpdate != false && PropertyTypes.Of(a) is not null).ToArray();
-        var any = table.Attributes.ToArray();
+        var updatable = (table.Attributes ?? []).Where(a => a.IsValidForUpdate != false && PropertyTypes.Of(a) is not null).ToArray();
+        var any = (table.Attributes ?? []).ToArray();
         switch (_r.Next(7))
         {
             case 0:
@@ -365,8 +365,8 @@ internal sealed class DocumentGenerator
     /// <summary>The columns of a create, update or send email step: distinct, valid for that write, each with a value of its type.</summary>
     private List<(string Column, ValueNode Value)> Set(string entity, bool create)
     {
-        var columns = Table(entity).Attributes
-            .Where(a => a.AttributeType != AttributeTypeCode.Uniqueidentifier && PropertyTypes.Of(a) is not null
+        var columns = Columns(entity)
+            .Where(a => a.AttributeType != ColumnTypeCode.Uniqueidentifier && PropertyTypes.Of(a) is not null
                         && (create ? a.IsValidForCreate : a.IsValidForUpdate) != false)
             .ToList();
         return Shuffle(columns).Take(_r.Next(1, 5))
@@ -385,9 +385,9 @@ internal sealed class DocumentGenerator
         if (_entity != "none")
         {
             records.Add(new Rec(RecordNode.PrimaryRecord, _entity));
-            foreach (var lookup in Table(_entity).Attributes.OfType<LookupAttributeMetadata>()
-                         .Where(l => l.AttributeType == AttributeTypeCode.Lookup && l.Targets is { Length: 1 }))
-                records.Add(new Rec(new RecordNode.Related(lookup.LogicalName!), lookup.Targets[0]));
+            foreach (var lookup in Columns(_entity).OfType<LookupColumn>()
+                         .Where(l => l.AttributeType == ColumnTypeCode.Lookup && l.Targets is { Count: 1 }))
+                records.Add(new Rec(new RecordNode.Related(lookup.LogicalName!), lookup.Targets![0]));
         }
         if (_kind != WorkflowKind.BusinessRule)
             records.AddRange(_created.Select(c => new Rec(new RecordNode.Created(c.Id), c.Entity)));
@@ -403,7 +403,7 @@ internal sealed class DocumentGenerator
     // ---- values (A6) --------------------------------------------------------------------------------------------------------
 
     /// <summary>Where a value goes: its type, its column (choice values, lookup targets) and whether the empty value is allowed.</summary>
-    private sealed record Dest(PropertyType Type, AttributeMetadata? Column, bool AllowEmpty = false);
+    private sealed record Dest(PropertyType Type, ColumnDefinition? Column, bool AllowEmpty = false);
 
     private ValueNode Value(Dest to, int depth)
     {
@@ -456,9 +456,9 @@ internal sealed class DocumentGenerator
         return null;
     }
 
-    private ValueNode? Lookup(AttributeMetadata? column)
+    private ValueNode? Lookup(ColumnDefinition? column)
     {
-        var targets = column is LookupAttributeMetadata { Targets: { Length: > 0 } t } ? t : null;
+        var targets = column is LookupColumn { Targets: { Count: > 0 } t } ? t : null;
         var records = _env.Records.Where(r => targets is null || targets.Contains(r.Key.Entity)).ToList();
         if (records.Count == 0)
             return null;
@@ -471,7 +471,7 @@ internal sealed class DocumentGenerator
     /// <summary>A column read of the destination's type (a lookup into a party list, A9); party lists are never read.</summary>
     private ValueNode? Field(Dest to)
     {
-        var candidates = Records().SelectMany(r => Table(r.Entity).Attributes
+        var candidates = Records().SelectMany(r => Columns(r.Entity)
                 .Where(a => PropertyTypes.Of(a) is { } type && type != PropertyType.EntityCollection
                             && (type == to.Type || to.Type == PropertyType.Object
                                 || (to.Type == PropertyType.EntityCollection && type == PropertyType.EntityReference)))
@@ -484,13 +484,13 @@ internal sealed class DocumentGenerator
     {
         if (to.Type != PropertyType.EntityReference)
             return null;
-        var targets = to.Column is LookupAttributeMetadata { Targets: { Length: > 0 } t } ? t : null;
+        var targets = to.Column is LookupColumn { Targets: { Count: > 0 } t } ? t : null;
         return Record(entity => targets is null || targets.Contains(entity)) is { } record ? new RecordValueNode(record.Node) : null;
     }
 
     private ValueNode? Argument(Dest to)
     {
-        var targets = to.Column is LookupAttributeMetadata { Targets: { Length: > 0 } t } ? t : null;
+        var targets = to.Column is LookupColumn { Targets: { Count: > 0 } t } ? t : null;
         var candidates = _arguments
             .Where(a => a.IsInput && (to.Type == PropertyType.Object || PropertyTypes.OfArgument(a.Type) == to.Type)
                         && (a.Entity is null || targets is null || targets.Contains(a.Entity)))
@@ -597,7 +597,7 @@ internal sealed class DocumentGenerator
 
     private (ValueNode, Dest)? LeftField()
     {
-        var candidates = Records().SelectMany(r => Table(r.Entity).Attributes
+        var candidates = Records().SelectMany(r => Columns(r.Entity)
                 .Where(a => PropertyTypes.Of(a) is { } type && type != PropertyType.EntityCollection)
                 .Select(a => (Node: (ValueNode)new FieldNode(a.LogicalName!, r.Node), Column: a)))
             .ToList();
@@ -624,9 +624,12 @@ internal sealed class DocumentGenerator
 
     // ---- randomness ---------------------------------------------------------------------------------------------------------
 
-    private EntityMetadata Table(string name) => _env.GetEntity(name) ?? throw new InvalidOperationException($"No table {name}.");
+    private TableDefinition Table(string name) => _env.GetTable(name) ?? throw new InvalidOperationException($"No table {name}.");
 
-    private AttributeMetadata? Column(string entity, string column) => Table(entity).Attributes.FirstOrDefault(a => a.LogicalName == column);
+    /// <summary>The columns of a table, on the model (S.2h1b, Decision 9).</summary>
+    private List<ColumnDefinition> Columns(string name) => Table(name).Attributes ?? [];
+
+    private ColumnDefinition? Column(string entity, string column) => Columns(entity).FirstOrDefault(a => a.LogicalName == column);
 
     private bool Chance(double p) => _r.NextDouble() < p;
 

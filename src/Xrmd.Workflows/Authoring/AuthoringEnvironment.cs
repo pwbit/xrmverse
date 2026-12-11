@@ -1,14 +1,12 @@
 using System.Data;
 using System.Reflection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
-using Microsoft.Xrm.Sdk.Metadata;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.CustomApis;
 using Xrmd.Pipeline.Registration;
@@ -33,25 +31,17 @@ namespace Xrmd.Workflows.Authoring;
 /// <remarks>
 /// The messages a perform action step may call (ruling R6, carried to Task 6) are those a 2.14 <c>ActionStep</c> executes through the
 /// pipeline: a custom API (its request parameters and response properties), a XAML action (a definition of category 3, Draft or
-/// Activated, by the message name 2.14 gives it: <see cref="ActionMessages.MessageName"/>), a message of the core (its SDK request and
-/// response classes, read by reflection; <c>SetState</c>, which the executor answers as an Update, likewise) and a custom
-/// <c>sdkmessage</c> with plug-in steps only (no declared argument).
+/// Activated, by the message name 2.14 gives it: <see cref="ActionMessages.MessageName"/>), a message of the core (its request
+/// parameters and response properties from xrmverse's own table, <see cref="CoreMessageArguments"/> (S.2h1b, Decision 4);
+/// <c>SetState</c>, which the executor answers as an Update, likewise) and a custom <c>sdkmessage</c> with plug-in steps only (no
+/// declared argument).
 /// </remarks>
 public sealed class AuthoringEnvironment : IAuthoringEnvironment
 {
     private const string Target = "Target";
     private const string SetState = "SetState";
-
-    /// <summary>The members of every request and response class, not parameters of a message.</summary>
-    private static readonly HashSet<string> BaseMembers = new(StringComparer.Ordinal)
-    {
-        nameof(OrganizationRequest.RequestName), nameof(OrganizationRequest.RequestId), nameof(OrganizationRequest.Parameters),
-        nameof(OrganizationRequest.ExtensionData), nameof(OrganizationResponse.ResponseName), nameof(OrganizationResponse.Results), "Item",
-    };
-
-    /// <summary>The assemblies of the SDK request classes: <c>Microsoft.Xrm.Sdk</c> and <c>Microsoft.Crm.Sdk.Proxy</c>.</summary>
-    private static readonly Assembly[] SdkAssemblies =
-        [typeof(Microsoft.Xrm.Sdk.Messages.CreateRequest).Assembly, typeof(Microsoft.Crm.Sdk.Messages.WhoAmIRequest).Assembly];
+    private const string Retrieve = "Retrieve";
+    private const string ColumnSet = "ColumnSet";
 
     private readonly DataSession _s;
     private readonly Caller _caller;
@@ -132,26 +122,32 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
 
     public bool WorkflowSdkAvailable => WorkflowSdk.IsAvailable;
 
-    public EntityMetadata? GetEntity(string logicalName) => _metadata.GetEntity(logicalName);
+    /// <summary>The store's published model table (S.2h1b, Decision 2).</summary>
+    public TableDefinition? GetTable(string logicalName) => _metadata.GetTable(logicalName);
 
     /// <summary>
     /// The primary name of the record, retrieved as the caller through the pipeline (Read on the record, and on its primary name column
     /// when it is secured). A record the caller cannot read (403) is null, as a missing one (404): the compile's error is the same
-    /// text, so it cannot tell which records exist, and no name the caller cannot read reaches the XAML (fix round 1).
+    /// text, so it cannot tell which records exist, and no name the caller cannot read reaches the XAML (fix round 1). The Retrieve
+    /// goes through the pipeline's model entry (S.2h1b, Decision 3).
     /// </summary>
     public async Task<string?> PrimaryNameAsync(string entity, Guid id, CancellationToken ct)
     {
-        if (_metadata.GetEntity(entity) is not { } table) return null;
+        if (_metadata.GetTable(entity) is not { } table) return null;
         var name = table.PrimaryNameAttribute;
-        Entity record;
+        Record record;
         try
         {
-            var response = await _executor.ExecuteAsync(new RetrieveRequest
+            var response = await _executor.ExecuteModelAsync(new Request
             {
-                Target = new EntityReference(table.LogicalName, id),
-                ColumnSet = name is null ? new ColumnSet(false) : new ColumnSet(name),
+                Name = Retrieve,
+                Parameters =
+                {
+                    [Target] = new RecordReference { LogicalName = entity, Id = id },
+                    [ColumnSet] = name is null ? new ColumnSelection() : new ColumnSelection { Columns = { name } },
+                },
             }, new InvocationContext(_caller, _caller.UserId, 1, null, _s, Guid.NewGuid()), ct);
-            record = (Entity)response.Results["Entity"];
+            record = Answer<Record>(response, Retrieve, "Entity");
         }
         catch (XrmdFaultException ex) when (ex.HttpStatus is 403 or 404)
         {
@@ -195,14 +191,22 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
 
     /// <summary>
     /// Whether <paramref name="caller"/> may read the process <paramref name="id"/>: a Retrieve of it as the caller through the pipeline
-    /// (Read access, no column), in <paramref name="s"/>. False for a 403 (and a 404: a process that is gone).
+    /// (Read access, no column), in <paramref name="s"/>, through the pipeline's model entry (S.2h1b, Decision 3). False for a 403 (and a
+    /// 404: a process that is gone).
     /// </summary>
     internal static async Task<bool> CanReadProcessAsync(PipelineExecutor executor, Caller caller, DataSession s, Guid id, CancellationToken ct)
     {
         try
         {
-            await executor.ExecuteAsync(new RetrieveRequest { Target = new EntityReference(S.Table, id), ColumnSet = new ColumnSet(false) },
-                new InvocationContext(caller, caller.UserId, 1, null, s, Guid.NewGuid()), ct);
+            await executor.ExecuteModelAsync(new Request
+            {
+                Name = Retrieve,
+                Parameters =
+                {
+                    [Target] = new RecordReference { LogicalName = S.Table, Id = id },
+                    [ColumnSet] = new ColumnSelection(),
+                },
+            }, new InvocationContext(caller, caller.UserId, 1, null, s, Guid.NewGuid()), ct);
             return true;
         }
         catch (XrmdFaultException ex) when (ex.HttpStatus is 403 or 404)
@@ -210,6 +214,16 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
             return false;
         }
     }
+
+    /// <summary>
+    /// The result <paramref name="key"/> of the model answer to <paramref name="message"/>; an answer without it (or with another type)
+    /// is a failure, never a silent null (S.2h1b, Decision 3).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The answer holds no <typeparamref name="T"/> under <paramref name="key"/>.</exception>
+    internal static T Answer<T>(Response response, string message, string key) where T : class =>
+        response.Results.TryGetValue(key, out var value) && value is T result
+            ? result
+            : throw new InvalidOperationException($"The pipeline answered {message} without {key}.");
 
     /// <summary>
     /// The prefix of the publisher of <paramref name="solution"/> when it names one; else 2.14's (<see cref="ActionMessages.PrefixAsync"/>):
@@ -263,9 +277,9 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
                 .Concat(api.ResponseProperties.Select(p => new CalleeArgument(p.UniqueName, ClrOf(p.Type), false)))
                 .ToList();
         if (await ActionArgumentsAsync(message, ct) is { } action) return action;
-        // SetState is answered by the executor itself (as an Update), not by the core: its SDK classes still give its parameters.
+        // SetState is answered by the executor itself (as an Update), not by the core: the table gives its parameters too (S.2h1b, Decision 4).
         if ((_core.IsCoreMessage(message) && !_core.IsNonPipelineMessage(message)) || string.Equals(message, SetState, StringComparison.OrdinalIgnoreCase))
-            return CoreMessageArguments(message);
+            return CoreMessageArguments.Of(message);
         if (await _steps.IsCustomMessageAsync(message, ct)) return [];
         return null;
     }
@@ -315,27 +329,6 @@ public sealed class AuthoringEnvironment : IAuthoringEnvironment
             }
         }
         return null;
-    }
-
-    /// <summary>
-    /// The parameters of a core message: the public properties of its SDK request class (<c>{message}Request</c>, the <c>Target</c> left
-    /// out) and of its response class, each with the full name of its type; none when the SDK has no class of that name.
-    /// </summary>
-    private static IReadOnlyList<CalleeArgument> CoreMessageArguments(string message)
-    {
-        Type? Find(string suffix) => SdkAssemblies
-            .SelectMany(a => new[] { $"Microsoft.Xrm.Sdk.Messages.{message}{suffix}", $"Microsoft.Crm.Sdk.Messages.{message}{suffix}" }
-                .Select(n => a.GetType(n, throwOnError: false, ignoreCase: true)))
-            .FirstOrDefault(t => t is not null);
-
-        static IEnumerable<CalleeArgument> Of(Type? type, bool input) => type is null
-            ? []
-            : type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => !BaseMembers.Contains(p.Name) && p.Name != Target && p.GetIndexParameters().Length == 0 && (!input || p.CanWrite))
-                .OrderBy(p => p.Name, StringComparer.Ordinal)
-                .Select(p => new CalleeArgument(p.Name, p.PropertyType.FullName ?? p.PropertyType.Name, input));
-
-        return Of(Find("Request"), true).Concat(Of(Find("Response"), false)).ToList();
     }
 
     /// <summary>The CLR type of a custom API parameter's type (the inverse of <see cref="ActionMessages.TypeOf"/>).</summary>

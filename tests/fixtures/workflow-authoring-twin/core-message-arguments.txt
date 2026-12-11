@@ -1,0 +1,92 @@
+Create: out id:System.Guid
+Retrieve: in ColumnSet:Microsoft.Xrm.Sdk.Query.ColumnSet; in RelatedEntitiesQuery:Microsoft.Xrm.Sdk.RelationshipQueryCollection; in ReturnNotifications:System.Boolean; out Entity:Microsoft.Xrm.Sdk.Entity; out Notifications:System.Object
+Update: in ConcurrencyBehavior:Microsoft.Xrm.Sdk.ConcurrencyBehavior
+Delete: in ConcurrencyBehavior:Microsoft.Xrm.Sdk.ConcurrencyBehavior
+RetrieveMultiple: in Query:Microsoft.Xrm.Sdk.Query.QueryBase; out EntityCollection:Microsoft.Xrm.Sdk.EntityCollection
+Assign: in Assignee:Microsoft.Xrm.Sdk.EntityReference
+Associate: in RelatedEntities:Microsoft.Xrm.Sdk.EntityReferenceCollection; in Relationship:Microsoft.Xrm.Sdk.Relationship
+Disassociate: in RelatedEntities:Microsoft.Xrm.Sdk.EntityReferenceCollection; in Relationship:Microsoft.Xrm.Sdk.Relationship
+GrantAccess: in PrincipalAccess:Microsoft.Crm.Sdk.Messages.PrincipalAccess
+ModifyAccess: in PrincipalAccess:Microsoft.Crm.Sdk.Messages.PrincipalAccess
+RevokeAccess: in Revokee:Microsoft.Xrm.Sdk.EntityReference
+AddPrivilegesRole: in Privileges:Microsoft.Crm.Sdk.Messages.RolePrivilege[]; in RoleId:System.Guid
+ReplacePrivilegesRole: in Privileges:Microsoft.Crm.Sdk.Messages.RolePrivilege[]; in RoleId:System.Guid
+RemovePrivilegeRole: in PrivilegeId:System.Guid; in RoleId:System.Guid
+InitializeFileBlocksUpload: in FileAttributeName:System.String; in FileName:System.String; out FileContinuationToken:System.String
+UploadBlock: in BlockData:System.Byte[]; in BlockId:System.String; in FileContinuationToken:System.String
+CommitFileBlocksUpload: in BlockList:System.String[]; in FileContinuationToken:System.String; in FileName:System.String; in MimeType:System.String; out FileId:System.Guid; out FileSizeInBytes:System.Int64
+DeleteFile: in FileId:System.Guid
+InitializeFileBlocksDownload: in DataSource:System.String; in FileAttributeName:System.String; out FileContinuationToken:System.String; out FileName:System.String; out FileSizeInBytes:System.Int64; out IsChunkingSupported:System.Boolean
+DownloadBlock: in BlockLength:System.Int64; in FileContinuationToken:System.String; in Offset:System.Int64; out Data:System.Byte[]
+AddUserToRecordTeam: in Record:Microsoft.Xrm.Sdk.EntityReference; in SystemUserId:System.Guid; in TeamTemplateId:System.Guid; out AccessTeamId:System.Guid
+RemoveUserFromRecordTeam: in Record:Microsoft.Xrm.Sdk.EntityReference; in SystemUserId:System.Guid; in TeamTemplateId:System.Guid; out AccessTeamId:System.Guid
+RetrieveEntityChanges: in Columns:Microsoft.Xrm.Sdk.Query.ColumnSet; in DataVersion:System.String; in EntityName:System.String; in GetGlobalMetadataVersion:System.Boolean; in PageInfo:Microsoft.Xrm.Sdk.Query.PagingInfo; out EntityChanges:Microsoft.Xrm.Sdk.BusinessEntityChanges
+PublishDuplicateRule: in DuplicateRuleId:System.Guid; out JobId:System.Guid
+UnpublishDuplicateRule: in DuplicateRuleId:System.Guid
+RetrieveDuplicates: in BusinessEntity:Microsoft.Xrm.Sdk.Entity; in MatchingEntityName:System.String; in PagingInfo:Microsoft.Xrm.Sdk.Query.PagingInfo; out DuplicateCollection:Microsoft.Xrm.Sdk.EntityCollection
+BulkDetectDuplicates: in CCRecipients:System.Guid[]; in JobName:System.String; in Query:Microsoft.Xrm.Sdk.Query.QueryBase; in RecurrencePattern:System.String; in RecurrenceStartTime:System.DateTime; in SendEmailNotification:System.Boolean; in TemplateId:System.Guid; in ToRecipients:System.Guid[]; out JobId:System.Guid
+RetrieveExchangeRate: in TransactionCurrencyId:System.Guid; out ExchangeRate:System.Decimal
+SendEmail: in EmailId:System.Guid; in IssueSend:System.Boolean; in TrackingToken:System.String; out Subject:System.String
+GetTrackingTokenEmail: in Subject:System.String; out TrackingToken:System.String
+Upsert: out RecordCreated:System.Boolean
+ExecuteCosmosSqlQuery:
+AddToQueue: in DestinationQueueId:System.Guid; in QueueItemProperties:Microsoft.Xrm.Sdk.Entity; in SourceQueueId:System.Guid; out QueueItemId:System.Guid
+RemoveFromQueue: in QueueItemId:System.Guid
+RouteTo: in QueueItemId:System.Guid
+AddPrincipalToQueue: in Principal:Microsoft.Xrm.Sdk.Entity; in QueueId:System.Guid
+PickFromQueue: in QueueItemId:System.Guid; in RemoveQueueItem:System.Boolean; in WorkerId:System.Guid
+ReleaseToQueue: in QueueItemId:System.Guid
+RetrieveUserQueues: in IncludePublic:System.Boolean; in UserId:System.Guid; out EntityCollection:Microsoft.Xrm.Sdk.EntityCollection
+CalculateRollupField: in FieldName:System.String; out Entity:Microsoft.Xrm.Sdk.Entity
+ExecuteWorkflow: in EntityId:System.Guid; in InputArguments:Microsoft.Crm.Sdk.Messages.InputArgumentCollection; in WorkflowId:System.Guid; out Id:System.Guid
+WhoAmI: out BusinessUnitId:System.Guid; out OrganizationId:System.Guid; out UserId:System.Guid
+RetrieveUserPrivileges: in UserId:System.Guid; out RolePrivileges:Microsoft.Crm.Sdk.Messages.RolePrivilege[]
+RetrieveAppComponents: in AppModuleId:System.Guid; out AppComponents:Microsoft.Xrm.Sdk.EntityCollection
+RetrieveUnpublished: in ColumnSet:Microsoft.Xrm.Sdk.Query.ColumnSet; out Entity:Microsoft.Xrm.Sdk.Entity
+InitializeFrom: in EntityMoniker:Microsoft.Xrm.Sdk.EntityReference; in SkipParentalRelationshipMapping:System.Boolean; in TargetEntityName:System.String; in TargetFieldType:Microsoft.Crm.Sdk.Messages.TargetFieldType; out Entity:Microsoft.Xrm.Sdk.Entity
+RetrieveEntity: in EntityFilters:Microsoft.Xrm.Sdk.Metadata.EntityFilters; in LogicalName:System.String; in MetadataId:System.Guid; in RetrieveAsIfPublished:System.Boolean; out EntityMetadata:Microsoft.Xrm.Sdk.Metadata.EntityMetadata
+RetrieveAttribute: in ColumnNumber:System.Int32; in EntityLogicalName:System.String; in LogicalName:System.String; in MetadataId:System.Guid; in RetrieveAsIfPublished:System.Boolean; out AttributeMetadata:Microsoft.Xrm.Sdk.Metadata.AttributeMetadata
+ImportSolution: in AsyncRibbonProcessing:System.Boolean; in ComponentParameters:Microsoft.Xrm.Sdk.EntityCollection; in ConvertToManaged:System.Boolean; in CustomizationFile:System.Byte[]; in HoldingSolution:System.Boolean; in ImportJobId:System.Guid; in IsTemplateMode:System.Boolean; in LayerDesiredOrder:Microsoft.Xrm.Sdk.LayerDesiredOrder; in OverwriteUnmanagedCustomizations:System.Boolean; in PublishWorkflows:System.Boolean; in SkipProductUpdateDependencies:System.Boolean; in SkipQueueRibbonJob:System.Boolean; in SolutionParameters:Microsoft.Xrm.Sdk.SolutionParameters; in TemplateDisplayNamePrefix:System.String; in TemplateSuffix:System.String
+RetrieveFormattedImportJobResults: in ImportJobId:System.Guid; out FormattedResults:System.String
+RetrievePrincipalAccess: in Principal:Microsoft.Xrm.Sdk.EntityReference; out AccessRights:Microsoft.Crm.Sdk.Messages.AccessRights
+RetrieveSharedPrincipalsAndAccess: out PrincipalAccesses:Microsoft.Crm.Sdk.Messages.PrincipalAccess[]
+ImportSolutionAsync: in AsyncRibbonProcessing:System.Boolean; in ComponentParameters:Microsoft.Xrm.Sdk.EntityCollection; in ConvertToManaged:System.Boolean; in CustomizationFile:System.Byte[]; in HoldingSolution:System.Boolean; in ImportJobId:System.Guid; in IsTemplateMode:System.Boolean; in LayerDesiredOrder:Microsoft.Xrm.Sdk.LayerDesiredOrder; in OverwriteUnmanagedCustomizations:System.Boolean; in PublishWorkflows:System.Boolean; in SkipProductUpdateDependencies:System.Boolean; in SkipQueueRibbonJob:System.Boolean; in SolutionParameters:Microsoft.Xrm.Sdk.SolutionParameters; in TemplateDisplayNamePrefix:System.String; in TemplateSuffix:System.String; out AsyncOperationId:System.Guid; out ImportJobKey:System.String
+ExecuteAsync: in Request:Microsoft.Xrm.Sdk.OrganizationRequest; out AsyncJobId:System.Guid
+UninstallSolutionAsync: in SolutionUniqueName:System.String; out AsyncOperationId:System.Guid
+StageAndUpgradeAsync: in AsyncRibbonProcessing:System.Boolean; in ComponentParameters:Microsoft.Xrm.Sdk.EntityCollection; in ConvertToManaged:System.Boolean; in CustomizationFile:System.Byte[]; in ImportJobId:System.Guid; in LayerDesiredOrder:Microsoft.Xrm.Sdk.LayerDesiredOrder; in OverwriteUnmanagedCustomizations:System.Boolean; in PublishWorkflows:System.Boolean; in SkipProductUpdateDependencies:System.Boolean; in SkipQueueRibbonJob:System.Boolean; in SolutionParameters:Microsoft.Xrm.Sdk.SolutionParameters; out AsyncOperationId:System.Guid; out ImportJobKey:System.String
+DeleteAndPromoteAsync: in UniqueName:System.String; out AsyncOperationId:System.Guid
+ExportSolution: in ExportAutoNumberingSettings:System.Boolean; in ExportCalendarSettings:System.Boolean; in ExportComponentsParams:Microsoft.Xrm.Sdk.ExportComponentsParams; in ExportCustomizationSettings:System.Boolean; in ExportEmailTrackingSettings:System.Boolean; in ExportExternalApplications:System.Boolean; in ExportGeneralSettings:System.Boolean; in ExportIsvConfig:System.Boolean; in ExportMarketingSettings:System.Boolean; in ExportOutlookSynchronizationSettings:System.Boolean; in ExportRelationshipRoles:System.Boolean; in ExportSales:System.Boolean; in Managed:System.Boolean; in SolutionName:System.String; in TargetVersion:System.String; out ExportSolutionFile:System.Byte[]
+StageAndUpgrade: in AsyncRibbonProcessing:System.Boolean; in ComponentParameters:Microsoft.Xrm.Sdk.EntityCollection; in ConvertToManaged:System.Boolean; in CustomizationFile:System.Byte[]; in ImportJobId:System.Guid; in LayerDesiredOrder:Microsoft.Xrm.Sdk.LayerDesiredOrder; in OverwriteUnmanagedCustomizations:System.Boolean; in PublishWorkflows:System.Boolean; in SkipProductUpdateDependencies:System.Boolean; in SkipQueueRibbonJob:System.Boolean; in SolutionParameters:Microsoft.Xrm.Sdk.SolutionParameters; out SolutionId:System.Guid
+DeleteAndPromote: in UniqueName:System.String; out SolutionId:System.Guid
+CreateEntity: in Entity:Microsoft.Xrm.Sdk.Metadata.EntityMetadata; in HasActivities:System.Boolean; in HasFeedback:System.Boolean; in HasNotes:System.Boolean; in PrimaryAttribute:Microsoft.Xrm.Sdk.Metadata.StringAttributeMetadata; in SolutionUniqueName:System.String; out AttributeId:System.Guid; out EntityId:System.Guid
+CreateAttribute: in Attribute:Microsoft.Xrm.Sdk.Metadata.AttributeMetadata; in EntityName:System.String; in SolutionUniqueName:System.String; out AttributeId:System.Guid
+CreateOneToMany: in Lookup:Microsoft.Xrm.Sdk.Metadata.LookupAttributeMetadata; in OneToManyRelationship:Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata; in SolutionUniqueName:System.String; out AttributeId:System.Guid; out RelationshipId:System.Guid
+CreateManyToMany: in IntersectEntitySchemaName:System.String; in ManyToManyRelationship:Microsoft.Xrm.Sdk.Metadata.ManyToManyRelationshipMetadata; in SolutionUniqueName:System.String; out ManyToManyRelationshipId:System.Guid
+CreateCustomerRelationships: in Lookup:Microsoft.Xrm.Sdk.Metadata.LookupAttributeMetadata; in OneToManyRelationships:Microsoft.Xrm.Sdk.Metadata.OneToManyRelationshipMetadata[]; in SolutionUniqueName:System.String; out AttributeId:System.Guid; out RelationshipIds:System.Guid[]
+CreateOptionSet: in OptionSet:Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase; in SolutionUniqueName:System.String; out OptionSetId:System.Guid
+UpdateEntity: in Entity:Microsoft.Xrm.Sdk.Metadata.EntityMetadata; in HasActivities:System.Nullable`1[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]; in HasFeedback:System.Nullable`1[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]; in HasNotes:System.Nullable`1[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]; in MergeLabels:System.Boolean; in SolutionUniqueName:System.String
+UpdateAttribute: in Attribute:Microsoft.Xrm.Sdk.Metadata.AttributeMetadata; in EntityName:System.String; in MergeLabels:System.Boolean; in SolutionUniqueName:System.String
+UpdateOptionSet: in MergeLabels:System.Boolean; in OptionSet:Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase; in SolutionUniqueName:System.String
+InsertOptionValue: in AttributeLogicalName:System.String; in Description:Microsoft.Xrm.Sdk.Label; in EntityLogicalName:System.String; in Label:Microsoft.Xrm.Sdk.Label; in OptionSetName:System.String; in ParentValues:System.Int32[]; in SolutionUniqueName:System.String; in Value:System.Nullable`1[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]; out NewOptionValue:System.Int32
+UpdateOptionValue: in AttributeLogicalName:System.String; in Description:Microsoft.Xrm.Sdk.Label; in EntityLogicalName:System.String; in Label:Microsoft.Xrm.Sdk.Label; in MergeLabels:System.Boolean; in OptionSetName:System.String; in ParentValues:System.Int32[]; in SolutionUniqueName:System.String; in Value:System.Int32
+DeleteEntity: in LogicalName:System.String
+DeleteAttribute: in EntityLogicalName:System.String; in LogicalName:System.String
+DeleteRelationship: in Name:System.String
+DeleteOptionSet: in Name:System.String
+PublishXml: in ParameterXml:System.String
+PublishAllXml:
+AddSolutionComponent: in AddRequiredComponents:System.Boolean; in ComponentId:System.Guid; in ComponentType:System.Int32; in DoNotIncludeSubcomponents:System.Boolean; in IncludedComponentSettingsValues:System.String[]; in SolutionUniqueName:System.String; out id:System.Guid
+RemoveSolutionComponent: in ComponentId:System.Guid; in ComponentType:System.Int32; in SolutionUniqueName:System.String; out id:System.Guid
+RetrieveRelationship: in MetadataId:System.Guid; in Name:System.String; in RetrieveAsIfPublished:System.Boolean; out RelationshipMetadata:Microsoft.Xrm.Sdk.Metadata.RelationshipMetadataBase
+RetrieveOptionSet: in MetadataId:System.Guid; in Name:System.String; in RetrieveAsIfPublished:System.Boolean; out OptionSetMetadata:Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase
+RetrieveAllOptionSets: in RetrieveAsIfPublished:System.Boolean; out OptionSetMetadata:Microsoft.Xrm.Sdk.Metadata.OptionSetMetadataBase[]
+RetrieveAllEntities: in EntityFilters:Microsoft.Xrm.Sdk.Metadata.EntityFilters; in RetrieveAsIfPublished:System.Boolean; out EntityMetadata:Microsoft.Xrm.Sdk.Metadata.EntityMetadata[]; out Timestamp:System.String
+RetrieveAuditDetails: in AuditId:System.Guid; out AuditDetail:Microsoft.Crm.Sdk.Messages.AuditDetail
+RetrieveRecordChangeHistory: in PagingInfo:Microsoft.Xrm.Sdk.Query.PagingInfo; out AuditDetailCollection:Microsoft.Crm.Sdk.Messages.AuditDetailCollection
+RetrieveAttributeChangeHistory: in AttributeLogicalName:System.String; in PagingInfo:Microsoft.Xrm.Sdk.Query.PagingInfo; out AuditDetailCollection:Microsoft.Crm.Sdk.Messages.AuditDetailCollection
+DeleteRecordChangeHistory: out DeletedEntriesCount:System.Int32
+DeleteAuditData: in EndDate:System.DateTime; out PartitionsDeleted:System.Int32
+SetState: in EntityMoniker:Microsoft.Xrm.Sdk.EntityReference; in State:Microsoft.Xrm.Sdk.OptionSetValue; in Status:Microsoft.Xrm.Sdk.OptionSetValue
+setstate: in EntityMoniker:Microsoft.Xrm.Sdk.EntityReference; in State:Microsoft.Xrm.Sdk.OptionSetValue; in Status:Microsoft.Xrm.Sdk.OptionSetValue
+ASSIGN: in Assignee:Microsoft.Xrm.Sdk.EntityReference
+Nope:

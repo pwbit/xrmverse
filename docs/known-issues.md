@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of December 9, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 11, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -221,6 +221,7 @@ Features that are missing or partial today. Each one fails explicitly where it i
 | Webhook authentication values (#86) | The authentication value of a webhook is stored unencrypted in the organization database (never returned by reads). | Not scheduled |
 | `AsynchronousStepPrimaryName` image (#87) | Asynchronous plug-in and webhook steps receive only the images registered on the step, not the automatic image Dataverse adds. | Not scheduled |
 | Steps on `Upsert` of a standard table | `Upsert` and `UpsertMultiple` are not events on standard tables: registering a step on either that names a standard table is refused, and a step on `Upsert` with no table filter never fires for a standard table. An upsert on a standard table runs the `Create` or `Update` steps instead. See [Plug-ins](manuals/developer/plugins.md#steps-on-createmultiple-and-updatemultiple). | Not scheduled |
+| Plug-in step on `SetState` never runs | A plug-in step registered on the `SetState` message of any table is accepted but never runs: xrmverse changes a state as an `Update` of `statecode` and `statuscode`, so a step on `Update` runs and one on `SetState` does not. Register the step on `Update`, filtering on `statecode` and `statuscode`. | To be fixed |
 | Classic workflows | XAML is run by xrmverse's own interpreter: steps outside the designer's catalog fail explicitly; no workflow log, no Pause/Resume; business rules with Entity scope only. See [Classic workflows](manuals/developer/workflows.md#known-limits). | Stays for the most part |
 | Workflow studio | No concurrent edit detection (the last save wins); comments, key order and layout are kept only during the editing session, because the server stores XAML only; a process the YAML cannot represent opens read-only; no business process flows, dialogs or form-scope business rules. See [Workflow studio](manuals/developer/workflow-studio.md#known-limits). | Not scheduled |
 | Smart matching of incoming email | Incoming email is linked to earlier email by its `In-Reply-To` and `References` headers, the tracking token and the conversation index only; `correlationmethod` 6 (smart matching) is never set and the smart matching settings are not seeded. See [Correlation](manuals/administrator/email-and-queues.md#correlation). | Stays |
