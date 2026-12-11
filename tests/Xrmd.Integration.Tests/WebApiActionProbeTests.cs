@@ -17,6 +17,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Security;
@@ -166,7 +167,7 @@ public sealed class WebApiActionProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
             WorkflowTestHelper.Realtime(name, TaskXaml(), "account") with
             {
                 Id = id, Mode = background ? 0 : 1, OnDemand = onDemand, TriggerOnCreate = false,
-                OwnerId = new EntityReference("systemuser", kit.Caller.UserId),
+                OwnerId = new RecordReference { LogicalName = "systemuser", Id = kit.Caller.UserId },
             };
 
         /// <summary>Makes the whole world (after <see cref="ForgetAsync"/>).</summary>

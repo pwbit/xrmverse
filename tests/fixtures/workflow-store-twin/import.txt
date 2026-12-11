@@ -1,0 +1,835 @@
+auditing: organization on, workflow on, processtrigger on
+=== import the business rule as the administrator ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: none
+  ExecuteCoreAsync Create
+    Target workflow {rule}
+      name: String "Import twin rule"
+      description: String "The test process Import twin rule"
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {user}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {rule trigger0}
+      event: String "change"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {method}
+      formid: RecordReference systemform {form}
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {rule trigger1}
+      event: String "load"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 1
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {rule trigger2}
+      event: String "save"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 2
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+imported: import job {id1}, solution {id2}, warnings 1
+  warning: The trigger {rule trigger1} of process 'Import twin rule' names the form {missingform}, which this organization does not have: the trigger is imported without it.
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:fb05a8b4694dff6580366c05530e9d1016f238931986fc4dedd655b8e4609fb5 (2275 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger2}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "save"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger2}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {rule}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"description":"The test process Import twin rule","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Import twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+audit on {rule trigger0}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"controlname":"lastname","controltype":{"$option":1},"event":"change","formid":{"$lookup":{"id":"{form}","logicalName":"systemform","name":"Import twin form"}},"methodid":{"$guid":"{method}"},"pipelinestage":{"$option":20},"primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Import twin rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+audit on {rule trigger1}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"event":"load","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Import twin rule"}},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+audit on {rule trigger2}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"event":"save","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Import twin rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+=== import it again without its last trigger ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {rule}
+      name: String "Import twin rule"
+      description: String "The test process Import twin rule"
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target processtrigger {rule trigger0}
+      event: String "change"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {method}
+      formid: RecordReference systemform {form}
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target processtrigger {rule trigger1}
+      event: String "load"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 1
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Delete
+    Target: RecordReference processtrigger {rule trigger2}
+    caller internal, nested none, server values none
+imported: import job {id3}, solution {id2}, warnings 1
+  warning: The trigger {rule trigger1} of process 'Import twin rule' names the form {missingform}, which this organization does not have: the trigger is imported without it.
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:1be0b1417929b58201eb9d6b8bcf7c09ed9c0b106191d77685364bf5bb18ed5b (2065 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {rule trigger2}:
+  action 3 operation 3 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"event":"save","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Import twin rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{}}
+=== import a new business rule as Caller.Internal ===
+calls:
+  RetrieveImageAsync RecordReference workflow {freshrule}, columns all
+    answer: none
+  ExecuteCoreAsync Create
+    Target workflow {freshrule}
+      name: String "Import twin fresh rule"
+      description: String "The test process Import twin fresh rule"
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {freshrule trigger0}
+      event: String "change"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {method}
+      formid: RecordReference systemform {form}
+      processid: RecordReference workflow {freshrule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {freshrule trigger1}
+      event: String "load"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 1
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {freshrule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {freshrule trigger2}
+      event: String "save"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 2
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {freshrule}
+    caller internal, nested none, server values none
+imported: import job {id4}, solution {id2}, warnings 1
+  warning: The trigger {freshrule trigger1} of process 'Import twin fresh rule' names the form {missingform}, which this organization does not have: the trigger is imported without it.
+workflow {freshrule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin fresh rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin fresh rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {freshrule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:2a28c3b5b54e07ac93c7e52fd24be2e79de2c5531a88cab9cfc6ccc7e2df4f74 (2323 chars)
+processtrigger {freshrule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {freshrule} "Import twin fresh rule"
+  processtriggerid: Guid {freshrule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {freshrule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {freshrule} "Import twin fresh rule"
+  processtriggerid: Guid {freshrule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {freshrule trigger2}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "save"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {freshrule} "Import twin fresh rule"
+  processtriggerid: Guid {freshrule trigger2}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {freshrule}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"description":"The test process Import twin fresh rule","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Import twin fresh rule","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+audit on {freshrule trigger0}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"controlname":"lastname","controltype":{"$option":1},"event":"change","formid":{"$lookup":{"id":"{form}","logicalName":"systemform","name":"Import twin form"}},"methodid":{"$guid":"{method}"},"pipelinestage":{"$option":20},"primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{freshrule}","logicalName":"workflow","name":"Import twin fresh rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+audit on {freshrule trigger1}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"event":"load","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{freshrule}","logicalName":"workflow","name":"Import twin fresh rule"}},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+audit on {freshrule trigger2}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"event":"save","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{freshrule}","logicalName":"workflow","name":"Import twin fresh rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+=== assign the first business rule to another user ===
+calls:
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {rule}
+    Assignee: RecordReference systemuser {seconduser}
+    caller internal, nested none, server values none
+assigned
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:1be0b1417929b58201eb9d6b8bcf7c09ed9c0b106191d77685364bf5bb18ed5b (2065 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {rule}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}}}
+=== import the first business rule again as Caller.Internal after the Assign ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {rule}
+      name: String "Import twin rule"
+      description: String "The test process Import twin rule"
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target processtrigger {rule trigger0}
+      event: String "change"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {method}
+      formid: RecordReference systemform {form}
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target processtrigger {rule trigger1}
+      event: String "load"
+      primaryentitytypecode: String "contact"
+      controlname: null
+      controltype: null
+      scope: ChoiceValue 1
+      pipelinestage: null
+      methodid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+imported: import job {id5}, solution {id2}, warnings 1
+  warning: The trigger {rule trigger1} of process 'Import twin rule' names the form {missingform}, which this organization does not have: the trigger is imported without it.
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:1be0b1417929b58201eb9d6b8bcf7c09ed9c0b106191d77685364bf5bb18ed5b (2065 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+=== import a trigger whose scope is not a number ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The trigger {rule trigger0} of process 'Import twin rule' has the scope 'entity', which is not a number.
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:1be0b1417929b58201eb9d6b8bcf7c09ed9c0b106191d77685364bf5bb18ed5b (2065 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+=== import a trigger whose formid is not an id ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The trigger {rule trigger0} of process 'Import twin rule' has the formid 'the main form', which is not an id.
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "The test process Import twin rule"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Import twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  xrmverse_componentxml: String sha256:1be0b1417929b58201eb9d6b8bcf7c09ed9c0b106191d77685364bf5bb18ed5b (2065 chars)
+processtrigger {rule trigger0}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  formid: RecordReference systemform {form} "Import twin form"
+  methodid: Guid {method}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger0}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {rule trigger1}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Import twin rule"
+  processtriggerid: Guid {rule trigger1}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}

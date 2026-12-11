@@ -1,14 +1,12 @@
 using System.Data;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Messages;
 using Xrmd.Model.Records;
 using Xrmd.Pipeline;
+using Xrmd.Security;
 using S = Xrmd.Metadata.WorkflowSchema;
 
 namespace Xrmd.Workflows;
@@ -18,7 +16,8 @@ namespace Xrmd.Workflows;
 /// operations (no plug-in step, no security check, none of the rules of a public write: plan 2.14's W3, which plan 2.21's A16
 /// replaced with validation for requests). Used by the
 /// solution import, the activation and the tests. A write invalidates the <see cref="WorkflowRegistry"/> after the commit of the
-/// session's transaction (at once when there is none).
+/// session's transaction (at once when there is none). The row, the triggers and the core calls are on the model (S.2h1c, Decisions 2
+/// and 3).
 /// </summary>
 public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
 {
@@ -31,7 +30,7 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
     /// </summary>
     /// <exception cref="ArgumentException">The row has no id, or a trigger is not a <c>processtrigger</c>.</exception>
     /// <exception cref="XrmdFaultException">The core operation's fault (e.g. 400 for an invalid option value).</exception>
-    public async Task SaveAsync(DataSession s, WorkflowRow row, IReadOnlyList<Entity> processTriggers, CancellationToken ct)
+    public async Task SaveAsync(DataSession s, WorkflowRow row, IReadOnlyList<Record> processTriggers, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(row);
@@ -40,33 +39,33 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
         if (processTriggers.FirstOrDefault(t => t.LogicalName != S.TriggerTable) is { } wrong)
             throw new ArgumentException($"'{wrong.LogicalName}' is not a {S.TriggerTable}.", nameof(processTriggers));
 
-        var entity = ToEntity(row);
+        var record = ToRecord(row);
         if (await ExistsAsync(s, S.Table, S.WorkflowId, row.Id, ct))
         {
             if (await GetAsync(s, row.Id, ct) is { } existing) DemandUnchangedAction(existing, row);
-            await ExecuteAsync(s, new UpdateRequest { Target = entity }, ct);
+            await ExecuteAsync(s, Write(Update, record), ct);
         }
         else
         {
-            entity[OwnerId] = row.OwnerId ?? new EntityReference(SystemUser, await core.SystemUserIdAsync(s, ct));
-            await ExecuteAsync(s, new CreateRequest { Target = entity }, ct);
+            record[OwnerId] = row.OwnerId ?? Reference(SystemUser, await core.SystemUserIdAsync(s, ct));
+            await ExecuteAsync(s, Write(Create, record), ct);
         }
 
         var kept = new HashSet<Guid>();
         foreach (var given in processTriggers)
         {
-            var trigger = new Entity(S.TriggerTable, given.Id == Guid.Empty ? Guid.NewGuid() : given.Id);
+            var trigger = new Record(S.TriggerTable, given.Id == Guid.Empty ? Guid.NewGuid() : given.Id);
             foreach (var (name, value) in given.Attributes)
                 if (name != S.ProcessTriggerId) trigger[name] = value;
-            trigger[S.ProcessId] = new EntityReference(S.Table, row.Id);
+            trigger[S.ProcessId] = Reference(S.Table, row.Id);
             kept.Add(trigger.Id);
             if (await ExistsAsync(s, S.TriggerTable, S.ProcessTriggerId, trigger.Id, ct))
-                await ExecuteAsync(s, new UpdateRequest { Target = trigger }, ct);
+                await ExecuteAsync(s, Write(Update, trigger), ct);
             else
-                await ExecuteAsync(s, new CreateRequest { Target = trigger }, ct);
+                await ExecuteAsync(s, Write(Create, trigger), ct);
         }
         foreach (var stale in (await TriggerIdsAsync(s, row.Id, ct)).Where(id => !kept.Contains(id)))
-            await ExecuteAsync(s, new DeleteRequest { Target = new EntityReference(S.TriggerTable, stale) }, ct);
+            await ExecuteAsync(s, DeleteOf(S.TriggerTable, stale), ct);
         InvalidateRegistry(s);
     }
 
@@ -106,8 +105,8 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(s);
         if (lockRow && !await ExistsAsync(s, S.Table, S.WorkflowId, id, ct)) return null;
-        if (await CoreSdkBoundary.RetrieveImageAsync(core, new EntityReference(S.Table, id), null, s, ct) is not { } entity) return null;
-        var row = FromEntity(entity);
+        if (await core.RetrieveImageAsync(Reference(S.Table, id), null, s, ct) is not { } record) return null;
+        var row = FromRecord(record);
         return row with
         {
             EntityScopeRule = row.ProcessTriggerScope == S.EntityTriggerScope
@@ -122,28 +121,28 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
     internal async Task SetStateAsync(DataSession s, Guid id, int state, Guid? activeWorkflowId, string? unsupportedSteps,
         CancellationToken ct)
     {
-        var update = new Entity(S.Table, id)
+        var update = new Record(S.Table, id)
         {
-            [StateCode] = new OptionSetValue(state),
-            [StatusCode] = new OptionSetValue(state == S.ActivatedState ? S.ActivatedStatus : S.DraftStatus),
-            [S.ActiveWorkflowId] = activeWorkflowId is { } active ? new EntityReference(S.Table, active) : null,
+            [StateCode] = new ChoiceValue(state),
+            [StatusCode] = new ChoiceValue(state == S.ActivatedState ? S.ActivatedStatus : S.DraftStatus),
+            [S.ActiveWorkflowId] = activeWorkflowId is { } active ? Reference(S.Table, active) : null,
             [S.UnsupportedStepsColumn] = unsupportedSteps,
         };
-        await ExecuteAsync(s, new UpdateRequest { Target = update }, ct);
+        await ExecuteAsync(s, Write(Update, update), ct);
         InvalidateRegistry(s);
     }
 
     /// <summary>Gives the row to <paramref name="owner"/> (a user or a team) with a core Assign.</summary>
-    internal async Task AssignAsync(DataSession s, Guid id, EntityReference owner, CancellationToken ct)
+    internal async Task AssignAsync(DataSession s, Guid id, RecordReference owner, CancellationToken ct)
     {
-        await ExecuteAsync(s, new AssignRequest { Target = new EntityReference(S.Table, id), Assignee = owner }, ct);
+        await ExecuteAsync(s, new Request { Name = "Assign", Parameters = { [Target] = Reference(S.Table, id), ["Assignee"] = owner } }, ct);
         InvalidateRegistry(s);
     }
 
     /// <summary>Deletes the row (its triggers and activations go with it, Cascade).</summary>
     internal async Task DeleteAsync(DataSession s, Guid id, CancellationToken ct)
     {
-        await ExecuteAsync(s, new DeleteRequest { Target = new EntityReference(S.Table, id) }, ct);
+        await ExecuteAsync(s, DeleteOf(S.Table, id), ct);
         InvalidateRegistry(s);
     }
 
@@ -153,15 +152,32 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
         else s.OnCommitted(registry.Invalidate);
     }
 
-    private Task<OrganizationResponse> ExecuteAsync(DataSession s, OrganizationRequest request, CancellationToken ct) =>
-        CoreSdkBoundary.ExecuteCoreAsync(core, request, Caller.Internal, s, ct: ct);
+    /// <summary>
+    /// The core operation <paramref name="request"/> as <see cref="Caller.Internal"/>, on the model (S.2h1c, Decision 3); the response
+    /// is not read.
+    /// </summary>
+    private Task<Response> ExecuteAsync(DataSession s, Request request, CancellationToken ct) =>
+        core.ExecuteCoreAsync(request, new CoreCall(Caller.Internal, s), ct);
 
-    /// <summary>Every column of the row but the owner and the computed <see cref="WorkflowRow.EntityScopeRule"/>.</summary>
-    internal static Entity ToEntity(WorkflowRow row)
+    private const string Create = "Create", Update = "Update", Target = "Target";
+
+    /// <summary>The model Create or Update of <paramref name="target"/>.</summary>
+    private static Request Write(string message, Record target) => new() { Name = message, Parameters = { [Target] = target } };
+
+    /// <summary>The model Delete of the row <paramref name="id"/> of <paramref name="table"/>.</summary>
+    private static Request DeleteOf(string table, Guid id) => new() { Name = "Delete", Parameters = { [Target] = Reference(table, id) } };
+
+    private static RecordReference Reference(string table, Guid id) => new() { LogicalName = table, Id = id };
+
+    /// <summary>
+    /// Every column of the row but the owner and the computed <see cref="WorkflowRow.EntityScopeRule"/>, in the order the store has
+    /// always written them: options as <see cref="ChoiceValue"/>, references as <see cref="RecordReference"/> (S.2h1c, Decision 2).
+    /// </summary>
+    internal static Record ToRecord(WorkflowRow row)
     {
-        static OptionSetValue? Option(int? value) => value is { } v ? new OptionSetValue(v) : null;
-        static EntityReference? Workflow(Guid? id) => id is { } v ? new EntityReference(S.Table, v) : null;
-        return new Entity(S.Table, row.Id)
+        static ChoiceValue? Option(int? value) => value is { } v ? new ChoiceValue(v) : null;
+        static RecordReference? Workflow(Guid? id) => id is { } v ? Reference(S.Table, v) : null;
+        return new Record(S.Table, row.Id)
         {
             [S.Name] = row.Name,
             [S.Description] = row.Description,
@@ -191,35 +207,38 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
             [S.IsCustomizable] = row.IsCustomizable,
             [S.ParentWorkflowId] = Workflow(row.ParentWorkflowId),
             [S.ActiveWorkflowId] = Workflow(row.ActiveWorkflowId),
-            [S.SdkMessageId] = row.SdkMessageId is { } message ? new EntityReference("sdkmessage", message) : null,
+            [S.SdkMessageId] = row.SdkMessageId is { } message ? Reference("sdkmessage", message) : null,
             [S.UnsupportedStepsColumn] = row.UnsupportedSteps,
-            [StateCode] = new OptionSetValue(row.StateCode),
-            [StatusCode] = new OptionSetValue(row.StateCode == S.ActivatedState ? S.ActivatedStatus : S.DraftStatus),
+            [StateCode] = new ChoiceValue(row.StateCode),
+            [StatusCode] = new ChoiceValue(row.StateCode == S.ActivatedState ? S.ActivatedStatus : S.DraftStatus),
         };
     }
 
-    /// <summary>The row of a retrieved <c>workflow</c> model record, as <see cref="FromEntity"/> reads it.</summary>
-    /// <remarks>(S.2h1b, Decision 6): until S.2h1c puts the row on the model.</remarks>
-    internal static WorkflowRow FromRecord(Record record) => FromEntity(record.ToSdk());
-
-    /// <summary>The row of a retrieved <c>workflow</c> record; an empty <c>triggeronupdateattributelist</c> reads as null (no update trigger).</summary>
-    internal static WorkflowRow FromEntity(Entity e)
+    /// <summary>
+    /// The row of a retrieved <c>workflow</c> record, or of a write's Target; an empty <c>triggeronupdateattributelist</c> reads as null
+    /// (no update trigger). Each column is read with <see cref="SdkTypeNames.SdkValue{T}"/>: a value of another type throws the
+    /// <see cref="InvalidCastException"/> text of the SDK read it replaces (S.2h1c, Decision 6).
+    /// </summary>
+    /// <exception cref="InvalidCastException">A column holds a value of another type.</exception>
+    internal static WorkflowRow FromRecord(Record record)
     {
-        int? Option(string name) => e.GetAttributeValue<OptionSetValue>(name)?.Value;
-        bool Flag(string name, bool fallback = false) => e.GetAttributeValue<bool?>(name) ?? fallback;
-        var updateList = e.GetAttributeValue<string>(S.TriggerOnUpdateAttributeList);
+        ArgumentNullException.ThrowIfNull(record);
+        int? Option(string name) => record.SdkValue<ChoiceValue>(name)?.Value;
+        bool Flag(string name, bool fallback = false) => record.SdkValue<bool?>(name) ?? fallback;
+        Guid? IdOf(string name) => record.SdkValue<RecordReference>(name)?.Id;
+        var updateList = record.SdkValue<string>(S.TriggerOnUpdateAttributeList);
         return new WorkflowRow
         {
-            Id = e.Id,
-            Name = e.GetAttributeValue<string>(S.Name),
-            Description = e.GetAttributeValue<string>(S.Description),
-            UniqueName = e.GetAttributeValue<string>(S.UniqueName),
+            Id = record.Id,
+            Name = record.SdkValue<string>(S.Name),
+            Description = record.SdkValue<string>(S.Description),
+            UniqueName = record.SdkValue<string>(S.UniqueName),
             Category = Option(S.CategoryColumn) ?? 0,
             Mode = Option(S.ModeColumn) ?? 0,
             Scope = Option(S.ScopeColumn) ?? 1,
             Type = Option(S.TypeColumn) ?? (int)S.Type.Definition,
-            PrimaryEntity = e.GetAttributeValue<string>(S.PrimaryEntity),
-            Xaml = e.GetAttributeValue<string>(S.Xaml),
+            PrimaryEntity = record.SdkValue<string>(S.PrimaryEntity),
+            Xaml = record.SdkValue<string>(S.Xaml),
             TriggerOnCreate = Flag(S.TriggerOnCreate),
             TriggerOnDelete = Flag(S.TriggerOnDelete),
             TriggerOnUpdateAttributes = string.IsNullOrWhiteSpace(updateList) ? null : updateList,
@@ -228,22 +247,22 @@ public sealed class WorkflowStore(IPipelineCore core, WorkflowRegistry registry)
             DeleteStage = Option(S.DeleteStage),
             RunAs = Option(S.RunAsColumn) ?? 1,
             ProcessTriggerScope = Option(S.ProcessTriggerScope),
-            Rank = e.GetAttributeValue<int?>(S.Rank) ?? 0,
+            Rank = record.SdkValue<int?>(S.Rank) ?? 0,
             OnDemand = Flag(S.OnDemand),
             Subprocess = Flag(S.Subprocess),
             AsyncAutoDelete = Flag(S.AsyncAutoDelete),
             SyncWorkflowLogOnFailure = Flag(S.SyncWorkflowLogOnFailure),
             IsTransacted = Flag(S.IsTransacted, true),
-            InputParameters = e.GetAttributeValue<string>(S.InputParameters),
-            IntroducedVersion = e.GetAttributeValue<string>(S.IntroducedVersion),
+            InputParameters = record.SdkValue<string>(S.InputParameters),
+            IntroducedVersion = record.SdkValue<string>(S.IntroducedVersion),
             IsCustomizable = Flag(S.IsCustomizable, true),
             StateCode = Option(StateCode) ?? S.DraftState,
-            OwnerId = e.GetAttributeValue<EntityReference>(OwnerId),
-            OwningBusinessUnitId = e.GetAttributeValue<EntityReference>("owningbusinessunit")?.Id,
-            ParentWorkflowId = e.GetAttributeValue<EntityReference>(S.ParentWorkflowId)?.Id,
-            ActiveWorkflowId = e.GetAttributeValue<EntityReference>(S.ActiveWorkflowId)?.Id,
-            SdkMessageId = e.GetAttributeValue<EntityReference>(S.SdkMessageId)?.Id,
-            UnsupportedSteps = e.GetAttributeValue<string>(S.UnsupportedStepsColumn),
+            OwnerId = record.SdkValue<RecordReference>(OwnerId),
+            OwningBusinessUnitId = IdOf("owningbusinessunit"),
+            ParentWorkflowId = IdOf(S.ParentWorkflowId),
+            ActiveWorkflowId = IdOf(S.ActiveWorkflowId),
+            SdkMessageId = IdOf(S.SdkMessageId),
+            UnsupportedSteps = record.SdkValue<string>(S.UnsupportedStepsColumn),
         };
     }
 

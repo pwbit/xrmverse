@@ -44,3 +44,4 @@ tests/fixtures/solutions/S2g2Probe/** -text
 tests/fixtures/solution-import-twin/** -text
 tests/fixtures/computed-translation-twin/** -text
 tests/fixtures/workflow-authoring-twin/** -text
+tests/fixtures/workflow-store-twin/** -text

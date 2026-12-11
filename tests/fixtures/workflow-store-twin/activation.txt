@@ -1,0 +1,2305 @@
+auditing: organization on, workflow on, processtrigger on
+=== activate a background workflow as Caller.Internal ===
+calls:
+  RetrieveImageAsync RecordReference workflow {background}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id1}
+      name: String "Activation twin background"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {background}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {background}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id1}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id1}
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {background}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin background","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id1}","logicalName":"workflow","name":"Activation twin background"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {id1}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin background","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{background}","logicalName":"workflow","name":"Activation twin background"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a background workflow as the administrator, its owner ===
+calls:
+  RetrieveImageAsync RecordReference workflow {backgroundbyadmin}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id2}
+      name: String "Activation twin background of the admin"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {backgroundbyadmin}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {backgroundbyadmin}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id2}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id2}
+workflow {backgroundbyadmin}:
+  activeworkflowid: RecordReference workflow {id2} "Activation twin background of the admin"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background of the admin"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {backgroundbyadmin}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {backgroundbyadmin}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin background of the admin","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id2}","logicalName":"workflow","name":"Activation twin background of the admin"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id2}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background of the admin"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {backgroundbyadmin} "Activation twin background of the admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id2}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {id2}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin background of the admin","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{backgroundbyadmin}","logicalName":"workflow","name":"Activation twin background of the admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a real-time workflow owned by another user as the administrator ===
+calls:
+  RetrieveImageAsync RecordReference workflow {realtime}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {realtimeactivation}
+      name: String "Activation twin realtime"
+      description: null
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "account"
+      xaml: String sha256:eff85c3e44b647eb915fc30eeb6613b0c005984cbdb5074c442acc43bf11dd66 (7118 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: ChoiceValue 40
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {realtime}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {seconduser} "crg user"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {realtime}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {realtimeactivation}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {realtimeactivation}
+workflow {realtime}:
+  activeworkflowid: RecordReference workflow {realtimeactivation} "Activation twin realtime"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  createstage: ChoiceValue 40
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin realtime"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {realtime}
+  xaml: String sha256:4eb45ac4e915a19746038bf5943938716d89a7a0210cbb224d34323780525f03 (7051 chars)
+audit on {realtime}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"createstage":{"$option":40},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Activation twin realtime","ondemand":false,"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:881686edc5091da202bf98fd52435f8b246815c4f0797afccca1fe18622b488b (6613 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{realtimeactivation}","logicalName":"workflow","name":"Activation twin realtime"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {realtimeactivation}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  createstage: ChoiceValue 40
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin realtime"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  parentworkflowid: RecordReference workflow {realtime} "Activation twin realtime"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {realtimeactivation}
+  xaml: String sha256:4eb45ac4e915a19746038bf5943938716d89a7a0210cbb224d34323780525f03 (7051 chars)
+audit on {realtimeactivation}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"createstage":{"$option":40},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Activation twin realtime","ondemand":false,"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}},"parentworkflowid":{"$lookup":{"id":"{realtime}","logicalName":"workflow","name":"Activation twin realtime"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:881686edc5091da202bf98fd52435f8b246815c4f0797afccca1fe18622b488b (6613 chars)"}}
+=== activate a business rule as the administrator, its owner ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id3}
+      name: String "Activation twin rule"
+      description: null
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {rule}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {rule}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id3}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id3}
+workflow {rule}:
+  activeworkflowid: RecordReference workflow {id3} "Activation twin rule"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+audit on {rule}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Activation twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id3}","logicalName":"workflow","name":"Activation twin rule"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id3}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {rule} "Activation twin rule"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id3}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+audit on {id3}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Activation twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Activation twin rule"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+=== activate an action as Caller.Internal ===
+calls:
+  RetrieveImageAsync RecordReference workflow {action}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target sdkmessage {id4}
+      name: String "new_ActTwinEcho"
+      categoryname: String "CustomAction"
+      isprivate: Boolean false
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target sdkmessagefilter {id5}
+      name: String "new_ActTwinEcho:none"
+      sdkmessageid: RecordReference sdkmessage {id4}
+      primaryobjecttypecode: String "none"
+      secondaryobjecttypecode: String "none"
+      isvisible: Boolean true
+      iscustomprocessingstepallowed: Boolean true
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {action}
+      sdkmessageid: RecordReference sdkmessage {id4}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target workflow {id6}
+      name: String "Activation twin action"
+      description: null
+      uniquename: String "new_ActTwinEcho"
+      category: ChoiceValue 3
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "none"
+      xaml: String sha256:05a45c1ebae4a04e01c21968818bf7873d4550e3710f51d6344c11fa73416ab6 (4458 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {action}
+      activeworkflowid: null
+      sdkmessageid: RecordReference sdkmessage {id4}
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {action}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id6}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id6}
+workflow {action}:
+  activeworkflowid: RecordReference workflow {id6} "Activation twin action"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "none"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  sdkmessageid: RecordReference sdkmessage {id4} "new_ActTwinEcho"
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  uniquename: String "new_ActTwinEcho"
+  versionnumber: Int64 {version}
+  workflowid: Guid {action}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+audit on {action}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin action","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"none","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"uniquename":"new_ActTwinEcho","xaml":"sha256:f5d86329fbba2d3d61e0333e0be887e3618e41139ae255f6a2e3b782bbb4af10 (5901 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"sdkmessageid":null},"new":{"sdkmessageid":{"$lookup":{"id":"{id4}","logicalName":"sdkmessage","name":"new_ActTwinEcho"}}}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id6}","logicalName":"workflow","name":"Activation twin action"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id6}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {action} "Activation twin action"
+  primaryentity: String "none"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  sdkmessageid: RecordReference sdkmessage {id4} "new_ActTwinEcho"
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  uniquename: String "new_ActTwinEcho"
+  versionnumber: Int64 {version}
+  workflowid: Guid {id6}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+audit on {id6}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin action","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{action}","logicalName":"workflow","name":"Activation twin action"}},"primaryentity":"none","rank":0,"runas":{"$option":1},"scope":{"$option":4},"sdkmessageid":{"$lookup":{"id":"{id4}","logicalName":"sdkmessage","name":"new_ActTwinEcho"}},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":2},"uniquename":"new_ActTwinEcho","xaml":"sha256:f5d86329fbba2d3d61e0333e0be887e3618e41139ae255f6a2e3b782bbb4af10 (5901 chars)"}}
+=== activate an action owned by another user as the administrator ===
+calls:
+  RetrieveImageAsync RecordReference workflow {useraction}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target sdkmessage {id7}
+      name: String "new_ActTwinUser"
+      categoryname: String "CustomAction"
+      isprivate: Boolean false
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target sdkmessagefilter {id8}
+      name: String "new_ActTwinUser:none"
+      sdkmessageid: RecordReference sdkmessage {id7}
+      primaryobjecttypecode: String "none"
+      secondaryobjecttypecode: String "none"
+      isvisible: Boolean true
+      iscustomprocessingstepallowed: Boolean true
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {useraction}
+      sdkmessageid: RecordReference sdkmessage {id7}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target workflow {id9}
+      name: String "Activation twin user action"
+      description: null
+      uniquename: String "new_ActTwinUser"
+      category: ChoiceValue 3
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "none"
+      xaml: String sha256:05a45c1ebae4a04e01c21968818bf7873d4550e3710f51d6344c11fa73416ab6 (4458 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {useraction}
+      activeworkflowid: null
+      sdkmessageid: RecordReference sdkmessage {id7}
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {seconduser} "crg user"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {useraction}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id9}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id9}
+workflow {useraction}:
+  activeworkflowid: RecordReference workflow {id9} "Activation twin user action"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin user action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "none"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  sdkmessageid: RecordReference sdkmessage {id7} "new_ActTwinUser"
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  uniquename: String "new_ActTwinUser"
+  versionnumber: Int64 {version}
+  workflowid: Guid {useraction}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+audit on {useraction}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin user action","ondemand":false,"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}},"primaryentity":"none","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"uniquename":"new_ActTwinUser","xaml":"sha256:f5d86329fbba2d3d61e0333e0be887e3618e41139ae255f6a2e3b782bbb4af10 (5901 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"sdkmessageid":null},"new":{"sdkmessageid":{"$lookup":{"id":"{id7}","logicalName":"sdkmessage","name":"new_ActTwinUser"}}}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id9}","logicalName":"workflow","name":"Activation twin user action"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id9}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin user action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  parentworkflowid: RecordReference workflow {useraction} "Activation twin user action"
+  primaryentity: String "none"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  sdkmessageid: RecordReference sdkmessage {id7} "new_ActTwinUser"
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  uniquename: String "new_ActTwinUser"
+  versionnumber: Int64 {version}
+  workflowid: Guid {id9}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+audit on {id9}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin user action","ondemand":false,"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}},"parentworkflowid":{"$lookup":{"id":"{useraction}","logicalName":"workflow","name":"Activation twin user action"}},"primaryentity":"none","rank":0,"runas":{"$option":1},"scope":{"$option":4},"sdkmessageid":{"$lookup":{"id":"{id7}","logicalName":"sdkmessage","name":"new_ActTwinUser"}},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":2},"uniquename":"new_ActTwinUser","xaml":"sha256:f5d86329fbba2d3d61e0333e0be887e3618e41139ae255f6a2e3b782bbb4af10 (5901 chars)"}}
+=== activate the activated background workflow again ===
+calls:
+  RetrieveImageAsync RecordReference workflow {background}, columns all
+    answer: a record
+activated: {id1}
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+=== activate an activation (not a definition) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {id1}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process {id1} is not a definition (type 2): only a definition (type 1) is activated or deactivated.
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+=== activate a missing id ===
+fault: XrmdFaultException|0x80040217|404|workflow With Id = {missing} Does Not Exist
+=== activate a process of a category not run ===
+calls:
+  RetrieveImageAsync RecordReference workflow {category1}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process 'Activation twin category 1' cannot be activated: processes of category 1 are not run by xrmverse.
+workflow {category1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin category 1"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {category1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {category1}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":1},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin category 1","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a definition without XAML ===
+calls:
+  RetrieveImageAsync RecordReference workflow {noxaml}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process 'Activation twin no xaml' cannot be activated: it has no XAML.
+workflow {noxaml}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin no xaml"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {noxaml}
+audit on {noxaml}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin no xaml","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1}}}
+=== activate a definition of malformed XAML ===
+calls:
+  RetrieveImageAsync RecordReference workflow {malformed}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process 'Activation twin malformed' cannot be activated: The workflow XAML is not well-formed (line 1, position 22): Unexpected end of file while parsing Name has occurred. Line 1, position 22.
+workflow {malformed}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin malformed"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {malformed}
+  xaml: String "<Activity><not closed"
+audit on {malformed}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin malformed","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"\\u003CActivity\\u003E\\u003Cnot closed"}}
+=== activate a real-time workflow with a wait (a validation error) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {realtimewait}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process 'Activation twin realtime wait' cannot be activated: The step 0/0/2 (WaitStep2: wait for the column) is a wait, which a real-time workflow cannot contain.
+workflow {realtimewait}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin realtime wait"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {realtimewait}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {realtimewait}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Activation twin realtime wait","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a workflow whose update trigger lists xrmv_ordertotal ===
+calls:
+  RetrieveImageAsync RecordReference workflow {trigger xrmv_ordertotal}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin trigger xrmv_ordertotal' cannot be activated: its update trigger lists the rollup column 'account.xrmv_ordertotal', whose changes start no process.
+workflow {trigger xrmv_ordertotal}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger xrmv_ordertotal"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,xrmv_ordertotal"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {trigger xrmv_ordertotal}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {trigger xrmv_ordertotal}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger xrmv_ordertotal","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,xrmv_ordertotal","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a workflow whose update trigger lists xrmv_ordertotal_date ===
+calls:
+  RetrieveImageAsync RecordReference workflow {trigger xrmv_ordertotal_date}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin trigger xrmv_ordertotal_date' cannot be activated: its update trigger lists the rollup column 'account.xrmv_ordertotal_date', whose changes start no process.
+workflow {trigger xrmv_ordertotal_date}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger xrmv_ordertotal_date"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,xrmv_ordertotal_date"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {trigger xrmv_ordertotal_date}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {trigger xrmv_ordertotal_date}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger xrmv_ordertotal_date","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,xrmv_ordertotal_date","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a workflow whose update trigger lists xrmv_ordertotal_state ===
+calls:
+  RetrieveImageAsync RecordReference workflow {trigger xrmv_ordertotal_state}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin trigger xrmv_ordertotal_state' cannot be activated: its update trigger lists the rollup column 'account.xrmv_ordertotal_state', whose changes start no process.
+workflow {trigger xrmv_ordertotal_state}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger xrmv_ordertotal_state"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,xrmv_ordertotal_state"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {trigger xrmv_ordertotal_state}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {trigger xrmv_ordertotal_state}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger xrmv_ordertotal_state","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,xrmv_ordertotal_state","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a workflow whose update trigger lists xrmv_treebudget_base ===
+calls:
+  RetrieveImageAsync RecordReference workflow {trigger xrmv_treebudget_base}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin trigger xrmv_treebudget_base' cannot be activated: its update trigger lists the rollup column 'account.xrmv_treebudget_base', whose changes start no process.
+workflow {trigger xrmv_treebudget_base}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger xrmv_treebudget_base"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,xrmv_treebudget_base"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {trigger xrmv_treebudget_base}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {trigger xrmv_treebudget_base}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger xrmv_treebudget_base","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,xrmv_treebudget_base","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a workflow whose update trigger lists a simple column ===
+calls:
+  RetrieveImageAsync RecordReference workflow {triggername}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id10}
+      name: String "Activation twin trigger name"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: String "name,description"
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {triggername}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {triggername}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id10}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id10}
+workflow {triggername}:
+  activeworkflowid: RecordReference workflow {id10} "Activation twin trigger name"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger name"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {triggername}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {triggername}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger name","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,description","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id10}","logicalName":"workflow","name":"Activation twin trigger name"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id10}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin trigger name"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {triggername} "Activation twin trigger name"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id10}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {id10}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin trigger name","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{triggername}","logicalName":"workflow","name":"Activation twin trigger name"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name,description","type":{"$option":2},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== activate a wait on a rollup of the primary record ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitprimary}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait primary' cannot be activated: the wait 0/0/2 (WaitStep2: wait for the column) reads the rollup column 'account.xrmv_ordertotal', which a wait condition cannot use.
+workflow {waitprimary}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait primary"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitprimary}
+  xaml: String sha256:e8c40572965e74c2484d1e60f7073707f58e2c46872dc2be35bee8ae10f5eb6a (3735 chars)
+audit on {waitprimary}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait primary","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:7c8518c558a1a902c5afe1b344acdc1777108915a318fc50e3adca739efb0d24 (4889 chars)"}}
+=== activate a wait on a rollup companion of the primary record ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitcompanion}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait companion' cannot be activated: the wait 0/0/2 (WaitStep2: wait for the column) reads the rollup column 'account.xrmv_ordertotal_state', which a wait condition cannot use.
+workflow {waitcompanion}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait companion"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitcompanion}
+  xaml: String sha256:02280c86c09e0f791d11fab878c8e0a684662afd450315af3798a50887e2ae97 (3741 chars)
+audit on {waitcompanion}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait companion","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:9fa896085073a2808384d1c6ff671df98dab3c891e92a677732efdf1f0a801fa (4895 chars)"}}
+=== activate a wait on a rollup of a record related through a lookup of one table ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitrelated}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait related' cannot be activated: the wait 0/0/2 (WaitStep2: wait for the column) reads the rollup column 'account.xrmv_ordertotal', which a wait condition cannot use.
+workflow {waitrelated}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait related"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitrelated}
+  xaml: String sha256:c4e49886c01227451cca5d545a9766eed5b3d47e3111ad9973c621b71ea6ccbf (3759 chars)
+audit on {waitrelated}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait related","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:333c22424ddb7a5e1d1edf8f49352b92036108b2f91a9f5532f02eb1c9c73c21 (4913 chars)"}}
+=== activate a wait on a rollup of a record related through a lookup of two tables ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitcustomer}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait customer' cannot be activated: the wait 0/0/2 (WaitStep2: wait for the column) reads the rollup column 'account.xrmv_ordertotal', which a wait condition cannot use.
+workflow {waitcustomer}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait customer"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitcustomer}
+  xaml: String sha256:a510e34522ad25e7a6ad268f1e948a828cabc08dd61202532d89145c1bfd814d (3759 chars)
+audit on {waitcustomer}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait customer","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:9375ca17ff5923e55aca19cf7ccecd8edec3f6fbd27416867d6018fbdf53f8c8 (4913 chars)"}}
+=== activate a wait on a rollup of the second table of a lookup of two tables ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitsecondtarget}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait second target' cannot be activated: the wait 0/0/2 (WaitStep2: wait for the column) reads the rollup column 'contact.xrmv_contacttotal', which a wait condition cannot use.
+workflow {waitsecondtarget}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait second target"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitsecondtarget}
+  xaml: String sha256:222f3483764d496541b1a9ac11dc2ec6d5b44841e31006a93ab5a5fac5ac8c22 (3761 chars)
+audit on {waitsecondtarget}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait second target","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:cae017737c5830773091d07a7e764493b48300ea300187ec12a4ad79a1547fac (4915 chars)"}}
+=== activate a wait on a rollup through a lookup name the table does not have ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitnolookup}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id11}
+      name: String "Activation twin wait no lookup"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "xrmv_calcorder"
+      xaml: String sha256:7c0aadbf3f95c64cdefb6c4a5678008e8b0d9466704e2125fa21d3e563e5d120 (3795 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {waitnolookup}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {waitnolookup}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id11}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id11}
+workflow {waitnolookup}:
+  activeworkflowid: RecordReference workflow {id11} "Activation twin wait no lookup"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait no lookup"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitnolookup}
+  xaml: String sha256:d9501d35b99b278cc1ba39fa2bae5ad7a25dab76eee4b6b63a4512ae2262b729 (3758 chars)
+audit on {waitnolookup}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait no lookup","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:11aedcc41aed9d3ca483367b24d2591c4c62778ba0dc66890f37abb4eded5075 (4912 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id11}","logicalName":"workflow","name":"Activation twin wait no lookup"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id11}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait no lookup"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {waitnolookup} "Activation twin wait no lookup"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id11}
+  xaml: String sha256:d9501d35b99b278cc1ba39fa2bae5ad7a25dab76eee4b6b63a4512ae2262b729 (3758 chars)
+audit on {id11}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait no lookup","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{waitnolookup}","logicalName":"workflow","name":"Activation twin wait no lookup"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:11aedcc41aed9d3ca483367b24d2591c4c62778ba0dc66890f37abb4eded5075 (4912 chars)"}}
+=== activate a wait on a rollup of a created record ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitcreated}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80060557|400|The process 'Activation twin wait created' cannot be activated: the wait 0/1/2 (WaitStep2: wait for the column) reads the rollup column 'account.xrmv_ordertotal', which a wait condition cannot use.
+workflow {waitcreated}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait created"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_calcorder"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitcreated}
+  xaml: String sha256:d5cb25657a687f4b5733be01ec17a17412a944a8df1f072460fdf8cc903f7772 (4818 chars)
+audit on {waitcreated}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait created","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_calcorder","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:b51232686a0a0f663044446e6646d91398782235ce302ed9ae02e2a0e3cba1b7 (6378 chars)"}}
+=== activate a wait on a table that does not exist ===
+calls:
+  RetrieveImageAsync RecordReference workflow {waitmissing}, columns all
+    answer: a record
+  ExecuteCoreAsync Create
+    Target workflow {id12}
+      name: String "Activation twin wait missing table"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "xrmv_missingtable"
+      xaml: String sha256:4457da64e71eb3ef4be896090740b79751f7cd5fcd09af84c3b394667bb8112a (3792 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {waitmissing}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {user} "Test Admin"
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target workflow {waitmissing}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {id12}
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+activated: {id12}
+workflow {waitmissing}:
+  activeworkflowid: RecordReference workflow {id12} "Activation twin wait missing table"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait missing table"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "xrmv_missingtable"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {waitmissing}
+  xaml: String sha256:7dd4aa5ef33ebf3b11e1b2da798a24d58a55b08d645e1af7ba901115525c2a94 (3755 chars)
+audit on {waitmissing}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait missing table","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"xrmv_missingtable","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:d8dbcfa6144ab226c3ae9412c35aed8a67ba08c9fec6ed8e6d1a5264c3dcfcad (4909 chars)"}}
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{"activeworkflowid":{"$lookup":{"id":"{id12}","logicalName":"workflow","name":"Activation twin wait missing table"}},"statecode":{"$option":1},"statuscode":{"$option":2}}}
+workflow {id12}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin wait missing table"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {waitmissing} "Activation twin wait missing table"
+  primaryentity: String "xrmv_missingtable"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id12}
+  xaml: String sha256:7dd4aa5ef33ebf3b11e1b2da798a24d58a55b08d645e1af7ba901115525c2a94 (3755 chars)
+audit on {id12}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Activation twin wait missing table","ondemand":false,"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"parentworkflowid":{"$lookup":{"id":"{waitmissing}","logicalName":"workflow","name":"Activation twin wait missing table"}},"primaryentity":"xrmv_missingtable","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:d8dbcfa6144ab226c3ae9412c35aed8a67ba08c9fec6ed8e6d1a5264c3dcfcad (4909 chars)"}}
+=== deactivate the background workflow of the administrator ===
+calls:
+  RetrieveImageAsync RecordReference workflow {backgroundbyadmin}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {backgroundbyadmin}
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      activeworkflowid: null
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Delete
+    Target: RecordReference workflow {id2}
+    caller internal, nested none, server values none
+done
+workflow {backgroundbyadmin}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background of the admin"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {backgroundbyadmin}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {backgroundbyadmin}:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{id2}","logicalName":"workflow","name":"Activation twin background of the admin"}},"statecode":{"$option":1},"statuscode":{"$option":2}},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}}}
+=== deactivate the real-time workflow while a system job of its activation is pending ===
+calls:
+  RetrieveImageAsync RecordReference workflow {realtime}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {realtime}
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      activeworkflowid: null
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+done
+workflow {realtime}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  createstage: ChoiceValue 40
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin realtime"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {realtime}
+  xaml: String sha256:4eb45ac4e915a19746038bf5943938716d89a7a0210cbb224d34323780525f03 (7051 chars)
+audit on {realtime}:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{realtimeactivation}","logicalName":"workflow","name":"Activation twin realtime"}},"statecode":{"$option":1},"statuscode":{"$option":2}},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1}}}
+workflow {realtimeactivation}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  createstage: ChoiceValue 40
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin realtime"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  parentworkflowid: RecordReference workflow {realtime} "Activation twin realtime"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {realtimeactivation}
+  xaml: String sha256:4eb45ac4e915a19746038bf5943938716d89a7a0210cbb224d34323780525f03 (7051 chars)
+=== after an Assign: the activation's owner is the definition's ===
+calls:
+  RetrieveImageAsync RecordReference workflow {background}, columns all
+    answer: a record
+  RetrieveImageAsync RecordReference workflow {id1}, columns all
+    answer: a record
+done
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+=== assign the definition to another user, then after an Assign ===
+calls:
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {background}
+    Assignee: RecordReference systemuser {seconduser}
+    caller internal, nested none, server values none
+  RetrieveImageAsync RecordReference workflow {background}, columns all
+    answer: a record
+  RetrieveImageAsync RecordReference workflow {id1}, columns all
+    answer: a record
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {id1}
+    Assignee: RecordReference systemuser {seconduser} "crg user"
+    caller internal, nested none, server values none
+done
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {background}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}}}
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {id1}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}}},"new":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}}}
+=== assign the definition to a team, then after an Assign ===
+calls:
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {background}
+    Assignee: RecordReference team {team}
+    caller internal, nested none, server values none
+  RetrieveImageAsync RecordReference workflow {background}, columns all
+    answer: a record
+  RetrieveImageAsync RecordReference workflow {id1}, columns all
+    answer: a record
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {id1}
+    Assignee: RecordReference team {team} "Activation twin team"
+    caller internal, nested none, server values none
+done
+workflow {background}:
+  activeworkflowid: RecordReference workflow {id1} "Activation twin background"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference team {team} "Activation twin team"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owningteam: RecordReference team {team} "Activation twin team"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {background}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {background}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}},"new":{"ownerid":{"$lookup":{"id":"{team}","logicalName":"team","name":"Activation twin team"}}}}
+workflow {id1}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background"
+  ondemand: Boolean false
+  ownerid: RecordReference team {team} "Activation twin team"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owningteam: RecordReference team {team} "Activation twin team"
+  parentworkflowid: RecordReference workflow {background} "Activation twin background"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {id1}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {id1}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}},"new":{"ownerid":{"$lookup":{"id":"{team}","logicalName":"team","name":"Activation twin team"}}}}
+=== after an Assign of a definition without an activation ===
+calls:
+  RetrieveImageAsync RecordReference workflow {backgroundbyadmin}, columns all
+    answer: a record
+done
+workflow {backgroundbyadmin}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Activation twin background of the admin"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {backgroundbyadmin}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)

@@ -11,8 +11,8 @@
     "Xrmd.Query": 9,
     "Xrmd.Schema": 5,
     "Xrmd.Security": 4,
-    "Xrmd.Solution": 5,
+    "Xrmd.Solution": 4,
     "Xrmd.WebApi": 2,
-    "Xrmd.Workflows": 18
+    "Xrmd.Workflows": 15
   }
 }

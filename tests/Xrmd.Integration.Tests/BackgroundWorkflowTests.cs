@@ -12,6 +12,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
@@ -104,7 +105,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
 
     /// <summary>A Draft background definition of <paramref name="xaml"/>, owned by the administrator.</summary>
     private WorkflowRow Background(string name, string xaml, string primaryEntity) =>
-        Realtime(Name(name), xaml, primaryEntity) with { Mode = 0, OwnerId = new EntityReference("systemuser", _adminUserId) };
+        Realtime(Name(name), xaml, primaryEntity) with { Mode = 0, OwnerId = new RecordReference { LogicalName = "systemuser", Id = _adminUserId } };
 
     private Task<WorkflowRow> ActivateAsync(WorkflowRow row) => WorkflowTestHelper.ActivateAsync(fx, Admin, row);
 
@@ -405,7 +406,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         var team = await CreateTeamAsync(fx, await RootBusinessUnitAsync(fx));
         var definition = await ActivateAsync(Background("Team owned", OrderTask(), Order) with
         {
-            TriggerOnCreate = true, OwnerId = new EntityReference("team", team),
+            TriggerOnCreate = true, OwnerId = new RecordReference { LogicalName = "team", Id = team },
         });
 
         var fault = await TestHelpers.FaultAsync(() => OrderAsync(10m, withAccount: false));
@@ -1060,7 +1061,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         // The export's Child (a stop, canceled) with the id OnCreate names; children always run in the background (W12).
         var child = Realtime(Name("Child"), Real(Child), Order) with
         {
-            Id = ChildId, Subprocess = subprocess, OwnerId = new EntityReference("systemuser", _adminUserId),
+            Id = ChildId, Subprocess = subprocess, OwnerId = new RecordReference { LogicalName = "systemuser", Id = _adminUserId },
         };
         return await ActivateAsync(child);
     }
@@ -1122,7 +1123,7 @@ public sealed class BackgroundWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     {
         var child = Realtime(Name("Child"), Real(Child), "account") with
         {
-            Id = ChildId, Subprocess = true, OwnerId = new EntityReference("systemuser", _adminUserId),
+            Id = ChildId, Subprocess = true, OwnerId = new RecordReference { LogicalName = "systemuser", Id = _adminUserId },
         };
         await ActivateAsync(child);
         await ActivateAsync(Realtime(Name("Parent"), Real(OnCreate), Order) with { TriggerOnCreate = true, CreateStage = 40 });

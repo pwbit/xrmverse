@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Solution;
@@ -50,7 +51,7 @@ public static class WorkflowTestHelper
     {
         await using var scope = fx.App.Services.CreateAsyncScope();
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        await scope.ServiceProvider.GetRequiredService<WorkflowStore>().SaveAsync(new DataSession(conn, null), row, triggers, default);
+        await scope.ServiceProvider.GetRequiredService<WorkflowStore>().SaveAsync(new DataSession(conn, null), row, [.. triggers.Select(t => t.ToModel())], default);
         return row;
     }
 

@@ -11,6 +11,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 using Xrmd.TestSupport;
 using Xrmd.Workflows;
@@ -321,7 +322,7 @@ public sealed class ActionWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         // Learn (create-actions): "Actions always run in the context of the calling user." An action saved with runas 0 (owner) and owned
         // by the administrator still runs its update as the caller, who may read orders but not write them.
         var admin = (await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId)).UserId;
-        var recalculate = await ActivateAsync(RecalculateAction() with { RunAs = 0, OwnerId = new EntityReference("systemuser", admin) });
+        var recalculate = await ActivateAsync(RecalculateAction() with { RunAs = 0, OwnerId = new RecordReference { LogicalName = "systemuser", Id = admin } });
         var order = await OrderAsync(10m);
         var (user, caller) = await UserAsync(("prvReadxrmv_Order", DepthMask.Global));
 

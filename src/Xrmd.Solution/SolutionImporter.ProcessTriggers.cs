@@ -1,14 +1,14 @@
-using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Solution;
 
 /// <summary>
-/// The process trigger rows of the solution import, moved verbatim out of the importer's main file: the rows and the owner of a
-/// workflow row are types of <c>Xrmd.Workflows</c> until S.2h1 (S.2g2c, Decision 4).
+/// The process trigger rows of the solution import and the owner of a new process, as model records and references (S.2h1c,
+/// Decision 4).
 /// </summary>
 public sealed partial class SolutionImporter
 {
@@ -18,9 +18,9 @@ public sealed partial class SolutionImporter
     /// left out with a warning: the trigger is kept without it.
     /// </summary>
     /// <exception cref="XrmdFaultException">400 for a value that is not a number or an id where one is expected.</exception>
-    private async Task<List<Entity>> ProcessTriggersAsync(DataSession s, PackageWorkflow workflow, ImportJobLog log, CancellationToken ct)
+    private async Task<List<Record>> ProcessTriggersAsync(DataSession s, PackageWorkflow workflow, ImportJobLog log, CancellationToken ct)
     {
-        var triggers = new List<Entity>();
+        var triggers = new List<Record>();
         foreach (var element in workflow.ProcessTriggers)
         {
             var id = CustomizationsReader.ProcessTriggerId(element)!.Value;
@@ -29,10 +29,10 @@ public sealed partial class SolutionImporter
                 && !CustomizationsReader.IsNil(child) && child.Value.Trim().Length > 0
                     ? child.Value.Trim()
                     : null;
-            OptionSetValue? Option(string name) => Child(name) is not { } value
+            ChoiceValue? Option(string name) => Child(name) is not { } value
                 ? null
                 : int.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var number)
-                    ? new OptionSetValue(number)
+                    ? new ChoiceValue(number)
                     : throw XrmdFaultException.InvalidArgument(
                         $"The trigger {id} of process '{workflow.Name}' has the {name} '{value}', which is not a number.");
             Guid? Id(string name) => Child(name) is not { } value
@@ -41,7 +41,7 @@ public sealed partial class SolutionImporter
                     ? guid
                     : throw XrmdFaultException.InvalidArgument($"The trigger {id} of process '{workflow.Name}' has the {name} '{value}', which is not an id.");
 
-            var trigger = new Entity(WorkflowSchema.TriggerTable, id)
+            var trigger = new Record(WorkflowSchema.TriggerTable, id)
             {
                 [WorkflowSchema.Event] = Child(WorkflowSchema.Event),
                 [WorkflowSchema.PrimaryEntityTypeCode] = Child(WorkflowSchema.PrimaryEntityTypeCode)?.ToLowerInvariant(),
@@ -53,7 +53,7 @@ public sealed partial class SolutionImporter
             };
             if (Id(WorkflowSchema.FormId) is { } form)
             {
-                if (await ExistsAsync(s, "systemform", form, ct)) trigger[WorkflowSchema.FormId] = new EntityReference("systemform", form);
+                if (await ExistsAsync(s, "systemform", form, ct)) trigger[WorkflowSchema.FormId] = new RecordReference { LogicalName = "systemform", Id = form };
                 else log.Warn(ImportJobLog.Processes, workflow.Id.ToString("D"), workflow.Name,
                     $"The trigger {id} of process '{workflow.Name}' names the form {form}, which this organization does not have: the trigger is imported without it.");
             }
@@ -66,6 +66,6 @@ public sealed partial class SolutionImporter
     /// The owner of a new process (<see cref="WriteWorkflowAsync"/>): the importing user, or none for an import without a user
     /// (<see cref="Caller.Internal"/>, a restore), which leaves it to SYSTEM.
     /// </summary>
-    private static EntityReference? OwnerOf(Caller caller) =>
-        caller.UserId == Guid.Empty ? null : new EntityReference("systemuser", caller.UserId);
+    private static RecordReference? OwnerOf(Caller caller) =>
+        caller.UserId == Guid.Empty ? null : new RecordReference { LogicalName = "systemuser", Id = caller.UserId };
 }

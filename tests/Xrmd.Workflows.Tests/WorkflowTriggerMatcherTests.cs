@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Workflows.Triggers;
 
 namespace Xrmd.Workflows.Tests;
@@ -27,7 +28,7 @@ public class WorkflowTriggerMatcherTests
         var row = new WorkflowRow
         {
             Id = Guid.NewGuid(), Name = name, Category = 0, Mode = 1, Type = 2, Scope = 4, StateCode = 1, PrimaryEntity = "account",
-            OwnerId = new EntityReference("systemuser", WorkflowOwner),
+            OwnerId = new RecordReference { LogicalName = "systemuser", Id = WorkflowOwner },
         };
         return configure?.Invoke(row) ?? row;
     }

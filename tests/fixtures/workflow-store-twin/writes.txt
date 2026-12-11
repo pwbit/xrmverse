@@ -1,0 +1,354 @@
+auditing: organization on, workflow on, processtrigger on
+=== organization service: Create a Draft ===
+created: {draft}
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {draft}:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"category":{"$option":0},"ismanaged":false,"mode":{"$option":0},"name":"Writes twin draft","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"triggeroncreate":true,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== organization service: Update its name, XAML and update list ===
+updated
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {draft}:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"name":"Writes twin draft","triggeronupdateattributelist":null,"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"},"new":{"name":"Writes twin draft renamed","triggeronupdateattributelist":"name,description","xaml":"sha256:03a99e71933a29c97dc9df9573f96da01cd209e16255c7ebfec701e79cc77508 (4885 chars)"}}
+=== organization service: Create a Draft with category as Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'category' of entity 'workflow' expects a value of type OptionSetValue, got Int32.
+workflow {create category as Int32 3}: none
+=== organization service: Update the Draft's name with category as Int32 3 ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'category' of entity 'workflow' expects a value of type OptionSetValue, got Int32.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with ondemand as String "true" ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'ondemand' of entity 'workflow' expects a value of type Boolean, got String.
+workflow {create ondemand as String "true"}: none
+=== organization service: Update the Draft's name with ondemand as String "true" ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'ondemand' of entity 'workflow' expects a value of type Boolean, got String.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with rank as Int64 1 ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'rank' of entity 'workflow' expects a value of type Int32, got Int64.
+workflow {create rank as Int64 1}: none
+=== organization service: Update the Draft's name with rank as Int64 1 ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'rank' of entity 'workflow' expects a value of type Int32, got Int64.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with rank as Money ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'rank' of entity 'workflow' expects a value of type Int32, got Money.
+workflow {create rank as Money}: none
+=== organization service: Update the Draft's name with rank as Money ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'rank' of entity 'workflow' expects a value of type Int32, got Money.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with ownerid as Guid ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'ownerid' of entity 'workflow' expects a value of type EntityReference, got Guid.
+workflow {create ownerid as Guid}: none
+=== organization service: Update the Draft's name with ownerid as Guid ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'ownerid' of entity 'workflow' expects a value of type EntityReference, got Guid.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with parentworkflowid as String ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'parentworkflowid' of entity 'workflow' expects a value of type EntityReference, got String.
+workflow {create parentworkflowid as String}: none
+=== organization service: Update the Draft's name with parentworkflowid as String ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'parentworkflowid' of entity 'workflow' expects a value of type EntityReference, got String.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== organization service: Create a Draft with mode as OptionSetValueCollection ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'mode' of entity 'workflow' expects a value of type OptionSetValue, got OptionSetValueCollection.
+workflow {create mode as OptionSetValueCollection}: none
+=== organization service: Update the Draft's name with mode as OptionSetValueCollection ===
+fault: XrmdFaultException|0x80040203|400|Attribute 'mode' of entity 'workflow' expects a value of type OptionSetValue, got OptionSetValueCollection.
+workflow {draft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== Web API: POST a Draft ===
+status 204, OData-EntityId http://localhost/api/data/v9.2/workflows({webdraft})
+workflow {webdraft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin web draft"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {webdraft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {webdraft}:
+  action 1 operation 1 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"category":{"$option":0},"ismanaged":false,"mode":{"$option":0},"name":"Writes twin web draft","ownerid":{"$lookup":{"id":"{user}","logicalName":"systemuser","name":"Test Admin"}},"primaryentity":"account","scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"triggeroncreate":true,"type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== Web API: PATCH its name, XAML and update list ===
+status 204
+workflow {webdraft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin web draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {webdraft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {webdraft}:
+  action 2 operation 2 objecttypecode workflow userid {user} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"name":"Writes twin web draft","triggeronupdateattributelist":null,"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"},"new":{"name":"Writes twin web draft renamed","triggeronupdateattributelist":"name,description","xaml":"sha256:03a99e71933a29c97dc9df9573f96da01cd209e16255c7ebfec701e79cc77508 (4885 chars)"}}
+=== Web API: POST a Draft with category as a string ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"Cannot convert the literal \\u0027\\u00223\\u0022\\u0027 to the type of property \\u0027category\\u0027 (Picklist)."}}
+workflow {webwrong}: none
+=== Web API: PATCH the Draft with ondemand as a string ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"Cannot convert the literal \\u0027\\u0022true\\u0022\\u0027 to the type of property \\u0027ondemand\\u0027 (Boolean)."}}
+workflow {webdraft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin web draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {webdraft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+=== Web API: PATCH the Draft with rank as a decimal ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"Cannot convert the literal \\u00271.5\\u0027 to the type of property \\u0027rank\\u0027 (Integer)."}}
+workflow {webdraft}:
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {user} "Test Admin"
+  createdon: DateTime {date} (Utc)
+  ismanaged: Boolean false
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {user} "Test Admin"
+  modifiedon: DateTime {date} (Utc)
+  name: String "Writes twin web draft renamed"
+  ownerid: RecordReference systemuser {user} "Test Admin"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {user} "Test Admin"
+  primaryentity: String "account"
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  triggeroncreate: Boolean true
+  triggeronupdateattributelist: String "name,description"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {webdraft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)

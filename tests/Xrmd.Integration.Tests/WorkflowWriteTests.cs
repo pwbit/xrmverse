@@ -12,6 +12,7 @@ using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 using Xrmd.TestSupport;
 using Xrmd.Workflows;
@@ -710,7 +711,7 @@ public sealed class WorkflowWriteTests(XrmdFixture fx) : IAsyncLifetime
         var (user, _) = await UserAsync(("prvReadWorkflow", DepthMask.Basic));
         var row = await SaveAsync(fx, WorkflowTestHelper.Realtime(Name("Imported"), Real(OnCreate), Order) with
         {
-            TriggerOnCreate = true, CreateStage = 40, OwnerId = new EntityReference("systemuser", user),
+            TriggerOnCreate = true, CreateStage = 40, OwnerId = new RecordReference { LogicalName = "systemuser", Id = user },
         });
 
         await using (var scope = fx.App.Services.CreateAsyncScope())

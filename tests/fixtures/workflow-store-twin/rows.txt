@@ -1,0 +1,1006 @@
+=== record: a full Draft definition ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: String "Full draft"
+Description: String "Every column set"
+Mode: Int32 1
+Category: Int32 0
+Scope: Int32 4
+Type: Int32 1
+UniqueName: String "new_FullDraft"
+PrimaryEntity: String "account"
+Xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+TriggerOnCreate: Boolean true
+TriggerOnDelete: Boolean true
+TriggerOnUpdateAttributes: String "name,creditlimit"
+CreateStage: Int32 40
+UpdateStage: Int32 20
+DeleteStage: Int32 20
+RunAs: Int32 0
+Rank: Int32 7
+OnDemand: Boolean true
+Subprocess: Boolean true
+AsyncAutoDelete: Boolean true
+SyncWorkflowLogOnFailure: Boolean true
+IsTransacted: Boolean false
+InputParameters: String "<Parameters />"
+IntroducedVersion: String "1.0.0.0"
+IsCustomizable: Boolean false
+StateCode: Int32 0
+OwnerId: reference team 5c2e1c00-0000-4000-8000-000000000003 name "Owning team"
+OwningBusinessUnitId: Guid 5c2e1c00-0000-4000-8000-000000000004
+ParentWorkflowId: Guid 5c2e1c00-0000-4000-8000-000000000005
+ActiveWorkflowId: Guid 5c2e1c00-0000-4000-8000-000000000006
+SdkMessageId: Guid 5c2e1c00-0000-4000-8000-000000000007
+UnsupportedSteps: String "Step 1: not run\nStep 2: not run"
+ProcessTriggerScope: Int32 2
+EntityScopeRule: Boolean false
+=== record: an empty record ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: an update list of spaces ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: an empty update list ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: istransacted and iscustomizable absent ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: String "Absent flags"
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: istransacted and iscustomizable false ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean false
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean false
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: every column null ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: an activation of an action ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 3
+Scope: Int32 1
+Type: Int32 2
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 1
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: category as Int32 3 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: ondemand as String "true" ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Nullable`1[System.Boolean]'.
+=== record: rank as Int64 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int64' to type 'System.Nullable`1[System.Int32]'.
+=== record: ownerid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: parentworkflowid as String ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: name as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: description as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: uniquename as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: mode as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: scope as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: type as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: primaryentity as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: xaml as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: triggeroncreate as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: triggerondelete as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: triggeronupdateattributelist as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: createstage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: updatestage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: deletestage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: runas as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: processtriggerscope as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: rank as String "1" ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Nullable`1[System.Int32]'.
+=== record: ondemand as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: subprocess as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: asyncautodelete as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: syncworkflowlogonfailure as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: istransacted as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: inputparameters as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: introducedversion as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: iscustomizable as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== record: statecode as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== record: statuscode as Int32 1 ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== record: owningbusinessunit as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: parentworkflowid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: activeworkflowid as String ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: sdkmessageid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== record: xrmverse_unsupportedsteps as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== record: rank as MoneyValue ===
+exception: System.InvalidCastException: Unable to cast object of type 'Microsoft.Xrm.Sdk.Money' to type 'System.Nullable`1[System.Int32]'.
+=== record: mode as ChoiceValues ===
+exception: System.InvalidCastException: Unable to cast object of type 'Microsoft.Xrm.Sdk.OptionSetValueCollection' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: a full Draft definition ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: String "Full draft"
+Description: String "Every column set"
+Mode: Int32 1
+Category: Int32 0
+Scope: Int32 4
+Type: Int32 1
+UniqueName: String "new_FullDraft"
+PrimaryEntity: String "account"
+Xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+TriggerOnCreate: Boolean true
+TriggerOnDelete: Boolean true
+TriggerOnUpdateAttributes: String "name,creditlimit"
+CreateStage: Int32 40
+UpdateStage: Int32 20
+DeleteStage: Int32 20
+RunAs: Int32 0
+Rank: Int32 7
+OnDemand: Boolean true
+Subprocess: Boolean true
+AsyncAutoDelete: Boolean true
+SyncWorkflowLogOnFailure: Boolean true
+IsTransacted: Boolean false
+InputParameters: String "<Parameters />"
+IntroducedVersion: String "1.0.0.0"
+IsCustomizable: Boolean false
+StateCode: Int32 0
+OwnerId: reference team 5c2e1c00-0000-4000-8000-000000000003 name "Owning team"
+OwningBusinessUnitId: Guid 5c2e1c00-0000-4000-8000-000000000004
+ParentWorkflowId: Guid 5c2e1c00-0000-4000-8000-000000000005
+ActiveWorkflowId: Guid 5c2e1c00-0000-4000-8000-000000000006
+SdkMessageId: Guid 5c2e1c00-0000-4000-8000-000000000007
+UnsupportedSteps: String "Step 1: not run\nStep 2: not run"
+ProcessTriggerScope: Int32 2
+EntityScopeRule: Boolean false
+=== entity: an empty record ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: an update list of spaces ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: an empty update list ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: istransacted and iscustomizable absent ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: String "Absent flags"
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: istransacted and iscustomizable false ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean false
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean false
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: every column null ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: an activation of an action ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 3
+Scope: Int32 1
+Type: Int32 2
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 1
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: category as Int32 3 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: ondemand as String "true" ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: rank as Int64 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int64' to type 'System.Nullable`1[System.Int32]'.
+=== entity: ownerid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: parentworkflowid as String ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: name as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: description as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: uniquename as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: mode as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: scope as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: type as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: primaryentity as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: xaml as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: triggeroncreate as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: triggerondelete as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: triggeronupdateattributelist as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: createstage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: updatestage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: deletestage as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: runas as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: processtriggerscope as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: rank as String "1" ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'System.Nullable`1[System.Int32]'.
+=== entity: ondemand as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: subprocess as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: asyncautodelete as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: syncworkflowlogonfailure as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: istransacted as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: inputparameters as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: introducedversion as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: iscustomizable as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.Nullable`1[System.Boolean]'.
+=== entity: statecode as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: statuscode as Int32 1 ===
+Id: Guid 5c2e1c00-0000-4000-8000-000000000001
+Name: null
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== entity: owningbusinessunit as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: parentworkflowid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: activeworkflowid as String ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.String' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: sdkmessageid as Guid ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Guid' to type 'Microsoft.Xrm.Sdk.EntityReference'.
+=== entity: xrmverse_unsupportedsteps as Int32 1 ===
+exception: System.InvalidCastException: Unable to cast object of type 'System.Int32' to type 'System.String'.
+=== entity: rank as Money ===
+exception: System.InvalidCastException: Unable to cast object of type 'Microsoft.Xrm.Sdk.Money' to type 'System.Nullable`1[System.Int32]'.
+=== entity: mode as OptionSetValueCollection ===
+exception: System.InvalidCastException: Unable to cast object of type 'Microsoft.Xrm.Sdk.OptionSetValueCollection' to type 'Microsoft.Xrm.Sdk.OptionSetValue'.
+=== entity: without an id ===
+Id: Guid 00000000-0000-0000-0000-000000000000
+Name: String "No id"
+Description: null
+Mode: Int32 0
+Category: Int32 0
+Scope: Int32 1
+Type: Int32 1
+UniqueName: null
+PrimaryEntity: null
+Xaml: null
+TriggerOnCreate: Boolean false
+TriggerOnDelete: Boolean false
+TriggerOnUpdateAttributes: null
+CreateStage: null
+UpdateStage: null
+DeleteStage: null
+RunAs: Int32 1
+Rank: Int32 0
+OnDemand: Boolean false
+Subprocess: Boolean false
+AsyncAutoDelete: Boolean false
+SyncWorkflowLogOnFailure: Boolean false
+IsTransacted: Boolean true
+InputParameters: null
+IntroducedVersion: null
+IsCustomizable: Boolean true
+StateCode: Int32 0
+OwnerId: null
+OwningBusinessUnitId: null
+ParentWorkflowId: null
+ActiveWorkflowId: null
+SdkMessageId: null
+UnsupportedSteps: null
+ProcessTriggerScope: null
+EntityScopeRule: Boolean false
+=== row: a default row ===
+record workflow 00000000-0000-0000-0000-000000000000
+  name: null
+  description: null
+  uniquename: null
+  category: ChoiceValue 0
+  mode: ChoiceValue 0
+  scope: ChoiceValue 1
+  type: ChoiceValue 1
+  primaryentity: null
+  xaml: null
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: null
+  createstage: null
+  updatestage: null
+  deletestage: null
+  runas: ChoiceValue 1
+  processtriggerscope: null
+  rank: Int32 0
+  ondemand: Boolean false
+  subprocess: Boolean false
+  asyncautodelete: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  istransacted: Boolean true
+  inputparameters: null
+  introducedversion: null
+  iscustomizable: Boolean true
+  parentworkflowid: null
+  activeworkflowid: null
+  sdkmessageid: null
+  xrmverse_unsupportedsteps: null
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+=== row: a full row owned by a team ===
+record workflow 5c2e1c00-0000-4000-8000-000000000001
+  name: String "Full row"
+  description: String "Every member set"
+  uniquename: String "new_FullRow"
+  category: ChoiceValue 0
+  mode: ChoiceValue 1
+  scope: ChoiceValue 4
+  type: ChoiceValue 1
+  primaryentity: String "account"
+  xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean true
+  triggeronupdateattributelist: String "name,creditlimit"
+  createstage: ChoiceValue 40
+  updatestage: ChoiceValue 20
+  deletestage: ChoiceValue 20
+  runas: ChoiceValue 0
+  processtriggerscope: ChoiceValue 2
+  rank: Int32 7
+  ondemand: Boolean true
+  subprocess: Boolean true
+  asyncautodelete: Boolean true
+  syncworkflowlogonfailure: Boolean true
+  istransacted: Boolean false
+  inputparameters: String "<Parameters />"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean false
+  parentworkflowid: null
+  activeworkflowid: null
+  sdkmessageid: null
+  xrmverse_unsupportedsteps: String "Step 1: not run"
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+=== row: an activation ===
+record workflow 5c2e1c00-0000-4000-8000-000000000006
+  name: String "Activation"
+  description: null
+  uniquename: null
+  category: ChoiceValue 0
+  mode: ChoiceValue 0
+  scope: ChoiceValue 1
+  type: ChoiceValue 2
+  primaryentity: String "account"
+  xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: null
+  createstage: null
+  updatestage: null
+  deletestage: null
+  runas: ChoiceValue 1
+  processtriggerscope: null
+  rank: Int32 0
+  ondemand: Boolean false
+  subprocess: Boolean false
+  asyncautodelete: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  istransacted: Boolean true
+  inputparameters: null
+  introducedversion: null
+  iscustomizable: Boolean true
+  parentworkflowid: RecordReference workflow 5c2e1c00-0000-4000-8000-000000000005 name null
+  activeworkflowid: null
+  sdkmessageid: null
+  xrmverse_unsupportedsteps: null
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+=== row: an activated definition ===
+record workflow 5c2e1c00-0000-4000-8000-000000000005
+  name: String "Activated"
+  description: null
+  uniquename: null
+  category: ChoiceValue 0
+  mode: ChoiceValue 0
+  scope: ChoiceValue 1
+  type: ChoiceValue 1
+  primaryentity: String "account"
+  xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: null
+  createstage: null
+  updatestage: null
+  deletestage: null
+  runas: ChoiceValue 1
+  processtriggerscope: null
+  rank: Int32 0
+  ondemand: Boolean false
+  subprocess: Boolean false
+  asyncautodelete: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  istransacted: Boolean true
+  inputparameters: null
+  introducedversion: null
+  iscustomizable: Boolean true
+  parentworkflowid: null
+  activeworkflowid: RecordReference workflow 5c2e1c00-0000-4000-8000-000000000006 name null
+  sdkmessageid: null
+  xrmverse_unsupportedsteps: null
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+=== row: an action with its message ===
+record workflow 5c2e1c00-0000-4000-8000-000000000001
+  name: String "Action"
+  description: null
+  uniquename: String "new_Act"
+  category: ChoiceValue 3
+  mode: ChoiceValue 1
+  scope: ChoiceValue 1
+  type: ChoiceValue 1
+  primaryentity: String "none"
+  xaml: String "<Activity x:Class=\"XrmWorkflow\" xmlns=\"http://schemas.microsoft.com/netfx/2009/xaml/activities\">\n  <mxswa:Workflow />\n</Activity>"
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: null
+  createstage: null
+  updatestage: null
+  deletestage: null
+  runas: ChoiceValue 1
+  processtriggerscope: null
+  rank: Int32 0
+  ondemand: Boolean false
+  subprocess: Boolean false
+  asyncautodelete: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  istransacted: Boolean true
+  inputparameters: null
+  introducedversion: null
+  iscustomizable: Boolean true
+  parentworkflowid: null
+  activeworkflowid: null
+  sdkmessageid: RecordReference sdkmessage 5c2e1c00-0000-4000-8000-000000000007 name null
+  xrmverse_unsupportedsteps: null
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1

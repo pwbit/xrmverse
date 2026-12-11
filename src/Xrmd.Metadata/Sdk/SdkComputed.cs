@@ -199,18 +199,6 @@ public static partial class RollupColumns
     public static bool IsRollup(AttributeMetadata a) =>
         a is not null && a.SourceType == Rollup && a is not MoneyAttributeMetadata { IsBaseCurrency: true };
 
-    /// <summary>The SDK twin of <see cref="IsRollupValue(ColumnDefinition, Func{string, ColumnDefinition?})"/>.</summary>
-    public static bool IsRollupValue(AttributeMetadata a, Func<string, AttributeMetadata?> column)
-    {
-        ArgumentNullException.ThrowIfNull(column);
-        if (a is null) return false;
-        if (IsRollup(a)) return true;
-        if (IsCompanion(a)) return column(a.AttributeOf) is { } main && IsRollup(main);
-        return a is MoneyAttributeMetadata { IsBaseCurrency: true } && a.LogicalName is { } name
-               && name.EndsWith(TypeMapping.BaseColumnSuffix, StringComparison.Ordinal)
-               && column(name[..^TypeMapping.BaseColumnSuffix.Length]) is { } money && IsRollup(money);
-    }
-
     /// <summary>The SDK twin of <see cref="IsCompanion(ColumnDefinition)"/>.</summary>
     public static bool IsCompanion(AttributeMetadata a) =>
         a is not null && a.AttributeOf is { } main && a.LinkedAttributeId is not null

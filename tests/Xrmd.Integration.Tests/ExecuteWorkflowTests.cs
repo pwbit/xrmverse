@@ -12,6 +12,7 @@ using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
@@ -57,7 +58,7 @@ public sealed class ExecuteWorkflowTests(XrmdFixture fx) : IAsyncLifetime
     private WorkflowRow OnDemand(string subject, bool background = false, bool onDemand = true) =>
         Realtime(Name(subject), AccountTask(subject), "account") with
         {
-            Mode = background ? 0 : 1, OnDemand = onDemand, OwnerId = new EntityReference("systemuser", _adminUserId),
+            Mode = background ? 0 : 1, OnDemand = onDemand, OwnerId = new RecordReference { LogicalName = "systemuser", Id = _adminUserId },
         };
 
     private Task<WorkflowRow> ActivateAsync(WorkflowRow row) => WorkflowTestHelper.ActivateAsync(fx, Admin, row);

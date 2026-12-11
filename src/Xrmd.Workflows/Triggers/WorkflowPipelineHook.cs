@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -12,6 +13,7 @@ using Xrmd.Workflows.Actions;
 using Xrmd.Workflows.Engine;
 using Xrmd.Workflows.OnDemand;
 using Xrmd.Workflows.Xaml;
+using Record = Xrmd.Model.Records.Record;
 using S = Xrmd.Metadata.WorkflowSchema;
 
 namespace Xrmd.Workflows;
@@ -75,7 +77,7 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
         var stale = false;
         if (message == "Create")
         {
-            row = WorkflowStore.FromEntity(target);
+            row = WorkflowStore.FromRecord(TargetRecord(target)); // (S.2h1c, Decision 2)
         }
         else
         {
@@ -97,9 +99,10 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
             if (stored.StateCode == S.ActivatedState)
                 throw XrmdFaultException.InvalidArgument(
                     $"The process '{stored.Name ?? stored.Id.ToString()}' is Activated: a process is edited only while Draft; deactivate it with SetState first.");
-            var merged = WorkflowStore.ToEntity(stored);
-            foreach (var (column, value) in target.Attributes) merged[column] = value;
-            row = WorkflowStore.FromEntity(merged) with { Id = id, OwnerId = stored.OwnerId };
+            // (S.2h1c, Decision 2): the SDK Target converted once, its columns copied over the stored row's record.
+            var merged = WorkflowStore.ToRecord(stored);
+            foreach (var (column, value) in TargetRecord(target).Attributes) merged[column] = value;
+            row = WorkflowStore.FromRecord(merged) with { Id = id, OwnerId = stored.OwnerId };
             if (row.Category != stored.Category) problems.Add($"The column {S.CategoryColumn} cannot change ({stored.Category} to {row.Category}).");
             if (!string.Equals(row.PrimaryEntity, stored.PrimaryEntity, StringComparison.Ordinal))
                 problems.Add($"The column {S.PrimaryEntity} cannot change ('{stored.PrimaryEntity}' to '{row.PrimaryEntity}').");
@@ -119,6 +122,13 @@ public sealed class WorkflowPipelineHook(WorkflowRegistry registry, WorkflowActi
                 $"The {message} of the process '{row.Name ?? row.Id.ToString()}' is refused: {string.Join(" ", problems)}");
         if (stale) await MarkLabelsStaleAsync(s, row.Id, ct);
     }
+
+    /// <summary>
+    /// The model record of a write's SDK Target, read in once with a fresh <see cref="SdkMirror"/>, which keeps a collection's null
+    /// elements (a pre-operation plug-in may have put one there), so a column the row does not read reaches the core as before and a
+    /// column it reads gives the same cast text (S.2h1c, Decision 2).
+    /// </summary>
+    internal static Record TargetRecord(Entity target) => (Record)new SdkMirror().In(target)!;
 
     /// <summary>
     /// Ruling R10: the kept XML of an imported process whose name, description or XAML an accepted Update changes is marked

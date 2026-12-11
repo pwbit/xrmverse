@@ -58,8 +58,6 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     /// <summary>
     /// The importer's row half on the model (S.2g2a, Decision 6): the fields of <c>RowWrite</c> and the parameters and return types of
     /// the members that plan, check and write the rows name no SDK type, and the importer no longer crosses the core's SDK boundary.
-    /// Process triggers and the owner of a workflow row (<c>WorkflowRow.OwnerId</c>) stay SDK types until S.2h1: they are types of
-    /// <c>Xrmd.Workflows</c>.
     /// <c>Import_calls_are_todays</c> (<see cref="SolutionImportProbeTests"/>) is the behaviour check.
     /// </summary>
     [Fact]
@@ -185,16 +183,15 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
 
     /// <summary>
     /// The importer's metadata writes on the model (S.2g2c): the members of <see cref="SolutionImporter"/>, its nested types included,
-    /// name no SDK type but the SDK request reader (<c>ReadRequest(OrganizationRequest)</c>) and the process trigger rows of
-    /// <c>Sdk/SolutionImporter.ProcessTriggers.Sdk.cs</c> (<c>ProcessTriggersAsync</c>, <c>OwnerOf</c>: types of <c>Xrmd.Workflows</c>
-    /// until S.2h1); <see cref="MetadataDifferences"/> names none; the package's SDK view is gone. <c>Import_calls_are_todays</c>
+    /// name no SDK type but the SDK request reader (<c>ReadRequest(OrganizationRequest)</c>); <see cref="MetadataDifferences"/> names
+    /// none; the package's SDK view is gone. <c>Import_calls_are_todays</c>
     /// (<see cref="SolutionImportProbeTests"/>) and <c>Differences_are_todays</c> (<c>MetadataDifferencesTwinTests</c>) are the
     /// behaviour checks.
     /// </summary>
     [Fact]
     public void Importer_names_no_sdk_type()
     {
-        NoSdkType(typeof(SolutionImporter), "ReadRequest", "ProcessTriggersAsync", "OwnerOf").Should().BeEmpty();
+        NoSdkType(typeof(SolutionImporter), "ReadRequest").Should().BeEmpty();
         NoSdkType(typeof(MetadataDifferences)).Should().BeEmpty();
         typeof(SolutionImporter).Assembly.GetType("Xrmd.Solution.SdkPackage").Should().BeNull();
     }
@@ -204,7 +201,7 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
     /// outside comments and string literals, a using directive of an SDK namespace (<c>Microsoft.Xrm.Sdk</c>, <c>Microsoft.Crm.Sdk</c>,
     /// <c>Microsoft.PowerPlatform.Dataverse</c>, <c>Xrmd.Metadata.Sdk</c>, whose extension methods return SDK views without naming a
     /// type) or a name qualified by one (the rule of <c>SdkUsageTests</c>); and <c>Sdk/</c> holds
-    /// exactly the files kept until S.2h1 and S.2i.
+    /// exactly the files kept until S.2i.
     /// </summary>
     [Fact]
     public void Solution_sdk_use_is_under_sdk()
@@ -229,7 +226,7 @@ public sealed class SolutionTransferTwinTests(XrmdFixture fx)
         outside.Should().BeEmpty();
         files.Where(f => f.StartsWith("Sdk/", StringComparison.Ordinal)).Should().BeEquivalentTo(
             "Sdk/ExportedSettings.Sdk.cs", "Sdk/ManagedProperties.Sdk.cs", "Sdk/MetadataRequestRules.Sdk.cs",
-            "Sdk/SolutionImporter.ProcessTriggers.Sdk.cs", "Sdk/SolutionRequests.Sdk.cs");
+            "Sdk/SolutionRequests.Sdk.cs");
     }
 
     /// <summary>

@@ -1,0 +1,1330 @@
+auditing: organization on, workflow on, processtrigger on
+=== save a new Draft without an owner ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {draft}
+      name: String "Store twin draft"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: String "name"
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+saved
+workflow {draft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {draft}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Store twin draft","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== save a new Draft with a user owner ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {userdraft}
+      name: String "Store twin user draft"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: String "name"
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {seconduser}
+    caller internal, nested none, server values none
+saved
+workflow {userdraft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin user draft"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {userdraft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {userdraft}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Store twin user draft","ondemand":false,"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== save a new Draft with a team owner ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {teamdraft}
+      name: String "Store twin team draft"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: String "name"
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference team {team}
+    caller internal, nested none, server values none
+saved
+workflow {teamdraft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin team draft"
+  ondemand: Boolean false
+  ownerid: RecordReference team {team} "Store twin team"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owningteam: RecordReference team {team} "Store twin team"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {teamdraft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {teamdraft}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Store twin team draft","ondemand":false,"ownerid":{"$lookup":{"id":"{team}","logicalName":"team","name":"Store twin team"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== save it again changed (Update, the owner given is not written) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {draft}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {draft}
+      name: String "Store twin draft changed"
+      description: null
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:b507b488810983c881069eccab654e0fd2c4b8a10ff208860d4655bf6ac7d4d2 (3768 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 3
+      ondemand: Boolean true
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+    caller internal, nested none, server values none
+saved
+workflow {draft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft changed"
+  ondemand: Boolean true
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 3
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {draft}:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"description":"A twin process","name":"Store twin draft","ondemand":false,"rank":0,"triggeronupdateattributelist":"name","xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"},"new":{"description":null,"name":"Store twin draft changed","ondemand":true,"rank":3,"triggeronupdateattributelist":null,"xaml":"sha256:03a99e71933a29c97dc9df9573f96da01cd209e16255c7ebfec701e79cc77508 (4885 chars)"}}
+=== save a business rule with two triggers (one with an id and a processtriggerid attribute, one without an id) ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {rule}
+      name: String "Store twin rule"
+      description: null
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {trigger1}
+      event: String "change"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {id1}
+      formid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Create
+    Target processtrigger {id2}
+      event: String "load"
+      primaryentitytypecode: String "contact"
+      scope: ChoiceValue 1
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+saved
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+processtrigger {trigger1}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "change"
+  methodid: Guid {id1}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Store twin rule"
+  processtriggerid: Guid {trigger1}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+processtrigger {id2}:
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "load"
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Store twin rule"
+  processtriggerid: Guid {id2}
+  scope: ChoiceValue 1
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {rule}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Store twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+audit on {trigger1}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"controlname":"lastname","controltype":{"$option":1},"event":"change","methodid":{"$guid":"{id1}"},"pipelinestage":{"$option":20},"primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+audit on {id2}:
+  action 1 operation 1 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"event":"load","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1}}}
+=== save it again with the first trigger changed and the second left out (stale delete) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+  ExecuteCoreAsync Update
+    Target workflow {rule}
+      name: String "Store twin rule"
+      description: null
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Update
+    Target processtrigger {trigger1}
+      event: String "save"
+      primaryentitytypecode: String "contact"
+      controlname: String "lastname"
+      controltype: ChoiceValue 1
+      scope: ChoiceValue 2
+      pipelinestage: ChoiceValue 20
+      methodid: Guid {id1}
+      formid: null
+      processid: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+  ExecuteCoreAsync Delete
+    Target: RecordReference processtrigger {id2}
+    caller internal, nested none, server values none
+saved
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+processtrigger {trigger1}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "save"
+  methodid: Guid {id1}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Store twin rule"
+  processtriggerid: Guid {trigger1}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+audit on {trigger1}:
+  action 2 operation 2 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"event":"change"},"new":{"event":"save"}}
+audit on {id2}:
+  action 3 operation 3 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"event":"load","primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"scope":{"$option":1},"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{}}
+=== save a trigger of another table ===
+fault: System.ArgumentException|'account' is not a processtrigger. (Parameter 'processTriggers')
+workflow {rule}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin rule"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {rule}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+processtrigger {trigger1}:
+  controlname: String "lastname"
+  controltype: ChoiceValue 1
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  event: String "save"
+  methodid: Guid {id1}
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  owningbusinessunit: RecordReference businessunit {empty}
+  pipelinestage: ChoiceValue 20
+  primaryentitytypecode: String "contact"
+  processid: RecordReference workflow {rule} "Store twin rule"
+  processtriggerid: Guid {trigger1}
+  scope: ChoiceValue 2
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  versionnumber: Int64 {version}
+=== save a row without an id ===
+fault: System.ArgumentException|The workflow row needs an id. (Parameter 'row')
+=== save a new action ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {action}
+      name: String "Store twin action"
+      description: null
+      uniquename: String "new_StoreTwinAct"
+      category: ChoiceValue 3
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:05a45c1ebae4a04e01c21968818bf7873d4550e3710f51d6344c11fa73416ab6 (4458 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+saved
+workflow {action}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  uniquename: String "new_StoreTwinAct"
+  versionnumber: Int64 {version}
+  workflowid: Guid {action}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+audit on {action}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":3},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Store twin action","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"account","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"uniquename":"new_StoreTwinAct","xaml":"sha256:f5d86329fbba2d3d61e0333e0be887e3618e41139ae255f6a2e3b782bbb4af10 (5901 chars)"}}
+=== save the action as a workflow (its category changes) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {action}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The process 'Store twin action' cannot change its category from 3 to 0: the category of a process cannot change after it is saved.
+workflow {action}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  uniquename: String "new_StoreTwinAct"
+  versionnumber: Int64 {version}
+  workflowid: Guid {action}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+=== save the action on another table ===
+calls:
+  RetrieveImageAsync RecordReference workflow {action}, columns all
+    answer: a record
+fault: XrmdFaultException|0x80040203|400|The action 'Store twin action' cannot change its table from 'account' to 'contact': the table of an action cannot change after it is saved.
+workflow {action}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 3
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin action"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  uniquename: String "new_StoreTwinAct"
+  versionnumber: Int64 {version}
+  workflowid: Guid {action}
+  xaml: String sha256:65e216daa73517d74fc66d0a2313abc601e032f9402dc43e2e6777ea59b09197 (4407 chars)
+=== save an activation of the business rule ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {ruleactivation}
+      name: String "Store twin rule activation"
+      description: null
+      uniquename: null
+      category: ChoiceValue 2
+      mode: ChoiceValue 1
+      scope: ChoiceValue 4
+      type: ChoiceValue 2
+      primaryentity: String "contact"
+      xaml: String sha256:89a1d3697386de73181ed39625699b921d7d0038dc71dfa63e22a21b823d78ba (10082 chars)
+      triggeroncreate: Boolean false
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: null
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: null
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: null
+      iscustomizable: Boolean true
+      parentworkflowid: RecordReference workflow {rule}
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+saved
+workflow {ruleactivation}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin rule activation"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  parentworkflowid: RecordReference workflow {rule} "Store twin rule"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {ruleactivation}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+audit on {ruleactivation}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Store twin rule activation","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"parentworkflowid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"}}
+=== get the business rule (a scope 2 trigger) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {rule}, columns all
+    answer: a record
+row:
+  Id: Guid {rule}
+  Name: String "Store twin rule"
+  Description: null
+  Mode: Int32 1
+  Category: Int32 2
+  Scope: Int32 4
+  Type: Int32 1
+  UniqueName: null
+  PrimaryEntity: String "contact"
+  Xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  TriggerOnCreate: Boolean false
+  TriggerOnDelete: Boolean false
+  TriggerOnUpdateAttributes: null
+  CreateStage: null
+  UpdateStage: null
+  DeleteStage: null
+  RunAs: Int32 1
+  Rank: Int32 0
+  OnDemand: Boolean false
+  Subprocess: Boolean false
+  AsyncAutoDelete: Boolean false
+  SyncWorkflowLogOnFailure: Boolean false
+  IsTransacted: Boolean true
+  InputParameters: null
+  IntroducedVersion: null
+  IsCustomizable: Boolean true
+  StateCode: Int32 0
+  OwnerId: reference systemuser {system} name "SYSTEM"
+  OwningBusinessUnitId: Guid {businessunit}
+  ParentWorkflowId: null
+  ActiveWorkflowId: null
+  SdkMessageId: null
+  UnsupportedSteps: null
+  ProcessTriggerScope: null
+  EntityScopeRule: Boolean true
+=== get its activation ===
+calls:
+  RetrieveImageAsync RecordReference workflow {ruleactivation}, columns all
+    answer: a record
+row:
+  Id: Guid {ruleactivation}
+  Name: String "Store twin rule activation"
+  Description: null
+  Mode: Int32 1
+  Category: Int32 2
+  Scope: Int32 4
+  Type: Int32 2
+  UniqueName: null
+  PrimaryEntity: String "contact"
+  Xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+  TriggerOnCreate: Boolean false
+  TriggerOnDelete: Boolean false
+  TriggerOnUpdateAttributes: null
+  CreateStage: null
+  UpdateStage: null
+  DeleteStage: null
+  RunAs: Int32 1
+  Rank: Int32 0
+  OnDemand: Boolean false
+  Subprocess: Boolean false
+  AsyncAutoDelete: Boolean false
+  SyncWorkflowLogOnFailure: Boolean false
+  IsTransacted: Boolean true
+  InputParameters: null
+  IntroducedVersion: null
+  IsCustomizable: Boolean true
+  StateCode: Int32 1
+  OwnerId: reference systemuser {system} name "SYSTEM"
+  OwningBusinessUnitId: Guid {businessunit}
+  ParentWorkflowId: Guid {rule}
+  ActiveWorkflowId: null
+  SdkMessageId: null
+  UnsupportedSteps: null
+  ProcessTriggerScope: null
+  EntityScopeRule: Boolean true
+=== get the Draft of the user, locked ===
+calls:
+  RetrieveImageAsync RecordReference workflow {userdraft}, columns all
+    answer: a record
+row:
+  Id: Guid {userdraft}
+  Name: String "Store twin user draft"
+  Description: String "A twin process"
+  Mode: Int32 0
+  Category: Int32 0
+  Scope: Int32 4
+  Type: Int32 1
+  UniqueName: null
+  PrimaryEntity: String "account"
+  Xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+  TriggerOnCreate: Boolean true
+  TriggerOnDelete: Boolean false
+  TriggerOnUpdateAttributes: String "name"
+  CreateStage: null
+  UpdateStage: null
+  DeleteStage: null
+  RunAs: Int32 1
+  Rank: Int32 0
+  OnDemand: Boolean false
+  Subprocess: Boolean false
+  AsyncAutoDelete: Boolean false
+  SyncWorkflowLogOnFailure: Boolean false
+  IsTransacted: Boolean true
+  InputParameters: null
+  IntroducedVersion: String "1.0.0.0"
+  IsCustomizable: Boolean true
+  StateCode: Int32 0
+  OwnerId: reference systemuser {seconduser} name "crg user"
+  OwningBusinessUnitId: Guid {businessunit}
+  ParentWorkflowId: null
+  ActiveWorkflowId: null
+  SdkMessageId: null
+  UnsupportedSteps: null
+  ProcessTriggerScope: null
+  EntityScopeRule: Boolean false
+=== get the Draft of the team ===
+calls:
+  RetrieveImageAsync RecordReference workflow {teamdraft}, columns all
+    answer: a record
+row:
+  Id: Guid {teamdraft}
+  Name: String "Store twin team draft"
+  Description: String "A twin process"
+  Mode: Int32 0
+  Category: Int32 0
+  Scope: Int32 4
+  Type: Int32 1
+  UniqueName: null
+  PrimaryEntity: String "account"
+  Xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+  TriggerOnCreate: Boolean true
+  TriggerOnDelete: Boolean false
+  TriggerOnUpdateAttributes: String "name"
+  CreateStage: null
+  UpdateStage: null
+  DeleteStage: null
+  RunAs: Int32 1
+  Rank: Int32 0
+  OnDemand: Boolean false
+  Subprocess: Boolean false
+  AsyncAutoDelete: Boolean false
+  SyncWorkflowLogOnFailure: Boolean false
+  IsTransacted: Boolean true
+  InputParameters: null
+  IntroducedVersion: String "1.0.0.0"
+  IsCustomizable: Boolean true
+  StateCode: Int32 0
+  OwnerId: reference team {team} name "Store twin team"
+  OwningBusinessUnitId: Guid {businessunit}
+  ParentWorkflowId: null
+  ActiveWorkflowId: null
+  SdkMessageId: null
+  UnsupportedSteps: null
+  ProcessTriggerScope: null
+  EntityScopeRule: Boolean false
+=== get a missing id ===
+calls:
+  RetrieveImageAsync RecordReference workflow {missing}, columns all
+    answer: none
+row: null
+=== get a missing id, locked ===
+row: null
+=== save a Draft whose processtriggerscope is 2, without triggers ===
+calls:
+  ExecuteCoreAsync Create
+    Target workflow {scopeddraft}
+      name: String "Store twin scoped draft"
+      description: String "A twin process"
+      uniquename: null
+      category: ChoiceValue 0
+      mode: ChoiceValue 0
+      scope: ChoiceValue 4
+      type: ChoiceValue 1
+      primaryentity: String "account"
+      xaml: String sha256:5524296644ad11a469186a3fdf926543ed471ff1544e8996113d57ddca78ea9e (3761 chars)
+      triggeroncreate: Boolean true
+      triggerondelete: Boolean false
+      triggeronupdateattributelist: String "name"
+      createstage: null
+      updatestage: null
+      deletestage: null
+      runas: ChoiceValue 1
+      processtriggerscope: ChoiceValue 2
+      rank: Int32 0
+      ondemand: Boolean false
+      subprocess: Boolean false
+      asyncautodelete: Boolean false
+      syncworkflowlogonfailure: Boolean false
+      istransacted: Boolean true
+      inputparameters: null
+      introducedversion: String "1.0.0.0"
+      iscustomizable: Boolean true
+      parentworkflowid: null
+      activeworkflowid: null
+      sdkmessageid: null
+      xrmverse_unsupportedsteps: null
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      ownerid: RecordReference systemuser {system}
+    caller internal, nested none, server values none
+saved
+workflow {scopeddraft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  description: String "A twin process"
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin scoped draft"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  processtriggerscope: ChoiceValue 2
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  triggeronupdateattributelist: String "name"
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {scopeddraft}
+  xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+audit on {scopeddraft}:
+  action 1 operation 1 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{},"new":{"asyncautodelete":false,"category":{"$option":0},"description":"A twin process","introducedversion":"1.0.0.0","iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":0},"name":"Store twin scoped draft","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"account","processtriggerscope":{"$option":2},"rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":true,"triggerondelete":false,"triggeronupdateattributelist":"name","type":{"$option":1},"xaml":"sha256:031990354c505367c3eb69e7539ede3f5caefcfc07f1c21f8a5f095d4bd505b5 (4878 chars)"}}
+=== get it (its own scope, no scope 2 trigger) ===
+calls:
+  RetrieveImageAsync RecordReference workflow {scopeddraft}, columns all
+    answer: a record
+row:
+  Id: Guid {scopeddraft}
+  Name: String "Store twin scoped draft"
+  Description: String "A twin process"
+  Mode: Int32 0
+  Category: Int32 0
+  Scope: Int32 4
+  Type: Int32 1
+  UniqueName: null
+  PrimaryEntity: String "account"
+  Xaml: String sha256:13bf0467fff3bb581246865b3c44c5b00c9f783b6d22c8a630b57be2d4c9d3ca (3724 chars)
+  TriggerOnCreate: Boolean true
+  TriggerOnDelete: Boolean false
+  TriggerOnUpdateAttributes: String "name"
+  CreateStage: null
+  UpdateStage: null
+  DeleteStage: null
+  RunAs: Int32 1
+  Rank: Int32 0
+  OnDemand: Boolean false
+  Subprocess: Boolean false
+  AsyncAutoDelete: Boolean false
+  SyncWorkflowLogOnFailure: Boolean false
+  IsTransacted: Boolean true
+  InputParameters: null
+  IntroducedVersion: String "1.0.0.0"
+  IsCustomizable: Boolean true
+  StateCode: Int32 0
+  OwnerId: reference systemuser {system} name "SYSTEM"
+  OwningBusinessUnitId: Guid {businessunit}
+  ParentWorkflowId: null
+  ActiveWorkflowId: null
+  SdkMessageId: null
+  UnsupportedSteps: null
+  ProcessTriggerScope: Int32 2
+  EntityScopeRule: Boolean true
+=== set the Draft's state to Activated with an activation id and unsupported steps ===
+calls:
+  ExecuteCoreAsync Update
+    Target workflow {draft}
+      statecode: ChoiceValue 1
+      statuscode: ChoiceValue 2
+      activeworkflowid: RecordReference workflow {ruleactivation}
+      xrmverse_unsupportedsteps: String "Step 1: not run\nStep 2: not run"
+    caller internal, nested none, server values none
+done
+workflow {draft}:
+  activeworkflowid: RecordReference workflow {ruleactivation} "Store twin rule activation"
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft changed"
+  ondemand: Boolean true
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 3
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+  xrmverse_unsupportedsteps: String "Step 1: not run\nStep 2: not run"
+audit on {draft}:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1},"xrmverse_unsupportedsteps":null},"new":{"activeworkflowid":{"$lookup":{"id":"{ruleactivation}","logicalName":"workflow","name":"Store twin rule activation"}},"statecode":{"$option":1},"statuscode":{"$option":2},"xrmverse_unsupportedsteps":"Step 1: not run\\nStep 2: not run"}}
+workflow {ruleactivation}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 2
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 1
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin rule activation"
+  ondemand: Boolean false
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  parentworkflowid: RecordReference workflow {rule} "Store twin rule"
+  primaryentity: String "contact"
+  rank: Int32 0
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 1
+  statuscode: ChoiceValue 2
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean false
+  triggerondelete: Boolean false
+  type: ChoiceValue 2
+  versionnumber: Int64 {version}
+  workflowid: Guid {ruleactivation}
+  xaml: String sha256:05d06f015c12ab17f5875a2c247dda2865e2cd99944be4dbddad3583ce368534 (9983 chars)
+=== set it back to Draft ===
+calls:
+  ExecuteCoreAsync Update
+    Target workflow {draft}
+      statecode: ChoiceValue 0
+      statuscode: ChoiceValue 1
+      activeworkflowid: null
+      xrmverse_unsupportedsteps: null
+    caller internal, nested none, server values none
+done
+workflow {draft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft changed"
+  ondemand: Boolean true
+  ownerid: RecordReference systemuser {system} "SYSTEM"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {system} "SYSTEM"
+  primaryentity: String "account"
+  rank: Int32 3
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {draft}:
+  action 2 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"activeworkflowid":{"$lookup":{"id":"{ruleactivation}","logicalName":"workflow","name":"Store twin rule activation"}},"statecode":{"$option":1},"statuscode":{"$option":2},"xrmverse_unsupportedsteps":"Step 1: not run\\nStep 2: not run"},"new":{"activeworkflowid":null,"statecode":{"$option":0},"statuscode":{"$option":1},"xrmverse_unsupportedsteps":null}}
+=== assign the Draft to a user ===
+calls:
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {draft}
+    Assignee: RecordReference systemuser {seconduser}
+    caller internal, nested none, server values none
+assigned
+workflow {draft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft changed"
+  ondemand: Boolean true
+  ownerid: RecordReference systemuser {seconduser} "crg user"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owninguser: RecordReference systemuser {seconduser} "crg user"
+  primaryentity: String "account"
+  rank: Int32 3
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {draft}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}}},"new":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}}}
+=== assign the Draft to a team ===
+calls:
+  ExecuteCoreAsync Assign
+    Target: RecordReference workflow {draft}
+    Assignee: RecordReference team {team}
+    caller internal, nested none, server values none
+assigned
+workflow {draft}:
+  asyncautodelete: Boolean false
+  category: ChoiceValue 0
+  createdby: RecordReference systemuser {empty}
+  createdon: DateTime {date} (Utc)
+  introducedversion: String "1.0.0.0"
+  iscustomizable: Boolean true
+  ismanaged: Boolean false
+  istransacted: Boolean true
+  mode: ChoiceValue 0
+  modifiedby: RecordReference systemuser {empty}
+  modifiedon: DateTime {date} (Utc)
+  name: String "Store twin draft changed"
+  ondemand: Boolean true
+  ownerid: RecordReference team {team} "Store twin team"
+  owningbusinessunit: RecordReference businessunit {businessunit} "Test Org"
+  owningteam: RecordReference team {team} "Store twin team"
+  primaryentity: String "account"
+  rank: Int32 3
+  runas: ChoiceValue 1
+  scope: ChoiceValue 4
+  statecode: ChoiceValue 0
+  statuscode: ChoiceValue 1
+  subprocess: Boolean false
+  syncworkflowlogonfailure: Boolean false
+  triggeroncreate: Boolean true
+  triggerondelete: Boolean false
+  type: ChoiceValue 1
+  versionnumber: Int64 {version}
+  workflowid: Guid {draft}
+  xaml: String sha256:db1cdb9b1ce2a163de470bde573fd6aac4d3bdc50668b381b015bd446e8ee4fd (3731 chars)
+audit on {draft}:
+  action 13 operation 2 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"ownerid":{"$lookup":{"id":"{seconduser}","logicalName":"systemuser","name":"crg user"}}},"new":{"ownerid":{"$lookup":{"id":"{team}","logicalName":"team","name":"Store twin team"}}}}
+=== delete the business rule (its triggers and its activation go with it) ===
+calls:
+  ExecuteCoreAsync Delete
+    Target: RecordReference workflow {rule}
+    caller internal, nested none, server values none
+done
+workflow {rule}: none
+audit on {rule}:
+  action 3 operation 3 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Store twin rule","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":0},"statuscode":{"$option":1},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":1},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"},"new":{}}
+audit on {trigger1}:
+  action 3 operation 3 objecttypecode processtrigger userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"controlname":"lastname","controltype":{"$option":1},"event":"save","methodid":{"$guid":"{id1}"},"pipelinestage":{"$option":20},"primaryentitytypecode":"contact","processid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"scope":{"$option":2},"statecode":{"$option":0},"statuscode":{"$option":1}},"new":{}}
+workflow {ruleactivation}: none
+audit on {ruleactivation}:
+  action 3 operation 3 objecttypecode workflow userid {system} callinguserid null createdon {date}
+    attributemask: null
+    changedata: {"v":1,"old":{"asyncautodelete":false,"category":{"$option":2},"iscustomizable":true,"ismanaged":false,"istransacted":true,"mode":{"$option":1},"name":"Store twin rule activation","ondemand":false,"ownerid":{"$lookup":{"id":"{system}","logicalName":"systemuser","name":"SYSTEM"}},"parentworkflowid":{"$lookup":{"id":"{rule}","logicalName":"workflow","name":"Store twin rule"}},"primaryentity":"contact","rank":0,"runas":{"$option":1},"scope":{"$option":4},"statecode":{"$option":1},"statuscode":{"$option":2},"subprocess":false,"syncworkflowlogonfailure":false,"triggeroncreate":false,"triggerondelete":false,"type":{"$option":2},"xaml":"sha256:0cf1c046c889fe0f2ff7d4eb4279c6a1b76ae3e705d6d1db4c71b4c262ec9141 (6337 chars)"},"new":{}}

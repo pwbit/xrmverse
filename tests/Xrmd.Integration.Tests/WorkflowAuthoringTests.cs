@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -140,7 +141,7 @@ public sealed class WorkflowAuthoringTests(XrmdFixture fx) : IAsyncLifetime
         await using var cmd = TestSql.Command("SELECT COUNT(*) FROM data.workflow WHERE workflowid = @id", conn);
         cmd.Parameters.AddWithValue("@id", id);
         if (Convert.ToInt32(await cmd.ExecuteScalarAsync()) == 0) return null;
-        return WorkflowStore.FromEntity(await Admin.RetrieveAsync(S.Table, id, new ColumnSet(true)));
+        return WorkflowStore.FromRecord((await Admin.RetrieveAsync(S.Table, id, new ColumnSet(true))).ToModel());
     }
 
     private Task<object?> ScalarAsync(string sql, params (string Name, object Value)[] parameters) =>

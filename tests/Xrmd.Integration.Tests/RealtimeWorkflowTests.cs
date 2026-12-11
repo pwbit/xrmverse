@@ -10,6 +10,7 @@ using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 using Xrmd.TestSupport;
 using Xrmd.Workflows;
@@ -255,7 +256,7 @@ public sealed class RealtimeWorkflowTests(XrmdFixture fx) : IAsyncLifetime
         await GrantAsync(fx, user, false, ("prvCreateAccount", DepthMask.Global), ("prvReadAccount", DepthMask.Global));
         var asUser = ServiceFor(fx, objectId);
         var admin = await TestServices.CallerAsync(fx.App.Services, fx.AdminObjectId);
-        var owner = new EntityReference("systemuser", admin.UserId);
+        var owner = new RecordReference { LogicalName = "systemuser", Id = admin.UserId };
 
         // W7: runas 0 runs the steps as the workflow's owner.
         var byOwner = await ActivateAsync(Realtime(Name("As owner"), AccountTask("As owner"), "account") with
@@ -448,7 +449,7 @@ public sealed class RealtimeWorkflowTests(XrmdFixture fx) : IAsyncLifetime
             await GrantAsync(fx, user, false, ("prvReadAccount", DepthMask.Global));
         await ActivateAsync(Realtime(Name("Parent: child units"), AccountTask("Scoped"), "account") with
         {
-            TriggerOnCreate = true, CreateStage = 40, Scope = 3, OwnerId = new EntityReference("systemuser", workflowOwner),
+            TriggerOnCreate = true, CreateStage = 40, Scope = 3, OwnerId = new RecordReference { LogicalName = "systemuser", Id = workflowOwner },
         });
 
         await Admin.CreateAsync(new Entity("account") { ["name"] = Name("Child unit"), ["ownerid"] = new EntityReference("systemuser", inChild) });

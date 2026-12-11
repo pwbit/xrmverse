@@ -11,9 +11,9 @@ namespace Xrmd.Security;
 /// type keeps the SDK name it shows today ("got a Money", "not a EntityReference"): each model value type gives the simple name of its
 /// SDK counterpart (the set the SDK mirror converts), written here as a string literal; an array of one of them that name with
 /// <c>[]</c>; any other type its own <see cref="Type.Name"/>. Task 4 (ruling 3a): a text that prints the value itself prints it as the
-/// SDK object the caller sent did (<see cref="Text"/>).
+/// SDK object the caller sent did (<see cref="Text"/>). Public (S.2h1c, Decision 6), for the reads of the <c>workflow</c> row.
 /// </summary>
-internal static class SdkTypeNames
+public static class SdkTypeNames
 {
     /// <summary>The full name of the SDK counterpart of each model value type.</summary>
     private static readonly Dictionary<Type, string> FullNames = new()

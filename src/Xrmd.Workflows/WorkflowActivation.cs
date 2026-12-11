@@ -1,13 +1,12 @@
 using System.Data;
-using Microsoft.Crm.Sdk.Messages;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using Xrmd.Abstractions;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Computed;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
+using Xrmd.Model.Security;
 using Xrmd.Security;
 using Xrmd.Workflows.Actions;
 using Xrmd.Workflows.Xaml;
@@ -132,7 +131,8 @@ public sealed class WorkflowActivation(WorkflowStore store, SecurityGuard guard,
         ArgumentNullException.ThrowIfNull(s);
         ArgumentNullException.ThrowIfNull(caller);
         var row = await store.GetAsync(s, id, lockRow: true, ct) ?? throw XrmdFaultException.ObjectDoesNotExist(S.Table, id);
-        await guard.DemandAccessAsync(caller, new EntityReference(S.Table, id), AccessRights.WriteAccess, s, ct);
+        // The guard's model member (S.2h1c, Decision 5).
+        await guard.DemandAccessAsync(caller, new RecordReference { LogicalName = S.Table, Id = id }, AccessMask.WriteAccess, s, ct);
         if (row.Type != (int)S.Type.Definition)
             throw XrmdFaultException.InvalidArgument(
                 $"The process {id} is not a definition (type {row.Type}): only a definition (type 1) is activated or deactivated.");
@@ -189,35 +189,37 @@ public sealed class WorkflowActivation(WorkflowStore store, SecurityGuard guard,
     /// primary entity, the target of a lookup of it, or the table of an earlier create step. The same code refuses an update trigger
     /// listing such a column (Learn: a rollup column cannot be a workflow event; its changes are the system's).
     /// </summary>
+    /// <remarks>The tables are the store's published model tables (S.2h1c, Decision 5).</remarks>
     private void DemandNoRollupInWaits(WorkflowDefinition definition, WorkflowRow row)
     {
         // Learn: a rollup column cannot be used as a workflow event either. The update trigger's columns are of the primary table.
         if (row.TriggerOnUpdateAttributes is { } triggers && row.PrimaryEntity is { Length: > 0 } primaryTable
-            && metadata.GetEntity(primaryTable) is { } primaryEntity)
+            && metadata.GetTable(primaryTable) is { } primaryTableDefinition)
         {
-            var primaryColumns = Columns(primaryEntity);
+            var primaryColumns = Columns(primaryTableDefinition);
             foreach (var name in triggers.Split(',').Select(c => c.Trim()).Where(c => c.Length > 0))
                 if (primaryColumns.GetValueOrDefault(name) is { } column && RollupColumns.IsRollupValue(column, primaryColumns.GetValueOrDefault))
                     throw new XrmdFaultException(ErrorCodes.RollupOrCalcNotAllowedInWorkflowWaitCondition,
                         $"The process '{row.Name ?? row.Id.ToString()}' cannot be activated: its update trigger lists the rollup column " +
-                        $"'{primaryEntity.LogicalName}.{column.LogicalName}', whose changes start no process.", 400);
+                        $"'{primaryTableDefinition.LogicalName}.{column.LogicalName}', whose changes start no process.", 400);
         }
         foreach (var (step, record, attribute) in WorkflowValidator.WaitColumns(definition))
         {
             foreach (var table in TablesOf(definition, row, record))
             {
-                if (metadata.GetEntity(table) is not { } entity) continue;
-                var columns = Columns(entity);
+                if (metadata.GetTable(table) is not { } tableDefinition) continue;
+                var columns = Columns(tableDefinition);
                 if (columns.GetValueOrDefault(attribute) is { } column && RollupColumns.IsRollupValue(column, columns.GetValueOrDefault))
                     throw new XrmdFaultException(ErrorCodes.RollupOrCalcNotAllowedInWorkflowWaitCondition,
                         $"The process '{row.Name ?? row.Id.ToString()}' cannot be activated: the wait {step} reads the rollup column " +
-                        $"'{entity.LogicalName}.{column.LogicalName}', which a wait condition cannot use.", 400);
+                        $"'{tableDefinition.LogicalName}.{column.LogicalName}', which a wait condition cannot use.", 400);
             }
         }
     }
 
-    private static Dictionary<string, AttributeMetadata> Columns(EntityMetadata entity) =>
-        (entity.Attributes ?? []).Where(a => a.LogicalName is not null).ToDictionary(a => a.LogicalName, StringComparer.OrdinalIgnoreCase);
+    /// <summary>The columns of <paramref name="table"/> by logical name, ignoring case (S.2h1c, Decision 5).</summary>
+    private static Dictionary<string, ColumnDefinition> Columns(TableDefinition table) =>
+        (table.Attributes ?? []).Where(a => a.LogicalName is not null).ToDictionary(a => a.LogicalName!, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The tables <paramref name="record"/> can be a row of in <paramref name="definition"/>.</summary>
     private IEnumerable<string> TablesOf(WorkflowDefinition definition, WorkflowRow row, RecordRef record)
@@ -227,7 +229,7 @@ public sealed class WorkflowActivation(WorkflowStore store, SecurityGuard guard,
             case RecordRef.Primary when row.PrimaryEntity is { Length: > 0 } primary:
                 return [primary];
             case RecordRef.Related related when row.PrimaryEntity is { Length: > 0 } primary
-                && metadata.GetEntity(primary)?.Attributes?.FirstOrDefault(a => a.LogicalName == related.LookupAttribute) is LookupAttributeMetadata lookup:
+                && metadata.GetTable(primary)?.Attributes?.FirstOrDefault(a => a.LogicalName == related.LookupAttribute) is LookupColumn lookup:
                 return lookup.Targets ?? [];
             case RecordRef.Created created:
                 return definition.Root.DepthFirst().OfType<CreateStep>().Where(c => c.Variable == created.Variable).Select(c => c.Entity).ToList();

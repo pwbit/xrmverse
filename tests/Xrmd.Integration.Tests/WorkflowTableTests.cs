@@ -10,9 +10,11 @@ using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline.Async;
 using Xrmd.Security;
 using Xrmd.TestSupport;
@@ -46,7 +48,7 @@ public sealed class WorkflowTableTests(XrmdFixture fx) : IAsyncLifetime
     {
         await using var scope = fx.App.Services.CreateAsyncScope();
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
-        await scope.ServiceProvider.GetRequiredService<WorkflowStore>().SaveAsync(new DataSession(conn, null), row, triggers, default);
+        await scope.ServiceProvider.GetRequiredService<WorkflowStore>().SaveAsync(new DataSession(conn, null), row, [.. triggers.Select(t => t.ToModel())], default);
         return row;
     }
 
@@ -433,7 +435,7 @@ public sealed class WorkflowTableTests(XrmdFixture fx) : IAsyncLifetime
         // privilege is needed.
         var row = await SaveAsync(WorkflowFixtures.Definition("realtime-create-update", $"Process {_run}") with
         {
-            OwnerId = new EntityReference("systemuser", user),
+            OwnerId = new RecordReference { LogicalName = "systemuser", Id = user },
         });
         var role = await CreateRoleAsync(fx, "Process reader " + _run, ("prvReadWorkflow", DepthMask.Global));
         await AssignRoleAsync(fx, user, role);

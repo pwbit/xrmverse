@@ -1,4 +1,4 @@
-using Microsoft.Xrm.Sdk;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Workflows;
 
@@ -82,7 +82,8 @@ public sealed record WorkflowRow
     public int StateCode { get; init; }
 
     /// <summary>The owner (a user or a team); <see cref="WorkflowStore"/> gives a new row without one to the SYSTEM user.</summary>
-    public EntityReference? OwnerId { get; init; }
+    /// <remarks>(S.2h1c, Decision 2): a model reference; its <c>LogicalName</c>, <c>Id</c> and <c>Name</c> carry what the SDK reference carried.</remarks>
+    public RecordReference? OwnerId { get; init; }
 
     /// <summary>The <c>owningbusinessunit</c> (read only: the core sets it from the owner); the scope of a trigger compares it (W5).</summary>
     public Guid? OwningBusinessUnitId { get; init; }

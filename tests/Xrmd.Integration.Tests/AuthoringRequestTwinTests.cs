@@ -7,11 +7,13 @@ using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Xrm.Sdk;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Abstractions.Storage;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Pipeline.Registration;
 using Xrmd.Security;
@@ -84,7 +86,7 @@ public sealed class AuthoringRequestTwinTests(XrmdFixture fx) : IAsyncLifetime
 
         // Auditing on for this test only (restored in DisposeAsync), so that the audit sections show what is written.
         var store = fx.App.Services.GetRequiredService<IMetadataStore>();
-        _workflowAudit = store.GetEntity(S.Table)?.IsAuditEnabled?.Value ?? false;
+        _workflowAudit = store.GetTable(S.Table)?.IsAuditEnabled?.Value ?? false;
         _organizationAudit = Convert.ToBoolean(await AuthoringTestHelper.ScalarAsync(fx, "SELECT isauditenabled FROM data.organization"),
             CultureInfo.InvariantCulture);
         await SetAuditAsync(organization: true, workflow: true);
@@ -244,7 +246,7 @@ public sealed class AuthoringRequestTwinTests(XrmdFixture fx) : IAsyncLifetime
         await LogLock.WaitAsync();
         try
         {
-            if (store.GetEntity(DumpLog) is not null) return;
+            if (store.GetTable(DumpLog) is not null) return;
             var log = new Microsoft.Xrm.Sdk.Metadata.EntityMetadata
             {
                 LogicalName = DumpLog, SchemaName = "pb_AuthTwinLog", OwnershipType = Microsoft.Xrm.Sdk.Metadata.OwnershipTypes.UserOwned,
@@ -490,7 +492,7 @@ public sealed class AuthoringRequestTwinTests(XrmdFixture fx) : IAsyncLifetime
         await using var scope = fx.App.Services.CreateAsyncScope();
         await using var conn = await TestProvider.OpenAsync(fx.ConnectionString);
         var core = scope.ServiceProvider.GetRequiredService<IPipelineCore>();
-        var row = await CoreSdkBoundary.RetrieveImageAsync(core, new EntityReference(S.Table, id), null, new DataSession(conn, null), default);
+        var row = (await core.RetrieveImageAsync(new RecordReference { LogicalName = S.Table, Id = id }, null, new DataSession(conn, null), default))?.ToSdk();
         if (row is null)
         {
             _file.Append("row: none\n");
