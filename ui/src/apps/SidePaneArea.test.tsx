@@ -299,4 +299,90 @@ describe('SidePaneArea', () => {
       expect(getComputedStyle(pane).bottom).toBe('0px');
     });
   });
+
+  it('docked_pane_has_no_tab_and_stays_while_collapsed', async () => {
+    ok('op_/agent.html');
+    ok('op_/chat.html');
+    const { store, container } = setup();
+    await act(async () => {
+      const chat = await store.api.createPane({ paneId: 'chat', title: 'Chat', docked: true, width: 440 });
+      void chat.navigate({ pageType: 'webresource', webresourceName: 'op_/chat.html' });
+      const agent = await store.api.createPane({ paneId: 'agent', title: 'Agent', canClose: false });
+      void agent.navigate({ pageType: 'webresource', webresourceName: 'op_/agent.html' });
+    });
+    expect(screen.queryByRole('button', { name: 'Chat' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Agent' })).toBeInTheDocument();
+    const chatFrame = await screen.findByTitle('Web resource op_/chat.html');
+    expect(await screen.findByTitle('Web resource op_/agent.html')).toBeVisible();
+    // The docked pane is drawn left of the selected one.
+    const ids = [...container.querySelectorAll('[data-pane-id]')].map((e) => e.getAttribute('data-pane-id'));
+    expect(ids).toEqual(['chat', 'agent']);
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse side panes' }));
+    expect(screen.queryByTitle('Web resource op_/agent.html')).toBeNull();
+    expect(screen.getByTitle('Web resource op_/chat.html')).toBe(chatFrame);
+    expect(chatFrame).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Expand side panes' }));
+    expect(await screen.findByTitle('Web resource op_/agent.html')).toBeVisible();
+    expect(screen.getByTitle('Web resource op_/chat.html')).toBe(chatFrame);
+  });
+
+  it('hidden_docked_pane_mounts_nothing', async () => {
+    ok('op_/chat.html');
+    const { store, container } = setup();
+    let chat!: Awaited<ReturnType<typeof store.api.createPane>>;
+    await act(async () => {
+      await store.api.createPane({ paneId: 'agent', title: 'Agent' });
+      chat = await store.api.createPane({ paneId: 'chat', docked: true, hidden: true });
+      void chat.navigate({ pageType: 'webresource', webresourceName: 'op_/chat.html' });
+    });
+    expect(container.querySelector('[data-pane-id="chat"]')).toBeNull();
+    act(() => {
+      chat.hidden = false;
+    });
+    expect(await screen.findByTitle('Web resource op_/chat.html')).toBeVisible();
+  });
+
+  it('docked_pane_alone_draws_no_strip', async () => {
+    ok('op_/chat.html');
+    const { store } = setup();
+    await act(async () => {
+      const chat = await store.api.createPane({ paneId: 'chat', docked: true });
+      void chat.navigate({ pageType: 'webresource', webresourceName: 'op_/chat.html' });
+    });
+    expect(await screen.findByTitle('Web resource op_/chat.html')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Collapse side panes' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Expand side panes' })).toBeNull();
+  });
+
+  it('docked_width_leaves_room_for_the_selected_pane_and_the_main_area', async () => {
+    vi.stubGlobal('innerWidth', 1400);
+    const { store, container } = setup();
+    await act(async () => {
+      await store.api.createPane({ paneId: 'chat', docked: true, width: 900 });
+      await store.api.createPane({ paneId: 'agent', width: 360 });
+    });
+    const width = (id: string) => (container.querySelector(`[data-pane-id="${id}"]`) as HTMLElement | null)?.style.width;
+    expect(width('agent')).toBe('360px');
+    // 1400 - 320 reserved for the page - 360 of the agent pane.
+    expect(width('chat')).toBe('720px');
+    act(() => {
+      store.api.state = 0;
+    });
+    expect(width('chat')).toBe('900px');
+  });
+
+  it('docked_pane_on_a_narrow_screen_shows_only_while_collapsed', async () => {
+    mockNarrow(true);
+    const { store, container } = setup();
+    await act(async () => {
+      await store.api.createPane({ paneId: 'chat', docked: true });
+      await store.api.createPane({ paneId: 'agent' });
+    });
+    const chat = () => container.querySelector('[data-pane-id="chat"]') as HTMLElement;
+    expect(chat()).not.toBeVisible();
+    act(() => {
+      store.api.state = 0;
+    });
+    expect(chat()).toBeVisible();
+  });
 });

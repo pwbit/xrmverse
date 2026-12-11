@@ -1483,9 +1483,10 @@ configures them.
 | `isSelected` | boolean | `true` | Selects the new pane and expands the strip; `false` adds it without switching. |
 | `hidden` | boolean | `false` | Keeps the pane but hides its tab and content. |
 | `alwaysRender` | boolean | `false` | Keeps the content mounted while another pane is selected or the strip is collapsed. |
+| `docked` | boolean | `false` | Makes a [docked pane](#docked-panes): drawn left of the selected pane, without a tab, and kept open while the strip is collapsed. Set at creation only. |
 | `keepBadgeOnSelect` | boolean | `false` | Selecting the pane does not clear its badge. |
 
-A `SidePane` has the options above as read and write properties (`paneId` is read-only), plus:
+A `SidePane` has the options above as read and write properties (`paneId` and `docked` are read-only), plus:
 
 | Member | Behavior |
 |---|---|
@@ -1495,6 +1496,33 @@ A `SidePane` has the options above as read and write properties (`paneId` is rea
 | `close()` | Removes the pane, also when `canClose` is `false` (the flag only governs the user's close button). |
 
 Panes are ordered with the ones that have `canClose: false` first, then the others, each group in creation order.
+
+#### Docked panes
+
+A pane created with `docked: true` is a column that sits next to the side panes but does not follow the strip, for
+example a chat beside an agent console: collapsing the strip closes the console and leaves the chat open.
+
+- It is drawn left of the selected pane, or left of the strip while the strip is collapsed. Several docked panes are
+  drawn in display order, from left to right.
+- It has no tab in the strip, and a docked pane alone draws no strip.
+- It is never selected: `isSelected` is ignored, `select()` does nothing, `getSelectedPane()` never returns it, and
+  closing the selected pane never selects it.
+- Its content stays mounted whatever `state` is; show and hide it with `hidden` (a hidden docked pane mounts nothing).
+- Its `width` is drawn as `max(300, min(width, viewport − 320 − used))`, where `used` is the width of the panes on its
+  right. A web resource can offer its own drag handle by writing `width`.
+- Under the narrow breakpoint it overlays the main area only while no pane is expanded.
+
+```js
+const chat = await XrmVerse.App.sidePanes.createPane({
+  paneId: "chat",
+  docked: true,
+  hideHeader: true,
+  canClose: false,
+  width: 440,
+});
+await chat.navigate({ pageType: "webresource", webresourceName: "xrmv_/chat/index.html" });
+chat.hidden = true; // when the page no longer needs it
+```
 
 Notification fields:
 
@@ -1704,7 +1732,8 @@ for xrmverse environments: importing them into Dataverse is not a goal (see
   draws another app frame, so every pane's IFrame, `alwaysRender` ones too, is created again and loses its state. A save
   that keeps the look (colour scheme, language) keeps them.
 - **Panes are not restored after a browser reload.** The OnLoad handlers create them again when the app opens.
-- **No drag to resize a pane.** The width is the option, clamped as above.
+- **No drag to resize a pane in the shell.** The width is the option, clamped as above; a pane's own web resource can
+  offer a drag handle that writes `width`.
 - **Icons are web resources.** `imageSrc` takes no URL: the shell makes no outbound request for it.
 - **Handlers run once per app open, with a 10 second wait each.** A handler that needs more time keeps running, but its
   outcome is ignored and a notification says so.

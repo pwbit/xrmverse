@@ -220,4 +220,41 @@ describe('createSidePanes', () => {
     await s.api.createPane();
     expect(s.snapshot()).toBe(s.snapshot());
   });
+
+  describe('docked panes', () => {
+    it('are never selected and do not change the strip state', async () => {
+      const s = createSidePanes();
+      const d = await s.api.createPane({ paneId: 'chat', docked: true });
+      expect(d.docked).toBe(true);
+      expect(s.api.state).toBe(0);
+      expect(s.api.getSelectedPane()).toBeUndefined();
+      d.select();
+      expect(s.api.state).toBe(0);
+      expect(s.api.getSelectedPane()).toBeUndefined();
+      const a = await s.api.createPane({ paneId: 'agent', canClose: false });
+      expect(s.api.getSelectedPane()).toBe(a);
+      d.select();
+      expect(s.api.getSelectedPane()).toBe(a);
+      expect(s.snapshot().panes.find((p) => p.paneId === 'chat')?.docked).toBe(true);
+      expect(s.snapshot().panes.find((p) => p.paneId === 'agent')?.docked).toBe(false);
+    });
+
+    it('closing the selected pane never falls back to a docked one', async () => {
+      const s = createSidePanes();
+      await s.api.createPane({ paneId: 'chat', docked: true, canClose: false });
+      const a = await s.api.createPane({ paneId: 'a' });
+      a.close();
+      expect(s.api.getSelectedPane()).toBeUndefined();
+    });
+
+    it('docked is set at creation only and must be a boolean', async () => {
+      const s = createSidePanes();
+      await expect(s.api.createPane({ docked: 'yes' })).rejects.toThrow(TypeError);
+      const p = await s.api.createPane({ isSelected: false });
+      expect(() => {
+        (p as { docked: unknown }).docked = true;
+      }).toThrow(TypeError);
+      expect(p.docked).toBe(false);
+    });
+  });
 });

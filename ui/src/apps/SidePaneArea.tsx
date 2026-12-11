@@ -12,8 +12,12 @@ const MIN_WIDTH = 300;
 /** Space that stays for the main area when a pane is drawn beside it. */
 const MAIN_RESERVE = 320;
 
-/** The drawn width of a pane: `max(300, min(width, viewport - 320))`. */
-export const drawnWidth = (width: number, viewport: number): number => Math.max(MIN_WIDTH, Math.min(width, viewport - MAIN_RESERVE));
+/**
+ * The drawn width of a pane: `max(300, min(width, viewport - 320 - used))`, where `used` is the width already taken by the
+ * panes drawn on its right (for a docked pane: the selected pane and the docked panes between them).
+ */
+export const drawnWidth = (width: number, viewport: number, used = 0): number =>
+  Math.max(MIN_WIDTH, Math.min(width, viewport - MAIN_RESERVE - used));
 
 const useStyles = makeStyles({
   // Sticky at the top of the viewport while the page scrolls; its height is set by `useFitViewport`. Also the containing block
@@ -152,8 +156,10 @@ function useFitViewport(el: HTMLElement | null) {
 }
 
 /**
- * The side pane area on the right of the main area: a tab strip (one icon per visible pane) and the selected pane. Without
- * panes nothing is drawn. Under the narrow breakpoint an expanded pane overlays the main area instead of shrinking it.
+ * The side pane area on the right of the main area: a tab strip (one icon per visible pane that is not docked), the selected
+ * pane, and on its left the docked panes, which stay drawn while the strip is collapsed. Without visible panes nothing is
+ * drawn. Under the narrow breakpoint an expanded pane overlays the main area instead of shrinking it; a docked pane overlays
+ * it only while no pane is expanded.
  */
 export function SidePaneArea({ store }: { store: SidePaneStore }) {
   const styles = useStyles();
@@ -169,12 +175,31 @@ export function SidePaneArea({ store }: { store: SidePaneStore }) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   useFitViewport(root);
   const visible = snap.panes.filter((p) => !p.hidden);
+  const tabs = visible.filter((p) => !p.docked);
   const expanded = snap.state === 1;
-  const selected = visible.find((p) => p.paneId === snap.selectedId);
+  const selected = tabs.find((p) => p.paneId === snap.selectedId);
   const shownId = expanded ? selected?.paneId : undefined;
-  // Content mounts only for the shown pane, or with `alwaysRender` (which survives another selection and a collapse); a
-  // hidden pane mounts nothing.
-  const mounted = (p: PaneSnapshotItem) => !p.hidden && (p.paneId === shownId || p.alwaysRender);
+  // Content mounts only for the shown pane, a docked pane, or with `alwaysRender` (which survives another selection and a
+  // collapse); a hidden pane mounts nothing.
+  const mounted = (p: PaneSnapshotItem) => !p.hidden && (p.paneId === shownId || p.docked || p.alwaysRender);
+  // A docked pane shows whatever the strip state; on a narrow screen only while no pane is expanded over the main area.
+  const isShown = (p: PaneSnapshotItem) => (p.docked ? !narrow || shownId === undefined : p.paneId === shownId);
+  const stripWidth = tabs.length > 0 ? STRIP_WIDTH : 0;
+  // Widths laid out from the right: the selected pane first, then the docked panes, nearest first.
+  const widths = new Map<string, number>();
+  if (!narrow) {
+    let used = 0;
+    if (selected && shownId !== undefined) {
+      used = drawnWidth(selected.width, viewport);
+      widths.set(selected.paneId, used);
+    }
+    for (const p of [...visible].reverse()) {
+      if (!p.docked) continue;
+      const w = drawnWidth(p.width, viewport, used);
+      widths.set(p.paneId, w);
+      used += w;
+    }
+  }
   // The panes with content that is not mounted still run the web resource check, so their `navigate` settles.
   const checks = snap.panes
     .filter((p) => p.content !== undefined && !mounted(p))
@@ -183,16 +208,18 @@ export function SidePaneArea({ store }: { store: SidePaneStore }) {
   return (
     <div ref={setRoot} className={styles.root} role="region" aria-label={t('apps.sidePanes.label')}>
       {checks}
-      {snap.panes.map((p) => {
-        const shown = p.paneId === shownId;
+      {/* Docked panes first, so they are drawn left of the selected pane. */}
+      {[...snap.panes.filter((p) => p.docked), ...snap.panes.filter((p) => !p.docked)].map((p) => {
+        const shown = isShown(p);
         if (!mounted(p)) return null;
-        const width = narrow ? viewport - STRIP_WIDTH : drawnWidth(p.width, viewport);
+        const width = narrow ? viewport - stripWidth : (widths.get(p.paneId) ?? drawnWidth(p.width, viewport));
         return (
           <div
             key={p.paneId}
             data-pane-id={p.paneId}
+            data-docked={p.docked || undefined}
             className={mergeClasses(styles.content, narrow && styles.overlay, !shown && styles.gone)}
-            style={narrow ? { width: `${width}px`, right: `${STRIP_WIDTH}px` } : { width: `${width}px` }}
+            style={narrow ? { width: `${width}px`, right: `${stripWidth}px` } : { width: `${width}px` }}
           >
             {!p.hideHeader && (
               <div className={styles.header}>
@@ -212,34 +239,36 @@ export function SidePaneArea({ store }: { store: SidePaneStore }) {
           </div>
         );
       })}
-      <div className={styles.strip}>
-        <Button
-          appearance="subtle"
-          size="small"
-          icon={expanded ? <ChevronRightRegular /> : <ChevronLeftRegular />}
-          aria-label={expanded ? t('apps.sidePanes.collapse') : t('apps.sidePanes.expand')}
-          aria-expanded={expanded}
-          onClick={() => {
-            store.api.state = expanded ? 0 : 1;
-          }}
-        />
-        {visible.map((p) => (
-          <Tooltip key={p.paneId} content={p.title} relationship="label" positioning="before">
-            <Button
-              appearance="subtle"
-              size="small"
-              className={mergeClasses(styles.tab, expanded && p.paneId === selected?.paneId && styles.tabSelected)}
-              aria-pressed={expanded && p.paneId === selected?.paneId}
-              icon={
-                p.imageSrc ? <img className={styles.tabImage} src={webResourceUrl(p.imageSrc.slice('WebResources/'.length))} alt="" /> : <PanelRightRegular />
-              }
-              onClick={() => store.api.getPane(p.paneId)?.select()}
-            >
-              <PaneBadge badge={p.badge} className={styles.badge} />
-            </Button>
-          </Tooltip>
-        ))}
-      </div>
+      {tabs.length > 0 && (
+        <div className={styles.strip}>
+          <Button
+            appearance="subtle"
+            size="small"
+            icon={expanded ? <ChevronRightRegular /> : <ChevronLeftRegular />}
+            aria-label={expanded ? t('apps.sidePanes.collapse') : t('apps.sidePanes.expand')}
+            aria-expanded={expanded}
+            onClick={() => {
+              store.api.state = expanded ? 0 : 1;
+            }}
+          />
+          {tabs.map((p) => (
+            <Tooltip key={p.paneId} content={p.title} relationship="label" positioning="before">
+              <Button
+                appearance="subtle"
+                size="small"
+                className={mergeClasses(styles.tab, expanded && p.paneId === selected?.paneId && styles.tabSelected)}
+                aria-pressed={expanded && p.paneId === selected?.paneId}
+                icon={
+                  p.imageSrc ? <img className={styles.tabImage} src={webResourceUrl(p.imageSrc.slice('WebResources/'.length))} alt="" /> : <PanelRightRegular />
+                }
+                onClick={() => store.api.getPane(p.paneId)?.select()}
+              >
+                <PaneBadge badge={p.badge} className={styles.badge} />
+              </Button>
+            </Tooltip>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

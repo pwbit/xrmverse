@@ -17,6 +17,8 @@ export interface PaneSnapshotItem {
   hideHeader: boolean;
   hidden: boolean;
   alwaysRender: boolean;
+  /** Drawn left of the selected pane, without a tab, and kept open while the strip is collapsed. */
+  docked: boolean;
   /** `false` none, `true` a dot, a number 1-99 a count, `'99+'` above. */
   badge: boolean | number | '99+';
   content?: SidePaneContent;
@@ -41,6 +43,8 @@ export interface SidePane {
   hideHeader: boolean;
   hidden: boolean;
   alwaysRender: boolean;
+  /** Set at creation only. */
+  readonly docked: boolean;
   keepBadgeOnSelect: boolean;
   badge: boolean | number | null;
   navigate(pageInput: unknown): Promise<void>;
@@ -85,6 +89,7 @@ interface PaneData {
   hideHeader: boolean;
   hidden: boolean;
   alwaysRender: boolean;
+  docked: boolean;
   keepBadgeOnSelect: boolean;
   badge: boolean | number;
   content?: SidePaneContent;
@@ -156,7 +161,9 @@ export function createSidePanes(): SidePaneStore {
     else pending.resolve();
   };
 
+  /** A docked pane is never selected: it has no tab and shows whatever the strip state. */
   const select = (p: PaneData) => {
+    if (p.docked) return;
     selectedId = p.paneId;
     state = 1;
     if (!p.keepBadgeOnSelect) p.badge = false;
@@ -169,7 +176,7 @@ export function createSidePanes(): SidePaneStore {
     panes.delete(p.paneId);
     handles.delete(p.paneId);
     settle(p);
-    if (selectedId === p.paneId) selectedId = ordered().find((x) => !x.hidden)?.paneId;
+    if (selectedId === p.paneId) selectedId = ordered().find((x) => !x.hidden && !x.docked)?.paneId;
     emit();
   };
 
@@ -225,6 +232,9 @@ export function createSidePanes(): SidePaneStore {
     },
     set alwaysRender(v) {
       set(p, 'alwaysRender', requireBool('alwaysRender', v));
+    },
+    get docked() {
+      return p.docked;
     },
     get keepBadgeOnSelect() {
       return p.keepBadgeOnSelect;
@@ -301,6 +311,7 @@ export function createSidePanes(): SidePaneStore {
         hideHeader: opt('hideHeader', (v) => requireBool('hideHeader', v), false),
         hidden: opt('hidden', (v) => requireBool('hidden', v), false),
         alwaysRender: opt('alwaysRender', (v) => requireBool('alwaysRender', v), false),
+        docked: opt('docked', (v) => requireBool('docked', v), false),
         keepBadgeOnSelect: opt('keepBadgeOnSelect', (v) => requireBool('keepBadgeOnSelect', v), false),
         badge: false,
         contentKey: 0,
@@ -312,7 +323,7 @@ export function createSidePanes(): SidePaneStore {
       panes.set(paneId, p);
       const handle = handleOf(p);
       handles.set(paneId, handle);
-      if (isSelected) select(p);
+      if (isSelected && !p.docked) select(p);
       else emit();
       return handle;
     },
@@ -336,6 +347,7 @@ export function createSidePanes(): SidePaneStore {
           hideHeader: p.hideHeader,
           hidden: p.hidden,
           alwaysRender: p.alwaysRender,
+          docked: p.docked,
           badge: typeof p.badge === 'number' && p.badge > 99 ? '99+' : p.badge,
           content: p.content,
           contentKey: p.contentKey,
