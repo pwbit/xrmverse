@@ -69,6 +69,7 @@ jobs:
           name: xrmd-sbom
           path: sbom/*
           if-no-files-found: error
+          retention-days: 1   # consumed in this run; the release keeps the files (Actions storage quota)
 
   publish:
     name: publish ${{ matrix.rid }}
@@ -117,6 +118,7 @@ jobs:
           name: xrmd-${{ matrix.rid }}
           path: dist/*
           if-no-files-found: error
+          retention-days: 1   # consumed in this run; the release keeps the files (Actions storage quota)
 
   pack:
     name: pack dotnet tool
@@ -138,6 +140,7 @@ jobs:
           name: xrmd-nupkg
           path: nupkg/*.nupkg
           if-no-files-found: error
+          retention-days: 1   # consumed in this run; the release keeps the files (Actions storage quota)
 
   # The server image ghcr.io/pwbit/xrmd:<version> and its offline archive. Built and scanned on every run;
   # pushed and signed only on a v* tag. Only this job may write packages or request an OIDC token (keyless signing).
@@ -220,6 +223,7 @@ jobs:
           name: server-image
           path: dist/*
           if-no-files-found: error
+          retention-days: 1   # consumed in this run; the release keeps the files (Actions storage quota)
       - uses: sigstore/cosign-installer@v3
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         with:
