@@ -5,7 +5,8 @@ using Xrmd.Core.ActivityRollup;
 
 namespace Xrmd.Core.Tests.ActivityRollup;
 
-/// <summary>X.19a task 4: the activity rollup cursor (a keyset position bound to the request and the caller, one hour long).</summary>
+/// <summary>X.19a task 4: the activity rollup cursor (a keyset position bound to the request and the caller, one hour long); X.19b task 1:
+/// the binding covers the order and the filter.</summary>
 public sealed class RollupCursorTests
 {
     private sealed class Clock(DateTimeOffset now) : TimeProvider
@@ -21,9 +22,9 @@ public sealed class RollupCursorTests
         new(new DateTime(2026, 12, 12, 8, 30, 15, DateTimeKind.Utc).AddTicks(1234567), Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"));
 
     private static RollupCursorBinding Binding(Guid? user = null, string profile = "p", RollupMode mode = RollupMode.Related,
-        string[]? types = null, DateTimeOffset? from = null, int pageSize = 5) =>
+        string[]? types = null, DateTimeOffset? from = null, int pageSize = 5, string order = "modifiedon desc", string filterHash = "") =>
         new(user ?? Guid.Parse("11111111-2222-3333-4444-555555555555"), "account", Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"),
-            profile, "abc123", mode, types ?? ["email", "task"], from, null, pageSize);
+            profile, "abc123", mode, types ?? ["email", "task"], from, null, pageSize, order, filterHash);
 
     private static string ToBase64Url(string json) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes(json)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
@@ -43,7 +44,7 @@ public sealed class RollupCursorTests
         cursor.Should().NotContain("=").And.NotContain("+").And.NotContain("/");
         RollupCursor.TryDecode(cursor, Binding(), clock, out var decoded).Should().BeTrue();
         decoded.Should().Be(Position);
-        decoded.ModifiedOn.Kind.Should().Be(DateTimeKind.Utc);
+        decoded.OrderValue.Kind.Should().Be(DateTimeKind.Utc);
     }
 
     [Fact]
@@ -70,7 +71,19 @@ public sealed class RollupCursorTests
             (Binding() with { RootId = Guid.NewGuid() }).Hash(), (Binding() with { RootTable = "contact" }).Hash(),
             (Binding() with { ProfileHash = "other" }).Hash(), (Binding() with { ModifiedTo = Start }).Hash(),
             (Binding() with { Profile = null, ProfileHash = null }).Hash(),
+            Binding(order: "modifiedon asc").Hash(), Binding(order: "scheduledend asc").Hash(),
+            Binding(filterHash: RollupFilter.Hash("<filter/>")).Hash(),
         }.Should().OnlyHaveUniqueItems().And.NotContain(hash);
+    }
+
+    /// <summary>X.19b task 1: the filter is bound by the lowercase hex SHA-256 of its UTF-8 text; no filter is the empty string.</summary>
+    [Fact]
+    public void Filter_hash_is_sha256_of_the_text()
+    {
+        RollupFilter.Hash(null).Should().Be("");
+        RollupFilter.Hash("<filter/>").Should().Be(
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes("<filter/>"))));
+        RollupFilter.Hash("<filter />").Should().NotBe(RollupFilter.Hash("<filter/>"));
     }
 
     [Fact]
@@ -80,6 +93,8 @@ public sealed class RollupCursorTests
         var cursor = RollupCursor.Encode(Position, Binding(), clock);
         RollupCursor.TryDecode(cursor, Binding(user: Guid.NewGuid()), clock, out _).Should().BeFalse();
         RollupCursor.TryDecode(cursor, Binding(types: ["email"]), clock, out _).Should().BeFalse();
+        RollupCursor.TryDecode(cursor, Binding(order: "modifiedon asc"), clock, out _).Should().BeFalse();
+        RollupCursor.TryDecode(cursor, Binding(filterHash: RollupFilter.Hash("<filter/>")), clock, out _).Should().BeFalse();
     }
 
     [Fact]

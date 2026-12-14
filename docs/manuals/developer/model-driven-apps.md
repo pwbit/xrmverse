@@ -1346,6 +1346,48 @@ xrmverse's own (React and Fluent UI): it does not look like Power Apps' one.
 The timeline refreshes after a change made from it. As on Learn, it does not refresh by itself for a change made
 elsewhere: use Refresh, or a script.
 
+### Related activities in the timeline
+
+A timeline can also list the activities of the records a rollup profile reaches (see
+[Activity rollup](activities.md#activity-rollup)). It uses the action `xrmverse_RetrieveActivityRollup` for the
+activities, the overdue group and the activity counts, so it reads as the signed-in user.
+
+**Setting it up.** In the form designer, select the timeline and fill the two properties (stored as two parameters of the
+timeline's control in the form XML):
+
+| Parameter | Meaning |
+|---|---|
+| `xrmverse_RollupProfile` | The name of the profile (case-sensitive; it must be listed in the setting `xrmverse_ActivityRollupProfiles` and be for the form's table). Empty or absent: no rollup, the timeline is as before. |
+| `xrmverse_RollupMode` | `Related` (the default) or `Extended` (any case). Any other value gives `Related`. The profile must allow the mode. |
+
+**What the user sees.**
+
+- The switch **Include related activities** under the toolbar, **on** by default. It is not remembered: every visit to the
+  form (every new timeline control) starts with it on, whatever the user chose last time. Off, the timeline reads exactly
+  the direct queries.
+- A related activity (one regarding another record than the form's) shows **Regarding: name** under its title; the name
+  opens that record, in a side pane in an app, as the form's other record links do. Activities of the record itself show
+  no such line.
+- When the profile's `maxRelatedRecords` stopped the walk, a notice says "Some related records are not included: the
+  profile's limit was reached."
+- When the action answers an error (unknown profile, a mode the profile does not allow, a profile for another table, an
+  invalid profile), the timeline shows it as "The timeline cannot be shown: {reason}" with a button **Turn off related
+  activities**. There is never a silent fallback to the direct activities: the user decides.
+- When only the counts fail (for example the aggregate limit of 50,000 rows), the list and the Due group are still shown;
+  a warning above them says "The activity counts cannot be shown: {reason}." with the same button **Turn off related
+  activities**, and the chips and the filter pane show no numbers.
+- "Load more" continues with the action's cursor. A cursor lives one hour: when it has expired, the timeline reads the first
+  page again and shows it in place of the list, without a message.
+- **Notes and posts stay direct**: they are the notes and posts of the record itself, whatever the switch says.
+- The sort, the search, the chips, the filters and their counts apply to the related activities as to the direct ones.
+- With the overdue group on (`xrmverse_TimelineGroupByDate`), the Due group shows at most the smaller of 50 and the
+  profile's `maxPageSize` overdue activities, earliest due first.
+
+**Profile limits.** The timeline reads pages of 10, so a profile used by a timeline needs a `maxPageSize` of at least 10;
+with a smaller one the action answers "PageSize must be between 1 and {max}." and the timeline shows that error (with the
+switch to turn it off). Counts are read as aggregates, in a call of their own, so a record whose related activities exceed 50,000
+rows shows the list without counts and the action's aggregate error as a warning, never partial counts. See [Known issues](../../known-issues.md).
+
 ### Timeline in the Client API
 
 `formContext.getControl("notescontrol")` (or the control's own name) is a timeline wall control:
@@ -2169,10 +2211,9 @@ None of these is silent: each is refused with an explicit error or stated here.
 - **Errors of Reply and Delete** show above the list, not inside the reply box.
 - **The @ list searches the full name and the email address.** xrmverse's `systemuser` has no `firstname` or
   `lastname` column, so a user is found by the start of the full name, of a later word of it, or of the email address.
-- **Activity rollup** (Extended or Related, for accounts and contacts) is not applied: the timeline lists only the
-  activities whose Regarding is the record (Direct), until the timeline uses the action. The action
-  `xrmverse_RetrieveActivityRollup` already returns the activities of related records (see
-  [Activity rollup](activities.md#activity-rollup)).
+- **Activity rollup** is shown only for a timeline whose form names a profile (see
+  [Related activities](#related-activities-in-the-timeline)); without one the timeline lists the activities whose
+  Regarding is the record. Notes and posts are never rolled up.
 - **Card forms and the sort date column** are not read: every item uses xrmverse's own card, and the sort is by
   `modifiedon` for activities and notes.
 - **Pin and unpin** are not offered.

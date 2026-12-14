@@ -1,5 +1,5 @@
-import { Badge, Button, Card, makeStyles, mergeClasses, Text, tokens, Tooltip } from '@fluentui/react-components';
-import type { ReactNode } from 'react';
+import { Badge, Button, Card, Link, makeStyles, mergeClasses, Text, tokens, Tooltip } from '@fluentui/react-components';
+import type { MouseEvent, ReactNode } from 'react';
 import type { TimelineItem } from '../../../../apps/record/timeline/timelineQuery';
 import type { PcfFormatting } from '../../../../pcf/formatting';
 import { t } from '../../../../shell/i18n/t';
@@ -98,6 +98,36 @@ export interface TimelineItemRowProps {
   footer?: ReactNode;
   /** The overlay's timeline restyle; absent, the classic look. */
   look?: TimelineAppearance;
+  /**
+   * X.19b: a related activity (read through the rollup action, regarding a record other than the form's): its regarding
+   * record, shown as "Regarding: {name}" with a link (`href`, opened by `onOpen`) when the record's table is known.
+   */
+  regarding?: { name: string; href?: string; onOpen?: (event: MouseEvent<HTMLElement>) => void };
+}
+
+/** "Regarding: {name}", the name a link when the regarding record can be opened. */
+function RegardingLine({ name, href, onOpen }: NonNullable<TimelineItemRowProps['regarding']>) {
+  // The name's place in the sentence comes from the translation.
+  const [before = '', after = ''] = t('timeline.rollup.regarding', { name: '\u0000' }).split('\u0000');
+  return (
+    <Text size={200} data-testid="timeline-item-regarding">
+      {before}
+      {href && onOpen ? (
+        <Link
+          href={href}
+          onClick={(e) => {
+            e.preventDefault();
+            onOpen(e);
+          }}
+        >
+          {name}
+        </Link>
+      ) : (
+        name
+      )}
+      {after}
+    </Text>
+  );
 }
 
 /**
@@ -106,7 +136,7 @@ export interface TimelineItemRowProps {
  * attachment name and size. A post's title is its text and its owner its author; an auto or ActionHub post (`source` 1 or 3) shows "Auto post"
  * and a notice instead of its text, an XML whose format is not documented.
  */
-export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone, formatting, actions = {}, tabIndex, onFocus, onOpen, titleContent, titleLabel, footer, look }: TimelineItemRowProps) {
+export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone, formatting, actions = {}, tabIndex, onFocus, onOpen, titleContent, titleLabel, footer, look, regarding }: TimelineItemRowProps) {
   const styles = useStyles();
   const Icon = RECORD_TYPE_ICONS[item.table] ?? ActivityIcon;
   const modified = new Date(item.modifiedOn);
@@ -134,6 +164,7 @@ export function TimelineItemRow({ item, typeName, expanded, onToggle, now, zone,
         <Text size={200} className={styles.meta}>
           {[typeName, item.ownerName ?? item.authorName].filter(Boolean).join(' · ')}
         </Text>
+        {regarding && <RegardingLine {...regarding} />}
         {autoPost && (
           <Text size={200} className={styles.notice}>
             {t('record.timeline.post.autoNotice')}

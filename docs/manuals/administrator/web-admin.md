@@ -403,7 +403,8 @@ libraries or events.
 - **Timelines.** **Add timeline** (main forms only) adds a timeline at the end of the selected section, with no dialog: it
   spans the section's columns and 20 rows, hides its label (the timeline shows its own title) and gets a unique control
   name (`Timeline`, then `Timeline_2`…), as Dataverse writes it; a form can have more than one. Its settings are not
-  configured: it uses the default ones. It can be moved, widened and removed like any other cell.
+  configured, except the two properties of its activity rollup profile and mode (see
+  [Related activities in the timeline](../developer/model-driven-apps.md#related-activities-in-the-timeline)): it uses the default ones. It can be moved, widened and removed like any other cell.
 - **Custom controls.** A field cell offers, in **Custom control**, the installed custom (PCF) controls with a bound
   property of the column's type; a subgrid offers the dataset controls. A control whose manifest cannot be read, or that
   the apps could not run, is not offered. Each property of the manifest takes a column of a matching type (the first one

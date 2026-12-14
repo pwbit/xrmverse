@@ -167,7 +167,7 @@ describe('ControlProperties', { timeout: PAGE_TEST_TIMEOUT }, () => {
     ]);
   });
 
-  it.each([['Site (Web resource)', 'Web resource'], ['Timeline (Timeline)', 'Timeline']])('%s stays a read-only chip', async (name, kind) => {
+  it.each([['Site (Web resource)', 'Web resource']])('%s stays a read-only chip', async (name, kind) => {
     const user = userEvent.setup();
     installControls();
     openForm();
@@ -176,6 +176,38 @@ describe('ControlProperties', { timeout: PAGE_TEST_TIMEOUT }, () => {
     expect(within(panel).queryByRole('textbox')).not.toBeInTheDocument();
     // Only the cell's width (its column span) can change.
     expect(within(panel).getAllByRole('combobox')).toEqual([combo(panel, en['forms.props.width'])]);
+  });
+
+  it('edits and clears the rollup profile and mode of a timeline (X.19b)', async () => {
+    const user = userEvent.setup();
+    const calls = installControls();
+    openForm();
+    const panel = await select(user, 'Timeline (Timeline)');
+    const mode = combo(panel, en['forms.timeline.rollup.mode']);
+    expect(mode).toBeDisabled();
+    // The profile is written trimmed.
+    await user.type(within(panel).getByRole('textbox', { name: en['forms.timeline.rollup.profile'] }), '  Account activities ');
+    await user.selectOptions(combo(panel, en['forms.timeline.rollup.mode']), 'Extended');
+    const form = await saved(user, calls);
+    expect(paramsOf(controlById(form, 'notescontrol'))).toEqual([
+      ['xrmverse_RollupProfile', 'Account activities'],
+      ['xrmverse_RollupMode', 'Extended'],
+    ]);
+  });
+
+  it('a whitespace-only rollup profile writes no rollup parameter (X.19b)', async () => {
+    const user = userEvent.setup();
+    const calls = installControls();
+    openForm();
+    const panel = await select(user, 'Timeline (Timeline)');
+    await user.type(within(panel).getByRole('textbox', { name: en['forms.timeline.rollup.profile'] }), '   ');
+    // No profile: the mode stays unavailable.
+    expect(combo(panel, en['forms.timeline.rollup.mode'])).toBeDisabled();
+    await user.type(within(panel).getByRole('textbox', { name: en['forms.timeline.rollup.profile'] }), 'P');
+    await user.clear(within(panel).getByRole('textbox', { name: en['forms.timeline.rollup.profile'] }));
+    await user.type(within(panel).getByRole('textbox', { name: en['forms.timeline.rollup.profile'] }), '  ');
+    const form = await saved(user, calls);
+    expect(paramsOf(controlById(form, 'notescontrol'))).toEqual([]);
   });
 
   it.each([

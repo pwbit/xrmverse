@@ -6,7 +6,7 @@ import { childElements, parseXml } from '../../parsers/xml';
 import type { Cell, Control } from '../../model/form';
 import {
   addQuickView, addSubgrid, addTimeline, addWebResource, readControl, setControl, uniqueControlId, validPerPage, webResourceControlId, writeControl,
-  type QuickViewSpec, type SubgridSpec, type WebResourceSpec,
+  type QuickViewSpec, type SubgridSpec, type TimelineSpec, type WebResourceSpec,
 } from './formControls';
 import { readForm, writeForm, type DesignCell, type FormDesign } from './formDesign';
 import { formRow } from './formDesignTestSupport';
@@ -146,7 +146,7 @@ const WEB_RESOURCE: WebResourceSpec = {
 };
 
 describe('readControl', () => {
-  it('reads subgrid, quick view and web resource cells into specs; IFRAME and timeline cells keep none', () => {
+  it('reads subgrid, quick view, web resource and timeline cells into specs; an IFRAME keeps none', () => {
     const d = read();
     expect(cellById(d, '{a0000000-0000-0000-0000-000000000004}').control).toEqual({
       kind: 'subgrid', controlId: 'Contact', relationship: 'contact_customer_accounts', targetEntity: 'contact',
@@ -162,14 +162,15 @@ describe('readControl', () => {
     });
     expect(cellById(d, '{a0000000-0000-0000-0000-000000000007}')).toMatchObject({ kind: 'webresource' });
     expect(cellById(d, '{a0000000-0000-0000-0000-000000000007}').control).toBeUndefined();
-    expect(cellById(d, '{a0000000-0000-0000-0000-000000000008}').control).toBeUndefined();
+    expect(cellById(d, '{a0000000-0000-0000-0000-000000000008}').control).toEqual({
+      kind: 'timeline', controlId: 'notescontrol', profile: '', mode: 'Related',
+    });
     expect(cellById(d, '{a0000000-0000-0000-0000-000000000003}').control).toBeUndefined();
   });
 
-  it('returns undefined for an IFRAME, the timeline and an unknown control', () => {
+  it('returns undefined for an IFRAME and an unknown control', () => {
     const el = (xml: string) => parseXml(xml).documentElement;
     expect(readControl(el(`<control id="i" classid="${CLASS_ID.iframe}"/>`))).toBeUndefined();
-    expect(readControl(el(`<control id="t" classid="${CLASS_ID.timeline}"/>`))).toBeUndefined();
     expect(readControl(el('<control id="u" classid="{00000000-0000-0000-0000-000000000000}"/>'))).toBeUndefined();
     expect(readControl(el(`<control id="f" classid="${CLASS_ID.text}" datafieldname="name"/>`))).toBeUndefined();
   });
@@ -635,5 +636,60 @@ describe('writeControl', () => {
   it('validPerPage_takes_whole_numbers_from_1_to_250', () => {
     expect(['1', '4', '250', ' 25 '].map(validPerPage)).toEqual([true, true, true, true]);
     expect(['', '0', '251', '2.5', '-1', 'x'].map(validPerPage)).toEqual([false, false, false, false, false, false]);
+  });
+});
+
+describe('timeline rollup parameters (X.19b)', () => {
+  const TIMELINE = (params: string) => `<control id="t" classid="${CLASS_ID.timeline}">${params}</control>`;
+  const el = (xml: string) => parseXml(xml).documentElement;
+  const names = (c: Element) => Array.from(childElements(c, 'parameters')[0].children).map((p) => p.tagName);
+
+  it('designer_writes_and_clears_rollup', () => {
+    const doc = parseXml('<form/>');
+    const control = el(TIMELINE('<parameters><RecordsPerPage>5</RecordsPerPage></parameters>'));
+    const before = readControl(control)!;
+    expect(before).toEqual({ kind: 'timeline', controlId: 't', profile: '', mode: 'Related' });
+    const withProfile = { kind: 'timeline', controlId: 't', profile: 'Account activities', mode: 'Extended' } as const;
+    writeControl(doc, control, withProfile, before);
+    expect(readControl(control)).toEqual(withProfile);
+    expect(names(control)).toEqual(['RecordsPerPage', 'xrmverse_RollupProfile', 'xrmverse_RollupMode']);
+    // An empty profile removes both parameters and leaves the others.
+    writeControl(doc, control, { ...withProfile, profile: '' }, readControl(control)!);
+    expect(names(control)).toEqual(['RecordsPerPage']);
+    expect(readControl(control)).toMatchObject({ profile: '' });
+  });
+
+  it('profile_is_trimmed_and_a_blank_one_clears_both_parameters', () => {
+    const doc = parseXml('<form/>');
+    const control = el(TIMELINE('<parameters><RecordsPerPage>5</RecordsPerPage></parameters>'));
+    const spec = { kind: 'timeline', controlId: 't', profile: '  Account activities  ', mode: 'Extended' } as const;
+    writeControl(doc, control, spec, readControl(control)!);
+    expect(readControl(control)).toEqual({ ...spec, profile: 'Account activities' });
+    expect(childElements(childElements(control, 'parameters')[0], 'xrmverse_RollupProfile')[0].textContent).toBe('Account activities');
+    // Whitespace only is no profile: both parameters go, as with an empty one.
+    writeControl(doc, control, { ...spec, profile: '   ' }, readControl(control)!);
+    expect(names(control)).toEqual(['RecordsPerPage']);
+    // And from no profile, whitespace only writes nothing.
+    writeControl(doc, control, { ...spec, profile: ' ' }, readControl(control)!);
+    expect(names(control)).toEqual(['RecordsPerPage']);
+  });
+
+  it('xml_round_trip_keeps_other_parameters', () => {
+    const control = el(TIMELINE('<parameters><X>1</X><xrmverse_RollupProfile>P</xrmverse_RollupProfile><Y/></parameters>'));
+    const before = readControl(control) as TimelineSpec;
+    // No change writes nothing: the mode is not added.
+    writeControl(parseXml('<form/>'), control, { ...before }, before);
+    expect(names(control)).toEqual(['X', 'xrmverse_RollupProfile', 'Y']);
+    writeControl(parseXml('<form/>'), control, { ...before, mode: 'Extended' }, before);
+    expect(names(control)).toEqual(['X', 'xrmverse_RollupProfile', 'Y', 'xrmverse_RollupMode']);
+    expect(readControl(control)).toMatchObject({ profile: 'P', mode: 'Extended' });
+  });
+
+  it('a new timeline gets its rollup after setControl and is written with it', () => {
+    const added = addTimeline(read(), section(read()).key, 'Timeline');
+    const key = lastCell(added).key;
+    const next = setControl(added, key, { kind: 'timeline', controlId: 'ignored', profile: 'P', mode: 'Extended' });
+    expect(lastCell(next).control).toEqual({ kind: 'timeline', controlId: 'Timeline', profile: 'P', mode: 'Extended' });
+    expect(runtimeControl(writeForm(next), 'Timeline')).toMatchObject({ kind: 'timeline', rollup: { profile: 'P', mode: 'Extended' } });
   });
 });

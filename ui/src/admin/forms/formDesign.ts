@@ -40,7 +40,7 @@ export interface DesignCell {
   rowSpan: number;
   /** Only on a field cell the designer created: the class id its control is written with. */
   classId?: string;
-  /** The control of a subgrid, quick view or web resource cell (not an IFRAME); see `formControls.ts`. */
+  /** The control of a subgrid, quick view, web resource or timeline cell (not an IFRAME); see `formControls.ts`. */
   control?: ControlSpec;
   /** Only on a timeline cell the designer created: the id its control is written with (see `addTimeline`). */
   timelineId?: string;
@@ -272,7 +272,7 @@ function readCell({ key, el }: Keyed, custom: Set<string>, bindings: Map<string,
     rowSpan: count(el, 'rowspan'),
   };
   if (kind === 'field') cell.attribute = control!.getAttribute('datafieldname') ?? '';
-  if (kind === 'subgrid' || kind === 'quickview' || kind === 'webresource') {
+  if (kind === 'subgrid' || kind === 'quickview' || kind === 'webresource' || kind === 'timeline') {
     const spec = readControl(control!);
     if (spec) cell.control = spec;
   }
@@ -750,7 +750,10 @@ class Writer {
           ...(c.uniqueId ? { uniqueid: c.uniqueId } : {}), disabled: String(c.disabled),
         }));
       } else if (c.timelineId) {
-        el.appendChild(element(this.doc, 'control', { id: c.timelineId, classid: CLASS_ID.timeline, disabled: String(c.disabled) }));
+        const timeline = element(this.doc, 'control', { id: c.timelineId, classid: CLASS_ID.timeline, disabled: String(c.disabled) });
+        el.appendChild(timeline);
+        // The rollup parameters of a new timeline (X.19b); nothing when no profile is set.
+        if (c.control?.kind === 'timeline') writeControl(this.doc, timeline, c.control, { ...c.control, profile: '' });
       } else if (c.control) {
         const control = writeControl(this.doc, undefined, c.control);
         if (c.uniqueId) control.setAttribute('uniqueid', c.uniqueId);

@@ -8,7 +8,7 @@ import { loadEntity } from '../tables/tableApi';
 import { useLoad, useLoadFor } from '../tables/useLoad';
 import { MatchingLabel } from './AddControlDialog';
 import {
-  MAX_RECORDS_PER_PAGE, setControl, validPerPage, type ControlSpec, type QuickViewSpec, type SubgridSpec, type WebResourceSpec,
+  MAX_RECORDS_PER_PAGE, setControl, validPerPage, type ControlSpec, type QuickViewSpec, type SubgridSpec, type TimelineSpec, type WebResourceSpec,
 } from './formControls';
 import {
   formXmlId, listPublicViews, listQuickViewForms, listWebResources, sameId, WEB_RESOURCE_TYPES,
@@ -29,20 +29,21 @@ const useStyles = makeStyles({
 export interface ControlPropertiesProps {
   design: FormDesign;
   attributes: AttributeMeta[];
-  /** A cell with a control spec (subgrid, quick view or web resource). */
+  /** A cell with a control spec (subgrid, quick view, web resource or timeline). */
   cell: DesignCell & { control: ControlSpec };
   onChange: (next: FormDesign) => void;
   readOnly: boolean;
 }
 
 /**
- * The properties of a subgrid (G2), quick view (G3) or web resource (G4) cell that its control holds; the label, show label
+ * The properties of a subgrid (G2), quick view (G3), web resource (G4) or timeline (X.19b) cell that its control holds; the label, show label
  * and visible switches are the panel's. Each list is read from the server; one that fails shows the server's text.
  */
 export function ControlProperties(props: ControlPropertiesProps) {
   const spec = props.cell.control;
   if (spec.kind === 'subgrid') return <SubgridProperties {...props} spec={spec} />;
   if (spec.kind === 'quickview') return <QuickViewProperties {...props} spec={spec} />;
+  if (spec.kind === 'timeline') return <TimelineProperties {...props} spec={spec} />;
   return <WebResourceProperties {...props} spec={spec} />;
 }
 
@@ -265,6 +266,35 @@ function QuickViewProperties({ design, attributes, cell, spec, onChange, readOnl
           onPick={(id) => pick(table, id)}
         />
       ))}
+    </>
+  );
+}
+
+const ROLLUP_MODES: TimelineSpec['mode'][] = ['Related', 'Extended'];
+
+/** The activity rollup profile and mode of a timeline (X.19b); an empty profile removes both parameters. */
+function TimelineProperties({ design, cell, spec, onChange, readOnly }: Props<TimelineSpec>) {
+  const styles = useStyles();
+  const set = (patch: Partial<TimelineSpec>) => onChange(setControl(design, cell.key, { ...spec, ...patch }));
+  return (
+    <>
+      <Field label={t('forms.timeline.rollup.profile')} hint={t('forms.timeline.rollup.profileHint')}>
+        <Input value={spec.profile} disabled={readOnly} onChange={(_, d) => set({ profile: d.value })} />
+      </Field>
+      <Field label={t('forms.timeline.rollup.mode')}>
+        <Select
+          value={spec.mode}
+          disabled={readOnly || spec.profile.trim() === ''}
+          onChange={(_, d) => set({ mode: d.value as TimelineSpec['mode'] })}
+        >
+          {ROLLUP_MODES.map((m) => (
+            <option key={m} value={m}>
+              {t(`forms.timeline.rollup.mode.${m}`)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <p className={styles.hint}>{t('forms.timeline.rollup.hint')}</p>
     </>
   );
 }

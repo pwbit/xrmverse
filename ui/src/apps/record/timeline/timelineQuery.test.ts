@@ -2,7 +2,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { XrmApi } from '../../../shell/api/client';
 import { server } from '../../../test/server';
-import { EMPTY_FILTERS, activityFilter, noteFilter, type TimelineFilters, type TimelineScope } from './filters';
+import { EMPTY_FILTERS, activityFilter, noteFilter, postFilter, type TimelineFilters, type TimelineScope } from './filters';
+import { ROLLUP_ACTION } from './rollupQuery';
 import { loadComments, loadCounts, loadOverdue, loadPage, type TimelineItem } from './timelineQuery';
 
 const api = () => new XrmApi({ getToken: async () => 'tok', onUnauthorized: () => {} });
@@ -485,5 +486,232 @@ describe('timeline query', () => {
     expect(items.every((i) => i.replyCount === undefined)).toBe(true);
     expect(warn.mock.calls.some((c) => String(c[0]).includes('Replies refused'))).toBe(true);
     warn.mockRestore();
+  });
+
+  // ---- X.19b: activities through the rollup action -----------------------------------------------------------------
+
+  const CONTACT = 'dddddddd-0000-0000-0000-000000000004';
+  const rollupScope: TimelineScope = { ...scope, rollup: { profile: 'AccountTimeline', mode: 'Related', table: 'account', idAttribute: 'accountid' } };
+  const CURSOR_INVALID = 'The cursor is not valid for this request (expired, changed request or another user); start again without a cursor.';
+
+  interface RollupFake {
+    activities?: Row[];
+    /** Answers the next request that carries a cursor with the expired-cursor 400 (once). */
+    expireNextCursor?: boolean;
+    counts?: Record<string, unknown>;
+    limitReached?: boolean;
+    /** Answers every request with no rows and a cursor (a misbehaving server). */
+    emptyPageWithCursor?: boolean;
+  }
+
+  /**
+   * The action over `activities` (regarding a contact of the account): the orders, `PageSize`, a cursor that is the offset
+   * of the next row; an overdue row (`scheduledend` before NOW) is left out when the filter has the not-overdue condition and is
+   * the only kind returned when it has the overdue one.
+   */
+  function fakeRollup(data: RollupFake): Record<string, unknown>[] {
+    const calls: Record<string, unknown>[] = [];
+    let expire = data.expireNextCursor === true;
+    server.use(
+      http.post(`*/api/data/v9.2/${ROLLUP_ACTION}`, async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        calls.push(body);
+        if (body.Cursor && expire) {
+          expire = false;
+          return HttpResponse.json({ error: { code: '0x80040203', message: CURSOR_INVALID } }, { status: 400 });
+        }
+        const coverage = { Mode: 'Related', Profile: 'AccountTimeline', ProfileHash: 'h', RelatedRecords: 1, LimitReached: data.limitReached ?? false };
+        if (body.PageSize === 0) return HttpResponse.json({ Activities: [], NextCursor: null, Coverage: { ...coverage, HasMore: false }, Counts: data.counts ?? {} });
+        if (data.emptyPageWithCursor) return HttpResponse.json({ Activities: [], NextCursor: 'again', Coverage: { ...coverage, HasMore: true } });
+        const filter = String(body.Filter ?? '');
+        const isOverdue = (r: Row) => !!r.scheduledend && r.scheduledend < NOW.toISOString();
+        const order = String(body.Order);
+        const all = (data.activities ?? [])
+          .filter((r) => (filter.includes('attribute="scheduledend" operator="null"') ? !isOverdue(r) : true))
+          .filter((r) => (order === 'scheduledend asc' ? isOverdue(r) : true))
+          .sort((a, b) =>
+            order === 'scheduledend asc'
+              ? a.scheduledend!.localeCompare(b.scheduledend!)
+              : (a.at === b.at ? a.id.localeCompare(b.id) : a.at.localeCompare(b.at)) * (order === 'modifiedon asc' ? 1 : -1),
+          );
+        const start = body.Cursor ? Number(body.Cursor) : 0;
+        // No PageSize: the server default, 50 (the overdue call).
+        const size = body.PageSize === undefined ? 50 : Number(body.PageSize);
+        const page = all.slice(start, start + size);
+        const more = start + size < all.length;
+        return HttpResponse.json({
+          Activities: page.map((r) => ({
+            ActivityId: r.id, ActivityTypeCode: 'task', Subject: `Subject ${r.id}`, Description: null, ModifiedOn: seconds(r.at),
+            StateCode: 0, StatusCode: 2, OwnerId: ME, Regarding: { LogicalName: 'contact', Id: CONTACT }, RegardingName: 'Ada Lovelace',
+            ScheduledEnd: r.scheduledend ?? null,
+          })),
+          NextCursor: more ? String(start + size) : null,
+          Coverage: { ...coverage, HasMore: more },
+        });
+      }),
+    );
+    return calls;
+  }
+
+  it('switch_off_sends_direct_queries', async () => {
+    // The switch off is a scope without rollup: today's requests, and none to the action.
+    const filters = f({ mine: true });
+    const seen = fake({ activities: rows('a', 3), notes: rows('n', 2, undefined, 30), counts: () => 1, aggregate });
+    const calls = fakeRollup({ activities: rows('r', 3) });
+    const page = await loadPage(api(), scope, filters, undefined, NOW, 10, true);
+    await loadOverdue(api(), scope, filters, NOW);
+    const counts = await loadCounts(api(), scope, filters, NOW);
+    expect(calls).toHaveLength(0);
+    expect(page).not.toHaveProperty('limitReached');
+    expect(counts).not.toHaveProperty('limitReached');
+    expect(pageRequests(seen, 'activitypointers').map((s) => s.params.get('$filter'))).toEqual([
+      `${activityFilter(filters, scope, NOW)} and (statecode eq 1 or statecode eq 2 or scheduledend eq null or scheduledend ge 2026-11-16T10:00:00.000Z)`,
+      `${activityFilter(filters, scope, NOW)} and (statecode eq 0 or statecode eq 3) and scheduledend lt 2026-11-16T10:00:00.000Z`,
+    ]);
+    // Activities, Overdue and Mine (the same request as Activities when Mine is on, read once).
+    expect(seen.filter((s) => s.set === 'activitypointers' && s.params.has('$count'))).toHaveLength(2);
+    expect(seen.filter((s) => s.set === 'activitypointers' && s.params.has('fetchXml'))).toHaveLength(2);
+  });
+
+  it('page_goes_through_the_action', async () => {
+    const seen = fake({ notes: [] });
+    const calls = fakeRollup({ activities: rows('r', 3), limitReached: true });
+    const page = await loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW);
+    expect(ids(page.items)).toEqual(['r01', 'r02', 'r03']);
+    expect(page.items[0]).toMatchObject({ kind: 'activity', regardingId: CONTACT, regardingName: 'Ada Lovelace' });
+    expect(page.limitReached).toBe(true);
+    expect(page.cursor).toBeUndefined();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ Order: 'modifiedon desc', PageSize: 10 });
+    expect(seen.some((s) => s.set === 'activitypointers')).toBe(false);
+  });
+
+  it('overdue_excluded_from_page_when_grouped', async () => {
+    const activities: Row[] = [
+      ...rows('r', 3),
+      { id: 'o01', at: '2026-11-16T09:30:00.000Z', scheduledend: '2026-11-15T00:00:00.000Z' },
+      { id: 'o02', at: '2026-11-10T00:00:00.000Z', scheduledend: '2026-11-14T00:00:00.000Z' },
+    ];
+    fake({ notes: [] });
+    const calls = fakeRollup({ activities });
+    const page = await loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW, 10, true);
+    const overdue = await loadOverdue(api(), rollupScope, EMPTY_FILTERS, NOW);
+    expect(ids(page.items)).toEqual(['r01', 'r02', 'r03']);
+    expect(ids(overdue.items)).toEqual(['o02', 'o01']);
+    expect(overdue).toMatchObject({ more: false, limitReached: false });
+    expect(calls.map((c) => c.Order)).toEqual(['modifiedon desc', 'scheduledend asc']);
+    // Each overdue activity of the related record appears once: in the group, not again in the list.
+    expect(new Set([...ids(page.items), ...ids(overdue.items)]).size).toBe(5);
+
+    // Without groups the page has them.
+    const all = await loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW, 10, false);
+    expect(ids(all.items)).toEqual(['o01', 'r01', 'r02', 'r03', 'o02']);
+  });
+
+  it('counts_in_one_action_call_with_notes_and_posts_direct', async () => {
+    const seen = fake({
+      counts: (set, filter) => (set === 'posts' ? (filter.includes('source eq 1') ? 1 : 5) : filter.includes('_ownerid_value') ? 3 : 8),
+    });
+    const calls = fakeRollup({
+      limitReached: true,
+      counts: {
+        activities: { Count: 15 },
+        overdue: { Count: 2 },
+        mine: { Count: 6 },
+        byType: { Groups: [{ ActivityTypeCode: 'task', Count: 15 }] },
+        byReason: { Groups: [{ ActivityTypeCode: 'task', StatusCode: 2, StatusCodeLabel: 'Not Started', Count: 15 }] },
+      },
+    });
+    const counts = await loadCounts(api(), { ...rollupScope, hasPosts: true }, EMPTY_FILTERS, NOW);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ PageSize: 0 });
+    expect((calls[0]!.Counts as { Key: string }[]).map((c) => c.Key)).toEqual(['activities', 'overdue', 'mine', 'byType', 'byReason']);
+    expect(counts).toEqual({
+      all: 28, activities: 15, notes: 8, posts: 5, postsByAuto: 1, postsByUsers: 5, overdue: 2, mine: 6 + 3 + 5,
+      byType: { task: 15 },
+      byReason: [{ type: 'task', value: 2, label: 'Not Started', count: 15 }],
+      limitReached: true,
+    });
+    // No activity query of today's; the notes and posts counts are today's.
+    expect(seen.some((s) => s.set === 'activitypointers')).toBe(false);
+    expect(seen.filter((s) => s.set === 'annotations' && s.params.has('$count')).map((s) => s.params.get('$filter'))).toEqual(
+      expect.arrayContaining([noteFilter(EMPTY_FILTERS, scope, NOW), noteFilter(f({ mine: true }), scope, NOW)]),
+    );
+  });
+
+  it('expired_cursor_restarts', async () => {
+    const seen = fake({ notes: rows('n', 2, '2026-11-15T00:00:00.000Z') });
+    const calls = fakeRollup({ activities: rows('r', 25), expireNextCursor: true });
+    const first = await loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW);
+    expect(ids(first.items)).toEqual(rows('r', 10).map((r) => r.id));
+    expect(first.restarted).toBeUndefined();
+    // Second page: the action answers that the cursor expired; the timeline reads the first page again, same filters.
+    const again = await loadPage(api(), rollupScope, EMPTY_FILTERS, first.cursor, NOW);
+    expect(again.restarted).toBe(true);
+    expect(ids(again.items)).toEqual(ids(first.items));
+    expect(again.cursor).toBeDefined();
+    expect(calls.map((c) => c.Cursor)).toEqual([undefined, '10', undefined]);
+    expect(calls[2]).toEqual(calls[0]);
+    // The notes are read from the first page again too.
+    expect(pageRequests(seen, 'annotations').map((s) => s.params.get('$filter'))).toEqual([`_objectid_value eq ${RECORD}`, `_objectid_value eq ${RECORD}`]);
+    // And the pages go on from there.
+    const next = await loadPage(api(), rollupScope, EMPTY_FILTERS, again.cursor, NOW);
+    expect(next.restarted).toBeUndefined();
+    expect(ids(next.items)).toEqual(rows('r', 20).slice(10).map((r) => r.id));
+  });
+
+  it('empty_rollup_page_with_cursor_ends_the_stream', async () => {
+    fake({ notes: [] });
+    const calls = fakeRollup({ activities: [], emptyPageWithCursor: true });
+    const page = await loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW);
+    expect(page.items).toEqual([]);
+    expect(page.cursor).toBeUndefined();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('other_action_errors_are_thrown', async () => {
+    fake({ notes: [] });
+    server.use(
+      http.post(`*/api/data/v9.2/${ROLLUP_ACTION}`, () =>
+        HttpResponse.json({ error: { code: '0x80040203', message: "Activity rollup profile 'AccountTimeline' does not allow mode 'Related'." } }, { status: 400 })),
+    );
+    await expect(loadPage(api(), rollupScope, EMPTY_FILTERS, undefined, NOW)).rejects.toThrow(/does not allow mode 'Related'/);
+    await expect(loadOverdue(api(), rollupScope, EMPTY_FILTERS, NOW)).rejects.toThrow(/does not allow mode/);
+    await expect(loadCounts(api(), rollupScope, EMPTY_FILTERS, NOW)).rejects.toThrow(/does not allow mode/);
+  });
+
+  it('notes_and_posts_stay_direct', async () => {
+    const withRollupPosts = { ...rollupScope, hasPosts: true };
+    const filters = f({ search: 'plan' });
+    const seen = fake({ notes: rows('n', 2, undefined, 20), posts: rows('p', 2, undefined, 40) });
+    fakeRollup({ activities: rows('r', 2) });
+    const page = await loadPage(api(), withRollupPosts, filters, undefined, NOW);
+    expect(ids(page.items)).toEqual(['p01', 'n01', 'r01', 'p02', 'n02', 'r02']);
+    expect(pageRequests(seen, 'annotations')[0]!.params.get('$filter')).toBe(noteFilter(filters, scope, NOW));
+    expect(pageRequests(seen, 'posts')[0]!.params.get('$filter')).toBe(postFilter(filters, withPosts, NOW));
+    expect(seen.some((s) => s.set === 'activitypointers')).toBe(false);
+  });
+
+  it('merge_with_notes_keeps_order', async () => {
+    // Rollup activities on the minute, notes 30 seconds later: they alternate across pages, nothing repeated or skipped.
+    fake({ notes: rows('n', 12, undefined, 30) });
+    const calls = fakeRollup({ activities: rows('r', 12) });
+    const all: string[] = [];
+    let cursor;
+    for (let guard = 0; guard < 10; guard++) {
+      const page = await loadPage(api(), rollupScope, EMPTY_FILTERS, cursor, NOW);
+      all.push(...ids(page.items));
+      cursor = page.cursor;
+      if (!cursor) break;
+    }
+    expect(all).toEqual(rows('n', 12).flatMap((n, i) => [n.id, rows('r', 12)[i]!.id]));
+    // The action's page size never changes (it is part of the cursor binding).
+    expect(new Set(calls.map((c) => c.PageSize))).toEqual(new Set([10]));
+
+    // Oldest first.
+    fake({ notes: rows('n', 3, undefined, 30) });
+    fakeRollup({ activities: rows('r', 3) });
+    const asc = await loadPage(api(), rollupScope, f({ sort: 'asc' }), undefined, NOW);
+    expect(ids(asc.items)).toEqual(['r03', 'n03', 'r02', 'n02', 'r01', 'n01']);
   });
 });

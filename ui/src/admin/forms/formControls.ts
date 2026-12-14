@@ -1,5 +1,5 @@
 import { CLASS_ID, controlKind } from '../../parsers/controlClass';
-import { controlParam, quickForms, scrollingOf } from '../../parsers/formXml';
+import { controlParam, quickForms, rollupOf, scrollingOf } from '../../parsers/formXml';
 import { childElements } from '../../parsers/xml';
 import type { SubgridFilter } from '../../apps/record/subgridFilters';
 import { allCells, bodySections, mapCell } from './formCells';
@@ -51,7 +51,19 @@ export interface WebResourceSpec {
   border: boolean;
 }
 
-export type ControlSpec = SubgridSpec | QuickViewSpec | WebResourceSpec;
+/**
+ * A timeline control (X.19b): the activity rollup profile (`xrmverse_RollupProfile`; empty for none) and mode
+ * (`xrmverse_RollupMode`). The profile is written trimmed; an empty or blank one writes neither parameter. Dataverse's own timeline parameters are not modeled:
+ * they stay in the FormXML as they are.
+ */
+export interface TimelineSpec {
+  kind: 'timeline';
+  controlId: string;
+  profile: string;
+  mode: 'Related' | 'Extended';
+}
+
+export type ControlSpec = SubgridSpec | QuickViewSpec | WebResourceSpec | TimelineSpec;
 
 const isTrue = (v: string | undefined) => v?.toLowerCase() === 'true';
 
@@ -86,11 +98,15 @@ function canonical(spec: ControlSpec): ControlSpec {
       const { kind, controlId, url, webResourceId, data, passParameters, restrictScripting, scrolling, border } = spec;
       return { kind, controlId, url, webResourceId, data, passParameters, restrictScripting, scrolling, border };
     }
+    case 'timeline': {
+      const { kind, controlId, profile, mode } = spec;
+      return { kind, controlId, profile, mode };
+    }
   }
 }
 
 /**
- * The spec of a subgrid, quick view or web resource `<control>`; undefined for an IFRAME, the timeline, a field and an
+ * The spec of a subgrid, quick view, web resource or timeline `<control>`; undefined for an IFRAME, a field and an
  * unknown control. Values are read as the runtime parser reads them (`parseFormXml`).
  */
 export function readControl(el: Element): ControlSpec | undefined {
@@ -132,6 +148,10 @@ export function readControl(el: Element): ControlSpec | undefined {
         scrolling: scrollingOf(controlParam(el, 'Scrolling')),
         border: isTrue(controlParam(el, 'Border')),
       };
+    }
+    case 'timeline': {
+      const rollup = rollupOf(el);
+      return { kind: 'timeline', controlId, profile: rollup?.profile ?? '', mode: rollup?.mode ?? 'Related' };
     }
     default:
       return undefined;
@@ -182,6 +202,8 @@ function parameters(spec: ControlSpec): [string, string][] {
         ['WebResourceId', braced(spec.webResourceId)],
         ['Data', spec.data],
       ];
+    case 'timeline':
+      return spec.profile === '' ? [] : [['xrmverse_RollupProfile', spec.profile], ['xrmverse_RollupMode', spec.mode]];
   }
 }
 
@@ -189,6 +211,7 @@ const CLASS: Record<ControlSpec['kind'], string> = {
   subgrid: CLASS_ID.subgrid,
   quickview: CLASS_ID.quickView,
   webresource: CLASS_ID.webResource,
+  timeline: CLASS_ID.timeline,
 };
 
 function setAttribute(el: Element, name: string, value: string) {
@@ -200,7 +223,9 @@ function setAttribute(el: Element, name: string, value: string) {
  * from `before` (the spec `el` was read as): the `id`, a quick view's `datafieldname`, and each `<parameters>` child whose
  * value differs, created at the end of `<parameters>` when missing. Other children keep their element, order and text.
  */
-export function writeControl(doc: Document, el: Element | undefined, spec: ControlSpec, before?: ControlSpec): Element {
+export function writeControl(doc: Document, el: Element | undefined, given: ControlSpec, before?: ControlSpec): Element {
+  // A timeline profile is written trimmed: whitespace only is no profile (X.19b).
+  const spec: ControlSpec = given.kind === 'timeline' ? { ...given, profile: given.profile.trim() } : given;
   let control = el;
   if (!control) {
     control = doc.createElementNS(null, 'control');
@@ -213,6 +238,13 @@ export function writeControl(doc: Document, el: Element | undefined, spec: Contr
     if (spec.kind === 'quickview' && (before.kind !== 'quickview' || before.lookup !== spec.lookup)) {
       setAttribute(control, 'datafieldname', spec.lookup);
     }
+  }
+  // An empty (or blank) timeline profile removes both rollup parameters, which were set before.
+  if (spec.kind === 'timeline' && spec.profile === '' && before?.kind === 'timeline' && before.profile !== '') {
+    for (const name of ['xrmverse_RollupProfile', 'xrmverse_RollupMode']) {
+      for (const p of childElements(control, 'parameters')) for (const found of childElements(p, name)) p.removeChild(found);
+    }
+    return control;
   }
   const old = new Map(before && before.kind === spec.kind ? parameters(before) : []);
   const changes = parameters(spec).filter(([name, value]) => !old.has(name) || old.get(name) !== value);
@@ -335,14 +367,17 @@ export function addTimeline(d: FormDesign, sectionKey: string, label: string): F
   const target = bodySections(d.tabs).find((s) => s.key === sectionKey);
   if (!target) return d;
   const id = newGuid();
+  const timelineId = uniqueControlId(d, TIMELINE_CONTROL_ID);
   return appendCell(d, target, {
     key: id, id, kind: 'timeline', labels: { [d.lcid]: label }, showLabel: false, visible: true, disabled: false,
-    colSpan: target.columns, rowSpan: TIMELINE_ROWSPAN, timelineId: uniqueControlId(d, TIMELINE_CONTROL_ID),
+    colSpan: target.columns, rowSpan: TIMELINE_ROWSPAN, timelineId,
+    // No profile yet: nothing is written until the properties panel sets one (X.19b).
+    control: { kind: 'timeline', controlId: timelineId, profile: '', mode: 'Related' },
   });
 }
 
 /**
- * Configures the control of a subgrid, quick view or web resource cell (body or header). What the designer does not
+ * Configures the control of a subgrid, quick view, web resource or timeline cell (body or header). What the designer does not
  * offer to change is kept from the current spec and a different value is ignored: the control id, a subgrid's
  * relationship and target table (G2: delete and add instead), and a quick view's lookup; the `filter` (X.11) of a subgrid
  * without a relationship may be set or removed, and one with a relationship never gets one. The cell's spans are kept.

@@ -24,6 +24,45 @@ describe('project form', () => {
     expect(allCells(f)[0]!.control).toEqual({ kind: 'timeline', id: 'tl', classId: '{06375649-c143-495e-a496-c962e5b4488e}', parameterNames: ['RecordsPerPage', 'X'] });
   });
 
+  const timelineOf = (params: string) =>
+    allCells(rowOf(wrap(`<cell id="c"><labels/><control id="tl" classid="{06375649-c143-495e-a496-c962e5b4488e}"><parameters>${params}</parameters></control></cell>`)))[0]!.control as {
+      parameterNames: string[]; rollup?: { profile: string; mode: string };
+    };
+
+  it('reads_rollup_parameters', () => {
+    const tl = timelineOf('<xrmverse_RollupProfile> Account activities </xrmverse_RollupProfile><xrmverse_RollupMode>Extended</xrmverse_RollupMode>');
+    expect(tl.rollup).toEqual({ profile: 'Account activities', mode: 'Extended' });
+  });
+
+  it('mode_defaults_to_related', () => {
+    expect(timelineOf('<xrmverse_RollupProfile>P</xrmverse_RollupProfile>').rollup).toEqual({ profile: 'P', mode: 'Related' });
+    expect(timelineOf('<xrmverse_RollupProfile>P</xrmverse_RollupProfile><xrmverse_RollupMode>other</xrmverse_RollupMode>').rollup?.mode).toBe('Related');
+  });
+
+  it('rollup_parameters_not_in_notice_list', () => {
+    const tl = timelineOf('<xrmverse_RollupProfile>P</xrmverse_RollupProfile><xrmverse_RollupMode>Related</xrmverse_RollupMode><X/>');
+    expect(tl.parameterNames).toEqual(['X']);
+  });
+
+  it('rollup_parameter_names_are_exact', () => {
+    // A name in another case is not read, so it is listed with the ignored settings rather than dropped silently.
+    const tl = timelineOf('<xrmverse_rollupprofile>P</xrmverse_rollupprofile><XRMVERSE_ROLLUPMODE>Extended</XRMVERSE_ROLLUPMODE>');
+    expect(tl.rollup).toBeUndefined();
+    expect(tl.parameterNames).toEqual(['xrmverse_rollupprofile', 'XRMVERSE_ROLLUPMODE']);
+  });
+
+  it('a_mode_without_a_profile_is_no_rollup', () => {
+    const tl = timelineOf('<xrmverse_RollupMode>Extended</xrmverse_RollupMode>');
+    expect(tl.rollup).toBeUndefined();
+    expect(tl.parameterNames).toEqual([]);
+  });
+
+  it('dataverse_parameters_still_listed', () => {
+    const tl = timelineOf('<RecordsPerPage>5</RecordsPerPage><EnableAIAssistant>true</EnableAIAssistant><DefaultTab>x</DefaultTab>');
+    expect(tl.parameterNames).toEqual(['RecordsPerPage', 'EnableAIAssistant', 'DefaultTab']);
+    expect(tl.rollup).toBeUndefined();
+  });
+
   it('subgrid_defaults_records_per_page_to_four', () => {
     const f = rowOf(
       wrap(

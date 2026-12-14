@@ -23,6 +23,8 @@ namespace Xrmd.Integration.Tests;
 /// formatted values when the caller asks for them, the action and its complex types in <c>$metadata</c>, the refusals as 400 with the
 /// core's texts, the action inside <c>$batch</c>, and a GET answered as for the other POST-only actions. The Web API tests of X.18's action
 /// live in its feature class (<c>EnvironmentVariableSecretReadTests</c>), not in the probe classes, so these live in a class of their own.
+/// X.19b task 1: the <c>Filter</c> and <c>Order</c> parameters and the item's <c>RegardingName</c>. X.19b task 2: the keyed <c>Counts</c>
+/// and the item's <c>ScheduledEnd</c>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class ActivityRollupWebApiTests(XrmdFixture fx) : ActivityRollupWebApiTestsBase(fx);
@@ -134,7 +136,7 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
     private static string? ErrorMessage(JsonNode? body) => body?["error"]?["message"]?.GetValue<string>();
 
     private static readonly string[] ItemProperties =
-        ["ActivityId", "ActivityTypeCode", "Subject", "Description", "ModifiedOn", "StateCode", "StatusCode", "OwnerId", "Regarding"];
+        ["ActivityId", "ActivityTypeCode", "Subject", "Description", "ModifiedOn", "StateCode", "StatusCode", "OwnerId", "Regarding", "RegardingName", "ScheduledEnd"];
 
     // ---- the answer ----------------------------------------------------------------------------------------------------------
 
@@ -234,7 +236,8 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
                 ("Target", $"{Ns}.crmbaseentity", "false"), ("Profile", "Edm.String", null), ("Mode", "Edm.String", null),
                 ("ActivityTypes", "Collection(Edm.String)", "false") /* Nullable of a collection: its items */,
                 ("ModifiedFrom", "Edm.DateTimeOffset", null), ("ModifiedTo", "Edm.DateTimeOffset", null), ("PageSize", "Edm.Int32", null),
-                ("Cursor", "Edm.String", null));
+                ("Cursor", "Edm.String", null), ("Filter", "Edm.String", null), ("Order", "Edm.String", null),
+                ("Counts", $"Collection({Ns}.xrmverse_ActivityRollupCountRequest)", "false"));
         action.Element(edm + "ReturnType")!.Attribute("Type")!.Value.Should().Be($"{Ns}.xrmverse_RetrieveActivityRollupResponse");
 
         IEnumerable<(string?, string?)> Properties(string type) =>
@@ -242,15 +245,23 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
                 .Elements(edm + "Property").Select(p => ((string?)p.Attribute("Name"), (string?)p.Attribute("Type")));
         Properties("xrmverse_RetrieveActivityRollupResponse").Should().Equal(
             ("Activities", $"Collection({Ns}.xrmverse_ActivityRollupItem)"), ("NextCursor", "Edm.String"),
-            ("Coverage", $"{Ns}.xrmverse_ActivityRollupCoverage"));
+            ("Coverage", $"{Ns}.xrmverse_ActivityRollupCoverage"), ("Counts", $"{Ns}.xrmverse_ActivityRollupCounts"));
         Properties("xrmverse_ActivityRollupItem").Should().Equal(
             ("ActivityId", "Edm.Guid"), ("ActivityTypeCode", "Edm.String"), ("Subject", "Edm.String"), ("Description", "Edm.String"),
             ("ModifiedOn", "Edm.DateTimeOffset"), ("StateCode", "Edm.Int32"), ("StatusCode", "Edm.Int32"), ("OwnerId", "Edm.Guid"),
-            ("Regarding", $"{Ns}.xrmverse_ActivityRollupRegarding"));
+            ("Regarding", $"{Ns}.xrmverse_ActivityRollupRegarding"), ("RegardingName", "Edm.String"),
+            ("ScheduledEnd", "Edm.DateTimeOffset"));
         Properties("xrmverse_ActivityRollupRegarding").Should().Equal(("LogicalName", "Edm.String"), ("Id", "Edm.Guid"));
         Properties("xrmverse_ActivityRollupCoverage").Should().Equal(
             ("Mode", "Edm.String"), ("Profile", "Edm.String"), ("ProfileHash", "Edm.String"), ("RelatedRecords", "Edm.Int32"),
             ("LimitReached", "Edm.Boolean"), ("HasMore", "Edm.Boolean"));
+        Properties("xrmverse_ActivityRollupCountRequest").Should().Equal(("Key", "Edm.String"), ("Filter", "Edm.String"), ("GroupBy", "Edm.String"));
+        Properties("xrmverse_ActivityRollupCounts").Should().BeEmpty();
+        schema.Elements(edm + "ComplexType").Single(t => (string?)t.Attribute("Name") == "xrmverse_ActivityRollupCounts")
+            .Attribute("OpenType")!.Value.Should().Be("true");
+        Properties("xrmverse_ActivityRollupCount").Should().Equal(("Count", "Edm.Int32"), ("Groups", $"Collection({Ns}.xrmverse_ActivityRollupCountGroup)"));
+        Properties("xrmverse_ActivityRollupCountGroup").Should().Equal(
+            ("ActivityTypeCode", "Edm.String"), ("StatusCode", "Edm.Int32"), ("StatusCodeLabel", "Edm.String"), ("Count", "Edm.Int32"));
 
         csdl.Descendants(edm + "ActionImport").Should().ContainSingle(i => (string?)i.Attribute("Name") == Action)
             .Which.Attribute("Action")!.Value.Should().Be($"{Ns}.{Action}");
@@ -264,6 +275,7 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
         var root = await AccountAsync();
         var target = Target(root);
         await UseProfilesAsync(Profile($"{_tag}_p"));
+        var twentyOne = string.Join(",", Enumerable.Range(0, 21).Select(i => "{\"Key\":\"k" + i + "\"}"));
 
         (string Body, string Message)[] cases =
         [
@@ -284,6 +296,26 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
             ($$"""{"Target":{{target}},"Cursor":"not-a-cursor"}""",
                 "The cursor is not valid for this request (expired, changed request or another user); start again without a cursor."),
             ($$"""{"Target":{{target}},"Profile":5}""", $"The parameter 'Profile' of operation '{Action}' must be an Edm.String."),
+            ($$"""{"Target":{{target}},"Filter":5}""", $"The parameter 'Filter' of operation '{Action}' must be an Edm.String."),
+            ($$"""{"Target":{{target}},"Order":["modifiedon asc"]}""", $"The parameter 'Order' of operation '{Action}' must be an Edm.String."),
+            ($$"""{"Target":{{target}},"Order":"subject asc"}""", "Order must be one of: modifiedon desc, modifiedon asc, scheduledend asc."),
+            ($$"""{"Target":{{target}},"Filter":"<fetch/>"}""",
+                "The Filter parameter must be one FetchXML <filter> element on activitypointer: its root element is 'fetch', not 'filter'."),
+            // X.19b task 2: Counts.
+            ($$$"""{"Target":{{{target}}},"Counts":{"Key":"a"}}""",
+                $"The parameter 'Counts' of operation '{Action}' must be a Collection({Ns}.xrmverse_ActivityRollupCountRequest)."),
+            ($$"""{"Target":{{target}},"Counts":["a"]}""",
+                $"The parameter 'Counts' of operation '{Action}' must be a Collection({Ns}.xrmverse_ActivityRollupCountRequest)."),
+            ($$"""{"Target":{{target}},"Counts":[{"Key":1}]}""",
+                $"The property 'Key' of the count at index 0 of operation '{Action}' must be an Edm.String."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{"Key":"a","Bogus":"x"}]}""", "The count 'a' has the property 'Bogus', which is not Key, Filter or GroupBy."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{"Key":"a"},{"Key":"a"}]}""", "The count key 'a' appears more than once."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{"Key":"a"},{"Key":""}]}""", "The count at index 1 must have a non-empty Key."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{"Key":"a","GroupBy":"status"}]}""",
+                "The count 'a' has GroupBy 'status'; it must be 'type' or 'typeAndReason'."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{{twentyOne}}]}""", "Counts must have at most 20 entries."),
+            ($$"""{"Target":{{target}},"PageSize":0,"Counts":[{"Key":"a","Filter":"<filter><bogus/></filter>"}]}""",
+                "The Filter of the count 'a' must be one FetchXML <filter> element on activitypointer: the element 'bogus' is not allowed."),
         ];
         foreach (var (body, message) in cases)
         {
@@ -364,5 +396,151 @@ public abstract class ActivityRollupWebApiTestsBase(XrmdFixture fx) : IAsyncLife
         secret.Should().Be((HttpStatusCode.NotFound, "0x80060888"), "today the entity set route answers the name as an unknown segment");
 
         (await GetAsync(Action)).Should().Be(secret);
+    }
+
+    // ---- X.19b: RegardingName, Filter and Order --------------------------------------------------------------------------------
+
+    /// <summary>X.19b task 1: <c>RegardingName</c> is data (the formatted value of <c>regardingobjectid</c>), written with and without
+    /// <c>Prefer</c>; <c>Filter</c> and <c>Order</c> are read from the body.</summary>
+    [Fact]
+    public async Task RegardingName_is_returned()
+    {
+        var root = await AccountAsync();
+        var contact = await ContactAsync(root);
+        var onRoot = await ActivityAsync("task", new EntityReference("account", root), "on root");
+        var onContact = await ActivityAsync("phonecall", new EntityReference("contact", contact), "on contact");
+        await SetModifiedOnAsync(new DateTime(2026, 6, 2, 0, 0, 0, DateTimeKind.Utc), onRoot);
+        await SetModifiedOnAsync(new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc), onContact);
+        var profile = $"{_tag}_p";
+        await UseProfilesAsync(Profile(profile));
+        var body = $$"""{"Target":{{Target(root)}},"Profile":"{{profile}}","Mode":"Related"}""";
+        var fullName = (await Admin.RetrieveAsync("contact", contact, new Microsoft.Xrm.Sdk.Query.ColumnSet("fullname"))).GetAttributeValue<string>("fullname");
+        fullName.Should().Contain(_tag);
+
+        foreach (var prefer in new[] { "odata.include-annotations=\"*\"", null })
+        {
+            var (status, json, text) = await PostAsync(body, prefer);
+            status.Should().Be(HttpStatusCode.OK, text);
+            var activities = json!["Activities"]!.AsArray();
+            activities.Select(a => Guid.Parse(a!["ActivityId"]!.GetValue<string>())).Should().Equal(onRoot, onContact);
+            activities[0]!["RegardingName"]!.GetValue<string>().Should().Be($"{_tag} account");
+            activities[1]!["RegardingName"]!.GetValue<string>().Should().Be(fullName);
+            activities[0]!.AsObject().Any(p => p.Key.StartsWith("RegardingName@", StringComparison.Ordinal)).Should().BeFalse();
+        }
+
+        // Filter and Order from the body.
+        const string filter = "<filter><condition attribute=\\\"activitytypecode\\\" operator=\\\"eq\\\" value=\\\"phonecall\\\"/></filter>";
+        var filtered = $$"""{"Target":{{Target(root)}},"Profile":"{{profile}}","Mode":"Related","Filter":"{{filter}}","Order":"modifiedon asc"}""";
+        var (s2, j2, t2) = await PostAsync(filtered);
+        s2.Should().Be(HttpStatusCode.OK, t2);
+        j2!["Activities"]!.AsArray().Select(a => Guid.Parse(a!["ActivityId"]!.GetValue<string>())).Should().Equal(onContact);
+        var ascending = $$"""{"Target":{{Target(root)}},"Profile":"{{profile}}","Mode":"Related","Order":"modifiedon asc","Filter":null}""";
+        (s2, j2, t2) = await PostAsync(ascending);
+        s2.Should().Be(HttpStatusCode.OK, t2);
+        j2!["Activities"]!.AsArray().Select(a => Guid.Parse(a!["ActivityId"]!.GetValue<string>())).Should().Equal(onContact, onRoot);
+    }
+
+    /// <summary>X.19b task 1: <c>$metadata</c> declares <c>Filter</c> and <c>Order</c> (nullable strings, after <c>Cursor</c>) and the item's
+    /// <c>RegardingName</c>.</summary>
+    [Fact]
+    public async Task Metadata_declares_new_parameters()
+    {
+        using var request = Authorized(HttpMethod.Get, "$metadata");
+        using var response = await fx.Client.SendAsync(request);
+        var csdl = XDocument.Parse(await response.Content.ReadAsStringAsync());
+        XNamespace edm = "http://docs.oasis-open.org/odata/ns/edm";
+        var schema = csdl.Descendants(edm + "Schema").Single(s => (string?)s.Attribute("Namespace") == Ns);
+        var action = schema.Elements(edm + "Action").Single(a => (string?)a.Attribute("Name") == Action);
+        // Selected by name, so that a parameter or property added elsewhere does not break the test.
+        (string?, string?) Declared(XElement e) => ((string?)e.Attribute("Type"), (string?)e.Attribute("Nullable"));
+        XElement Named(XElement parent, string kind, string name) => parent.Elements(edm + kind).Single(e => (string?)e.Attribute("Name") == name);
+        Declared(Named(action, "Parameter", "Filter")).Should().Be(("Edm.String", null));
+        Declared(Named(action, "Parameter", "Order")).Should().Be(("Edm.String", null));
+        var item = schema.Elements(edm + "ComplexType").Single(t => (string?)t.Attribute("Name") == "xrmverse_ActivityRollupItem");
+        ((string?)Named(item, "Property", "RegardingName").Attribute("Type")).Should().Be("Edm.String");
+    }
+
+    // ---- X.19b task 2: Counts and ScheduledEnd -------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task Counts_in_body()
+    {
+        var root = await AccountAsync();
+        var contact = await ContactAsync(root);
+        await ActivityAsync("task", new EntityReference("account", root), "task");
+        await ActivityAsync("task", new EntityReference("account", root), "task 2");
+        await ActivityAsync("phonecall", new EntityReference("contact", contact), "call");
+        var profile = $"{_tag}_p";
+        await UseProfilesAsync(Profile(profile));
+
+        const string tasks = "<filter><condition attribute=\\\"activitytypecode\\\" operator=\\\"eq\\\" value=\\\"task\\\"/></filter>";
+        var body = $$"""
+            {"Target":{{Target(root)}},"Profile":"{{profile}}","Mode":"Related","PageSize":0,"Counts":[
+             {"Key":"all"},{"Key":"tasks","Filter":"{{tasks}}","GroupBy":null},{"Key":"types","GroupBy":"type"},
+             {"@odata.type":"#{{Ns}}.xrmverse_ActivityRollupCountRequest","Key":"reasons","GroupBy":"typeAndReason"}]}
+            """;
+        foreach (var prefer in new[] { "odata.include-annotations=\"*\"", null })
+        {
+            var (status, json, text) = await PostAsync(body, prefer);
+            status.Should().Be(HttpStatusCode.OK, text);
+            json!.AsObject().Select(p => p.Key).Should().Equal("@odata.context", "Activities", "NextCursor", "Coverage", "Counts");
+            json["Activities"]!.AsArray().Should().BeEmpty();
+            json["NextCursor"].Should().BeNull();
+            json["Coverage"]!["HasMore"]!.GetValue<bool>().Should().BeFalse();
+            var counts = json["Counts"]!.AsObject();
+            counts.Select(p => p.Key).Should().Equal("all", "tasks", "types", "reasons");
+            counts["all"]!.ToJsonString().Should().Be("""{"Count":3}""");
+            counts["tasks"]!.ToJsonString().Should().Be("""{"Count":2}""");
+            counts["types"]!.ToJsonString().Should().Be("""{"Groups":[{"ActivityTypeCode":"phonecall","Count":1},{"ActivityTypeCode":"task","Count":2}]}""");
+            var reasons = counts["reasons"]!["Groups"]!.AsArray();
+            reasons.Should().HaveCount(2);
+            reasons[1]!.AsObject().Select(p => p.Key).Should().Equal("ActivityTypeCode", "StatusCode", "StatusCodeLabel", "Count");
+            reasons[1]!["ActivityTypeCode"]!.GetValue<string>().Should().Be("task");
+            reasons[1]!["StatusCodeLabel"]!.GetValue<string>().Should().NotBeNullOrEmpty();
+            reasons[1]!["Count"]!.GetValue<int>().Should().Be(2);
+        }
+
+        // Without Counts there is no Counts property; with PageSize 0 and no Counts, T-PageSize.
+        var (s2, j2, t2) = await PostAsync($$"""{"Target":{{Target(root)}},"Counts":null}""");
+        s2.Should().Be(HttpStatusCode.OK, t2);
+        j2!.AsObject().ContainsKey("Counts").Should().BeFalse();
+        (s2, j2, _) = await PostAsync($$"""{"Target":{{Target(root)}},"PageSize":0,"Counts":null}""");
+        s2.Should().Be(HttpStatusCode.BadRequest);
+        ErrorMessage(j2).Should().Be("PageSize must be between 1 and 100.");
+    }
+
+    /// <summary>Ruling R3: each item carries <c>ScheduledEnd</c>; a bad value in an otherwise valid Filter condition is a 400, not a 500.</summary>
+    [Fact]
+    public async Task ScheduledEnd_and_bad_filter_value()
+    {
+        var root = await AccountAsync();
+        var due = await Admin.CreateAsync(new Entity("task")
+        {
+            ["subject"] = $"{_tag} due", ["regardingobjectid"] = new EntityReference("account", root),
+            ["scheduledend"] = new DateTime(2026, 7, 1, 8, 30, 0, DateTimeKind.Utc),
+        });
+        var open = await ActivityAsync("task", new EntityReference("account", root), "open");
+        await SetModifiedOnAsync(new DateTime(2026, 6, 2, 0, 0, 0, DateTimeKind.Utc), due);
+        await SetModifiedOnAsync(new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc), open);
+
+        var (status, json, text) = await PostAsync($$"""{"Target":{{Target(root)}}}""");
+        status.Should().Be(HttpStatusCode.OK, text);
+        var activities = json!["Activities"]!.AsArray();
+        activities.Select(a => Guid.Parse(a!["ActivityId"]!.GetValue<string>())).Should().Equal(due, open);
+        activities[0]!["ScheduledEnd"]!.GetValue<string>().Should().Be("2026-07-01T08:30:00Z");
+        activities[1]!.AsObject().ContainsKey("ScheduledEnd").Should().BeTrue();
+        activities[1]!["ScheduledEnd"].Should().BeNull();
+
+        const string bad = "<filter><condition attribute=\\\"scheduledend\\\" operator=\\\"eq\\\" value=\\\"not-a-date\\\"/></filter>";
+        foreach (var request in new[]
+                 {
+                     $$"""{"Target":{{Target(root)}},"Filter":"{{bad}}"}""",
+                     $$"""{"Target":{{Target(root)}},"PageSize":0,"Counts":[{"Key":"a","Filter":"{{bad}}"}]}""",
+                 })
+        {
+            (status, json, text) = await PostAsync(request);
+            status.Should().Be(HttpStatusCode.BadRequest, text);
+            ErrorMessage(json).Should().Be("Invalid value 'not-a-date' for attribute 'scheduledend' of type DateTime.", request);
+        }
     }
 }

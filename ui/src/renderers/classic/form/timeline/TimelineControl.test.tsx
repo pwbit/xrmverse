@@ -4,7 +4,10 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onPath } from '../../../../admin/security/testSupport';
 import { attr, entity } from '../../../../admin/tables/testAttrs';
+import type { DialogHost } from '../../../../client-api/DialogHost';
 import type { RecordContext } from '../../../../apps/record/loadRecord';
+import { RecordOpenerContext, type RecordOpenerEnv } from '../../../../apps/record/recordOpener';
+import { ROLLUP_ACTION } from '../../../../apps/record/timeline/rollupQuery';
 import type { RecordForm } from '../../../../apps/record/useRecordForm';
 import { mockApps } from '../../../../apps/testSupport';
 import type { TimelineControl as TimelineModel } from '../../../../model/form';
@@ -206,7 +209,13 @@ const noteJson = (n: NoteRow) => ({
   _ownerid_value: ME,
 });
 
-const control = (parameterNames: string[] = []): TimelineModel => ({ kind: 'timeline', id: 'notescontrol', classId: '{06375649-C143-495E-A496-C962E5B4488E}', parameterNames });
+const control = (parameterNames: string[] = [], rollup?: TimelineModel['rollup']): TimelineModel => ({
+  kind: 'timeline',
+  id: 'notescontrol',
+  classId: '{06375649-C143-495E-A496-C962E5B4488E}',
+  parameterNames,
+  ...(rollup ? { rollup } : {}),
+});
 
 function ctxOf(over: { hasActivities?: boolean; hasNotes?: boolean; saved?: boolean } = {}): RecordContext {
   const saved = over.saved ?? true;
@@ -226,7 +235,19 @@ const ALL_TASK = ['prvReadActivity', 'prvCreateActivity', 'prvWriteActivity', 'p
 
 function renderTimeline(
   data: { activities?: Act[]; notes?: NoteRow[]; posts?: PostRow[]; comments?: CommentRow[]; failCounts?: boolean },
-  options: { ctx?: RecordContext; groupByDate?: boolean; rememberFilters?: boolean; posts?: boolean; parameterNames?: string[]; privileges?: string[]; disabled?: boolean; timelineAppearance?: ControlEnv['timelineAppearance'] } = {},
+  options: {
+    ctx?: RecordContext;
+    groupByDate?: boolean;
+    rememberFilters?: boolean;
+    posts?: boolean;
+    parameterNames?: string[];
+    privileges?: string[];
+    disabled?: boolean;
+    timelineAppearance?: ControlEnv['timelineAppearance'];
+    rollup?: TimelineModel['rollup'];
+    /** X.19b: the app's record opener (a side pane opens through `dialogs.record`). */
+    opener?: RecordOpenerEnv;
+  } = {},
 ) {
   mockApps({ privileges: options.privileges ?? READ_ONLY });
   const seen = fake(data);
@@ -240,11 +261,8 @@ function renderTimeline(
     formId: FORM_ID,
     ...(options.timelineAppearance ? { timelineAppearance: options.timelineAppearance } : {}),
   };
-  render(
-    <Providers>
-      <TimelineControl control={control(options.parameterNames)} env={env} label="Timeline" disabled={options.disabled} />
-    </Providers>,
-  );
+  const timeline = <TimelineControl control={control(options.parameterNames, options.rollup)} env={env} label="Timeline" disabled={options.disabled} />;
+  render(<Providers>{options.opener ? <RecordOpenerContext.Provider value={options.opener}>{timeline}</RecordOpenerContext.Provider> : timeline}</Providers>);
   return seen;
 }
 
@@ -1325,5 +1343,180 @@ describe('TimelineControl appearance (the form overlay)', () => {
     renderTimeline(data, { timelineAppearance: { appearance: 'list', density: 'comfortable' } });
     await waitFor(() => expect(titles()).toHaveLength(2));
     expect(document.querySelector('[data-appearance="cards"]')).toBeNull();
+  });
+});
+
+describe('TimelineControl related activities (X.19b)', () => {
+  const ROLLUP = { profile: 'ProjectTimeline', mode: 'Related' as const };
+  const CONTACT = 'cccccccc-0000-0000-0000-000000000077';
+  const CURSOR_INVALID = 'The cursor is not valid for this request (expired, changed request or another user); start again without a cursor.';
+  const ACTIVITIES_ONLY = { ctx: ctxOf({ hasNotes: false }) };
+
+  const rollupRow = (id: string, patch: Record<string, unknown> = {}) => ({
+    ActivityId: id,
+    ActivityTypeCode: 'task',
+    Subject: `Rollup ${id}`,
+    ModifiedOn: today('09:00'),
+    StateCode: 0,
+    StatusCode: 2,
+    OwnerId: ME,
+    [`OwnerId${FV}`]: 'Ada Owner',
+    Regarding: { LogicalName: 'xv_project', Id: RECORD_ID },
+    RegardingName: 'Alpha',
+    ...patch,
+  });
+
+  /** Answers the rollup action: `page(body)` for page calls, `counts(body)` for count-only calls (`PageSize` 0); records each body. */
+  function rollupAction(answers: {
+    page?: (body: Record<string, unknown>) => Record<string, unknown> | Response;
+    counts?: (body: Record<string, unknown>) => Record<string, unknown> | Response;
+  }): Record<string, unknown>[] {
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.post(`*/api/data/v9.2/${ROLLUP_ACTION}`, async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        bodies.push(body);
+        const answer = body.PageSize === 0 ? (answers.counts ?? (() => ({ Counts: {} })))(body) : (answers.page ?? (() => ({ Activities: [] })))(body);
+        return answer instanceof Response ? answer : HttpResponse.json(answer);
+      }),
+    );
+    return bodies;
+  }
+  const refusal = (message: string) => HttpResponse.json({ error: { code: '0x80040203', message } }, { status: 400 });
+  const includeSwitch = () => screen.queryByRole('switch', { name: 'Include related activities' });
+
+  it('switch_shown_only_with_profile', async () => {
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')] }) });
+    renderTimeline({ activities: [{ id: 'a1', subject: 'Direct', at: today('08:00') }] }, ACTIVITIES_ONLY);
+    await waitFor(() => expect(titles()).toEqual(['Direct']));
+    expect(includeSwitch()).toBeNull();
+    cleanup();
+
+    renderTimeline({ activities: [{ id: 'a1', subject: 'Direct', at: today('08:00') }] }, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(includeSwitch()).toBeChecked();
+  });
+
+  it('switch_off_reloads_direct', async () => {
+    const bodies = rollupAction({ page: () => ({ Activities: [rollupRow('r1')] }) });
+    const seen = renderTimeline({ activities: [{ id: 'a1', subject: 'Direct', at: today('08:00') }] }, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    // With the switch on, the activity page goes through the action, not activitypointers.
+    expect(pageReads(seen, 'activitypointers')).toHaveLength(0);
+    expect(bodies[0]).toMatchObject({ Profile: 'ProjectTimeline', Mode: 'Related', Target: { xv_projectid: RECORD_ID } });
+    const calls = bodies.length;
+
+    await userEvent.click(includeSwitch()!);
+    await waitFor(() => expect(titles()).toEqual(['Direct']));
+    expect(includeSwitch()).not.toBeChecked();
+    // Today's queries again: the page and the counts are direct, the action is not called any more.
+    expect(bodies).toHaveLength(calls);
+    expect(pageReads(seen, 'activitypointers').length).toBeGreaterThan(0);
+    expect(pageReads(seen, 'activitypointers')[0]!.searchParams.get('$filter')).toContain(`_regardingobjectid_value eq ${RECORD_ID}`);
+    expect(screen.getByRole('button', { name: 'Activities 1' })).toBeInTheDocument();
+  });
+
+  it('related_row_shows_regarding', async () => {
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1', { Regarding: { LogicalName: 'contact', Id: CONTACT }, RegardingName: 'Ada Lovelace' })] }) });
+    const record = vi.fn(async () => undefined);
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP, opener: { appId: APP_ID, mode: 'sidepane', dialogs: { record } as unknown as DialogHost } });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    const row = screen.getAllByRole('listitem')[0]!;
+    expect(within(row).getByText('Regarding:', { exact: false })).toHaveTextContent('Regarding: Ada Lovelace');
+    // The link opens the regarding record in a side pane, as the form's other links do.
+    await userEvent.click(within(row).getByRole('link', { name: 'Ada Lovelace' }));
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining(`etn=contact&id=${CONTACT}`), position: 2 }));
+  });
+
+  it('own_row_shows_no_regarding', async () => {
+    // The form's own record, whatever the case of its id.
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1', { Regarding: { LogicalName: 'xv_project', Id: RECORD_ID.toUpperCase() } })] }) });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(screen.queryByText(/Regarding:/)).toBeNull();
+  });
+
+  it('limit_notice_shown', async () => {
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')], Coverage: { LimitReached: true } }) });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(screen.getByText("Some related records are not included: the profile's limit was reached.")).toBeInTheDocument();
+  });
+
+  it('no_limit_notice_when_the_limit_is_not_reached', async () => {
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')], Coverage: { LimitReached: false } }) });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(screen.queryByText(/limit was reached/)).toBeNull();
+  });
+
+  it('action_error_shown_with_switch_off_option', async () => {
+    const message = "The activity rollup profile 'ProjectTimeline' does not exist.";
+    rollupAction({ page: () => refusal(message), counts: () => refusal(message) });
+    renderTimeline({ activities: [{ id: 'a1', subject: 'Direct', at: today('08:00') }] }, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    // The server's text is shown; nothing falls back to the direct queries on its own.
+    expect(await screen.findByText(new RegExp(message.replace(/[.()']/g, '.')))).toBeInTheDocument();
+    expect(titles()).toEqual([]);
+    expect(includeSwitch()).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Turn off related activities' }));
+    await waitFor(() => expect(titles()).toEqual(['Direct']));
+    expect(includeSwitch()).not.toBeChecked();
+    expect(screen.queryByText(/does not exist/)).toBeNull();
+  });
+
+  it('rollup_counts_error_keeps_the_list_and_warns_with_switch_off_option', async () => {
+    // The counts' own limit (an aggregate over more than 50,000 rows) must not take the list down.
+    const message = 'AggregateQueryRecordLimit exceeded. Cannot perform this operation.';
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')] }), counts: () => HttpResponse.json({ error: { code: '0x8004E023', message } }, { status: 400 }) });
+    renderTimeline({ activities: [{ id: 'a1', subject: 'Direct', at: today('08:00') }] }, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    // A visible warning with the server's reason, not only a console line; the timeline itself is shown.
+    expect(await screen.findByText(/The activity counts cannot be shown: .*AggregateQueryRecordLimit exceeded/)).toBeInTheDocument();
+    expect(screen.queryByText(/The timeline cannot be shown/)).toBeNull();
+    // The chips are there, without numbers.
+    expect(screen.getByRole('button', { name: 'All' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Activities' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Turn off related activities' }));
+    await waitFor(() => expect(titles()).toEqual(['Direct']));
+    expect(includeSwitch()).not.toBeChecked();
+    expect(screen.queryByText(/The activity counts cannot be shown/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Activities 1' })).toBeInTheDocument();
+  });
+
+  it('expired_cursor_on_load_more_replaces_the_list', async () => {
+    let firstPages = 0;
+    rollupAction({
+      page: (body) => {
+        if (body.Cursor) return refusal(CURSOR_INVALID);
+        firstPages += 1;
+        const prefix = firstPages === 1 ? 'old' : 'new';
+        return { Activities: Array.from({ length: 10 }, (_, i) => rollupRow(`${prefix}${i}`, { ModifiedOn: new Date(NOW.getTime() - (i + 1) * 60_000).toISOString() })), NextCursor: firstPages === 1 ? 'c1' : null };
+      },
+    });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toHaveLength(10));
+    expect(titles()[0]).toBe('Rollup old0');
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    // The first page again, read anew: it replaces the list instead of being appended to it.
+    await waitFor(() => expect(titles()[0]).toBe('Rollup new0'));
+    expect(titles()).toHaveLength(10);
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
+    expect(screen.queryByText(/cannot be shown/)).toBeNull();
+    // Nothing else is said: no "more loaded" announcement.
+    await new Promise((r) => setTimeout(r, 150));
+    expect(screen.queryByText(/items? loaded/i)).toBeNull();
+  });
+
+  it('switch_renders_with_and_without_overlay_appearance', async () => {
+    // The modern renderer mounts the same control with the overlay's appearance; the classic one without.
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')] }) });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(includeSwitch()).toBeChecked();
+    cleanup();
+    rollupAction({ page: () => ({ Activities: [rollupRow('r1')] }) });
+    renderTimeline({}, { ...ACTIVITIES_ONLY, rollup: ROLLUP, timelineAppearance: { appearance: 'cards', density: 'compact' } });
+    await waitFor(() => expect(titles()).toEqual(['Rollup r1']));
+    expect(includeSwitch()).toBeChecked();
   });
 });

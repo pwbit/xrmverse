@@ -95,10 +95,16 @@ export interface TimelineControl {
   id: string;
   classId: string;
   /**
-   * The element names under the control's `<parameters>`. xrmverse does not read them yet (spec §6.6): the timeline uses the
-   * default settings and says so when this list is not empty.
+   * The element names under the control's `<parameters>` that xrmverse does not read (spec §6.6): the timeline uses the
+   * default settings and says so when this list is not empty. The two own rollup parameters are read into `rollup`, so
+   * they are not listed.
    */
   parameterNames: string[];
+  /**
+   * X.19b: the activity rollup profile of the timeline (`xrmverse_RollupProfile`) and the mode it asks for
+   * (`xrmverse_RollupMode`, `Related` when absent or not `Extended`). Absent when no profile is set.
+   */
+  rollup?: { profile: string; mode: 'Related' | 'Extended' };
 }
 
 /** A control class this version does not render. */

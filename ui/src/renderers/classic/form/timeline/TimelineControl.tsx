@@ -1,11 +1,12 @@
-import { Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, SearchBox, Spinner, Text, tokens } from '@fluentui/react-components';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { Button, makeStyles, MessageBar, MessageBarActions, MessageBarBody, SearchBox, Spinner, Switch, Text, tokens } from '@fluentui/react-components';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { cachedRead } from '../controlEnv';
 import { useLocation, useNavigate } from 'react-router';
 import { saveFile } from '../../../../admin/tables/fileApi';
 import { ConfirmDialog } from '../../../../admin/common/ConfirmDialog';
 import { DisplayZoneContext } from '../../../../apps/displayZone';
 import { mainAspxUrl } from '../../../../apps/mainAspx';
+import { useRecordOpener } from '../../../../apps/record/recordOpener';
 import { activityActionsAllowed, assignActivity, creatableActivityTypes, newActivityUrl, setActivityState } from '../../../../apps/record/timeline/activityActions';
 import { createNote, deleteNote, downloadNote, maxUploadBytes, tooLargeMessage, updateNote } from '../../../../apps/record/timeline/noteActions';
 import { createPost, deletePost } from '../../../../apps/record/timeline/postActions';
@@ -77,6 +78,9 @@ export interface TimelineControlProps {
 /**
  * The timeline of a form (UI-1g, spec §5): the activities regarding the record and its notes, newest first, with search,
  * chips, a filter pane, "Load more" and, when the app turns it on, date groups with the overdue activities first.
+ * X.19b: with a rollup profile, the switch "Include related activities" adds the activities of the records the profile
+ * reaches; a related row says "Regarding: {name}", a notice says when the profile's limit was reached, and an error of the
+ * rollup action offers to turn the switch off (an error of its counts only is a warning above the list, which stays).
  */
 export function TimelineControl({ control, env, label, reload = 0, focus = 0, disabled = false }: TimelineControlProps) {
   const styles = useStyles();
@@ -89,6 +93,7 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
   const [searchText, setSearchText] = useState('');
   const { api } = useAuth();
   const navigate = useNavigate();
+  const openRecord = useRecordOpener();
   const location = useLocation();
   const here = location.pathname + location.search;
   const [pending, setPending] = useState<{ action: 'assign' | 'delete'; set: string; id: string; note?: true; post?: true }>();
@@ -228,6 +233,22 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
   const typeName = (item: TimelineItem) =>
     item.kind === 'note' ? t('record.timeline.note') : item.kind === 'post' ? t('record.timeline.post') : (timeline.typeNames[item.table] ?? item.table);
   const keyOf = (item: TimelineItem) => `${item.kind}:${item.id}`;
+  // X.19b: a related activity names the record it is regarding, a link opening it as the form's other links do (a side pane in an app).
+  const regardingOf = (item: TimelineItem) => {
+    if (!item.regardingId || !scope || item.regardingId.toLowerCase() === scope.recordId.toLowerCase()) return undefined;
+    const name = item.regardingName ?? item.regardingId;
+    const etn = item.regardingTable;
+    if (!etn) return { name };
+    const id = item.regardingId;
+    return {
+      name,
+      href: mainAspxUrl({ appId: env.appId, pageType: 'entityrecord', etn, id }),
+      onOpen: (event: MouseEvent<HTMLElement>) =>
+        openRecord
+          ? void openRecord({ etn, id, returnTo: here }, { event, anchor: event.currentTarget })
+          : navigate(mainAspxUrl({ appId: env.appId, pageType: 'entityrecord', etn, id }), { state: { returnTo: here } }),
+    };
+  };
   const row = (item: TimelineItem) => (
     <TimelineItemRow
       key={keyOf(item)}
@@ -247,6 +268,7 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
       zone={zone}
       formatting={formatting}
       actions={actionsOf(item)}
+      regarding={regardingOf(item)}
       {...(item.kind === 'post' && api
         ? {
             titleContent: mentionText(item.title),
@@ -379,6 +401,24 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
         onSort={(sort) => changeFilters((f) => ({ ...f, sort }))}
         onRefresh={timeline.refresh}
       />
+      {timeline.rollupAvailable && (
+        <Switch label={t('timeline.rollup.include')} checked={timeline.includeRelated} onChange={(_, d) => timeline.setIncludeRelated(d.checked)} />
+      )}
+      {timeline.limitReached && (
+        <MessageBar intent="info">
+          <MessageBarBody>{t('timeline.rollup.limitReached')}</MessageBarBody>
+        </MessageBar>
+      )}
+      {timeline.countsError !== undefined && timeline.error === undefined && (
+        <MessageBar intent="warning">
+          <MessageBarBody>{t('timeline.rollup.countsFailed', { reason: timeline.countsError })}</MessageBarBody>
+          <MessageBarActions>
+            <Button size="small" onClick={() => timeline.setIncludeRelated(false)}>
+              {t('timeline.rollup.turnOff')}
+            </Button>
+          </MessageBarActions>
+        </MessageBar>
+      )}
       <SearchBox
         size="small"
         placeholder={t('record.timeline.search')}
@@ -465,6 +505,14 @@ export function TimelineControl({ control, env, label, reload = 0, focus = 0, di
         {timeline.error !== undefined ? (
           <MessageBar intent="warning">
             <MessageBarBody>{t('record.timeline.cannotShow', { reason: timeline.error })}</MessageBarBody>
+            {/* X.19b: an error of the rollup action (unknown profile, mode not allowed) never falls back on its own; the user may. */}
+            {timeline.scope?.rollup && (
+              <MessageBarActions>
+                <Button size="small" onClick={() => timeline.setIncludeRelated(false)}>
+                  {t('timeline.rollup.turnOff')}
+                </Button>
+              </MessageBarActions>
+            )}
           </MessageBar>
         ) : timeline.loading ? (
           <Spinner size="tiny" label={t('record.timeline.loading')} />

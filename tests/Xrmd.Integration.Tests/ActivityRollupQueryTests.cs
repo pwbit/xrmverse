@@ -24,7 +24,8 @@ namespace Xrmd.Integration.Tests;
 /// <summary>
 /// X.19a task 4: the core message <c>xrmverse_RetrieveActivityRollup</c> through the model door of the organization service: the root's
 /// own activities (Direct) and those of the records a profile reaches, as the caller reads them, ordered by <c>modifiedon</c> then
-/// <c>activityid</c> descending in keyset pages, with a cursor bound to the request and the caller, and the coverage block.
+/// <c>activityid</c> descending in keyset pages, with a cursor bound to the request and the caller, and the coverage block. X.19b task 1:
+/// the <c>Filter</c> (a FetchXML <c>&lt;filter&gt;</c> ANDed into the page) and the <c>Order</c>. X.19b task 2: the keyed <c>Counts</c>.
 /// </summary>
 [Collection("xrmd")]
 public sealed class ActivityRollupQueryTests(XrmdFixture fx) : ActivityRollupQueryTestsBase(fx);
@@ -134,7 +135,8 @@ public abstract class ActivityRollupQueryTestsBase(XrmdFixture fx) : IAsyncLifet
     });
 
     private static ModelRequest Rollup(Guid root, string? profile = null, string? mode = null, string[]? types = null,
-        DateTimeOffset? from = null, DateTimeOffset? to = null, int? pageSize = null, string? cursor = null, string table = "account")
+        DateTimeOffset? from = null, DateTimeOffset? to = null, int? pageSize = null, string? cursor = null, string table = "account",
+        string? filter = null, string? order = null, ParameterBag[]? counts = null)
     {
         var request = new ModelRequest
         {
@@ -148,6 +150,9 @@ public abstract class ActivityRollupQueryTestsBase(XrmdFixture fx) : IAsyncLifet
         if (to is not null) request.Parameters["ModifiedTo"] = to;
         if (pageSize is not null) request.Parameters["PageSize"] = pageSize;
         if (cursor is not null) request.Parameters["Cursor"] = cursor;
+        if (filter is not null) request.Parameters["Filter"] = filter;
+        if (order is not null) request.Parameters["Order"] = order;
+        if (counts is not null) request.Parameters["Counts"] = counts;
         return request;
     }
 
@@ -637,5 +642,423 @@ public abstract class ActivityRollupQueryTestsBase(XrmdFixture fx) : IAsyncLifet
         Coverage(limited)["LimitReached"].Should().Be(true);
         Coverage(limited)["RelatedRecords"].Should().Be(1);
         Ids(limited).Should().HaveCount(2).And.Contain(onRoot);
+    }
+
+    // ---- X.19b: Filter and Order -------------------------------------------------------------------------------------------------
+
+    private const string TFilterPrefix = "The Filter parameter must be one FetchXML <filter> element on activitypointer: ";
+
+    /// <summary>Sets <c>statecode</c> and <c>statuscode</c> of the pointer rows (what the rollup reads and filters on).</summary>
+    private Task SetStateAsync(int state, int status, params Guid[] activities) => InSessionAsync(async s =>
+    {
+        foreach (var id in activities)
+        {
+            await using var cmd = s.Command($"UPDATE {s.DataTable("activitypointer")} SET statecode = @s, statuscode = @r WHERE activityid = @id");
+            cmd.AddParameter("@s", DbType.Int32, state);
+            cmd.AddParameter("@r", DbType.Int32, status);
+            cmd.AddParameter("@id", DbType.Guid, id);
+            await cmd.ExecuteNonQueryAsync();
+        }
+    });
+
+    private Task<Guid> TaskDueAsync(Microsoft.Xrm.Sdk.EntityReference regarding, DateTime? due, string subject = "a")
+    {
+        var task = new Entity("task") { ["subject"] = $"{_tag} {subject}", ["regardingobjectid"] = regarding };
+        if (due is { } d) task["scheduledend"] = d;
+        return Admin.CreateAsync(task);
+    }
+
+    [Fact]
+    public async Task Filter_narrows_page()
+    {
+        await UseProfilesAsync(Profile("p", paths: AccountContacts));
+        var root = await AccountAsync();
+        var contact = await ContactAsync(Account(root));
+        var alpha = await ActivityAsync("task", Account(root), "alpha");
+        var closedAlpha = await ActivityAsync("task", Account(root), "alpha closed");
+        var beta = await ActivityAsync("email", Account(root), "beta");
+        var related = await ActivityAsync("phonecall", Contact(contact), "alpha call");
+        await SetStateAsync(1, 5, closedAlpha);
+
+        // What the timeline sends (toFetchFilter): active (statecode 0 or 3) and the search on subject or description.
+        const string activeAndSearch = """
+            <filter type="and"><filter type="or"><condition attribute="statecode" operator="eq" value="0"/><condition attribute="statecode" operator="eq" value="3"/></filter><filter type="or"><condition attribute="subject" operator="like" value="%alpha%"/><condition attribute="description" operator="like" value="%alpha%"/></filter></filter>
+            """;
+        Ids(await Admin.ExecuteAsync(Rollup(root, filter: activeAndSearch))).Should().Equal(alpha);
+        Ids(await Admin.ExecuteAsync(Rollup(root, "p", "Related", filter: activeAndSearch))).Should().BeEquivalentTo([alpha, related]);
+
+        // in with value children, null and not-null, a status reason.
+        Ids(await Admin.ExecuteAsync(Rollup(root, "p", "Related", filter: """
+            <filter><condition attribute="activitytypecode" operator="in"><value>email</value><value>phonecall</value></condition></filter>
+            """))).Should().BeEquivalentTo([beta, related]);
+        Ids(await Admin.ExecuteAsync(Rollup(root, filter: """<filter><condition attribute="description" operator="null"/></filter>""")))
+            .Should().BeEquivalentTo([alpha, closedAlpha, beta]);
+        Ids(await Admin.ExecuteAsync(Rollup(root, filter: """
+            <filter type="and"><condition attribute="activitytypecode" operator="eq" value="task"/><condition attribute="statuscode" operator="eq" value="5"/></filter>
+            """))).Should().Equal(closedAlpha);
+        // The other filters still apply with it: types and dates are ANDed.
+        Ids(await Admin.ExecuteAsync(Rollup(root, "p", "Related", types: ["task"], filter: activeAndSearch))).Should().Equal(alpha);
+        // An empty Filter is no filter.
+        Ids(await Admin.ExecuteAsync(Rollup(root, filter: ""))).Should().BeEquivalentTo([alpha, closedAlpha, beta]);
+    }
+
+    /// <summary>Review focus 1 (RF1): a filter that tries to widen the query never brings an activity outside the scope or one the caller
+    /// cannot read; a link-entity or another entity's attribute is refused.</summary>
+    [Fact]
+    public async Task Filter_cannot_widen_scope()
+    {
+        var (userId, user) = await UserAsync(("prvReadAccount", DepthMask.Global), ("prvReadActivity", DepthMask.Basic));
+        var root = await AccountAsync(owner: userId);
+        var other = await AccountAsync(owner: userId);
+        var mine = await ActivityAsync("task", Account(root), "mine", owner: userId);
+        var hidden = await ActivityAsync("task", Account(root), "hidden");
+        await ActivityAsync("task", Account(other), "other", owner: userId);
+        await ActivityAsync("task", null, "loose", owner: userId);
+
+        const string always = """
+            <filter type="or"><condition attribute="activityid" operator="not-null"/><condition attribute="activityid" operator="null"/></filter>
+            """;
+        Ids(await Admin.ExecuteAsync(Rollup(root, filter: always))).Should().BeEquivalentTo([mine, hidden]);
+        Ids(await user.ExecuteAsync(Rollup(root, filter: always))).Should().Equal(mine);
+        var any = $"""<filter type="or"><condition attribute="regardingobjectid" operator="eq" value="{other}"/><condition attribute="ownerid" operator="not-null"/></filter>""";
+        Ids(await user.ExecuteAsync(Rollup(root, filter: any))).Should().Equal(mine);
+
+        (await FaultAsync(() => user.ExecuteAsync(Rollup(root, filter: """
+            <filter type="or"><link-entity name="account" from="accountid" to="regardingobjectid"/></filter>
+            """)))).Message.Should().Be(TFilterPrefix + "the element 'link-entity' is not allowed.");
+        (await FaultAsync(() => user.ExecuteAsync(Rollup(root, filter: """
+            <filter type="or"><condition entityname="a" attribute="name" operator="not-null"/></filter>
+            """)))).Message.Should().Be(TFilterPrefix + "a condition names another entity ('entityname').");
+    }
+
+    [Fact]
+    public async Task Bad_filter_xml_is_T_Filter()
+    {
+        var root = await AccountAsync();
+        (string Filter, string Reason)[] cases =
+        [
+            ("<filter>", "it is not well-formed XML"),
+            ("not xml", "it is not well-formed XML"),
+            ("<fetch><entity name=\"activitypointer\"/></fetch>", "its root element is 'fetch', not 'filter'"),
+            ("<filter><order attribute=\"subject\"/></filter>", "the element 'order' is not allowed"),
+            ("<filter><condition attribute=\"subject\" operator=\"eq\"><bad/></condition></filter>", "the element 'bad' is not allowed"),
+            ("<x:filter xmlns:x=\"urn:x\"/>", "it uses an XML namespace"),
+            ("<filter><value>x</value></filter>", "the element 'value' is not allowed"),
+            ("<filter><condition attribute=\"name\" operator=\"eq\" value=\"x\"/></filter>", "'name' is not a column of activitypointer"),
+            ("<filter><condition attribute=\"subject\" operator=\"sounds-like\" value=\"x\"/></filter>", "Unknown condition operator 'sounds-like'"),
+            ("<filter type=\"xor\"/>", "Unknown filter type 'xor'"),
+            ("<filter><condition operator=\"null\"/></filter>", "Element 'condition' requires attribute 'attribute'"),
+            ("<filter>" + new string(' ', 65536) + "</filter>", "it is longer than 65536 characters"),
+            (string.Concat(Enumerable.Repeat("<filter>", 32)) + string.Concat(Enumerable.Repeat("</filter>", 32)),
+                "its filters are nested more than 31 levels deep"),
+        ];
+        foreach (var (filter, reason) in cases)
+            (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, filter: filter)))).Message.Should().Be(TFilterPrefix + reason + ".", filter);
+        // 31 levels are accepted.
+        (await Admin.ExecuteAsync(Rollup(root, filter: string.Concat(Enumerable.Repeat("<filter>", 31)) +
+            string.Concat(Enumerable.Repeat("</filter>", 31))))).Results.Should().ContainKey("Activities");
+    }
+
+    [Fact]
+    public async Task Order_asc_pages_without_gap()
+    {
+        var root = await AccountAsync();
+        var ids = new List<Guid>();
+        for (var i = 0; i < 7; i++) ids.Add(await ActivityAsync("task", Account(root), $"t{i}"));
+        // Four share a time, so the id decides between them across pages.
+        await SetModifiedOnAsync(new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc), ids[0], ids[1], ids[2], ids[3]);
+        await SetModifiedOnAsync(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), ids[4]);
+        await SetModifiedOnAsync(new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc), ids[5], ids[6]);
+
+        var descending = (await AllPagesAsync(Admin, Rollup(root, pageSize: 7))).Ids;
+        Ids(await Admin.ExecuteAsync(Rollup(root, pageSize: 7, order: "modifiedon desc"))).Should().Equal(descending);
+        var (ascending, pages) = await AllPagesAsync(Admin, Rollup(root, pageSize: 3, order: "modifiedon asc"));
+        pages.Should().Be(3);
+        ascending.Should().Equal(Enumerable.Reverse(descending));
+        ascending[0].Should().Be(ids[4]);
+    }
+
+    [Fact]
+    public async Task Order_scheduledend_asc_skips_nulls()
+    {
+        var root = await AccountAsync();
+        var day = new DateTime(2026, 8, 1, 9, 0, 0, DateTimeKind.Utc);
+        var late = await TaskDueAsync(Account(root), day.AddDays(2));
+        var sameA = await TaskDueAsync(Account(root), day);
+        var sameB = await TaskDueAsync(Account(root), day);
+        var sameC = await TaskDueAsync(Account(root), day);
+        var early = await TaskDueAsync(Account(root), day.AddDays(-1));
+        await TaskDueAsync(Account(root), null);
+
+        var query = new QueryExpression("activitypointer") { ColumnSet = new ColumnSet("activityid") };
+        query.Criteria.AddCondition("regardingobjectid", ConditionOperator.Equal, root);
+        query.Criteria.AddCondition("scheduledend", ConditionOperator.NotNull);
+        query.AddOrder("scheduledend", OrderType.Ascending);
+        query.AddOrder("activityid", OrderType.Ascending);
+        var expected = (await Admin.RetrieveMultipleAsync(query)).Entities.Select(e => e.Id).ToList();
+        expected.Should().HaveCount(5);
+        expected[0].Should().Be(early);
+        expected[^1].Should().Be(late);
+        expected[1..4].Should().BeEquivalentTo([sameA, sameB, sameC]);
+
+        var (all, pages) = await AllPagesAsync(Admin, Rollup(root, pageSize: 2, order: "scheduledend asc"));
+        pages.Should().Be(3);
+        all.Should().Equal(expected);
+        // With a filter, the same order.
+        Ids(await Admin.ExecuteAsync(Rollup(root, order: "scheduledend asc",
+            filter: $"""<filter><condition attribute="scheduledend" operator="ge" value="{day:yyyy-MM-ddTHH:mm:ssZ}"/></filter>""")))
+            .Should().Equal(expected[1..]);
+    }
+
+    [Fact]
+    public async Task Unknown_order_is_400()
+    {
+        var root = await AccountAsync();
+        foreach (var order in new[] { "modifiedon DESC", "modifiedon", "subject asc", "scheduledend desc", "", " modifiedon desc" })
+            (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, order: order)))).Message
+                .Should().Be("Order must be one of: modifiedon desc, modifiedon asc, scheduledend asc.", order);
+    }
+
+    [Fact]
+    public async Task Cursor_with_changed_filter_or_order_is_T_Cursor()
+    {
+        var root = await AccountAsync();
+        for (var i = 0; i < 3; i++) await ActivityAsync("task", Account(root));
+        const string filter = """<filter><condition attribute="statecode" operator="eq" value="0"/></filter>""";
+        var cursor = NextCursor(await Admin.ExecuteAsync(Rollup(root, pageSize: 2, filter: filter)))!;
+        cursor.Should().NotBeNull();
+        Ids(await Admin.ExecuteAsync(Rollup(root, pageSize: 2, filter: filter, cursor: cursor))).Should().ContainSingle();
+
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 2, cursor: cursor)))).Message.Should().Be(TCursor);
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 2, cursor: cursor, filter: filter.Replace("/>", " />")))))
+            .Message.Should().Be(TCursor);
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 2, cursor: cursor, filter: filter, order: "modifiedon asc"))))
+            .Message.Should().Be(TCursor);
+        // The default order, named, is the same request.
+        Ids(await Admin.ExecuteAsync(Rollup(root, pageSize: 2, filter: filter, cursor: cursor, order: "modifiedon desc"))).Should().ContainSingle();
+    }
+
+    // ---- X.19b task 2: Counts ------------------------------------------------------------------------------------------------
+
+    private static ParameterBag Count(string key, string? filter = null, string? groupBy = null)
+    {
+        var count = new ParameterBag { ["Key"] = key };
+        if (filter is not null) count["Filter"] = filter;
+        if (groupBy is not null) count["GroupBy"] = groupBy;
+        return count;
+    }
+
+    private static ParameterBag Counts(Response response) => (ParameterBag)response.Results["Counts"]!;
+
+    private static int Total(Response response, string key) => (int)((ParameterBag)Counts(response)[key]!)["Count"]!;
+
+    private static List<ParameterBag> Groups(Response response, string key) =>
+        [.. (IEnumerable<ParameterBag>)((ParameterBag)Counts(response)[key]!)["Groups"]!];
+
+    private const string Active = """<filter type="or"><condition attribute="statecode" operator="eq" value="0"/><condition attribute="statecode" operator="eq" value="3"/></filter>""";
+
+    [Fact]
+    public async Task Count_only_call_returns_counts()
+    {
+        await UseProfilesAsync(Profile("p", paths: AccountContacts));
+        var root = await AccountAsync();
+        var contact = await ContactAsync(Account(root));
+        await ActivityAsync("task", Account(root));
+        var closed = await ActivityAsync("task", Account(root));
+        await ActivityAsync("email", Account(root));
+        await ActivityAsync("phonecall", Contact(contact));
+        await SetStateAsync(1, 5, closed);
+
+        // The top-level Filter does not apply to counts; each count has its own (absent: the scope only).
+        var response = await Admin.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0,
+            filter: """<filter><condition attribute="activitytypecode" operator="eq" value="email"/></filter>""",
+            counts: [Count("all"), Count("active", Active), Count("tasks", """<filter><condition attribute="activitytypecode" operator="eq" value="task"/></filter>"""),
+                Count("none", """<filter><condition attribute="subject" operator="eq" value="nothing"/></filter>""")]));
+        Activities(response).Should().BeEmpty();
+        NextCursor(response).Should().BeNull();
+        ((bool)Coverage(response)["HasMore"]!).Should().BeFalse();
+        Counts(response).Keys.Should().Equal("all", "active", "tasks", "none");
+        Total(response, "all").Should().Be(4);
+        Total(response, "active").Should().Be(3);
+        Total(response, "tasks").Should().Be(2);
+        Total(response, "none").Should().Be(0);
+        ((ParameterBag)Counts(response)["all"]!).Keys.Should().Equal("Count");
+
+        // Direct: the root's own; a page and counts together; an empty Filter is no filter.
+        response = await Admin.ExecuteAsync(Rollup(root, pageSize: 1, counts: [Count("all", "")]));
+        Activities(response).Should().ContainSingle();
+        NextCursor(response).Should().NotBeNull();
+        Total(response, "all").Should().Be(3);
+
+        // Without Counts there is no Counts property.
+        (await Admin.ExecuteAsync(Rollup(root))).Results.ContainsKey("Counts").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Group_by_type()
+    {
+        await UseProfilesAsync(Profile("p", paths: AccountContacts));
+        var root = await AccountAsync();
+        var contact = await ContactAsync(Account(root));
+        await ActivityAsync("task", Account(root));
+        await ActivityAsync("task", Contact(contact));
+        await ActivityAsync("email", Account(root));
+        var closedCall = await ActivityAsync("phonecall", Contact(contact));
+        await SetStateAsync(1, 2, closedCall);
+
+        var response = await Admin.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0,
+            counts: [Count("types", groupBy: "type"), Count("activeTypes", Active, "type")]));
+        Groups(response, "types").Select(g => ((string)g["ActivityTypeCode"]!, (int)g["Count"]!))
+            .Should().Equal(("email", 1), ("phonecall", 1), ("task", 2));
+        Groups(response, "types")[0].Keys.Should().Equal("ActivityTypeCode", "Count");
+        Groups(response, "activeTypes").Select(g => ((string)g["ActivityTypeCode"]!, (int)g["Count"]!))
+            .Should().Equal(("email", 1), ("task", 2));
+        ((ParameterBag)Counts(response)["types"]!).Keys.Should().Equal("Groups");
+    }
+
+    [Fact]
+    public async Task Group_by_type_and_reason_has_labels()
+    {
+        var root = await AccountAsync();
+        var open = await ActivityAsync("task", Account(root));
+        await ActivityAsync("task", Account(root));
+        var done = await ActivityAsync("task", Account(root));
+        var call = await ActivityAsync("phonecall", Account(root));
+        var email = await ActivityAsync("email", Account(root));
+        await SetStateAsync(1, 5, done);
+        await SetStateAsync(1, 2, call);
+
+        var response = await Admin.ExecuteAsync(Rollup(root, counts: [Count("reasons", groupBy: "typeAndReason")]));
+        var groups = Groups(response, "reasons");
+        groups[0].Keys.Should().Equal("ActivityTypeCode", "StatusCode", "StatusCodeLabel", "Count");
+        // The label is the formatted statuscode of the type's own option set, as on the activity rows.
+        var labels = Activities(response).ToDictionary(r => r.Id, r => r.FormattedValues["statuscode"]);
+        var status = Activities(response).ToDictionary(r => r.Id, r => ((Xrmd.Model.Records.ChoiceValue)r["statuscode"]!).Value);
+        groups.Select(g => ((string)g["ActivityTypeCode"]!, (int)g["StatusCode"]!, (string?)g["StatusCodeLabel"], (int)g["Count"]!))
+            .Should().Equal(
+                ("email", status[email], labels[email], 1),
+                ("phonecall", 2, labels[call], 1),
+                ("task", status[open], labels[open], 2),
+                ("task", 5, labels[done], 1));
+        labels[done].Should().Be("Completed");
+        labels[call].Should().Be("Made");
+    }
+
+    /// <summary>RF3: for each facet the timeline counts, the count equals the rows paging returns with the same filter.</summary>
+    [Fact]
+    public async Task Counts_match_paged_rows()
+    {
+        await UseProfilesAsync(Profile("p", paths: AccountContacts));
+        var (userId, _) = await UserAsync(("prvReadActivity", DepthMask.Basic));
+        var root = await AccountAsync();
+        var contact = await ContactAsync(Account(root));
+        var now = new DateTime(2026, 9, 1, 12, 0, 0, DateTimeKind.Utc);
+        var ids = new List<Guid>();
+        for (var i = 0; i < 7; i++)
+        {
+            ids.Add(await TaskDueAsync(i % 2 == 0 ? Account(root) : Contact(contact), i % 3 == 0 ? null : now.AddDays(i - 4), $"t{i}"));
+            ids.Add(await ActivityAsync(i % 2 == 0 ? "email" : "phonecall", Contact(contact), i % 3 == 0 ? "alpha" : "beta",
+                owner: i == 2 ? userId : null));
+        }
+        await SetStateAsync(1, 5, ids[0], ids[5]);
+        await SetStateAsync(2, 6, ids[3]);
+        await SetModifiedOnAsync(now, ids[0], ids[1], ids[2], ids[3]); // equal times cross pages
+
+        var date = now.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        string[] facets =
+        [
+            "",
+            Active,
+            $"""<filter type="and">{Active}<condition attribute="scheduledend" operator="lt" value="{date}"/></filter>""",
+            $"""<filter><condition attribute="ownerid" operator="eq" value="{userId}"/></filter>""",
+            """<filter type="or"><condition attribute="subject" operator="like" value="%alpha%"/><condition attribute="description" operator="like" value="%alpha%"/></filter>""",
+            """<filter><condition attribute="activitytypecode" operator="in"><value>task</value><value>email</value></condition></filter>""",
+            """<filter type="and"><condition attribute="activitytypecode" operator="eq" value="task"/><condition attribute="statuscode" operator="eq" value="5"/></filter>""",
+        ];
+        var response = await Admin.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0,
+            counts: [.. facets.Select((f, i) => Count($"f{i}", f)), .. facets.Select((f, i) => Count($"g{i}", f, "typeAndReason"))]));
+        for (var i = 0; i < facets.Length; i++)
+        {
+            var (rows, _) = await AllPagesAsync(Admin, Rollup(root, "p", "Related", pageSize: 3, filter: facets[i]));
+            Total(response, $"f{i}").Should().Be(rows.Count, facets[i]);
+            Groups(response, $"g{i}").Sum(g => (int)g["Count"]!).Should().Be(rows.Count, facets[i]);
+        }
+        Total(response, "f0").Should().Be(14);
+    }
+
+    [Fact]
+    public async Task Counts_respect_security()
+    {
+        await UseProfilesAsync(Profile("p", paths: AccountContacts));
+        var (userId, user) = await UserAsync(("prvReadAccount", DepthMask.Global), ("prvReadContact", DepthMask.Global),
+            ("prvReadActivity", DepthMask.Basic));
+        var root = await AccountAsync(owner: userId);
+        var contact = await ContactAsync(Account(root));
+        await ActivityAsync("task", Account(root), owner: userId);
+        await ActivityAsync("phonecall", Contact(contact), owner: userId);
+        await ActivityAsync("task", Account(root));
+        await ActivityAsync("email", Contact(contact));
+
+        ParameterBag[] counts = [Count("all"), Count("types", groupBy: "type")];
+        var admin = await Admin.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0, counts: counts));
+        Total(admin, "all").Should().Be(4);
+        var mine = await user.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0, counts: counts));
+        Total(mine, "all").Should().Be(2);
+        Groups(mine, "types").Select(g => ((string)g["ActivityTypeCode"]!, (int)g["Count"]!)).Should().Equal(("phonecall", 1), ("task", 1));
+        // A filter that tries to widen the count still counts the caller's scope only.
+        var always = await user.ExecuteAsync(Rollup(root, "p", "Related", pageSize: 0, counts:
+            [Count("all", """<filter type="or"><condition attribute="activityid" operator="not-null"/><condition attribute="activityid" operator="null"/></filter>""")]));
+        Total(always, "all").Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Too_many_counts_is_400()
+    {
+        var root = await AccountAsync();
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 0, counts: [.. Enumerable.Range(0, 21).Select(i => Count($"k{i}"))]))))
+            .Message.Should().Be("Counts must have at most 20 entries.");
+        var twenty = await Admin.ExecuteAsync(Rollup(root, pageSize: 0, counts: [.. Enumerable.Range(0, 20).Select(i => Count($"k{i}"))]));
+        Counts(twenty).Should().HaveCount(20);
+        // An empty array is allowed: an empty Counts.
+        Counts(await Admin.ExecuteAsync(Rollup(root, pageSize: 0, counts: []))).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Duplicate_count_key_is_400()
+    {
+        var root = await AccountAsync();
+        (string Message, ParameterBag[] Counts)[] cases =
+        [
+            ("The count key 'a' appears more than once.", [Count("a"), Count("b"), Count("a", groupBy: "type")]),
+            ("The count at index 1 must have a non-empty Key.", [Count("a"), Count("")]),
+            ("The count at index 0 must have a non-empty Key.", [new ParameterBag { ["Filter"] = Active }]),
+            ("The count at index 0 must have a non-empty Key.", [new ParameterBag { ["Key"] = 5 }]),
+            ("The count 'a' has GroupBy 'reason'; it must be 'type' or 'typeAndReason'.", [Count("a", groupBy: "reason")]),
+            ("The count 'a' has GroupBy 'Type'; it must be 'type' or 'typeAndReason'.", [Count("a", groupBy: "Type")]),
+            ("The count 'a' has the property 'Order', which is not Key, Filter or GroupBy.", [new ParameterBag { ["Key"] = "a", ["Order"] = "x" }]),
+            ("The property 'Filter' of the count 'a' must be a string.", [new ParameterBag { ["Key"] = "a", ["Filter"] = 1 }]),
+            ("The Filter of the count 'a' must be one FetchXML <filter> element on activitypointer: its root element is 'fetch', not 'filter'.",
+                [Count("a", "<fetch/>")]),
+            ("The Filter of the count 'a' must be one FetchXML <filter> element on activitypointer: 'name' is not a column of activitypointer.",
+                [Count("a", """<filter><condition attribute="name" operator="eq" value="x"/></filter>""")]),
+        ];
+        foreach (var (message, counts) in cases)
+            (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 0, counts: counts)))).Message.Should().Be(message);
+        var wrong = Rollup(root);
+        wrong.Parameters["Counts"] = "all";
+        (await FaultAsync(() => Admin.ExecuteAsync(wrong))).Message.Should().Be("Parameter 'Counts' must be an array of counts.");
+    }
+
+    [Fact]
+    public async Task PageSize_0_without_counts_is_T_PageSize()
+    {
+        var root = await AccountAsync();
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 0)))).Message.Should().Be("PageSize must be between 1 and 100.");
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: -1, counts: [Count("a")])))).Message
+            .Should().Be("PageSize must be between 1 and 100.");
+        // A cursor never matches a count-only request.
+        for (var i = 0; i < 2; i++) await ActivityAsync("task", Account(root));
+        var cursor = NextCursor(await Admin.ExecuteAsync(Rollup(root, pageSize: 1)))!;
+        (await FaultAsync(() => Admin.ExecuteAsync(Rollup(root, pageSize: 0, cursor: cursor, counts: [Count("a")])))).Message.Should().Be(TCursor);
     }
 }

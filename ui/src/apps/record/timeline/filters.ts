@@ -51,6 +51,22 @@ export interface TimelineScope {
   hasNotes: boolean;
   /** The app turns posts on (`xrmverse_TimelinePosts`) and the user holds `prvReadPost`. */
   hasPosts: boolean;
+  /**
+   * X.19b: the activities come from the rollup action (`xrmverse_RetrieveActivityRollup`) with this profile and mode, for the
+   * record `recordId` of `table` (whose primary key is `idAttribute`). Absent: today's direct queries (no profile on the
+   * control, or "Include related activities" off). Notes and posts are always direct.
+   */
+  rollup?: TimelineRollup;
+}
+
+/** X.19b: the rollup the timeline reads its activities through (see {@link TimelineScope.rollup}). */
+export interface TimelineRollup {
+  profile: string;
+  mode: 'Related' | 'Extended';
+  /** The logical name of the form's table (the action's `Target`). */
+  table: string;
+  /** Its primary key column, the `Target`'s key. */
+  idAttribute: string;
 }
 
 export type ChipId = 'all' | 'activities' | 'notes' | 'posts' | 'overdue' | 'mine';
@@ -208,11 +224,15 @@ const NOTE_COLUMNS = { date: 'modifiedon', owner: 'ownerid', search: ['subject',
 const POST_COLUMNS = { date: 'createdon', owner: 'createdby', search: ['text'] };
 const POST_SOURCE: Record<PostsBy, number> = { auto: 1, users: 2 };
 
-/** The activity conditions of `f`: regarding the record, of the chosen (else shown) types, and every other category. */
-export function activityConditions(f: TimelineFilters, scope: TimelineScope, now: Date): Cond {
+/**
+ * The activity conditions of `f`: regarding the record, of the chosen (else shown) types, and every other category. With
+ * `regarding: false` (X.19b) the regarding condition is left out: the rollup action's own scope (the record and the records
+ * its profile reaches) takes its place, and the rest is sent as its `Filter`.
+ */
+export function activityConditions(f: TimelineFilters, scope: TimelineScope, now: Date, options: { regarding?: boolean } = {}): Cond {
   const types = f.activityTypes.length ? f.activityTypes : scope.shownTypes;
   return and(
-    cmp('regardingobjectid', 'eq', scope.recordId, { lookup: true }),
+    ...(options.regarding === false ? [] : [cmp('regardingobjectid', 'eq', scope.recordId, { lookup: true })]),
     ...(types.length ? [or(...types.map((t) => text('activitytypecode', t)))] : []),
     ...(f.statuses.length ? [or(...f.statuses.map((s) => status(s, now)))] : []),
     ...(f.statusReasons.length
@@ -295,3 +315,6 @@ export function toFetchFilter(c: Cond): string {
       return `<filter type="${c.kind}">${c.items.map(toFetchFilter).join('')}</filter>`;
   }
 }
+
+/** A FetchXML `<filter>` element for `c` (a single condition wrapped in an AND filter). */
+export const fetchFilter = (c: Cond): string => (c.kind === 'and' || c.kind === 'or' ? toFetchFilter(c) : `<filter type="and">${toFetchFilter(c)}</filter>`);

@@ -5,12 +5,15 @@ using System.Text.Json;
 
 namespace Xrmd.Core.ActivityRollup;
 
-/// <summary>A keyset position of the activity rollup (X.19a): the last row of a page, by <c>modifiedon</c> (UTC) then <c>activityid</c>.</summary>
-public readonly record struct RollupPosition(DateTime ModifiedOn, Guid ActivityId);
+/// <summary>
+/// A keyset position of the activity rollup (X.19a): the last row of a page, by its order column then <c>activityid</c>. X.19b task 1:
+/// <paramref name="OrderValue"/> is the value (UTC) of the request's order column, <c>modifiedon</c> or <c>scheduledend</c>.
+/// </summary>
+public readonly record struct RollupPosition(DateTime OrderValue, Guid ActivityId);
 
 /// <summary>
 /// What a rollup cursor is bound to (X.19a, Global Constraints): the caller, the root, the profile and its hash, the mode, the filters
-/// and the page size. A cursor issued for one binding is refused for any other.
+/// and the page size; X.19b task 1: the order and the filter. A cursor issued for one binding is refused for any other.
 /// </summary>
 /// <param name="UserId">The caller's <c>systemuser</c> id.</param>
 /// <param name="RootTable">The root's table logical name.</param>
@@ -22,8 +25,10 @@ public readonly record struct RollupPosition(DateTime ModifiedOn, Guid ActivityI
 /// <param name="ModifiedFrom">The inclusive lower bound of <c>modifiedon</c>, if any.</param>
 /// <param name="ModifiedTo">The exclusive upper bound of <c>modifiedon</c>, if any.</param>
 /// <param name="PageSize">The page size.</param>
+/// <param name="Order">The order, as the request names it (<c>modifiedon desc</c> when it names none).</param>
+/// <param name="FilterHash">The filter's <see cref="RollupFilter.Hash"/> (the empty string without a filter).</param>
 public sealed record RollupCursorBinding(Guid UserId, string RootTable, Guid RootId, string? Profile, string? ProfileHash, RollupMode Mode,
-    IReadOnlyList<string> ActivityTypes, DateTimeOffset? ModifiedFrom, DateTimeOffset? ModifiedTo, int PageSize)
+    IReadOnlyList<string> ActivityTypes, DateTimeOffset? ModifiedFrom, DateTimeOffset? ModifiedTo, int PageSize, string Order, string FilterHash)
 {
     /// <summary>Lowercase hex SHA-256 of the fields as a JSON array (types sorted ordinal, times as round-trip UTC text).</summary>
     public string Hash()
@@ -32,7 +37,7 @@ public sealed record RollupCursorBinding(Guid UserId, string RootTable, Guid Roo
         var fields = new object?[]
         {
             UserId.ToString("D"), RootTable, RootId.ToString("D"), Profile ?? "", ProfileHash ?? "", Mode.ToString(),
-            ActivityTypes.Order(StringComparer.Ordinal).ToArray(), Time(ModifiedFrom), Time(ModifiedTo), PageSize,
+            ActivityTypes.Order(StringComparer.Ordinal).ToArray(), Time(ModifiedFrom), Time(ModifiedTo), PageSize, Order, FilterHash,
         };
         return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(fields)));
     }
@@ -68,7 +73,7 @@ public static class RollupCursor
         {
             w.WriteStartObject();
             w.WriteNumber("v", Version);
-            w.WriteString("m", Utc(position.ModifiedOn).ToString("O", CultureInfo.InvariantCulture));
+            w.WriteString("m", Utc(position.OrderValue).ToString("O", CultureInfo.InvariantCulture));
             w.WriteString("a", position.ActivityId.ToString("D"));
             w.WriteString("b", binding.Hash());
             w.WriteString("t", clock.GetUtcNow().UtcDateTime.ToString("O", CultureInfo.InvariantCulture));
@@ -124,10 +129,10 @@ public static class RollupCursor
 
         if (version != Version || m is null || a is null || b is null || t is null) return false;
         if (!CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(b), Encoding.ASCII.GetBytes(binding.Hash()))) return false;
-        if (!TryUtc(m, out var modifiedOn) || !TryUtc(t, out var issued) || !Guid.TryParseExact(a, "D", out var activityId)) return false;
+        if (!TryUtc(m, out var orderValue) || !TryUtc(t, out var issued) || !Guid.TryParseExact(a, "D", out var activityId)) return false;
         var now = clock.GetUtcNow().UtcDateTime;
         if (issued > now + Skew || now - issued > Lifetime) return false;
-        position = new RollupPosition(modifiedOn, activityId);
+        position = new RollupPosition(orderValue, activityId);
         return true;
     }
 

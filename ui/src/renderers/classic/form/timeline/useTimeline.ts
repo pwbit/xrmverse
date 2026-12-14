@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EntityMeta } from '../../../../admin/tables/metadata';
 import { loadEntities, loadEntity } from '../../../../admin/tables/tableApi';
 import { defaultShownTypes, EMPTY_FILTERS, type TimelineFilters, type TimelineScope } from '../../../../apps/record/timeline/filters';
@@ -60,6 +60,10 @@ interface Data {
   counts?: TimelineCounts;
   /** The instant the first page was read at: Overdue, groups and the continuation are relative to it. */
   now: Date;
+  /** X.19b: the page, the overdue group or the counts said the rollup profile's limit of related records was reached. */
+  limitReached: boolean;
+  /** X.19b: why the rollup action's counts could not be read; the list and the overdue group are still shown. */
+  countsError?: string;
   error?: string;
 }
 
@@ -67,6 +71,11 @@ interface Data {
  * The timeline's state: the scope (record, user, shown activity types), the filters, the pages read so far, the overdue
  * items (with groups on) and the counts. Changing the filters, `reload`, the form's refresh or `refresh()` reads page 1 again.
  * With the app's remembered filters on (spec §5.8), the filters start as the user last left them on this form.
+ * X.19b: with a rollup profile on the control, "Include related activities" (`includeRelated`, on by default, kept for the
+ * life of the control only) reads the activities, the overdue group and the activity counts through the rollup action; off,
+ * the scope has no `rollup` and the timeline reads exactly today's direct queries. An error of the action on the page or the
+ * overdue group is the timeline's error; an error on the counts (e.g. the aggregate limit of 50,000 rows) is `countsError`,
+ * shown as its own warning while the list stays: never a silent fallback to the direct queries.
  */
 export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 0) {
   const { api } = useAuth();
@@ -84,6 +93,10 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
   const [expanded, setExpanded] = useState<TimelineExpansion>({ all: false, toggled: new Set() });
   const [tick, setTick] = useState(0);
   const [moreLoading, setMoreLoading] = useState(false);
+  const [includeRelated, setIncludeRelated] = useState(true);
+  const rollupProfile = control.rollup?.profile;
+  const rollupMode = control.rollup?.mode;
+  const rollupOn = !!rollupProfile && !!rollupMode && includeRelated;
 
   // The scope: the user and the activity tables that exist (the server refuses an unknown activitytypecode).
   const setupKey = [availability, control.id, recordId, table.logicalName, hasActivities, hasNotes, postsOn, settings?.userId, formId, env.refreshKey ?? 0].join('|');
@@ -147,7 +160,15 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, setupKey]);
   const ready = setup.key === setupKey ? setup : undefined;
-  const scope = ready?.scope;
+  const directScope = ready?.scope;
+  // The scope the queries read: with related activities on, the rollup action's profile and mode for this record.
+  const scope = useMemo<TimelineScope | undefined>(
+    () =>
+      directScope && rollupOn
+        ? { ...directScope, rollup: { profile: rollupProfile!, mode: rollupMode!, table: table.logicalName, idAttribute: table.primaryIdAttribute } }
+        : directScope,
+    [directScope, rollupOn, rollupProfile, rollupMode, table.logicalName, table.primaryIdAttribute],
+  );
 
   // Every change of the filters is remembered, once the remembered ones were read (with the option off, nothing is).
   const remember = ready?.remember;
@@ -157,8 +178,8 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
 
   // With groups on, the overdue items come from their own query and stay out of the pages (unless the user filters on Overdue).
   const excludeOverdue = groupByDate && !filters.statuses.includes('overdue');
-  const dataKey = JSON.stringify([setupKey, filters, excludeOverdue, reload, tick]);
-  const [data, setData] = useState<Data>({ key: '', items: [], overdue: [], overdueMore: false, now: new Date() });
+  const dataKey = JSON.stringify([setupKey, filters, excludeOverdue, reload, tick, rollupOn ? [rollupProfile, rollupMode] : null]);
+  const [data, setData] = useState<Data>({ key: '', items: [], overdue: [], overdueMore: false, now: new Date(), limitReached: false });
   const latest = useRef(dataKey);
   latest.current = dataKey;
   useEffect(() => {
@@ -167,16 +188,31 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
     const now = new Date();
     Promise.all([
       loadPage(api, scope, filters, undefined, now, PAGE_SIZE, excludeOverdue),
-      excludeOverdue ? loadOverdue(api, scope, filters, now) : Promise.resolve({ items: [], more: false }),
-      // Counts that cannot be read leave the chips without numbers; the list is still shown.
-      loadCounts(api, scope, filters, now).catch((e: unknown) => {
-        if (!cancelled) console.warn(`Timeline '${control.id}': the counts cannot be read: ${errorText(e)}`);
-        return undefined;
-      }),
+      excludeOverdue ? loadOverdue(api, scope, filters, now) : Promise.resolve<{ items: TimelineItem[]; more: boolean; limitReached?: boolean }>({ items: [], more: false }),
+      // Counts that cannot be read leave the chips without numbers; the list is still shown. X.19b: with the rollup action the
+      // reason is also shown to the user (with the choice to turn related activities off), not only written to the console.
+      loadCounts(api, scope, filters, now).then(
+        (counts) => ({ counts, countsError: undefined }),
+        (e: unknown) => {
+          if (!cancelled) console.warn(`Timeline '${control.id}': the counts cannot be read: ${errorText(e)}`);
+          return { counts: undefined, countsError: scope.rollup ? errorText(e) : undefined };
+        },
+      ),
     ]).then(
-      ([page, overdue, counts]) =>
-        !cancelled && setData({ key: dataKey, items: page.items, cursor: page.cursor, overdue: overdue.items, overdueMore: overdue.more, counts, now }),
-      (e: unknown) => !cancelled && setData({ key: dataKey, items: [], overdue: [], overdueMore: false, now, error: errorText(e) }),
+      ([page, overdue, { counts, countsError }]) =>
+        !cancelled &&
+        setData({
+          key: dataKey,
+          items: page.items,
+          cursor: page.cursor,
+          overdue: overdue.items,
+          overdueMore: overdue.more,
+          counts,
+          now,
+          limitReached: page.limitReached === true || overdue.limitReached === true || counts?.limitReached === true,
+          countsError,
+        }),
+      (e: unknown) => !cancelled && setData({ key: dataKey, items: [], overdue: [], overdueMore: false, now, limitReached: false, error: errorText(e) }),
     );
     return () => {
       cancelled = true;
@@ -186,7 +222,7 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
   }, [api, scope, dataKey]);
   const current = data.key === dataKey ? data : undefined;
 
-  /** Reads the next page; resolves with how many items it added (0 when none were read). */
+  /** Reads the next page; resolves with how many items it added (0 when none were read, or when the list was read anew). */
   const loadMore = useCallback(async (): Promise<number> => {
     if (!api || !scope || !current?.cursor) return 0;
     const key = dataKey;
@@ -194,8 +230,14 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
     try {
       const page = await loadPage(api, scope, filters, current.cursor, current.now, PAGE_SIZE, excludeOverdue);
       if (latest.current !== key) return 0;
-      setData((d) => (d.key === key ? { ...d, items: [...d.items, ...page.items], cursor: page.cursor } : d));
-      return page.items.length;
+      // X.19b: an expired rollup cursor read the first page again (`restarted`): it replaces the list, said no other way.
+      setData((d) =>
+        d.key === key
+          ? { ...d, items: page.restarted ? page.items : [...d.items, ...page.items], cursor: page.cursor, limitReached: d.limitReached || page.limitReached === true }
+          : d,
+      );
+      // A restart is not "more loaded": nothing is announced.
+      return page.restarted ? 0 : page.items.length;
     } catch (e) {
       if (latest.current === key) setData((d) => (d.key === key ? { ...d, error: errorText(e) } : d));
       return 0;
@@ -229,6 +271,13 @@ export function useTimeline(env: ControlEnv, control: TimelineControl, reload = 
     setExpanded,
     groupByDate,
     showDue: excludeOverdue,
+    /** X.19b: the control has a rollup profile, so "Include related activities" is offered. */
+    rollupAvailable: !!rollupProfile && !!rollupMode,
+    includeRelated: rollupOn,
+    setIncludeRelated,
+    limitReached: rollupOn && (current?.limitReached ?? false),
+    /** X.19b: why the related activities' counts could not be read (the chips show no numbers then). */
+    countsError: rollupOn ? current?.countsError : undefined,
   };
 }
 

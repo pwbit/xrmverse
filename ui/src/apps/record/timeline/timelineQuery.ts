@@ -2,6 +2,7 @@ import type { XrmApi } from '../../../shell/api/client';
 import {
   activityConditions,
   and,
+  fetchFilter,
   noteConditions,
   notOverdue,
   overdue,
@@ -14,6 +15,7 @@ import {
   type TimelineFilters,
   type TimelineScope,
 } from './filters';
+import { isExpiredRollupCursor, loadRollupCounts, loadRollupOverdue, loadRollupPage, OVERDUE_LIMIT, type RollupCounts } from './rollupQuery';
 
 /**
  * One row of the timeline: an activity (`table` is its activity table), a note (`table` is `annotation`) or a post (`table`
@@ -43,6 +45,13 @@ export interface TimelineItem {
   ownerId?: string;
   fileName?: string;
   fileSize?: number;
+  /**
+   * X.19b, an activity read through the rollup action: the record it is regarding (its id, table and name). The form's own
+   * record or a related one; absent on the direct queries.
+   */
+  regardingId?: string;
+  regardingTable?: string;
+  regardingName?: string;
 }
 
 /** The chip and filter pane counts, faceted: each option counted with every other category's selection, not its own. */
@@ -58,6 +67,8 @@ export interface TimelineCounts {
   mine: number;
   byType: Record<string, number>;
   byReason: { type: string; value: number; label: string; count: number }[];
+  /** X.19b, with a rollup: the profile's limit of related records was reached, so some related records are not counted. */
+  limitReached?: boolean;
 }
 
 const FV = '@OData.Community.Display.V1.FormattedValue';
@@ -67,7 +78,6 @@ const NOTE_SELECT = 'annotationid,subject,notetext,modifiedon,filename,filesize,
 const POST_SELECT = 'postid,text,source,type,createdon,_createdby_value';
 const COMMENT_SELECT = 'postcommentid,text,createdon,_createdby_value';
 const MAX_TOP = 5000;
-const OVERDUE_LIMIT = 50;
 
 type Row = Record<string, unknown>;
 
@@ -227,7 +237,8 @@ interface StreamDef {
  * last row read (`lt` its end when newest first, `ge` its start when oldest first) and drops the rows of that second it
  * has already read (`seen`).
  */
-interface StreamState {
+interface DirectStream {
+  kind: 'direct';
   def: StreamDef;
   buffer: TimelineItem[];
   done: boolean;
@@ -235,15 +246,62 @@ interface StreamState {
   seen: string[];
 }
 
+/**
+ * X.19b: the activities read through the rollup action, continued by its cursor (`next`) with the same page size and filters
+ * (the action binds its cursor to them). `limitReached` stays true once a page said so.
+ */
+interface RollupStream {
+  kind: 'rollup';
+  buffer: TimelineItem[];
+  done: boolean;
+  next?: string;
+  excludeOverdue: boolean;
+  limitReached: boolean;
+}
+
+type StreamState = DirectStream | RollupStream;
+
+const copyOf = (s: StreamState): StreamState =>
+  s.kind === 'direct' ? { ...s, buffer: [...s.buffer], seen: [...s.seen] } : { ...s, buffer: [...s.buffer] };
+
 /** Where "Load more" continues: opaque to the caller, valid for the filters it was read with. */
 export class TimelineCursor {
   /** @internal */
   constructor(readonly streams: readonly StreamState[]) {}
 }
 
+/** One page of the timeline (see {@link loadPage}). */
+export interface TimelinePage {
+  items: TimelineItem[];
+  /** Where the next page continues; absent: nothing more. */
+  cursor?: TimelineCursor;
+  /** X.19b, with a rollup: the profile's limit of related records was reached (some related records are not included). */
+  limitReached?: boolean;
+  /**
+   * X.19b: the cursor had expired (the rollup action's one-hour limit), so this is the first page again, read with the same
+   * filters: it replaces the items shown so far instead of following them.
+   */
+  restarted?: true;
+}
+
 const secondOf = (iso: string) => Math.floor(Date.parse(iso) / 1000) * 1000;
 
-async function fill(api: XrmApi, s: StreamState, want: number, sort: 'asc' | 'desc'): Promise<void> {
+/**
+ * X.19b: reads rollup pages of `pageSize` (always the same: it is part of the cursor's binding) until `pageSize` rows wait or
+ * the action has no more. That many are enough: a page of the timeline takes at most `pageSize` rows from one stream.
+ */
+async function fillRollup(api: XrmApi, s: RollupStream, scope: TimelineScope, f: TimelineFilters, now: Date, pageSize: number): Promise<void> {
+  while (!s.done && s.buffer.length < pageSize) {
+    const page = await loadRollupPage(api, scope, f, s.next, now, pageSize, s.excludeOverdue);
+    s.buffer.push(...page.items);
+    s.next = page.cursor;
+    // A page with no rows ends the stream even with a cursor, as in `fill`: it cannot loop on a server that keeps answering empty.
+    s.done = !page.cursor || page.items.length === 0;
+    s.limitReached ||= page.limitReached;
+  }
+}
+
+async function fill(api: XrmApi, s: DirectStream, want: number, sort: 'asc' | 'desc'): Promise<void> {
   while (!s.done && s.buffer.length < want) {
     const need = want - s.buffer.length;
     const top = Math.min(MAX_TOP, need + s.seen.length);
@@ -285,9 +343,12 @@ async function fill(api: XrmApi, s: StreamState, want: number, sort: 'asc' | 'de
 
 function streams(scope: TimelineScope, f: TimelineFilters, now: Date, excludeOverdue: boolean, replied: string[]): StreamState[] {
   const result: StreamState[] = [];
-  if (queriesActivities(f, scope)) {
+  if (queriesActivities(f, scope) && scope.rollup) {
+    result.push({ kind: 'rollup', buffer: [], done: false, excludeOverdue, limitReached: false });
+  } else if (queriesActivities(f, scope)) {
     const base = activityConditions(f, scope, now);
     result.push({
+      kind: 'direct',
       def: {
         set: 'activitypointers',
         idAttribute: 'activityid',
@@ -304,6 +365,7 @@ function streams(scope: TimelineScope, f: TimelineFilters, now: Date, excludeOve
   const notes = noteConditions(f, scope, now);
   if (notes) {
     result.push({
+      kind: 'direct',
       def: { set: 'annotations', idAttribute: 'annotationid', dateAttribute: 'modifiedon', select: NOTE_SELECT, conditions: notes, toItem: noteItem },
       buffer: [],
       done: false,
@@ -313,6 +375,7 @@ function streams(scope: TimelineScope, f: TimelineFilters, now: Date, excludeOve
   const posts = postConditions(f, scope, now, replied);
   if (posts) {
     result.push({
+      kind: 'direct',
       def: { set: 'posts', idAttribute: 'postid', dateAttribute: 'createdon', select: POST_SELECT, conditions: posts, toItem: postItem, complete: countReplies },
       buffer: [],
       done: false,
@@ -334,6 +397,9 @@ function compare(a: TimelineItem, b: TimelineItem, sort: 'asc' | 'desc'): number
  * by `createdon`) then id,
  * merged and cut to `pageSize`. `cursor` (from the previous page) continues each stream where it stopped; no cursor in
  * the result: nothing more. `excludeOverdue` leaves out the overdue activities (with groups on, {@link loadOverdue} reads them).
+ * X.19b: with `scope.rollup` the activities come from the rollup action (`limitReached` in the result), the notes and posts
+ * from their direct queries; a rollup cursor that has expired reads the first page again (`restarted`), with the same
+ * filters and `now`. Any other refusal of the action is thrown.
  */
 export async function loadPage(
   api: XrmApi,
@@ -343,11 +409,18 @@ export async function loadPage(
   now: Date,
   pageSize = 10,
   excludeOverdue = false,
-): Promise<{ items: TimelineItem[]; cursor?: TimelineCursor }> {
+): Promise<TimelinePage> {
   const state: StreamState[] = cursor
-    ? cursor.streams.map((s) => ({ ...s, buffer: [...s.buffer], seen: [...s.seen] }))
+    ? cursor.streams.map(copyOf)
     : streams(scope, f, now, excludeOverdue, needsReplied(f, scope, now) ? await repliedPosts(api, scope) : []);
-  await Promise.all(state.map((s) => fill(api, s, pageSize + 1, f.sort)));
+  try {
+    await Promise.all(
+      state.map((s) => (s.kind === 'rollup' ? fillRollup(api, s, scope, f, now, pageSize) : fill(api, s, pageSize + 1, f.sort))),
+    );
+  } catch (e) {
+    if (cursor && isExpiredRollupCursor(e)) return { ...(await loadPage(api, scope, f, undefined, now, pageSize, excludeOverdue)), restarted: true };
+    throw e;
+  }
 
   const items: TimelineItem[] = [];
   while (items.length < pageSize) {
@@ -359,17 +432,26 @@ export async function loadPage(
     items.push(next.buffer.shift()!);
   }
   const more = state.some((s) => s.buffer.length > 0 || !s.done);
-  return more ? { items, cursor: new TimelineCursor(state) } : { items };
+  const rollup = state.find((s): s is RollupStream => s.kind === 'rollup');
+  return {
+    items,
+    ...(more ? { cursor: new TimelineCursor(state) } : {}),
+    ...(rollup ? { limitReached: rollup.limitReached } : {}),
+  };
 }
 
-/** The overdue activities (active, `scheduledend` passed) matching `f`, by `scheduledend` ascending: up to 50, and whether more exist. */
+/**
+ * The overdue activities (active, `scheduledend` passed) matching `f`, by `scheduledend` ascending: up to 50, and whether more
+ * exist. X.19b: with `scope.rollup`, through the rollup action (`limitReached` in the result).
+ */
 export async function loadOverdue(
   api: XrmApi,
   scope: TimelineScope,
   f: TimelineFilters,
   now: Date,
-): Promise<{ items: TimelineItem[]; more: boolean }> {
+): Promise<{ items: TimelineItem[]; more: boolean; limitReached?: boolean }> {
   if (!queriesActivities(f, scope)) return { items: [], more: false };
+  if (scope.rollup) return loadRollupOverdue(api, scope, f, now);
   const filter = toOData(and(activityConditions(f, scope, now), overdue(now)));
   const body = await api.get<{ value?: Row[] }>(
     `activitypointers?$select=${ACTIVITY_SELECT}&$filter=${encodeURIComponent(filter)}` +
@@ -380,15 +462,14 @@ export async function loadOverdue(
   return { items: rows.slice(0, OVERDUE_LIMIT).map(activityItem), more: rows.length > OVERDUE_LIMIT };
 }
 
-/** A FetchXML `<filter>` for `c` (a single condition wrapped in an AND filter). */
-const fetchFilter = (c: Cond) => (c.kind === 'and' || c.kind === 'or' ? toFetchFilter(c) : `<filter type="and">${toFetchFilter(c)}</filter>`);
-
 /**
  * The faceted counts: Activities, Notes, Posts and All ignore the record type; Overdue replaces the status; Mine sets the
  * owner (a post's creator); each Posts by option replaces the Posts by selection;
  * the activity types ignore the type and the status reasons ignore the reason. The numbers come from `$count=true`
  * (with `$top=1`: the server refuses `$top=0`) on the same `$filter` as the pages, the per-type and per-reason ones from
  * aggregate FetchXML grouped by `activitytypecode` (and `statuscode`) on the same conditions. All run as the user.
+ * X.19b: with `scope.rollup` the activity counts (Activities, Overdue, Mine's activities, types, reasons) come from one call of
+ * the rollup action ({@link loadRollupCounts}, `limitReached` in the result); the notes and posts counts stay as they are.
  */
 export async function loadCounts(api: XrmApi, scope: TimelineScope, f: TimelineFilters, now: Date): Promise<TimelineCounts> {
   const requests = new Map<string, Promise<unknown>>();
@@ -424,34 +505,47 @@ export async function loadCounts(api: XrmApi, scope: TimelineScope, f: TimelineF
 
   const anyType = { ...f, recordTypes: [] };
   const mine = { ...f, mine: true };
-  const [activityCount, noteCount, postCount, overdueCount, mineActivities, mineNotes, minePosts, postsByAuto, postsByUsers, types, reasons] = await Promise.all([
-    activities(anyType),
+  const direct = async (): Promise<Omit<RollupCounts, 'limitReached'> & { limitReached?: boolean }> => {
+    const [activityCount, overdueCount, mineActivities, types, reasons] = await Promise.all([
+      activities(anyType),
+      activities({ ...f, statuses: ['overdue'] }),
+      activities(mine),
+      grouped({ ...f, activityTypes: [] }, false),
+      grouped({ ...f, statusReasons: [] }, true),
+    ]);
+    return {
+      activities: activityCount,
+      overdue: overdueCount,
+      mine: mineActivities,
+      byType: Object.fromEntries(types.map((r) => [String(r.type), Number(r.n)])),
+      byReason: reasons.map((r) => ({
+        type: String(r.type),
+        value: Number(r.reason),
+        label: str(r[`reason${FV}`]) ?? String(r.reason),
+        count: Number(r.n),
+      })),
+    };
+  };
+  const [activity, noteCount, postCount, mineNotes, minePosts, postsByAuto, postsByUsers] = await Promise.all([
+    scope.rollup ? loadRollupCounts(api, scope, f, now) : direct(),
     notes(anyType),
     posts(anyType),
-    activities({ ...f, statuses: ['overdue'] }),
-    activities(mine),
     notes(mine),
     posts(mine),
     posts({ ...f, postsBy: ['auto'] }),
     posts({ ...f, postsBy: ['users'] }),
-    grouped({ ...f, activityTypes: [] }, false),
-    grouped({ ...f, statusReasons: [] }, true),
   ]);
   return {
-    all: activityCount + noteCount + postCount,
-    activities: activityCount,
+    all: activity.activities + noteCount + postCount,
+    activities: activity.activities,
     notes: noteCount,
     posts: postCount,
     postsByAuto,
     postsByUsers,
-    overdue: overdueCount,
-    mine: mineActivities + mineNotes + minePosts,
-    byType: Object.fromEntries(types.map((r) => [String(r.type), Number(r.n)])),
-    byReason: reasons.map((r) => ({
-      type: String(r.type),
-      value: Number(r.reason),
-      label: str(r[`reason${FV}`]) ?? String(r.reason),
-      count: Number(r.n),
-    })),
+    overdue: activity.overdue,
+    mine: activity.mine + mineNotes + minePosts,
+    byType: activity.byType,
+    byReason: activity.byReason,
+    ...(activity.limitReached !== undefined ? { limitReached: activity.limitReached } : {}),
   };
 }

@@ -450,7 +450,8 @@ The action `xrmverse_RetrieveActivityRollup` returns the activities **regarding 
 profile, the activities regarding the records reached from it through relationships a solution maker has configured
 (Related: one step; Extended: longer paths up to a limit). It is read-only and runs with the caller's security on every
 record. It is an xrmverse feature: Dataverse has no such message, so the row of the comparison table is **Differs**, with
-its own semantics. The timeline does not use it yet (see [Known limits](#known-limits)).
+its own semantics. The timeline of the model-driven apps uses it when its form names a profile (see
+[Timeline](model-driven-apps.md#timeline)).
 
 ### Profiles and the setting
 
@@ -518,8 +519,11 @@ contacts. The profile web resource name follows the database collation; the prof
 | `Mode` | `Direct` (default), `Related` or `Extended`. |
 | `ActivityTypes` | Optional array of activity table names (`["email","task"]`); another name is a 400. |
 | `ModifiedFrom`, `ModifiedTo` | Optional. `ModifiedFrom` is **inclusive**, `ModifiedTo` **exclusive**. |
-| `PageSize` | Default 50, or the profile's `maxPageSize` when smaller; at most the profile's `maxPageSize` (100 without a profile). |
+| `PageSize` | Default 50, or the profile's `maxPageSize` when smaller; at most the profile's `maxPageSize` (100 without a profile). `0` (no page: `Activities` is empty and `NextCursor` null) is allowed only when the request has `Counts`. |
 | `Cursor` | The `NextCursor` of the previous page. |
+| `Filter` | Optional. One FetchXML `<filter>` element over `activitypointer` columns (see [Filter](#filter)). |
+| `Order` | Optional (see [Order](#order)). |
+| `Counts` | Optional. Up to 20 keyed counts over the same records (see [Counts](#counts)). |
 
 ```http
 POST /api/data/v9.2/xrmverse_RetrieveActivityRollup
@@ -540,7 +544,8 @@ The answer is of type `xrmverse_RetrieveActivityRollupResponse`:
     {
       "ActivityId": "…", "ActivityTypeCode": "email", "Subject": "Quarterly review", "Description": "…",
       "ModifiedOn": "2026-12-01T10:00:00Z", "StateCode": 1, "StatusCode": 3, "OwnerId": "…",
-      "Regarding": { "LogicalName": "contact", "Id": "…" }
+      "Regarding": { "LogicalName": "contact", "Id": "…" }, "RegardingName": "Anna Rossi",
+      "ScheduledEnd": "2026-12-20T09:00:00Z"
     }
   ],
   "NextCursor": "…",
@@ -554,9 +559,95 @@ The answer is of type `xrmverse_RetrieveActivityRollupResponse`:
 - `Subject` and `Description` are the **pointer's copies**, cut at 400 and 2000 characters (see
   [`activitypointer` is a kept copy](#activitypointer-is-a-kept-copy)). The response does not say which rows were cut;
   read the activity itself for the full text.
-- There are no counts and no search in this action.
+- `RegardingName` is the name of the record the activity is regarding (the formatted value of `regardingobjectid`). It is
+  data, not an annotation, so it is written whatever the `Prefer` header says; it is null when the activity has no
+  regarding record or the name is unknown.
+- `ScheduledEnd` is the activity's due date, null when it has none.
+- There is no free-text search in this action; `Filter` narrows by column values and `Counts` counts (below).
 - `StatusCode` and `OwnerId` carry the formatted-value annotation when the request asks for it with
   `Prefer: odata.include-annotations`.
+
+### Filter
+
+`Filter` is one FetchXML `<filter>` element over the columns of `activitypointer`, the same tree the timeline builds, for
+example `<filter type="and"><condition attribute="statecode" operator="eq" value="0"/></filter>`. It is added to the
+rollup's own conditions with AND: it can narrow the page but never widens it, never reaches another table and never
+bypasses the caller's security. Rules:
+
+- Allowed elements: `filter`, `condition` and `value` (inside a `condition`, text only). Any other element is refused.
+  No XML namespace, no DTD, no `entityname` on a condition, and filters nested at most 31 levels deep.
+- The operators and their values are FetchXML's; a condition on a column `activitypointer` does not have is refused.
+- The size limit is **65,536 characters** (not bytes) of the text.
+- An absent or empty `Filter` is no filter.
+- Every refusal is a 400 with the text `The Filter parameter must be one FetchXML <filter> element on activitypointer: {reason}.`
+  (`{reason}` says what is wrong, for example `it is longer than 65536 characters`, `the element 'link-entity' is not
+  allowed` or `'{column}' is not a column of activitypointer`).
+
+### Order
+
+| `Order` | Rows |
+|---|---|
+| `modifiedon desc` (default) | Newest modification first, then `activityid` descending. |
+| `modifiedon asc` | Oldest modification first, then `activityid` ascending. |
+| `scheduledend asc` | Earliest due date first, then `activityid` ascending. **Rows without `scheduledend` are not in the pages at all**, as if the request carried a condition `scheduledend` not null. |
+
+The text is compared exactly (lower case, one space); any other value is a 400, `Order must be one of: modifiedon desc,
+modifiedon asc, scheduledend asc.` The cursor is bound to the order and to the filter: a page asked with another `Order` or
+`Filter` than the cursor's is refused as a cursor of another request.
+
+### Counts
+
+`Counts` asks for numbers over the same records as the page in the same call, with the same walk and the caller's
+security. It is an array of at most 20 entries, each with:
+
+| Property | Meaning |
+|---|---|
+| `Key` | Required, a non-empty string, unique among the entries (compared exactly). It names the answer. |
+| `Filter` | Optional, a `<filter>` as in [Filter](#filter) (its refusals name `The Filter of the count '{key}'`). |
+| `GroupBy` | Optional, `type` or `typeAndReason` (exact). Without it the count is one total. |
+
+```http
+POST /api/data/v9.2/xrmverse_RetrieveActivityRollup
+{
+  "Target": { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "<accountid>" },
+  "Profile": "AccountTimeline", "Mode": "Related", "PageSize": 0,
+  "Counts": [
+    { "Key": "all" },
+    { "Key": "open", "Filter": "<filter><condition attribute=\"statecode\" operator=\"eq\" value=\"0\"/></filter>" },
+    { "Key": "byType", "GroupBy": "type" },
+    { "Key": "byReason", "GroupBy": "typeAndReason" }
+  ]
+}
+```
+
+The answer has a `Counts` object, one property per key in the request's order (it is absent without `Counts`):
+
+```json
+"Counts": {
+  "all": { "Count": 42 },
+  "open": { "Count": 7 },
+  "byType": { "Groups": [ { "ActivityTypeCode": "email", "Count": 30 }, { "ActivityTypeCode": "task", "Count": 12 } ] },
+  "byReason": { "Groups": [ { "ActivityTypeCode": "email", "StatusCode": 3, "StatusCodeLabel": "Sent", "Count": 30 } ] }
+}
+```
+
+A total is `{ "Count": n }`; a grouped count is `{ "Groups": [...] }`, ordered by `ActivityTypeCode` and then
+`StatusCode`. `StatusCodeLabel` is the label of the status reason in the caller's language, null when none is found. A count
+over no records is `Count` 0 or an empty `Groups`.
+
+- **The `Counts` type is open and its values carry no `@odata.type`.** `xrmverse_ActivityRollupCounts` is an open complex
+  type: its properties are the request's keys, which no `$metadata` can list. Each value is a plain JSON object of the
+  shape above. A client reads it by key, as a dictionary, and does not look for a type annotation.
+- **What a count takes from the request.** `Target`, `Profile`, `Mode`, `ActivityTypes`, `ModifiedFrom` and `ModifiedTo`
+  apply to every count. The request's `Filter`, `Order` and `Cursor` do **not**; a count has only its own `Filter`.
+- **Under `Order` `scheduledend asc`**, the page leaves out the rows without `scheduledend`, a count does not. A count with
+  the same filter can therefore be larger than the rows paging returns, unless the count's own `Filter` carries a condition
+  on `scheduledend` that excludes the empty ones (`scheduledend` not null).
+- **Counts are not part of the cursor.** Changing `Counts` between pages does not end the cursor.
+- **The 50,000-row limit.** Each count is an aggregate query, and an aggregate over more than 50,000 records is refused
+  with the 400 `0x8004E023` (`AggregateQueryRecordLimit exceeded. Cannot perform this operation.`) as for any aggregate
+  (see [Queries](queries.md)). It fails **the whole call**, page included: no partial answer is returned. Narrow the
+  scope with `ActivityTypes`, the dates or the count's `Filter`.
 
 ### Modes
 
@@ -585,12 +676,12 @@ those the caller can read.
 
 ### Paging, the cursor and coverage
 
-Rows are ordered by `modifiedon` descending, then `activityid` descending, and paged by key in the database, so
+Rows are ordered as `Order` says (by default `modifiedon` descending, then `activityid` descending), and paged by key in the database, so
 activities with equal timestamps cross page boundaries without a duplicate or a gap. A page is full when `NextCursor` is
 not null; send it back as `Cursor` with the same request.
 
 The cursor holds a position and a binding to the request: the user, the root, the profile (name and hash), the mode, the
-filters and the page size. A cursor from another user or another request, one that cannot be read, and one older than
+filters, the order and the page size. A cursor from another user or another request, one that cannot be read, and one older than
 **one hour** is a 400. The cursor is not signed and does not need to be: it only prevents mistaken reuse, because every
 page re-runs the caller's security, so a forged position reveals nothing the caller cannot read. A profile that
 changes (its hash) ends the cursors of the old one.
@@ -628,6 +719,10 @@ All are 400 (`InvalidArgument`):
 | Page size | `PageSize must be between 1 and {max}.` |
 | Cursor | `The cursor is not valid for this request (expired, changed request or another user); start again without a cursor.` |
 | Activity type | `'{name}' is not an activity table.` |
+| Order | `Order must be one of: modifiedon desc, modifiedon asc, scheduledend asc.` |
+| Filter | `The Filter parameter must be one FetchXML <filter> element on activitypointer: {reason}.` |
+| Counts | `Counts must have at most 20 entries.`; `The count at index {i} must have a non-empty Key.`; `The count key '{key}' appears more than once.`; `The count '{key}' has GroupBy '{value}'; it must be 'type' or 'typeAndReason'.`; `The count '{key}' has the property '{name}', which is not Key, Filter or GroupBy.` |
+| Aggregate too large | `AggregateQueryRecordLimit exceeded. Cannot perform this operation.` (code `0x8004E023`): a count read more than 50,000 records; the whole call fails. |
 
 ### Where it runs
 
@@ -640,7 +735,6 @@ All are 400 (`InvalidArgument`):
   `xrmverse_RetrieveActivityRollup is a Web API action: call POST /api/data/v9.2/xrmverse_RetrieveActivityRollup.`
 - The name is reserved: a custom API, a custom action or a solution cannot define a message named
   `xrmverse_RetrieveActivityRollup`.
-- It does not change the timeline of the model-driven apps, which still lists the direct activities.
 
 ## Security
 
@@ -710,10 +804,10 @@ None of these is silent: each is refused with an explicit error or stated here.
   personal wall, mention notifications and rich text are not supported (see
   [Known limits of the timeline](model-driven-apps.md#known-limits-of-the-timeline-ui-1g)).
 - **Activity rollup.** It follows records, not activity shares: an activity shared with the caller but regarding a record
-  the walk cannot reach is not returned. It returns activities only (no notes, posts or parties), without counts or
-  search. Profiles are checked when read, not at import; the profile name is case-sensitive. The timeline still lists the
-  direct activities only (see [Activity rollup](#activity-rollup) and
-  [Known issues](../../known-issues.md)).
+  the walk cannot reach is not returned. It returns activities only (no notes, posts or parties); counts are keyed and
+  there is no free-text search. Profiles are checked when read, not at import; the profile name is case-sensitive. The
+  timeline of the model-driven apps uses it (see [Timeline](model-driven-apps.md#timeline), [Activity rollup](#activity-rollup)
+  and [Known issues](../../known-issues.md)).
 - **Stored twice.** The common columns, `description` included, are kept in the activity's table and in `activitypointer`.
   A `subject` longer than 400 characters (possible on `email`) is cut to 400 in the pointer, and a `description` longer than
   2000 characters (possible on `email`, whose `description` is far longer) is cut to 2000, the pointer's declared length;

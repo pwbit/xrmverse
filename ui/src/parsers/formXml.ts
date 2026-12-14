@@ -114,6 +114,19 @@ function pcfOf(el: Element, pcf: PcfControls): DataSetControlRef | undefined {
   return uniqueId === '' ? undefined : pcf.get(uniqueId);
 }
 
+/** The element names of the timeline's own rollup parameters (X.19b), exact: another case is not read, so it is listed as ignored. */
+const ROLLUP_PARAMETERS = ['xrmverse_RollupProfile', 'xrmverse_RollupMode'];
+
+/**
+ * The rollup of a timeline `<control>` (X.19b): the profile name and the mode (`Extended`, else `Related`); undefined when
+ * no profile is set. Shared with the form designer, which reads the same two parameters.
+ */
+export function rollupOf(el: Element): { profile: string; mode: 'Related' | 'Extended' } | undefined {
+  const profile = controlParam(el, 'xrmverse_RollupProfile');
+  if (!profile) return undefined;
+  return { profile, mode: controlParam(el, 'xrmverse_RollupMode')?.toLowerCase() === 'extended' ? 'Extended' : 'Related' };
+}
+
 function controlOf(el: Element, pcf: PcfControls): Control {
   const id = el.getAttribute('id') ?? '';
   const classId = el.getAttribute('classid') ?? '';
@@ -150,9 +163,13 @@ function controlOf(el: Element, pcf: PcfControls): Control {
       return q;
     }
     case 'timeline': {
-      // Not read yet (spec §6.6): only their names, so that the timeline can say it ignores them.
-      const parameterNames = childElements(el, 'parameters').flatMap((p) => Array.from(p.children).map((c) => c.tagName));
-      return { kind: 'timeline', id, classId, parameterNames };
+      // Dataverse's own parameters are not read yet (spec §6.6): only their names, so that the timeline can say it ignores
+      // them. The two xrmverse rollup parameters (X.19b) are read, and are not among those names.
+      const parameterNames = childElements(el, 'parameters')
+        .flatMap((p) => Array.from(p.children).map((c) => c.tagName))
+        .filter((n) => !ROLLUP_PARAMETERS.includes(n));
+      const rollup = rollupOf(el);
+      return rollup ? { kind: 'timeline', id, classId, parameterNames, rollup } : { kind: 'timeline', id, classId, parameterNames };
     }
     case 'webresource': {
       const web: WebResourceControl = {
