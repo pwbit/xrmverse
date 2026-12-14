@@ -39,7 +39,9 @@ public sealed class WebApiRelationModelTests
             "ImportSolution", "ImportSolutionAsync", "ExportSolution", "UninstallSolutionAsync", "StageAndUpgrade", "StageAndUpgradeAsync",
             "DeleteAndPromote", "DeleteAndPromoteAsync",
             // X.18: the read of a secret environment variable.
-            "RetrieveEnvironmentVariableSecretValue"];
+            "RetrieveEnvironmentVariableSecretValue",
+            // X.19a: the activity rollup read.
+            "xrmverse_RetrieveActivityRollup"];
 
     [Fact]
     public void Ref_and_delta_routes_are_sdk_free()

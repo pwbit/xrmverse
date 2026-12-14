@@ -165,7 +165,7 @@ public sealed partial class CoreOperations(IMetadataStore store, QueryExecutor q
     /// messages (<see cref="MetadataOperations"/>) and the audit messages (<see cref="AuditMessages"/>).</summary>
     internal static readonly HashSet<string> NonPipelineMessages = new(
         ["WhoAmI", "RetrieveUserPrivileges", RetrieveAppComponents, RetrieveUnpublished, InitializeFrom.MessageName, "RetrieveEntity", "RetrieveAttribute", "ImportSolution", "RetrieveFormattedImportJobResults",
-            RetrieveEnvironmentVariableSecretValue,
+            RetrieveEnvironmentVariableSecretValue, RetrieveActivityRollup,
             AccessMessages.RetrievePrincipalAccess, AccessMessages.RetrieveSharedPrincipalsAndAccess, .. CallerOnlyMessages,
             .. MetadataOperations.Messages, .. AuditMessages.Messages], StringComparer.OrdinalIgnoreCase);
 

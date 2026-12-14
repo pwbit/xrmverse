@@ -375,6 +375,8 @@ internal static class CoreScenarios
         // X.18: a secret of store 1 with no value row (the shared organization has no secrets key, and none is needed to answer null).
         NonPipeline("RetrieveEnvironmentVariableSecretValue", async k =>
             new OrganizationRequest("RetrieveEnvironmentVariableSecretValue") { ["EnvironmentVariableName"] = await k.SecretVariableAsync() }),
+        // X.19a final review I1: the activity rollup message, a Web API action only; the core's non-pipeline entry refuses it.
+        NonPipeline("xrmverse_RetrieveActivityRollup", _ => Task.FromResult(new OrganizationRequest("xrmverse_RetrieveActivityRollup"))),
         NonPipeline("RetrievePrincipalAccess", async k =>
         {
             var (project, user) = await k.SharedProjectAsync();

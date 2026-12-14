@@ -167,6 +167,11 @@ public sealed class CustomApiAuthoringTests(XrmdFixture fx) : IAsyncLifetime
     {
         await InvalidAsync(() => Admin.CreateAsync(Api("Create")), "Custom API 'Create' cannot be created",
             "'Create' is the name of a message xrmverse handles itself");
+        // X.19a final review I1: the activity rollup message is reserved too, in any case.
+        await InvalidAsync(() => Admin.CreateAsync(Api("xrmverse_RetrieveActivityRollup")),
+            "Custom API 'xrmverse_RetrieveActivityRollup' cannot be created",
+            "'xrmverse_RetrieveActivityRollup' is the name of a message xrmverse handles itself");
+        await InvalidAsync(() => Admin.CreateAsync(Api("XRMVERSE_RetrieveActivityRollup")), "is the name of a message xrmverse handles itself");
         await Admin.CreateAsync(Api("new_Create"));
         (await CountAsync("SELECT COUNT(*) FROM data.sdkmessage WHERE name = N'new_Create'")).Should().Be(1);
     }

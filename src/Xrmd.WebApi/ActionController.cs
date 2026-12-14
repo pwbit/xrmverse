@@ -290,11 +290,12 @@ public static partial class ActionController
 
     /// <summary>
     /// The names of the unbound actions and functions this controller serves, the refused patch actions and those of
-    /// <see cref="DuplicateDetectionActions"/>, <see cref="AccessActions"/> and <see cref="RollupActions"/> (all reserved as entity set names).
+    /// <see cref="DuplicateDetectionActions"/>, <see cref="AccessActions"/>, <see cref="RollupActions"/> and
+    /// <see cref="ActivityRollupAction"/> (X.19a) (all reserved as entity set names).
     /// </summary>
     public static IReadOnlyList<string> OperationNames { get; } =
         [.. Operations.Select(o => o.Name), .. PatchActions.Select(m => m.ToString()), .. DuplicateDetectionActions.OperationNames,
-         .. AccessActions.OperationNames, .. RollupActions.OperationNames];
+         .. AccessActions.OperationNames, .. RollupActions.OperationNames, .. ActivityRollupAction.OperationNames];
 
     public static IEndpointRouteBuilder MapActionEndpoints(this IEndpointRouteBuilder parent)
     {

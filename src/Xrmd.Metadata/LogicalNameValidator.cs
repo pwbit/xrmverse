@@ -31,7 +31,8 @@ public static partial class LogicalNameValidator
     /// <c>DeleteAuditData</c>), the currency function <c>RetrieveExchangeRate</c> (plan 2.10), the elastic function
     /// <c>ExecuteCosmosSqlQuery</c> (plan #78), the rollup function <c>CalculateRollupField</c> (plan 2.12b), the option value
     /// actions <c>InsertOptionValue</c> and <c>UpdateOptionValue</c>, the secret environment variable read
-    /// <c>RetrieveEnvironmentVariableSecretValue</c> (X.18) and the refused activity and note
+    /// <c>RetrieveEnvironmentVariableSecretValue</c> (X.18), the activity rollup read <c>xrmverse_RetrieveActivityRollup</c> (X.19a) and the
+    /// refused activity and note
     /// messages (plan 2.11, <see cref="ActivitySchema.RefusedMessages"/>) and the queue messages (plan 4.1a, <see cref="QueueSchema.Messages"/>).
     /// </summary>
     public static IReadOnlySet<string> ReservedEntitySetNames { get; } = new HashSet<string>(
@@ -48,6 +49,8 @@ public static partial class LogicalNameValidator
         "RetrieveExchangeRate", "ExecuteCosmosSqlQuery",
         // Plan 2.12b (R10): the rollup function.
         "CalculateRollupField",
+        // X.19a: the activity rollup read.
+        "xrmverse_RetrieveActivityRollup",
         // Choice colours: the option value actions.
         "InsertOptionValue", "UpdateOptionValue",
         // Plan 2.11 (A18): the refused activity and note messages, which the Web API answers as unbound operations.

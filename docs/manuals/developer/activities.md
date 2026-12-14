@@ -32,6 +32,7 @@ what xrmverse does and where it stops.
 | Recurring appointments, templates | Refused | **Narrower** (see [What is refused](#what-is-refused)) |
 | Note attachments | One piece, up to 125 MiB | **Narrower**: no chunked transfer |
 | Posts | Create, read, delete, replies, @mentions; cannot be updated; auto posts refused | **Narrower** (see [Posts](#posts)) |
+| Activity rollup | The action `xrmverse_RetrieveActivityRollup`: activities of a record and of the records a configured profile reaches (see [Activity rollup](#activity-rollup)) | **Differs**: own semantics, no Dataverse message |
 | Verification | Several behaviours not verified on a real Dataverse | **Unverified** where stated |
 
 ### Tasks at a glance
@@ -43,6 +44,7 @@ what xrmverse does and where it stops.
 | Add senders, recipients, attendees | Party list columns | [Party lists](#party-lists) |
 | Complete or cancel an activity | `SetState` | [State and status](#state-and-status) |
 | Attach a file to a record | A note (`annotation`) | [Notes and attachments](#notes-and-attachments) |
+| Find the activities of a record and its related records | `xrmverse_RetrieveActivityRollup` with a profile | [Activity rollup](#activity-rollup) |
 
 ## The tables
 
@@ -442,6 +444,204 @@ timeline writes a user as `@[8,{a1b2c3d4-...},"Full Name"]` (type code 8, the id
 **Not migrated.** `post`, `postcomment` and `postregarding` are in the "not supported yet" tables of the data migration
 (see [Migration](../administrator/migration.md)).
 
+## Activity rollup
+
+The action `xrmverse_RetrieveActivityRollup` returns the activities **regarding a record** (Direct), and, with a
+profile, the activities regarding the records reached from it through relationships a solution maker has configured
+(Related: one step; Extended: longer paths up to a limit). It is read-only and runs with the caller's security on every
+record. It is an xrmverse feature: Dataverse has no such message, so the row of the comparison table is **Differs**, with
+its own semantics. The timeline does not use it yet (see [Known limits](#known-limits)).
+
+### Profiles and the setting
+
+A **profile** says which relationships a rollup may follow from one root table. Profiles are JSON web resources; the
+environment setting `xrmverse_ActivityRollupProfiles` lists them as a JSON array of web resource names, like
+`xrmverse_SubgridFilters` (see [Model-driven apps](model-driven-apps.md#subgrids-filtered-by-a-form-column)):
+
+```json
+["xv_/rollup/account.json"]
+```
+
+The server reads the environment value of the setting (the `organizationsetting` row, else the default, which is empty).
+Both the web resource and the setting travel in a solution, so a profile needs no migration and no new table. A web
+resource file:
+
+```json
+{
+  "profiles": [
+    {
+      "name": "AccountTimeline",
+      "version": 1,
+      "rootTable": "account",
+      "allowedModes": ["Direct", "Related", "Extended"],
+      "paths": [
+        [ { "relationship": "contact_customer_accounts", "direction": "toMany" } ],
+        [ { "relationship": "contact_customer_accounts" }, { "relationship": "xv_case_contact" } ]
+      ],
+      "maxDepth": 3,
+      "maxRelatedRecords": 500,
+      "maxPageSize": 100
+    }
+  ]
+}
+```
+
+The relationship names in the example are examples: `contact_customer_accounts` is a standard relationship, and
+`xv_case_contact` stands for a relationship of your own solution.
+
+| Property | Meaning |
+|---|---|
+| `name` | Required. The profile name; unique across all the files of the setting. Matched **case-sensitively** by the request. |
+| `version` | Required. 1 or more. |
+| `rootTable` | Required. The logical name of the table the profile starts from. |
+| `allowedModes` | `Direct`, `Related`, `Extended`; all three when absent. An empty array is an error. |
+| `paths` | A list of paths; a path is a list of steps, each a one-to-many relationship by schema name. |
+| `direction` | `toMany` (from the one side to the many side) or `toOne` (from a record to the record its lookup points at). Required only when both sides of the relationship are the same table; otherwise it is inferred from the table the path is at, and a value that contradicts the path is an error. |
+| `maxDepth` | 1 to 5, default 3. A path longer than this is a profile error. |
+| `maxRelatedRecords` | 1 to 5000, default 500: the most records reached, the root not counted. |
+| `maxPageSize` | 1 to 250, default 100. |
+
+An unknown property, a property given twice (at the root of the file, in a profile or in a step), a value out of range,
+a path that does not continue at the table it reaches, an unknown relationship, a many-to-many relationship and a
+relationship whose referenced column is not the primary key of its table (an alternate key) are all errors. A relationship to a table through a polymorphic lookup (a
+Customer lookup, say) is its own relationship per target table: a path through the account relationship never reaches
+contacts. The profile web resource name follows the database collation; the profile name does not (it is case-sensitive).
+
+### The request
+
+`POST /api/data/v9.2/xrmverse_RetrieveActivityRollup`, an unbound action, body in PascalCase:
+
+| Parameter | Meaning |
+|---|---|
+| `Target` | Required. The root, as `{"@odata.type":"Microsoft.Dynamics.CRM.account","accountid":"<id>"}`. |
+| `Profile` | The profile name. Required unless `Mode` is `Direct`. An empty string counts as no profile. |
+| `Mode` | `Direct` (default), `Related` or `Extended`. |
+| `ActivityTypes` | Optional array of activity table names (`["email","task"]`); another name is a 400. |
+| `ModifiedFrom`, `ModifiedTo` | Optional. `ModifiedFrom` is **inclusive**, `ModifiedTo` **exclusive**. |
+| `PageSize` | Default 50, or the profile's `maxPageSize` when smaller; at most the profile's `maxPageSize` (100 without a profile). |
+| `Cursor` | The `NextCursor` of the previous page. |
+
+```http
+POST /api/data/v9.2/xrmverse_RetrieveActivityRollup
+{
+  "Target": { "@odata.type": "Microsoft.Dynamics.CRM.account", "accountid": "<accountid>" },
+  "Profile": "AccountTimeline",
+  "Mode": "Related",
+  "ActivityTypes": ["email", "phonecall"],
+  "PageSize": 25
+}
+```
+
+The answer is of type `xrmverse_RetrieveActivityRollupResponse`:
+
+```json
+{
+  "Activities": [
+    {
+      "ActivityId": "…", "ActivityTypeCode": "email", "Subject": "Quarterly review", "Description": "…",
+      "ModifiedOn": "2026-12-01T10:00:00Z", "StateCode": 1, "StatusCode": 3, "OwnerId": "…",
+      "Regarding": { "LogicalName": "contact", "Id": "…" }
+    }
+  ],
+  "NextCursor": "…",
+  "Coverage": {
+    "Mode": "Related", "Profile": "AccountTimeline", "ProfileHash": "…",
+    "RelatedRecords": 12, "LimitReached": false, "HasMore": true
+  }
+}
+```
+
+- `Subject` and `Description` are the **pointer's copies**, cut at 400 and 2000 characters (see
+  [`activitypointer` is a kept copy](#activitypointer-is-a-kept-copy)). The response does not say which rows were cut;
+  read the activity itself for the full text.
+- There are no counts and no search in this action.
+- `StatusCode` and `OwnerId` carry the formatted-value annotation when the request asks for it with
+  `Prefer: odata.include-annotations`.
+
+### Modes
+
+| Mode | What is returned |
+|---|---|
+| `Direct` | The activities regarding the root. No profile is needed; with one, the profile must allow `Direct` and be for the root's table. |
+| `Related` | The root and the records one step away: only the paths of length 1. |
+| `Extended` | The root and the records reached by the paths, up to `maxDepth`. |
+
+A mode the profile does not allow is a 400. There is never a fallback to another mode. A record reached by two paths, or
+again through a cycle (account, contact, account), counts once and gives each activity once.
+
+### Security: rollup follows records, not activity shares
+
+Every read runs as the caller. The root is read first as `Retrieve` reads it (not found or not readable answers as
+`Retrieve` does). Each step of the walk reads the next records with the caller's read security, and the activities are
+read from `activitypointer` with the same filter, so owner depth, business units, hierarchy security, shares and access
+teams apply as for any query, and no column the caller may not see is returned (the common activity columns cannot be
+field-secured). A caller who may read the root but holds no read privilege on activities (`prvReadActivity`) gets a
+403 from the page query, as a query of `activitypointer` would.
+
+The walk follows **records**. A record the caller cannot read is not reached, and nothing says it exists (no count, no
+id), so an activity regarding it is not returned, even when that activity is shared with the caller or the caller owns
+it. This is a ruling: rollup follows records, not activity shares. The activities of a record the caller can reach are
+those the caller can read.
+
+### Paging, the cursor and coverage
+
+Rows are ordered by `modifiedon` descending, then `activityid` descending, and paged by key in the database, so
+activities with equal timestamps cross page boundaries without a duplicate or a gap. A page is full when `NextCursor` is
+not null; send it back as `Cursor` with the same request.
+
+The cursor holds a position and a binding to the request: the user, the root, the profile (name and hash), the mode, the
+filters and the page size. A cursor from another user or another request, one that cannot be read, and one older than
+**one hour** is a 400. The cursor is not signed and does not need to be: it only prevents mistaken reuse, because every
+page re-runs the caller's security, so a forged position reveals nothing the caller cannot read. A profile that
+changes (its hash) ends the cursors of the old one.
+
+The walk runs again on every page: the cursor keeps only the position in the activities, not the records reached. A
+record added to or removed from the reached set between two pages (a new contact, a changed lookup, a share granted or
+removed) changes the activities of the following pages.
+
+`Coverage` says what the rollup covered:
+
+| Field | Meaning |
+|---|---|
+| `Mode`, `Profile`, `ProfileHash` | What ran; `Profile` and `ProfileHash` are null for Direct without a profile. |
+| `RelatedRecords` | The records reached, the root excluded. |
+| `LimitReached` | The walk stopped at `maxRelatedRecords`. The records reached before the stop are used, so the answer is incomplete. |
+| `HasMore` | Another page follows. |
+
+### Errors
+
+All are 400 (`InvalidArgument`):
+
+| Case | Text |
+|---|---|
+| `Target` missing or not a record | `Required parameter 'Target' of request 'xrmverse_RetrieveActivityRollup' is missing or is not a record reference.` |
+| `Target` without its key | `The parameter 'Target' of operation 'xrmverse_RetrieveActivityRollup' must carry its key '{primary key}'.` |
+| Invalid mode | `Parameter 'Mode' must be 'Direct', 'Related' or 'Extended', not '{mode}'.` |
+| Parameter of the wrong type | `The parameter '{name}' of operation 'xrmverse_RetrieveActivityRollup' must be an {type}.` (`Edm.Int32`, `Edm.String`, `Edm.DateTimeOffset`; `a Collection(Edm.String)` for `ActivityTypes`) |
+| Unknown body parameter | `The parameter '{name}' in the request payload is not a valid parameter for the operation 'xrmverse_RetrieveActivityRollup'.` |
+| Profile not listed | `Profile '{name}' is not defined in the web resources of the setting xrmverse_ActivityRollupProfiles.` |
+| Profile invalid | `Activity rollup profile '{name}' is invalid: {reason}.` |
+| Web resource invalid or missing | `Web resource '{resource}' of the setting xrmverse_ActivityRollupProfiles is not a valid activity rollup profile file: {reason}.` |
+| Another root table | `Activity rollup profile '{name}' is for table '{rootTable}', not '{table}'.` |
+| Mode not allowed | `Activity rollup profile '{name}' does not allow mode '{mode}'.` |
+| No profile for Related or Extended | `Mode '{mode}' needs a profile.` |
+| Page size | `PageSize must be between 1 and {max}.` |
+| Cursor | `The cursor is not valid for this request (expired, changed request or another user); start again without a cursor.` |
+| Activity type | `'{name}' is not an activity table.` |
+
+### Where it runs
+
+- The action cannot run inside a `$batch` **change set**: the change set is refused with a 400,
+  `The request 'POST /api/data/v9.2/xrmverse_RetrieveActivityRollup' cannot run in a change set: only record writes, $ref and actions can.`
+  (the general text of the change set guard). A plain request of a `$batch` works.
+- A plug-in or a custom workflow activity cannot call it: the request is refused with a 400,
+  `xrmverse_RetrieveActivityRollup is a Web API action: plug-ins and workflows cannot call it.`
+- The organization service's SDK `Execute` (with the xrmverse SDK or the Microsoft SDK alike) refuses it with a 400,
+  `xrmverse_RetrieveActivityRollup is a Web API action: call POST /api/data/v9.2/xrmverse_RetrieveActivityRollup.`
+- The name is reserved: a custom API, a custom action or a solution cannot define a message named
+  `xrmverse_RetrieveActivityRollup`.
+- It does not change the timeline of the model-driven apps, which still lists the direct activities.
+
 ## Security
 
 - **Shared privileges.** Every activity table, custom ones included, and `activitypointer` use one privilege set:
@@ -509,6 +709,11 @@ None of these is silent: each is refused with an explicit error or stated here.
   Auto posts, post rules and configurations, likes and follows, attachments on posts, `#` record references, the
   personal wall, mention notifications and rich text are not supported (see
   [Known limits of the timeline](model-driven-apps.md#known-limits-of-the-timeline-ui-1g)).
+- **Activity rollup.** It follows records, not activity shares: an activity shared with the caller but regarding a record
+  the walk cannot reach is not returned. It returns activities only (no notes, posts or parties), without counts or
+  search. Profiles are checked when read, not at import; the profile name is case-sensitive. The timeline still lists the
+  direct activities only (see [Activity rollup](#activity-rollup) and
+  [Known issues](../../known-issues.md)).
 - **Stored twice.** The common columns, `description` included, are kept in the activity's table and in `activitypointer`.
   A `subject` longer than 400 characters (possible on `email`) is cut to 400 in the pointer, and a `description` longer than
   2000 characters (possible on `email`, whose `description` is far longer) is cut to 2000, the pointer's declared length;

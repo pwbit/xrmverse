@@ -1448,19 +1448,22 @@ public sealed class WebApiComputeProbeTests(XrmdFixture fx, Xunit.Abstractions.I
     // ==== S.2f6c3a, Tasks 3 and 4: the rollup, the elastic query and the duplicate detection operations on the model door ==========
 
     /// <summary>
-    /// The classes of the rollup, elastic query and duplicate detection routes, each with the names of its <c>DoorMessage</c>
-    /// (S.2f6c3a, Decision 6).
+    /// The classes of the rollup, elastic query and duplicate detection routes and of the activity rollup action (X.19a), each with the
+    /// names of its <c>DoorMessage</c> (S.2f6c3a, Decision 6).
     /// </summary>
     private static readonly (Type Route, string[] Messages)[] ComputeRoutes =
     [
         (typeof(Xrmd.WebApi.RollupActions), [Rollup]),
         (typeof(Xrmd.WebApi.CosmosQueryFunction), [CosmosQuery]),
         (typeof(Xrmd.WebApi.DuplicateDetectionActions), [Publish, Unpublish, RetrieveDuplicates, Bulk]),
+        // X.19a: the activity rollup action, on the same rules.
+        (typeof(Xrmd.WebApi.ActivityRollupAction), [Xrmd.Core.CoreOperations.RetrieveActivityRollup]),
     ];
 
     /// <summary>
     /// The rollup, elastic query and duplicate detection route classes (<see cref="Xrmd.WebApi.RollupActions"/>,
-    /// <see cref="Xrmd.WebApi.CosmosQueryFunction"/>, <see cref="Xrmd.WebApi.DuplicateDetectionActions"/>), their nested types and the
+    /// <see cref="Xrmd.WebApi.CosmosQueryFunction"/>, <see cref="Xrmd.WebApi.DuplicateDetectionActions"/>) and the activity rollup action
+    /// (<see cref="Xrmd.WebApi.ActivityRollupAction"/>, X.19a), their nested types and the
     /// types the compiler made for them (the async members' state machines, the lambdas' closures) name no SDK type in any member's
     /// signature, field, property, event or local variable, by the walk of <c>WebApiFileProbeTests.File_routes_name_no_sdk_type</c>.
     /// </summary>

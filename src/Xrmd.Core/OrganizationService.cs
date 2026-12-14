@@ -356,6 +356,8 @@ public sealed partial class OrganizationService(
             || request.Name is RetrieveFormattedImportJobResults or "CloneAsPatch" or "CloneAsSolution"
             // X.18: the read of a secret environment variable, compared ordinal.
             || request.Name is CoreOperations.RetrieveEnvironmentVariableSecretValue
+            // X.19a: the activity rollup read, compared ordinal.
+            || request.Name is CoreOperations.RetrieveActivityRollup
             || (request.Name is { } seeded && AutoNumberMessages.Messages.Contains(seeded, StringComparer.Ordinal))
             // The publish and solution component messages, compared ordinal (S.2f6c5b1, Decision 4).
             || request.Name is "PublishXml" or "PublishAllXml" or "AddSolutionComponent" or "RemoveSolutionComponent"
@@ -493,6 +495,12 @@ public sealed partial class OrganizationService(
                 await using (var secretConn = await factory.OpenAsync(ct))
                     return await ops.RetrieveEnvironmentVariableSecretValueAsync(request, await callerResolver.ResolveAsync(ct),
                         new DataSession(secretConn, null), ct);
+            case CoreOperations.RetrieveActivityRollup:
+                // X.19a: as RetrieveEnvironmentVariableSecretValue, the core's model member in a connection of its own (a read: no
+                // transaction), the model response returned as it is.
+                await using (var rollupConn = await factory.OpenAsync(ct))
+                    return await ops.RetrieveActivityRollupAsync(request, await callerResolver.ResolveAsync(ct),
+                        new DataSession(rollupConn, null), ct);
             case "CloneAsPatch" or "CloneAsSolution":
                 // The SDK member's arm: solution patches are deferred (plan 2.6, ruling M12), refused with the same checks and the same
                 // fault as the SDK edge (S.2f6c5a, Decision 4).

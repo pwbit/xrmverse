@@ -2170,7 +2170,9 @@ None of these is silent: each is refused with an explicit error or stated here.
 - **The @ list searches the full name and the email address.** xrmverse's `systemuser` has no `firstname` or
   `lastname` column, so a user is found by the start of the full name, of a later word of it, or of the email address.
 - **Activity rollup** (Extended or Related, for accounts and contacts) is not applied: the timeline lists only the
-  activities whose Regarding is the record.
+  activities whose Regarding is the record (Direct), until the timeline uses the action. The action
+  `xrmverse_RetrieveActivityRollup` already returns the activities of related records (see
+  [Activity rollup](activities.md#activity-rollup)).
 - **Card forms and the sort date column** are not read: every item uses xrmverse's own card, and the sort is by
   `modifiedon` for activities and notes.
 - **Pin and unpin** are not offered.

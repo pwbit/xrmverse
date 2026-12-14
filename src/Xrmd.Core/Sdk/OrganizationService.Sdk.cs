@@ -413,6 +413,7 @@ public sealed partial class OrganizationService : IOrganizationService
     /// job (<see cref="SolutionImporter.EnqueueAsync"/>); ExportSolution goes to the <see cref="SolutionExporter"/> (unmanaged
     /// only, a data read); RetrieveFormattedImportJobResults returns the <c>importjob</c> log as an Excel workbook;
     /// RetrieveEnvironmentVariableSecretValue returns the plain value of a secret environment variable (X.18);
+    /// xrmverse_RetrieveActivityRollup is refused (400, a Web API action only: X.19a, ruling R8);
     /// LocalTimeFromUtcTime and UtcTimeFromLocalTime go to <see cref="TimeZoneMessages"/> (#131);
     /// RetrieveAuditDetails, RetrieveRecordChangeHistory, RetrieveAttributeChangeHistory, DeleteRecordChangeHistory and
     /// DeleteAuditData go to <see cref="AuditMessages"/>; UninstallSolutionAsync queues the uninstall of a managed solution as a
@@ -610,6 +611,10 @@ public sealed partial class OrganizationService : IOrganizationService
                 await using (var secretConn = await factory.OpenAsync(ct))
                     return await ops.RetrieveEnvironmentVariableSecretValueAsync(request, await callerResolver.ResolveAsync(ct),
                         new DataSession(secretConn, null), ct);
+            case var name when string.Equals(name, CoreOperations.RetrieveActivityRollup, StringComparison.OrdinalIgnoreCase):
+                // X.19a final review I1 (ruling R8): a Web API action only, in both SDK modes; the model door serves it.
+                await callerResolver.ResolveAsync(ct);
+                throw XrmdFaultException.InvalidArgument(CoreOperations.RollupRefusedOnSdk);
             case var name when AuditMessages.IsAuditMessage(name):
                 // Outside the pipeline, as in Dataverse; each in a connection of its own.
                 return await ExecuteAuditSdkAsync(request, ct);

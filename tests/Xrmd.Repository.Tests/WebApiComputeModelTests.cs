@@ -4,15 +4,18 @@ using FluentAssertions;
 namespace Xrmd.Repository.Tests;
 
 /// <summary>
-/// S.2f6c3a: the Web API's rollup function (<c>RollupActions</c>), elastic query function (<c>CosmosQueryFunction</c>) and duplicate
-/// detection operations (<c>DuplicateDetectionActions</c>) run on the organization service's model door. Each file uses no SDK
+/// S.2f6c3a: the Web API's rollup function (<c>RollupActions</c>), elastic query function (<c>CosmosQueryFunction</c>), duplicate
+/// detection operations (<c>DuplicateDetectionActions</c>) and, since X.19a, the activity rollup action (<c>ActivityRollupAction</c>)
+/// run on the organization service's model door. Each file uses no SDK
 /// namespace, and every model request each file builds is made in one place, <c>DoorRequest</c>, whose name comes from the
 /// <c>DoorMessage</c> enum (names the model door takes), the rule <see cref="WebApiFileModelTests"/> sets for the file routes.
 /// </summary>
 public sealed class WebApiComputeModelTests
 {
     private static readonly string[] RouteFiles =
-        ["src/Xrmd.WebApi/RollupActions.cs", "src/Xrmd.WebApi/CosmosQueryFunction.cs", "src/Xrmd.WebApi/DuplicateDetectionActions.cs"];
+        ["src/Xrmd.WebApi/RollupActions.cs", "src/Xrmd.WebApi/CosmosQueryFunction.cs", "src/Xrmd.WebApi/DuplicateDetectionActions.cs",
+            // X.19a: the activity rollup action, on the same rules.
+            "src/Xrmd.WebApi/ActivityRollupAction.cs"];
 
     [Fact]
     public void Compute_routes_are_sdk_free()

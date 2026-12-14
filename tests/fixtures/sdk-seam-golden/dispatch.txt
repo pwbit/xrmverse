@@ -94,6 +94,7 @@ Upsert: core=True nonpipeline=False
 WhoAmI: core=False nonpipeline=True
 create: core=True nonpipeline=False
 initializefileblocksupload: core=True nonpipeline=False
+xrmverse_RetrieveActivityRollup: core=False nonpipeline=True
 xt_f5seamapi: core=False nonpipeline=False
 
 === windows ===

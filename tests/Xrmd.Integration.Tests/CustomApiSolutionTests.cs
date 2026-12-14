@@ -263,7 +263,7 @@ public sealed class CustomApiSolutionTests(XrmdFixture fx) : IAsyncLifetime
     [
         "powerfx", "function-workflow", "response-isoptional", "binding-3", "steptype-3", "bound-missing", "global-bound",
         "bound-unknown", "type-13", "entity-on-string", "target-on-bound", "no-prefix", "bad-characters", "reserved-name",
-        "unknown-plugin-type", "duplicate-parameter", "named-like-entity-set", "reserved-autonumber",
+        "unknown-plugin-type", "duplicate-parameter", "named-like-entity-set", "reserved-autonumber", "reserved-activity-rollup",
     ];
 
     [Theory]
@@ -292,6 +292,8 @@ public sealed class CustomApiSolutionTests(XrmdFixture fx) : IAsyncLifetime
             "bad-characters" => (new TestApi("xt_Bad-Name"), null, "letters, digits"),
             "reserved-name" => (new TestApi("WhoAmI"), null, "handles itself"),
             "reserved-autonumber" => (new TestApi("GetNextAutoNumberValue"), null, "handles itself"),
+            // X.19a final review I1.
+            "reserved-activity-rollup" => (new TestApi("xrmverse_RetrieveActivityRollup"), null, "handles itself"),
             "named-like-entity-set" => (new TestApi(TestEntities.PipeSet), null, $"the entity set of table '{TestEntities.Pipe}'"),
             "unknown-plugin-type" => (new TestApi("xt_NoType", PluginTypeName: Echo),
                 f => ApiFile(f, "xt_NoType").Element("plugintypeid")!.Element("plugintypeexportkey")!.Value = Guid.NewGuid().ToString("D"),
@@ -318,7 +320,8 @@ public sealed class CustomApiSolutionTests(XrmdFixture fx) : IAsyncLifetime
     {
         using var scope = fx.App.Services.CreateScope();
         var executor = scope.ServiceProvider.GetRequiredService<PipelineExecutor>();
-        foreach (var name in AutoNumberMessages.Messages.Concat(["WhoAmI", "Create", "SetState", "ExportSolution", "RetrieveEntity"]))
+        foreach (var name in AutoNumberMessages.Messages.Concat(["WhoAmI", "Create", "SetState", "ExportSolution", "RetrieveEntity",
+                     "xrmverse_RetrieveActivityRollup"]))
         {
             executor.IsReservedMessageName(name).Should().BeTrue(name);
             executor.IsReservedMessageName(name.ToUpperInvariant()).Should().BeTrue(name);

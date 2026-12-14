@@ -23,6 +23,7 @@ public static class WebApiEndpoints
         parent.MapQueueEndpoints();
         parent.MapDuplicateDetectionEndpoints();
         parent.MapRollupEndpoints();
+        parent.MapActivityRollupEndpoints(); // X.19a
         // The bulk actions of elastic tables: {set}/Microsoft.Dynamics.CRM.{CreateMultiple,…}, literal segments above the custom APIs.
         parent.MapElasticEndpoints();
         // Before the file and entity set routes, whose /{segment} patterns would otherwise also match the audit operations.

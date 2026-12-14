@@ -51,7 +51,7 @@ on account, duplicate detection, tracking tokens, the organization's auditing) i
 `new_crgaudited` (auditing on, no other test uses it): a row is created and updated once, so the histories hold an
 `AttributeAuditDetail` per change and `RetrieveAuditDetails` reads the update's audit row. `RetrieveFormattedImportJobResults` reads an
 `importjob` with a one-result log, written through the core as the solution import writes it. `RetrieveEnvironmentVariableSecretValue` (X.18)
-reads `crg_secretread`, a secret environment variable of store 1 without a value row, so it answers null without a secrets key. `CalculateRollupField` runs on a database of its own, as
+reads `crg_secretread`, a secret environment variable of store 1 without a value row, so it answers null without a secrets key. `xrmverse_RetrieveActivityRollup` (X.19a) is a Web API action only: (b) is the refusal of the core's non-pipeline entry. `CalculateRollupField` runs on a database of its own, as
 RollupMessageTests does, because it adds a rollup column to account. The files are the same on SQL Server and PostgreSQL.
 
 ## What today's code answers

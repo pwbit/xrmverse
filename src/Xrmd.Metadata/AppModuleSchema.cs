@@ -112,6 +112,18 @@ public static class AppModuleSchema
     public const string SubgridFiltersDefault = "";
 
     /// <summary>
+    /// The setting that lists the JSON web resources of the activity rollup profiles (X.19a, an xrmverse extension); empty by default.
+    /// The value is a JSON array of web resource names, as <see cref="SubgridFilters"/>.
+    /// </summary>
+    public const string ActivityRollupProfiles = "xrmverse_ActivityRollupProfiles";
+
+    /// <summary>The id of the <see cref="ActivityRollupProfiles"/> definition (assigned by xrmverse).</summary>
+    public static readonly Guid ActivityRollupProfilesId = new("6f1c2a5e-8d4b-4e37-9a61-3b2f7c0d1e40");
+
+    /// <summary>The default value of <see cref="ActivityRollupProfiles"/>: empty.</summary>
+    public const string ActivityRollupProfilesDefault = "";
+
+    /// <summary>
     /// The environment setting that says who may send email (plan 4.1b, an xrmverse extension; Dataverse has no such switch):
     /// <see cref="EmailSendFromUserOrQueue"/> (the default, as Dataverse) or <see cref="EmailSendFromQueueOnly"/>, where SendEmail with
     /// <c>IssueSend</c> true sends only from a queue.

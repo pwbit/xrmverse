@@ -28,7 +28,7 @@ public sealed partial class CoreOperations
     /// </summary>
     private static bool IsNonPipelineRead(string canonicalName) =>
         canonicalName is "WhoAmI" or RetrieveAppComponents or RetrieveUnpublished or InitializeFrom.MessageName
-            or "RetrieveFormattedImportJobResults" or RetrieveEnvironmentVariableSecretValue or "ImportSolution"
+            or "RetrieveFormattedImportJobResults" or RetrieveEnvironmentVariableSecretValue or RetrieveActivityRollup or "ImportSolution"
         || MetadataOperations.IsWriteMessage(canonicalName) || CallerOnlyMessages.Contains(canonicalName, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -56,6 +56,10 @@ public sealed partial class CoreOperations
                 // X.18 ruling R5: a plug-in or custom workflow activity (even as SYSTEM, which passes the privilege check) never reads a secret.
                 throw XrmdFaultException.InvalidArgument(
                     "Secret environment variables cannot be read by plug-ins in xrmverse; callers with the right privilege use RetrieveEnvironmentVariableSecretValue.");
+            case RetrieveActivityRollup:
+                // X.19a final review I1: a Web API action only; the walk and the page run as the caller of the Web API request, never
+                // inside a plug-in's or a custom workflow activity's transaction.
+                throw XrmdFaultException.InvalidArgument(RollupRefusedInPlugin);
             case var name when MetadataOperations.IsWriteMessage(name) || name == "ImportSolution":
                 // A plug-in's transaction has already written data.* rows, and metadata is always written before data in a transaction
                 // (the order that keeps the metadata lock and the SQL locks from deadlocking).
