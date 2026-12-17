@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 
@@ -86,8 +87,8 @@ public class ElasticRoutingTests
     [Fact]
     public void Bind_by_elastic_key_sets_the_key_attributes()
     {
-        var e = ODataJson.FromJson(
-            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/new_sensors(new_sensorid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store);
+        var e = ODataJson.ReadRecord(
+            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/new_sensors(new_sensorid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store).ToSdk();
 
         var reference = e.GetAttributeValue<EntityReference>("pb_sensorid");
         reference.LogicalName.Should().Be("new_sensor");
@@ -98,7 +99,7 @@ public class ElasticRoutingTests
     [Fact]
     public void Bind_by_guid_keeps_a_plain_reference()
     {
-        var e = ODataJson.FromJson(JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "new_sensors({{Id}})" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store);
+        var e = ODataJson.ReadRecord(JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "new_sensors({{Id}})" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store).ToSdk();
 
         var reference = e.GetAttributeValue<EntityReference>("pb_sensorid");
         reference.Id.Should().Be(Id);
@@ -107,8 +108,8 @@ public class ElasticRoutingTests
 
     [Fact]
     public void Bind_with_a_compound_key_to_a_standard_table_is_400() =>
-        Refused(() => ODataJson.FromJson(
-            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/pb_projects(pb_projectid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store));
+        Refused(() => ODataJson.ReadRecord(
+            JsonNode.Parse($$"""{ "pb_sensorid@odata.bind": "/pb_projects(pb_projectid={{Id}},partitionid='p1')" }""")!.AsObject(), Store.GetTable(Project.LogicalName)!, Store).ToSdk());
 
     // ---- bulk actions -----------------------------------------------------------------------------------------------------
 

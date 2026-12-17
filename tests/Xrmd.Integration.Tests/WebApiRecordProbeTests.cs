@@ -16,6 +16,7 @@ using Microsoft.Xrm.Sdk.Messages;
 using Microsoft.Xrm.Sdk.Metadata;
 using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -923,7 +924,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
     // ==== Values_are_todays ========================================================================================================
 
     private static readonly MethodInfo ToRecordJsonMethod = typeof(ODataJson).GetMethod("ToRecordJson", BindingFlags.NonPublic | BindingFlags.Static, null,
-        [typeof(Entity), typeof(TableDefinition), typeof(bool), typeof(IReadOnlyDictionary<string, ODataExpand>), typeof(IReadOnlyList<OneToManyRelationship>),
+        [typeof(Xrmd.Model.Records.Record), typeof(TableDefinition), typeof(bool), typeof(IReadOnlyDictionary<string, ODataExpand>), typeof(IReadOnlyList<OneToManyRelationship>),
             typeof(IReadOnlyDictionary<string, IReadOnlySet<string>>)], null)!;
 
     /// <summary>
@@ -1031,17 +1032,17 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         };
         full.FormattedValues["new_choice"] = "Two";
         full.FormattedValues["new_money"] = "$12.50";
-        text.Append("every kind of new_f6akinds: ").Append(Json(ODataJson.ToJson(full, kinds, Base))).Append('\n');
+        text.Append("every kind of new_f6akinds: ").Append(Json(ODataJson.ToJson(full.ToModel(), kinds, Base))).Append('\n');
         text.Append("every kind of new_f6akinds, $select and formatted values: ")
-            .Append(Json(ODataJson.ToJson(full, kinds, Base, ["new_name", "new_choice"], includeFormattedValues: true, relationships: relationships))).Append('\n');
+            .Append(Json(ODataJson.ToJson(full.ToModel(), kinds, Base, ["new_name", "new_choice"], includeFormattedValues: true, relationships: relationships))).Append('\n');
         var row2 = new Entity(Kinds, row) { ["new_name"] = "f6b", ["new_when"] = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc).ToLocalTime() };
         row2.RowVersion = "77";
-        text.Append("a local DateTime and a RowVersion: ").Append(Json(ODataJson.ToJson(row2, kinds, Base))).Append('\n');
+        text.Append("a local DateTime and a RowVersion: ").Append(Json(ODataJson.ToJson(row2.ToModel(), kinds, Base))).Append('\n');
         var unlisted = new Entity(Plain, row) { ["new_name"] = "f6b", ["new_count"] = 1.5f, ["new_text"] = new BooleanManagedProperty(false), ["new_nosuch"] = (short)3 };
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         try
         {
-            text.Append("values no other arm takes, in new_f6bplain columns and an unknown column: ").Append(Json(ODataJson.ToJson(unlisted, plain, Base))).Append('\n');
+            text.Append("values no other arm takes, in new_f6bplain columns and an unknown column: ").Append(Json(ODataJson.ToJson(unlisted.ToModel(), plain, Base))).Append('\n');
         }
         finally
         {
@@ -1064,37 +1065,37 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
         {
             ["account"] = new HashSet<string>(["telephone1"]), [Plain] = new HashSet<string>(["new_text"]),
         };
-        text.Append("aliased values, no unreadable columns: ").Append(Json(ODataJson.ToJson(aliased, plain, Base, includeFormattedValues: true))).Append('\n');
+        text.Append("aliased values, no unreadable columns: ").Append(Json(ODataJson.ToJson(aliased.ToModel(), plain, Base, includeFormattedValues: true))).Append('\n');
         text.Append("aliased values, telephone1 and new_text unreadable: ")
-            .Append(Json(ODataJson.ToJson(aliased, plain, Base, includeFormattedValues: true, unreadable: unreadable))).Append('\n');
+            .Append(Json(ODataJson.ToJson(aliased.ToModel(), plain, Base, includeFormattedValues: true, unreadable: unreadable))).Append('\n');
         var collectionAttribute = new Entity(Plain, row)
         {
             ["new_name"] = "f6b", ["new_parties"] = new EntityCollection([new Entity("activityparty") { ["addressused"] = "f6b@example.com" }]),
         };
-        text.Append("an EntityCollection attribute: ").Append(Json(ODataJson.ToJson(collectionAttribute, plain, Base))).Append('\n');
+        text.Append("an EntityCollection attribute: ").Append(Json(ODataJson.ToJson(collectionAttribute.ToModel(), plain, Base))).Append('\n');
         var keyed = new Entity(Cosmos, row)
         {
             ["pb_name"] = "f6b",
             ["new_sensorid"] = new EntityReference("new_ed1sensor", new KeyAttributeCollection { { "new_ed1sensorid", sensor }, { Pid, "f6b-p" } }) { Id = sensor },
             ["new_accountid"] = new EntityReference("account", new KeyAttributeCollection { { "accountnumber", "f6b-1" } }),
         };
-        text.Append("references with key attributes: ").Append(Json(ODataJson.ToJson(keyed, cosmos, Base, relationships: relationships))).Append('\n');
+        text.Append("references with key attributes: ").Append(Json(ODataJson.ToJson(keyed.ToModel(), cosmos, Base, relationships: relationships))).Append('\n');
 
         text.Append("==== ToRecordJson ====\n");
         text.Append("every kind of new_f6akinds, formatted values: ")
-            .Append(Json((JsonNode?)ToRecordJsonMethod.Invoke(null, [full, kinds, true, null, relationships, null]))).Append('\n');
+            .Append(Json((JsonNode?)ToRecordJsonMethod.Invoke(null, [full.ToModel(), kinds, true, null, relationships, null]))).Append('\n');
         text.Append("aliased values, unreadable columns: ")
-            .Append(Json((JsonNode?)ToRecordJsonMethod.Invoke(null, [aliased, plain, false, null, null, unreadable]))).Append('\n');
+            .Append(Json((JsonNode?)ToRecordJsonMethod.Invoke(null, [aliased.ToModel(), plain, false, null, null, unreadable]))).Append('\n');
 
         text.Append("==== EntityCollectionJson ====\n");
         var collection = new EntityCollection([full, row2]) { EntityName = Kinds, TotalRecordCount = 2, TotalRecordCountLimitExceeded = false };
         text.Append("two records, count and annotations: ")
-            .Append(Json(EntityCollectionJson.ToJson(collection, kinds, Base, ["new_name"], true, Base + "api/data/v9.2/new_f6akindss?$skiptoken=x", relationships: relationships,
+            .Append(Json(EntityCollectionJson.ToJson(collection.ToModel(), kinds, Base, ["new_name"], true, Base + "api/data/v9.2/new_f6akindss?$skiptoken=x", relationships: relationships,
                 totalCountAnnotations: true))).Append('\n');
         var uncounted = new EntityCollection([aliased]) { EntityName = Plain, TotalRecordCount = -1 };
         text.Append("no count, unreadable columns: ")
-            .Append(Json(EntityCollectionJson.ToJson(uncounted, plain, Base, [], false, null, unreadable: unreadable))).Append('\n');
-        text.Append("empty: ").Append(Json(EntityCollectionJson.ToJson(new EntityCollection(), plain, Base, [], false, null))).Append('\n');
+            .Append(Json(EntityCollectionJson.ToJson(uncounted.ToModel(), plain, Base, [], false, null, unreadable: unreadable))).Append('\n');
+        text.Append("empty: ").Append(Json(EntityCollectionJson.ToJson(new EntityCollection().ToModel(), plain, Base, [], false, null))).Append('\n');
 
         text.Append("==== FromJson ====\n");
         var sensorSet = store.GetTable("new_ed1sensor")!.EntitySetName!;
@@ -1119,7 +1120,7 @@ public sealed class WebApiRecordProbeTests(XrmdFixture fx, Xunit.Abstractions.IT
             text.Append("--- ").Append(label).Append('\n').Append("> ").Append(body).Append('\n');
             try
             {
-                var entity = ODataJson.FromJson(JsonNode.Parse(body)!.AsObject(), table, store, replace);
+                var entity = ODataJson.ReadRecord(JsonNode.Parse(body)!.AsObject(), table, store, replace).ToSdk();
                 text.Append(CoreDump.ValueText("Entity", entity, fixedDates: true));
             }
             catch (Exception ex)

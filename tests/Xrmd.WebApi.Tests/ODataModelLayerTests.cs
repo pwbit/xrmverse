@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.Xrm.Sdk;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Model.Metadata;
 
@@ -62,7 +63,7 @@ public class ODataModelLayerTests
     }
 
     private static Entity FromJson(TableDefinition table, string name, string json) =>
-        ODataJson.FromJson(JsonNode.Parse($"{{ \"{name}\": {json} }}")!.AsObject(), table, Store);
+        ODataJson.ReadRecord(JsonNode.Parse($"{{ \"{name}\": {json} }}")!.AsObject(), table, Store).ToSdk();
 
     private static string Refusal(TableDefinition table, string name, string json)
     {

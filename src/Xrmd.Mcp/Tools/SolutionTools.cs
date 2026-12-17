@@ -1,19 +1,23 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Query;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
 using Xrmd.Admin;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Mcp.Tools;
 
-/// <summary><c>list_solutions</c> and <c>export_solution</c>, through <see cref="OrganizationService"/> as the caller.</summary>
+/// <summary>
+/// <c>list_solutions</c> and <c>export_solution</c>, through <see cref="OrganizationService"/> as the caller, with the model's query,
+/// request and rows (S.2h2a, Decisions 4 and 5).
+/// </summary>
 [McpServerToolType]
 public static class SolutionTools
 {
@@ -27,13 +31,14 @@ public static class SolutionTools
         {
             var store = request.GetRequiredService<IMetadataStore>();
             var m = McpCall.Table(store, "solution");
-            var query = new QueryExpression("solution")
+            var query = new RecordQuery
             {
-                ColumnSet = new ColumnSet(SolutionColumns.Where(c => m.Attributes.Any(a => a.LogicalName == c)).ToArray()),
-                Orders = { new OrderExpression("uniquename", OrderType.Ascending) },
+                EntityName = "solution",
+                Columns = new ColumnSelection { Columns = [.. SolutionColumns.Where(c => m.Attributes!.Any(a => a.LogicalName == c))] },
+                Orders = { new QueryOrder { AttributeName = "uniquename", Direction = SortDirection.Ascending } },
             };
             var service = request.GetRequiredService<OrganizationService>();
-            var result = await service.RetrieveMultipleAsync(query, cancellationToken);
+            var result = await service.RetrieveRecordsAsync(query, cancellationToken);
             var records = await McpCall.RecordsAsync(service, result, m, store, [], cancellationToken);
             // holding: the pending upgrade "{name}_Upgrade" of another installed solution (plan 2.6, ruling M11).
             var names = records.Select(r => r?["uniquename"]?.GetValue<string>()).Where(n => n is not null).ToHashSet(StringComparer.Ordinal);
@@ -77,9 +82,9 @@ public static class SolutionTools
         [Description("The solution's unique name.")] string solutionName, CancellationToken cancellationToken) =>
         McpCall.ToolAsync(services, async (request, _) =>
         {
-            var response = await request.GetRequiredService<OrganizationService>().ExecuteAsync(
-                new ExportSolutionRequest { SolutionName = solutionName, Managed = false }, cancellationToken);
-            var file = (byte[])response.Results["ExportSolutionFile"];
+            var export = new Request { Name = "ExportSolution", Parameters = { ["SolutionName"] = solutionName, ["Managed"] = false } };
+            var response = await request.GetRequiredService<OrganizationService>().ExecuteAsync(export, cancellationToken);
+            var file = (byte[])response.Results["ExportSolutionFile"]!;
             var limit = request.GetRequiredService<IConfiguration>().GetValue<long?>(McpLimits.ExportSolutionMaxBytesKey)
                         ?? McpLimits.ExportSolutionMaxBytes;
             if (file.LongLength > limit)

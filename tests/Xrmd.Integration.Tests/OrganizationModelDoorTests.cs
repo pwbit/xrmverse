@@ -36,7 +36,7 @@ namespace Xrmd.Integration.Tests;
 
 /// <summary>
 /// S.2f6b1, Task 2: the organization service's model door (<see cref="OrganizationService.ExecuteAsync(ModelRequest, CancellationToken)"/>,
-/// <see cref="OrganizationService.UpsertAsync(ModelRecord, bool, bool?, CancellationToken)"/>, <see cref="OrganizationService.RetrieveRecordsAsync"/>,
+/// <see cref="OrganizationService.UpsertAsync(ModelRecord, bool, bool?, CancellationToken)"/>, <see cref="OrganizationService.RetrieveRecordsAsync(Xrmd.Query.Model.QueryModel, CancellationToken)"/>,
 /// <see cref="OrganizationService.DeleteRecordAsync"/>) answers as the SDK members the Web API calls today. Each case runs twice on fresh
 /// rows, once through the SDK member (row id <c>5xx</c>) and once through the door with the model twins of the same inputs (row id
 /// <c>5xx + 50</c>); both runs must write the same text: the answer (the SDK answer read into the model) or the fault, the Target after

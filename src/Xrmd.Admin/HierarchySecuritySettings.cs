@@ -1,12 +1,11 @@
 using System.Data;
 using System.Data.Common;
 using Microsoft.Extensions.Logging;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Messages;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Records;
 using Xrmd.Pipeline;
 using Xrmd.Security;
 
@@ -48,12 +47,13 @@ public sealed class HierarchySecuritySettings(IDbConnectionFactory factory, Pipe
         {
             if (enabled is not null || depth is not null)
             {
-                var organization = new Entity(Organization, await OrganizationIdAsync(session, ct));
+                var organization = new Record { LogicalName = Organization, Id = await OrganizationIdAsync(session, ct) };
                 if (enabled is { } e) organization["ishierarchicalsecuritymodelenabled"] = e;
                 if (depth is { } d) organization["maxdepthforhierarchicalsecuritymodel"] = d;
-                // Through the pipeline, as an Update by the Web API or the SDK: the guard, the plug-in steps registered on
-                // organization Update and the core operation, in this transaction (the executor does not own it).
-                await executor.ExecuteAsync(new UpdateRequest { Target = organization },
+                // Through the pipeline's model entry (S.2h2a, Decision 7), as an Update by the Web API or the SDK: the guard, the
+                // plug-in steps registered on organization Update and the core operation, in this transaction (the executor does not
+                // own it).
+                await executor.ExecuteModelAsync(new Request { Name = "Update", Parameters = { ["Target"] = organization } },
                     new InvocationContext(caller, caller.UserId, 1, null, session, Guid.NewGuid()), ct);
                 // The executor invalidates only the transaction it owns; this one is ours.
                 session.OnCommitted(cache.Invalidate);
@@ -99,7 +99,7 @@ public sealed class HierarchySecuritySettings(IDbConnectionFactory factory, Pipe
 
     /// <summary>The logical name of an existing table, in the case the metadata has it; 400 otherwise.</summary>
     private string Resolve(string table) =>
-        (string.IsNullOrWhiteSpace(table) ? null : store.GetEntity(table.Trim().ToLowerInvariant()))?.LogicalName
+        (string.IsNullOrWhiteSpace(table) ? null : store.GetTable(table.Trim().ToLowerInvariant()))?.LogicalName
         ?? throw XrmdFaultException.InvalidArgument($"'{table}' is not a table of this organization; it cannot be excluded from hierarchy security.");
 
     private static async Task<Guid> OrganizationIdAsync(DataSession session, CancellationToken ct)

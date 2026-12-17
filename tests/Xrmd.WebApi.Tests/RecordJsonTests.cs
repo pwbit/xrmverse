@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using FluentAssertions;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Model.Metadata;
@@ -505,7 +506,7 @@ public class RecordJsonTests
         foreach (var (table, json) in RefusedBodies())
         {
             var model = Refusal(() => Read(table, json));
-            var sdk = Refusal(() => ODataJson.FromJson(Body(json), Store.GetTable(table)!, Store));
+            var sdk = Refusal(() => ODataJson.ReadRecord(Body(json), Store.GetTable(table)!, Store).ToSdk());
             model.Should().Be(sdk, json);
         }
     }

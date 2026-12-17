@@ -1,18 +1,16 @@
 {
   "files": {
     "Xrmd.Abstractions": 6,
-    "Xrmd.Admin": 17,
+    "Xrmd.Admin": 16,
     "Xrmd.Cli": 3,
     "Xrmd.Core": 12,
     "Xrmd.Host": 4,
-    "Xrmd.Mcp": 8,
     "Xrmd.Metadata": 22,
     "Xrmd.Pipeline": 18,
     "Xrmd.Query": 9,
     "Xrmd.Schema": 5,
     "Xrmd.Security": 3,
     "Xrmd.Solution": 4,
-    "Xrmd.WebApi": 2,
     "Xrmd.Workflows": 3
   }
 }

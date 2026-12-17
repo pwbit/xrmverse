@@ -5,8 +5,8 @@ using Xrmd.Model.Records;
 namespace Xrmd.WebApi;
 
 /// <summary>
-/// Writes the result of <c>GET {entityset}</c> as a Web API collection response, from the model's <see cref="RecordCollection"/>. The
-/// SDK half (the member the callers not moved to the model yet call) is in <c>Sdk/RecordJson.Sdk.cs</c>.
+/// Writes the result of <c>GET {entityset}</c> as a Web API collection response, from the model's <see cref="RecordCollection"/>. Its
+/// SDK half went with its last caller (S.2h2a, Decision 6).
 /// </summary>
 public static partial class EntityCollectionJson
 {

@@ -122,6 +122,7 @@ public sealed class CustomApiListingTests(XrmdFixture fx) : IAsyncLifetime
     [Fact]
     public async Task Mcp_list_custom_apis_reads_every_page_of_each_query()
     {
+        await McpTests.MetadataPageSize.WaitAsync();
         var before = MetadataTools.PageSize;
         MetadataTools.PageSize = 1; // two APIs, three parameters and one property now span several pages
         try
@@ -135,6 +136,7 @@ public sealed class CustomApiListingTests(XrmdFixture fx) : IAsyncLifetime
         finally
         {
             MetadataTools.PageSize = before;
+            McpTests.MetadataPageSize.Release();
         }
     }
 

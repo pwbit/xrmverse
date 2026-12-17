@@ -1100,9 +1100,7 @@ public sealed class WebApiRelationProbeTests(XrmdFixture fx, Xunit.Abstractions.
     /// their nested types (compiler-made ones
     /// included: the closures and the state machines of its async members, whose fields hold their locals), names a type of an SDK
     /// namespace (<c>Microsoft.Xrm.Sdk*</c>, <c>Microsoft.Crm.Sdk*</c>) as a parameter, return, field, property or local variable type,
-    /// tuple and generic arguments, arrays and by-ref types included. The one exception is <c>DeltaQuery.PageOf</c>, the SDK shim
-    /// declared alone in <c>Sdk/DeltaQuery.Sdk.cs</c> (<c>WebApiRelationModelTests.Delta_shim_declares_only_its_page_reader</c>), which
-    /// reads a page a step left with no model twin.
+    /// tuple and generic arguments, arrays and by-ref types included.
     /// </summary>
     [Fact]
     public void Ref_and_delta_routes_name_no_sdk_type()
@@ -1128,7 +1126,6 @@ public sealed class WebApiRelationProbeTests(XrmdFixture fx, Xunit.Abstractions.
                 foreach (var member in type.GetMembers(Declared))
                 {
                     members++;
-                    if (type == DeltaQueryType && member.Name == "PageOf") continue;
                     IEnumerable<Type> named = member switch
                     {
                         System.Reflection.MethodBase method => method.GetParameters().Select(p => p.ParameterType)

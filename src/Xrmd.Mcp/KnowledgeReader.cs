@@ -1,9 +1,9 @@
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
 using Xrmd.Mcp.Tools;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Mcp;
 
@@ -20,7 +20,8 @@ internal sealed record GlossaryTerm(string Term, string? Description, IReadOnlyL
 /// Reads the knowledge tables (D3) through the organization service as the caller, so that depth, sharing and field security
 /// apply. Only active rows (<c>statecode</c> 0) count. A caller who misses the read privilege on a knowledge table, or who may
 /// not read a secured knowledge column a query filters on or selects, gets nothing from that table rather than an error (only
-/// <see cref="ErrorCodes.PrivilegeDenied"/> and <see cref="ErrorCodes.FieldReadDenied"/> are caught; any other fault propagates).
+/// <see cref="ErrorCodes.PrivilegeDenied"/> and <see cref="ErrorCodes.FieldReadDenied"/> are caught; any other fault propagates). The
+/// queries and rows are the model's (S.2h2a, Decision 4).
 /// </summary>
 internal static class KnowledgeReader
 {
@@ -40,13 +41,13 @@ internal static class KnowledgeReader
 
         var synonyms = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         var query = Active(KnowledgeSchema.Synonyms, KnowledgeSchema.ColumnLogicalName, KnowledgeSchema.SynonymsText);
-        query.Criteria.AddCondition(KnowledgeSchema.SkillEntity, ConditionOperator.In, entityIds);
-        query.AddOrder("createdon", OrderType.Ascending);
-        query.AddOrder(KnowledgeSchema.Synonyms + "id", OrderType.Ascending);
+        Condition(query, KnowledgeSchema.SkillEntity, FilterOperator.In, entityIds);
+        query.Orders.Add(new QueryOrder { AttributeName = "createdon", Direction = SortDirection.Ascending });
+        query.Orders.Add(new QueryOrder { AttributeName = KnowledgeSchema.Synonyms + "id", Direction = SortDirection.Ascending });
         foreach (var row in await OrEmptyAsync(() => MetadataTools.AllAsync(service, query, ct)))
         {
-            var column = row.GetAttributeValue<string>(KnowledgeSchema.ColumnLogicalName)?.Trim();
-            var parts = SplitSynonyms(row.GetAttributeValue<string>(KnowledgeSchema.SynonymsText));
+            var column = row.GetValue<string>(KnowledgeSchema.ColumnLogicalName)?.Trim();
+            var parts = SplitSynonyms(row.GetValue<string>(KnowledgeSchema.SynonymsText));
             if (string.IsNullOrEmpty(column) || parts.Count == 0) continue;
             // Rows in creation order; a synonym repeated in any case keeps its first spelling.
             synonyms[column] = (synonyms.TryGetValue(column, out var known) ? known.Concat(parts) : parts)
@@ -81,11 +82,11 @@ internal static class KnowledgeReader
     {
         if (sources.Count == 0) return [];
         var query = Active(KnowledgeSchema.GlossaryTerm, KnowledgeSchema.Term, KnowledgeSchema.Description, KnowledgeSchema.Skill);
-        query.Criteria.AddCondition(KnowledgeSchema.Skill, ConditionOperator.In, sources.Keys.Select(s => (object)s).ToArray());
+        Condition(query, KnowledgeSchema.Skill, FilterOperator.In, sources.Keys.Select(s => (object)s).ToArray());
         var rows = await OrEmptyAsync(() => MetadataTools.AllAsync(service, query, ct));
         return rows
-            .Select(r => (Term: r.GetAttributeValue<string>(KnowledgeSchema.Term)?.Trim(), Description: NullIfEmpty(r.GetAttributeValue<string>(KnowledgeSchema.Description)),
-                Source: sources[r.GetAttributeValue<EntityReference>(KnowledgeSchema.Skill).Id]))
+            .Select(r => (Term: r.GetValue<string>(KnowledgeSchema.Term)?.Trim(), Description: NullIfEmpty(r.GetValue<string>(KnowledgeSchema.Description)),
+                Source: sources[r.GetValue<RecordReference>(KnowledgeSchema.Skill)!.Id]))
             .Where(r => !string.IsNullOrEmpty(r.Term))
             .GroupBy(r => (r.Term!, r.Description))
             .Select(g => new GlossaryTerm(g.Key.Item1, g.Key.Description,
@@ -103,31 +104,35 @@ internal static class KnowledgeReader
     {
         if (ids is { Count: 0 }) return new Dictionary<Guid, string>();
         var query = Active(KnowledgeSchema.Source, KnowledgeSchema.Name);
-        if (ids is not null) query.Criteria.AddCondition(KnowledgeSchema.Source + "id", ConditionOperator.In, ids.Select(i => (object)i).ToArray());
-        if (name is not null) query.Criteria.AddCondition(KnowledgeSchema.Name, ConditionOperator.Equal, name);
+        if (ids is not null) Condition(query, KnowledgeSchema.Source + "id", FilterOperator.In, ids.Select(i => (object)i).ToArray());
+        if (name is not null) Condition(query, KnowledgeSchema.Name, FilterOperator.Equal, name);
         return (await OrEmptyAsync(() => MetadataTools.AllAsync(service, query, ct)))
-            .ToDictionary(r => r.Id, r => r.GetAttributeValue<string>(KnowledgeSchema.Name) ?? "");
+            .ToDictionary(r => r.Id, r => r.GetValue<string>(KnowledgeSchema.Name) ?? "");
     }
 
-    private static Guid? ParentOf(Entity sourceEntity) => sourceEntity.GetAttributeValue<EntityReference>(KnowledgeSchema.SourceLookup)?.Id;
+    private static Guid? ParentOf(Record sourceEntity) => sourceEntity.GetValue<RecordReference>(KnowledgeSchema.SourceLookup)?.Id;
 
     /// <summary>The active source tables naming <paramref name="table"/>, with their source.</summary>
-    private static Task<IReadOnlyList<Entity>> SourceEntitiesAsync(OrganizationService service, string table, CancellationToken ct)
+    private static Task<IReadOnlyList<Record>> SourceEntitiesAsync(OrganizationService service, string table, CancellationToken ct)
     {
         var query = Active(KnowledgeSchema.SourceEntity, KnowledgeSchema.SourceLookup);
-        query.Criteria.AddCondition(KnowledgeSchema.EntityLogicalName, ConditionOperator.Equal, table);
+        Condition(query, KnowledgeSchema.EntityLogicalName, FilterOperator.Equal, table);
         return MetadataTools.AllAsync(service, query, ct);
     }
 
-    private static QueryExpression Active(string table, params string[] columns)
+    private static RecordQuery Active(string table, params string[] columns)
     {
-        var query = new QueryExpression(table) { ColumnSet = new ColumnSet(columns) };
-        query.Criteria.AddCondition(State, ConditionOperator.Equal, 0);
+        var query = new RecordQuery { EntityName = table, Columns = new ColumnSelection { Columns = [.. columns] } };
+        Condition(query, State, FilterOperator.Equal, 0);
         return query;
     }
 
+    /// <summary>A condition of <paramref name="query"/>'s criteria: the operator and the values in that order.</summary>
+    private static void Condition(RecordQuery query, string column, FilterOperator op, params object[] values) =>
+        query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = column, Operator = op, Values = [.. values] });
+
     /// <summary>The rows, or none when the caller misses the read privilege on the table or may not read a secured column of the query.</summary>
-    private static async Task<IReadOnlyList<Entity>> OrEmptyAsync(Func<Task<IReadOnlyList<Entity>>> read)
+    private static async Task<IReadOnlyList<Record>> OrEmptyAsync(Func<Task<IReadOnlyList<Record>>> read)
     {
         try
         {

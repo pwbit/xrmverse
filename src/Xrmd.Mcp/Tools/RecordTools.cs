@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
 using Xrmd.Core;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Messages;
 using Xrmd.WebApi;
 
 namespace Xrmd.Mcp.Tools;
@@ -13,7 +13,8 @@ namespace Xrmd.Mcp.Tools;
 /// <summary>
 /// <c>create_record</c>, <c>update_record</c>, <c>delete_record</c>: the Web API's POST/PATCH/DELETE on a table, through
 /// <see cref="OrganizationService"/> as the caller (plug-ins, privileges and record access apply). <c>data</c> is read
-/// by <see cref="ODataJson.FromJson"/>: column values by logical name, lookups as <c>{nav}@odata.bind</c>.
+/// by <see cref="ODataJson.ReadRecord"/>: column values by logical name, lookups as <c>{nav}@odata.bind</c>. The record is written by a
+/// model Create or Update through the model door, and deleted by <see cref="OrganizationService.DeleteRecordAsync"/> (S.2h2a, Decision 5).
 /// </summary>
 [McpServerToolType]
 public static class RecordTools
@@ -29,8 +30,9 @@ public static class RecordTools
         McpCall.ToolAsync(services, async (request, _) =>
         {
             var store = request.GetRequiredService<IMetadataStore>();
-            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table).ToModel(), store);
-            var id = await request.GetRequiredService<OrganizationService>().CreateAsync(entity, cancellationToken);
+            var record = ODataJson.ReadRecord(McpCall.Data(data), McpCall.Table(store, table), store);
+            var create = new Request { Name = "Create", Parameters = { ["Target"] = record } };
+            var id = (Guid)(await request.GetRequiredService<OrganizationService>().ExecuteAsync(create, cancellationToken)).Results["id"]!;
             return new JsonObject { ["id"] = id.ToString() };
         }, cancellationToken);
 
@@ -44,9 +46,10 @@ public static class RecordTools
         {
             var store = request.GetRequiredService<IMetadataStore>();
             var key = McpCall.Id(id);
-            var entity = ODataJson.FromJson(McpCall.Data(data), McpCall.Table(store, table).ToModel(), store);
-            entity.Id = key;
-            await request.GetRequiredService<OrganizationService>().UpdateAsync(entity, cancellationToken);
+            var record = ODataJson.ReadRecord(McpCall.Data(data), McpCall.Table(store, table), store);
+            record.Id = key;
+            var update = new Request { Name = "Update", Parameters = { ["Target"] = record } };
+            await request.GetRequiredService<OrganizationService>().ExecuteAsync(update, cancellationToken);
             return new JsonObject { ["id"] = key.ToString() };
         }, cancellationToken);
 
@@ -59,7 +62,7 @@ public static class RecordTools
         {
             var m = McpCall.Table(request.GetRequiredService<IMetadataStore>(), table);
             var key = McpCall.Id(id);
-            await request.GetRequiredService<OrganizationService>().DeleteAsync(m.LogicalName, key, cancellationToken);
+            await request.GetRequiredService<OrganizationService>().DeleteRecordAsync(m.LogicalName!, key, cancellationToken);
             return new JsonObject { ["id"] = key.ToString() };
         }, cancellationToken);
 }

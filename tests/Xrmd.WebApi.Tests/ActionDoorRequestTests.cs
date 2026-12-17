@@ -250,7 +250,7 @@ public class ActionDoorRequestTests
         var items = $"queueitems({Item})";
         var account = $$$"""{"@odata.type":"{{{Ns}}}.account","accountid":"{{{Account}}}"}""";
         var properties = $$$"""{"prioritycode":3,"workerid@odata.bind":"/systemusers({{{Worker}}})","enteredon":"2026-12-04T10:11:12Z"}""";
-        Entity Properties() => ODataJson.FromJson(Body(properties), store.GetTable("queueitem")!, store);
+        Entity Properties() => ODataJson.ReadRecord(Body(properties), store.GetTable("queueitem")!, store).ToSdk();
         Case Accepted(string message, string label, Func<Request> build, OrganizationRequest today) => new($"{message}: {label}", build, today, null);
         Case Refused(string message, string label, Func<Request> build, string text, int status = 400) => new($"{message}: {label}", build, null, text, status);
 
@@ -277,7 +277,7 @@ public class ActionDoorRequestTests
             new AddToQueueRequest
             {
                 DestinationQueueId = Queue, Target = new EntityReference("account", Account),
-                QueueItemProperties = ODataJson.FromJson(new JsonObject(), store.GetTable("queueitem")!, store),
+                QueueItemProperties = ODataJson.ReadRecord(new JsonObject(), store.GetTable("queueitem")!, store).ToSdk(),
             });
         yield return Refused(Add, "another entity set", () => AddTo($$$"""{"Target":{{{account}}}}""", $"accounts({Account})"),
             $"Resource not found for the segment 'accounts({Account})/{Ns}.{Add}': the action is bound to queue.", 404);

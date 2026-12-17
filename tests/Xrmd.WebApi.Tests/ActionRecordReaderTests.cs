@@ -94,7 +94,7 @@ public class ActionRecordReaderTests
         Entity entity;
         try
         {
-            entity = ODataJson.FromJson(body, m, Store);
+            entity = ODataJson.ReadRecord(body, m, Store).ToSdk();
         }
         catch (XrmdFaultException ex) when (ex.ErrorCode == ErrorCodes.InvalidArgument)
         {

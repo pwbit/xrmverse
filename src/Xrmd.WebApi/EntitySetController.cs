@@ -57,7 +57,7 @@ namespace Xrmd.WebApi;
 /// Create, Retrieve, Update or Delete through <see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>, always
 /// built by <see cref="DoorRequest"/> (so its name is a <see cref="DoorMessage"/>), the upsert of a PATCH through
 /// <see cref="OrganizationService.UpsertAsync(Record, bool, bool?, CancellationToken)"/>, the Delete of a standard row through
-/// <see cref="OrganizationService.DeleteRecordAsync"/> and the queries through <see cref="OrganizationService.RetrieveRecordsAsync"/>.
+/// <see cref="OrganizationService.DeleteRecordAsync"/> and the queries through <see cref="OrganizationService.RetrieveRecordsAsync(Xrmd.Query.Model.QueryModel, CancellationToken)"/>.
 /// </summary>
 public static class EntitySetController
 {

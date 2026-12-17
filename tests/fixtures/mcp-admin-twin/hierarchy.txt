@@ -1,0 +1,576 @@
+=== GET ===
+status 200
+  body: {"enabled":false,"depth":3,"excludedTables":[]}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 3
+  excluded []
+=== PUT enabled alone ===
+calls:
+  ExecuteCoreAsync Update
+    Target organization {organization}
+      ishierarchicalsecuritymodelenabled: Boolean true
+    caller user {user} of {businessunit}, nested set, server values none
+--- dump Update|20|0|1 ---
+Context: @1
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id1}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @2
+    Target: Entity(organization) @3
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @4
+        ishierarchicalsecuritymodelenabled: Boolean:True
+      FormattedValues: FormattedValueCollection[0] @5
+      KeyAttributes: KeyAttributeCollection[0] @6
+      RelatedEntities: RelatedEntityCollection[0] @7
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id2}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @8
+  OwningExtension: EntityReference @9
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id3}
+    Name: String:"Update:organization:20:1"
+    KeyAttributes: KeyAttributeCollection[0] @10
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @11
+  PostEntityImagesCollection: EntityImageCollection[][0] @12
+  PreEntityImages: EntityImageCollection[0] @13
+  PreEntityImagesCollection: EntityImageCollection[][0] @14
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id4}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @15
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Update|40|0|1 ---
+Context: @16
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id1}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @2
+    Target: Entity(organization) @3
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @4
+        ishierarchicalsecuritymodelenabled: Boolean:True
+      FormattedValues: FormattedValueCollection[0] @5
+      KeyAttributes: KeyAttributeCollection[0] @6
+      RelatedEntities: RelatedEntityCollection[0] @7
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id2}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @8
+  OwningExtension: EntityReference @17
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id5}
+    Name: String:"Update:organization:40:1"
+    KeyAttributes: KeyAttributeCollection[0] @18
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @19
+  PostEntityImagesCollection: EntityImageCollection[][0] @20
+  PreEntityImages: EntityImageCollection[0] @21
+  PreEntityImagesCollection: EntityImageCollection[][0] @22
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id4}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @15
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+status 200
+  body: {"enabled":true,"depth":3,"excludedTables":[]}
+stored:
+  organization ishierarchicalsecuritymodelenabled true, maxdepthforhierarchicalsecuritymodel 3
+  excluded []
+=== PUT depth alone ===
+calls:
+  ExecuteCoreAsync Update
+    Target organization {organization}
+      maxdepthforhierarchicalsecuritymodel: Int32 5
+    caller user {user} of {businessunit}, nested set, server values none
+--- dump Update|20|0|1 ---
+Context: @23
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id6}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @24
+    Target: Entity(organization) @25
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @26
+        maxdepthforhierarchicalsecuritymodel: Int32:5
+      FormattedValues: FormattedValueCollection[0] @27
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RelatedEntities: RelatedEntityCollection[0] @29
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id7}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @30
+  OwningExtension: EntityReference @31
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id3}
+    Name: String:"Update:organization:20:1"
+    KeyAttributes: KeyAttributeCollection[0] @32
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @33
+  PostEntityImagesCollection: EntityImageCollection[][0] @34
+  PreEntityImages: EntityImageCollection[0] @35
+  PreEntityImagesCollection: EntityImageCollection[][0] @36
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id8}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @37
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Update|40|0|1 ---
+Context: @38
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id6}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @24
+    Target: Entity(organization) @25
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[1] @26
+        maxdepthforhierarchicalsecuritymodel: Int32:5
+      FormattedValues: FormattedValueCollection[0] @27
+      KeyAttributes: KeyAttributeCollection[0] @28
+      RelatedEntities: RelatedEntityCollection[0] @29
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id7}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @30
+  OwningExtension: EntityReference @39
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id5}
+    Name: String:"Update:organization:40:1"
+    KeyAttributes: KeyAttributeCollection[0] @40
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @41
+  PostEntityImagesCollection: EntityImageCollection[][0] @42
+  PreEntityImages: EntityImageCollection[0] @43
+  PreEntityImagesCollection: EntityImageCollection[][0] @44
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id8}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @37
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+status 200
+  body: {"enabled":true,"depth":5,"excludedTables":[]}
+stored:
+  organization ishierarchicalsecuritymodelenabled true, maxdepthforhierarchicalsecuritymodel 5
+  excluded []
+=== PUT excludedTables alone ===
+status 200
+  body: {"enabled":true,"depth":5,"excludedTables":["account","contact","new_mcptwin"]}
+stored:
+  organization ishierarchicalsecuritymodelenabled true, maxdepthforhierarchicalsecuritymodel 5
+  excluded [account, contact, new_mcptwin]
+=== PUT all three ===
+calls:
+  ExecuteCoreAsync Update
+    Target organization {organization}
+      ishierarchicalsecuritymodelenabled: Boolean false
+      maxdepthforhierarchicalsecuritymodel: Int32 7
+    caller user {user} of {businessunit}, nested set, server values none
+--- dump Update|20|0|1 ---
+Context: @45
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id9}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @46
+    Target: Entity(organization) @47
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @48
+        (order) ishierarchicalsecuritymodelenabled, maxdepthforhierarchicalsecuritymodel
+        ishierarchicalsecuritymodelenabled: Boolean:False
+        maxdepthforhierarchicalsecuritymodel: Int32:7
+      FormattedValues: FormattedValueCollection[0] @49
+      KeyAttributes: KeyAttributeCollection[0] @50
+      RelatedEntities: RelatedEntityCollection[0] @51
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id10}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @52
+  OwningExtension: EntityReference @53
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id3}
+    Name: String:"Update:organization:20:1"
+    KeyAttributes: KeyAttributeCollection[0] @54
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @55
+  PostEntityImagesCollection: EntityImageCollection[][0] @56
+  PreEntityImages: EntityImageCollection[0] @57
+  PreEntityImagesCollection: EntityImageCollection[][0] @58
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id11}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @59
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Update|40|0|1 ---
+Context: @60
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id9}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @46
+    Target: Entity(organization) @47
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @48
+        (order) ishierarchicalsecuritymodelenabled, maxdepthforhierarchicalsecuritymodel
+        ishierarchicalsecuritymodelenabled: Boolean:False
+        maxdepthforhierarchicalsecuritymodel: Int32:7
+      FormattedValues: FormattedValueCollection[0] @49
+      KeyAttributes: KeyAttributeCollection[0] @50
+      RelatedEntities: RelatedEntityCollection[0] @51
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id10}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @52
+  OwningExtension: EntityReference @61
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id5}
+    Name: String:"Update:organization:40:1"
+    KeyAttributes: KeyAttributeCollection[0] @62
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @63
+  PostEntityImagesCollection: EntityImageCollection[][0] @64
+  PreEntityImages: EntityImageCollection[0] @65
+  PreEntityImagesCollection: EntityImageCollection[][0] @66
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id11}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @59
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+status 200
+  body: {"enabled":false,"depth":7,"excludedTables":["account"]}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT an empty body ===
+status 200
+  body: {"enabled":false,"depth":7,"excludedTables":["account"]}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT an unknown table ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"\\u0027new_nosuchtable\\u0027 is not a table of this organization; it cannot be excluded from hierarchy security."}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT a depth the organization rules refuse, with exclusions ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"maxdepthforhierarchicalsecuritymodel must be a whole number from 1 to 100."}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT a depth over the range ===
+status 400
+  body: {"error":{"code":"0x80040203","message":"maxdepthforhierarchicalsecuritymodel must be a whole number from 1 to 100."}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT, {other} ===
+status 403
+  body: {"error":{"code":"0x80040220","message":"The Admin API requires the System Administrator role."}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== GET, {other} ===
+status 403
+  body: {"error":{"code":"0x80040220","message":"The Admin API requires the System Administrator role."}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT with a step that throws at stage 20 ===
+status 400
+  body: {"error":{"code":"0x80040265","message":"the twin step ran"}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT with a step that throws at stage 40 ===
+calls:
+  ExecuteCoreAsync Update
+    Target organization {organization}
+      ishierarchicalsecuritymodelenabled: Boolean false
+      maxdepthforhierarchicalsecuritymodel: Int32 11
+    caller user {user} of {businessunit}, nested set, server values none
+status 400
+  body: {"error":{"code":"0x80040265","message":"the twin step ran late"}}
+stored:
+  organization ishierarchicalsecuritymodelenabled false, maxdepthforhierarchicalsecuritymodel 7
+  excluded [account]
+=== PUT enabled and depth ===
+calls:
+  ExecuteCoreAsync Update
+    Target organization {organization}
+      ishierarchicalsecuritymodelenabled: Boolean true
+      maxdepthforhierarchicalsecuritymodel: Int32 4
+    caller user {user} of {businessunit}, nested set, server values none
+--- dump Update|20|0|1 ---
+Context: @67
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id12}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @68
+    Target: Entity(organization) @69
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @70
+        (order) ishierarchicalsecuritymodelenabled, maxdepthforhierarchicalsecuritymodel
+        ishierarchicalsecuritymodelenabled: Boolean:True
+        maxdepthforhierarchicalsecuritymodel: Int32:4
+      FormattedValues: FormattedValueCollection[0] @71
+      KeyAttributes: KeyAttributeCollection[0] @72
+      RelatedEntities: RelatedEntityCollection[0] @73
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id13}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @74
+  OwningExtension: EntityReference @75
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id3}
+    Name: String:"Update:organization:20:1"
+    KeyAttributes: KeyAttributeCollection[0] @76
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @77
+  PostEntityImagesCollection: EntityImageCollection[][0] @78
+  PreEntityImages: EntityImageCollection[0] @79
+  PreEntityImagesCollection: EntityImageCollection[][0] @80
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id14}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[1] @81
+    dump: Int32:20
+  Stage: Int32:20
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+--- dump Update|40|0|1 ---
+Context: @82
+  AuthenticatedUserId: Guid:{user}
+  BusinessUnitId: Guid:{businessunit}
+  CorrelationId: Guid:{id12}
+  Depth: Int32:1
+  EnvironmentId: null
+  InitiatingUserAgent: null
+  InitiatingUserApplicationId: Guid:{empty}
+  InitiatingUserAzureActiveDirectoryObjectId: Guid:{empty}
+  InitiatingUserId: Guid:{user}
+  InputParameters: ParameterCollection[1] @68
+    Target: Entity(organization) @69
+      Id: Guid:{organization}
+      EntityState: null
+      RowVersion: null
+      Attributes: AttributeCollection[2] @70
+        (order) ishierarchicalsecuritymodelenabled, maxdepthforhierarchicalsecuritymodel
+        ishierarchicalsecuritymodelenabled: Boolean:True
+        maxdepthforhierarchicalsecuritymodel: Int32:4
+      FormattedValues: FormattedValueCollection[0] @71
+      KeyAttributes: KeyAttributeCollection[0] @72
+      RelatedEntities: RelatedEntityCollection[0] @73
+  IsApplicationUser: Boolean:False
+  IsExecutingOffline: Boolean:False
+  IsInTransaction: Boolean:True
+  IsOfflinePlayback: Boolean:False
+  IsPortalsClientCall: Boolean:False
+  IsolationMode: Int32:2
+  MessageName: String:"Update"
+  Mode: Int32:0
+  OperationCreatedOn: DateTime:{date}
+  OperationId: Guid:{id13}
+  OrganizationId: Guid:{organization}
+  OrganizationName: String:"Test Org"
+  OutputParameters: ParameterCollection[0] @74
+  OwningExtension: EntityReference @83
+    LogicalName: String:"sdkmessageprocessingstep"
+    Id: Guid:{id5}
+    Name: String:"Update:organization:40:1"
+    KeyAttributes: KeyAttributeCollection[0] @84
+    RowVersion: null
+  ParentContext: null
+  PortalsContactId: Guid:{empty}
+  PostEntityImages: EntityImageCollection[0] @85
+  PostEntityImagesCollection: EntityImageCollection[][0] @86
+  PreEntityImages: EntityImageCollection[0] @87
+  PreEntityImagesCollection: EntityImageCollection[][0] @88
+  PrimaryEntityId: Guid:{organization}
+  PrimaryEntityName: String:"organization"
+  RequestId: Guid:{id14}
+  SecondaryEntityName: String:"none"
+  SharedVariables: ParameterCollection[2] @81
+    (order) dump, dumped
+    dump: Int32:40
+    dumped: String:"20"
+  Stage: Int32:40
+  TenantId: Guid:{empty}
+  UserAzureActiveDirectoryObjectId: Guid:{empty}
+  UserId: Guid:{user}
+status 200
+  body: {"enabled":true,"depth":4,"excludedTables":["account"]}
+stored:
+  organization ishierarchicalsecuritymodelenabled true, maxdepthforhierarchicalsecuritymodel 4
+  excluded [account]

@@ -47,6 +47,12 @@ public sealed class McpTests(XrmdFixture fx) : IAsyncLifetime
 
     public Task DisposeAsync() => Task.CompletedTask;
 
+    /// <summary>
+    /// Held by a test that sets the process-wide <c>MetadataTools.PageSize</c>, or whose output depends on it, for as long as the value
+    /// matters: the test collections that set it run in parallel.
+    /// </summary>
+    internal static SemaphoreSlim MetadataPageSize { get; } = new(1, 1);
+
     internal static async Task<McpClient> ConnectAsync(WebApplicationFactory<Program> app, string baseUrl, Guid oid)
     {
         var http = app.CreateClient();

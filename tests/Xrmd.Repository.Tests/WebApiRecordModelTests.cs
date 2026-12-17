@@ -5,9 +5,8 @@ namespace Xrmd.Repository.Tests;
 
 /// <summary>
 /// S.2f6b1 Task 3: the Web API's record JSON is written and read on the model records. <c>ODataJson.cs</c> and
-/// <c>EntityCollectionJson.cs</c> use no SDK namespace; the SDK half of both lives in <c>Sdk/RecordJson.Sdk.cs</c>, which declares
-/// only the shims kept for the callers not moved yet (<c>ToJson</c>, <c>ToRecordJson</c> and <c>FromJson</c>; <c>ToJsonValue</c> went
-/// with its last caller in S.2f6c4b, Decision 7).
+/// <c>EntityCollectionJson.cs</c> use no SDK namespace; their SDK half, <c>Sdk/RecordJson.Sdk.cs</c>, went with its last caller
+/// (S.2h2a, Decision 6).
 /// Task 4: <c>EntitySetController.cs</c> uses no SDK namespace either, and every model request it builds is made in one place,
 /// <c>DoorRequest</c>, whose name comes from the <c>DoorMessage</c> enum (the messages the organization service's model door takes).
 /// </summary>
@@ -18,8 +17,6 @@ public sealed class WebApiRecordModelTests
     private const string EntitySetFile = "src/Xrmd.WebApi/EntitySetController.cs";
 
     private static readonly string[] ModelFiles = ["src/Xrmd.WebApi/ODataJson.cs", "src/Xrmd.WebApi/EntityCollectionJson.cs", EntitySetFile];
-
-    private static readonly string[] Shims = ["FromJson", "ToJson", "ToRecordJson"];
 
     // A member declaration: an access modifier, then the rest of the signature up to the member's name and its parameter list.
     internal static readonly Regex MemberDeclaration = new(
@@ -34,14 +31,10 @@ public sealed class WebApiRecordModelTests
     public void Record_json_is_sdk_free()
     {
         var tracked = ArchitectureTests.GitLsFiles("src/Xrmd.WebApi");
-        tracked.Should().Contain(ModelFiles).And.Contain(ShimFile);
+        tracked.Should().Contain(ModelFiles).And.NotContain(ShimFile);
 
         foreach (var path in ModelFiles)
             SdkUsageTests.UsesSdk(File.ReadAllText(Path.Combine(ArchitectureTests.RepoRoot, path))).Should().BeFalse(path);
-
-        var shims = SdkUsageTests.WithoutComments(File.ReadAllText(Path.Combine(ArchitectureTests.RepoRoot, ShimFile)));
-        var members = MemberDeclaration.Matches(shims).Select(m => m.Groups[1].Value).Concat(ImplicitDeclaration.Matches(shims).Select(m => m.Groups[1].Value)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        members.Should().Equal(Shims);
     }
 
     // A model request made with `new Request` (or its qualified name); a name given to anything with `Name =` (an initializer or an

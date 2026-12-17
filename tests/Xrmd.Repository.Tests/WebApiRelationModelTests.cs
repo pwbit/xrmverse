@@ -7,8 +7,9 @@ namespace Xrmd.Repository.Tests;
 /// S.2f6b2a: the Web API's <c>$ref</c> routes (Task 3) and delta queries (Task 4) run on the organization service's model door.
 /// <c>RefController.cs</c> and <c>DeltaQuery.cs</c> use no SDK namespace, and every model request each builds is made in one place,
 /// <c>DoorRequest</c>, whose name comes from the <c>DoorMessage</c> enum (names the model door takes), the rule
-/// <see cref="WebApiRecordModelTests"/> sets for the entity-set routes. The SDK half of the delta lives in
-/// <c>Sdk/DeltaQuery.Sdk.cs</c>, which declares only <c>PageOf</c>, the reader of a page a step left with no model twin.
+/// <see cref="WebApiRecordModelTests"/> sets for the entity-set routes. The SDK half of the delta, <c>Sdk/DeltaQuery.Sdk.cs</c>, is
+/// gone: <c>PageOf</c>, the reader of a page a step left with no model twin, is declared in <c>DeltaQuery.cs</c> and reads such a page
+/// through the converter (S.2h2a, Decision 6).
 /// </summary>
 public sealed class WebApiRelationModelTests
 {
@@ -89,17 +90,17 @@ public sealed class WebApiRelationModelTests
     }
 
     /// <summary>
-    /// <c>Sdk/DeltaQuery.Sdk.cs</c> declares one member, <c>PageOf</c>, by the member rules of
-    /// <see cref="WebApiRecordModelTests.Record_json_is_sdk_free"/>.
+    /// <c>Sdk/DeltaQuery.Sdk.cs</c> is gone, and its page reader, <c>PageOf</c>, is declared in <c>DeltaQuery.cs</c>, by the member
+    /// rules of <see cref="WebApiRecordModelTests.Record_json_is_sdk_free"/>.
     /// </summary>
     [Fact]
-    public void Delta_shim_declares_only_its_page_reader()
+    public void Delta_page_reader_is_declared_in_DeltaQuery()
     {
-        ArchitectureTests.GitLsFiles("src/Xrmd.WebApi").Should().Contain(DeltaShimFile);
-        var shim = SdkUsageTests.WithoutComments(File.ReadAllText(Path.Combine(ArchitectureTests.RepoRoot, DeltaShimFile)));
-        var members = WebApiRecordModelTests.MemberDeclaration.Matches(shim).Select(m => m.Groups[1].Value)
-            .Concat(WebApiRecordModelTests.ImplicitDeclaration.Matches(shim).Select(m => m.Groups[1].Value))
+        ArchitectureTests.GitLsFiles("src/Xrmd.WebApi").Should().NotContain(DeltaShimFile);
+        var delta = SdkUsageTests.WithoutComments(File.ReadAllText(Path.Combine(ArchitectureTests.RepoRoot, "src/Xrmd.WebApi/DeltaQuery.cs")));
+        var members = WebApiRecordModelTests.MemberDeclaration.Matches(delta).Select(m => m.Groups[1].Value)
+            .Concat(WebApiRecordModelTests.ImplicitDeclaration.Matches(delta).Select(m => m.Groups[1].Value))
             .Distinct(StringComparer.Ordinal).ToList();
-        members.Should().Equal("PageOf");
+        members.Should().Contain("PageOf");
     }
 }

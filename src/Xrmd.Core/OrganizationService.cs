@@ -30,7 +30,7 @@ namespace Xrmd.Core;
 /// <para>
 /// S.2f6b1 (Decisions 2 and 3): this part also holds the model door, the model twins of the SDK members a front end on the model calls
 /// for the record messages (<see cref="ExecuteAsync(Request, CancellationToken)"/> for Create, Retrieve, Update, Upsert and Delete,
-/// <see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>, <see cref="RetrieveRecordsAsync"/> and
+/// <see cref="UpsertAsync(Record, bool, bool?, CancellationToken)"/>, <see cref="RetrieveRecordsAsync(QueryModel, CancellationToken)"/> and
 /// <see cref="DeleteRecordAsync"/>), with the checks the SDK edge shares with it.
 /// </para>
 /// </summary>
@@ -273,6 +273,30 @@ public sealed partial class OrganizationService(
         ArgumentNullException.ThrowIfNull(query);
         return (RecordCollection)(await RunDoorAsync(QueryRequest(query), ct)).Results["EntityCollection"]!;
     }
+
+    /// <summary>
+    /// Runs a <see cref="RecordQuery"/> for the resolved caller, on the model (S.2h2a, Decision 3): the model twin of the SDK
+    /// <c>RetrieveMultipleAsync(QueryBase)</c> for a query expression. The caller is resolved first, then the query is read, as the SDK member does, then a model RetrieveMultiple whose
+    /// <c>Query</c> is <paramref name="query"/> itself runs through the pipeline's model entry. The steps get the typed request of its
+    /// name with the query's SDK twin; a step's change to that twin is read back into <paramref name="query"/>, as a step's change reaches
+    /// the caller's own query object on the SDK member. The runs of one query instance (the pages a caller reads with it) share a request
+    /// chain, so the steps of every page see one SDK twin of it, as they see the caller's one query object on the SDK member.
+    /// A <see cref="RecordQuery"/> instance must not run concurrently on one service: all pages of one query share one request chain.
+    /// </summary>
+    /// <exception cref="XrmdFaultException">403 when the caller has no systemuser; InvalidArgument (400) for an invalid or
+    /// unsupported query; AggregateQueryRecordLimitExceeded (400).</exception>
+    public async Task<RecordCollection> RetrieveRecordsAsync(RecordQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        await callerResolver.ResolveAsync(ct); // the caller first, then the query, as the SDK member does
+        CoreOperations.ReadQuery(query);
+        var request = new Request { Name = "RetrieveMultiple", Parameters = { ["Query"] = query } };
+        return (RecordCollection)(await RunDoorAsync(request, _queryChains.GetValue(query, _ => new ModelRequestChain()), ct))
+            .Results["EntityCollection"]!;
+    }
+
+    /// <summary>The request chain of each query run by <see cref="RetrieveRecordsAsync(RecordQuery, CancellationToken)"/> (S.2h2a, Decision 3).</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<RecordQuery, ModelRequestChain> _queryChains = new();
 
     /// <summary>
     /// Deletes the record through the pipeline, on the model. The Delete of a managed <c>solution</c> row is its uninstall instead

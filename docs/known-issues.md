@@ -2,7 +2,7 @@
 
 [← xrmverse documentation](../README.md#documentation)
 
-**As of December 11, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
+**As of December 17, 2026.** This page lists, in one place, the known issues of xrmverse, the limitations of the current
 version and the deliberate divergences from Dataverse. The Status column says whether each entry is planned to change or whether it stays.
 The topic pages have the details; [xrmverse compared with Dataverse](dataverse-comparison.md) gives the feature-by-feature
 view.
@@ -279,7 +279,7 @@ still differ. See [PostgreSQL organizations](manuals/administrator/postgresql.md
 | `like` with character ranges on PostgreSQL | A `like` pattern with a range (`[a-c]`, `[^0-9]`) is refused with `'Like patterns with character ranges' is not available on PostgreSQL organizations yet.`: SQL Server orders a range by its collation, PostgreSQL by code points. Sets such as `[abc]` work. | Not scheduled |
 | `like` with width, kana or `ß` on PostgreSQL | `like`, `begins-with` and `ends-with` ignore case but not width or kana type, and do not treat `ß` as `ss`: `like 'straße%'` does not find `STRASSE`, where SQL Server finds it. Equality (`eq`, `in`, joins, keys) ignores them on both engines. PostgreSQL 16 cannot run `like` on the collation that equality uses. | Not scheduled |
 | Sorting of punctuation on PostgreSQL | Text sorts with case ignored and accents kept, as on SQL Server, but punctuation and symbols may sort in another order. | Stays |
-| Empty values in an order on PostgreSQL | `$orderby` and a FetchXML or QueryExpression `order` put rows with an empty value first in ascending order and last in descending order on SQL Server; on PostgreSQL it is the other way round (last ascending, first descending). This holds for every column type, lookups and choices included; only where the empty rows go differs. | Not scheduled |
+| Empty values in an order on PostgreSQL | `$orderby` and a FetchXML or QueryExpression `order` put rows with an empty value first in ascending order and last in descending order on SQL Server; on PostgreSQL it is the other way round (last ascending, first descending). This holds for every column type, lookups and choices included, and for the groups of an aggregate query (a FetchXML aggregate with `groupby` and an `order` on the group, an OData `$apply` with `groupby`): the group of empty values comes first on SQL Server and last on PostgreSQL. Only where the empty rows or the empty group go differs. | Not scheduled |
 | `Char` in formula columns on PostgreSQL | Power Fx `Char` gives an empty value for 0 and for surrogate codes (55296 to 57343), where SQL Server gives a character: PostgreSQL text cannot hold them. | Not scheduled |
 | Long formulas on PostgreSQL | The SQL of a formula column is a few percent longer on PostgreSQL, so a formula close to the 300,000-character limit may be refused there and accepted on SQL Server. | Stays |
 | Name length on PostgreSQL | Table, column and organization names longer than 63 bytes (UTF-8) are refused: PostgreSQL would cut them. | Stays |

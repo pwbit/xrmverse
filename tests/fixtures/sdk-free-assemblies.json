@@ -4,14 +4,12 @@
     "Xrmd.Admin",
     "Xrmd.Core",
     "Xrmd.Host",
-    "Xrmd.Mcp",
     "Xrmd.Metadata",
     "Xrmd.Pipeline",
     "Xrmd.Query",
     "Xrmd.Schema",
     "Xrmd.Security",
     "Xrmd.Solution",
-    "Xrmd.WebApi",
     "Xrmd.Workflows"
   ]
 }

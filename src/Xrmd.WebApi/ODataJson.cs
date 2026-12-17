@@ -13,8 +13,8 @@ namespace Xrmd.WebApi;
 
 /// <summary>
 /// Converts records between the Dataverse Web API JSON shape (OData minimal metadata) and the model's <see cref="Record"/> values,
-/// typed by the entity's attribute metadata. The SDK half (the members the callers not moved to the model yet call) is in
-/// <c>Sdk/RecordJson.Sdk.cs</c>.
+/// typed by the entity's attribute metadata. Its SDK half went with its last caller (S.2h2a, Decision 6): a caller with an SDK record
+/// converts it first.
 /// </summary>
 public static partial class ODataJson
 {

@@ -3,14 +3,13 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
 using ModelContextProtocol;
 using Xrmd.Abstractions;
 using Xrmd.Admin;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
+using Xrmd.Model.Records;
 using Xrmd.Security;
 using Xrmd.WebApi;
 
@@ -87,9 +86,9 @@ internal static class McpCall
     private static XrmdFaultException AdminRequired() =>
         new(ErrorCodes.PrivilegeDenied, AdminOnlyFilter.Message, StatusCodes.Status403Forbidden);
 
-    /// <summary>The table with that logical name; 400 as the Core's own lookup when unknown.</summary>
-    public static EntityMetadata Table(IMetadataStore store, string? logicalName) =>
-        (string.IsNullOrWhiteSpace(logicalName) ? null : store.GetEntity(logicalName))
+    /// <summary>The table with that logical name (the store's model definition, S.2h2a, Decision 2); 400 as the Core's own lookup when unknown.</summary>
+    public static TableDefinition Table(IMetadataStore store, string? logicalName) =>
+        (string.IsNullOrWhiteSpace(logicalName) ? null : store.GetTable(logicalName))
         // Exact Dataverse text: client code matches on "was not found in the MetadataCache" to detect an unknown table.
         ?? throw XrmdFaultException.InvalidArgument(
             $"The entity with a name = '{logicalName}' with namemapping = 'Logical' was not found in the MetadataCache.");
@@ -111,20 +110,20 @@ internal static class McpCall
             : throw XrmdFaultException.InvalidArgument($"'take' must be between 1 and {McpLimits.MaxPageSize}, got {take}.");
 
     /// <summary>
-    /// The records as the Web API writes them (without formatted values) in a JSON array: a secured column the caller cannot
-    /// read is left out, as the Web API leaves it out (ruling F3), rather than written as null. <paramref name="tables"/> are the
-    /// tables of the query (the root and its links); the unreadable columns are looked up only when a value is null.
+    /// The records as the Web API writes them (without formatted values) in a JSON array, each written by the model writer (S.2h2a,
+    /// Decision 4): a secured column the caller cannot read is left out, as the Web API leaves it out (ruling F3), rather than written as
+    /// null. <paramref name="tables"/> are the tables of the query (the root and its links); the unreadable columns are looked up only
+    /// when a value is null (an aliased value with a null value included).
     /// </summary>
-    public static async Task<JsonArray> RecordsAsync(OrganizationService service, EntityCollection collection, EntityMetadata m,
+    public static async Task<JsonArray> RecordsAsync(OrganizationService service, RecordCollection collection, TableDefinition table,
         IMetadataStore store, IEnumerable<string> tables, CancellationToken ct, IReadOnlyDictionary<string, ODataExpand>? expands = null)
     {
-        var unreadable = collection.Entities.Any(e => e.Attributes.Values.Any(v => v is null or AliasedValue { Value: null }))
-            ? await service.UnreadableColumnsAsync(tables.Prepend(m.LogicalName).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), ct)
+        var unreadable = collection.Records.Any(e => e.Attributes.Values.Any(v => v is null or AliasedColumnValue { Value: null }))
+            ? await service.UnreadableColumnsAsync(tables.Prepend(table.LogicalName!).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), ct)
             : null;
         var relationships = store.GetOneToManyDefinitions();
-        var table = m.ToModel();
         var records = new JsonArray();
-        foreach (var e in collection.Entities) records.Add(ODataJson.ToRecordJson(e, table, false, expands, relationships, unreadable));
+        foreach (var e in collection.Records) records.Add(ODataJson.ToRecordJson(e, table, false, expands, relationships, unreadable));
         return records;
     }
 }

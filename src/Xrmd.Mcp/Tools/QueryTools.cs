@@ -3,12 +3,11 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk.Metadata;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Metadata;
 using Xrmd.Query.FetchXml;
 using Xrmd.Query.Model;
 using Xrmd.WebApi;
@@ -25,6 +24,7 @@ namespace Xrmd.Mcp.Tools;
 /// (<c>&lt;cookie pagenumber="N" pagingcookie="…" istracking="False" /&gt;</c>) of the next page, to be sent back with the same
 /// query; absent on the last page and with <c>top</c>.
 /// </para>
+/// <para>The tables are the store's model definitions and the rows the core's own records (S.2h2a, Decisions 2 and 5).</para>
 /// </summary>
 [McpServerToolType]
 public static class QueryTools
@@ -52,7 +52,7 @@ public static class QueryTools
                 throw XrmdFaultException.InvalidArgument($"top must be between 1 and {McpLimits.MaxPageSize} in the MCP query tool, got {model.Top}.");
 
             var service = request.GetRequiredService<OrganizationService>();
-            var result = await service.RetrieveMultipleAsync(model, cancellationToken);
+            var result = await service.RetrieveRecordsAsync(model, cancellationToken);
             var tables = new List<string>();
             void Walk(EntityNode node)
             {
@@ -72,7 +72,7 @@ public static class QueryTools
         }, cancellationToken);
 
     /// <summary>The FetchXML as the Web API's <c>fetchXml</c> option reads it, with the tool's paging.</summary>
-    private static (EntityMetadata, QueryModel) FetchModel(IMetadataStore store, string fetchXml, int? pageSize, string? pagingCookie)
+    private static (TableDefinition, QueryModel) FetchModel(IMetadataStore store, string fetchXml, int? pageSize, string? pagingCookie)
     {
         var model = FetchXmlParser.Parse(fetchXml);
         var m = McpCall.Table(store, model.Root.EntityName);
@@ -92,20 +92,20 @@ public static class QueryTools
     }
 
     /// <summary><c>{entityset}?{options}</c> as <c>GET /api/data/v9.2/{entityset}?{options}</c> reads it, with the tool's paging.</summary>
-    private static (EntityMetadata, QueryModel) ODataModel(IMetadataStore store, ODataQueryParser parser, string odata, int? pageSize,
+    private static (TableDefinition, QueryModel) ODataModel(IMetadataStore store, ODataQueryParser parser, string odata, int? pageSize,
         string? pagingCookie)
     {
         var text = odata.Trim().TrimStart('/');
         var question = text.IndexOf('?', StringComparison.Ordinal);
         var setName = question < 0 ? text : text[..question];
-        var m = store.GetEntityBySetName(setName)
+        var m = store.GetTableBySetName(setName)
                 ?? throw new XrmdFaultException(ErrorCodes.ResourceNotFound, $"Resource not found for the segment '{setName}'.", 404);
         var query = new QueryCollection(QueryHelpers.ParseQuery(question < 0 ? "" : text[question..]));
         if (ODataQueryParser.IsFetchXml(query))
             throw XrmdFaultException.InvalidArgument("Use the 'fetchXml' argument for FetchXML, not the fetchXml query option.");
         if (query.Keys.Any(k => string.Equals(k, "$skiptoken", StringComparison.OrdinalIgnoreCase)))
             throw XrmdFaultException.InvalidArgument("Use the 'pagingCookie' argument to read the next page, not $skiptoken.");
-        var model = parser.Parse(m.ToModel(), query, pageSize ?? McpLimits.DefaultPageSize, string.IsNullOrEmpty(pagingCookie) ? null : pagingCookie);
-        return (store.GetEntity(m.LogicalName) ?? m, model);
+        var model = parser.Parse(m, query, pageSize ?? McpLimits.DefaultPageSize, string.IsNullOrEmpty(pagingCookie) ? null : pagingCookie);
+        return (store.GetTable(m.LogicalName!) ?? m, model);
     }
 }

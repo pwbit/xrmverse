@@ -226,7 +226,7 @@ Differences from a SQL Server organization:
   the collation that equality uses; this may change when xrmverse needs PostgreSQL 18 or later.
 - **Punctuation and symbols** may sort in another order than on SQL Server. Letters, digits, case and accents sort the
   same. This stays: no PostgreSQL collation reproduces SQL Server's order of punctuation.
-- **Empty values in an order**: every `ORDER BY` the server writes (`$orderby`, FetchXML and QueryExpression `order`, aggregate orders) carries no `NULLS FIRST` or `NULLS LAST`, so PostgreSQL's default applies: empty values come last in ascending order and first in descending order, the other way round from SQL Server. This holds for every column type.
+- **Empty values in an order**: every `ORDER BY` the server writes (`$orderby`, FetchXML and QueryExpression `order`, aggregate orders) carries no `NULLS FIRST` or `NULLS LAST`, so PostgreSQL's default applies: empty values come last in ascending order and first in descending order, the other way round from SQL Server. This holds for every column type, and for the empty group of a grouped aggregate: it also sorts last on PostgreSQL (first on SQL Server).
 - **`like` with a character range** (`[a-c]`, `[^0-9]`) is refused with 501 and
   `'Like patterns with character ranges' is not available on PostgreSQL organizations yet.` On SQL Server a range follows
   the collation's order (`[a-c]` matches `á` and `B`); a PostgreSQL range follows code points, and no PostgreSQL operator

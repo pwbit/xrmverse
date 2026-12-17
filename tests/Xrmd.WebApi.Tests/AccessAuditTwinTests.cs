@@ -216,10 +216,10 @@ public class AccessAuditTwinTests
 
     // ---- AuditEndpoints.ToJson -----------------------------------------------------------------------------------------------
 
-    // ToRecordJson(Entity) delegates to the model writer, which the goldens pin.
-    private static readonly MethodInfo SdkRecordJson = typeof(ODataJson)
+    // ToRecordJson(Record), the model writer the goldens pin; an SDK record converts at the call.
+    private static readonly MethodInfo RecordJson = typeof(ODataJson)
         .GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
-        .Single(m => m.Name == "ToRecordJson" && m.GetParameters()[0].ParameterType == typeof(Entity));
+        .Single(m => m.Name == "ToRecordJson" && m.GetParameters()[0].ParameterType == typeof(Record));
 
     /// <summary>
     /// The writing <c>AuditEndpoints.ToJson(AuditDetail, …)</c> did before it was removed with its last caller (S.2f6c4a, Decision 7),
@@ -239,7 +239,7 @@ public class AccessAuditTwinTests
             if (entity is null) return new JsonObject();
             var json = new JsonObject { [ODataType] = $"#{Ns}.{entity.LogicalName}" };
             if (store.GetTable(entity.LogicalName) is not { } m) return json;
-            var record = (JsonObject)Invoke(SdkRecordJson, entity, m, includeFormattedValues, null, store.GetOneToManyDefinitions(), null)!;
+            var record = (JsonObject)Invoke(RecordJson, entity.ToModel(), m, includeFormattedValues, null, store.GetOneToManyDefinitions(), null)!;
             foreach (var (name, value) in record.ToList())
             {
                 record.Remove(name);

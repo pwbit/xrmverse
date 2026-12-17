@@ -1377,7 +1377,7 @@ public sealed class WebApiAccessAuditProbeTests(XrmdFixture fx, Xunit.Abstractio
         var relationship = new RelationshipAuditDetail { RelationshipName = Many };
         relationship.TargetRecords.Add(null);
         foreach (var detail in new AuditDetail[] { new(), relationship })
-            FluentActions.Invoking(() => Xrmd.Mcp.Tools.DiagnosticsTools.AuditDetailJson(detail, store))
+            FluentActions.Invoking(() => Xrmd.Mcp.Tools.DiagnosticsTools.AuditDetailJson(new Xrmd.Abstractions.Sdk.SdkMirror().In(detail), store))
                 .Should().ThrowExactly<InvalidOperationException>(detail.GetType().Name)
                 .WithMessage($"The audit detail type '{detail.GetType().Name}' has no Web API form in xrmverse.");
 
@@ -1386,7 +1386,7 @@ public sealed class WebApiAccessAuditProbeTests(XrmdFixture fx, Xunit.Abstractio
             Principal = new EntityReference("systemuser", Fixed(7000)), OldPrivileges = AccessRights.None,
             NewPrivileges = AccessRights.ReadAccess | AccessRights.ShareAccess,
         };
-        Xrmd.Mcp.Tools.DiagnosticsTools.AuditDetailJson(share, store).ToJsonString().Should().Be(Xrmd.WebApi.AuditEndpoints.ToJson(
+        Xrmd.Mcp.Tools.DiagnosticsTools.AuditDetailJson(new Xrmd.Abstractions.Sdk.SdkMirror().In(share), store).ToJsonString().Should().Be(Xrmd.WebApi.AuditEndpoints.ToJson(
             new Xrmd.Model.Records.ShareAuditEntry
             {
                 Principal = new Xrmd.Model.Records.RecordReference { LogicalName = "systemuser", Id = Fixed(7000) },

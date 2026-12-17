@@ -1,19 +1,19 @@
 using System.ComponentModel;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
 using Xrmd.Core;
 using Xrmd.Metadata;
-using Xrmd.Metadata.Sdk;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 
 namespace Xrmd.Mcp.Tools;
 
 /// <summary>
 /// <c>list_tables</c>, <c>describe_table</c>, <c>list_custom_apis</c> and <c>list_glossary_terms</c>: metadata in compact form,
-/// for organization members.
+/// for organization members. The tables are the store's model definitions and the queries and rows the model's (S.2h2a, Decisions 2
+/// and 4).
 /// </summary>
 [McpServerToolType]
 public static class MetadataTools
@@ -24,7 +24,7 @@ public static class MetadataTools
         McpCall.ToolAsync(services, (request, _) =>
         {
             var tables = new JsonArray();
-            foreach (var m in request.GetRequiredService<IMetadataStore>().GetAllEntities().OrderBy(e => e.LogicalName, StringComparer.Ordinal))
+            foreach (var m in request.GetRequiredService<IMetadataStore>().GetAllTables().OrderBy(e => e.LogicalName, StringComparer.Ordinal))
                 tables.Add(TableJson.Summary(m));
             return Task.FromResult<JsonNode>(new JsonObject { ["tables"] = tables });
         }, cancellationToken);
@@ -39,7 +39,7 @@ public static class MetadataTools
     internal static async Task<JsonNode> DescribeAsync(IServiceProvider request, string? table, CancellationToken ct)
     {
         var m = McpCall.Table(request.GetRequiredService<IMetadataStore>(), table);
-        var knowledge = await KnowledgeReader.ForTableAsync(request.GetRequiredService<OrganizationService>(), m.LogicalName, ct);
+        var knowledge = await KnowledgeReader.ForTableAsync(request.GetRequiredService<OrganizationService>(), m.LogicalName!, ct);
         return TableJson.Describe(m, knowledge);
     }
 
@@ -63,14 +63,15 @@ public static class MetadataTools
         McpCall.ToolAsync(services, async (request, _) =>
         {
             var service = request.GetRequiredService<OrganizationService>();
-            var apiQuery = new QueryExpression(CustomApiTables.Api)
+            var apiQuery = new RecordQuery
             {
-                ColumnSet = new ColumnSet(CustomApiTables.UniqueName, CustomApiTables.Name, CustomApiTables.DisplayName, CustomApiTables.Description,
+                EntityName = CustomApiTables.Api,
+                Columns = Columns(CustomApiTables.UniqueName, CustomApiTables.Name, CustomApiTables.DisplayName, CustomApiTables.Description,
                     CustomApiTables.BindingType, CustomApiTables.BoundEntityLogicalName, CustomApiTables.IsFunction, CustomApiTables.IsPrivate,
                     CustomApiTables.PluginTypeId),
-                Orders = { new OrderExpression(CustomApiTables.UniqueName, OrderType.Ascending) },
+                Orders = { Ascending(CustomApiTables.UniqueName) },
             };
-            if (!string.IsNullOrWhiteSpace(name)) apiQuery.Criteria.AddCondition(CustomApiTables.UniqueName, ConditionOperator.Equal, name.Trim());
+            if (!string.IsNullOrWhiteSpace(name)) Condition(apiQuery, CustomApiTables.UniqueName, FilterOperator.Equal, name.Trim());
             var apis = await AllAsync(service, apiQuery, cancellationToken);
 
             var ids = apis.Select(a => (object)a.Id).ToArray();
@@ -81,23 +82,23 @@ public static class MetadataTools
             var list = new JsonArray();
             foreach (var api in apis)
             {
-                var table = api.GetAttributeValue<string>(CustomApiTables.BoundEntityLogicalName);
-                var binding = api.GetAttributeValue<OptionSetValue>(CustomApiTables.BindingType)?.Value switch
+                var table = api.GetValue<string>(CustomApiTables.BoundEntityLogicalName);
+                var binding = api.GetValue<ChoiceValue>(CustomApiTables.BindingType)?.Value switch
                 {
                     1 => "entity:" + table,
                     2 => "collection:" + table,
                     _ => "global",
                 };
-                var type = api.GetAttributeValue<EntityReference>(CustomApiTables.PluginTypeId);
+                var type = api.GetValue<RecordReference>(CustomApiTables.PluginTypeId);
                 list.Add(new JsonObject
                 {
-                    ["uniqueName"] = api.GetAttributeValue<string>(CustomApiTables.UniqueName),
-                    ["name"] = api.GetAttributeValue<string>(CustomApiTables.Name),
-                    ["displayName"] = api.GetAttributeValue<string>(CustomApiTables.DisplayName),
-                    ["description"] = api.GetAttributeValue<string>(CustomApiTables.Description),
+                    ["uniqueName"] = api.GetValue<string>(CustomApiTables.UniqueName),
+                    ["name"] = api.GetValue<string>(CustomApiTables.Name),
+                    ["displayName"] = api.GetValue<string>(CustomApiTables.DisplayName),
+                    ["description"] = api.GetValue<string>(CustomApiTables.Description),
                     ["binding"] = binding,
-                    ["kind"] = api.GetAttributeValue<bool>(CustomApiTables.IsFunction) ? "function" : "action",
-                    ["private"] = api.GetAttributeValue<bool>(CustomApiTables.IsPrivate),
+                    ["kind"] = api.GetValue<bool>(CustomApiTables.IsFunction) ? "function" : "action",
+                    ["private"] = api.GetValue<bool>(CustomApiTables.IsPrivate),
                     ["pluginType"] = type is not null && types.TryGetValue(type.Id, out var typeName) ? typeName : null,
                     ["parameters"] = parameters.TryGetValue(api.Id, out var p) ? p : new JsonArray(),
                     ["properties"] = properties.TryGetValue(api.Id, out var q) ? q : new JsonArray(),
@@ -114,38 +115,39 @@ public static class MetadataTools
         if (apiIds.Length == 0) return result;
         var columns = new List<string> { CustomApiTables.UniqueName, CustomApiTables.Type, CustomApiTables.LogicalEntityName, CustomApiTables.ApiId };
         if (withOptional) columns.Add(CustomApiTables.IsOptional);
-        var query = new QueryExpression(table)
+        var query = new RecordQuery
         {
-            ColumnSet = new ColumnSet(columns.ToArray()),
-            Orders = { new OrderExpression(CustomApiTables.UniqueName, OrderType.Ascending) },
+            EntityName = table,
+            Columns = Columns(columns.ToArray()),
+            Orders = { Ascending(CustomApiTables.UniqueName) },
         };
-        query.Criteria.AddCondition(CustomApiTables.ApiId, ConditionOperator.In, apiIds);
+        Condition(query, CustomApiTables.ApiId, FilterOperator.In, apiIds);
         foreach (var row in await AllAsync(service, query, ct))
         {
-            var typeValue = row.GetAttributeValue<OptionSetValue>(CustomApiTables.Type)?.Value;
+            var typeValue = row.GetValue<ChoiceValue>(CustomApiTables.Type)?.Value;
             var field = new JsonObject
             {
-                ["uniqueName"] = row.GetAttributeValue<string>(CustomApiTables.UniqueName),
+                ["uniqueName"] = row.GetValue<string>(CustomApiTables.UniqueName),
                 ["type"] = typeValue is { } v && Enum.IsDefined(typeof(CustomApiType), v) ? ((CustomApiType)v).ToString() : typeValue?.ToString(),
             };
-            if (withOptional) field["optional"] = row.GetAttributeValue<bool>(CustomApiTables.IsOptional);
-            field["table"] = row.GetAttributeValue<string>(CustomApiTables.LogicalEntityName);
-            var owner = row.GetAttributeValue<EntityReference>(CustomApiTables.ApiId).Id;
+            if (withOptional) field["optional"] = row.GetValue<bool>(CustomApiTables.IsOptional);
+            field["table"] = row.GetValue<string>(CustomApiTables.LogicalEntityName);
+            var owner = row.GetValue<RecordReference>(CustomApiTables.ApiId)!.Id;
             if (!result.TryGetValue(owner, out var array)) result[owner] = array = new JsonArray();
             array.Add(field);
         }
         return result;
     }
 
-    private static async Task<Dictionary<Guid, string>> PluginTypeNamesAsync(OrganizationService service, IEnumerable<Entity> apis, CancellationToken ct)
+    private static async Task<Dictionary<Guid, string>> PluginTypeNamesAsync(OrganizationService service, IEnumerable<Record> apis, CancellationToken ct)
     {
-        var ids = apis.Select(a => a.GetAttributeValue<EntityReference>(CustomApiTables.PluginTypeId)?.Id).OfType<Guid>().Distinct().Select(i => (object)i).ToArray();
+        var ids = apis.Select(a => a.GetValue<RecordReference>(CustomApiTables.PluginTypeId)?.Id).OfType<Guid>().Distinct().Select(i => (object)i).ToArray();
         var names = new Dictionary<Guid, string>();
         if (ids.Length == 0) return names;
-        var query = new QueryExpression("plugintype") { ColumnSet = new ColumnSet("typename") };
-        query.Criteria.AddCondition("plugintypeid", ConditionOperator.In, ids);
+        var query = new RecordQuery { EntityName = "plugintype", Columns = Columns("typename") };
+        Condition(query, "plugintypeid", FilterOperator.In, ids);
         foreach (var type in await AllAsync(service, query, ct))
-            names[type.Id] = type.GetAttributeValue<string>("typename");
+            names[type.Id] = type.GetValue<string>("typename")!;
         return names;
     }
 
@@ -153,17 +155,29 @@ public static class MetadataTools
     internal static int PageSize { get; set; } = 500;
 
     /// <summary>Every row of <paramref name="query"/>: the pages are read with the paging cookie until <c>MoreRecords</c> is false.</summary>
-    internal static async Task<IReadOnlyList<Entity>> AllAsync(OrganizationService service, QueryExpression query, CancellationToken ct)
+    /// <remarks>The pages are read with <see cref="OrganizationService.RetrieveRecordsAsync(RecordQuery, CancellationToken)"/>; a step's
+    /// change to the query stays in <paramref name="query"/> for the next page (S.2h2a, Decisions 3 and 4).</remarks>
+    internal static async Task<IReadOnlyList<Record>> AllAsync(OrganizationService service, RecordQuery query, CancellationToken ct)
     {
-        query.PageInfo = new PagingInfo { PageNumber = 1, Count = PageSize };
-        var rows = new List<Entity>();
+        query.Paging = new QueryPaging { PageNumber = 1, Count = PageSize };
+        var rows = new List<Record>();
         while (true)
         {
-            var page = await service.RetrieveMultipleAsync(query, ct);
-            rows.AddRange(page.Entities);
+            var page = await service.RetrieveRecordsAsync(query, ct);
+            rows.AddRange(page.Records);
             if (!page.MoreRecords) return rows;
-            query.PageInfo.PageNumber++;
-            query.PageInfo.PagingCookie = page.PagingCookie;
+            query.Paging.PageNumber++;
+            query.Paging.PagingCookie = page.PagingCookie;
         }
     }
+
+    /// <summary>A column selection of <paramref name="columns"/>, in that order (S.2h2a, Decision 4).</summary>
+    private static ColumnSelection Columns(params string[] columns) => new() { Columns = [.. columns] };
+
+    /// <summary>An ascending order on <paramref name="column"/>.</summary>
+    private static QueryOrder Ascending(string column) => new() { AttributeName = column, Direction = SortDirection.Ascending };
+
+    /// <summary>A condition of <paramref name="query"/>'s criteria: the operator and the values in that order.</summary>
+    private static void Condition(RecordQuery query, string column, FilterOperator op, params object[] values) =>
+        query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = column, Operator = op, Values = [.. values] });
 }

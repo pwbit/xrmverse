@@ -1,22 +1,22 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.Crm.Sdk.Messages;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Query;
 using ModelContextProtocol.Server;
 using Xrmd.Abstractions;
-using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
+using Xrmd.Model.Messages;
+using Xrmd.Model.Query;
+using Xrmd.Model.Records;
 using Xrmd.WebApi;
 
 namespace Xrmd.Mcp.Tools;
 
 /// <summary>
 /// <c>get_plugin_traces</c> (<c>plugintracelog</c>) and <c>get_async_jobs</c> (<c>asyncoperation</c>): the newest rows
-/// first, read by <see cref="OrganizationService"/> as the caller (the caller's read privilege on each table applies).
+/// first, read by <see cref="OrganizationService"/> as the caller (the caller's read privilege on each table applies); and
+/// <c>get_audit_history</c>. The queries, requests and rows are the model's (S.2h2a, Decisions 4 and 5).
 /// </summary>
 [McpServerToolType]
 public static class DiagnosticsTools
@@ -43,13 +43,14 @@ public static class DiagnosticsTools
         CancellationToken cancellationToken = default) =>
         McpCall.ToolAsync(services, async (request, _) =>
         {
-            var query = new QueryExpression("plugintracelog")
+            var query = new RecordQuery
             {
-                ColumnSet = new ColumnSet(true),
+                EntityName = "plugintracelog",
+                Columns = new ColumnSelection { AllColumns = true },
                 TopCount = McpCall.Take(take),
-                Orders = { new OrderExpression("createdon", OrderType.Descending) },
+                Orders = { Descending("createdon") },
             };
-            if (!string.IsNullOrWhiteSpace(typeName)) query.Criteria.AddCondition("typename", ConditionOperator.Equal, typeName);
+            if (!string.IsNullOrWhiteSpace(typeName)) Equal(query, "typename", typeName);
             return await RunAsync(request, query, cancellationToken);
         }, cancellationToken);
 
@@ -62,13 +63,14 @@ public static class DiagnosticsTools
         McpCall.ToolAsync(services, async (request, _) =>
         {
             var m = McpCall.Table(request.GetRequiredService<IMetadataStore>(), "asyncoperation");
-            var query = new QueryExpression("asyncoperation")
+            var query = new RecordQuery
             {
-                ColumnSet = new ColumnSet(AsyncJobColumns.Where(c => m.Attributes.Any(a => a.LogicalName == c)).ToArray()),
+                EntityName = "asyncoperation",
+                Columns = new ColumnSelection { Columns = [.. AsyncJobColumns.Where(c => m.Attributes!.Any(a => a.LogicalName == c))] },
                 TopCount = McpCall.Take(take),
-                Orders = { new OrderExpression("createdon", OrderType.Descending) },
+                Orders = { Descending("createdon") },
             };
-            if (!string.IsNullOrWhiteSpace(status)) query.Criteria.AddCondition("statuscode", ConditionOperator.Equal, StatusCode(status));
+            if (!string.IsNullOrWhiteSpace(status)) Equal(query, "statuscode", StatusCode(status));
             return await RunAsync(request, query, cancellationToken);
         }, cancellationToken);
 
@@ -83,13 +85,13 @@ public static class DiagnosticsTools
         McpCall.ToolAsync(services, async (request, _) =>
         {
             var store = request.GetRequiredService<IMetadataStore>();
-            var target = new EntityReference(McpCall.Table(store, table).LogicalName, McpCall.Id(id));
-            var paging = new PagingInfo { PageNumber = 1, Count = McpCall.Take(take) };
+            var target = new RecordReference { LogicalName = McpCall.Table(store, table).LogicalName!, Id = McpCall.Id(id) };
+            var paging = new QueryPaging { PageNumber = 1, Count = McpCall.Take(take) };
             var message = string.IsNullOrWhiteSpace(column) ? "RetrieveRecordChangeHistory" : "RetrieveAttributeChangeHistory";
-            var history = new OrganizationRequest(message) { ["Target"] = target, ["PagingInfo"] = paging };
+            var history = new Request { Name = message, Parameters = { ["Target"] = target, ["PagingInfo"] = paging } };
             if (!string.IsNullOrWhiteSpace(column)) history["AttributeLogicalName"] = column;
             var response = await request.GetRequiredService<OrganizationService>().ExecuteAsync(history, cancellationToken);
-            var collection = (AuditDetailCollection)response.Results["AuditDetailCollection"];
+            var collection = (AuditEntryCollection)response.Results["AuditDetailCollection"]!;
 
             var details = new JsonArray();
             foreach (var detail in collection.AuditDetails)
@@ -97,12 +99,12 @@ public static class DiagnosticsTools
                 var json = AuditDetailJson(detail, store);
                 if (detail.AuditRecord is { } audit)
                 {
-                    var user = audit.GetAttributeValue<EntityReference>("userid");
+                    var user = audit.GetValue<RecordReference>("userid");
                     json["AuditRecord"] = new JsonObject
                     {
                         ["auditid"] = audit.Id.ToString(),
-                        ["createdon"] = audit.GetAttributeValue<DateTime?>("createdon")?.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
-                        ["action"] = audit.FormattedValues.TryGetValue("action", out var label) ? label : audit.GetAttributeValue<OptionSetValue>("action")?.Value.ToString(CultureInfo.InvariantCulture),
+                        ["createdon"] = audit.GetValue<DateTime?>("createdon")?.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
+                        ["action"] = audit.FormattedValues.TryGetValue("action", out var label) ? label : audit.GetValue<ChoiceValue>("action")?.Value.ToString(CultureInfo.InvariantCulture),
                         ["userid"] = user?.Id.ToString(),
                         ["username"] = user?.Name,
                     };
@@ -122,16 +124,16 @@ public static class DiagnosticsTools
         }, cancellationToken);
 
     /// <summary>
-    /// An audit detail of a history as the Web API writes it: the detail crosses into the model once and is written by
-    /// <see cref="AuditEndpoints.ToJson(Xrmd.Model.Records.AuditEntry, IMetadataStore, string, bool)"/> (S.2f6c4a, Decision 7). A detail
-    /// that has no model twin (the base detail, a relationship detail with a null target) is refused with the exception and text the
-    /// SDK writer gave the base detail.
+    /// An audit entry of a history as the Web API writes it, by
+    /// <see cref="AuditEndpoints.ToJson(AuditEntry, IMetadataStore, string, bool)"/> (S.2f6c4a, Decision 7; S.2h2a, Decision 5). Any other
+    /// value (a detail that has no model twin) is refused with the exception and text the SDK writer gave the base detail, naming the
+    /// value's own type.
     /// </summary>
-    internal static JsonObject AuditDetailJson(AuditDetail detail, IMetadataStore store)
+    internal static JsonObject AuditDetailJson(object? entry, IMetadataStore store)
     {
-        ArgumentNullException.ThrowIfNull(detail);
-        return AuditEndpoints.ToJson(new SdkMirror().In(detail) as Xrmd.Model.Records.AuditEntry
-            ?? throw new InvalidOperationException($"The audit detail type '{detail.GetType().Name}' has no Web API form in xrmverse."),
+        ArgumentNullException.ThrowIfNull(entry);
+        return AuditEndpoints.ToJson(entry as AuditEntry
+            ?? throw new InvalidOperationException($"The audit detail type '{entry.GetType().Name}' has no Web API form in xrmverse."),
             store, "", includeFormattedValues: false);
     }
 
@@ -141,19 +143,27 @@ public static class DiagnosticsTools
         : throw XrmdFaultException.InvalidArgument(
             $"Unknown asyncoperation status '{status}': use one of {string.Join(", ", AsyncStatuses.Keys)} or its statuscode value.");
 
-    private static async Task<JsonNode> RunAsync(IServiceProvider request, QueryExpression query, CancellationToken ct)
+    /// <summary>The rows of <paramref name="query"/>, read with the door's model query (S.2h2a, Decisions 3 and 4).</summary>
+    private static async Task<JsonNode> RunAsync(IServiceProvider request, RecordQuery query, CancellationToken ct)
     {
         var store = request.GetRequiredService<IMetadataStore>();
         var service = request.GetRequiredService<OrganizationService>();
-        var result = await service.RetrieveMultipleAsync(query, ct);
+        var result = await service.RetrieveRecordsAsync(query, ct);
         return new JsonObject
         {
             ["records"] = await McpCall.RecordsAsync(service, result, McpCall.Table(store, query.EntityName), store,
-                LinkedTables(query.LinkEntities), ct),
+                LinkedTables(query.Links), ct),
         };
     }
 
     /// <summary>The tables of <paramref name="links"/> and of the links nested in them, at any depth.</summary>
-    private static IEnumerable<string> LinkedTables(IEnumerable<LinkEntity> links) =>
-        links.SelectMany(l => LinkedTables(l.LinkEntities).Prepend(l.LinkToEntityName));
+    private static IEnumerable<string> LinkedTables(IEnumerable<QueryLink> links) =>
+        links.SelectMany(l => LinkedTables(l.Links).Prepend(l.ToEntityName!));
+
+    /// <summary>A descending order on <paramref name="column"/>.</summary>
+    private static QueryOrder Descending(string column) => new() { AttributeName = column, Direction = SortDirection.Descending };
+
+    /// <summary>An <c>Equal</c> condition of <paramref name="query"/>'s criteria on <paramref name="column"/>, with the one value.</summary>
+    private static void Equal(RecordQuery query, string column, object value) =>
+        query.Criteria!.Conditions.Add(new QueryCondition { AttributeName = column, Operator = FilterOperator.Equal, Values = [value] });
 }

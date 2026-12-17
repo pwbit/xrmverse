@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Security;
 using System.Text.Json.Nodes;
 using System.Xml;
@@ -6,6 +7,7 @@ using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using Xrmd.Abstractions;
+using Xrmd.Abstractions.Sdk;
 using Xrmd.Core;
 using Xrmd.Core.Errors;
 using Xrmd.Metadata;
@@ -19,8 +21,7 @@ namespace Xrmd.WebApi;
 /// <summary>
 /// The Web API delta queries of change tracking (plan 2.13, ruling C12), run as a model <c>RetrieveEntityChanges</c> request through
 /// the organization service's model door (<see cref="OrganizationService.ExecuteAsync(Request, CancellationToken)"/>): the Global read
-/// guard, the plug-in steps and the error mapping are those of the SDK message. The page is read by <see cref="PageOf"/>
-/// (<c>Sdk/DeltaQuery.Sdk.cs</c>).
+/// guard, the plug-in steps and the error mapping are those of the SDK message. The page is read by <see cref="PageOf"/>.
 /// <list type="bullet">
 /// <item><c>GET {entityset}</c> with <c>Prefer: odata.track-changes</c>: every row, <c>Preference-Applied: odata.track-changes</c>
 /// and, on the last page, an <c>@odata.deltaLink</c>: the request URL with <c>$deltatoken={DataToken}</c> (URL-encoded).</item>
@@ -35,7 +36,7 @@ namespace Xrmd.WebApi;
 /// <c>$apply</c>, <c>fetchXml</c>) give 400, as does tracking on a table without <c>ChangeTrackingEnabled</c>.</item>
 /// </list>
 /// </summary>
-internal static partial class DeltaQuery
+internal static class DeltaQuery
 {
     /// <summary>The preference that starts change tracking.</summary>
     public const string TrackChanges = "odata.track-changes";
@@ -212,6 +213,24 @@ internal static partial class DeltaQuery
             DoorRequest(DoorMessage.RetrieveEntityChanges, m, columns, token, pageSize, pageNumber, cookie), ct);
         return PageOf(response.Results.TryGetValue("EntityChanges", out var value) ? value : null);
     }
+
+    /// <summary>
+    /// The page of a RetrieveEntityChanges answer: a <see cref="RecordChanges"/> as it is; a page a post-operation step left as an SDK
+    /// page with no model twin (S.2f5c), copied into a new <see cref="RecordChanges"/> by the converter (<see cref="SdkPageOf"/>).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">No page; or an SDK page whose <c>Changes</c> is null, which is not read as an empty
+    /// page (the delta and its <c>$count</c> fail on it as they did on the SDK page).</exception>
+    internal static RecordChanges PageOf(object? value) =>
+        value as RecordChanges
+        ?? (value is null ? null : SdkPageOf(value)) // (S.2h2a, Decision 6): a null page never reaches the converter
+        ?? throw new InvalidOperationException("RetrieveEntityChanges returned no EntityChanges.");
+
+    /// <summary>
+    /// The copy of an SDK page (<see cref="SdkRecords.CopyChanges"/>), null for any other value; a method of its own, so the delta read
+    /// reaches the converter only for a value that is not a model page (S.2h2a, Decision 6).
+    /// </summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static RecordChanges? SdkPageOf(object? value) => SdkRecords.CopyChanges(value);
 
     /// <summary>The <c>$select</c> columns (validated as on a query), or every visible column without <c>$select</c>.</summary>
     private static ColumnSelection Columns(ODataQueryParser parser, TableDefinition m, HttpRequest request)

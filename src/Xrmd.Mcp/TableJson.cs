@@ -1,6 +1,5 @@
 using System.Text.Json.Nodes;
-using Microsoft.Xrm.Sdk;
-using Microsoft.Xrm.Sdk.Metadata;
+using Xrmd.Model.Metadata;
 
 namespace Xrmd.Mcp;
 
@@ -10,17 +9,17 @@ namespace Xrmd.Mcp;
 /// each column <c>{name, type, displayName?, required?, readOnly?, maxLength?, targets?, options?}</c>. Helper columns
 /// (<c>AttributeOf</c> set, e.g. <c>owneridname</c>) are left out. With the knowledge tables (D3), the table and its columns get
 /// their <c>description</c>, a column its <c>synonyms</c> and the table a <c>glossary</c> (<c>[{term, description?}]</c>), each
-/// left out when empty.
+/// left out when empty. The definitions are the store's model ones (S.2h2a, Decision 2).
 /// </summary>
 internal static class TableJson
 {
-    public static JsonObject Describe(EntityMetadata m, TableKnowledge? knowledge = null)
+    public static JsonObject Describe(TableDefinition m, TableKnowledge? knowledge = null)
     {
         var columns = new JsonArray();
         foreach (var a in (m.Attributes ?? []).Where(a => string.IsNullOrEmpty(a.AttributeOf)).OrderBy(a => a.LogicalName, StringComparer.Ordinal))
         {
             var column = Column(a);
-            if (knowledge?.Synonyms.TryGetValue(a.LogicalName, out var synonyms) == true && synonyms.Count > 0)
+            if (knowledge?.Synonyms.TryGetValue(a.LogicalName!, out var synonyms) == true && synonyms.Count > 0)
                 column["synonyms"] = new JsonArray(synonyms.Select(s => (JsonNode?)JsonValue.Create(s)).ToArray());
             columns.Add(column);
         }
@@ -51,7 +50,7 @@ internal static class TableJson
     }
 
     /// <summary>One row of <c>list_tables</c>.</summary>
-    public static JsonObject Summary(EntityMetadata m) => new()
+    public static JsonObject Summary(TableDefinition m) => new()
     {
         ["logicalName"] = m.LogicalName,
         ["entitySetName"] = m.EntitySetName,
@@ -60,9 +59,9 @@ internal static class TableJson
     };
 
     /// <summary>The store's definitions carry no <c>IsCustomEntity</c> (reads add it): custom unless a seeded system table.</summary>
-    private static bool IsCustom(EntityMetadata m) => m.IsCustomEntity ?? !Xrmd.Metadata.MetadataStore.IsSystemEntity(m);
+    private static bool IsCustom(TableDefinition m) => m.IsCustomEntity ?? !Xrmd.Metadata.MetadataStore.IsSystemEntity(m);
 
-    private static JsonObject Column(AttributeMetadata a)
+    private static JsonObject Column(ColumnDefinition a)
     {
         var json = new JsonObject
         {
@@ -71,21 +70,21 @@ internal static class TableJson
         };
         if (Label(a.DisplayName) is { } label) json["displayName"] = label;
         if (Label(a.Description) is { Length: > 0 } description) json["description"] = description;
-        if (a.RequiredLevel?.Value is AttributeRequiredLevel.ApplicationRequired or AttributeRequiredLevel.SystemRequired) json["required"] = true;
+        if (a.RequiredLevel?.Value is RequirementLevel.ApplicationRequired or RequirementLevel.SystemRequired) json["required"] = true;
         if (a.IsValidForCreate == false && a.IsValidForUpdate == false) json["readOnly"] = true;
         if (a.IsSecured == true) json["secured"] = true; // field security (plan 14)
         switch (a)
         {
-            case StringAttributeMetadata s when s.MaxLength is { } max:
+            case TextColumn s when s.MaxLength is { } max:
                 json["maxLength"] = max;
                 break;
-            case MemoAttributeMetadata memo when memo.MaxLength is { } max:
+            case MemoColumn memo when memo.MaxLength is { } max:
                 json["maxLength"] = max;
                 break;
-            case LookupAttributeMetadata lookup when lookup.Targets is { Length: > 0 } targets:
+            case LookupColumn lookup when lookup.Targets is { Count: > 0 } targets:
                 json["targets"] = new JsonArray(targets.Select(t => (JsonNode?)JsonValue.Create(t)).ToArray());
                 break;
-            case EnumAttributeMetadata choice when choice.OptionSet?.Options is { Count: > 0 } options:
+            case ChoiceColumnBase choice when choice.OptionSet?.Options is { Count: > 0 } options:
                 json["options"] = new JsonArray(options.Select(o => (JsonNode?)new JsonObject
                 {
                     ["value"] = o.Value,
@@ -96,10 +95,10 @@ internal static class TableJson
         return json;
     }
 
-    /// <summary><c>StringType</c> → <c>String</c>, as <see cref="AttributeTypeCode"/> names them.</summary>
+    /// <summary><c>StringType</c> → <c>String</c>, as <see cref="ColumnTypeCode"/> names them.</summary>
     private static string TrimType(string typeName) =>
         typeName.EndsWith("Type", StringComparison.Ordinal) && typeName.Length > 4 ? typeName[..^4] : typeName;
 
-    private static string? Label(Label? label) =>
+    private static string? Label(LabelSet? label) =>
         label?.UserLocalizedLabel?.Label ?? label?.LocalizedLabels?.FirstOrDefault()?.Label;
 }

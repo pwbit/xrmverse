@@ -142,6 +142,39 @@ public static class SdkRecords
         return result;
     }
 
+    /// <summary>
+    /// The page of a RetrieveEntityChanges answer that a step left as an SDK <see cref="BusinessEntityChanges"/> with no model twin
+    /// (S.2f5c: an item with a null record or reference, a non-default RecordCountLessThanMarv, extension data, a subclass), copied into
+    /// a new <see cref="RecordChanges"/> item by item (a null record or reference kept null; a null item, or one of another type, as a
+    /// null entry) with the members the Web API's delta writes (<c>DataToken</c>, <c>MoreRecords</c>, <c>PagingCookie</c>,
+    /// <c>GlobalMetadataVersion</c>); null for any value that is not an SDK page. The delta's SDK arm, moved here unchanged
+    /// (S.2h2a, Decision 6); only an organization on the Microsoft SDK can hold such a page.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">An SDK page whose <c>Changes</c> is null, which is not read as an empty page (the
+    /// delta and its <c>$count</c> fail on it as they did on the SDK page).</exception>
+    public static RecordChanges? CopyChanges(object? value)
+    {
+        if (value is not BusinessEntityChanges sdk) return null;
+        var items = sdk.Changes ?? throw new InvalidOperationException("RetrieveEntityChanges returned a page with no Changes.");
+        var copy = new RecordChanges
+        {
+            DataToken = sdk.DataToken,
+            MoreRecords = sdk.MoreRecords,
+            PagingCookie = sdk.PagingCookie,
+            GlobalMetadataVersion = sdk.GlobalMetadataVersion,
+        };
+        foreach (var item in items)
+            copy.Changes.Add(item switch
+            {
+                NewOrUpdatedItem changed => new ChangedRecord { NewOrUpdatedEntity = changed.NewOrUpdatedEntity?.ToModel() },
+                RemovedOrDeletedItem removed => new RemovedRecord { RemovedItem = removed.RemovedItem?.ToModel() },
+                // A null item, or an item of another type: a null entry, which the delta GET skips and its $count counts,
+                // as they did with the SDK item.
+                _ => null!,
+            });
+        return copy;
+    }
+
     // Fill: write the whole state of the source into an existing target. Containers are cleared and refilled in source
     // order (SDK containers through Refill, which leaves an unchanged one as it is); members that are objects of a known type go through map (a fresh conversion for ToModel/ToSdk, the mirror's
     // twin lookup for SdkMirror). The same code builds a new object, so the mirror and the converters cannot drift apart.
